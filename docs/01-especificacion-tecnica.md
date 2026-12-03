@@ -53,6 +53,9 @@ Plataforma para una tienda de celulares, computadoras, componentes y accesorios 
 | RMV | Remuneración mínima vital vigente en Perú (parámetro del sistema, no un valor fijo en el código). |
 | Autenticación del vendedor | Verificación, en cada venta, de que el vendedor a quien se atribuye la venta está presente y la acepta (PIN de vendedor o biometría en su propio dispositivo). Vale solo para esa venta. |
 | Comisión ganada | Comisión de ventas confirmadas por el servidor, ya descontadas las reversiones. Las ventas de contingencia aún no sincronizadas se muestran aparte como comisión pendiente. |
+| Perfil | Conjunto de módulos y acciones permitidas, con sus límites por monto, que el Administrador define y asigna a usuarios por sucursal (en el código, "rol"). Cuando este documento dice "límite del rol" se refiere al límite del perfil. |
+| Módulo (de la interfaz) | Área funcional del ERP o de la app que aparece en el menú: Catálogo, Inventario, Compras, Ventas y POS, Caja, Garantías, Servicio técnico, Finanzas, Personal y remuneraciones, Reportes, Auditoría, Administración. |
+| Acción | Operación que un perfil puede hacer dentro de un módulo: ver, crear, editar, eliminar, anular, aprobar, exportar, imprimir o una propia del módulo (aplicar descuento, abrir caja, resolver conflicto…). Se guarda como permiso `recurso:acción`. |
 
 ---
 
@@ -61,7 +64,7 @@ Plataforma para una tienda de celulares, computadoras, componentes y accesorios 
 ### 2.1 Actores
 | Actor | Canal | Descripción |
 |---|---|---|
-| Administrador del sistema | Web | Configura usuarios, roles, sucursales, parámetros y dispositivos. |
+| Administrador del sistema | Web | Configura usuarios, perfiles (qué módulos ve cada uno y qué acciones puede hacer en ellos), sucursales, parámetros y dispositivos. |
 | Gerente | Web, app | Consulta indicadores y proyecciones; aprueba excepciones. |
 | Supervisor de tienda | App, web | Abre/cierra caja, autoriza descuentos y anulaciones. |
 | Cajero / vendedor | App (POS) | Vende, cobra, emite comprobantes, usa comandos de voz. Se autentica en cada venta que se le atribuye y consulta la comisión que ganó, venta por venta, si su esquema es por porcentaje o mixto. |
@@ -90,10 +93,10 @@ Prioridad **MoSCoW**: **M** = debe (MVP), **S** = debería, **C** = podría, **W
 | ID | Requisito | Prio | Sprint |
 |---|---|---|---|
 | RF-SEC-01 | Iniciar sesión con usuario y contraseña mediante OpenID Connect (Keycloak). | M | 3 |
-| RF-SEC-02 | MFA obligatorio (TOTP) para Administrador, Gerente y Contador; opcional para el resto. | M | 3 |
-| RF-SEC-03 | Gestionar roles y permisos granulares (`recurso:acción`), asignables por sucursal. | M | 3 |
+| RF-SEC-02 | MFA obligatorio (TOTP) para todo usuario con un perfil que incluya acciones sensibles (RF-SEC-18), como Administrador, Gerente y Contador; opcional para el resto. | M | 3 |
+| RF-SEC-03 | **Perfiles configurables:** el Administrador crea, edita, duplica y desactiva perfiles desde el módulo **Administración › Perfiles y permisos** (CU-19), y los asigna a cada usuario por sucursal. Un usuario puede tener más de un perfil. El sistema trae perfiles iniciales (Administrador, Gerente, Supervisor, Cajero, Vendedor, Almacenero, Técnico, Comprador, Contador, RR. HH., Auditor) que sirven de plantilla. | M | 3 |
 | RF-SEC-04 | Restringir datos por sucursal: un usuario solo ve/opera las sucursales asignadas. | M | 3 |
-| RF-SEC-05 | Límites por monto: descuento máximo, anulación y devolución según rol; si se excede, pedir autorización de supervisor. | M | 9 |
+| RF-SEC-05 | Límites por monto: descuento máximo, anulación y devolución según el perfil (los fija el Administrador en CU-19); si se excede, pedir autorización de supervisor. | M | 9 |
 | RF-SEC-06 | Autorización de supervisor en el POS mediante PIN o escaneo de QR del supervisor (también en modo contingencia). | M | 9 |
 | RF-SEC-07 | Registrar y aprobar dispositivos POS; revocar un dispositivo de forma remota. | M | 3 |
 | RF-SEC-08 | Desbloqueo del POS con PIN personal tras un inicio de sesión completo reciente (sesión de turno). | M | 9 |
@@ -103,6 +106,11 @@ Prioridad **MoSCoW**: **M** = debe (MVP), **S** = debería, **C** = podría, **W
 | RF-SEC-12 | Cuentas de servicio para integraciones (client credentials) con alcances mínimos. | S | 10 |
 | RF-SEC-13 | **Autenticación del vendedor en cada venta:** antes de confirmar el cobro, cada vendedor al que se atribuye la venta se identifica (elige su nombre o escanea su fotocheck QR) e ingresa su PIN de vendedor; en su propio teléfono puede usar huella o rostro. Se exige aunque el vendedor sea el mismo usuario que tiene abierta la caja. Funciona también en contingencia. | M | 9 |
 | RF-SEC-14 | Bloquear al vendedor en el dispositivo tras 5 PIN fallidos seguidos; lo desbloquea un supervisor (CU-09) o el propio vendedor con un inicio de sesión completo. Cada intento queda auditado. | M | 9 |
+| RF-SEC-15 | **Módulos y acciones por perfil:** en cada perfil, el Administrador marca a qué módulos accede y, dentro de cada módulo, qué acciones puede hacer: ver, crear, editar, eliminar, anular, aprobar, exportar, imprimir y las acciones propias del módulo. Lo que no está marcado está prohibido (denegación por defecto, RN-23). | M | 3 |
+| RF-SEC-16 | **Interfaz según permisos:** la web y la app muestran en el menú solo los módulos del perfil y en cada pantalla solo los botones de las acciones permitidas. Si un usuario abre una dirección sin permiso, ve "Sin acceso" y ningún dato. El servidor valida el permiso y la sucursal en cada solicitud y en cada operación sincronizada; ocultar en la interfaz no reemplaza esa validación. | M | 3 |
+| RF-SEC-17 | **Cambios sin desplegar y auditados:** crear, cambiar o asignar un perfil no exige desplegar. El cambio rige en ≤ 60 s en la web y en la siguiente sincronización en la app. Cada cambio queda en la auditoría con el antes, el después y el motivo, y el perfil guarda su número de versión. | M | 3 |
+| RF-SEC-18 | **Salvaguardas:** siempre queda al menos un usuario activo con acceso a Administración; nadie puede quitarse a sí mismo ese acceso; un perfil con usuarios asignados se desactiva, no se elimina; los perfiles iniciales se pueden duplicar pero no eliminar. Las acciones de Administración, Personal y remuneraciones, Finanzas y Auditoría son **sensibles**: exigen MFA a quien las recibe (RF-SEC-02). | M | 3 |
+| RF-SEC-19 | **Ayudas para el Administrador:** matriz de módulos × acciones con marcado por fila y por columna, comparación de dos perfiles, resumen de cambios antes de guardar (qué se gana, qué se pierde y cuántos usuarios se afectan), vista previa del menú resultante y aviso de separación de funciones (RN-26). | S | 3 |
 
 ### 3.2 Catálogo y precios (CAT)
 | ID | Requisito | Prio | Sprint |
@@ -291,6 +299,7 @@ El negocio decide cómo paga a cada colaborador. El sistema no impone un modelo:
 | RNF-19 | Exactitud de remuneraciones | Comisiones exactas al céntimo y reproducibles: recalcular un periodo con los mismos datos da el mismo resultado. Cada importe se puede rastrear hasta la venta, la política y la versión usadas. |
 | RNF-21 | Autenticación del vendedor | Paso de autenticación ≤ 4 s con PIN y ≤ 2 s con biometría (p95); verificación local en contingencia ≤ 500 ms. El PIN no se muestra en pantalla, no se dicta por voz y no viaja ni se guarda en claro. |
 | RNF-20 | Confidencialidad de remuneraciones | Sueldos y comisiones solo visibles para RR. HH., gerencia y contador; cada colaborador ve solo lo suyo. Todo cambio de esquema o política queda auditado. |
+| RNF-22 | Autorización | El 100 % de los casos de uso y endpoints declara su permiso; una prueba automática falla si alguno no lo hace. La verificación de permiso suma ≤ 5 ms (p95) por solicitud. Un cambio de perfil rige en ≤ 60 s en la web y en la siguiente sincronización en la app. |
 
 ---
 
@@ -399,6 +408,16 @@ Actor: Técnico. Ver estados en RF-SRV-02 y `uml/09-estado-orden-servicio.puml`.
 | Alternos | 1a. Sin conexión: muestra la última cifra confirmada con su hora y las ventas locales como estimadas. |
 | Requisitos | RF-REM-11, RF-REM-14, RNF-20 |
 
+### CU-19 Administrar perfiles y permisos
+| Campo | Detalle |
+|---|---|
+| Actor | Administrador del sistema |
+| Precondición | Sesión web con MFA y permiso para editar perfiles (Administración › Perfiles y permisos › editar). |
+| Flujo principal | 1. Abre Administración › Perfiles y permisos y ve los perfiles con su estado y número de usuarios. 2. Crea un perfil o duplica uno existente; le da nombre y descripción. 3. En la matriz de módulos × acciones marca lo permitido (por celda, por módulo completo o por acción en todos los módulos). 4. Fija los límites por monto del perfil: descuento máximo, anulación, devolución y aprobación de órdenes de compra. 5. Revisa el resumen de cambios y la vista previa del menú. 6. Guarda con un motivo. 7. En Administración › Usuarios asigna el perfil a uno o más usuarios, sucursal por sucursal. 8. El sistema aplica el cambio sin desplegar y lo registra en la auditoría. |
+| Alternos | 3a. Marca una acción sin "ver" en el mismo módulo: el sistema marca "ver" (RN-24). 3b. La combinación es incompatible (p. ej. crear y aprobar órdenes de compra): advertencia de separación de funciones; puede guardar indicando el motivo (RN-26). 6a. El cambio dejaría el sistema sin administradores o le quita al propio administrador el acceso a Administración: rechazado (RN-25). 6b. Otro administrador cambió el perfil mientras tanto: aviso de conflicto; recarga y vuelve a aplicar sus cambios. 7a. El perfil tiene acciones sensibles y el usuario no tiene MFA: se le exigirá configurarlo en su próximo inicio de sesión. |
+| Postcondición | Perfil guardado con nueva versión; los usuarios afectados ven el menú y las acciones nuevas en ≤ 60 s (web) o en la siguiente sincronización (app); cambio auditado con antes, después y motivo. |
+| Requisitos | RF-SEC-02, RF-SEC-03, RF-SEC-04, RF-SEC-05, RF-SEC-10, RF-SEC-15..19, RNF-22 |
+
 ---
 
 ## 6. Reglas de negocio
@@ -427,6 +446,11 @@ Actor: Técnico. Ver estados en RF-SRV-02 y `uml/09-estado-orden-servicio.puml`.
 | RN-20 | Ninguna venta se confirma sin la autenticación de cada vendedor al que se atribuye. Cada autenticación vale para una sola venta y caduca a los 5 minutos o si cambia el carrito. |
 | RN-21 | Solo genera comisión el vendedor autenticado en la venta. Una corrección posterior de la atribución requiere autorización de gerencia y mueve la comisión en el periodo actual. |
 | RN-22 | La comisión "ganada" incluye solo ventas confirmadas por el servidor; las de contingencia se muestran como "pendiente" hasta sincronizar. |
+| RN-23 | Denegación por defecto: un usuario solo usa los módulos y acciones que algún perfil suyo permite en la sucursal donde opera. Si tiene varios perfiles, sus permisos se suman y, en cada límite por monto, rige el mayor. |
+| RN-24 | "Ver" es requisito de cualquier otra acción del mismo módulo: nadie edita, elimina o aprueba lo que no puede ver. |
+| RN-25 | Siempre hay al menos un usuario activo con acceso a Administración y nadie puede quitarse ese acceso a sí mismo. Un perfil con usuarios asignados se desactiva, no se elimina. |
+| RN-26 | Separación de funciones: al guardar un perfil que combina acciones incompatibles (crear y aprobar la misma orden de compra; preparar y aprobar la liquidación; registrar y aprobar un ajuste de inventario), el sistema advierte y pide un motivo. Aun con ambas acciones, nadie aprueba una operación que él mismo creó. |
+| RN-27 | "Eliminar" solo aplica a registros maestros sin movimientos (borrado lógico, recuperable y auditado). Los documentos con efecto contable, tributario o de inventario no se eliminan: se anulan o se revierten (RN-07). |
 
 ---
 
@@ -447,7 +471,7 @@ Sprints de 2 semanas (lunes a viernes de la semana siguiente). Total: 33 sprints
 |---|---|---|---|---|
 | 1 | 04/01 – 15/01/2027 | Descubrimiento y diseño | Procesos actuales, personas, prototipos Figma validados, ADRs, backlog priorizado, NFR acordados | M |
 | 2 | 18/01 – 29/01 | Fundaciones | Monorepo, CI/CD, Docker, entornos dev/staging, Spring Modulith, shell Angular, shell Kotlin, contratos OpenAPI, observabilidad | M |
-| 3 | 01/02 – 12/02 | Seguridad | Keycloak, BFF web, AppAuth en app, RBAC + sucursal, MFA, registro de dispositivos, auditoría con hash | M |
+| 3 | 01/02 – 12/02 | Seguridad | Keycloak, BFF web, AppAuth en app, perfiles configurables por módulo y acción + sucursal (Administración › Perfiles y permisos), menú y acciones según permisos, MFA, registro de dispositivos, auditoría con hash | M |
 | 4 | 15/02 – 26/02 | Catálogo y precios | Categorías, atributos, productos, variantes, seguimiento serie/IMEI, políticas de garantía, listas de precios, impuestos | M |
 | 5 | 01/03 – 12/03 | Inventario I | Almacenes, unidades serializadas, movimientos, kárdex valorizado | M |
 | 6 | 15/03 – 26/03 | Inventario II + app | Transferencias, conteos con escáner (Kotlin), reservas, alertas, historial de unidad *(Semana Santa: capacidad −20 %)* | M |
@@ -486,7 +510,7 @@ Sprints de 2 semanas (lunes a viernes de la semana siguiente). Total: 33 sprints
 ### 7.3 Hitos y criterios de aceptación de la Fase 1
 | Hito | Fecha | Criterio |
 |---|---|---|
-| H1 Esqueleto andante | 29/01/2027 | Un usuario inicia sesión en web y app y ve datos desde la API en staging. |
+| H1 Esqueleto andante | 29/01/2027 | Un usuario inicia sesión en web y app y ve datos desde la API en staging. (Al cierre del Sprint 3, además, solo ve los módulos y acciones de su perfil.) |
 | H2 Inventario operativo | 23/04/2027 | Recepción con series desde la app y kárdex correcto. Piloto interno de inventario. |
 | H3 POS piloto | 18/06/2027 | Una sucursal vende con comprobante electrónico, incluido un corte de internet simulado de 4 h. |
 | H4 ERP 1.0 | 16/07/2027 | Flujo completo: proveedor → OC → recepción con IMEI → venta POS (incluida una por voz) → comprobante → garantía con días restantes → reclamo → orden de servicio → reportes → liquidación de un vendedor con sueldo mixto y otro por porcentaje, incluida una devolución. Cada venta del recorrido exige el PIN de su vendedor y cada uno ve su comisión ganada. |
@@ -507,6 +531,7 @@ Criterios de aceptación cumplidos · pruebas automatizadas (unitarias + integra
 | CU-13 | RF-REP-03 | — | [App, proyecciones](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=17-2) |
 | CU-14 | RF-SRV-* | `09-estado-orden-servicio` | [Web, servicio técnico](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=12-2) (`web-servicio.html`) |
 | CU-17/18 | RF-SEC-13, RF-SEC-14, RF-REM-03, RF-REM-11, RF-REM-14 | `05-secuencia-venta-pos`, `06-secuencia-sincronizacion-offline` | [POS, ¿Quién vendió?](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=18-2), [App, mis comisiones](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=19-2) |
+| CU-19 | RF-SEC-02..05, RF-SEC-15..19, RN-23..27, RNF-22 | `01-casos-de-uso` | Pendiente (prototipo `web-perfiles.html` por crear) |
 | CU-15/16 | RF-REM-* | `04-clases-dominio`, `13-actividad-liquidacion` | Pendiente (sin cuota de Figma este mes) |
 
 Prototipos **v2** (vigentes): archivo de Figma "TechStore – Prototipos Fase 1" (https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4). Fuente HTML/CSS en `prototipos-v2/`; dirección visual en [04-direccion-visual-v2.md](04-direccion-visual-v2.md). Las páginas **Sistema de diseño** y **Prototipos** conservan la v1 como antecedente.

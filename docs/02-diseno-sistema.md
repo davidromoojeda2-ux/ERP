@@ -51,7 +51,7 @@ Diagramas: contexto y componentes en `uml/02-componentes.puml`, despliegue en `u
 ```text
 com.techstore
 ├── shared          Money, Ids (UUIDv7), errores, eventos base, utilidades de tiempo
-├── identity        usuarios↔Keycloak, roles, permisos, sucursales asignadas, dispositivos, PIN
+├── identity        usuarios↔Keycloak, perfiles (módulos y acciones), permisos y límites, sucursales asignadas, dispositivos, PIN
 ├── audit           registro inmutable encadenado por hash
 ├── catalog         categorías, marcas, atributos, productos, variantes, políticas de garantía
 ├── pricing         listas de precios, impuestos, tipo de cambio
@@ -103,6 +103,7 @@ inventory/
 | `PayPeriodClosed` | compensation | finance (provisión de remuneraciones), notifications, audit |
 | `CommissionAccrued` | compensation | notifications (aviso al vendedor con el monto ganado en esa venta), reports |
 | `SellerVerificationFailed` | identity | audit, notifications (al supervisor tras el bloqueo) |
+| `ProfileChanged` / `UserProfilesChanged` | identity | audit (antes y después), sync (envía la autorización nueva a los dispositivos), webbff (invalida el contexto de autorización en caché) |
 
 Se publican con **Spring Modulith Events** (registro persistente = outbox transaccional); se reintentan si un consumidor falla.
 
@@ -123,6 +124,12 @@ Modelo de datos principal (extracto; diagrama de clases en `uml/04-clases-domini
 | `inventory.movement` | id, type, product_id, unit_id?, qty, cost, warehouse_id, source_doc, occurred_at, user_id, device_id |
 | `sales.sale` | id, number, branch_id, customer_id, status, totals, currency, fx_rate, idempotency_key, device_id, offline (bool) |
 | `sales.sale_seller` | sale_id, employee_id, share_pct (la suma por venta es 100), verification_id, auth_method (`PIN/QR_PIN/BIOMETRIC`), verified_at, device_id, device_signature |
+| `identity.app_module` | code (`inventory`, `sales`…), name, menu_order, parent_code? (catálogo declarado por el código, no editable) |
+| `identity.permission` | code (`recurso:acción`), module_code, action (`VIEW/CREATE/EDIT/DELETE/VOID/APPROVE/EXPORT/PRINT/…`), sensitive (bool), description (catálogo declarado por el código) |
+| `identity.profile` | id, name, description, system (bool), status (`ACTIVO/INACTIVO`), version |
+| `identity.profile_permission` | profile_id, permission_code |
+| `identity.profile_limit` | profile_id, limit_type (`DISCOUNT_PCT/VOID_AMOUNT/RETURN_AMOUNT/PO_APPROVAL_AMOUNT`), value |
+| `identity.user_profile` | user_id, profile_id, branch_id, assigned_by, assigned_at |
 | `identity.seller_credential` | user_id, pin_hash (Argon2id), badge_qr_id, failed_attempts, locked_until?, rotated_at |
 | `identity.seller_verification` | id, user_id, branch_id, device_id, sale_draft_hash, method, verified_at, expires_at, used_by_sale_id?, offline (bool) |
 | `warranty.warranty` | id, type (`SALE/SUPPLIER/REPAIR`), unit_id, sale_id?, policy_snapshot (jsonb), starts_on, ends_on, extension_days, status |
@@ -156,9 +163,15 @@ Diagramas: `uml/12-secuencia-autenticacion.puml`, `uml/02-componentes.puml`.
 **Registro de dispositivos:** cada POS se da de alta con un código de un solo uso emitido por un administrador. El dispositivo genera un par de claves en Android Keystore (no exportable), registra la clave pública y firma cada lote de sincronización. Se puede revocar al instante; un dispositivo revocado recibe `401` y borra sus datos locales. Opcional: Play Integrity API para detectar dispositivos alterados.
 
 ### 3.2 Autorización
-Modelo **RBAC + atributos** (sucursal, monto, estado de conexión):
+Modelo **RBAC + atributos** (sucursal, monto, estado de conexión) con **perfiles configurables por el Administrador** (RF-SEC-03, RF-SEC-15..19, CU-19; ADR-014). Keycloak solo autentica (identidad, contraseña, MFA); qué módulos ve cada usuario y qué acciones puede hacer vive en el módulo `identity`.
 
-| Rol | Permisos representativos |
+**Catálogo en el código, asignación en datos.** Cada módulo del backend declara en su API pública su entrada de menú y sus permisos (`SalesPermissions.CREATE = "sale:create"`, con acción y si es sensible); al arrancar, `identity` sincroniza ese catálogo en `identity.app_module` y `identity.permission`. Desde la interfaz no se inventan permisos: el Administrador solo combina los que el código declara. Un permiso que el código deja de declarar se marca obsoleto y se avisa en la pantalla de perfiles.
+
+Acciones estándar por módulo: `view`, `create`, `edit`, `delete` (borrado lógico de maestros sin movimientos, RN-27), `void` (anular documentos), `approve`, `export`, `print`; más las propias del módulo (`discount:apply`, `cash:open`, `conflict:resolve`…). `view` es requisito del resto (RN-24).
+
+Perfiles iniciales (plantillas del sistema; el Administrador los duplica y ajusta, no los elimina):
+
+| Perfil | Permisos representativos |
 |---|---|
 | ADMIN | `user:*`, `device:*`, `config:*` (sin operar ventas) |
 | GERENTE | `report:read`, `forecast:read`, `discount:approve≤30%`, `adjustment:approve`, `payroll:approve`, `sale_seller:change` |
@@ -175,10 +188,13 @@ Modelo **RBAC + atributos** (sucursal, monto, estado de conexión):
 | SUPERVISOR (adicional) | `commission:read:branch` (comisión ganada de cada vendedor de su sucursal) |
 
 Implementación:
-- Los roles viven en Keycloak; los **permisos y límites** en el módulo `identity` (editables sin redeploy) y se resuelven al iniciar sesión en un `AuthorizationContext` (usuario, permisos, sucursales, límites, dispositivo).
-- Verificación en la **capa de aplicación**, no solo en controladores: `@PreAuthorize("hasPermission(#branchId, 'Branch', 'sale:create')")` con un `PermissionEvaluator` propio, y reglas de límite dentro del caso de uso (`DiscountPolicy.check(ctx, discount)`).
+- **Perfiles, permisos y límites** viven en `identity` (editables sin desplegar, versionados y auditados). Al iniciar sesión se resuelven en un `AuthorizationContext` (usuario, permisos por sucursal, límites, dispositivo, versión). El contexto se guarda en caché con vida máxima de 60 s y se invalida al recibir `ProfileChanged` o `UserProfilesChanged` (RF-SEC-17).
+- Keycloak conserva el usuario y la política de MFA: si un usuario recibe un permiso sensible, `identity` lo agrega al grupo de Keycloak que exige TOTP (RF-SEC-18).
+- Verificación en la **capa de aplicación**, no solo en controladores: `@PreAuthorize("hasPermission(#branchId, 'Branch', 'sale:create')")` con un `PermissionEvaluator` propio, y reglas de límite dentro del caso de uso (`DiscountPolicy.check(ctx, discount)`). Una prueba de arquitectura (ArchUnit) falla si un puerto de entrada no declara su permiso (RNF-22).
 - Filtrado por sucursal automático en repositorios de lectura (criterio por `branch_id` desde el contexto).
-- La app oculta acciones no permitidas, pero **el servidor revalida todo**, incluidas las operaciones sincronizadas desde contingencia (si el permiso se revocó entretanto, la operación va a revisión).
+- Los clientes piden su autorización efectiva (módulos visibles, acciones por módulo y límites) a una operación de `contracts/` que define `contract-designer` en el Sprint 3. La web arma el menú y las rutas con ella (guarda de ruta `permissionGuard`, directiva `*hasPermission` y componentes de `ui` que reciben el permiso). La app la guarda en Room y la actualiza en cada sincronización.
+- La interfaz oculta lo no permitido, pero **el servidor revalida todo**, incluidas las operaciones sincronizadas desde contingencia (si el permiso se revocó entretanto, la operación va a revisión).
+- Salvaguardas en el caso de uso, no en la pantalla: al menos un administrador activo, nadie se quita a sí mismo Administración, perfiles del sistema no se eliminan, bloqueo optimista por `version` del perfil (RN-25, CU-19 6b).
 
 ### 3.3 Autenticación del vendedor en cada venta
 Diagrama: `uml/05-secuencia-venta-pos.puml`.
@@ -460,7 +476,7 @@ Botón "pulsar para hablar"
 | Pruebas | Vitest/Jest para unidades; Playwright para Python con Chromium para E2E, humo y capturas (ver §5.6 de 03-plan-orquestacion) |
 | i18n | es-PE; formatos de moneda y fecha con `Intl` |
 
-**Pantallas fase 1:** panel, catálogo, inventario (stock, unidades, kárdex, transferencias, conteos), compras, recepciones, ventas, clientes, garantías (tablero con semáforo y días restantes), servicio técnico (kanban por estado), cajas, finanzas, personal y remuneraciones (colaboradores, esquemas, políticas de comisión, liquidación), reportes, configuración (usuarios, roles, sucursales, dispositivos, políticas, bloques de contingencia), auditoría.
+**Pantallas fase 1:** panel, catálogo, inventario (stock, unidades, kárdex, transferencias, conteos), compras, recepciones, ventas, clientes, garantías (tablero con semáforo y días restantes), servicio técnico (kanban por estado), cajas, finanzas, personal y remuneraciones (colaboradores, esquemas, políticas de comisión, liquidación), reportes, configuración (usuarios, perfiles y permisos con matriz de módulos × acciones, sucursales, dispositivos, políticas, bloques de contingencia), auditoría.
 
 ---
 
@@ -502,3 +518,4 @@ Botón "pulsar para hablar"
 | 011 | Remuneraciones: esquemas fijo, porcentaje o mixto; políticas de comisión como datos versionados; devengos solo de inserción; planilla legal fuera del ERP | Propuesta (validar con contador) |
 | 012 | Autenticación del vendedor en cada venta con PIN propio (o biometría en su teléfono), verificación de un solo uso ligada al carrito y constancia firmada en contingencia | Propuesta |
 | 013 | [Desarrollo guiado por especificaciones con GitHub Spec Kit](adr/ADR-013-spec-driven-development-spec-kit.md) | Aceptada |
+| 014 | [Perfiles configurables con permisos por módulo y acción en `identity`; Keycloak solo autentica](adr/ADR-014-perfiles-configurables.md) | Propuesta |
