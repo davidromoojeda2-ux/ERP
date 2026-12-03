@@ -42,7 +42,7 @@ package "techstore-backend (Spring Boot + Spring Modulith)" {
 }
 
 database "PostgreSQL\n(esquema por módulo)" as PG
-database "Redis" as RDS
+database "MongoDB\n(sesiones BFF y caché)" as RDS
 database "MinIO (S3)" as S3
 cloud "OSE / PSE" as OSE
 cloud "WhatsApp / correo / FCM" as MSG
@@ -108,4 +108,5 @@ WAR --> PG
 IVC --> PG
 CMP --> PG
 IDN --> RDS : caché de permisos
+BFF --> RDS : sesiones (Spring Session)
 @enduml

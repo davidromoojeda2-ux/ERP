@@ -23,7 +23,7 @@ cloud "Nube" as NUBE {
     node "traefik (balanceo)" as TR1 <<container>>
     node "backend réplica 1..n" as BE1 <<container>>
     node "keycloak" as KC <<container>>
-    node "redis (sesiones)" as RD <<container>>
+    node "mongodb\n(sesiones BFF y caché;\nreplica set de 3 antes del Sprint 33)" as RD <<container>>
   }
   node "Producción - nodo 2 (Swarm, antes del Sprint 33)" as P2 {
     node "traefik (balanceo)" as TR2 <<container>>
@@ -55,6 +55,7 @@ TR2 -- BE2
 BE1 -- PG
 BE2 -- PG
 BE1 -- RD
+BE2 -- RD
 KC -- PG
 BE1 -- EXT
 PG -- S3 : WAL / PITR

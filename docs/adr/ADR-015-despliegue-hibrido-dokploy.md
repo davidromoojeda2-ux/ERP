@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | Propuesta (validar con gerencia: hardware por tienda y licencia de Dokploy; con `security-reviewer`: datos y sesiones en el nodo local) |
+| Estado | Propuesta (validar con gerencia: hardware por tienda y licencia de Dokploy; con `security-reviewer`: datos y sesiones en el nodo local). El reemplazo de Redis por MongoDB en el VPS ya está decidido por el negocio (2026-12-03) |
 | Fecha | 2026-12-03 |
-| Requisitos | RNF-04, RNF-05, RNF-07, RNF-08, RNF-09, RNF-10, RNF-11, RNF-20, RF-OFF-01..10, ADR-005; nuevo requisito propuesto RF-OFF-11 (ERP web de la tienda sin internet) |
+| Requisitos | RNF-04, RNF-05, RNF-07, RNF-08, RNF-09, RNF-10, RNF-11, RNF-20, RNF-22, RF-SEC-17, RF-OFF-01..10, ADR-005, ADR-009; nuevo requisito propuesto RF-OFF-11 (ERP web de la tienda sin internet) |
 
 ## Contexto
 El diseño vigente (`docs/02` §1, §4 y §11; `uml/03-despliegue.puml`) pone todo el servidor en la nube y deja la tienda sin servidor: solo la app Android trabaja sin conexión. La revisión del 3 de diciembre de 2026 encontró cuatro puntos débiles:
@@ -17,6 +17,7 @@ El diseño vigente (`docs/02` §1, §4 y §11; `uml/03-despliegue.puml`) pone to
 Pedidos del negocio (3 de diciembre de 2026):
 - "El ERP en servidor local (PC de tienda) debería seguir funcionando sin internet guardando los datos en local hasta sincronizarse."
 - "El proyecto utilizará Dokploy."
+- "Reemplaza redis por mongoDB alojado en el vps."
 
 Restricciones:
 - Equipo pequeño y un solo perfil DevOps compartido.
@@ -42,6 +43,17 @@ Si no se decide, la tienda queda sin ERP web en cada corte y una falla del VPS d
 | Monitoreo | Gráficos por aplicación. El monitoreo de servidores remotos solo está en Dokploy Cloud | docs/core/applications; docs/core/remote-servers |
 | Avisos | Slack, Discord, Telegram y correo, entre otros | README |
 | Tailscale | Guía para acceder al panel y a las apps por red privada sin abrir puertos. No documenta despliegue a servidores detrás de NAT | docs/core/guides/tailscale |
+| Bases que gestiona | MySQL, PostgreSQL, MongoDB, MariaDB, libsql y Redis | README |
+
+## Datos verificados de MongoDB y Spring Session (fuentes oficiales, 2026-12-03)
+| Tema | Dato | Fuente |
+|---|---|---|
+| Licencia | MongoDB Community Server: "Server Side Public License (SSPL)" v1. Ejecutarlo sin distribuirlo no tiene condiciones; la sección 13 obliga a publicar el código del servicio solo si se ofrece "to third parties as a service". El uso interno del ERP no está restringido (lectura del texto; confirmar con asesoría legal si se ofrece a terceros) | mongodb.com/legal/licensing/server-side-public-license |
+| Versión | La documentación marca 9.0 como "Current" | mongodb.com/docs/manual |
+| Índices TTL | El proceso de borrado corre cada 60 s; un documento vencido puede seguir hasta 60 s o más según la carga | mongodb.com/docs/manual/core/index-ttl |
+| Alta disponibilidad | "The standard replica set deployment for a production system is a three-member replica set"; árbitro solo si no se puede agregar otro miembro con datos, y nunca más de uno | mongodb.com/docs/manual/core/replica-set-architectures |
+| Seguridad | Antes de producción: activar control de acceso y autenticación (SCRAM), TLS en todas las conexiones, keyfile o X.509 entre miembros, mínimo privilegio y limitar la exposición de red | mongodb.com/docs/manual/administration/security-checklist |
+| Sesiones con Spring | Spring Session 4.2.0 solo trae Redis y JDBC como módulos propios; MongoDB figura como extensión de la comunidad. El módulo `spring-session-data-mongodb` está archivado desde el 4 de abril de 2025; su sucesor es `mongodb/mongo-spring-session` (organización MongoDB, Apache 2.0, paquete `org.mongodb.spring.session`). No publica en su README qué versiones de Spring Boot soporta | docs.spring.io/spring-session/reference; github.com/spring-projects/spring-session-data-mongodb; github.com/mongodb/mongo-spring-session |
 
 ## Opciones
 | Opción | A favor | En contra | Costo / riesgo |
@@ -62,11 +74,26 @@ Se propone la **opción D**, en dos capas.
   2. Antes de la salida a producción (Sprint 33): un **segundo nodo de producción** en clúster Docker Swarm. Los nodos se comunican por una red privada cifrada (WireGuard o Tailscale) y usan un registro externo de imágenes. El tráfico entra por la IP flotante o el balanceador del proveedor, o en su defecto por un DNS con conmutación por error.
 - **PostgreSQL gestionado con alta disponibilidad** como opción por defecto, fuera de Swarm. Si el presupuesto no alcanza: un primario y una réplica en caliente con pgBackRest/WAL-G a S3. Se mantienen RPO ≤ 15 min y RTO ≤ 4 h (RNF-07).
 - **Requisitos para tener réplicas:**
-  - El backend debe ser sin estado: sesión del BFF en Redis con Spring Session.
+  - El backend debe ser sin estado: sesión del BFF en MongoDB con Spring Session (ver "Sesiones y caché").
   - Las tareas programadas y el reenvío del outbox de Spring Modulith deben tener bloqueo distribuido (ShedLock o equivalente).
   - Cada réplica expone `/health` para el rollback automático.
   - Keycloak queda en 1 réplica en la Fase 1; pasa a 2 con su clúster cuando lo pida la disponibilidad medida.
 - **Observabilidad propia** (Prometheus, Grafana, Loki y Tempo), como ya prevé `docs/02` §11, porque el monitoreo de servidores remotos de Dokploy solo existe en su versión Cloud. Los avisos de despliegue de Dokploy van a Slack `#techstore-avisos`.
+
+### Sesiones y caché: MongoDB en el VPS (reemplaza a Redis)
+Por decisión del negocio del 3 de diciembre de 2026, **MongoDB alojado en el VPS reemplaza a Redis** en todos sus usos. PostgreSQL sigue siendo la única base de los datos de negocio (ADR-009); MongoDB no guarda datos de negocio ni personales más allá de la sesión.
+- **Qué guarda:**
+  - Las sesiones del BFF web, con Spring Session sobre la extensión `mongodb/mongo-spring-session`, mantenida por MongoDB.
+  - La caché del `AuthorizationContext` (`docs/02` §3.2).
+  - Los contadores del límite de peticiones si se hacen en la aplicación.
+- **Vida máxima de 60 s de la caché** (RF-SEC-17, RNF-22): un índice TTL no basta, porque borra con hasta 60 s o más de retraso. Cada documento lleva `expiresAt` y la versión del perfil, y la aplicación descarta al leer lo vencido o de otra versión. `ProfileChanged` y `UserProfilesChanged` borran el documento al instante. El índice TTL solo limpia.
+- **Despliegue:** contenedor MongoDB gestionado por Dokploy en el VPS de producción y otro en staging. Escucha solo en la red interna de Docker, sin puerto publicado. Tiene autenticación SCRAM, un usuario por aplicación con el mínimo privilegio y TLS cuando cruce nodos. Los respaldos programados de Dokploy van a S3.
+- **Alta disponibilidad:**
+  - Fase 1: una sola instancia.
+  - Antes del Sprint 33, con el segundo nodo: replica set de 3 miembros, como recomienda MongoDB, con keyfile entre miembros. Si solo hay dos nodos con datos, se agrega un único árbitro en el panel de Dokploy.
+  - Mientras haya una sola instancia, su caída cierra las sesiones web: los usuarios vuelven a iniciar sesión y la caché se reconstruye desde PostgreSQL. La app Android no usa MongoDB.
+- **Desarrollo:** el docker-compose local incluye MongoDB en lugar de Redis (`docs/03` §7, S1 d4–7).
+- **Nodo local de tienda:** no lleva MongoDB. Es una sola instancia y guarda su sesión y su caché en su PostgreSQL local.
 
 ### Tienda (nodo local)
 - **Equipo:** un mini PC Linux (Ubuntu LTS) dedicado como "servidor de tienda", con UPS y disco cifrado (LUKS). La PC de oficina y cualquier equipo de la LAN usan el ERP por navegador contra ese nodo. Dokploy no figura como compatible con Windows, así que usar la PC de oficina como servidor exigiría instalarle Linux; queda como alternativa si el negocio no quiere un equipo extra.
@@ -98,6 +125,8 @@ Se propone la **opción D**, en dos capas.
   - Diseñar qué casos de uso del ERP web corren sin conexión y sus conflictos.
   - Convivir con versiones distintas entre la nube y las tiendas.
   - Hacer el backend sin estado y con bloqueo distribuido.
+  - Operar un segundo motor de base de datos (MongoDB) junto a PostgreSQL: respaldos, actualizaciones, usuarios y, más adelante, su replica set.
+  - Sostener las sesiones con una extensión de la comunidad (`mongo-spring-session`) en lugar de un módulo propio de Spring Session; hay que confirmar en el Sprint 2 que es compatible con la versión de Spring Boot elegida.
 - **Requisitos y documentos que cambian** (primero la especificación, después el código; constitución I):
   - `docs/01`: nuevo RF-OFF-11, ERP web de la tienda sin internet, a levantar con `analista-requisitos`; supuesto §2.2 "Backend centralizado en la nube".
   - `docs/02`: §1, §4.1–4.3 y §11.
@@ -109,6 +138,8 @@ Se propone la **opción D**, en dos capas.
   - Que el despliegue por SSH llegue a tiendas detrás de NAT por la red privada: no está documentado; probar en el piloto.
   - Espacio y salud del disco del nodo, y la antigüedad de su última sincronización (alerta si pasan más de 2 h con conexión).
   - Que el nodo no guarde más datos personales que los de su sucursal.
+  - Que MongoDB nunca quede expuesto fuera de la red interna y que nadie guarde en él datos de negocio.
+  - Que ninguna regla dependa del índice TTL para la vida máxima de 60 s.
 - **Plan de prueba:**
   - Un piloto en una sucursal antes de extenderlo.
   - Simulacro de corte de internet de 8 h (web y POS) y de caída de un nodo de producción.

@@ -14,6 +14,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - Agente `disenador-sistema` con la skill `/modelar-sistema` (dominio, datos, eventos, estados, secuencias y UML) y skill `/disenar-arquitectura` para el `arquitecto` (atributos de calidad, ADD, C4, riesgos y funciones de aptitud).
 
 ### Cambiado
+- MongoDB alojado en el VPS reemplaza a Redis para las sesiones del BFF y la caché de autorización (ADR-015); la vida máxima de 60 s se comprueba al leer, no con el índice TTL.
 - Documentación uniformizada: especificación v1.5, diseño v1.3 y plan de orquestación v1.1. "Perfil" reemplaza a "rol"; la autenticación del vendedor y la autorización de supervisor sin conexión pasan al Sprint 12 con la contingencia; el bloqueo del vendedor es por caja con sus eventos; mismos comandos de verificación (con detekt) en `CLAUDE.md`, agentes y plan; `/historia` trabaja desde `specs/`.
 
 ## [0.1.0] - 2026-12-03

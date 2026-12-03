@@ -28,7 +28,7 @@
              │        ├─ BFF web (sesión) · API móvil · API sincronización │
              │        ├─ Módulos de dominio (hexagonal)                   │
              │        └─ Jobs (garantías, outbox, OSE)                    │
-             │ PostgreSQL · Redis · MinIO · Prometheus/Grafana/Loki       │
+             │ PostgreSQL · MongoDB · MinIO · Prometheus/Grafana/Loki     │
              └───────────────┬────────────────────────────────────────────┘
                              ▼
                  OSE/PSE (SUNAT) · pasarela · correo/WhatsApp · LLM (fase 2)
@@ -192,7 +192,7 @@ Perfiles iniciales (plantillas del sistema; el Administrador los duplica y ajust
 | SUPERVISOR (adicional) | `commission:read:branch` (comisión ganada de cada vendedor de su sucursal) |
 
 Implementación:
-- **Perfiles, permisos y límites** viven en `identity` (editables sin desplegar, versionados y auditados). Al iniciar sesión se resuelven en un `AuthorizationContext` (usuario, permisos por sucursal, límites, dispositivo, versión). El contexto se guarda en caché con vida máxima de 60 s y se invalida al recibir `ProfileChanged` o `UserProfilesChanged` (RF-SEC-17).
+- **Perfiles, permisos y límites** viven en `identity` (editables sin desplegar, versionados y auditados). Al iniciar sesión se resuelven en un `AuthorizationContext` (usuario, permisos por sucursal, límites, dispositivo, versión). El contexto se guarda en caché en MongoDB, que también guarda las sesiones del BFF (ADR-015). Tiene una vida máxima de 60 s, comprobada al leer con `expiresAt` y la versión del perfil, sin depender del índice TTL. Se invalida al recibir `ProfileChanged` o `UserProfilesChanged` (RF-SEC-17).
 - Keycloak conserva el usuario y la política de MFA: si un usuario recibe un permiso sensible, `identity` lo agrega al grupo de Keycloak que exige TOTP (RF-SEC-18).
 - Verificación en la **capa de aplicación**, no solo en controladores: `@PreAuthorize("hasPermission(#branchId, 'Branch', 'sale:create')")` con un `PermissionEvaluator` propio, y reglas de límite dentro del caso de uso (`DiscountPolicy.check(ctx, discount)`). Una prueba de arquitectura (ArchUnit) falla si un puerto de entrada no declara su permiso (RNF-22).
 - Filtrado por sucursal automático en repositorios de lectura (criterio por `branch_id` desde el contexto).
@@ -501,7 +501,7 @@ Botón "pulsar para hablar"
 ---
 
 ## 11. Despliegue, operación y calidad
-> Propuesta en revisión: ADR-015 cambia este apartado (Dokploy, Traefik con réplicas, segundo nodo, base gestionada y nodo local por tienda; diagrama `uml/14-despliegue-hibrido.puml`). Lo que sigue rige hasta que se acepte.
+> Propuesta en revisión: ADR-015 cambia este apartado (Dokploy, Traefik con réplicas, segundo nodo, base gestionada, MongoDB en el VPS en lugar de Redis y nodo local por tienda; diagrama `uml/14-despliegue-hibrido.puml`). Lo que sigue rige hasta que se acepte, salvo el reemplazo de Redis por MongoDB, que ya rige por decisión del negocio.
 
 - **Entornos:** `dev` (Docker Compose local con Testcontainers), `staging` (VPS), `prod` (VPS). Base de datos de producción con réplica en caliente o servicio gestionado si el presupuesto lo permite.
 - **CI/CD (GitHub Actions):** build + pruebas + verificación de módulos + análisis estático (SpotBugs/Detekt/ESLint) + escaneo de dependencias → imagen Docker → despliegue a staging automático → producción con aprobación manual. App: build firmado y publicación en canal interno de pruebas.

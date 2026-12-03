@@ -288,7 +288,7 @@ En CI se ejecuta en el job de frontend; una falla bloquea la fusión. Nota para 
 | Día | Producto / diseño | Plataforma | Backend | Web | Móvil |
 |---|---|---|---|---|---|
 | S1 d1–3 | Talleres de procesos en tienda, personas | Monorepo, CLAUDE.md, CI vacío | ADRs 001–006 | Estructura de workspace | Estructura multi-módulo |
-| S1 d4–7 | Validar prototipos Figma con usuarios | docker-compose (Postgres, Keycloak, Redis, MinIO) | Plantilla de módulo + `/nuevo-caso-uso` | Librería `ui` con tokens v2 y layout | `:core:designsystem` con tema Compose desde tokens v2, navegación |
+| S1 d4–7 | Validar prototipos Figma con usuarios | docker-compose (Postgres, Keycloak, MongoDB, MinIO) | Plantilla de módulo + `/nuevo-caso-uso` | Librería `ui` con tokens v2 y layout | `:core:designsystem` con tema Compose desde tokens v2, navegación |
 | S1 d8–10 | Backlog Fase 1 con etiquetas `agent-ready` | Staging en VPS | Contratos v0 (catálogo, auth) | Shell con login BFF simulado | Login AppAuth contra Keycloak local |
 | S2 | Historias de S3–S4 refinadas | Observabilidad, backups, secretos | Modulith + seguridad base + auditoría | Shell real + primera pantalla con componentes `ui` | Room + esqueleto de sincronización (el motor completo avanza desde S5, §3) |
 

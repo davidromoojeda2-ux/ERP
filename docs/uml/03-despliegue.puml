@@ -21,7 +21,7 @@ node "VPS producción (Linux + Docker)" as VPS {
     artifact "app.jar (Spring Boot)"
   }
   node "erp-web (estáticos Angular)" as FE <<container>>
-  node "redis" as RD <<container>>
+  node "mongodb\n(sesiones y caché)" as RD <<container>>
   node "minio" as MN <<container>>
   node "observabilidad\n(Prometheus, Grafana,\nLoki, Tempo)" as OBS <<container>>
 }
