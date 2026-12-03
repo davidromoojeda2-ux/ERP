@@ -53,7 +53,7 @@ Una historia de punta a punta: `/historia <id>`.
 ## Definición de terminado
 - `spec.md`, `plan.md` y `tasks.md` de la historia al día y todas las tareas marcadas.
 - Criterios Gherkin cubiertos por pruebas que pasan; comandos ejecutados y su salida en el PR.
-- Backend: `./gradlew test` con verificación de módulos. Web: `npm run lint`, `npm test`. App: `./gradlew testDebugUnitTest ktlintCheck`.
+- Backend: `./gradlew test` con verificación de módulos. Web: `npm run lint`, `npm test`. App: `./gradlew testDebugUnitTest ktlintCheck detekt`.
 - Si se tocaron pantallas: `python tests/prototipos/verificar_prototipos.py` o la prueba de navegador equivalente.
 - Documentación y diagramas actualizados cuando cambia el comportamiento o el diseño.
 - Historia en commits atómicos con Conventional Commits, CI en verde (máximo dos intentos) y aviso enviado a `#techstore-avisos`.
