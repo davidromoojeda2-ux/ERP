@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-03
 
-**Status**: Draft (pendiente de aprobación humana)
+**Status**: Aprobada por la persona responsable del proyecto el 2026-12-03 (lista para `/speckit-plan`)
 
 **Input**: User description: "Autenticar al vendedor en cada venta (CU-17)": antes de confirmar el cobro, cada vendedor al que se atribuye la venta se identifica y confirma con su PIN propio (o biometría en su propio teléfono), también sin conexión.
 

@@ -35,4 +35,4 @@
 - Se mencionan "servidor", "caja" y "constancia firmada" como conceptos del negocio (dónde se valida y qué prueba queda), no como tecnología; los endpoints, hashes y algoritmos del diseño §3.3 se dejan para `plan.md`.
 - Trazabilidad FR → escenarios: FR-001 E1, E5; FR-002 E1–E3, E28, E33; FR-003 E2–E4, E25–E27; FR-004 E7; FR-005 E12–E15, E30–E31; FR-006 E8–E11, E24; FR-007 E6, E10–E11; FR-008 E16–E19; FR-009 E6; FR-010 E20–E21; FR-011 E22; FR-012 E23; FR-013 E28, E34; FR-014 E10.
 - 2026-12-03: FR-002, FR-013 y E28 alineados con los perfiles configurables (CU-19, RF-SEC-15): solo puede atribuirse una venta quien tenga en su perfil la acción "recibir la atribución de ventas".
-- Pendiente: aprobación humana de `spec.md` antes de `/speckit-plan` (constitución, principio I).
+- 2026-12-03: `spec.md` aprobada por la persona responsable del proyecto (constitución, principio I). Siguiente paso: `/speckit-plan`.
