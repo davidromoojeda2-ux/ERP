@@ -94,7 +94,7 @@ Prioridad **MoSCoW**: **M** = debe (MVP), **S** = debería, **C** = podría, **W
 |---|---|---|---|
 | RF-SEC-01 | Iniciar sesión con usuario y contraseña mediante OpenID Connect (Keycloak). | M | 3 |
 | RF-SEC-02 | MFA obligatorio (TOTP) para todo usuario con un perfil que incluya acciones sensibles (RF-SEC-18), como Administrador, Gerente y Contador; opcional para el resto. | M | 3 |
-| RF-SEC-03 | **Perfiles configurables:** el Administrador crea, edita, duplica y desactiva perfiles desde el módulo **Administración › Perfiles y permisos** (CU-19), y los asigna a cada usuario por sucursal. Un usuario puede tener más de un perfil. El sistema trae perfiles iniciales (Administrador, Gerente, Supervisor, Cajero, Vendedor, Almacenero, Técnico, Comprador, Contador, RR. HH., Auditor) que sirven de plantilla. | M | 3 |
+| RF-SEC-03 | **Perfiles configurables:** el Administrador (o quien él designe, RF-SEC-20) crea, edita, duplica y desactiva perfiles desde el módulo **Administración › Perfiles y permisos** (CU-19), y los asigna a cada usuario por sucursal. Un usuario puede tener más de un perfil. El sistema trae perfiles iniciales (Administrador, Gerente, Supervisor, Cajero, Vendedor, Almacenero, Técnico, Comprador, Contador, RR. HH., Auditor) que sirven de plantilla. | M | 3 |
 | RF-SEC-04 | Restringir datos por sucursal: un usuario solo ve/opera las sucursales asignadas. | M | 3 |
 | RF-SEC-05 | Límites por monto: descuento máximo, anulación y devolución según el perfil (los fija el Administrador en CU-19); si se excede, pedir autorización de supervisor. | M | 9 |
 | RF-SEC-06 | Autorización de supervisor en el POS mediante PIN o escaneo de QR del supervisor (también en modo contingencia). | M | 9 |
@@ -111,6 +111,7 @@ Prioridad **MoSCoW**: **M** = debe (MVP), **S** = debería, **C** = podría, **W
 | RF-SEC-17 | **Cambios sin desplegar y auditados:** crear, cambiar o asignar un perfil no exige desplegar. El cambio rige en ≤ 60 s en la web y en la siguiente sincronización en la app. Cada cambio queda en la auditoría con el antes, el después y el motivo, y el perfil guarda su número de versión. | M | 3 |
 | RF-SEC-18 | **Salvaguardas:** siempre queda al menos un usuario activo con acceso a Administración; nadie puede quitarse a sí mismo ese acceso; un perfil con usuarios asignados se desactiva, no se elimina; los perfiles iniciales se pueden duplicar pero no eliminar. Las acciones de Administración, Personal y remuneraciones, Finanzas y Auditoría son **sensibles**: exigen MFA a quien las recibe (RF-SEC-02). | M | 3 |
 | RF-SEC-19 | **Ayudas para el Administrador:** matriz de módulos × acciones con marcado por fila y por columna, comparación de dos perfiles, resumen de cambios antes de guardar (qué se gana, qué se pierde y cuántos usuarios se afectan), vista previa del menú resultante y aviso de separación de funciones (RN-26). | S | 3 |
+| RF-SEC-20 | **Designar quién más administra perfiles:** el Administrador puede designar a otros usuarios para crear, editar, duplicar, desactivar y asignar perfiles, en todas o solo en algunas sucursales. Lo hace dándoles las acciones del módulo Administración › Perfiles y permisos. La acción "designar administradores de perfiles" es solo del Administrador y no se puede delegar. Un designado nunca otorga más de lo que él mismo tiene (RN-28). El Administrador ve la lista de designados y puede retirar la designación en cualquier momento; lo que ya hicieron se conserva y queda auditado con su nombre. | M | 3 |
 
 ### 3.2 Catálogo y precios (CAT)
 | ID | Requisito | Prio | Sprint |
@@ -413,12 +414,12 @@ Actor: Técnico. Ver estados en RF-SRV-02 y `uml/09-estado-orden-servicio.puml`.
 ### CU-19 Administrar perfiles y permisos
 | Campo | Detalle |
 |---|---|
-| Actor | Administrador del sistema |
-| Precondición | Sesión web con MFA y permiso para editar perfiles (Administración › Perfiles y permisos › editar). |
+| Actor | Administrador del sistema (secundario: usuario designado para administrar perfiles, RF-SEC-20) |
+| Precondición | Sesión web con MFA y permiso para crear o editar perfiles (Administración › Perfiles y permisos). |
 | Flujo principal | 1. Abre Administración › Perfiles y permisos y ve los perfiles con su estado y número de usuarios. 2. Crea un perfil o duplica uno existente; le da nombre y descripción. 3. En la matriz de módulos × acciones marca lo permitido (por celda, por módulo completo o por acción en todos los módulos). 4. Fija los límites por monto del perfil: descuento máximo, anulación, devolución y aprobación de órdenes de compra. 5. Revisa el resumen de cambios y la vista previa del menú. 6. Guarda con un motivo. 7. En Administración › Usuarios asigna el perfil a uno o más usuarios, sucursal por sucursal. 8. El sistema aplica el cambio sin desplegar y lo registra en la auditoría. |
-| Alternos | 3a. Marca una acción sin "ver" en el mismo módulo: el sistema marca "ver" (RN-24). 3b. La combinación es incompatible (p. ej. crear y aprobar órdenes de compra): advertencia de separación de funciones; puede guardar indicando el motivo (RN-26). 6a. El cambio dejaría el sistema sin administradores o le quita al propio administrador el acceso a Administración: rechazado (RN-25). 6b. Otro administrador cambió el perfil mientras tanto: aviso de conflicto; recarga y vuelve a aplicar sus cambios. 7a. El perfil tiene acciones sensibles y el usuario no tiene MFA: se le exigirá configurarlo en su próximo inicio de sesión. |
+| Alternos | 3a. Marca una acción sin "ver" en el mismo módulo: el sistema marca "ver" (RN-24). 3b. La combinación es incompatible (p. ej. crear y aprobar órdenes de compra): advertencia de separación de funciones; puede guardar indicando el motivo (RN-26). 6a. El cambio dejaría el sistema sin administradores o le quita al propio administrador el acceso a Administración: rechazado (RN-25). 6b. Otro administrador cambió el perfil mientras tanto: aviso de conflicto; recarga y vuelve a aplicar sus cambios. 7a. El perfil tiene acciones sensibles y el usuario no tiene MFA: se le exigirá configurarlo en su próximo inicio de sesión. 9. **Designar administradores de perfiles (solo el Administrador):** en Administración › Perfiles y permisos › Designados elige un usuario, las acciones que le delega (crear, editar, desactivar o asignar perfiles) y las sucursales; guarda con un motivo. El designado recibe un aviso y desde ese momento ve el módulo con esas acciones; el Administrador puede retirar la designación en la misma pantalla. 9a. Un designado intenta otorgar un permiso o límite que él no tiene, editar un perfil que incluye permisos que él no tiene, asignar perfiles fuera de sus sucursales, cambiar sus propios perfiles o designar a otra persona: rechazado con el motivo (RN-28). |
 | Postcondición | Perfil guardado con nueva versión; los usuarios afectados ven el menú y las acciones nuevas en ≤ 60 s (web) o en la siguiente sincronización (app); cambio auditado con antes, después y motivo. |
-| Requisitos | RF-SEC-02, RF-SEC-03, RF-SEC-04, RF-SEC-05, RF-SEC-10, RF-SEC-15..19, RNF-22 |
+| Requisitos | RF-SEC-02, RF-SEC-03, RF-SEC-04, RF-SEC-05, RF-SEC-10, RF-SEC-15..20, RN-23..28, RNF-22 |
 
 ---
 
@@ -453,6 +454,7 @@ Actor: Técnico. Ver estados en RF-SRV-02 y `uml/09-estado-orden-servicio.puml`.
 | RN-25 | Siempre hay al menos un usuario activo con acceso a Administración y nadie puede quitarse ese acceso a sí mismo. Un perfil con usuarios asignados se desactiva, no se elimina. |
 | RN-26 | Separación de funciones: al guardar un perfil que combina acciones incompatibles (crear y aprobar la misma orden de compra; preparar y aprobar la liquidación; registrar y aprobar un ajuste de inventario), el sistema advierte y pide un motivo. Aun con ambas acciones, nadie aprueba una operación que él mismo creó. |
 | RN-27 | "Eliminar" solo aplica a registros maestros sin movimientos (borrado lógico, recuperable y auditado). Los documentos con efecto contable, tributario o de inventario no se eliminan: se anulan o se revierten (RN-07). |
+| RN-28 | Sin escalada de privilegios: quien administra perfiles por designación solo otorga permisos y límites que él mismo tiene en esa sucursal, solo asigna perfiles en sus sucursales, no edita perfiles que incluyen permisos que él no tiene, no cambia sus propios perfiles ni asignaciones y no designa a otros. Designar administradores de perfiles es exclusivo del Administrador. |
 
 ---
 
@@ -533,7 +535,7 @@ Criterios de aceptación cumplidos · pruebas automatizadas (unitarias + integra
 | CU-13 | RF-REP-03 | — | [App, proyecciones](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=17-2) |
 | CU-14 | RF-SRV-* | `09-estado-orden-servicio` | [Web, servicio técnico](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=12-2) (`web-servicio.html`) |
 | CU-17/18 | RF-SEC-13, RF-SEC-14, RF-REM-03, RF-REM-11, RF-REM-14 | `05-secuencia-venta-pos`, `06-secuencia-sincronizacion-offline` | [POS, ¿Quién vendió?](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=18-2), [App, mis comisiones](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=19-2) |
-| CU-19 | RF-SEC-02..05, RF-SEC-15..19, RN-23..27, RNF-22 | `01-casos-de-uso` | Pendiente (prototipo `web-perfiles.html` por crear) |
+| CU-19 | RF-SEC-02..05, RF-SEC-15..20, RN-23..28, RNF-22 | `01-casos-de-uso` | Pendiente (prototipo `web-perfiles.html` por crear) |
 | CU-15/16 | RF-REM-* | `04-clases-dominio`, `13-actividad-liquidacion` | Pendiente (sin cuota de Figma este mes) |
 
 Prototipos **v2** (vigentes): archivo de Figma "TechStore – Prototipos Fase 1" (https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4). Fuente HTML/CSS en `prototipos-v2/`; dirección visual en [04-direccion-visual-v2.md](04-direccion-visual-v2.md). Las páginas **Sistema de diseño** y **Prototipos** conservan la v1 como antecedente.

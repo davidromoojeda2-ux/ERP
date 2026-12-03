@@ -4,7 +4,7 @@
 |---|---|
 | Estado | Propuesta |
 | Fecha | 2026-12-03 |
-| Requisitos | RF-SEC-02..05, RF-SEC-15..19, CU-19, RN-23..27, RNF-22 |
+| Requisitos | RF-SEC-02..05, RF-SEC-15..20, CU-19, RN-23..28, RNF-22 |
 
 ## Contexto
 El negocio pide que el Administrador decida, desde una pantalla del ERP, qué módulos ve cada perfil y qué acciones puede hacer en cada uno (ver, crear, editar, eliminar, anular, aprobar, exportar, imprimir y acciones propias), sin desplegar y con auditoría. El diseño anterior dejaba los roles en Keycloak y los permisos en `identity`, con roles fijos. Restricciones:
@@ -27,6 +27,7 @@ Se elige **perfiles y permisos en el módulo `identity`**, con Keycloak limitado
 - Los perfiles se asignan por usuario y sucursal, con límites por monto; varios perfiles suman permisos y en los límites rige el mayor (RN-23).
 - Los cambios publican `ProfileChanged` / `UserProfilesChanged`, que invalidan la caché del contexto de autorización (≤ 60 s) y llegan a la app en la siguiente sincronización.
 - Un permiso sensible agrega al usuario al grupo de Keycloak que exige TOTP.
+- El Administrador puede designar a otros usuarios para administrar perfiles, por sucursal (RF-SEC-20). La designación no se puede volver a delegar, y un designado nunca otorga más de lo que tiene (RN-28), lo que evita la escalada de privilegios.
 
 Queda en "Propuesta" hasta que el `arquitecto` y el responsable del proyecto la validen antes del Sprint 3, junto con ADR-004 (Keycloak + BFF).
 
