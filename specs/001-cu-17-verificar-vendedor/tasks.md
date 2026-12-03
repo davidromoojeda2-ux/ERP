@@ -171,7 +171,7 @@ description: "Tareas de CU-17: autenticar al vendedor en cada venta"
 
 **Independent Test**: cortar la red, vender con PIN, reconectar (atribución `VALIDA`); repetir con un vendedor cesado durante el corte (atribución `EN_CONFLICTO`).
 
-**Nota**: si `sync` no está listo en el Sprint 9, el `arquitecto` decide si se adelanta el mínimo de `sync` o si esta fase pasa al Sprint 12 (research R14).
+**Nota**: esta fase va en el Sprint 12, con la contingencia (RF-OFF, CU-02); las demás, en el Sprint 9 (research R14).
 
 ### Tests for User Story 5 ⚠️
 
@@ -223,8 +223,8 @@ description: "Tareas de CU-17: autenticar al vendedor en cada venta"
 - [ ] T078 [P] Prueba ArchUnit de que los puertos de entrada de esta historia declaran su permiso (RNF-22) en `backend/src/test/java/com/techstore/architecture/PermissionDeclaredTest.java`
 - [ ] T079 [P] Verificación de módulos `ApplicationModules.verify()` y `ApplicationModuleTest` de `identity` y `sales` en `backend/src/test/java/com/techstore/ModularityTest.java`
 - [ ] T080 [P] Medir la latencia: en línea ≤ 800 ms p95 en staging y sin conexión ≤ 500 ms en el equipo de referencia (research R13); anotar los resultados en `specs/001-cu-17-verificar-vendedor/quickstart.md`
-- [ ] T081 [P] Actualizar `docs/02-diseno-sistema.md` §2.3 (eventos), §2.4 (`seller_lockout`, `seller_biometric_key`, `attribution_status`, retiro de `failed_attempts`) y §3.3 (bloqueo por caja, `seller_lockout:unlock`)
-- [ ] T082 [P] Actualizar `docs/uml/05-secuencia-venta-pos.puml` y regenerar su SVG con `java -jar tools/plantuml/plantuml.jar -charset UTF-8 -Playout=smetana -tsvg -o svg docs/uml/05-secuencia-venta-pos.puml`
+- [ ] T081 [P] Verificar que `docs/02-diseno-sistema.md` §2.3 (eventos), §2.4 (`seller_lockout`, `seller_biometric_key`, `attribution_status`), §3.2 (`seller_lockout:unlock`) y §3.3 coincidan con lo implementado; corregir solo si difieren
+- [ ] T082 [P] Verificar `docs/uml/05-secuencia-venta-pos.puml` contra lo implementado y, si cambia, regenerar su SVG con `java -jar tools/plantuml/plantuml.jar -charset UTF-8 -Playout=smetana -tsvg -o svg docs/uml/05-secuencia-venta-pos.puml`
 - [ ] T083 Revisión de `security-reviewer` (PIN, Keystore, firmas, biometría, datos personales) y de `reviewer` (cumplimiento de la spec y de la constitución); corregir los hallazgos
 - [ ] T084 Ejecutar el recorrido de `specs/001-cu-17-verificar-vendedor/quickstart.md` en staging y adjuntar al PR los comandos, sus salidas y las capturas
 - [ ] T085 Agregar la entrada en `CHANGELOG.md` [Sin publicar], abrir el PR de `feat/cu-17-verificar-vendedor` (CI con máximo dos intentos) y avisar en `#techstore-avisos`
@@ -240,7 +240,7 @@ description: "Tareas de CU-17: autenticar al vendedor en cada venta"
 - **US1 (Phase 3)**: depende de Foundational. Es la base de las demás: crea `VerifySeller`, `SellerVerificationApi.consume` y la pantalla.
 - **US2 (Phase 4)** y **US3 (Phase 5)**: dependen de US1 (extienden `VerifySeller`, `ConsumeSellerVerifications` y `WhoSoldViewModel`); entre sí son independientes.
 - **US4 (Phase 6)**: depende de US1; independiente de US2 y US3.
-- **US5 (Phase 7)**: depende de US1 y US2 (bloqueo local) y del protocolo de sincronización (riesgo R14).
+- **US5 (Phase 7)**: depende de US1 y US2 (bloqueo local) y del protocolo de sincronización del Sprint 12 (R14).
 - **US6 (Phase 8)**: depende de US1; independiente del resto.
 - **Polish (Phase 9)**: al terminar las historias elegidas para la entrega.
 
@@ -289,7 +289,7 @@ Dominio (en paralelo):
 
 1. MVP (US1) → US2 y US3: con las tres P1 la autenticación en línea es segura y apta para el piloto.
 2. US4: ventas compartidas.
-3. US5: contingencia (si `sync` está listo).
+3. US5: contingencia (Sprint 12, con `sync`).
 4. US6: biometría.
 5. Polish y PR.
 

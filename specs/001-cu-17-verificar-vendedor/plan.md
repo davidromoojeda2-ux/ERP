@@ -109,8 +109,8 @@ mobile/
 
 1. **Antes (otras historias):** esqueleto del Sprint 2; Sprint 3 con registro de dispositivos (clave P-256), perfiles con `sale:attribute` y autorización efectiva; CU-01 (`confirmSale`), que se construye en el mismo Sprint 9; CU-09 para el desbloqueo.
 2. **En esta historia:** contrato → `identity` (dominio y casos de uso) → consumo en `ConfirmSale` → app en línea (US1–US4) → biometría (US6) → contingencia (US5).
-3. **Riesgo de calendario (R14):** la revalidación sin conexión necesita `sync`. Si no está en el Sprint 9, se adelanta el mínimo de `sync` o US5 pasa al Sprint 12. Lo decide el `arquitecto`.
-4. **Documentación a actualizar al implementar:** `docs/02` §2.3 (eventos `SellerLocked`/`SellerUnlocked`), §2.4 (`seller_lockout`, `seller_biometric_key`, `attribution_status`, retiro de `failed_attempts`), §3.3 (bloqueo por caja, permiso `seller_lockout:unlock`) y `uml/05-secuencia-venta-pos.puml` con su SVG.
+3. **Calendario (R14):** US1–US4 y US6 en el Sprint 9; US5 (sin conexión) en el Sprint 12 con la contingencia, como fija `docs/01` v1.5.
+4. **Documentación:** `docs/02` v1.3 (§2.3, §2.4, §3.2, §3.3) y `uml/05-secuencia-venta-pos.puml` ya reflejan este diseño; al implementar solo se verifica que sigan coincidiendo con el código.
 
 ## Complexity Tracking
 
