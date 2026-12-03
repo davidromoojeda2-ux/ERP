@@ -531,4 +531,4 @@ Botón "pulsar para hablar"
 | 011 | Remuneraciones: esquemas fijo, porcentaje o mixto; políticas de comisión como datos versionados; devengos solo de inserción; planilla legal fuera del ERP | Propuesta (validar con contador) |
 | 012 | Autenticación del vendedor en cada venta con PIN propio (o biometría en su teléfono), verificación de un solo uso ligada al carrito y constancia firmada en contingencia | Propuesta |
 | 013 | [Desarrollo guiado por especificaciones con GitHub Spec Kit](adr/ADR-013-spec-driven-development-spec-kit.md) | Aceptada |
-| 014 | [Perfiles configurables con permisos por módulo y acción en `identity`; Keycloak solo autentica](adr/ADR-014-perfiles-configurables.md) | Propuesta |
+| 014 | [Perfiles configurables con permisos por módulo y acción en `identity`; Keycloak solo autentica](adr/ADR-014-perfiles-configurables.md) | Aceptada |

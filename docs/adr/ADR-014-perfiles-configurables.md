@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | Propuesta |
+| Estado | Aceptada |
 | Fecha | 2026-12-03 |
 | Requisitos | RF-SEC-02..05, RF-SEC-15..20, CU-19, RN-23..28, RNF-22 |
 
@@ -29,7 +29,7 @@ Se elige **perfiles y permisos en el módulo `identity`**, con Keycloak limitado
 - Un permiso sensible agrega al usuario al grupo de Keycloak que exige TOTP.
 - El Administrador puede designar a otros usuarios para administrar perfiles, por sucursal (RF-SEC-20). La designación no se puede volver a delegar, y un designado nunca otorga más de lo que tiene (RN-28), lo que evita la escalada de privilegios.
 
-Queda en "Propuesta" hasta que el `arquitecto` y el responsable del proyecto la validen antes del Sprint 3, junto con ADR-004 (Keycloak + BFF).
+Aceptada por la persona responsable del proyecto el 3 de diciembre de 2026, incluida la regla de que solo el Administrador designa a quién más administra perfiles. ADR-004 (Keycloak + BFF) sigue en "Propuesta"; si cambiara el proveedor de identidad, esta decisión se mantiene porque Keycloak solo autentica.
 
 ## Consecuencias
 - Más fácil: cambiar permisos sin desplegar; probar automáticamente que todo puerto de entrada declara su permiso; armar menú y botones desde una sola respuesta; auditar cada cambio.
