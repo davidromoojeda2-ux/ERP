@@ -249,12 +249,27 @@ package identity {
     branches: Set<BranchId>
     pinHash: String
   }
-  class Role {
+  class Profile <<AggregateRoot>> {
+    id: ProfileId
     name: String
+    system: boolean
+    status: ProfileStatus
+    version: int
   }
   class Permission {
     code: String
-    limit: BigDecimal
+    moduleCode: String
+    action: Action
+    sensitive: boolean
+  }
+  class ProfileLimit {
+    limitType: LimitType
+    value: BigDecimal
+  }
+  class UserProfile {
+    branchId: BranchId
+    assignedBy: UserId
+    assignedAt: Instant
   }
   class Device {
     id: DeviceId
@@ -361,8 +376,10 @@ Warranty "1" *-- "0..*" Claim
 Claim "1" --> "1" ServiceOrder
 ServiceOrder "*" --> "0..1" InventoryUnit
 ServiceOrder "1" *-- "0..*" PartUsage
-User "*" --> "*" Role
-Role "*" --> "*" Permission
+User "1" *-- "0..*" UserProfile : por sucursal
+UserProfile "*" --> "1" Profile
+Profile "*" --> "*" Permission
+Profile "1" *-- "0..*" ProfileLimit
 User "1" --> "0..*" Device : opera
 Sale "1" *-- "1..*" SaleSeller
 SaleSeller "*" --> "1" Employee

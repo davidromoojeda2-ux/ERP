@@ -53,7 +53,7 @@ Plataforma para una tienda de celulares, computadoras, componentes y accesorios 
 | RMV | Remuneración mínima vital vigente en Perú (parámetro del sistema, no un valor fijo en el código). |
 | Autenticación del vendedor | Verificación, en cada venta, de que el vendedor a quien se atribuye la venta está presente y la acepta (PIN de vendedor o biometría en su propio dispositivo). Vale solo para esa venta. |
 | Comisión ganada | Comisión de ventas confirmadas por el servidor, ya descontadas las reversiones. Las ventas de contingencia aún no sincronizadas se muestran aparte como comisión pendiente. |
-| Perfil | Conjunto de módulos y acciones permitidas, con sus límites por monto, que el Administrador define y asigna a usuarios por sucursal (en el código, "rol"). Cuando este documento dice "límite del rol" se refiere al límite del perfil. |
+| Perfil | Conjunto de módulos y acciones permitidas, con sus límites por monto, que el Administrador define y asigna a usuarios por sucursal (reemplaza al término "rol" de versiones anteriores). |
 | Módulo (de la interfaz) | Área funcional del ERP o de la app que aparece en el menú: Catálogo, Inventario, Compras, Ventas y POS, Caja, Garantías, Servicio técnico, Finanzas, Personal y remuneraciones, Reportes, Auditoría, Administración. |
 | Acción | Operación que un perfil puede hacer dentro de un módulo: ver, crear, editar, eliminar, anular, aprobar, exportar, imprimir o una propia del módulo (aplicar descuento, abrir caja, resolver conflicto…). Se guarda como permiso `recurso:acción`. |
 
@@ -158,7 +158,7 @@ Prioridad **MoSCoW**: **M** = debe (MVP), **S** = debería, **C** = podría, **W
 | RF-POS-01 | Registrar clientes (DNI/RUC/CE) con validación de formato; consulta opcional a servicio externo de padrón. | M | 9 |
 | RF-POS-02 | Abrir y cerrar caja con arqueo y diferencias. | M | 9 |
 | RF-POS-03 | Vender desde la app Kotlin: buscar o escanear, agregar, exigir escaneo de serie en productos serializados. | M | 9 |
-| RF-POS-04 | Aplicar descuentos según límites del rol (RF-SEC-05). | M | 9 |
+| RF-POS-04 | Aplicar descuentos según los límites del perfil (RF-SEC-05). | M | 9 |
 | RF-POS-05 | Pagos mixtos: efectivo, tarjeta (terminal externo), transferencia y billeteras QR. | M | 9 |
 | RF-POS-06 | Cotizaciones y separación de productos (reserva). | S | 9 |
 | RF-POS-07 | Imprimir ticket en impresora térmica Bluetooth/red y enviar comprobante por correo/WhatsApp. | M | 10 |
@@ -219,7 +219,7 @@ Prioridad **MoSCoW**: **M** = debe (MVP), **S** = debería, **C** = podría, **W
 | RF-VOZ-05 | Consultar garantía ("garantía de la serie …" o "del IMEI …"). | S | 13 |
 | RF-VOZ-06 | Quitar ítems, cambiar cantidad, vaciar carrito. | M | 13 |
 | RF-VOZ-07 | Iniciar cobro y elegir medio de pago ("cobrar en efectivo"); **la confirmación final siempre es táctil**. | M | 13 |
-| RF-VOZ-08 | Descuentos por voz solo dentro del límite del rol y con confirmación táctil. | S | 13 |
+| RF-VOZ-08 | Descuentos por voz solo dentro del límite del perfil y con confirmación táctil. | S | 13 |
 | RF-VOZ-09 | Mostrar la transcripción y la interpretación antes de ejecutar; permitir corregir. | M | 13 |
 | RF-VOZ-10 | Funcionar sin conexión con reconocimiento en el dispositivo y gramática local. | S | 13 |
 | RF-VOZ-11 | Comandos conversacionales abiertos con asistente IA (requiere conexión). | C | 19 |
@@ -432,7 +432,7 @@ Actor: Técnico. Ver estados en RF-SRV-02 y `uml/09-estado-orden-servicio.puml`.
 | RN-03 | La garantía de venta inicia en la fecha de entrega al cliente; su duración es la de la política vigente al momento de la venta. |
 | RN-04 | Si "extender por reparación" está activo, el fin de la garantía se mueve tantos días como la unidad estuvo `EN_SERVICIO` por reclamo. |
 | RN-05 | Una garantía `POR_VENCER` es la que tiene ≤ 30 días restantes (parámetro). |
-| RN-06 | Descuentos > límite del rol requieren autorización de un usuario con límite suficiente. |
+| RN-06 | Descuentos > límite del perfil requieren autorización de un usuario con límite suficiente. |
 | RN-07 | Las devoluciones generan nota de crédito; nunca se elimina un comprobante. |
 | RN-08 | Cada dispositivo POS recibe bloques de numeración de contingencia exclusivos; un número no se reutiliza. |
 | RN-09 | Los comandos de voz nunca confirman un pago, una anulación ni un descuento sin confirmación táctil. |

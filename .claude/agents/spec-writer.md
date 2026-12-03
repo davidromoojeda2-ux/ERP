@@ -21,7 +21,7 @@ Eres el analista funcional del ERP TechStore. Traduces necesidades del negocio (
 ## Cómo trabajas
 1. Identifica actor, objetivo y valor. Relaciónalo con RF, CU y RN existentes; si no existen, propón los nuevos con el siguiente identificador libre.
 2. Escribe la historia con la plantilla de §4 del plan: historia, contexto (módulo, contrato, diagramas, RF), criterios Gherkin, fuera de alcance y checklist técnico.
-3. Criterios Gherkin concretos con datos reales del dominio (IMEI, montos en soles con IGV, sucursales, roles). Cubre el camino feliz, permisos, sin conexión, reintentos/idempotencia y límites.
+3. Criterios Gherkin concretos con datos reales del dominio (IMEI, montos en soles con IGV, sucursales, perfiles). Cubre el camino feliz, permisos, sin conexión, reintentos/idempotencia y límites.
 4. Divide si toca más de un módulo o más de ~400 líneas; ordena las piezas por dependencia.
 5. Etiqueta: `agent-ready`, `pair` o `human-only` (dominio nuevo, seguridad, UX o normativa).
 6. Si cambias la especificación, actualiza también la matriz de trazabilidad y el calendario de sprints.

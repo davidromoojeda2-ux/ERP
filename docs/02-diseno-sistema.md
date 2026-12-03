@@ -158,7 +158,7 @@ Diagramas: `uml/12-secuencia-autenticacion.puml`, `uml/02-componentes.puml`.
 | Sesión de turno POS | Tras un login completo, el cajero desbloquea con **PIN de 6 dígitos** durante máximo 12 h. El PIN se verifica en línea; en contingencia, contra un hash Argon2 entregado al dispositivo y cifrado. 5 intentos fallidos → bloqueo local. |
 | Vendedor en cada venta | **Paso obligatorio antes de confirmar cada venta** (RF-SEC-13): cada vendedor al que se atribuye se identifica (lista de la sucursal o fotocheck QR) y teclea su PIN de vendedor; en su propio teléfono, biometría del sistema. No reutiliza la sesión del cajero: aunque sea la misma persona, vuelve a autenticarse. Detalle en §3.3. |
 | Integraciones | Client Credentials con alcances mínimos (OSE webhook, futuros socios). |
-| MFA | TOTP obligatorio para roles administrativos (política de Keycloak por grupo). |
+| MFA | TOTP obligatorio para quien tenga un perfil con acciones sensibles (RF-SEC-02, RF-SEC-18; política de Keycloak por grupo). |
 
 **Registro de dispositivos:** cada POS se da de alta con un código de un solo uso emitido por un administrador. El dispositivo genera un par de claves en Android Keystore (no exportable), registra la clave pública y firma cada lote de sincronización. Se puede revocar al instante; un dispositivo revocado recibe `401` y borra sus datos locales. Opcional: Play Integrity API para detectar dispositivos alterados.
 
@@ -222,7 +222,7 @@ Diagrama: `uml/05-secuencia-venta-pos.puml`.
 ### 3.4 Protección de datos y plataforma
 - TLS en todo; HSTS; cabeceras de seguridad en Nginx; rate limiting por IP y por usuario.
 - Cifrado en reposo: disco del servidor, base local de la app con SQLCipher, backups cifrados.
-- Datos personales mínimos; consentimiento registrado (Ley 29733); enmascarado de DNI/teléfono en reportes para roles que no lo necesitan.
+- Datos personales mínimos; consentimiento registrado (Ley 29733); enmascarado de DNI/teléfono en reportes para perfiles que no lo necesitan.
 - Sueldos y comisiones: columnas de montos cifradas a nivel de aplicación, acceso solo con permisos de `payroll:*` y auditoría de cada lectura de la liquidación.
 - Secretos en variables de entorno cifradas (sops/age) o Vault; rotación de credenciales de OSE y pasarela.
 - Auditoría encadenada por hash (cada registro incluye el hash del anterior), exportada diariamente a almacenamiento inmutable (MinIO con object lock).
@@ -250,7 +250,7 @@ Diagrama: `uml/05-secuencia-venta-pos.puml`.
 | Comprobante electrónico | ✅ contingencia | Bloque de numeración disponible |
 | Pago en efectivo / tarjeta con terminal autónomo | ✅ | — |
 | Billeteras QR / transferencias | ⚠️ | "Pendiente de verificación"; el supervisor concilia luego |
-| Descuentos | ✅ hasta el límite del rol | Autorización de supervisor con PIN/QR local |
+| Descuentos | ✅ hasta el límite del perfil | Autorización de supervisor con PIN/QR local |
 | Anulaciones, cambios de precio, alta de usuarios | ❌ | Requieren servidor |
 | Consultar garantías | ✅ | Garantías de unidades vendidas en la sucursal (caché) |
 | Conteos y recepciones | ✅ | Se validan al sincronizar |

@@ -240,7 +240,7 @@ playwright install chromium
 | Uso | Cómo |
 |---|---|
 | Prototipos v2 (ya disponible) | `python tests/prototipos/verificar_prototipos.py`: levanta su propio servidor, abre las 9 pantallas en Chromium sin interfaz y guarda capturas en `tests/prototipos/capturas/` |
-| Pruebas de humo del ERP web (desde el Sprint 3) | Mismo patrón contra `ng serve` o el entorno de staging: inicio de sesión de prueba, menú por rol, pantallas sin errores de consola |
+| Pruebas de humo del ERP web (desde el Sprint 3) | Mismo patrón contra `ng serve` o el entorno de staging: inicio de sesión de prueba, menú y acciones según el perfil, pantallas sin errores de consola |
 | E2E de casos de uso críticos | CU-01 venta con IMEI, CU-05 consulta de garantía, CU-14 orden de servicio, CU-16 liquidación (un vendedor fijo, uno por porcentaje y uno mixto, con una devolución), CU-17 autenticación del vendedor (PIN correcto, PIN errado cinco veces, verificación caducada, venta compartida) y CU-18 comisión ganada individual (un vendedor no ve la de otro); datos semilla del backend con Testcontainers |
 | Capturas para la Review | El subagente `qa-engineer` adjunta las capturas al PR |
 
