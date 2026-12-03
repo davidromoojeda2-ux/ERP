@@ -65,7 +65,8 @@ Un monorepo permite que un solo cambio de contrato actualice backend, cliente An
 | C. Web Angular | Frontend | `angular-implementer` ×1–2 | Pantallas del ERP desde el sistema de diseño |
 | D. App Kotlin | Android | `android-implementer` ×1–2 | POS, inventario, sincronización, voz, proyecciones |
 | E. Calidad | QA | `qa-engineer`, `reviewer` | Pruebas E2E, contrato, carga, resiliencia |
-| F. Producto y diseño | PO + diseño | `spec-writer` | Historias con criterios, prototipos Figma |
+| F. Producto y diseño | PO + diseño | `analista-requisitos`, `spec-writer`, `ux-designer` | Requisitos levantados y validados, documentos coherentes, historias con criterios, prototipos Figma |
+| G. Arquitectura y modelamiento | Tech Lead | `arquitecto`, `disenador-sistema`, `contract-designer` | Arquitectura por fase, ADR, modelos de dominio y datos, UML, contratos |
 
 ### 3.1 Ritmo dentro de un sprint
 ```text
@@ -139,7 +140,7 @@ Desde el 3 de diciembre de 2026 el desarrollo es guiado por especificaciones con
 | Especificar | `/speckit-specify` con `-ShortName <id>-<slug>` | `spec-writer` | `spec.md`: historia, contexto, escenarios Gherkin con ID, fuera de alcance |
 | Aclarar (si hay dudas) | `/speckit-clarify` | `spec-writer` + negocio | Preguntas respondidas dentro de `spec.md` |
 | **Aprobar** | — | Persona | Especificación aprobada (aviso en Slack) |
-| Planificar | `/speckit-plan` | `arquitecto`, `contract-designer` | `plan.md`, contrato, modelo de datos, verificación de la constitución |
+| Planificar | `/speckit-plan` | `arquitecto`, `disenador-sistema`, `contract-designer` | `plan.md`, contrato, modelo de datos (`data-model.md`), verificación de la constitución |
 | Dividir | `/speckit-tasks` | `arquitecto` | `tasks.md` ordenado por dependencias |
 | Revisar coherencia | `/speckit-analyze` | `reviewer` | Informe sin contradicciones entre especificación, plan y tareas |
 | Implementar | `/speckit-implement` dentro de `/historia` | Implementadores | Un commit atómico por tarea en `feat/<historia>` |
@@ -153,7 +154,9 @@ La constitución (`.specify/memory/constitution.md`) resume los principios no ne
 ### 5.1 Subagentes especializados (`.claude/agents/`)
 | Agente | Rol | Herramientas permitidas |
 |---|---|---|
-| `arquitecto` | Decisiones técnicas transversales, ADRs, nuevos módulos, división del trabajo por módulo | Lectura de todo; escritura en `docs/` |
+| `analista-requisitos` | Levantamiento con método (cuestionarios, entrevistas, talleres, observación, análisis documental, validación), RF/RNF/CU/RN en `docs/01` y revisión y normalización de la coherencia entre documentos | Lectura de todo; escritura en `docs/` y `docs/levantamiento/` |
+| `arquitecto` | Arquitectura de cada proyecto o fase (atributos de calidad, ADD, C4, riesgos, funciones de aptitud), decisiones técnicas transversales, ADRs, nuevos módulos, división del trabajo por módulo | Lectura de todo; escritura en `docs/` |
+| `disenador-sistema` | Diseño detallado: modelo de dominio y de datos, eventos, estados, secuencias y UML; `data-model.md` de cada historia | Lectura de todo; escritura en `docs/02`, `docs/uml/` y `specs/` |
 | `spec-writer` | Convierte una necesidad en historia con Gherkin, contrato propuesto y casos borde | Lectura de docs y contratos; escritura en la especificación |
 | `contract-designer` | Propone cambios OpenAPI/eventos coherentes con el estilo existente | Lectura/escritura en `contracts/` |
 | `backend-implementer` | Implementa un caso de uso hexagonal con pruebas | Edición en `backend/`, Gradle, Docker (Testcontainers) |
@@ -177,6 +180,10 @@ Definiciones en `.claude/agents/*.md` (creadas el 3 de diciembre de 2026). Los r
 | `/feature-android <nombre>` | Módulo Gradle con pantalla Compose, ViewModel, repositorio offline-first y pruebas |
 | `/historia <id>` | Lee la historia (`specs/<NNN>-<id>-<slug>/` y, si existe, el issue), sigue el flujo de Spec Kit, crea rama/worktree, implementa, ejecuta pruebas y abre PR (solo la invoca una persona) |
 | `/adr <número o título>` | Registro de decisión en `docs/adr/` y fila en la tabla de ADRs del diseño |
+| `/levantar-requisitos <proceso>` | Plan de levantamiento, mapa de interesados y, desde plantillas, cuestionario, guía de entrevista, taller, ficha de observación y acta de validación en `docs/levantamiento/`; requisitos trazables en `docs/01` |
+| `/revisar-consistencia [alcance]` | Informe de inconsistencias (IDs, glosario, valores, calendario, diseño, comandos, versiones) y su corrección en commits atómicos |
+| `/modelar-sistema <historia o flujo>` | Modelo de dominio y de datos, eventos, estados y secuencias en `docs/02`, `docs/uml` (con SVG) y `data-model.md` |
+| `/disenar-arquitectura <proyecto o fase>` | Escenarios de atributos de calidad, iteraciones ADD, vistas C4 y de despliegue, evaluación de riesgos, funciones de aptitud y ADR |
 | `dominio-techstore` | Referencia de reglas de negocio y convenciones; la cargan todos los agentes |
 
 Están en `.claude/skills/<nombre>/SKILL.md`, junto con las `speckit-*` de Spec Kit (§4.1), que se actualizan con `specify` y no se editan a mano. Se suman a las ya instaladas: `frontend-design` y `webapp-testing` (anthropics/skills) y las generales de Claude Code (`code-review`, `security-review`, `simplify`, `superpowers:test-driven-development`, `superpowers:systematic-debugging`, `superpowers:writing-plans`).

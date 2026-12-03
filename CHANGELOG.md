@@ -9,6 +9,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - Perfiles configurables: el Administrador define qué módulos ve cada perfil y qué acciones puede hacer en ellos (RF-SEC-15..19, CU-19, RN-23..27, RNF-22, ADR-014).
 - El Administrador puede designar a otros usuarios para administrar perfiles, por sucursal y sin escalada de privilegios (RF-SEC-20, RN-28).
 - Componentes reutilizables (`ui` en web, `:core:designsystem` en la app) y buenas prácticas de código con puertas de calidad en CI (RNF-23, RNF-24).
+- Agente `analista-requisitos` con las skills `/levantar-requisitos` (plan, mapa de interesados, cuestionario, guía de entrevista, taller, observación y acta de validación) y `/revisar-consistencia` (auditoría y normalización entre documentos).
+- Agente `disenador-sistema` con la skill `/modelar-sistema` (dominio, datos, eventos, estados, secuencias y UML) y skill `/disenar-arquitectura` para el `arquitecto` (atributos de calidad, ADD, C4, riesgos y funciones de aptitud).
 
 ### Cambiado
 - Documentación uniformizada: especificación v1.5, diseño v1.3 y plan de orquestación v1.1. "Perfil" reemplaza a "rol"; la autenticación del vendedor y la autorización de supervisor sin conexión pasan al Sprint 12 con la contingencia; el bloqueo del vendedor es por caja con sus eventos; mismos comandos de verificación (con detekt) en `CLAUDE.md`, agentes y plan; `/historia` trabaja desde `specs/`.

@@ -13,12 +13,12 @@ Argumento: id de la historia (`cu-17`) o número del issue (`$ARGUMENTS`). La fu
 1. Si hay repositorio en GitHub, `gh issue view <id> --comments`; si no, la carpeta de la historia. Entre ambos debe haber: historia, contexto (módulo, contrato, diagramas, RF), criterios Gherkin, fuera de alcance y checklist técnico (plantilla de §4 de `docs/03-plan-orquestacion.md`).
 2. Etiqueta `human-only`: no implementes; resume lo que falta decidir y detente. `pair`: propone y deja el PR en borrador.
 3. Si falta algo o toca más de un módulo o más de ~400 líneas, propone cómo dividirla (agente `spec-writer`) y detente.
-4. Busca `specs/*-<id>-*/`. Sin `spec.md`, crea la especificación con `/speckit-specify` (agente `spec-writer`), avisa en Slack que está lista para aprobar y **detente hasta que una persona la apruebe**.
+4. Busca `specs/*-<id>-*/`. Si la necesidad no está clara o faltan datos del negocio, pide primero el levantamiento a `analista-requisitos` (`/levantar-requisitos`). Sin `spec.md`, crea la especificación con `/speckit-specify` (agente `spec-writer`), avisa en Slack que está lista para aprobar y **detente hasta que una persona la apruebe**.
 
 ## 2. Preparar
 - Rama `feat/<id>-<slug>` (la misma del nombre de la carpeta de `specs/`) en un worktree propio. Nunca trabajes en `main`.
 - Comprueba que nadie más tenga abierto trabajo sobre el mismo módulo (un agente por conjunto de archivos).
-- Con la especificación aprobada: `/speckit-plan` (agentes `arquitecto` y `contract-designer`), `/speckit-tasks` y `/speckit-analyze`. Corrige toda contradicción antes de implementar.
+- Con la especificación aprobada: `/speckit-plan` (agentes `arquitecto`, `disenador-sistema` para `data-model.md` y diagramas, y `contract-designer`), `/speckit-tasks` y `/speckit-analyze`. Corrige toda contradicción antes de implementar.
 
 ## 3. Implementar según el área
 | Área | Agente | Skill |
@@ -34,6 +34,7 @@ Ejecuta las tareas con `/speckit-implement` en el orden de `tasks.md`, marcando 
 
 ## 4. Verificar
 - Agente `qa-engineer`: completa pruebas faltantes, ejecuta E2E y capturas.
+- Si la historia cambió documentos o diagramas, `/revisar-consistencia` sobre lo tocado.
 - Agente `reviewer` y, si toca autenticación, permisos, PIN, firma o datos personales, `security-reviewer`.
 - Corrige los hallazgos importantes antes de abrir el PR.
 

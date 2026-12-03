@@ -12,7 +12,9 @@ ERP omnicanal para una tienda de tecnología en Perú. Fase 1: sistema interno (
 ## Agentes (`.claude/agents/`) y skills (`.claude/skills/`)
 | Necesidad | Agente | Skills |
 |---|---|---|
-| Decisión técnica, módulo nuevo, dividir trabajo | `arquitecto` | `adr`, `dominio-techstore` |
+| Levantar requisitos (cuestionarios, entrevistas, talleres), revisar y normalizar la coherencia de los documentos | `analista-requisitos` | `levantar-requisitos`, `revisar-consistencia` |
+| Arquitectura de un proyecto o fase, decisión técnica, módulo nuevo, dividir trabajo | `arquitecto` | `disenar-arquitectura`, `adr`, `dominio-techstore` |
+| Modelo de dominio y de datos, eventos, estados, secuencias y UML | `disenador-sistema` | `modelar-sistema`, `revisar-consistencia` |
 | Historia con criterios Gherkin | `spec-writer` | `dominio-techstore` |
 | Contrato OpenAPI o evento | `contract-designer` | `endpoint` |
 | Backend | `backend-implementer` | `nuevo-modulo`, `nuevo-caso-uso`, `endpoint` |

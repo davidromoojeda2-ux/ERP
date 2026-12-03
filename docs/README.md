@@ -62,7 +62,7 @@ Concepto «etiqueta técnica»: máscara verde de circuito, etiqueta amarilla so
 
 Para verlas o volver a capturarlas: `python -m http.server 4173 --directory prototipos-v2` y abrir `http://localhost:4173/`. Cada HTML incluye el script de captura de Figma, cuya barra permite recapturar a mano.
 
-**Agentes y skills de desarrollo:** 11 agentes en `.claude/agents/` (arquitecto, spec-writer, contract-designer, backend-implementer, angular-implementer, android-implementer, qa-engineer, reviewer, security-reviewer, devops-agent, ux-designer) y 8 skills de proyecto en `.claude/skills/` (dominio-techstore, nuevo-modulo, nuevo-caso-uso, endpoint, pantalla-crud, feature-android, historia, adr), más las `speckit-*` de Spec Kit y las importadas `frontend-design` y `webapp-testing`. Las reglas globales están en `CLAUDE.md`; detalle en §5 del [plan de orquestación](03-plan-orquestacion.md).
+**Agentes y skills de desarrollo:** 13 agentes en `.claude/agents/` (analista-requisitos, arquitecto, disenador-sistema, spec-writer, contract-designer, backend-implementer, angular-implementer, android-implementer, qa-engineer, reviewer, security-reviewer, devops-agent, ux-designer) y 12 skills de proyecto en `.claude/skills/` (dominio-techstore, levantar-requisitos, revisar-consistencia, disenar-arquitectura, modelar-sistema, nuevo-modulo, nuevo-caso-uso, endpoint, pantalla-crud, feature-android, historia, adr), más las `speckit-*` de Spec Kit y las importadas `frontend-design` y `webapp-testing`. Las reglas globales están en `CLAUDE.md`; detalle en §5 del [plan de orquestación](03-plan-orquestacion.md).
 
 **Pruebas en navegador** (Playwright para Python + Chromium, ver §5.6 del [plan de orquestación](03-plan-orquestacion.md)):
 
