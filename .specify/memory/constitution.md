@@ -33,9 +33,9 @@ Las vistas se arman con componentes compartidos: librería `ui` en la web y `:co
 
 ## Flujo de trabajo
 
-1. **Especificar:** `/speckit-specify` con `-ShortName <id>-<slug>` (por ejemplo `cu-17-verificar-vendedor`) crea `specs/<NNN>-<id>-<slug>/spec.md`. Agente `spec-writer`. Usa `/speckit-clarify` si hay ambigüedades.
+1. **Especificar:** `/speckit-specify` con `-ShortName <id>-<slug>` (por ejemplo `cu-17-verificar-vendedor`) crea `specs/<NNN>-<id>-<slug>/spec.md`. Agente `spec-writer`. Usa `/speckit-clarify` si hay ambigüedades; si faltan datos del negocio, antes `analista-requisitos` hace el levantamiento (`/levantar-requisitos`).
 2. **Aprobar:** una persona aprueba la especificación.
-3. **Planificar:** `/speckit-plan` (agentes `arquitecto` y `contract-designer`): módulos, contrato, eventos, datos, riesgos y verificación de esta constitución.
+3. **Planificar:** `/speckit-plan` (agentes `arquitecto`, `disenador-sistema` y `contract-designer`): módulos, contrato, eventos, datos, riesgos y verificación de esta constitución.
 4. **Dividir:** `/speckit-tasks`; luego `/speckit-analyze` para comprobar coherencia entre especificación, plan y tareas.
 5. **Implementar:** `/speckit-implement` dentro de `/historia`, en la rama `feat/<historia>`, una tarea por commit atómico con Conventional Commits.
 6. **Revisar:** `reviewer` (y `security-reviewer` si aplica) verifica que el código cumpla la especificación y esta constitución.
@@ -45,12 +45,12 @@ Las vistas se arman con componentes compartidos: librería `ui` en la web y `:co
 - CI obligatorio para fusionar; máximo dos intentos ante fallas, después se detiene y se escala a una persona.
 - `main` protegida; solo se fusiona por PR aprobado por una persona. Versiones SemVer con etiqueta y `CHANGELOG.md`.
 - Avisos por Slack en `#techstore-avisos`: especificación lista para aprobar, PR listo, bloqueo, CI fallido tras el segundo intento, cierre de sprint.
-- La documentación y los diagramas se actualizan cuando cambia el comportamiento o el diseño.
+- La documentación y los diagramas se actualizan cuando cambia el comportamiento o el diseño, y se mantienen coherentes entre sí (`/revisar-consistencia` al cerrar cada sprint).
 
 ## Gobierno
 
 Esta constitución prevalece sobre cualquier otra práctica en el flujo de Spec Kit. Cambiarla exige un PR con justificación, aprobación humana, nueva versión (SemVer: MAJOR si elimina o redefine un principio, MINOR si agrega uno, PATCH si aclara) y, si afecta la arquitectura, un ADR. Todo plan incluye una verificación explícita contra estos principios y todo PR la revisa.
 
-**Versión**: 1.1.0 | **Ratificada**: 2026-12-03 | **Última modificación**: 2026-12-03
+**Versión**: 1.1.1 | **Ratificada**: 2026-12-03 | **Última modificación**: 2026-12-03
 
-Historial: 1.1.0 agrega el principio IX (componentes reutilizables y buenas prácticas) y precisa el VI con perfiles configurables por módulo y acción (ADR-014).
+Historial: 1.1.1 aclara el flujo con los agentes `analista-requisitos` y `disenador-sistema` y la revisión de coherencia al cerrar cada sprint. 1.1.0 agrega el principio IX (componentes reutilizables y buenas prácticas) y precisa el VI con perfiles configurables por módulo y acción (ADR-014).
