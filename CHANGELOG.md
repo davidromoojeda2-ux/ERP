@@ -1,0 +1,13 @@
+# Changelog
+
+Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones con [SemVer](https://semver.org/lang/es/). Las entradas se escriben a partir de los Conventional Commits de cada versión.
+
+## [Sin publicar]
+
+## [0.1.0] - 2026-12-03
+### Agregado
+- Especificación técnica v1.4, diseño del sistema v1.2, plan de orquestación y dirección visual v2.
+- Diagramas UML en PlantUML con sus SVG.
+- Prototipos v2 (ERP web, POS y app) verificados con Playwright para Python y capturados a Figma, incluidas las pantallas "¿Quién vendió?" y "Mis comisiones".
+- Agentes y skills de desarrollo en `.claude/`, reglas en `CLAUDE.md`.
+- Reglas de versionado, commits atómicos, tope de dos intentos en CI/CD y avisos por Slack (`#techstore-avisos`) con hooks de Claude Code.

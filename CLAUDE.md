@@ -1,0 +1,52 @@
+# TechStore, reglas para agentes
+
+ERP omnicanal para una tienda de tecnología en Perú. Fase 1: sistema interno (ERP web Angular, app Kotlin para POS, inventario y proyecciones, backend Spring Boot + Spring Modulith). El e-commerce viene después.
+
+## Documentos que mandan
+- `docs/01-especificacion-tecnica.md`: requisitos (RF, RNF), casos de uso (CU), reglas (RN), calendario.
+- `docs/02-diseno-sistema.md`: módulos, eventos, datos, seguridad, offline, ADRs.
+- `docs/03-plan-orquestacion.md`: streams, agentes, skills, definición de historia lista para agente.
+- `docs/04-direccion-visual-v2.md` y `prototipos-v2/`: diseño visual y prototipos (enlaces Figma en `docs/README.md`).
+- `docs/uml/`: diagramas PlantUML; regenera el SVG al editar uno.
+
+## Agentes (`.claude/agents/`) y skills (`.claude/skills/`)
+| Necesidad | Agente | Skills |
+|---|---|---|
+| Decisión técnica, módulo nuevo, dividir trabajo | `arquitecto` | `adr`, `dominio-techstore` |
+| Historia con criterios Gherkin | `spec-writer` | `dominio-techstore` |
+| Contrato OpenAPI o evento | `contract-designer` | `endpoint` |
+| Backend | `backend-implementer` | `nuevo-modulo`, `nuevo-caso-uso`, `endpoint` |
+| Web Angular | `angular-implementer` | `pantalla-crud`, `frontend-design`, `webapp-testing` |
+| App Kotlin | `android-implementer` | `feature-android` |
+| Pruebas y bugs | `qa-engineer` | `webapp-testing` |
+| Revisión de código | `reviewer` | `dominio-techstore` |
+| Revisión de seguridad | `security-reviewer` | `dominio-techstore` |
+| Infraestructura y CI/CD | `devops-agent` | `dominio-techstore` |
+| Prototipos y Figma | `ux-designer` | `frontend-design`, `webapp-testing` |
+Una historia de punta a punta: `/historia <id>`.
+
+## Reglas que no se negocian
+- Contrato primero: nada de endpoints o campos que no estén en `contracts/`.
+- Límites de módulo: solo API pública o eventos; el dominio no depende de Spring ni JPA.
+- Dinero con `BigDecimal`/`Money`, IGV 18 % incluido en el precio, zona `America/Lima`.
+- Permiso en la capa de aplicación, filtro por sucursal, auditoría en acciones sensibles, idempotencia en lo reintentable.
+- Cada venta exige la autenticación de cada vendedor atribuido (RF-SEC-13); el PIN nunca se dicta por voz ni se guarda en claro.
+- La app es offline-first: lee de Room y escribe operaciones sincronizables.
+- Un agente por conjunto de archivos; cada uno en su rama `feat/<historia>`. Nadie fusiona a `main` sin aprobación humana.
+- Secretos fuera del repo; no leas ni copies archivos `.env` reales.
+
+## Versionado, CI/CD y avisos
+- **Todo va versionado en git.** Ramas `feat/<historia>`, `fix/<id>`, `chore/<tema>` desde `main`; `main` protegida y solo recibe PR aprobados por una persona. Versiones con SemVer y etiquetas `vX.Y.Z`; cada versión agrega su entrada en `CHANGELOG.md`.
+- **Commits atómicos.** Un commit = un cambio lógico que compila y pasa sus pruebas; no mezcles refactor, formato y funcionalidad. Mensajes con Conventional Commits (`feat(sales): ...`, `fix(sync): ...`, `docs: ...`, `test: ...`, `chore: ...`) e id de historia cuando exista. Un PR por historia; si crece, divídelo.
+- **CI/CD: máximo dos intentos.** Si un pipeline falla, haz como mucho dos intentos en total (el original y una corrección o reintento justificado). Si el segundo también falla: detente, no reintentes en bucle, deja el diagnóstico en el PR y avisa en Slack para que decida una persona. Nunca desactives pruebas ni verificaciones para que pase.
+- **Avisos siempre por Slack**, estés o no conectado, al canal privado `#techstore-avisos` (ID `C0CP39JN1CM`): fin de una tarea o historia, bloqueo o pregunta pendiente, PR listo para revisar, CI fallido tras el segundo intento, despliegue hecho o fallido. Los hooks `Notification` y `Stop` de `.claude/settings.json` ya avisan con `tools/notify/slack-notify.ps1`; para un aviso propio: `powershell -NoProfile -File tools/notify/slack-notify.ps1 -Text "..."` (o `slack_send_message` al canal). Mensajes cortos, sin secretos, tokens ni datos personales.
+
+## Definición de terminado
+- Criterios Gherkin cubiertos por pruebas que pasan; comandos ejecutados y su salida en el PR.
+- Backend: `./gradlew test` con verificación de módulos. Web: `npm run lint`, `npm test`. App: `./gradlew testDebugUnitTest ktlintCheck`.
+- Si se tocaron pantallas: `python tests/prototipos/verificar_prototipos.py` o la prueba de navegador equivalente.
+- Documentación y diagramas actualizados cuando cambia el comportamiento o el diseño.
+- Historia en commits atómicos con Conventional Commits, CI en verde (máximo dos intentos) y aviso enviado a `#techstore-avisos`.
+
+## Entorno local
+Windows con PowerShell y Git Bash; usa `gradlew.bat` si `./gradlew` no corre. Git está en `D:\dev\git` (si `git` no aparece en el PATH de la sesión, usa `D:\dev\git\cmd\git.exe`). El webhook de Slack va en la variable de usuario `TECHSTORE_SLACK_WEBHOOK_URL`, nunca en el repo. Pruebas de navegador: `pip install playwright` y `playwright install chromium`.
