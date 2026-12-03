@@ -1,22 +1,22 @@
 ---
 name: historia
-description: Lleva una historia de usuario de TechStore de principio a fin - lee el issue, verifica que esté lista para agente, crea rama y worktree, elige el agente y la skill según el área, implementa con pruebas, revisa y prepara el PR sin fusionarlo. Úsala cuando pidan trabajar una historia o issue concreto (por ejemplo /historia 142).
-argument-hint: <id-del-issue>
+description: Lleva una historia de usuario de TechStore de principio a fin - lee su carpeta specs/ (y el issue, si existe), verifica que esté lista para agente, crea rama y worktree, elige el agente y la skill según el área, implementa con pruebas, revisa y prepara el PR sin fusionarlo. Úsala cuando pidan trabajar una historia o issue concreto (por ejemplo /historia cu-17 o /historia 142).
+argument-hint: <id-de-historia o número de issue>
 disable-model-invocation: true
 ---
 
 # /historia
 
-Argumento: número del issue (`$ARGUMENTS`).
+Argumento: id de la historia (`cu-17`) o número del issue (`$ARGUMENTS`). La fuente de verdad es `specs/<NNN>-<id>-<slug>/`; el issue de GitHub, cuando exista, solo resume y enlaza (ADR-013).
 
 ## 1. Leer y validar
-1. `gh issue view <id> --comments`. Debe tener: historia, contexto (módulo, contrato, diagramas, RF), criterios Gherkin, fuera de alcance y checklist técnico (plantilla de §4 de `docs/03-plan-orquestacion.md`).
+1. Si hay repositorio en GitHub, `gh issue view <id> --comments`; si no, la carpeta de la historia. Entre ambos debe haber: historia, contexto (módulo, contrato, diagramas, RF), criterios Gherkin, fuera de alcance y checklist técnico (plantilla de §4 de `docs/03-plan-orquestacion.md`).
 2. Etiqueta `human-only`: no implementes; resume lo que falta decidir y detente. `pair`: propone y deja el PR en borrador.
 3. Si falta algo o toca más de un módulo o más de ~400 líneas, propone cómo dividirla (agente `spec-writer`) y detente.
 4. Busca `specs/*-<id>-*/`. Sin `spec.md`, crea la especificación con `/speckit-specify` (agente `spec-writer`), avisa en Slack que está lista para aprobar y **detente hasta que una persona la apruebe**.
 
 ## 2. Preparar
-- Rama `feat/<id>-<slug>` en un worktree propio. Nunca trabajes en `main`.
+- Rama `feat/<id>-<slug>` (la misma del nombre de la carpeta de `specs/`) en un worktree propio. Nunca trabajes en `main`.
 - Comprueba que nadie más tenga abierto trabajo sobre el mismo módulo (un agente por conjunto de archivos).
 - Con la especificación aprobada: `/speckit-plan` (agentes `arquitecto` y `contract-designer`), `/speckit-tasks` y `/speckit-analyze`. Corrige toda contradicción antes de implementar.
 
@@ -39,12 +39,12 @@ Ejecuta las tareas con `/speckit-implement` en el orden de `tasks.md`, marcando 
 
 ## 5. Commits
 - Commits atómicos mientras avanzas: un cambio lógico por commit, que compila y pasa sus pruebas. No mezcles refactor, formato y funcionalidad.
-- Conventional Commits con el id: `feat(sales): exigir verificación del vendedor (#<id>)`, `test(sales): ...`, `docs: ...`.
+- Conventional Commits con el id: `feat(sales): exigir verificación del vendedor (CU-17)`, `test(sales): ...`, `docs: ...`.
 
 ## 6. PR y CI
-- `gh pr create --draft` con: issue, RF/CU/RN, qué cambió, cómo se probó (comandos y resultados), capturas, riesgos y lo que queda fuera.
+- `gh pr create --draft` (si aún no hay remoto, deja la rama lista y avisa) con: carpeta de la historia, issue si existe, RF/CU/RN, qué cambió, cómo se probó (comandos y resultados), capturas, riesgos y lo que queda fuera.
 - Si el CI falla: un solo intento más (corrección o reintento justificado). Si vuelve a fallar, detente, deja el diagnóstico en el PR y avisa en Slack. Nada de reintentos en bucle ni de desactivar pruebas.
 - No fusiones: la aprobación es humana.
 
 ## 7. Avisar
-- Al terminar, al quedar bloqueado o tras el segundo fallo de CI, publica en `#techstore-avisos` (`C0CP39JN1CM`): `powershell -NoProfile -File tools/notify/slack-notify.ps1 -Text "Historia #<id>: <estado> - <enlace al PR>"` o `slack_send_message` al canal. Sin secretos ni datos personales.
+- Al terminar, al quedar bloqueado o tras el segundo fallo de CI, publica en `#techstore-avisos` (`C0CP39JN1CM`): `powershell -NoProfile -File tools/notify/slack-notify.ps1 -Text "Historia <id>: <estado> - <enlace al PR o rama>"` o `slack_send_message` al canal. Sin secretos ni datos personales.
