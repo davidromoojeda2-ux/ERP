@@ -10,6 +10,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - El Administrador puede designar a otros usuarios para administrar perfiles, por sucursal y sin escalada de privilegios (RF-SEC-20, RN-28).
 - Componentes reutilizables (`ui` en web, `:core:designsystem` en la app) y buenas prácticas de código con puertas de calidad en CI (RNF-23, RNF-24).
 - Agente `analista-requisitos` con las skills `/levantar-requisitos` (plan, mapa de interesados, cuestionario, guía de entrevista, taller, observación y acta de validación) y `/revisar-consistencia` (auditoría y normalización entre documentos).
+- ADR-015 (propuesta): despliegue híbrido con Dokploy, balanceo con Traefik y réplicas, base gestionada y un nodo local por tienda para operar el ERP web sin internet; diagrama `uml/14-despliegue-hibrido.puml`.
 - Agente `disenador-sistema` con la skill `/modelar-sistema` (dominio, datos, eventos, estados, secuencias y UML) y skill `/disenar-arquitectura` para el `arquitecto` (atributos de calidad, ADD, C4, riesgos y funciones de aptitud).
 
 ### Cambiado

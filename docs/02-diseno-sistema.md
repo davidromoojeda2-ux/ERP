@@ -501,6 +501,8 @@ Botón "pulsar para hablar"
 ---
 
 ## 11. Despliegue, operación y calidad
+> Propuesta en revisión: ADR-015 cambia este apartado (Dokploy, Traefik con réplicas, segundo nodo, base gestionada y nodo local por tienda; diagrama `uml/14-despliegue-hibrido.puml`). Lo que sigue rige hasta que se acepte.
+
 - **Entornos:** `dev` (Docker Compose local con Testcontainers), `staging` (VPS), `prod` (VPS). Base de datos de producción con réplica en caliente o servicio gestionado si el presupuesto lo permite.
 - **CI/CD (GitHub Actions):** build + pruebas + verificación de módulos + análisis estático (SpotBugs/Detekt/ESLint) + escaneo de dependencias → imagen Docker → despliegue a staging automático → producción con aprobación manual. App: build firmado y publicación en canal interno de pruebas.
 - **Backups:** pgBackRest/WAL-G a almacenamiento S3 externo, PITR, restauración probada cada mes.
@@ -536,3 +538,4 @@ Botón "pulsar para hablar"
 | 012 | Autenticación del vendedor en cada venta con PIN propio (o biometría en su teléfono), verificación de un solo uso ligada al carrito y constancia firmada en contingencia | Propuesta |
 | 013 | [Desarrollo guiado por especificaciones con GitHub Spec Kit](adr/ADR-013-spec-driven-development-spec-kit.md) | Aceptada |
 | 014 | [Perfiles configurables con permisos por módulo y acción en `identity`; Keycloak solo autentica](adr/ADR-014-perfiles-configurables.md) | Aceptada |
+| 015 | [Despliegue híbrido: nube con Dokploy y balanceo, más un nodo local por tienda para operar el ERP sin internet](adr/ADR-015-despliegue-hibrido-dokploy.md) | Propuesta (gerencia y `security-reviewer`) |
