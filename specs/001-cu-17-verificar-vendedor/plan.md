@@ -77,7 +77,7 @@ contracts/
 │                                    # registerSellerBiometricKey, unlockSeller; cambio en confirmSale
 ├── openapi/sync-api.yaml            # branch_sellers, SALE_CREATED.sellerAttestations, SELLER_PIN_ATTEMPT, SELLER_UNLOCK
 ├── events/                          # SellerVerified, SellerVerificationFailed, SellerLocked, SellerUnlocked, SaleConfirmed
-└── fixtures/sale-draft-hash.json    # vector de prueba JCS compartido (R4)
+└── examples/sale-draft-hash.json    # vector de prueba JCS compartido (R4)
 
 backend/src/main/java/com/techstore/
 ├── identity/
