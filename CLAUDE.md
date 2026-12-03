@@ -25,6 +25,12 @@ ERP omnicanal para una tienda de tecnología en Perú. Fase 1: sistema interno (
 | Prototipos y Figma | `ux-designer` | `frontend-design`, `webapp-testing` |
 Una historia de punta a punta: `/historia <id>`.
 
+## Desarrollo guiado por especificaciones (Spec Kit)
+- Rige la constitución `.specify/memory/constitution.md` (ADR-013). Ningún comportamiento se implementa sin `specs/<NNN>-<id>-<slug>/spec.md` aprobado por una persona.
+- Flujo: `/speckit-specify` (con `-ShortName <id>-<slug>`) → aprobación humana → `/speckit-plan` → `/speckit-tasks` → `/speckit-analyze` → `/speckit-implement` dentro de `/historia`. Opcionales: `/speckit-clarify`, `/speckit-checklist`.
+- Si el comportamiento debe cambiar, primero cambia `spec.md` y después el código. Cada escenario lleva su ID y su prueba.
+- Spec Kit v1.4.7 se ejecuta con `specify` (en `%USERPROFILE%\.local\bin`); no edites `.specify/scripts` ni `.claude/skills/speckit-*` a mano: se actualizan con `specify`.
+
 ## Reglas que no se negocian
 - Contrato primero: nada de endpoints o campos que no estén en `contracts/`.
 - Límites de módulo: solo API pública o eventos; el dominio no depende de Spring ni JPA.
@@ -43,6 +49,7 @@ Una historia de punta a punta: `/historia <id>`.
 - **Resumen de sprint:** cada cierre de sprint (viernes, cada dos semanas desde el 15/01/2027) la tarea programada de Windows "TechStore - resumen de sprint" ejecuta `tools/notify/resumen-sprint.ps1`: objetivo del sprint, commits por tipo, versiones etiquetadas, destacados y objetivo del siguiente. Para verlo sin enviar: `-DryRun`; para un sprint concreto: `-Sprint <n>`.
 
 ## Definición de terminado
+- `spec.md`, `plan.md` y `tasks.md` de la historia al día y todas las tareas marcadas.
 - Criterios Gherkin cubiertos por pruebas que pasan; comandos ejecutados y su salida en el PR.
 - Backend: `./gradlew test` con verificación de módulos. Web: `npm run lint`, `npm test`. App: `./gradlew testDebugUnitTest ktlintCheck`.
 - Si se tocaron pantallas: `python tests/prototipos/verificar_prototipos.py` o la prueba de navegador equivalente.

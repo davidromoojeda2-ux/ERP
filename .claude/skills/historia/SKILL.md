@@ -13,10 +13,12 @@ Argumento: número del issue (`$ARGUMENTS`).
 1. `gh issue view <id> --comments`. Debe tener: historia, contexto (módulo, contrato, diagramas, RF), criterios Gherkin, fuera de alcance y checklist técnico (plantilla de §4 de `docs/03-plan-orquestacion.md`).
 2. Etiqueta `human-only`: no implementes; resume lo que falta decidir y detente. `pair`: propone y deja el PR en borrador.
 3. Si falta algo o toca más de un módulo o más de ~400 líneas, propone cómo dividirla (agente `spec-writer`) y detente.
+4. Busca `specs/*-<id>-*/`. Sin `spec.md`, crea la especificación con `/speckit-specify` (agente `spec-writer`), avisa en Slack que está lista para aprobar y **detente hasta que una persona la apruebe**.
 
 ## 2. Preparar
 - Rama `feat/<id>-<slug>` en un worktree propio. Nunca trabajes en `main`.
 - Comprueba que nadie más tenga abierto trabajo sobre el mismo módulo (un agente por conjunto de archivos).
+- Con la especificación aprobada: `/speckit-plan` (agentes `arquitecto` y `contract-designer`), `/speckit-tasks` y `/speckit-analyze`. Corrige toda contradicción antes de implementar.
 
 ## 3. Implementar según el área
 | Área | Agente | Skill |
@@ -28,6 +30,7 @@ Argumento: número del issue (`$ARGUMENTS`).
 | App Kotlin | `android-implementer` | `feature-android` |
 | Infraestructura o CI | `devops-agent` | — |
 El contrato va primero; backend, web y app pueden avanzar en paralelo contra mocks.
+Ejecuta las tareas con `/speckit-implement` en el orden de `tasks.md`, marcando cada una al terminarla. Si una tarea obliga a cambiar el comportamiento, detente y actualiza primero `spec.md`.
 
 ## 4. Verificar
 - Agente `qa-engineer`: completa pruebas faltantes, ejecuta E2E y capturas.

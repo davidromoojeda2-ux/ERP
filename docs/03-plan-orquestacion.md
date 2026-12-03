@@ -126,6 +126,21 @@ Recepción en destino (historia INV-061)
 
 Regla de tamaño: si la historia toca más de un módulo o más de ~400 líneas esperadas, se divide.
 
+### 4.1 Especificación en el repositorio con Spec Kit (ADR-013)
+Desde el 3 de diciembre de 2026 el desarrollo es guiado por especificaciones con **GitHub Spec Kit v1.4.7**. El issue queda como resumen y enlace; la fuente de verdad de cada historia es su carpeta `specs/<NNN>-<id>-<slug>/`:
+
+| Paso | Comando | Responsable | Resultado |
+|---|---|---|---|
+| Especificar | `/speckit-specify` con `-ShortName <id>-<slug>` | `spec-writer` | `spec.md`: historia, contexto, escenarios Gherkin con ID, fuera de alcance |
+| Aclarar (si hay dudas) | `/speckit-clarify` | `spec-writer` + negocio | Preguntas respondidas dentro de `spec.md` |
+| **Aprobar** | — | Persona | Especificación aprobada (aviso en Slack) |
+| Planificar | `/speckit-plan` | `arquitecto`, `contract-designer` | `plan.md`, contrato, modelo de datos, verificación de la constitución |
+| Dividir | `/speckit-tasks` | `arquitecto` | `tasks.md` ordenado por dependencias |
+| Revisar coherencia | `/speckit-analyze` | `reviewer` | Informe sin contradicciones entre especificación, plan y tareas |
+| Implementar | `/speckit-implement` dentro de `/historia` | Implementadores | Un commit atómico por tarea en `feat/<historia>` |
+
+La constitución (`.specify/memory/constitution.md`) resume los principios no negociables de `CLAUDE.md` y todo plan se verifica contra ella. Los requisitos generales (RF, RNF, CU, RN) siguen en `docs/01`; la carpeta de la historia los cita por ID. El piloto es CU-17 (autenticación del vendedor) antes del Sprint 1.
+
 ---
 
 ## 5. Agentes y herramientas

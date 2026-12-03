@@ -4,6 +4,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 
 ## [Sin publicar]
 ### Agregado
+- Desarrollo guiado por especificaciones con GitHub Spec Kit v1.4.7 (ADR-013): constitución del proyecto, carpetas `specs/` por historia y skills `/speckit-*`.
 - Resumen de cierre de sprint en Slack: `tools/notify/resumen-sprint.ps1` y tarea programada cada dos viernes a las 17:00.
 
 ## [0.1.0] - 2026-12-03
