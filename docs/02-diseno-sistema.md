@@ -445,7 +445,8 @@ Botón "pulsar para hablar"
 | Aspecto | Elección |
 |---|---|
 | UI | Jetpack Compose + Material 3; diseño adaptable teléfono/tablet (layout de 2 paneles en tablet) |
-| Arquitectura | MVVM + casos de uso, módulos Gradle por función (`:feature:pos`, `:feature:inventory`, `:feature:warranty`, `:feature:forecast`, `:feature:commissions`, `:core:data`, `:core:sync`, `:core:security`, `:core:voice`) |
+| Arquitectura | MVVM + casos de uso, módulos Gradle por función (`:feature:pos`, `:feature:inventory`, `:feature:warranty`, `:feature:forecast`, `:feature:commissions`, `:core:designsystem`, `:core:data`, `:core:sync`, `:core:security`, `:core:voice`) |
+| Componentes | `:core:designsystem`: tema Material 3 con los tokens v2 y componentes compartidos (encabezado, botón y acción con permiso, tarjeta de producto, lista con estados vacío/carga/error, teclado de PIN, selector de vendedor, banda de contingencia, insignia de estado de garantía, campo de monto y de serie/IMEI). Las features no definen colores ni estilos propios; cada componente tiene Compose Preview y prueba de UI (RNF-23). |
 | DI | Hilt |
 | Datos locales | Room + SQLCipher; DataStore para preferencias |
 | Red | Retrofit/OkHttp con cliente generado desde OpenAPI; certificado fijado (pinning) |
@@ -468,7 +469,8 @@ Botón "pulsar para hablar"
 |---|---|
 | Framework | Angular (versión LTS vigente) con componentes standalone, signals y control de flujo nativo |
 | Workspace | Angular CLI con proyectos `erp-admin` (fase 1) y `storefront` (fase 3, SSR) + librerías compartidas `ui`, `api-client`, `auth` |
-| Componentes | PrimeNG (tablas densas, filtros, formularios) + tokens de diseño propios; un solo kit |
+| Componentes | Librería compartida `ui` (prefijo `ts-`) sobre PrimeNG y los tokens v2; las pantallas usan `ui`, no PrimeNG directo, para poder cambiar el kit sin tocarlas (RNF-23). Componentes base: `ts-page-header`, `ts-data-table` (paginación, orden, columnas, exportar), `ts-filter-bar`, `ts-form-field` y validadores, `ts-money-input`, `ts-serial-input`, `ts-branch-selector`, `ts-status-badge` (semáforo), `ts-confirm-dialog`, `ts-empty-state` / `ts-error-state` / `ts-loading`, `ts-permission-matrix` (CU-19) y `ts-action-button` que recibe el permiso y se oculta o deshabilita solo. Catálogo en Storybook con pruebas de accesibilidad. |
+| Patrón de pantalla | Componente contenedor (ruta, datos, permisos) + componentes de presentación sin lógica de negocio (`input`/`output`, `OnPush`); una pantalla CRUD típica es una composición de `ts-page-header` + `ts-filter-bar` + `ts-data-table` + formulario en `ts-form-field` |
 | Estado | Signals + servicios por función; NgRx SignalStore solo en vistas complejas |
 | API | Cliente generado con OpenAPI Generator; interceptor de errores y de correlación |
 | Autenticación | BFF: sesión por cookie; guardas de ruta y directiva `*hasPermission` (solo UX; el servidor decide) |
@@ -500,6 +502,16 @@ Botón "pulsar para hablar"
 - **Observabilidad:** OpenTelemetry → Prometheus, Grafana, Loki, Tempo. Paneles: latencia, errores, cola de sincronización por dispositivo, comprobantes pendientes, garantías por vencer.
 - **Alertas:** comprobantes rechazados, dispositivos sin sincronizar > 2 h con conexión, backups fallidos, errores 5xx.
 
+### 11.1 Buenas prácticas de código (RNF-23, RNF-24)
+| Tema | Práctica |
+|---|---|
+| Diseño | SOLID; hexagonal en el backend (dominio sin Spring ni JPA); una responsabilidad por clase y por componente; composición antes que herencia; inmutabilidad en valores (`Money`, ids, comandos). |
+| Reutilización | Regla de tres: lo repetido dos veces se vigila, a la tercera se extrae; lo visual va a `ui` o `:core:designsystem`, lo de dominio a `shared` o a la API del módulo dueño. Nunca copiar entre módulos para saltarse un límite. |
+| Nombres | Código en inglés con los términos del glosario (`Warranty`, `SaleSeller`, `PayScheme`); textos de interfaz en español (es-PE) desde archivos de traducción, nunca escritos en el componente. |
+| Errores | `ProblemDetail` en la API con códigos estables; sin excepciones tragadas; logs estructurados con id de correlación y sin datos personales, PIN ni montos de sueldo. |
+| Estilo y análisis | Backend: Spotless, Checkstyle, SpotBugs, ArchUnit y `ApplicationModules.verify()`. Web: angular-eslint, Prettier, Stylelint con regla de solo tokens. App: ktlint, Detekt, Android Lint. Puerta de calidad en CI: complejidad ≤ 10, duplicación ≤ 3 %, cobertura ≥ 80 % en dominio y aplicación, dependencias sin vulnerabilidades altas. |
+| Cambios | Commits atómicos con Conventional Commits; PR pequeño, uno por historia, revisado por una persona; refactor, formato y funcionalidad en commits separados. |
+
 ---
 
 ## 12. Registro de decisiones (ADRs a redactar en `docs/adr/`)
@@ -512,7 +524,7 @@ Botón "pulsar para hablar"
 | 005 | Offline-first en la app con sincronización por operaciones idempotentes | Propuesta |
 | 006 | Gramática local para comandos de voz; LLM solo como respaldo en línea (fase 2) | Propuesta |
 | 007 | Proveedor OSE/PSE y estrategia de contingencia | Pendiente (Sprint 7) |
-| 008 | PrimeNG como kit de componentes | Propuesta |
+| 008 | PrimeNG como kit de componentes, envuelto en la librería compartida `ui` | Propuesta |
 | 009 | Esquema por módulo en PostgreSQL | Propuesta |
 | 010 | Estado de garantía calculado al leer + materializado diario | Propuesta |
 | 011 | Remuneraciones: esquemas fijo, porcentaje o mixto; políticas de comisión como datos versionados; devengos solo de inserción; planilla legal fuera del ERP | Propuesta (validar con contador) |

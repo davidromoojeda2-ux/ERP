@@ -300,6 +300,8 @@ El negocio decide cómo paga a cada colaborador. El sistema no impone un modelo:
 | RNF-21 | Autenticación del vendedor | Paso de autenticación ≤ 4 s con PIN y ≤ 2 s con biometría (p95); verificación local en contingencia ≤ 500 ms. El PIN no se muestra en pantalla, no se dicta por voz y no viaja ni se guarda en claro. |
 | RNF-20 | Confidencialidad de remuneraciones | Sueldos y comisiones solo visibles para RR. HH., gerencia y contador; cada colaborador ve solo lo suyo. Todo cambio de esquema o política queda auditado. |
 | RNF-22 | Autorización | El 100 % de los casos de uso y endpoints declara su permiso; una prueba automática falla si alguno no lo hace. La verificación de permiso suma ≤ 5 ms (p95) por solicitud. Un cambio de perfil rige en ≤ 60 s en la web y en la siguiente sincronización en la app. |
+| RNF-23 | Componentes reutilizables | Toda pantalla web se arma con la librería compartida `ui` y toda pantalla de la app con el módulo `:core:designsystem`, ambos con los tokens de la dirección visual v2. Una pieza que aparece en dos o más pantallas pasa a la librería; una pantalla no copia ni reimplementa un componente que ya existe. Cero colores, tipografías ni espaciados literales fuera de los tokens (regla de lint). Cada componente compartido tiene catálogo visual (Storybook o Compose Preview), pruebas propias y cumple RNF-13. |
+| RNF-24 | Buenas prácticas de código | Principios SOLID y código limpio; nombres del dominio según el glosario; formato automático; análisis estático sin errores ni advertencias nuevas; complejidad ciclomática ≤ 10 por método; duplicación ≤ 3 %; sin código muerto ni `TODO` sin issue; sin secretos ni datos personales en código o logs; dependencias sin vulnerabilidades altas o críticas; revisión de una persona en cada PR. Todo se verifica en CI. |
 
 ---
 
@@ -470,7 +472,7 @@ Sprints de 2 semanas (lunes a viernes de la semana siguiente). Total: 33 sprints
 | Sprint | Fechas | Objetivo | Entregables clave | Prioridad |
 |---|---|---|---|---|
 | 1 | 04/01 – 15/01/2027 | Descubrimiento y diseño | Procesos actuales, personas, prototipos Figma validados, ADRs, backlog priorizado, NFR acordados | M |
-| 2 | 18/01 – 29/01 | Fundaciones | Monorepo, CI/CD, Docker, entornos dev/staging, Spring Modulith, shell Angular, shell Kotlin, contratos OpenAPI, observabilidad | M |
+| 2 | 18/01 – 29/01 | Fundaciones | Monorepo, CI/CD con puertas de calidad (lint, análisis estático, duplicación, dependencias), Docker, entornos dev/staging, Spring Modulith, shell Angular con librería `ui`, shell Kotlin con `:core:designsystem`, tokens v2, contratos OpenAPI, observabilidad | M |
 | 3 | 01/02 – 12/02 | Seguridad | Keycloak, BFF web, AppAuth en app, perfiles configurables por módulo y acción + sucursal (Administración › Perfiles y permisos), menú y acciones según permisos, MFA, registro de dispositivos, auditoría con hash | M |
 | 4 | 15/02 – 26/02 | Catálogo y precios | Categorías, atributos, productos, variantes, seguimiento serie/IMEI, políticas de garantía, listas de precios, impuestos | M |
 | 5 | 01/03 – 12/03 | Inventario I | Almacenes, unidades serializadas, movimientos, kárdex valorizado | M |
@@ -516,7 +518,7 @@ Sprints de 2 semanas (lunes a viernes de la semana siguiente). Total: 33 sprints
 | H4 ERP 1.0 | 16/07/2027 | Flujo completo: proveedor → OC → recepción con IMEI → venta POS (incluida una por voz) → comprobante → garantía con días restantes → reclamo → orden de servicio → reportes → liquidación de un vendedor con sueldo mixto y otro por porcentaje, incluida una devolución. Cada venta del recorrido exige el PIN de su vendedor y cada uno ve su comisión ganada. |
 
 ### 7.4 Definición de terminado
-Criterios de aceptación cumplidos · pruebas automatizadas (unitarias + integración; E2E en flujos críticos) · revisión de código (humana, aun si el código lo generó un agente) · verificación de módulos y análisis estático en verde · permisos y auditoría aplicados · documentación de API actualizada · desplegado en staging · demo en la Review.
+Criterios de aceptación cumplidos · pruebas automatizadas (unitarias + integración; E2E en flujos críticos) · revisión de código (humana, aun si el código lo generó un agente) · verificación de módulos y análisis estático en verde (RNF-24) · pantallas armadas con los componentes compartidos (RNF-23) · permisos y auditoría aplicados, con menú y acciones según el perfil · documentación de API actualizada · desplegado en staging · demo en la Review.
 
 ---
 

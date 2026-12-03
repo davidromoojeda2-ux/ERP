@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - Desarrollo guiado por especificaciones con GitHub Spec Kit v1.4.7 (ADR-013): constitución del proyecto, carpetas `specs/` por historia y skills `/speckit-*`.
 - Resumen de cierre de sprint en Slack: `tools/notify/resumen-sprint.ps1` y tarea programada cada dos viernes a las 17:00.
 - Perfiles configurables: el Administrador define qué módulos ve cada perfil y qué acciones puede hacer en ellos (RF-SEC-15..19, CU-19, RN-23..27, RNF-22, ADR-014).
+- Componentes reutilizables (`ui` en web, `:core:designsystem` en la app) y buenas prácticas de código con puertas de calidad en CI (RNF-23, RNF-24).
 
 ## [0.1.0] - 2026-12-03
 ### Agregado
