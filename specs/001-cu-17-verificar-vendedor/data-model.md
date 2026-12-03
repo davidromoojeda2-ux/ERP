@@ -4,14 +4,14 @@ Claves UUIDv7, horas en `timestamptz` (se muestran en `America/Lima`). Decisione
 
 ## Backend (PostgreSQL, un esquema por módulo)
 
-### `identity.seller_credential` (existe en el diseño; cambia)
+### `identity.seller_credential` (existe en el diseño, `docs/02` v1.3 §2.4)
 | Campo | Tipo | Regla |
 |---|---|---|
 | user_id | uuid PK | Colaborador con usuario |
 | pin_hash | text | Formato PHC Argon2id (R2); nunca se expone por la API salvo como `pinVerifier` cifrado para la caja (R3) |
 | badge_qr_id | text único, nullable | Fotocheck |
 | rotated_at | timestamptz | Cambia al registrar o cambiar el PIN (otra historia) |
-| ~~failed_attempts, locked_until~~ | — | Se retiran: el bloqueo es por caja (`seller_lockout`) |
+| ~~failed_attempts, locked_until~~ | — | No van aquí: el bloqueo es por caja (`seller_lockout`). `docs/02` ya no los lista |
 
 ### `identity.seller_lockout` (nueva)
 | Campo | Tipo | Regla |
