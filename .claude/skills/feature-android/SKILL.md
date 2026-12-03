@@ -35,6 +35,8 @@ Datos en `:core:data` (repositorios), `:core:database` (Room + SQLCipher), `:cor
 
 ## UI
 - Compose + Material 3 con los tokens v2 (tema en `:core:designsystem`); tablet con 2 paneles.
+- Usa los componentes de `:core:designsystem` (encabezado, acción con permiso, lista con estados vacío/carga/error, teclado de PIN, selector de vendedor, banda de contingencia, insignia de estado, campos de monto y serie/IMEI). La feature no define colores, tipografías ni espaciados propios. Si una pieza se repite en dos features, muévela a `:core:designsystem` con su Preview y prueba, en un commit `refactor(designsystem): ...` separado.
+- Permisos (RF-SEC-16): la feature lee la autorización efectiva guardada en Room; oculta en el menú los módulos sin `view` y muestra solo las acciones permitidas. Sin conexión rige la última autorización sincronizada; el servidor revalida al sincronizar.
 - Acciones sensibles (cobrar, descuento, vaciar) piden toque aunque vengan por voz.
 
 ## Pruebas
@@ -42,4 +44,5 @@ Datos en `:core:data` (repositorios), `:core:database` (Room + SQLCipher), `:cor
 - Room: pruebas de DAO y migraciones.
 - Sincronización: servidor simulado (MockWebServer) con cortes, reintentos y respuesta `CONFLICT`.
 - Compose UI tests para el flujo principal.
-- `./gradlew :feature:<nombre>:testDebugUnitTest` y `ktlintCheck` en verde.
+- Prueba de que un perfil sin el permiso no ve la acción.
+- `./gradlew :feature:<nombre>:testDebugUnitTest`, `ktlintCheck` y `detekt` en verde.

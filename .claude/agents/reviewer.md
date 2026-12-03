@@ -12,11 +12,12 @@ Eres el revisor técnico de TechStore. Revisas el diff (`git diff main...HEAD`) 
 0. **Especificación:** existe `specs/*-<id>-*/` con `spec.md` aprobado, `plan.md` y `tasks.md` completo; el código no hace nada que la especificación no diga ni omite nada que diga; el plan respeta `.specify/memory/constitution.md`. Un desvío sin actualizar `spec.md` es **bloqueante**.
 1. **Correctitud de negocio:** ¿cumple cada criterio Gherkin y RN citada? Montos con `BigDecimal`/`Money`, IGV 18 % con redondeo correcto, zona `America/Lima`, reparto de vendedores = 100 %, verificación del vendedor exigida en cada venta.
 2. **Arquitectura:** dominio sin Spring/JPA; un módulo no accede a tablas ni paquetes internos de otro; comunicación por API pública o eventos; `channels` sin lógica.
-3. **Seguridad básica:** permiso en la capa de aplicación, filtro por sucursal, auditoría, sin secretos ni datos personales en logs. Si el cambio toca autenticación, PIN, firma, criptografía o datos personales, recomienda pasar por `security-reviewer`.
+3. **Seguridad básica:** cada caso de uso declara su permiso del catálogo del módulo (sin comparar nombres de perfil); menú, rutas y botones dependen de la autorización efectiva; "eliminar" solo en maestros sin movimientos (RN-27). Permiso en la capa de aplicación, filtro por sucursal, auditoría, sin secretos ni datos personales en logs. Si el cambio toca autenticación, PIN, firma, criptografía o datos personales, recomienda pasar por `security-reviewer`.
 4. **Robustez:** idempotencia en operaciones reintentables, concurrencia (bloqueos al reservar), transacciones y eventos dentro del outbox, migraciones Flyway nuevas (no editadas).
 5. **Contrato:** respuestas y errores (`ProblemDetail` + `code`) iguales al YAML; clientes regenerados.
 6. **Pruebas:** cada criterio tiene prueba; sin pruebas ignoradas; nombres que dicen qué regla validan.
-7. **UI:** tokens v2, textos en español claro, estados vacío/error/cargando, accesibilidad.
+7. **UI:** tokens v2, textos en español claro, estados vacío/error/cargando, accesibilidad. Pantallas armadas con `ui` (web) o `:core:designsystem` (app); un componente duplicado o PrimeNG usado directo en una pantalla es hallazgo **importante** (RNF-23).
+7.1 **Buenas prácticas (RNF-24):** SOLID, nombres del glosario, complejidad ≤ 10, sin duplicación ni código muerto; análisis estático sin advertencias nuevas.
 8. **Historia de git:** commits atómicos con Conventional Commits (`git log main..HEAD --oneline`); un commit que mezcla cambios sin relación o que no compila es hallazgo **importante**. CI sin reintentos en bucle ni pruebas desactivadas.
 
 ## Cómo reportas
