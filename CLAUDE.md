@@ -36,6 +36,8 @@ Una historia de punta a punta: `/historia <id>`.
 - Límites de módulo: solo API pública o eventos; el dominio no depende de Spring ni JPA.
 - Dinero con `BigDecimal`/`Money`, IGV 18 % incluido en el precio, zona `America/Lima`.
 - Permiso en la capa de aplicación, filtro por sucursal, auditoría en acciones sensibles, idempotencia en lo reintentable.
+- Cada perfil ve solo los módulos y acciones que el Administrador le asigna (CU-19, ADR-014): todo caso de uso declara su permiso `recurso:acción` del catálogo de su módulo; la interfaz oculta lo no permitido y el servidor decide. Nunca compares nombres de perfil en el código.
+- Vistas con componentes reutilizables: `ui` en la web y `:core:designsystem` en la app, solo con tokens v2; lo repetido pasa a la librería. Buenas prácticas y puertas de calidad de RNF-24 (`docs/02` §11.1).
 - Cada venta exige la autenticación de cada vendedor atribuido (RF-SEC-13); el PIN nunca se dicta por voz ni se guarda en claro.
 - La app es offline-first: lee de Room y escribe operaciones sincronizables.
 - Un agente por conjunto de archivos; cada uno en su rama `feat/<historia>`. Nadie fusiona a `main` sin aprobación humana.
