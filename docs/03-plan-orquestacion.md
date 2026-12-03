@@ -179,6 +179,8 @@ Están en `.claude/skills/<nombre>/SKILL.md`. Se suman a las ya instaladas: `fro
 ### 5.3.2 Avisos
 Todo aviso va a Slack `#techstore-avisos`, esté o no conectado el responsable; no hay otro canal de avisos. Se avisa al terminar una tarea o historia, al quedar bloqueado o con una pregunta pendiente, con un PR listo para revisar, tras el segundo fallo de CI y en cada despliegue (hecho o fallido). Los mensajes son cortos y nunca llevan secretos, tokens ni datos personales.
 
+**Resumen de cierre de sprint.** Cada viernes de cierre (cada dos semanas, del 15/01/2027 al 07/04/2028, según §7.2 de la especificación) se publica a las 17:00 un resumen con: sprint y fechas, objetivo, commits por tipo (Conventional Commits), versiones etiquetadas, hasta ocho `feat`/`fix` destacados y el objetivo del sprint siguiente. Hoy lo envía la tarea programada de Windows "TechStore - resumen de sprint" con `tools/notify/resumen-sprint.ps1` (si el equipo estaba apagado, se envía al encenderlo). Cuando el repositorio esté en GitHub, `devops-agent` lo reemplaza por un workflow programado que además cuente issues cerrados, PR fusionados y el estado del CI, y se desactiva la tarea local.
+
 ### 5.4 Servidores MCP útiles para el desarrollo
 | MCP | Uso |
 |---|---|

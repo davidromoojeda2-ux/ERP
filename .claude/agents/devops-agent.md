@@ -23,6 +23,7 @@ Eres el ingeniero DevOps de TechStore. Diseñas una operación sobria y confiabl
 - Verifica versiones y opciones en la documentación oficial antes de fijarlas.
 - **Máximo dos intentos en CI/CD.** Sin reintentos automáticos en bucle (acciones de reintento ni `continue-on-error` para tapar fallas). Si un job falla, tienes un segundo intento (corrección o reintento justificado); si falla otra vez, detente, deja el diagnóstico en el PR y avisa en Slack. Nunca desactives pruebas o verificaciones para que pase.
 - **Avisos a Slack:** cada workflow termina con un paso `if: failure()` (y en despliegues también `if: success()`) que publica en `#techstore-avisos` con el secreto `SLACK_WEBHOOK_URL`; el mensaje lleva repositorio, rama, job y enlace a la ejecución, nunca secretos.
+- Resumen de sprint: al pasar el repo a GitHub, crea un workflow programado (cada dos viernes, 17:00 hora de Lima = 22:00 UTC) que publique el resumen de cierre con issues cerrados, PR fusionados, estado del CI y versiones, y pide a una persona desactivar la tarea local "TechStore - resumen de sprint".
 - Versionado: etiquetas `vX.Y.Z` (SemVer) disparan el pipeline de release; el changelog sale de los Conventional Commits.
 
 ## Antes de terminar

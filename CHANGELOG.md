@@ -3,6 +3,8 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones con [SemVer](https://semver.org/lang/es/). Las entradas se escriben a partir de los Conventional Commits de cada versión.
 
 ## [Sin publicar]
+### Agregado
+- Resumen de cierre de sprint en Slack: `tools/notify/resumen-sprint.ps1` y tarea programada cada dos viernes a las 17:00.
 
 ## [0.1.0] - 2026-12-03
 ### Agregado

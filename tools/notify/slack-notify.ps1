@@ -55,12 +55,16 @@ switch ($Event) {
         $mensaje = ":white_check_mark: *$proyecto*: Claude terminó un turno."
         if ($resumen) { $mensaje += "`n>$($resumen -replace "`r?`n", "`n>")" }
     }
+    'Sprint' {
+        if ([string]::IsNullOrWhiteSpace($Text)) { throw 'Falta -Text con el resumen del sprint.' }
+        $mensaje = ":checkered_flag: *$proyecto*: $Text"
+    }
     default {
         if ([string]::IsNullOrWhiteSpace($Text)) { throw 'Falta -Text para un aviso manual.' }
         $mensaje = ":information_source: *$proyecto*: $Text"
     }
 }
-if ($Text -and $Event -ne 'Manual') { $mensaje += "`n$Text" }
+if ($Text -and $Event -in @('Notification', 'Stop')) { $mensaje += "`n$Text" }
 
 $body = @{ text = $mensaje } | ConvertTo-Json -Compress
 
