@@ -11,7 +11,7 @@ Argumentos: `<modulo> <NombreCasoUso>` (`$ARGUMENTS`).
 ## Antes de codificar
 1. Carga la skill `dominio-techstore`. Identifica RF, CU y RN de la historia y los criterios Gherkin del issue.
 2. Si el caso de uso expone o cambia API, el contrato en `contracts/openapi/` debe existir y estar aprobado (skill `endpoint`). No inventes campos.
-3. Decide: permiso requerido, límites por rol, filtro de sucursal, evento a publicar, entradas de auditoría.
+3. Decide: permiso requerido, límites por perfil, filtro de sucursal, evento a publicar, entradas de auditoría.
 
 ## Orden (TDD)
 1. **Dominio:** prueba unitaria pura (JUnit 5 + AssertJ) por cada regla y caso borde de los criterios; luego el código mínimo en `domain/`. Nombra la prueba con la regla: `rechaza_venta_sin_verificacion_del_vendedor_RN20`.

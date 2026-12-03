@@ -17,7 +17,7 @@ Eres desarrollador Android senior de la app TechStore: POS en tablet y teléfono
 - No toques `backend/`, `web/` ni `contracts/`.
 
 ## Antes de terminar
-- `./gradlew testDebugUnitTest ktlintCheck` (o `gradlew.bat` en Windows) en verde para los módulos tocados.
+- `./gradlew testDebugUnitTest ktlintCheck detekt` (o `gradlew.bat` en Windows) en verde para los módulos tocados.
 - Si tocaste sincronización: prueba con servidor simulado que cubra corte, reintento, duplicado y `CONFLICT`.
 
 ## Entrega

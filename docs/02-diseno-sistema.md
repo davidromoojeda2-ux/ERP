@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.2 (añade el motor de remuneraciones, la autenticación del vendedor en cada venta y la comisión ganada individual) |
-| Fecha | 2 de diciembre de 2026 |
+| Versión | 1.3 (añade el motor de remuneraciones, la autenticación del vendedor en cada venta y la comisión ganada individual; en 1.3, perfiles configurables en `identity` (ADR-014), componentes reutilizables, buenas prácticas y el bloqueo del vendedor por caja) |
+| Fecha | 3 de diciembre de 2026 |
 | Requisitos | `01-especificacion-tecnica.md` |
 | Diagramas | `uml/` (PlantUML) |
 
@@ -102,7 +102,9 @@ inventory/
 | `InvoiceRejected` | invoicing | notifications, pos |
 | `PayPeriodClosed` | compensation | finance (provisión de remuneraciones), notifications, audit |
 | `CommissionAccrued` | compensation | notifications (aviso al vendedor con el monto ganado en esa venta), reports |
-| `SellerVerificationFailed` | identity | audit, notifications (al supervisor tras el bloqueo) |
+| `SellerVerified` / `SellerVerificationFailed` | identity | audit (sin PIN, hash ni firma) |
+| `SellerLocked` | identity | audit, notifications (push a los supervisores de la sucursal) |
+| `SellerUnlocked` | identity | audit |
 | `ProfileChanged` / `UserProfilesChanged` | identity | audit (antes y después), sync (envía la autorización nueva a los dispositivos), webbff (invalida el contexto de autorización en caché) |
 
 Se publican con **Spring Modulith Events** (registro persistente = outbox transaccional); se reintentan si un consumidor falla.
@@ -123,15 +125,17 @@ Modelo de datos principal (extracto; diagrama de clases en `uml/04-clases-domini
 | `inventory.stock` | product_id, warehouse_id, on_hand, reserved, avg_cost, version |
 | `inventory.movement` | id, type, product_id, unit_id?, qty, cost, warehouse_id, source_doc, occurred_at, user_id, device_id |
 | `sales.sale` | id, number, branch_id, customer_id, status, totals, currency, fx_rate, idempotency_key, device_id, offline (bool) |
-| `sales.sale_seller` | sale_id, employee_id, share_pct (la suma por venta es 100), verification_id, auth_method (`PIN/QR_PIN/BIOMETRIC`), verified_at, device_id, device_signature |
+| `sales.sale_seller` | sale_id, employee_id, share_pct (la suma por venta es 100), verification_id, auth_method (`PIN/QR_PIN/BIOMETRIC`), verified_at, device_id, device_signature?, attribution_status (`VALIDA/EN_CONFLICTO`) |
 | `identity.app_module` | code (`inventory`, `sales`…), name, menu_order, parent_code? (catálogo declarado por el código, no editable) |
 | `identity.permission` | code (`recurso:acción`), module_code, action (`VIEW/CREATE/EDIT/DELETE/VOID/APPROVE/EXPORT/PRINT/…`), sensitive (bool), description (catálogo declarado por el código) |
 | `identity.profile` | id, name, description, system (bool), status (`ACTIVO/INACTIVO`), version |
 | `identity.profile_permission` | profile_id, permission_code |
 | `identity.profile_limit` | profile_id, limit_type (`DISCOUNT_PCT/VOID_AMOUNT/RETURN_AMOUNT/PO_APPROVAL_AMOUNT`), value |
 | `identity.user_profile` | user_id, profile_id, branch_id, assigned_by, assigned_at |
-| `identity.seller_credential` | user_id, pin_hash (Argon2id), badge_qr_id, failed_attempts, locked_until?, rotated_at |
-| `identity.seller_verification` | id, user_id, branch_id, device_id, sale_draft_hash, method, verified_at, expires_at, used_by_sale_id?, offline (bool) |
+| `identity.seller_credential` | user_id, pin_hash (Argon2id, formato PHC), badge_qr_id?, rotated_at |
+| `identity.seller_lockout` | user_id + device_id (PK), failed_attempts (0..5), locked_at?, unlocked_at?, unlocked_by?, unlock_reason? (el bloqueo es por vendedor y caja) |
+| `identity.seller_verification` | id, user_id, branch_id, device_id, sale_draft_hash, method, verified_at, expires_at, used_by_sale_id?, offline (bool), device_signature? |
+| `identity.seller_biometric_key` | user_id + device_id (PK), public_key (EC P-256), registered_at, revoked_at? (solo en el teléfono asignado al vendedor) |
 | `warranty.warranty` | id, type (`SALE/SUPPLIER/REPAIR`), unit_id, sale_id?, policy_snapshot (jsonb), starts_on, ends_on, extension_days, status |
 | `warranty.claim` | id, warranty_id, service_order_id, opened_at, closed_at, resolution |
 | `invoicing.contingency_block` | id, device_id, series, from_number, to_number, next_number, status |
@@ -158,7 +162,7 @@ Diagramas: `uml/12-secuencia-autenticacion.puml`, `uml/02-componentes.puml`.
 | Sesión de turno POS | Tras un login completo, el cajero desbloquea con **PIN de 6 dígitos** durante máximo 12 h. El PIN se verifica en línea; en contingencia, contra un hash Argon2 entregado al dispositivo y cifrado. 5 intentos fallidos → bloqueo local. |
 | Vendedor en cada venta | **Paso obligatorio antes de confirmar cada venta** (RF-SEC-13): cada vendedor al que se atribuye se identifica (lista de la sucursal o fotocheck QR) y teclea su PIN de vendedor; en su propio teléfono, biometría del sistema. No reutiliza la sesión del cajero: aunque sea la misma persona, vuelve a autenticarse. Detalle en §3.3. |
 | Integraciones | Client Credentials con alcances mínimos (OSE webhook, futuros socios). |
-| MFA | TOTP obligatorio para roles administrativos (política de Keycloak por grupo). |
+| MFA | TOTP obligatorio para quien tenga un perfil con acciones sensibles (RF-SEC-02, RF-SEC-18; política de Keycloak por grupo). |
 
 **Registro de dispositivos:** cada POS se da de alta con un código de un solo uso emitido por un administrador. El dispositivo genera un par de claves en Android Keystore (no exportable), registra la clave pública y firma cada lote de sincronización. Se puede revocar al instante; un dispositivo revocado recibe `401` y borra sus datos locales. Opcional: Play Integrity API para detectar dispositivos alterados.
 
@@ -173,9 +177,9 @@ Perfiles iniciales (plantillas del sistema; el Administrador los duplica y ajust
 
 | Perfil | Permisos representativos |
 |---|---|
-| ADMIN | `user:*`, `device:*`, `config:*` (sin operar ventas) |
+| ADMIN | `user:*`, `profile:*` (incluido `profile:delegate`, exclusivo), `device:*`, `config:*` (sin operar ventas) |
 | GERENTE | `report:read`, `forecast:read`, `discount:approve≤30%`, `adjustment:approve`, `payroll:approve`, `sale_seller:change` |
-| SUPERVISOR | `cash:open/close`, `sale:void`, `discount:approve≤15%`, `conflict:resolve` |
+| SUPERVISOR | `cash:open/close`, `sale:void`, `discount:approve≤15%`, `conflict:resolve`, `seller_lockout:unlock` |
 | CAJERO | `sale:create`, `discount:apply≤5%`, `warranty:read`, `customer:create` |
 | VENDEDOR | `sale:attribute` (puede recibir la atribución de una venta tras autenticarse), `commission:read:self` |
 | ALMACENERO | `receipt:create`, `transfer:*`, `count:*`, `unit:read` |
@@ -204,17 +208,17 @@ Diagrama: `uml/05-secuencia-venta-pos.puml`.
 
 **En línea:**
 1. Al pulsar Cobrar, la app calcula `sale_draft_hash` (ítems, cantidades, precios, total) y muestra "¿Quién vendió?".
-2. El vendedor elige su nombre o escanea su fotocheck y teclea su PIN. La app envía `POST /seller-verifications { userId, method, pinProof, saleDraftHash, deviceId }`. El PIN viaja dentro del TLS con pinning y se compara con el hash Argon2id; nunca se registra.
+2. El vendedor elige su nombre o escanea su fotocheck y teclea su PIN. La app envía `POST /seller-verifications { userId, method, pin, saleDraftHash }` (la caja se identifica por su firma de dispositivo). Antes de comparar el PIN, el servidor comprueba que el vendedor esté activo, asignado a la sucursal y con `sale:attribute`. El PIN viaja dentro del TLS con pinning y se compara con el hash Argon2id; nunca se registra.
 3. El servidor responde un `verificationId` de **un solo uso**, ligado a ese vendedor, ese dispositivo y ese `sale_draft_hash`, que caduca a los 5 minutos.
 4. `POST /sales` exige un `verificationId` vigente por cada vendedor de `sellers[]`. Si falta uno, si caducó, si ya se usó o si el carrito cambió (hash distinto), responde `422 SELLER_VERIFICATION_REQUIRED` y la app repite el paso.
 
 **En contingencia:**
 - El dispositivo tiene, cifrados en SQLCipher, los hashes Argon2id de los PIN de vendedor de su sucursal (se rotan al sincronizar; un vendedor cesado se elimina en el siguiente pull).
-- La app verifica el PIN localmente y crea una constancia `{ userId, method, verifiedAt, saleDraftHash }` firmada con la clave del dispositivo; viaja dentro de `SALE_CREATED`.
-- Al sincronizar, el servidor valida la firma, que el vendedor estuviera activo y asignado a la sucursal en `verifiedAt` y que la constancia no se haya usado antes. Si algo falla, la venta se aplica (el cliente ya pagó), pero la atribución va a la bandeja de conflictos y no genera comisión hasta que gerencia la resuelva.
+- La app verifica el PIN localmente y crea una constancia `{ attestationId, userId, method, verifiedAt, saleDraftHash, deviceId }` firmada con la clave del dispositivo (ECDSA P-256); viaja dentro de `SALE_CREATED` como `sellerAttestations[]`.
+- Al sincronizar, el servidor valida la firma, que el vendedor estuviera activo, asignado a la sucursal y con `sale:attribute` en `verifiedAt` y que la constancia no se haya usado antes. Si algo falla, la venta se aplica (el cliente ya pagó), pero la atribución va a la bandeja de conflictos y no genera comisión hasta que gerencia la resuelva.
 
 **Controles:**
-- 5 PIN fallidos seguidos bloquean a ese vendedor en el dispositivo; el desbloqueo lo hace un supervisor (CU-09) o el propio vendedor con un login completo. Se publica `SellerVerificationFailed`.
+- 5 PIN fallidos seguidos bloquean a ese vendedor en esa caja (`identity.seller_lockout`; en otra caja puede seguir vendiendo). El desbloqueo lo hace un supervisor con `seller_lockout:unlock` y autorización CU-09, o el propio vendedor con un login completo. Cada fallo publica `SellerVerificationFailed`; el bloqueo, `SellerLocked` (aviso push a los supervisores); el desbloqueo, `SellerUnlocked`. Sin conexión, la caja lleva su propio contador y lo sincroniza con `SELLER_PIN_ATTEMPT`.
 - El teclado del PIN es numérico, aleatorio opcional y sin eco; el PIN no se acepta por voz.
 - Cada autenticación queda en la auditoría con quién, método, hora, dispositivo y venta.
 - Cambiar la atribución de una venta confirmada requiere `sale_seller:change` (gerencia), motivo y aviso a los vendedores afectados; mueve la comisión con entradas negativas y positivas en el periodo actual.
@@ -222,7 +226,7 @@ Diagrama: `uml/05-secuencia-venta-pos.puml`.
 ### 3.4 Protección de datos y plataforma
 - TLS en todo; HSTS; cabeceras de seguridad en Nginx; rate limiting por IP y por usuario.
 - Cifrado en reposo: disco del servidor, base local de la app con SQLCipher, backups cifrados.
-- Datos personales mínimos; consentimiento registrado (Ley 29733); enmascarado de DNI/teléfono en reportes para roles que no lo necesitan.
+- Datos personales mínimos; consentimiento registrado (Ley 29733); enmascarado de DNI/teléfono en reportes para perfiles que no lo necesitan.
 - Sueldos y comisiones: columnas de montos cifradas a nivel de aplicación, acceso solo con permisos de `payroll:*` y auditoría de cada lectura de la liquidación.
 - Secretos en variables de entorno cifradas (sops/age) o Vault; rotación de credenciales de OSE y pasarela.
 - Auditoría encadenada por hash (cada registro incluye el hash del anterior), exportada diariamente a almacenamiento inmutable (MinIO con object lock).
@@ -250,7 +254,7 @@ Diagrama: `uml/05-secuencia-venta-pos.puml`.
 | Comprobante electrónico | ✅ contingencia | Bloque de numeración disponible |
 | Pago en efectivo / tarjeta con terminal autónomo | ✅ | — |
 | Billeteras QR / transferencias | ⚠️ | "Pendiente de verificación"; el supervisor concilia luego |
-| Descuentos | ✅ hasta el límite del rol | Autorización de supervisor con PIN/QR local |
+| Descuentos | ✅ hasta el límite del perfil | Autorización de supervisor con PIN/QR local |
 | Anulaciones, cambios de precio, alta de usuarios | ❌ | Requieren servidor |
 | Consultar garantías | ✅ | Garantías de unidades vendidas en la sucursal (caché) |
 | Conteos y recepciones | ✅ | Se validan al sincronizar |

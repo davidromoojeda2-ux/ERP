@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.4 (reemplaza el plan v1.1 e incorpora `analisis-mejoras-plan-v1.1.md`; añade personal y remuneraciones, autenticación del vendedor en cada venta y comisión individual visible) |
-| Fecha | 2 de diciembre de 2026 |
+| Versión | 1.5 (reemplaza el plan v1.1 e incorpora `analisis-mejoras-plan-v1.1.md`; añade personal y remuneraciones, autenticación del vendedor en cada venta, comisión individual visible y, en 1.5, perfiles configurables con delegación (CU-19), componentes reutilizables y buenas prácticas (RNF-22..24)) |
+| Fecha | 3 de diciembre de 2026 |
 | Estado | Borrador para validación con el negocio |
 | Documentos relacionados | `02-diseno-sistema.md`, `03-plan-orquestacion.md`, `uml/` |
 
@@ -53,7 +53,7 @@ Plataforma para una tienda de celulares, computadoras, componentes y accesorios 
 | RMV | Remuneración mínima vital vigente en Perú (parámetro del sistema, no un valor fijo en el código). |
 | Autenticación del vendedor | Verificación, en cada venta, de que el vendedor a quien se atribuye la venta está presente y la acepta (PIN de vendedor o biometría en su propio dispositivo). Vale solo para esa venta. |
 | Comisión ganada | Comisión de ventas confirmadas por el servidor, ya descontadas las reversiones. Las ventas de contingencia aún no sincronizadas se muestran aparte como comisión pendiente. |
-| Perfil | Conjunto de módulos y acciones permitidas, con sus límites por monto, que el Administrador define y asigna a usuarios por sucursal (en el código, "rol"). Cuando este documento dice "límite del rol" se refiere al límite del perfil. |
+| Perfil | Conjunto de módulos y acciones permitidas, con sus límites por monto, que el Administrador define y asigna a usuarios por sucursal (reemplaza al término "rol" de versiones anteriores). |
 | Módulo (de la interfaz) | Área funcional del ERP o de la app que aparece en el menú: Catálogo, Inventario, Compras, Ventas y POS, Caja, Garantías, Servicio técnico, Finanzas, Personal y remuneraciones, Reportes, Auditoría, Administración. |
 | Acción | Operación que un perfil puede hacer dentro de un módulo: ver, crear, editar, eliminar, anular, aprobar, exportar, imprimir o una propia del módulo (aplicar descuento, abrir caja, resolver conflicto…). Se guarda como permiso `recurso:acción`. |
 
@@ -97,14 +97,14 @@ Prioridad **MoSCoW**: **M** = debe (MVP), **S** = debería, **C** = podría, **W
 | RF-SEC-03 | **Perfiles configurables:** el Administrador (o quien él designe, RF-SEC-20) crea, edita, duplica y desactiva perfiles desde el módulo **Administración › Perfiles y permisos** (CU-19), y los asigna a cada usuario por sucursal. Un usuario puede tener más de un perfil. El sistema trae perfiles iniciales (Administrador, Gerente, Supervisor, Cajero, Vendedor, Almacenero, Técnico, Comprador, Contador, RR. HH., Auditor) que sirven de plantilla. | M | 3 |
 | RF-SEC-04 | Restringir datos por sucursal: un usuario solo ve/opera las sucursales asignadas. | M | 3 |
 | RF-SEC-05 | Límites por monto: descuento máximo, anulación y devolución según el perfil (los fija el Administrador en CU-19); si se excede, pedir autorización de supervisor. | M | 9 |
-| RF-SEC-06 | Autorización de supervisor en el POS mediante PIN o escaneo de QR del supervisor (también en modo contingencia). | M | 9 |
+| RF-SEC-06 | Autorización de supervisor en el POS mediante PIN o escaneo de QR del supervisor. En línea desde el Sprint 9; en modo contingencia desde el Sprint 12, con RF-OFF. | M | 9 |
 | RF-SEC-07 | Registrar y aprobar dispositivos POS; revocar un dispositivo de forma remota. | M | 3 |
 | RF-SEC-08 | Desbloqueo del POS con PIN personal tras un inicio de sesión completo reciente (sesión de turno). | M | 9 |
 | RF-SEC-09 | Bloqueo de cuenta por intentos fallidos y política de contraseñas. | M | 3 |
 | RF-SEC-10 | Registro de auditoría inmutable de operaciones sensibles (quién, qué, cuándo, desde qué dispositivo, antes/después). | M | 3 |
 | RF-SEC-11 | Cerrar sesiones activas de un usuario (al despedirlo o perder un dispositivo). | M | 3 |
 | RF-SEC-12 | Cuentas de servicio para integraciones (client credentials) con alcances mínimos. | S | 10 |
-| RF-SEC-13 | **Autenticación del vendedor en cada venta:** antes de confirmar el cobro, cada vendedor al que se atribuye la venta se identifica (elige su nombre o escanea su fotocheck QR) e ingresa su PIN de vendedor; en su propio teléfono puede usar huella o rostro. Se exige aunque el vendedor sea el mismo usuario que tiene abierta la caja. Funciona también en contingencia. | M | 9 |
+| RF-SEC-13 | **Autenticación del vendedor en cada venta:** antes de confirmar el cobro, cada vendedor al que se atribuye la venta se identifica (elige su nombre o escanea su fotocheck QR) e ingresa su PIN de vendedor; en su propio teléfono puede usar huella o rostro. Se exige aunque el vendedor sea el mismo usuario que tiene abierta la caja. En línea desde el Sprint 9; en contingencia (verificación local y constancia firmada) desde el Sprint 12, con RF-OFF. | M | 9 |
 | RF-SEC-14 | Bloquear al vendedor en el dispositivo tras 5 PIN fallidos seguidos; lo desbloquea un supervisor (CU-09) o el propio vendedor con un inicio de sesión completo. Cada intento queda auditado. | M | 9 |
 | RF-SEC-15 | **Módulos y acciones por perfil:** en cada perfil, el Administrador marca a qué módulos accede y, dentro de cada módulo, qué acciones puede hacer: ver, crear, editar, eliminar, anular, aprobar, exportar, imprimir y las acciones propias del módulo. Lo que no está marcado está prohibido (denegación por defecto, RN-23). | M | 3 |
 | RF-SEC-16 | **Interfaz según permisos:** la web y la app muestran en el menú solo los módulos del perfil y en cada pantalla solo los botones de las acciones permitidas. Si un usuario abre una dirección sin permiso, ve "Sin acceso" y ningún dato. El servidor valida el permiso y la sucursal en cada solicitud y en cada operación sincronizada; ocultar en la interfaz no reemplaza esa validación. | M | 3 |
@@ -158,7 +158,7 @@ Prioridad **MoSCoW**: **M** = debe (MVP), **S** = debería, **C** = podría, **W
 | RF-POS-01 | Registrar clientes (DNI/RUC/CE) con validación de formato; consulta opcional a servicio externo de padrón. | M | 9 |
 | RF-POS-02 | Abrir y cerrar caja con arqueo y diferencias. | M | 9 |
 | RF-POS-03 | Vender desde la app Kotlin: buscar o escanear, agregar, exigir escaneo de serie en productos serializados. | M | 9 |
-| RF-POS-04 | Aplicar descuentos según límites del rol (RF-SEC-05). | M | 9 |
+| RF-POS-04 | Aplicar descuentos según los límites del perfil (RF-SEC-05). | M | 9 |
 | RF-POS-05 | Pagos mixtos: efectivo, tarjeta (terminal externo), transferencia y billeteras QR. | M | 9 |
 | RF-POS-06 | Cotizaciones y separación de productos (reserva). | S | 9 |
 | RF-POS-07 | Imprimir ticket en impresora térmica Bluetooth/red y enviar comprobante por correo/WhatsApp. | M | 10 |
@@ -219,7 +219,7 @@ Prioridad **MoSCoW**: **M** = debe (MVP), **S** = debería, **C** = podría, **W
 | RF-VOZ-05 | Consultar garantía ("garantía de la serie …" o "del IMEI …"). | S | 13 |
 | RF-VOZ-06 | Quitar ítems, cambiar cantidad, vaciar carrito. | M | 13 |
 | RF-VOZ-07 | Iniciar cobro y elegir medio de pago ("cobrar en efectivo"); **la confirmación final siempre es táctil**. | M | 13 |
-| RF-VOZ-08 | Descuentos por voz solo dentro del límite del rol y con confirmación táctil. | S | 13 |
+| RF-VOZ-08 | Descuentos por voz solo dentro del límite del perfil y con confirmación táctil. | S | 13 |
 | RF-VOZ-09 | Mostrar la transcripción y la interpretación antes de ejecutar; permitir corregir. | M | 13 |
 | RF-VOZ-10 | Funcionar sin conexión con reconocimiento en el dispositivo y gramática local. | S | 13 |
 | RF-VOZ-11 | Comandos conversacionales abiertos con asistente IA (requiere conexión). | C | 19 |
@@ -257,9 +257,9 @@ El negocio decide cómo paga a cada colaborador. El sistema no impone un modelo:
 | RF-REM-09 | Garantizar el mínimo legal: si un colaborador con esquema `PORCENTAJE` o `MIXTO` y jornada completa queda por debajo de la RMV del periodo, el sistema lo alerta y calcula el complemento según la política. Validar la regla con un contador o abogado laboral. | M | 14 |
 | RF-REM-10 | Exportar la liquidación (CSV/Excel) con detalle por colaborador para el software de planillas o el contador. | M | 14 |
 | RF-REM-11 | **Comisión ganada individual (app):** tras autenticarse, cada vendedor ve en "Mis comisiones" el total ganado en el periodo, el detalle venta por venta (fecha, comprobante, base, tasa, monto y reversiones), la comisión pendiente de ventas aún no sincronizadas y su avance de meta. Solo ve lo suyo. | M | 13 |
-| RF-REM-14 | **Comisión por venta:** al confirmarse cada venta, el sistema informa a cada vendedor autenticado el monto que ganó con ella (en su teléfono si tiene la app; en la caja compartida, en un aviso discreto que se cierra solo y que la política puede ocultar). En contingencia se muestra como estimado hasta sincronizar. | M | 13 |
 | RF-REM-12 | **Comisión ganada individual (web):** tabla por vendedor con ventas, comisión ganada, reversiones, pendiente y avance de meta, con detalle por venta; el supervisor ve su sucursal y RR. HH. y gerencia, todas. Incluye el costo de personal sobre ventas. | M | 13 |
 | RF-REM-13 | Simular una política nueva sobre las ventas de un periodo anterior antes de activarla. | C | 20 |
+| RF-REM-14 | **Comisión por venta:** al confirmarse cada venta, el sistema informa a cada vendedor autenticado el monto que ganó con ella (en su teléfono si tiene la app; en la caja compartida, en un aviso discreto que se cierra solo y que la política puede ocultar). En contingencia se muestra como estimado hasta sincronizar. | M | 13 |
 
 **Fuera de alcance de la Fase 1:** la planilla legal completa (descuentos AFP/ONP, EsSalud, CTS, gratificaciones, boletas de pago y PLAME). El ERP entrega el bruto calculado; la planilla se procesa en el software de planillas o con el contador.
 
@@ -298,8 +298,8 @@ El negocio decide cómo paga a cada colaborador. El sistema no impone un modelo:
 | RNF-17 | Escalabilidad | Soportar 10 sucursales, 50 dispositivos POS y 200 000 unidades serializadas sin cambiar la arquitectura. |
 | RNF-18 | Localización | Español (Perú), zona horaria America/Lima, montos con 2 decimales y redondeo según norma. |
 | RNF-19 | Exactitud de remuneraciones | Comisiones exactas al céntimo y reproducibles: recalcular un periodo con los mismos datos da el mismo resultado. Cada importe se puede rastrear hasta la venta, la política y la versión usadas. |
+| RNF-20 | Confidencialidad de remuneraciones | Sueldos y comisiones solo visibles para quien tenga en su perfil los permisos de remuneraciones (por defecto RR. HH., Gerente y Contador); cada colaborador ve solo lo suyo. Todo cambio de esquema o política queda auditado. |
 | RNF-21 | Autenticación del vendedor | Paso de autenticación ≤ 4 s con PIN y ≤ 2 s con biometría (p95); verificación local en contingencia ≤ 500 ms. El PIN no se muestra en pantalla, no se dicta por voz y no viaja ni se guarda en claro. |
-| RNF-20 | Confidencialidad de remuneraciones | Sueldos y comisiones solo visibles para RR. HH., gerencia y contador; cada colaborador ve solo lo suyo. Todo cambio de esquema o política queda auditado. |
 | RNF-22 | Autorización | El 100 % de los casos de uso y endpoints declara su permiso; una prueba automática falla si alguno no lo hace. La verificación de permiso suma ≤ 5 ms (p95) por solicitud. Un cambio de perfil rige en ≤ 60 s en la web y en la siguiente sincronización en la app. |
 | RNF-23 | Componentes reutilizables | Toda pantalla web se arma con la librería compartida `ui` y toda pantalla de la app con el módulo `:core:designsystem`, ambos con los tokens de la dirección visual v2. Una pieza que aparece en dos o más pantallas pasa a la librería; una pantalla no copia ni reimplementa un componente que ya existe. Cero colores, tipografías ni espaciados literales fuera de los tokens (regla de lint). Cada componente compartido tiene catálogo visual (Storybook o Compose Preview), pruebas propias y cumple RNF-13. |
 | RNF-24 | Buenas prácticas de código | Principios SOLID y código limpio; nombres del dominio según el glosario; formato automático; análisis estático sin errores ni advertencias nuevas; complejidad ciclomática ≤ 10 por método; duplicación ≤ 3 %; sin código muerto ni `TODO` sin issue; sin secretos ni datos personales en código o logs; dependencias sin vulnerabilidades altas o críticas; revisión de una persona en cada PR. Todo se verifica en CI. |
@@ -351,7 +351,7 @@ Actor: Técnico. Flujo: consulta la garantía (CU-05) → si está `VIGENTE`/`PO
 Actor: Sistema (tarea programada 02:00). Flujo: recalcula estados → genera alertas de garantías de proveedor por vencer con unidades en stock o en servicio → genera avisos opcionales a clientes → publica métricas.
 
 ### CU-08 Iniciar sesión y autorizar
-Actor: Cualquier usuario. Flujo web: Angular → BFF → Keycloak (código + PKCE) → MFA si el rol lo exige → sesión con cookie segura. Flujo app: AppAuth (código + PKCE) → tokens en Android Keystore → PIN de turno. Cada solicitud se autoriza por permiso, sucursal y límite. Ver `uml/12-secuencia-autenticacion.puml`.
+Actor: Cualquier usuario. Flujo web: Angular → BFF → Keycloak (código + PKCE) → MFA si el perfil lo exige → sesión con cookie segura. Flujo app: AppAuth (código + PKCE) → tokens en Android Keystore → PIN de turno. Cada solicitud se autoriza por permiso, sucursal y límite. Ver `uml/12-secuencia-autenticacion.puml`.
 
 ### CU-09 Autorización de supervisor
 Actor: Cajero + Supervisor. Flujo: el sistema detecta acción sobre el límite → muestra "requiere autorización" → el supervisor ingresa su PIN o escanea su QR personal en el dispositivo → se valida (en línea contra el servidor; en contingencia contra el verificador local firmado) → se registra en auditoría con ambos usuarios.
@@ -432,7 +432,7 @@ Actor: Técnico. Ver estados en RF-SRV-02 y `uml/09-estado-orden-servicio.puml`.
 | RN-03 | La garantía de venta inicia en la fecha de entrega al cliente; su duración es la de la política vigente al momento de la venta. |
 | RN-04 | Si "extender por reparación" está activo, el fin de la garantía se mueve tantos días como la unidad estuvo `EN_SERVICIO` por reclamo. |
 | RN-05 | Una garantía `POR_VENCER` es la que tiene ≤ 30 días restantes (parámetro). |
-| RN-06 | Descuentos > límite del rol requieren autorización de un usuario con límite suficiente. |
+| RN-06 | Descuentos > límite del perfil requieren autorización de un usuario con límite suficiente. |
 | RN-07 | Las devoluciones generan nota de crédito; nunca se elimina un comprobante. |
 | RN-08 | Cada dispositivo POS recibe bloques de numeración de contingencia exclusivos; un número no se reutiliza. |
 | RN-09 | Los comandos de voz nunca confirman un pago, una anulación ni un descuento sin confirmación táctil. |
@@ -481,10 +481,10 @@ Sprints de 2 semanas (lunes a viernes de la semana siguiente). Total: 33 sprints
 | 6 | 15/03 – 26/03 | Inventario II + app | Transferencias, conteos con escáner (Kotlin), reservas, alertas, historial de unidad *(Semana Santa: capacidad −20 %)* | M |
 | 7 | 29/03 – 09/04 | Compras | Proveedores, cotizaciones, OC con aprobación | M |
 | 8 | 12/04 – 23/04 | Recepción | Recepción con escaneo en lote, diferencias, garantía de proveedor, CxP | M |
-| 9 | 26/04 – 07/05 | POS en línea | Clientes, caja, venta en app Kotlin, descuentos con límites, autorización de supervisor, pagos mixtos; colaboradores, esquema de sueldo (fijo, porcentaje o mixto), autenticación del vendedor en cada venta (también en contingencia) | M |
+| 9 | 26/04 – 07/05 | POS en línea | Clientes, caja, venta en app Kotlin, descuentos con límites, autorización de supervisor, pagos mixtos; colaboradores, esquema de sueldo (fijo, porcentaje o mixto), autenticación del vendedor en cada venta (en línea) | M |
 | 10 | 10/05 – 21/05 | Comprobantes | Integración OSE/PSE, boleta/factura, impresión térmica, devoluciones y notas de crédito | M |
 | 11 | 24/05 – 04/06 | Garantías y servicio técnico | Garantías automáticas con plazos y estados, alertas diarias, reclamos, órdenes de servicio, garantía de proveedor y de reparación | M |
-| 12 | 07/06 – 18/06 | Resiliencia offline | Caché local, cola de sincronización, numeración de contingencia, bandeja de conflictos, pruebas de corte de red | M |
+| 12 | 07/06 – 18/06 | Resiliencia offline | Caché local, cola de sincronización, numeración de contingencia, autenticación del vendedor y autorización de supervisor sin conexión, bandeja de conflictos, pruebas de corte de red | M |
 | 13 | 21/06 – 02/07 | Voz + finanzas + comisiones | Comandos de voz en POS, CxC/CxP, caja, exportación contable, políticas de comisión, cálculo por venta y comisión ganada individual (app "Mis comisiones" y tabla web por vendedor) | M |
 | 14 | 05/07 – 16/07 | Reportes y salida a producción | Reportes, panel gerencial, proyecciones en app, liquidación de remuneraciones y exportación para planillas, migración de datos, capacitación, go-live → **ERP 1.0** | M |
 | 15 | 19/07 – 30/07 | Estabilización + documentos | Soporte post-salida (hypercare) y gestión documental; iniciar trámite de apps de Meta/TikTok *(Fiestas Patrias: capacidad −20 %)* | S |
@@ -527,7 +527,7 @@ Criterios de aceptación cumplidos · pruebas automatizadas (unitarias + integra
 ## 8. Matriz de trazabilidad (extracto)
 | Caso de uso | Requisitos | Diagramas | Prototipo Figma |
 |---|---|---|---|
-| CU-01 | RF-POS-03..08, RF-WAR-01 | `05-secuencia-venta-pos` | [POS, venta con voz](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=13-2) (`pos-venta-voz.html`) |
+| CU-01 | RF-POS-03..08, RF-WAR-01, RF-SEC-13, RF-REM-03 | `05-secuencia-venta-pos` | [POS, venta con voz](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=13-2) (`pos-venta-voz.html`) |
 | CU-02 | RF-OFF-* | `06-secuencia-sincronizacion-offline`, `11-actividad-contingencia` | [POS, contingencia](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=14-2) (`pos-contingencia.html`) |
 | CU-03 | RF-VOZ-* | `07-secuencia-comando-voz` | [POS, venta con voz](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=13-2) |
 | CU-05/06/07 | RF-WAR-* | `08-estado-garantia` | [Web, garantías](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=11-2), [App, consulta de garantía](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=16-2) |

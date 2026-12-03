@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.0 |
-| Fecha | 2 de diciembre de 2026 |
+| Versión | 1.1 (agrega Spec Kit, versionado, avisos, pruebas de navegador y la alineación con perfiles y componentes) |
+| Fecha | 3 de diciembre de 2026 |
 | Objetivo | Reducir el tiempo de la Fase 1 trabajando en paralelo (personas + agentes de IA) sin perder calidad ni coherencia arquitectónica. |
 
 ---
@@ -28,23 +28,28 @@ techstore/
 ├── contracts/
 │   ├── openapi/                  admin-api.yaml, mobile-api.yaml, sync-api.yaml
 │   ├── events/                   esquemas JSON de eventos de dominio
-│   └── examples/                 ejemplos usados por mocks y pruebas de contrato
+│   └── examples/                 ejemplos y vectores de prueba usados por mocks y pruebas de contrato
 ├── backend/                      Spring Boot + Modulith (Gradle)
 │   └── CLAUDE.md                 reglas hexagonales, pruebas, migraciones
 ├── web/                          workspace Angular (erp-admin, libs/ui, libs/api-client, libs/auth)
 │   └── CLAUDE.md
-├── mobile/                       Android Kotlin multi-módulo
+├── mobile/                       Android Kotlin multi-módulo (:core:designsystem, :core:*, :feature:*)
 │   └── CLAUDE.md
+├── specs/                        una carpeta por historia: spec.md, plan.md, tasks.md (Spec Kit, §4.1)
+├── prototipos-v2/                prototipos HTML/CSS v2 capturados a Figma
 ├── infra/                        docker-compose, Keycloak realm export, Nginx, observabilidad
 ├── tests/                        pruebas de navegador con Playwright (Python): humo, E2E y capturas
 ├── tools/
+│   ├── notify/                   avisos a Slack y resumen de sprint
+│   ├── plantuml/                 plantuml.jar (no versionado)
 │   ├── scaffold/                 generadores (módulo, caso de uso, pantalla, feature Android)
 │   └── mocks/                    Prism/WireMock a partir de contracts/
 ├── .claude/
 │   ├── agents/                   subagentes especializados (ver §5)
-│   ├── skills/ o commands/       /nuevo-modulo, /nuevo-caso-uso, /pantalla-crud, /feature-android…
-│   └── settings.json             hooks de formato, pruebas y verificación de módulos
-└── docs/                         especificación, diseño, ADRs, UML
+│   ├── skills/                   /historia, /nuevo-modulo, /nuevo-caso-uso, /pantalla-crud, /feature-android, /speckit-*…
+│   └── settings.json             hooks de avisos, formato, pruebas y verificación de módulos
+├── .specify/                     constitución y plantillas de Spec Kit (ADR-013)
+└── docs/                         especificación, diseño, dirección visual, ADRs, UML
 ```
 
 Un monorepo permite que un solo cambio de contrato actualice backend, cliente Angular y cliente Kotlin en el mismo PR, y que los agentes vean todo el contexto.
@@ -168,25 +173,25 @@ Definiciones en `.claude/agents/*.md` (creadas el 3 de diciembre de 2026). Los r
 | `/nuevo-modulo <nombre>` | Paquete Modulith con `api/domain/application/infrastructure`, `package-info`, esquema Flyway, prueba de módulo |
 | `/nuevo-caso-uso <módulo> <nombre>` | Puerto de entrada, servicio, comando, prueba unitaria y de integración, permiso y auditoría |
 | `/endpoint <operationId>` | Controlador desde el contrato, mapeo de errores, prueba de contrato |
-| `/pantalla-crud <entidad>` | Lista + filtros + formulario Angular con PrimeNG, permisos y estados vacíos/error |
+| `/pantalla-crud <entidad>` | Lista + filtros + formulario Angular con los componentes `ts-` de la librería `ui` (PrimeNG envuelto), permisos y estados vacíos/error |
 | `/feature-android <nombre>` | Módulo Gradle con pantalla Compose, ViewModel, repositorio offline-first y pruebas |
-| `/historia <id>` | Lee el issue, crea rama/worktree, implementa, ejecuta pruebas y abre PR (solo la invoca una persona) |
+| `/historia <id>` | Lee la historia (`specs/<NNN>-<id>-<slug>/` y, si existe, el issue), sigue el flujo de Spec Kit, crea rama/worktree, implementa, ejecuta pruebas y abre PR (solo la invoca una persona) |
 | `/adr <número o título>` | Registro de decisión en `docs/adr/` y fila en la tabla de ADRs del diseño |
 | `dominio-techstore` | Referencia de reglas de negocio y convenciones; la cargan todos los agentes |
 
-Están en `.claude/skills/<nombre>/SKILL.md`. Se suman a las ya instaladas: `frontend-design` y `webapp-testing` (anthropics/skills) y las generales de Claude Code (`code-review`, `security-review`, `simplify`, `superpowers:test-driven-development`, `superpowers:systematic-debugging`, `superpowers:writing-plans`).
+Están en `.claude/skills/<nombre>/SKILL.md`, junto con las `speckit-*` de Spec Kit (§4.1), que se actualizan con `specify` y no se editan a mano. Se suman a las ya instaladas: `frontend-design` y `webapp-testing` (anthropics/skills) y las generales de Claude Code (`code-review`, `security-review`, `simplify`, `superpowers:test-driven-development`, `superpowers:systematic-debugging`, `superpowers:writing-plans`).
 
 ### 5.3 Hooks y guardas automáticas (`.claude/settings.json` + CI)
 - Al editar: formateo (Spotless, ktlint, Prettier).
-- Antes de terminar una tarea: `./gradlew test modulithVerify`, `npm run lint test`, `./gradlew :mobile:testDebugUnitTest` y, si tocó pantallas web, las pruebas de navegador de §5.6.
-- Bloquear ediciones en `contracts/` fuera del agente/rol autorizado y en archivos de secretos.
+- Antes de terminar una tarea (los mismos comandos de la definición de terminado de `CLAUDE.md`): backend `./gradlew test` (incluye `ApplicationModules.verify()` y ArchUnit); web `npm run lint` y `npm test`; app `./gradlew testDebugUnitTest ktlintCheck detekt`; y, si tocó pantallas, las pruebas de navegador de §5.6.
+- Bloquear ediciones en `contracts/` fuera del agente autorizado (`contract-designer`) y en archivos de secretos.
 - CI obligatorio para fusionar: pruebas, verificación de módulos, ArchUnit, análisis de dependencias, ZAP (staging), cobertura ≥ 80 % en dominio.
 - **Avisos a Slack (ya configurado):** los hooks `Notification` (Claude espera permiso o respuesta) y `Stop` (Claude terminó un turno) ejecutan `tools/notify/slack-notify.ps1`, que publica en el canal privado `#techstore-avisos` (`C0CP39JN1CM`) con el webhook de la variable `TECHSTORE_SLACK_WEBHOOK_URL`. Sin la variable, el script no hace nada y no bloquea.
 - **CI con tope de dos intentos:** los workflows no usan reintentos automáticos en bucle. Si un job falla, se permite un segundo intento (corrección o reintento manual justificado); si vuelve a fallar, el último paso del workflow (`if: failure()`) publica en Slack con el secreto `SLACK_WEBHOOK_URL` del repositorio y el trabajo se escala a una persona.
 
 ### 5.3.1 Versionado y commits
 - Repositorio git desde el 3 de diciembre de 2026, rama principal `main` protegida; solo se fusiona por PR con aprobación humana y CI en verde.
-- Ramas: `feat/<historia>`, `fix/<id>`, `chore/<tema>`, `docs/<tema>`.
+- Ramas: `feat/<historia>`, `fix/<id>`, `chore/<tema>` (los cambios solo de documentación van en `chore/<tema>` con commits `docs: ...`).
 - **Commits atómicos** con Conventional Commits: un cambio lógico por commit, que compila y pasa sus pruebas; sin mezclar refactor, formato y funcionalidad. Ejemplo: `feat(sales): exigir verificación del vendedor al confirmar (CU-17)`.
 - Versiones con SemVer y etiqueta `vX.Y.Z`: `MINOR` por cada incremento de sprint con funcionalidad, `PATCH` por correcciones, `MAJOR` cuando cambie un contrato público de forma incompatible. Cada versión agrega su entrada en `CHANGELOG.md`.
 - Los contratos (`contracts/`) llevan su propia versión en el YAML; un cambio incompatible exige nueva versión del endpoint, no editar la existente.
@@ -240,8 +245,8 @@ playwright install chromium
 | Uso | Cómo |
 |---|---|
 | Prototipos v2 (ya disponible) | `python tests/prototipos/verificar_prototipos.py`: levanta su propio servidor, abre las 9 pantallas en Chromium sin interfaz y guarda capturas en `tests/prototipos/capturas/` |
-| Pruebas de humo del ERP web (desde el Sprint 3) | Mismo patrón contra `ng serve` o el entorno de staging: inicio de sesión de prueba, menú por rol, pantallas sin errores de consola |
-| E2E de casos de uso críticos | CU-01 venta con IMEI, CU-05 consulta de garantía, CU-14 orden de servicio, CU-16 liquidación (un vendedor fijo, uno por porcentaje y uno mixto, con una devolución), CU-17 autenticación del vendedor (PIN correcto, PIN errado cinco veces, verificación caducada, venta compartida) y CU-18 comisión ganada individual (un vendedor no ve la de otro); datos semilla del backend con Testcontainers |
+| Pruebas de humo del ERP web (desde el Sprint 3) | Mismo patrón contra `ng serve` o el entorno de staging: inicio de sesión de prueba, menú y acciones según el perfil, pantallas sin errores de consola |
+| E2E de casos de uso críticos | CU-01 venta con IMEI, CU-05 consulta de garantía, CU-14 orden de servicio, CU-16 liquidación (un vendedor fijo, uno por porcentaje y uno mixto, con una devolución), CU-17 autenticación del vendedor (PIN correcto, PIN errado cinco veces, verificación caducada, venta compartida), CU-18 comisión ganada individual (un vendedor no ve la de otro) y CU-19 perfiles (un perfil sin una acción no ve su botón ni puede llamarla; un designado no otorga más de lo que tiene); datos semilla del backend con Testcontainers |
 | Capturas para la Review | El subagente `qa-engineer` adjunta las capturas al PR |
 
 Qué verifica hoy el script de prototipos (y sirve de base para las pruebas de las pantallas Angular):
@@ -264,7 +269,7 @@ En CI se ejecuta en el job de frontend; una falla bloquea la fusión. Nota para 
 | Testcontainers + datos semilla realistas (catálogo de 500 productos, 2 000 unidades) | Pruebas de integración fiables desde el día 1 |
 | Spring Modulith (eventos, verificación, documentación de módulos) | Menos infraestructura propia |
 | Keycloak (en vez de construir login/MFA) | ~1 sprint |
-| PrimeNG + plantillas de pantalla | Pantallas CRUD en horas |
+| Librerías de componentes `ui` (PrimeNG envuelto) y `:core:designsystem` + plantillas de pantalla (RNF-23) | Pantallas CRUD en horas y sin divergencias visuales |
 | Sistema de diseño en Figma con tokens exportados | UI consistente sin rediseñar cada pantalla |
 | Feature flags (p. ej. Togglz/Unleash) | Se integra temprano y se activa cuando está lista |
 | Entorno efímero por PR (opcional, Docker en staging) | Revisión funcional más rápida |
@@ -276,9 +281,9 @@ En CI se ejecuta en el job de frontend; una falla bloquea la fusión. Nota para 
 | Día | Producto / diseño | Plataforma | Backend | Web | Móvil |
 |---|---|---|---|---|---|
 | S1 d1–3 | Talleres de procesos en tienda, personas | Monorepo, CLAUDE.md, CI vacío | ADRs 001–006 | Estructura de workspace | Estructura multi-módulo |
-| S1 d4–7 | Validar prototipos Figma con usuarios | docker-compose (Postgres, Keycloak, Redis, MinIO) | Plantilla de módulo + `/nuevo-caso-uso` | Sistema de diseño en código (tokens, layout) | Tema Compose desde tokens, navegación |
+| S1 d4–7 | Validar prototipos Figma con usuarios | docker-compose (Postgres, Keycloak, Redis, MinIO) | Plantilla de módulo + `/nuevo-caso-uso` | Librería `ui` con tokens v2 y layout | `:core:designsystem` con tema Compose desde tokens v2, navegación |
 | S1 d8–10 | Backlog Fase 1 con etiquetas `agent-ready` | Staging en VPS | Contratos v0 (catálogo, auth) | Shell con login BFF simulado | Login AppAuth contra Keycloak local |
-| S2 | Historias de S3–S4 refinadas | Observabilidad, backups, secretos | Modulith + seguridad base + auditoría | Shell real + primera pantalla | Room + esqueleto de sincronización |
+| S2 | Historias de S3–S4 refinadas | Observabilidad, backups, secretos | Modulith + seguridad base + auditoría | Shell real + primera pantalla con componentes `ui` | Room + esqueleto de sincronización (el motor completo avanza desde S5, §3) |
 
 Salida del Sprint 2 = **H1 esqueleto andante** (login en web y app, datos reales desde staging).
 

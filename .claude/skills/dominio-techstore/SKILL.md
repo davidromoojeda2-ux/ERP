@@ -29,7 +29,7 @@ Fuente de verdad: `docs/01-especificacion-tecnica.md` (RF, RNF, CU, RN) y `docs/
 - Cada venta lleva `Idempotency-Key` (UUIDv7) para que reintentos no dupliquen.
 - **Autenticación del vendedor (RF-SEC-13, RN-20, RN-21):** ninguna venta se confirma sin una verificación válida por cada vendedor atribuido. La verificación es de un solo uso, caduca a los 5 min y está ligada al `saleDraftHash`. Sin ella: `422 SELLER_VERIFICATION_REQUIRED`. El PIN nunca se dicta por voz ni se guarda en claro (Argon2id).
 - Reparto entre vendedores suma 100 %. Corregir la atribución requiere `sale_seller:change` y mueve la comisión en el periodo actual.
-- Descuentos sobre el límite del rol: `403 REQUIRES_SUPERVISOR` y autorización CU-09.
+- Descuentos sobre el límite del perfil: `403 REQUIRES_SUPERVISOR` y autorización CU-09.
 - En contingencia la venta se registra local, con numeración de contingencia del bloque del dispositivo, y se sincroniza después sin perder la idempotencia.
 
 ## Garantías

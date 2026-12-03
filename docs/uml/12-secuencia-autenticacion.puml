@@ -17,7 +17,7 @@ WEB -> BE : GET /api/me (sin sesión)
 BE --> WEB : 401
 WEB -> BE : GET /oauth2/authorization/keycloak
 BE --> Usuario : redirección a Keycloak (code + PKCE, state)
-Usuario -> KC : usuario + contraseña + TOTP (si el rol lo exige)
+Usuario -> KC : usuario + contraseña + TOTP (si el perfil lo exige)
 KC --> BE : código de autorización (callback)
 BE -> KC : intercambiar código (cliente confidencial)
 KC --> BE : id_token, access_token, refresh_token
@@ -28,7 +28,7 @@ note right of WEB : Los tokens nunca llegan al navegador
 == App POS (código + PKCE) ==
 Usuario -> APP : iniciar sesión
 APP -> KC : authorize (PKCE, navegador del sistema)
-Usuario -> KC : credenciales (+ MFA según rol)
+Usuario -> KC : credenciales (+ MFA según perfil)
 KC --> APP : código
 APP -> KC : token (code_verifier)
 KC --> APP : access (5 min) + refresh rotativo
@@ -48,7 +48,7 @@ alt sin permiso o sucursal no asignada
   BE --> APP : 403
 else permitido
   BE -> UC : ejecutar(cmd, AuthorizationContext)
-  UC -> IDN : verificar límite (descuento <= límite del rol)
+  UC -> IDN : verificar límite (descuento <= límite del perfil)
   UC -> AUD : registrar operación (antes/después, hash encadenado)
   UC --> BE : resultado
   BE --> APP : 201

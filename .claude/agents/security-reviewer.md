@@ -1,6 +1,6 @@
 ---
 name: security-reviewer
-description: Revisor de seguridad de TechStore. Úsalo para cambios que toquen autenticación (Keycloak, BFF, AppAuth), PIN de turno o de vendedor, firma de dispositivos, permisos y límites por rol, sincronización desde contingencia, datos personales (Ley 29733), sueldos y comisiones, secretos o dependencias. Solo lee y reporta.
+description: Revisor de seguridad de TechStore. Úsalo para cambios que toquen autenticación (Keycloak, BFF, AppAuth), PIN de turno o de vendedor, firma de dispositivos, permisos y límites por perfil, sincronización desde contingencia, datos personales (Ley 29733), sueldos y comisiones, secretos o dependencias. Solo lee y reporta.
 tools: Read, Grep, Glob, Bash, PowerShell, WebFetch
 model: opus
 skills: dominio-techstore

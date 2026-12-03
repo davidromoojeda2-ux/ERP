@@ -32,16 +32,25 @@ APP -> Cajero : ítem en carrito
 
 Cajero -> APP : cobrar (efectivo)
 == Autenticación del vendedor (RF-SEC-13, CU-17) ==
-APP -> APP : saleDraftHash = hash(ítems, precios, total)
+APP -> APP : saleDraftHash = SHA-256(JCS(ítems, precios, total))
 APP -> Vendedor : "¿Quién vendió?"
 Vendedor -> APP : elige su nombre o escanea su fotocheck\n+ teclea su PIN (sin eco, nunca por voz)
-APP -> API : POST /seller-verifications\n{userId, method, pinProof, saleDraftHash, deviceId}
-API -> IDN : verificar PIN (Argon2id), usuario activo,\nsucursal y "sale:attribute"
-alt PIN incorrecto
-  IDN --> API : 401 (intentos fallidos + 1)
-  API --> APP : reintentar; al quinto fallo,\nvendedor bloqueado en el dispositivo
+APP -> API : POST /seller-verifications\n{userId, method, pin, saleDraftHash}\n(caja identificada por su firma)
+API -> IDN : elegibilidad primero: activo, sucursal\ny "sale:attribute"; luego PIN (Argon2id)
+alt no elegible
+  IDN --> API : 403 SELLER_NOT_ELIGIBLE
+else bloqueado en esta caja
+  IDN --> API : 423 SELLER_LOCKED
+else PIN incorrecto
+  IDN -> EVT : SellerVerificationFailed
+  IDN --> API : 401 (seller_lockout de esta caja + 1)
+  API --> APP : reintentar con intentos restantes
+  opt quinto fallo seguido
+    IDN -> EVT : SellerLocked (push a supervisores)
+  end
 else verificado
   IDN -> IDN : crear SellerVerification\n(un solo uso, caduca en 5 min)
+  IDN -> EVT : SellerVerified
   IDN --> API : verificationId
   API --> APP : 201 verificationId
   APP -> Vendedor : nombre con marca de verificado
