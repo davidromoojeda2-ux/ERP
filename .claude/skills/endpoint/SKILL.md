@@ -1,0 +1,34 @@
+---
+name: endpoint
+description: Diseña o implementa un endpoint REST de TechStore contrato primero - edita contracts/openapi, genera el controlador Spring desde el operationId, mapea errores a ProblemDetail, regenera los clientes Angular y Kotlin y agrega la prueba de contrato. Úsala al crear o cambiar cualquier operación HTTP (por ejemplo /endpoint createSellerVerification).
+argument-hint: <operationId>
+---
+
+# /endpoint
+
+Argumento: `operationId` (`$ARGUMENTS`).
+
+## 1. Contrato (`contracts/openapi/`)
+- Archivo según el canal: `admin-api.yaml` (web BFF), `mobile-api.yaml` (app), `sync-api.yaml` (sincronización).
+- OpenAPI 3.1, nombres en inglés `camelCase`, rutas en plural y kebab-case (`/seller-verifications`).
+- Escrituras que la app pueda reintentar exigen cabecera `Idempotency-Key` (UUID).
+- Errores con `application/problem+json` y el esquema compartido `Problem` (`type`, `title`, `status`, `detail`, `code`). Documenta cada `code` posible por respuesta.
+- Montos como `string` decimal (`"3846.00"`) con `currency`; fechas ISO 8601 con zona.
+- Paginación por cursor en listados (`?cursor=&limit=`), máximo 100.
+- Agrega ejemplos en `contracts/examples/` (los usan los mocks Prism y las pruebas).
+- Un cambio incompatible (quitar o renombrar campos, nuevos obligatorios) necesita versión nueva o aprobación del arquitecto.
+
+## 2. Backend
+- Controlador en el adaptador de entrada del canal (`channels/webbff`, `channels/mobileapi`, `sync`) o en `infrastructure/web` del módulo, sin lógica: valida, arma el comando y llama al puerto de entrada.
+- `@ControllerAdvice` común traduce excepciones de dominio a `ProblemDetail` con el `code` del contrato.
+- Prueba de contrato: el controlador responde según el esquema (por ejemplo con `springdoc` + validación del YAML, o RestAssured con el validador OpenAPI).
+
+## 3. Clientes
+- Angular: `npm run api:generate` regenera `web/libs/api-client`.
+- Kotlin: `./gradlew :core:network:openApiGenerate` regenera el cliente Retrofit.
+- No edites a mano el código generado.
+
+## Criterios de terminado
+- El YAML pasa el lint (Spectral) y los ejemplos validan contra el esquema.
+- Mock Prism levanta con el contrato nuevo.
+- Backend, Angular y Kotlin compilan con los clientes regenerados en el mismo PR.

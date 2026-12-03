@@ -1,0 +1,45 @@
+---
+name: feature-android
+description: Crea o extiende una feature de la app Kotlin de TechStore (POS, inventario, garantías, proyecciones, comisiones) con módulo Gradle, pantalla Jetpack Compose, ViewModel, repositorio offline-first con Room y cola de operaciones sincronizables, y sus pruebas. Úsala para cualquier trabajo en mobile/ (por ejemplo /feature-android seller-verification).
+argument-hint: <nombre-feature>
+---
+
+# /feature-android
+
+Argumento: nombre de la feature (`$ARGUMENTS`).
+
+## Insumos
+- Historia, contrato `contracts/openapi/mobile-api.yaml` o `sync-api.yaml` (cliente generado en `:core:network`).
+- Prototipo `prototipos-v2/app-*.html` o `pos-*.html` y su nodo Figma; skill `dominio-techstore`.
+- Diseño §4 (resiliencia offline) y §8 (app Kotlin) de `docs/02-diseno-sistema.md`.
+
+## Estructura
+```text
+mobile/feature/<nombre>/
+├── build.gradle.kts               plugin de convención techstore.android.feature
+└── src/main/kotlin/com/techstore/feature/<nombre>/
+    ├── <Nombre>Screen.kt          Composable sin lógica; recibe UiState y callbacks
+    ├── <Nombre>ViewModel.kt       @HiltViewModel, StateFlow<UiState>, eventos de una vez por Channel
+    ├── <Nombre>UiState.kt
+    └── navigation/
+```
+Datos en `:core:data` (repositorios), `:core:database` (Room + SQLCipher), `:core:sync` (cola y WorkManager), `:core:security` (Keystore, PIN, firma).
+
+## Reglas offline-first
+- La UI lee siempre de Room (`Flow`); la red solo actualiza Room.
+- Cada escritura de negocio se guarda como `pending_operation` con `idempotencyKey` UUIDv7, `occurredAt`, `baseRowVersion` y payload; `SyncWorker` la envía en orden por dispositivo.
+- Estados de operación `PENDING/SENDING/APPLIED/CONFLICT`; los conflictos se muestran, no se descartan.
+- Nada que el diseño marque ❌ sin conexión (anulaciones, alta de usuarios) se ofrece offline: muestra por qué.
+- PIN (turno o vendedor): verificación contra hash Argon2id local, nunca en logs, teclado sin eco; 5 fallos bloquean. Constancias firmadas con la clave del dispositivo (Keystore).
+- Montos con `BigDecimal` o céntimos `Long`; formato `es-PE`.
+
+## UI
+- Compose + Material 3 con los tokens v2 (tema en `:core:designsystem`); tablet con 2 paneles.
+- Acciones sensibles (cobrar, descuento, vaciar) piden toque aunque vengan por voz.
+
+## Pruebas
+- Unitarias de ViewModel con Turbine y repositorios falsos.
+- Room: pruebas de DAO y migraciones.
+- Sincronización: servidor simulado (MockWebServer) con cortes, reintentos y respuesta `CONFLICT`.
+- Compose UI tests para el flujo principal.
+- `./gradlew :feature:<nombre>:testDebugUnitTest` y `ktlintCheck` en verde.
