@@ -1,0 +1,40 @@
+@startuml 07-secuencia-comando-voz
+title CU-03 Comando de voz en el POS ("agrega dos cargadores tipo C")
+autonumber
+actor Cajero
+participant "PosScreen\n(Compose)" as UI
+participant "VoiceController" as VC
+participant "Android SpeechRecognizer\n(en el dispositivo)" as SR
+participant "VoiceCommandParser\n(gramática local)" as PARSER
+participant "ProductMatcher\n(FTS + sinónimos)" as PM
+participant "PosViewModel" as VM
+
+Cajero -> UI : mantiene pulsado el micrófono
+UI -> VC : startListening()
+VC -> SR : startListening(es-PE, preferOffline)
+SR --> UI : resultados parciales (transcripción en vivo)
+Cajero -> UI : suelta el botón
+SR --> VC : n-best ["agrega dos cargadores tipo c", ...]
+VC -> PARSER : parse(textos)
+PARSER -> PARSER : normalizar números ("dos" -> 2)\nsinónimos ("tipo c" -> "USB-C")
+PARSER --> VC : AGREGAR {qty: 2, query: "cargador USB-C"} conf. 0.93
+VC -> PM : match("cargador USB-C")
+PM --> VC : [Cargador USB-C 25W 0.91, Cargador USB-C 45W 0.62]
+
+alt un candidato con confianza alta
+  VC -> UI : "Entendí: Agregar 2 x Cargador USB-C 25W" + Deshacer
+  VC -> VM : addItem(sku, 2)
+  VM --> UI : carrito actualizado
+else varios candidatos
+  VC -> UI : muestra opciones
+  Cajero -> UI : toca la opción correcta
+  UI -> VM : addItem(sku, 2)
+else intención sensible (COBRAR, DESCUENTO, VACIAR)
+  VC -> UI : prepara la acción y pide confirmación táctil
+  Cajero -> UI : confirma
+  UI -> VM : ejecutar
+else no entendido
+  VC -> UI : "No entendí, ¿puedes repetir?"
+end
+VM -> VM : registrar intención ejecutada en auditoría (sin audio)
+@enduml

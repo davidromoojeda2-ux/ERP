@@ -1,0 +1,111 @@
+@startuml 02-componentes
+title TechStore - Diagrama de componentes (backend modular + clientes)
+skinparam componentStyle uml2
+
+package "Clientes" {
+  [ERP web\n(Angular + TS)] as WEB
+  [App POS / inventario /\nproyecciones (Kotlin)] as APP
+}
+
+node "Nginx" as NGX
+
+component "Keycloak\n(OIDC, MFA)" as KC
+
+package "techstore-backend (Spring Boot + Spring Modulith)" {
+  package "channels (adaptadores de entrada)" {
+    [webbff\n(sesión OIDC, CSRF)] as BFF
+    [mobileapi\n(JWT)] as MAPI
+    [sync\n(pull cambios / push operaciones)] as SYNC
+  }
+  package "seguridad transversal" {
+    [identity\n(permisos, sucursales,\ndispositivos, PIN de turno\ny PIN de vendedor)] as IDN
+    [audit\n(hash encadenado)] as AUD
+  }
+  package "dominio" {
+    [catalog] as CAT
+    [pricing] as PRC
+    [inventory] as INV
+    [purchasing] as PUR
+    [customers] as CUS
+    [sales] as SAL
+    [pos] as POS
+    [invoicing] as IVC
+    [payments] as PAY
+    [warranty] as WAR
+    [service] as SRV
+    [finance] as FIN
+    [compensation\n(esquemas de sueldo,\ncomisiones, liquidación)] as CMP
+    [reports] as REP
+    [notifications] as NOT
+  }
+  interface "Eventos de dominio\n(Modulith Event Registry / outbox)" as EVT
+}
+
+database "PostgreSQL\n(esquema por módulo)" as PG
+database "Redis" as RDS
+database "MinIO (S3)" as S3
+cloud "OSE / PSE" as OSE
+cloud "WhatsApp / correo / FCM" as MSG
+
+WEB --> NGX
+APP --> NGX
+NGX --> BFF
+NGX --> MAPI
+NGX --> SYNC
+NGX --> KC
+BFF ..> KC : OIDC code flow
+MAPI ..> KC : validación JWT (JWKS)
+
+BFF --> IDN
+MAPI --> IDN
+SYNC --> IDN
+BFF --> CAT
+BFF --> INV
+BFF --> PUR
+BFF --> WAR
+BFF --> SRV
+BFF --> FIN
+BFF --> REP
+BFF --> CMP
+MAPI --> SAL
+MAPI --> POS
+MAPI --> INV
+MAPI --> WAR
+MAPI --> REP
+MAPI --> CMP : mis comisiones
+SAL --> IDN : consumir verificación\ndel vendedor
+CMP --> EVT : CommissionAccrued
+SYNC --> SAL
+SYNC --> INV
+SYNC --> IVC
+
+SAL --> INV : reservar / consumir unidad
+SAL --> PRC
+SAL --> CUS
+SAL --> PAY
+CAT --> PRC
+PUR --> INV
+SRV --> INV : repuestos
+
+SAL --> EVT : SaleConfirmed
+PUR --> EVT : GoodsReceived
+SRV --> EVT : ServiceOrderClosed
+EVT --> WAR
+EVT --> IVC
+EVT --> FIN
+EVT --> CMP : SaleConfirmed / SaleReturned /\nServiceOrderClosed
+CMP --> EVT : PayPeriodClosed
+EVT --> REP
+EVT --> NOT
+EVT --> AUD
+
+IVC --> OSE
+NOT --> MSG
+CAT --> S3 : imágenes
+SAL --> PG
+INV --> PG
+WAR --> PG
+IVC --> PG
+CMP --> PG
+IDN --> RDS : caché de permisos
+@enduml

@@ -1,0 +1,72 @@
+# Dirección visual v2 — TechStore (skill frontend-design)
+
+## Brief
+- **Tema:** tienda de celulares, laptops y componentes con taller de reparación, en Lima.
+- **Público:** cajeros de pie con un lector en la mano y clientes esperando; almaceneros escaneando cajas; técnicos de mostrador; gerencia.
+- **Tarea principal:** identificar una unidad física (IMEI o serie) y saber al instante qué se puede hacer con ella: venderla, cuánta garantía le queda y en qué estado está su reparación.
+
+## Por qué cambiar la v1
+La v1 era el kit genérico de SaaS: barra lateral de pizarra oscura, Inter, tarjetas idénticas redondeadas con sombra, cuatro KPI en fila y metadatos unidos con "·". Funcionaba, pero podría ser cualquier producto.
+
+## Concepto: el mundo de la etiqueta técnica
+El vocabulario sale de lo que hay físicamente en la tienda: la **placa verde de circuito** (máscara de soldadura), la **etiqueta amarilla** de precio y advertencia, la **etiqueta de serie/IMEI** pegada en la caja y la **regla de corte** del mostrador del técnico.
+
+## Tokens
+| Nombre | Hex | Uso |
+|---|---|---|
+| Máscara | `#1E4D3B` | Barra lateral, barras superiores, acción principal |
+| Máscara profunda | `#123328` | Texto sobre amarillo, estados presionados |
+| Etiqueta | `#F5C532` | Lo que requiere atención: escaneo activo, garantía por vencer, modo contingencia |
+| Antiestática | `#E9EDEA` | Fondo de trabajo (gris frío, no crema) |
+| Papel | `#FFFFFF` | Tablas, ticket |
+| Tinta | `#1A2421` | Texto |
+| Falla | `#B83A2B` | Vencida, errores |
+| Cobalto | `#2D5BA6` | En reclamo / en servicio |
+
+**Tipografía:** una sola familia, **Barlow** (de origen en la señalética vial californiana, legible a distancia). Se usa en dos anchos:
+- **Barlow Semi Condensed** (SemiBold/Bold) para números, IMEI, precios, títulos y días restantes; cabe más dígitos en poco ancho.
+- **Barlow** (Regular/Medium) para el texto corrido y las etiquetas.
+- Escala: 12 / 14 / 16 / 20 / 28 / 44 / 72.
+
+**Forma:** radios jerárquicos y no uniformes: 2 px para datos y etiquetas (como etiquetas impresas), 8 px para controles táctiles y 0 px para superficies de layout. Sin sombras decorativas; la separación es por tono de fondo y reglas de 1 px.
+
+## Layout
+```
+ERP web
+┌────┬───────────────────────────────────────────────────────────┐
+│riel│ Garantías                      [ Escanea o escribe IMEI… ] │
+│verde│ 86 vencen en los próximos 30 días   ▇▇▇▇▇▇▇▇▇▇▆▆▃ (reparto)│
+│     ├──────────────────────────────────────────┬────────────────┤
+│     │ tabla: unidad | cliente | regla 12 meses │ ETIQUETA       │
+│     │ ─────────────────────────────────────── │ amarilla con   │
+│     │ cada fila lleva su regla con la marca    │ días restantes │
+│     │ de "hoy"                                 │ (la unidad     │
+│     │                                          │ seleccionada)  │
+└─────┴──────────────────────────────────────────┴────────────────┘
+
+POS tablet
+┌──────────────────────────────────────────────────────────────┐
+│ barra verde: caja, cajera, estado de conexión               │
+├───────────────────────────────────────┬──────────────────────┤
+│ [ ESCANEAR ████████████████████████ ] │ TICKET (papel,       │
+│ lista de productos densa con precio   │ borde dentado)       │
+│ en semicondensada                     │                      │
+│ franja de voz: lo que dijiste / lo    │ total grande         │
+│ que entendí                           │ [Cobrar]  [🎤 voz]   │
+└───────────────────────────────────────┴──────────────────────┘
+```
+Todo alineado a la izquierda; los números se alinean a la derecha en tablas y tickets.
+
+## Principios
+1. **Un solo elemento memorable: la regla de garantía.** Doce marcas, una por mes, con lo transcurrido relleno y una aguja en "hoy". Aparece en la tabla (pequeña) y en la etiqueta (grande). Todo lo demás es sobrio.
+2. **El amarillo significa "mira aquí"**, nunca decora. En contingencia, toda la barra superior se vuelve amarilla: el cambio de modo es imposible de ignorar.
+3. **Escanear primero.** El campo de escaneo es el control más grande de cada pantalla operativa.
+4. **El ticket parece un ticket.** El carrito es la vista previa de lo que se imprimirá.
+5. **Texto en minúscula de oración**, sin etiquetas en mayúsculas, sin "·" para unir metadatos, sin flechas en botones.
+
+## Revisión frente al brief (antes de construir)
+- *Fondo crema + serif + terracota* → descartado; el fondo es un gris frío antiestático.
+- *Kit de tarjetas SaaS* → reemplazado: no hay fila de 4 KPI; hay una frase con el número clave y una barra de reparto. Paneles separados por reglas y tonos, sin sombras.
+- *Verde oscuro + acento brillante* podría parecerse al patrón "oscuro + acento ácido"; se corrige usando el verde como máscara de circuito sobre fondo claro (no fondo negro) y un amarillo cálido de etiqueta impresa, no un neón.
+- *Monoespaciada para datos* → se usa la semicondensada de la misma familia.
+- *Numeración 01/02/03* → no se usa: la única secuencia real son los estados de la orden de servicio, que se muestran como carriles.

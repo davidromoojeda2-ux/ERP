@@ -1,0 +1,293 @@
+# Plan de orquestación para acelerar la construcción — TechStore
+
+| Campo | Valor |
+|---|---|
+| Versión | 1.0 |
+| Fecha | 2 de diciembre de 2026 |
+| Objetivo | Reducir el tiempo de la Fase 1 trabajando en paralelo (personas + agentes de IA) sin perder calidad ni coherencia arquitectónica. |
+
+---
+
+## 1. Idea central
+
+La velocidad no sale de "escribir código más rápido", sino de **eliminar esperas entre equipos**. Tres palancas:
+
+1. **Contratos primero**: OpenAPI, esquemas de eventos y de sincronización se acuerdan antes de implementar. Backend, Angular y Kotlin avanzan en paralelo contra el contrato y servidores simulados.
+2. **Andamiaje y plantillas**: cada módulo, caso de uso, pantalla y feature de Android nace de una plantilla con pruebas, permisos y auditoría ya cableados.
+3. **Agentes de IA orquestados**: historias pequeñas y bien especificadas se asignan a agentes (Claude Code) que trabajan en ramas aisladas; los humanos diseñan, revisan y deciden.
+
+Meta: **lead time de historia ≤ 3 días**, **≥ 60 % de las historias de CRUD/integración implementadas por agentes** con revisión humana, y cero roturas de límites de módulo.
+
+---
+
+## 2. Estructura del repositorio (monorepo)
+
+```text
+techstore/
+├── CLAUDE.md                     reglas globales para agentes (arquitectura, convenciones, DoD)
+├── contracts/
+│   ├── openapi/                  admin-api.yaml, mobile-api.yaml, sync-api.yaml
+│   ├── events/                   esquemas JSON de eventos de dominio
+│   └── examples/                 ejemplos usados por mocks y pruebas de contrato
+├── backend/                      Spring Boot + Modulith (Gradle)
+│   └── CLAUDE.md                 reglas hexagonales, pruebas, migraciones
+├── web/                          workspace Angular (erp-admin, libs/ui, libs/api-client, libs/auth)
+│   └── CLAUDE.md
+├── mobile/                       Android Kotlin multi-módulo
+│   └── CLAUDE.md
+├── infra/                        docker-compose, Keycloak realm export, Nginx, observabilidad
+├── tests/                        pruebas de navegador con Playwright (Python): humo, E2E y capturas
+├── tools/
+│   ├── scaffold/                 generadores (módulo, caso de uso, pantalla, feature Android)
+│   └── mocks/                    Prism/WireMock a partir de contracts/
+├── .claude/
+│   ├── agents/                   subagentes especializados (ver §5)
+│   ├── skills/ o commands/       /nuevo-modulo, /nuevo-caso-uso, /pantalla-crud, /feature-android…
+│   └── settings.json             hooks de formato, pruebas y verificación de módulos
+└── docs/                         especificación, diseño, ADRs, UML
+```
+
+Un monorepo permite que un solo cambio de contrato actualice backend, cliente Angular y cliente Kotlin en el mismo PR, y que los agentes vean todo el contexto.
+
+---
+
+## 3. Flujos de trabajo paralelos (workstreams)
+
+| Stream | Responsable | Agentes de apoyo | Entregas por sprint |
+|---|---|---|---|
+| A. Plataforma y DevOps | QA/DevOps | `devops-agent` | CI/CD, entornos, Keycloak, observabilidad, backups |
+| B. Backend de dominio | 2 backend | `backend-implementer` ×2–3 | Casos de uso, persistencia, eventos, API |
+| C. Web Angular | Frontend | `angular-implementer` ×1–2 | Pantallas del ERP desde el sistema de diseño |
+| D. App Kotlin | Android | `android-implementer` ×1–2 | POS, inventario, sincronización, voz, proyecciones |
+| E. Calidad | QA | `qa-engineer`, `reviewer` | Pruebas E2E, contrato, carga, resiliencia |
+| F. Producto y diseño | PO + diseño | `spec-writer` | Historias con criterios, prototipos Figma |
+
+### 3.1 Ritmo dentro de un sprint
+```text
+Semana previa  F: historias refinadas + criterios Gherkin + prototipo Figma aprobado
+Día 1          Planning; contratos del sprint congelados (PR en contracts/ revisado por B, C, D)
+Día 1–2        Generar clientes (Angular/Kotlin) y mocks desde el contrato; scaffolding
+Día 2–8        B, C y D implementan en paralelo contra el contrato/mocks
+               Agentes toman historias "listas para agente"; humanos las complejas
+Día 6–8        Integración continua real (mocks → staging) en cuanto cada endpoint está
+Día 9          Pruebas E2E y de resiliencia en staging; corrección
+Día 10         Review con usuarios + Retro (incluye métricas de agentes)
+```
+
+### 3.2 Camino crítico de la Fase 1
+```text
+S2 Fundaciones ─▶ S3 Seguridad ─▶ S4 Catálogo ─▶ S5 Inventario I ─┬─▶ S8 Recepción ─▶ S9 POS ─▶ S10 Comprobantes ─▶ S12 Offline ─▶ S14 Go-live
+                                                                   └─▶ S6 Inventario II
+S7 Compras (paralelo a S6) ─▶ S8
+S11 Garantías depende de S9 (venta) y S8 (recepción)
+S13 Voz depende de S9 (POS); puede prototiparse desde S9 en el stream D
+S13 Comisiones depende de S9 (vendedor en la venta) y S10 (devoluciones); S14 Liquidación depende de S13
+```
+**Adelantos posibles sin romper dependencias:**
+- El stream D construye el **motor de sincronización** (Room, cola, WorkManager, idempotencia) desde S5 con datos de catálogo, no espera a S12. En S12 solo se agregan venta offline y numeración de contingencia.
+- El **parser de voz** es una librería Kotlin pura con pruebas; se desarrolla en paralelo desde S7 con el conjunto de 200 frases.
+- La **integración OSE** se prueba contra el ambiente beta del proveedor desde S8, apenas se elija (ADR-007 en S7).
+- El **motor de garantías** (cálculo de plazos y estados) es dominio puro: se implementa con TDD desde S6 sin esperar a ventas.
+- El **motor de remuneraciones** (esquemas fijo, porcentaje y mixto; tasas por precedencia; tramos; prorrateo; complemento a la RMV) también es dominio puro: se implementa con TDD desde S7 con tablas de ejemplos validadas por el contador. Así en S13 solo se conecta a los eventos de venta.
+
+Con estos adelantos se estima recuperar **1,5–2 sprints** de la Fase 1 (que podrían convertirse en un sprint de amortiguación antes del go-live).
+
+---
+
+## 4. Definición de "historia lista para agente"
+
+Un agente rinde bien cuando la historia es pequeña, verificable y con contexto explícito. Plantilla (en el issue de GitHub):
+
+```markdown
+## Historia
+Como almacenero quiero registrar una transferencia entre almacenes para mover stock.
+
+## Contexto
+Módulo: inventory · Contrato: contracts/openapi/admin-api.yaml#/paths/~1transfers
+Diagramas: docs/uml/04-clases-dominio.puml · Requisitos: RF-INV-06
+
+## Criterios de aceptación (Gherkin)
+Escenario: transferencia de unidad serializada
+  Dado una unidad IMEI 3569... DISPONIBLE en el almacén A
+  Cuando el almacenero crea una transferencia de A a B con esa unidad
+  Entonces la unidad queda EN_TRÁNSITO y se registra un movimiento de salida en A
+
+## Fuera de alcance
+Recepción en destino (historia INV-061)
+
+## Checklist técnico
+- [ ] Caso de uso + puerto + adaptador JPA + migración Flyway
+- [ ] Permiso `transfer:create` y filtro por sucursal
+- [ ] Auditoría
+- [ ] Pruebas: unitaria de dominio, integración con Testcontainers, contrato
+```
+
+**Etiquetas:** `agent-ready` (agente puede tomarla), `human-only` (diseño de dominio nuevo, seguridad, decisiones de UX, integraciones con normativa), `pair` (agente propone, humano completa).
+
+Regla de tamaño: si la historia toca más de un módulo o más de ~400 líneas esperadas, se divide.
+
+---
+
+## 5. Agentes y herramientas
+
+### 5.1 Subagentes especializados (`.claude/agents/`)
+| Agente | Rol | Herramientas permitidas |
+|---|---|---|
+| `arquitecto` | Decisiones técnicas transversales, ADRs, nuevos módulos, división del trabajo por módulo | Lectura de todo; escritura en `docs/` |
+| `spec-writer` | Convierte una necesidad en historia con Gherkin, contrato propuesto y casos borde | Lectura de docs y contratos; escritura en la especificación |
+| `contract-designer` | Propone cambios OpenAPI/eventos coherentes con el estilo existente | Lectura/escritura en `contracts/` |
+| `backend-implementer` | Implementa un caso de uso hexagonal con pruebas | Edición en `backend/`, Gradle, Docker (Testcontainers) |
+| `angular-implementer` | Implementa pantallas desde Figma + contrato | Edición en `web/`, npm, Figma MCP (lectura) |
+| `android-implementer` | Implementa features Compose/Room/WorkManager | Edición en `mobile/`, Gradle, emulador |
+| `qa-engineer` | Matriz criterio a prueba, pruebas faltantes, E2E Playwright, resiliencia offline, reporte de bugs | Edición solo en carpetas de prueba |
+| `reviewer` | Revisa PRs: límites de módulos, seguridad, permisos, auditoría, pruebas | Solo lectura + comentarios |
+| `security-reviewer` | Revisión enfocada (autenticación, autorización, inyección, secretos) | Solo lectura |
+| `devops-agent` | CI/CD, Dockerfiles, compose, paneles | Edición en `infra/`, `.github/` |
+| `ux-designer` | Prototipos HTML v2, verificación con Playwright y captura a Figma | Edición en `prototipos-v2/`, `tests/prototipos/`, Figma |
+
+Definiciones en `.claude/agents/*.md` (creadas el 3 de diciembre de 2026). Los revisores y el arquitecto usan el modelo más capaz; los implementadores, uno más rápido.
+
+### 5.2 Comandos/skills de andamiaje
+| Comando | Genera |
+|---|---|
+| `/nuevo-modulo <nombre>` | Paquete Modulith con `api/domain/application/infrastructure`, `package-info`, esquema Flyway, prueba de módulo |
+| `/nuevo-caso-uso <módulo> <nombre>` | Puerto de entrada, servicio, comando, prueba unitaria y de integración, permiso y auditoría |
+| `/endpoint <operationId>` | Controlador desde el contrato, mapeo de errores, prueba de contrato |
+| `/pantalla-crud <entidad>` | Lista + filtros + formulario Angular con PrimeNG, permisos y estados vacíos/error |
+| `/feature-android <nombre>` | Módulo Gradle con pantalla Compose, ViewModel, repositorio offline-first y pruebas |
+| `/historia <id>` | Lee el issue, crea rama/worktree, implementa, ejecuta pruebas y abre PR (solo la invoca una persona) |
+| `/adr <número o título>` | Registro de decisión en `docs/adr/` y fila en la tabla de ADRs del diseño |
+| `dominio-techstore` | Referencia de reglas de negocio y convenciones; la cargan todos los agentes |
+
+Están en `.claude/skills/<nombre>/SKILL.md`. Se suman a las ya instaladas: `frontend-design` y `webapp-testing` (anthropics/skills) y las generales de Claude Code (`code-review`, `security-review`, `simplify`, `superpowers:test-driven-development`, `superpowers:systematic-debugging`, `superpowers:writing-plans`).
+
+### 5.3 Hooks y guardas automáticas (`.claude/settings.json` + CI)
+- Al editar: formateo (Spotless, ktlint, Prettier).
+- Antes de terminar una tarea: `./gradlew test modulithVerify`, `npm run lint test`, `./gradlew :mobile:testDebugUnitTest` y, si tocó pantallas web, las pruebas de navegador de §5.6.
+- Bloquear ediciones en `contracts/` fuera del agente/rol autorizado y en archivos de secretos.
+- CI obligatorio para fusionar: pruebas, verificación de módulos, ArchUnit, análisis de dependencias, ZAP (staging), cobertura ≥ 80 % en dominio.
+- **Avisos a Slack (ya configurado):** los hooks `Notification` (Claude espera permiso o respuesta) y `Stop` (Claude terminó un turno) ejecutan `tools/notify/slack-notify.ps1`, que publica en el canal privado `#techstore-avisos` (`C0CP39JN1CM`) con el webhook de la variable `TECHSTORE_SLACK_WEBHOOK_URL`. Sin la variable, el script no hace nada y no bloquea.
+- **CI con tope de dos intentos:** los workflows no usan reintentos automáticos en bucle. Si un job falla, se permite un segundo intento (corrección o reintento manual justificado); si vuelve a fallar, el último paso del workflow (`if: failure()`) publica en Slack con el secreto `SLACK_WEBHOOK_URL` del repositorio y el trabajo se escala a una persona.
+
+### 5.3.1 Versionado y commits
+- Repositorio git desde el 3 de diciembre de 2026, rama principal `main` protegida; solo se fusiona por PR con aprobación humana y CI en verde.
+- Ramas: `feat/<historia>`, `fix/<id>`, `chore/<tema>`, `docs/<tema>`.
+- **Commits atómicos** con Conventional Commits: un cambio lógico por commit, que compila y pasa sus pruebas; sin mezclar refactor, formato y funcionalidad. Ejemplo: `feat(sales): exigir verificación del vendedor al confirmar (CU-17)`.
+- Versiones con SemVer y etiqueta `vX.Y.Z`: `MINOR` por cada incremento de sprint con funcionalidad, `PATCH` por correcciones, `MAJOR` cuando cambie un contrato público de forma incompatible. Cada versión agrega su entrada en `CHANGELOG.md`.
+- Los contratos (`contracts/`) llevan su propia versión en el YAML; un cambio incompatible exige nueva versión del endpoint, no editar la existente.
+
+### 5.3.2 Avisos
+Todo aviso va a Slack `#techstore-avisos`, esté o no conectado el responsable; no hay otro canal de avisos. Se avisa al terminar una tarea o historia, al quedar bloqueado o con una pregunta pendiente, con un PR listo para revisar, tras el segundo fallo de CI y en cada despliegue (hecho o fallido). Los mensajes son cortos y nunca llevan secretos, tokens ni datos personales.
+
+### 5.4 Servidores MCP útiles para el desarrollo
+| MCP | Uso |
+|---|---|
+| Figma | Leer prototipos y tokens para generar pantallas Angular/Compose fieles al diseño |
+| GitHub | Leer issues/historias, abrir PRs, comentar revisiones |
+| PostgreSQL (solo lectura, base de desarrollo) | Que los agentes verifiquen esquemas y datos de prueba |
+| Navegador/Playwright | Verificar pantallas en ejecución y capturas para la Review |
+
+### 5.5 Orquestación de sesiones paralelas
+```text
+                 ┌──────────────────────────────┐
+                 │ Sesión orquestadora (Tech Lead)│
+                 │ lee el sprint en GitHub Projects│
+                 └──────┬──────────┬────────────┘
+         historia agent-ready     │
+          ┌──────────┼────────────┼──────────────┐
+          ▼          ▼            ▼              ▼
+   worktree A   worktree B    worktree C     worktree D
+   backend:INV  backend:PUR   web:pantallas  mobile:sync
+   (agente)     (agente)      (agente)       (humano+agente)
+          │          │            │              │
+          └──── PR ──┴──── PR ────┴───── PR ─────┘
+                         ▼
+          CI + reviewer agent + revisión humana obligatoria
+                         ▼
+                     main → staging
+```
+Reglas:
+- **Un agente por conjunto de archivos**: nunca dos agentes en el mismo módulo a la vez (evita conflictos).
+- Cada agente trabaja en su propio **git worktree** y rama `feat/<historia>`.
+- Límite de trabajo en curso: máx. 2 PR de agente abiertos por humano revisor.
+- El agente no fusiona; un humano aprueba.
+
+### 5.6 Pruebas de navegador con Playwright (Python)
+Herramienta acordada para el testeo en navegador del proyecto: **Playwright para Python con Chromium**, la misma que usa la skill `webapp-testing` de los agentes.
+
+```powershell
+pip install playwright
+playwright install chromium
+```
+
+| Uso | Cómo |
+|---|---|
+| Prototipos v2 (ya disponible) | `python tests/prototipos/verificar_prototipos.py`: levanta su propio servidor, abre las 9 pantallas en Chromium sin interfaz y guarda capturas en `tests/prototipos/capturas/` |
+| Pruebas de humo del ERP web (desde el Sprint 3) | Mismo patrón contra `ng serve` o el entorno de staging: inicio de sesión de prueba, menú por rol, pantallas sin errores de consola |
+| E2E de casos de uso críticos | CU-01 venta con IMEI, CU-05 consulta de garantía, CU-14 orden de servicio, CU-16 liquidación (un vendedor fijo, uno por porcentaje y uno mixto, con una devolución), CU-17 autenticación del vendedor (PIN correcto, PIN errado cinco veces, verificación caducada, venta compartida) y CU-18 comisión ganada individual (un vendedor no ve la de otro); datos semilla del backend con Testcontainers |
+| Capturas para la Review | El subagente `qa-engineer` adjunta las capturas al PR |
+
+Qué verifica hoy el script de prototipos (y sirve de base para las pruebas de las pantallas Angular):
+- Tamaño exacto de cada pantalla, sin elementos que se salgan del marco ni textos recortados.
+- Sin errores de consola ni recursos locales rotos (las fuentes de Google y el script de Figma se toleran si no hay internet).
+- Reglas de texto de la dirección visual: sin «·», sin flechas, sin mayúsculas forzadas.
+- Regla de garantía con 13 marcas (12 meses).
+- Ticket del POS: suma de líneas = total, base gravada + IGV 18 % = total y el botón Cobrar muestra el mismo importe.
+
+En CI se ejecuta en el job de frontend; una falla bloquea la fusión. Nota para Windows: el ayudante `with_server.py` de la skill deja procesos de servidor huérfanos, por eso el script levanta su propio servidor en un hilo.
+
+---
+
+## 6. Aceleradores técnicos
+
+| Acelerador | Ahorro |
+|---|---|
+| Clientes generados (OpenAPI Generator) para Angular y Kotlin | Elimina el código de acceso a API escrito a mano |
+| Mocks desde contrato (Prism) | Frontend y móvil no esperan al backend |
+| Testcontainers + datos semilla realistas (catálogo de 500 productos, 2 000 unidades) | Pruebas de integración fiables desde el día 1 |
+| Spring Modulith (eventos, verificación, documentación de módulos) | Menos infraestructura propia |
+| Keycloak (en vez de construir login/MFA) | ~1 sprint |
+| PrimeNG + plantillas de pantalla | Pantallas CRUD en horas |
+| Sistema de diseño en Figma con tokens exportados | UI consistente sin rediseñar cada pantalla |
+| Feature flags (p. ej. Togglz/Unleash) | Se integra temprano y se activa cuando está lista |
+| Entorno efímero por PR (opcional, Docker en staging) | Revisión funcional más rápida |
+
+---
+
+## 7. Plan de arranque (Sprints 1–2)
+
+| Día | Producto / diseño | Plataforma | Backend | Web | Móvil |
+|---|---|---|---|---|---|
+| S1 d1–3 | Talleres de procesos en tienda, personas | Monorepo, CLAUDE.md, CI vacío | ADRs 001–006 | Estructura de workspace | Estructura multi-módulo |
+| S1 d4–7 | Validar prototipos Figma con usuarios | docker-compose (Postgres, Keycloak, Redis, MinIO) | Plantilla de módulo + `/nuevo-caso-uso` | Sistema de diseño en código (tokens, layout) | Tema Compose desde tokens, navegación |
+| S1 d8–10 | Backlog Fase 1 con etiquetas `agent-ready` | Staging en VPS | Contratos v0 (catálogo, auth) | Shell con login BFF simulado | Login AppAuth contra Keycloak local |
+| S2 | Historias de S3–S4 refinadas | Observabilidad, backups, secretos | Modulith + seguridad base + auditoría | Shell real + primera pantalla | Room + esqueleto de sincronización |
+
+Salida del Sprint 2 = **H1 esqueleto andante** (login en web y app, datos reales desde staging).
+
+---
+
+## 8. Métricas de la orquestación
+
+| Métrica | Objetivo | Revisión |
+|---|---|---|
+| Lead time por historia | ≤ 3 días | Retro semanal |
+| % historias `agent-ready` resueltas por agente sin retrabajo mayor | ≥ 60 % | Por sprint |
+| PRs de agente rechazados por violar arquitectura | < 10 % | Por sprint |
+| Defectos escapados a staging por sprint | Tendencia a la baja | Por sprint |
+| Frecuencia de despliegue a staging | Diaria | Continua |
+| Tasa de fallos de cambio (DORA) | < 15 % | Mensual |
+| Velocidad real vs. planificada | Recalibrar calendario en S4 y S8 | Hitos |
+
+---
+
+## 9. Riesgos de acelerar con agentes y cómo controlarlos
+
+| Riesgo | Control |
+|---|---|
+| Código inconsistente entre agentes | CLAUDE.md por carpeta, plantillas obligatorias, verificación de módulos en CI |
+| Errores sutiles en reglas de negocio | Criterios Gherkin como pruebas ejecutables; dominio crítico (garantías, sync, comprobantes, remuneraciones) en modo `pair` |
+| Seguridad debilitada | `security-reviewer` + revisión humana en todo PR que toque `identity`, `sync`, `invoicing` |
+| Cuello de botella en revisión humana | Límite de WIP, PRs pequeños, revisión de agente previa |
+| Dependencia excesiva de una persona | ADRs, documentación generada y rotación de revisores |
+| Fuga de secretos en contexto de agentes | Secretos fuera del repo, hooks que bloquean lectura de `.env` reales |

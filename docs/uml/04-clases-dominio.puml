@@ -1,0 +1,379 @@
+@startuml 04-clases-dominio
+title TechStore - Modelo de dominio (Fase 1)
+skinparam classAttributeIconSize 0
+hide empty methods
+
+package catalog {
+  class Product <<AggregateRoot>> {
+    id: ProductId
+    sku: String
+    name: String
+    barcode: String
+    trackingMode: TrackingMode
+    taxAffectation: TaxAffectation
+    active: boolean
+  }
+  class Variant {
+    sku: String
+    attributes: Map<String,String>
+  }
+  class Category {
+    name: String
+  }
+  class Brand {
+    name: String
+  }
+  class WarrantyPolicy {
+    scope: PolicyScope
+    storeMonths: int
+    manufacturerMonths: int
+    extendOnRepair: boolean
+    expiringThresholdDays: int
+    +snapshot(): PolicySnapshot
+  }
+  enum TrackingMode {
+    NONE
+    SERIAL
+    IMEI
+  }
+}
+
+package pricing {
+  class PriceList {
+    name: String
+    currency: Currency
+    taxIncluded: boolean
+  }
+  class PriceListItem {
+    price: Money
+  }
+  class ExchangeRate {
+    date: LocalDate
+    buy: BigDecimal
+    sell: BigDecimal
+  }
+}
+
+package inventory {
+  class Warehouse {
+    code: String
+    type: WarehouseType
+    branchId: BranchId
+  }
+  class InventoryUnit <<AggregateRoot>> {
+    id: UnitId
+    serial: String
+    imei1: String
+    imei2: String
+    status: UnitStatus
+    unitCost: Money
+    receivedAt: Instant
+    +reserve(saleId)
+    +sell(saleId)
+    +sendToService(orderId)
+  }
+  class Stock <<AggregateRoot>> {
+    onHand: int
+    reserved: int
+    avgCost: Money
+    +available(): int
+    +decrease(qty)
+  }
+  class Movement {
+    type: MovementType
+    qty: int
+    cost: Money
+    sourceDoc: DocumentRef
+    occurredAt: Instant
+    deviceId: DeviceId
+  }
+  enum UnitStatus {
+    DISPONIBLE
+    RESERVADO
+    VENDIDO
+    EN_SERVICIO
+    EN_RMA
+    DEVUELTO
+    BAJA
+  }
+}
+
+package purchasing {
+  class Supplier {
+    ruc: String
+    name: String
+    warrantyTerms: String
+  }
+  class PurchaseOrder <<AggregateRoot>> {
+    number: String
+    status: POStatus
+    total: Money
+  }
+  class POLine {
+    qty: int
+    unitCost: Money
+  }
+  class GoodsReceipt <<AggregateRoot>> {
+    receivedAt: Instant
+    differences: List<Difference>
+  }
+}
+
+package sales {
+  class Customer {
+    docType: DocType
+    docNumber: String
+    name: String
+    phone: String
+    consents: Set<Consent>
+  }
+  class Sale <<AggregateRoot>> {
+    id: SaleId
+    number: String
+    status: SaleStatus
+    total: Money
+    fxRate: BigDecimal
+    idempotencyKey: UUID
+    offline: boolean
+    deviceId: DeviceId
+    +confirm()
+    +returnItems(lines)
+  }
+  class SaleLine {
+    qty: int
+    unitPrice: Money
+    discount: Money
+  }
+  class SaleSeller {
+    employeeId: EmployeeId
+    sharePct: BigDecimal
+    verificationId: UUID
+    authMethod: SellerAuthMethod
+    verifiedAt: Instant
+    deviceSignature: String
+  }
+  enum SellerAuthMethod {
+    PIN
+    QR_PIN
+    BIOMETRIC
+  }
+  class Payment {
+    method: PaymentMethod
+    amount: Money
+    verified: boolean
+  }
+}
+
+package invoicing {
+  class Invoice <<AggregateRoot>> {
+    type: InvoiceType
+    series: String
+    number: long
+    contingency: boolean
+    oseStatus: OseStatus
+  }
+  class ContingencyBlock {
+    series: String
+    fromNumber: long
+    toNumber: long
+    nextNumber: long
+    +take(): long
+  }
+}
+
+package warranty {
+  class Warranty <<AggregateRoot>> {
+    id: WarrantyId
+    type: WarrantyType
+    policy: PolicySnapshot
+    startsOn: LocalDate
+    endsOn: LocalDate
+    extensionDays: int
+    status: WarrantyStatus
+    +daysRemaining(today): long
+    +openClaim(orderId)
+    +closeClaim(daysInRepair)
+    +transferTo(unitId)
+    +voidWarranty()
+  }
+  class Claim {
+    openedAt: Instant
+    closedAt: Instant
+    resolution: ClaimResolution
+  }
+  enum WarrantyType {
+    SALE
+    SUPPLIER
+    REPAIR
+  }
+  enum WarrantyStatus {
+    VIGENTE
+    POR_VENCER
+    EN_RECLAMO
+    VENCIDA
+    ANULADA
+  }
+}
+
+package service {
+  class ServiceOrder <<AggregateRoot>> {
+    number: String
+    status: ServiceStatus
+    reportedFault: String
+    accessories: String
+    photos: List<FileRef>
+    coveredByWarranty: boolean
+    quote: Money
+  }
+  class PartUsage {
+    qty: int
+    cost: Money
+  }
+}
+
+package identity {
+  class SellerVerification {
+    id: UUID
+    userId: UserId
+    deviceId: DeviceId
+    saleDraftHash: String
+    method: SellerAuthMethod
+    verifiedAt: Instant
+    expiresAt: Instant
+    usedBySaleId: SaleId?
+    offline: boolean
+    consume(saleId)
+  }
+  class User {
+    keycloakId: String
+    branches: Set<BranchId>
+    pinHash: String
+  }
+  class Role {
+    name: String
+  }
+  class Permission {
+    code: String
+    limit: BigDecimal
+  }
+  class Device {
+    id: DeviceId
+    publicKey: String
+    status: DeviceStatus
+    lastSyncAt: Instant
+  }
+}
+
+package compensation {
+  class Employee <<AggregateRoot>> {
+    id: EmployeeId
+    docNumber: String
+    fullName: String
+    branchId: BranchId
+    position: String
+    fullTime: boolean
+    hiredOn: LocalDate
+    terminatedOn: LocalDate
+    +schemeOn(date): PayScheme
+  }
+  class PayScheme {
+    type: PaySchemeType
+    baseSalary: Money
+    validFrom: LocalDate
+    validTo: LocalDate
+    +validate()
+  }
+  enum PaySchemeType {
+    FIJO
+    PORCENTAJE
+    MIXTO
+  }
+  class CommissionPolicy <<AggregateRoot>> {
+    name: String
+    version: int
+    base: CommissionBase
+    defaultRate: BigDecimal
+    rules: CommissionRules
+    cap: Money
+    accrual: Accrual
+    validFrom: LocalDate
+    +rateFor(line): BigDecimal
+    +snapshot(): PolicySnapshot
+  }
+  class CommissionEntry {
+    period: YearMonth
+    sourceType: SourceType
+    sourceId: UUID
+    baseAmount: Money
+    rate: BigDecimal
+    sharePct: BigDecimal
+    amount: Money
+  }
+  class PayPeriod <<AggregateRoot>> {
+    period: YearMonth
+    frequency: Frequency
+    status: PayPeriodStatus
+    +calculate(rmv)
+    +approve(by)
+    +close()
+  }
+  class SettlementLine {
+    fixedAmount: Money
+    commissionAmount: Money
+    reversalAmount: Money
+    rmvTopUp: Money
+    adjustments: Money
+    +grossTotal(): Money
+  }
+  enum PayPeriodStatus {
+    ABIERTO
+    EN_REVISION
+    APROBADO
+    CERRADO
+  }
+}
+
+Product "1" *-- "0..*" Variant
+Product "*" --> "1" Category
+Product "*" --> "1" Brand
+Product "*" --> "0..1" WarrantyPolicy
+PriceList "1" *-- "*" PriceListItem
+PriceListItem --> Product
+InventoryUnit "*" --> "1" Product
+InventoryUnit "*" --> "1" Warehouse
+Stock --> Product
+Stock --> Warehouse
+Movement --> Warehouse
+Movement ..> InventoryUnit
+PurchaseOrder "*" --> "1" Supplier
+PurchaseOrder "1" *-- "1..*" POLine
+GoodsReceipt "*" --> "1" PurchaseOrder
+GoodsReceipt ..> InventoryUnit : crea
+Sale "*" --> "0..1" Customer
+Sale "1" *-- "1..*" SaleLine
+Sale "1" *-- "1..*" Payment
+SaleLine "*" --> "0..1" InventoryUnit
+Invoice "*" --> "1" Sale
+ContingencyBlock "*" --> "1" Device
+Warranty "*" --> "1" InventoryUnit
+Warranty "*" --> "0..1" Sale
+Warranty "1" *-- "0..*" Claim
+Claim "1" --> "1" ServiceOrder
+ServiceOrder "*" --> "0..1" InventoryUnit
+ServiceOrder "1" *-- "0..*" PartUsage
+User "*" --> "*" Role
+Role "*" --> "*" Permission
+User "1" --> "0..*" Device : opera
+Sale "1" *-- "1..*" SaleSeller
+SaleSeller "*" --> "1" Employee
+SaleSeller "1" --> "1" SellerVerification : un solo uso
+SellerVerification "*" --> "1" User
+Employee "0..1" --> "0..1" User : usuario del sistema
+Employee "1" *-- "1..*" PayScheme : historial
+PayScheme "*" --> "0..1" CommissionPolicy : PORCENTAJE / MIXTO
+CommissionEntry "*" --> "1" Employee
+CommissionEntry ..> Sale : SaleConfirmed / SaleReturned
+CommissionEntry ..> ServiceOrder : ServiceOrderClosed
+PayPeriod "1" *-- "*" SettlementLine
+SettlementLine "*" --> "1" Employee
+@enduml

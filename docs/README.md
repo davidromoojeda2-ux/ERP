@@ -1,0 +1,77 @@
+# Documentación — Plataforma TechStore
+
+| # | Entregable | Archivo |
+|---|---|---|
+| 1 | Especificación técnica (requisitos funcionales y no funcionales, casos de uso, reglas de negocio, calendario y prioridades de sprints) | [01-especificacion-tecnica.md](01-especificacion-tecnica.md) |
+| 2 | Diseño del sistema (arquitectura, seguridad, resiliencia offline, garantías, remuneraciones, voz, app Kotlin, web Angular) | [02-diseno-sistema.md](02-diseno-sistema.md) |
+| 3 | Plan de orquestación para acelerar la construcción | [03-plan-orquestacion.md](03-plan-orquestacion.md) |
+| 4 | Diagramas UML (PlantUML) | [uml/](uml/) |
+| 5 | Prototipos visuales v2 | Figma: [TechStore – Prototipos Fase 1](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4); fuente HTML/CSS en [../prototipos-v2/](../prototipos-v2/) |
+| 6 | Dirección visual v2 (skill frontend-design) | [04-direccion-visual-v2.md](04-direccion-visual-v2.md) |
+| — | Análisis del plan v1.1 (antecedente) | [analisis-mejoras-plan-v1.1.md](analisis-mejoras-plan-v1.1.md) |
+
+## Diagramas UML
+
+| Archivo | Tipo | Contenido |
+|---|---|---|
+| `01-casos-de-uso.puml` | Casos de uso | Actores y casos de uso de la Fase 1 |
+| `02-componentes.puml` | Componentes | Módulos Spring Modulith, canales, eventos, infraestructura |
+| `03-despliegue.puml` | Despliegue | Sucursal (app, impresora, router 4G), VPS, backups |
+| `04-clases-dominio.puml` | Clases | Modelo de dominio: catálogo, inventario, ventas, garantías, servicio, identidad, remuneraciones |
+| `05-secuencia-venta-pos.puml` | Secuencia | Venta con IMEI en línea, autenticación del vendedor, comisión ganada, garantía y comprobante |
+| `06-secuencia-sincronizacion-offline.puml` | Secuencia | Venta en contingencia con PIN del vendedor verificado localmente y sincronización idempotente |
+| `07-secuencia-comando-voz.puml` | Secuencia | Comando de voz en el POS |
+| `08-estado-garantia.puml` | Estados | Ciclo de vida y plazos de la garantía |
+| `09-estado-orden-servicio.puml` | Estados | Orden de servicio técnico |
+| `10-estado-venta-comprobante.puml` | Estados | Venta y comprobante electrónico |
+| `11-actividad-contingencia.puml` | Actividad | Plan de resiliencia ante caída de internet |
+| `12-secuencia-autenticacion.puml` | Secuencia | Autenticación (BFF web, AppAuth móvil) y autorización |
+| `13-actividad-liquidacion.puml` | Actividad | Comisiones por venta y liquidación del periodo (sueldo fijo, por porcentaje o mixto) |
+
+**SVG generados:** [uml/svg/](uml/svg/) (se abren en el navegador). Para regenerarlos tras editar un `.puml` (PlantUML 1.2026.10 en `tools/plantuml/`, motor de diseño Smetana, no requiere Graphviz):
+
+```powershell
+java -jar tools/plantuml/plantuml.jar -charset UTF-8 -Playout=smetana -tsvg -o svg docs/uml/*.puml
+```
+
+El `plantuml.jar` (27 MB) no se versiona: descárgalo de las [versiones de PlantUML](https://github.com/plantuml/plantuml/releases) y guárdalo en `tools/plantuml/`.
+
+También se pueden previsualizar con la extensión *PlantUML* de VS Code o IntelliJ.
+
+## Prototipos en Figma
+
+### v2 (vigente)
+Concepto «etiqueta técnica»: máscara verde de circuito, etiqueta amarilla solo para lo que requiere atención, Barlow / Barlow Semi Condensed y una regla de garantía de 12 meses con aguja en «hoy». Detalle en [04-direccion-visual-v2.md](04-direccion-visual-v2.md).
+
+- Página **v2, Diseño y prototipos**: colección de variables `TechStore v2` y componentes `Botón`, `Estado`, `Riel/Ítem`, `Campo de escaneo`.
+- Pantallas (capturadas desde HTML como capas editables):
+
+| Pantalla | Tamaño | Figma | HTML |
+|---|---|---|---|
+| Web, garantías | 1440 × 900 | [11-2](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=11-2) | `web-garantias.html` |
+| Web, servicio técnico | 1440 × 900 | [12-2](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=12-2) | `web-servicio.html` |
+| POS, venta con voz | 1280 × 800 | [13-2](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=13-2) | `pos-venta-voz.html` |
+| POS, contingencia sin internet | 1280 × 800 | [14-2](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=14-2) | `pos-contingencia.html` |
+| POS, ¿Quién vendió? (PIN del vendedor) | 1280 × 800 | [18-2](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=18-2) | `pos-quien-vendio.html` |
+| App, PIN de turno | 412 × 915 | [15-2](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=15-2) | `app-pin.html` |
+| App, consulta de garantía | 412 × 915 | [16-2](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=16-2) | `app-garantia.html` |
+| App, proyecciones | 412 × 915 | [17-2](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=17-2) | `app-proyecciones.html` |
+| App, mis comisiones | 412 × 915 | [19-2](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=19-2) | `app-comisiones.html` |
+
+Para verlas o volver a capturarlas: `python -m http.server 4173 --directory prototipos-v2` y abrir `http://localhost:4173/`. Cada HTML incluye el script de captura de Figma, cuya barra permite recapturar a mano.
+
+**Agentes y skills de desarrollo:** 11 agentes en `.claude/agents/` (arquitecto, spec-writer, contract-designer, backend-implementer, angular-implementer, android-implementer, qa-engineer, reviewer, security-reviewer, devops-agent, ux-designer) y 8 skills de proyecto en `.claude/skills/` (dominio-techstore, nuevo-modulo, nuevo-caso-uso, endpoint, pantalla-crud, feature-android, historia, adr). Las reglas globales están en `CLAUDE.md`; detalle en §5 del [plan de orquestación](03-plan-orquestacion.md).
+
+**Pruebas en navegador** (Playwright para Python + Chromium, ver §5.6 del [plan de orquestación](03-plan-orquestacion.md)):
+
+```powershell
+pip install playwright
+playwright install chromium
+python tests/prototipos/verificar_prototipos.py
+```
+
+**Límite:** el plan Starter de Figma (asiento View) permite 20 llamadas MCP al mes; la cuota se agotó en esta iteración. Las capturas HTML a Figma no consumen cuota, pero editar el archivo con el agente sí.
+
+### v1 (antecedente)
+- Página **Sistema de diseño**: tokens de color, componentes `Button`, `Badge`, `Input`, `NavItem` (Inter).
+- Página **Prototipos**: las mismas 7 pantallas con el kit genérico anterior.

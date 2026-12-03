@@ -1,0 +1,503 @@
+# Diseño del sistema — Plataforma TechStore
+
+| Campo | Valor |
+|---|---|
+| Versión | 1.2 (añade el motor de remuneraciones, la autenticación del vendedor en cada venta y la comisión ganada individual) |
+| Fecha | 2 de diciembre de 2026 |
+| Requisitos | `01-especificacion-tecnica.md` |
+| Diagramas | `uml/` (PlantUML) |
+
+---
+
+## 1. Vista general
+
+```text
+                   ┌──────────────────────── Sucursal ─────────────────────────┐
+                   │  App Kotlin (POS / inventario / proyecciones)             │
+                   │   Room (SQLite cifrada) · cola de sincronización · voz    │
+                   │  Impresora térmica · lector de códigos · terminal tarjeta │
+                   │  Router con failover fibra → 4G                           │
+                   └───────────────┬───────────────────────────────────────────┘
+                                   │ HTTPS (OIDC tokens, mTLS opcional)
+ Navegador (Angular ERP) ──HTTPS──▶│
+                                   ▼
+             ┌───────────────── Nube (VPS Linux + Docker) ────────────────┐
+             │ Nginx (TLS, WAF, rate limit)                               │
+             │   ├─ Keycloak (identidad, MFA)                             │
+             │   └─ techstore-backend (Spring Boot + Modulith)            │
+             │        ├─ BFF web (sesión) · API móvil · API sincronización │
+             │        ├─ Módulos de dominio (hexagonal)                   │
+             │        └─ Jobs (garantías, outbox, OSE)                    │
+             │ PostgreSQL · Redis · MinIO · Prometheus/Grafana/Loki       │
+             └───────────────┬────────────────────────────────────────────┘
+                             ▼
+                 OSE/PSE (SUNAT) · pasarela · correo/WhatsApp · LLM (fase 2)
+```
+
+Diagramas: contexto y componentes en `uml/02-componentes.puml`, despliegue en `uml/03-despliegue.puml`.
+
+### 1.1 Principios
+1. **Un solo backend con reglas de negocio**; web y app son clientes. La app replica solo lo necesario para operar sin conexión, y el servidor siempre revalida.
+2. **Monolito modular** (Spring Modulith) con arquitectura hexagonal por módulo.
+3. **Contratos primero**: OpenAPI para REST y AsyncAPI/esquemas JSON para eventos y sincronización; los clientes Angular y Kotlin se generan del contrato.
+4. **Seguro por defecto**: autorización en el backend, mínimo privilegio, auditoría de todo lo sensible.
+5. **Offline como requisito**, no como añadido: idempotencia y versionado de datos desde el Sprint 2.
+
+---
+
+## 2. Backend
+
+### 2.1 Módulos (Spring Modulith)
+```text
+com.techstore
+├── shared          Money, Ids (UUIDv7), errores, eventos base, utilidades de tiempo
+├── identity        usuarios↔Keycloak, roles, permisos, sucursales asignadas, dispositivos, PIN
+├── audit           registro inmutable encadenado por hash
+├── catalog         categorías, marcas, atributos, productos, variantes, políticas de garantía
+├── pricing         listas de precios, impuestos, tipo de cambio
+├── inventory       almacenes, existencias, unidades serializadas, movimientos, kárdex, reservas
+├── purchasing      proveedores, cotizaciones, órdenes de compra, recepciones
+├── customers       clientes y consentimientos
+├── sales           ventas, devoluciones, cotizaciones
+├── pos             cajas, turnos, arqueos, autorizaciones de supervisor
+├── invoicing       comprobantes, series y correlativos, bloques de contingencia, adaptadores OSE
+├── payments        medios de pago, conciliación
+├── warranty        garantías (venta, proveedor, reparación), reclamos, RMA, motor de plazos
+├── service         órdenes de servicio técnico
+├── finance         CxC, CxP, caja, exportación contable
+├── compensation    colaboradores, esquemas de sueldo (fijo, porcentaje, mixto), políticas de comisión, devengos y liquidaciones
+├── reports         consultas de lectura y proyecciones básicas
+├── sync            protocolo de sincronización con dispositivos (pull de cambios, push de operaciones)
+├── notifications   correo, WhatsApp, push (FCM)
+└── channels        adaptadores de entrada: webbff, mobileapi, (fase 3) storefrontapi, mcp
+```
+Fases 2–4 añaden `documents`, `ai`, `forecasting`, `ecommerce`, `marketing`.
+
+**Reglas de dependencia** (verificadas con `ApplicationModules.verify()` en CI):
+- Un módulo solo usa la API pública (`api` / `@NamedInterface`) de otro o reacciona a sus eventos.
+- `channels` depende de los módulos; ningún módulo depende de `channels`.
+- `warranty` escucha `SaleConfirmed`, `UnitReplaced`, `ServiceOrderClosed`; no llama a `sales` directamente.
+- `compensation` escucha `SaleConfirmed`, `SaleReturned`, `SaleVoided` y `ServiceOrderClosed`; `sales` solo guarda quién vendió y en qué proporción, sin saber nada de comisiones.
+
+### 2.2 Estructura interna de un módulo
+```text
+inventory/
+├── api/                  InventoryApi (fachada pública), DTOs y eventos publicados
+├── domain/               InventoryUnit, Stock, Movement, reglas (sin Spring)
+├── application/          casos de uso: ReceiveUnits, ReserveUnit, TransferStock…
+│   └── port/             in: interfaces de casos de uso · out: InventoryRepository, Clock
+└── infrastructure/
+    ├── persistence/      entidades JPA, repositorios, mapeadores
+    └── web/              controladores REST (si el módulo expone API propia)
+```
+
+### 2.3 Eventos de dominio principales
+| Evento | Emisor | Consumidores |
+|---|---|---|
+| `GoodsReceived` | purchasing | inventory, warranty (garantía de proveedor), finance (CxP) |
+| `SaleConfirmed` | sales | inventory, warranty, invoicing, finance, reports, compensation |
+| `SaleReturned` / `SaleVoided` | sales | inventory, warranty (anular/ajustar), invoicing (nota de crédito), compensation (reversión) |
+| `ServiceOrderOpened/Closed` | service | warranty (pausa/extensión), inventory (estado de unidad), compensation (comisión del técnico al cerrar) |
+| `WarrantyExpiring` | warranty | notifications |
+| `InvoiceRejected` | invoicing | notifications, pos |
+| `PayPeriodClosed` | compensation | finance (provisión de remuneraciones), notifications, audit |
+| `CommissionAccrued` | compensation | notifications (aviso al vendedor con el monto ganado en esa venta), reports |
+| `SellerVerificationFailed` | identity | audit, notifications (al supervisor tras el bloqueo) |
+
+Se publican con **Spring Modulith Events** (registro persistente = outbox transaccional); se reintentan si un consumidor falla.
+
+### 2.4 Persistencia
+- PostgreSQL con migraciones Flyway; un esquema por módulo (`inventory.*`, `sales.*`…) para reforzar límites.
+- Claves UUIDv7; códigos legibles aparte (`OC-2027-000123`, `OS-2027-000045`).
+- Bloqueo optimista (`@Version`) en agregados; `SELECT … FOR UPDATE` al reservar unidades serializadas.
+- Columna `row_version` (bigint secuencial global) en tablas replicadas a dispositivos para sincronización incremental.
+
+Modelo de datos principal (extracto; diagrama de clases en `uml/04-clases-dominio.puml`):
+
+| Tabla | Campos clave |
+|---|---|
+| `catalog.product` | id, sku, name, brand_id, category_id, tracking_mode (`NONE/SERIAL/IMEI`), warranty_policy_id, tax_affectation |
+| `catalog.warranty_policy` | id, scope (`PRODUCT/BRAND/CATEGORY`), store_months, manufacturer_months, extend_on_repair, expiring_threshold_days |
+| `inventory.inventory_unit` | id, product_id, serial, imei1, imei2, warehouse_id, status, unit_cost, received_at, row_version |
+| `inventory.stock` | product_id, warehouse_id, on_hand, reserved, avg_cost, version |
+| `inventory.movement` | id, type, product_id, unit_id?, qty, cost, warehouse_id, source_doc, occurred_at, user_id, device_id |
+| `sales.sale` | id, number, branch_id, customer_id, status, totals, currency, fx_rate, idempotency_key, device_id, offline (bool) |
+| `sales.sale_seller` | sale_id, employee_id, share_pct (la suma por venta es 100), verification_id, auth_method (`PIN/QR_PIN/BIOMETRIC`), verified_at, device_id, device_signature |
+| `identity.seller_credential` | user_id, pin_hash (Argon2id), badge_qr_id, failed_attempts, locked_until?, rotated_at |
+| `identity.seller_verification` | id, user_id, branch_id, device_id, sale_draft_hash, method, verified_at, expires_at, used_by_sale_id?, offline (bool) |
+| `warranty.warranty` | id, type (`SALE/SUPPLIER/REPAIR`), unit_id, sale_id?, policy_snapshot (jsonb), starts_on, ends_on, extension_days, status |
+| `warranty.claim` | id, warranty_id, service_order_id, opened_at, closed_at, resolution |
+| `invoicing.contingency_block` | id, device_id, series, from_number, to_number, next_number, status |
+| `sync.inbound_operation` | idempotency_key (PK), device_id, type, payload_hash, status, result, received_at |
+| `audit.audit_entry` | id, at, user_id, device_id, action, entity, before, after, prev_hash, hash |
+| `compensation.employee` | id, user_id?, doc_type, doc_number, full_name, branch_id, position, full_time (bool), hired_on, terminated_on?, status |
+| `compensation.pay_scheme` | id, employee_id, type (`FIJO/PORCENTAJE/MIXTO`), base_salary?, commission_policy_id?, valid_from, valid_to? |
+| `compensation.commission_policy` | id, name, version, base (`NET_SALES/GROSS_MARGIN`), default_rate, rules (jsonb), cap?, accrual (`ON_CONFIRM/ON_PAYMENT`), valid_from, status |
+| `compensation.commission_entry` | id, employee_id, period, source_type (`SALE/RETURN/VOID/SERVICE_ORDER/ADJUSTMENT`), source_id, base_amount, rate, share_pct, amount, policy_snapshot (jsonb), created_at (solo inserción) |
+| `compensation.pay_period` | id, period (`2027-07`), frequency (`MENSUAL/QUINCENAL`), status (`ABIERTO/EN_REVISION/APROBADO/CERRADO`), approved_by?, closed_at? |
+| `compensation.settlement_line` | pay_period_id, employee_id, scheme_type, fixed_amount, commission_amount, reversal_amount, rmv_top_up, adjustments, gross_total |
+
+---
+
+## 3. Capa de seguridad: autenticación y autorización
+
+Diagramas: `uml/12-secuencia-autenticacion.puml`, `uml/02-componentes.puml`.
+
+### 3.1 Autenticación
+| Cliente | Mecanismo |
+|---|---|
+| Web Angular | **Patrón BFF**: el backend actúa como cliente OIDC confidencial (Spring Security `oauth2Login`). El navegador solo tiene una cookie de sesión `HttpOnly; Secure; SameSite=Strict`; los tokens nunca llegan a JavaScript. CSRF con token de doble envío. |
+| App Kotlin | **Authorization Code + PKCE** con AppAuth contra Keycloak. Access token corto (5 min) y refresh token rotativo, cifrados con Android Keystore. |
+| Sesión de turno POS | Tras un login completo, el cajero desbloquea con **PIN de 6 dígitos** durante máximo 12 h. El PIN se verifica en línea; en contingencia, contra un hash Argon2 entregado al dispositivo y cifrado. 5 intentos fallidos → bloqueo local. |
+| Vendedor en cada venta | **Paso obligatorio antes de confirmar cada venta** (RF-SEC-13): cada vendedor al que se atribuye se identifica (lista de la sucursal o fotocheck QR) y teclea su PIN de vendedor; en su propio teléfono, biometría del sistema. No reutiliza la sesión del cajero: aunque sea la misma persona, vuelve a autenticarse. Detalle en §3.3. |
+| Integraciones | Client Credentials con alcances mínimos (OSE webhook, futuros socios). |
+| MFA | TOTP obligatorio para roles administrativos (política de Keycloak por grupo). |
+
+**Registro de dispositivos:** cada POS se da de alta con un código de un solo uso emitido por un administrador. El dispositivo genera un par de claves en Android Keystore (no exportable), registra la clave pública y firma cada lote de sincronización. Se puede revocar al instante; un dispositivo revocado recibe `401` y borra sus datos locales. Opcional: Play Integrity API para detectar dispositivos alterados.
+
+### 3.2 Autorización
+Modelo **RBAC + atributos** (sucursal, monto, estado de conexión):
+
+| Rol | Permisos representativos |
+|---|---|
+| ADMIN | `user:*`, `device:*`, `config:*` (sin operar ventas) |
+| GERENTE | `report:read`, `forecast:read`, `discount:approve≤30%`, `adjustment:approve`, `payroll:approve`, `sale_seller:change` |
+| SUPERVISOR | `cash:open/close`, `sale:void`, `discount:approve≤15%`, `conflict:resolve` |
+| CAJERO | `sale:create`, `discount:apply≤5%`, `warranty:read`, `customer:create` |
+| VENDEDOR | `sale:attribute` (puede recibir la atribución de una venta tras autenticarse), `commission:read:self` |
+| ALMACENERO | `receipt:create`, `transfer:*`, `count:*`, `unit:read` |
+| TECNICO | `service:*`, `warranty:claim`, `rma:create` |
+| COMPRADOR | `supplier:*`, `po:create`, `po:approve≤límite` |
+| CONTADOR | `finance:*`, `export:accounting`, `report:read`, `payroll:read`, `payroll:export` |
+| AUDITOR | `audit:read`, `report:read` |
+| RRHH | `employee:*`, `pay_scheme:*`, `commission_policy:*`, `payroll:prepare`, `payroll:export` |
+| Cualquier colaborador con usuario | `commission:read:self` (solo su propia comisión ganada y su detalle por venta) |
+| SUPERVISOR (adicional) | `commission:read:branch` (comisión ganada de cada vendedor de su sucursal) |
+
+Implementación:
+- Los roles viven en Keycloak; los **permisos y límites** en el módulo `identity` (editables sin redeploy) y se resuelven al iniciar sesión en un `AuthorizationContext` (usuario, permisos, sucursales, límites, dispositivo).
+- Verificación en la **capa de aplicación**, no solo en controladores: `@PreAuthorize("hasPermission(#branchId, 'Branch', 'sale:create')")` con un `PermissionEvaluator` propio, y reglas de límite dentro del caso de uso (`DiscountPolicy.check(ctx, discount)`).
+- Filtrado por sucursal automático en repositorios de lectura (criterio por `branch_id` desde el contexto).
+- La app oculta acciones no permitidas, pero **el servidor revalida todo**, incluidas las operaciones sincronizadas desde contingencia (si el permiso se revocó entretanto, la operación va a revisión).
+
+### 3.3 Autenticación del vendedor en cada venta
+Diagrama: `uml/05-secuencia-venta-pos.puml`.
+
+**Por qué:** la comisión depende de quién vendió. Si la venta se atribuyera al usuario que tiene abierta la caja, en una caja compartida cualquiera podría quedarse con la venta de otro. Por eso cada venta lleva la prueba de que su vendedor estuvo presente y la aceptó.
+
+**En línea:**
+1. Al pulsar Cobrar, la app calcula `sale_draft_hash` (ítems, cantidades, precios, total) y muestra "¿Quién vendió?".
+2. El vendedor elige su nombre o escanea su fotocheck y teclea su PIN. La app envía `POST /seller-verifications { userId, method, pinProof, saleDraftHash, deviceId }`. El PIN viaja dentro del TLS con pinning y se compara con el hash Argon2id; nunca se registra.
+3. El servidor responde un `verificationId` de **un solo uso**, ligado a ese vendedor, ese dispositivo y ese `sale_draft_hash`, que caduca a los 5 minutos.
+4. `POST /sales` exige un `verificationId` vigente por cada vendedor de `sellers[]`. Si falta uno, si caducó, si ya se usó o si el carrito cambió (hash distinto), responde `422 SELLER_VERIFICATION_REQUIRED` y la app repite el paso.
+
+**En contingencia:**
+- El dispositivo tiene, cifrados en SQLCipher, los hashes Argon2id de los PIN de vendedor de su sucursal (se rotan al sincronizar; un vendedor cesado se elimina en el siguiente pull).
+- La app verifica el PIN localmente y crea una constancia `{ userId, method, verifiedAt, saleDraftHash }` firmada con la clave del dispositivo; viaja dentro de `SALE_CREATED`.
+- Al sincronizar, el servidor valida la firma, que el vendedor estuviera activo y asignado a la sucursal en `verifiedAt` y que la constancia no se haya usado antes. Si algo falla, la venta se aplica (el cliente ya pagó), pero la atribución va a la bandeja de conflictos y no genera comisión hasta que gerencia la resuelva.
+
+**Controles:**
+- 5 PIN fallidos seguidos bloquean a ese vendedor en el dispositivo; el desbloqueo lo hace un supervisor (CU-09) o el propio vendedor con un login completo. Se publica `SellerVerificationFailed`.
+- El teclado del PIN es numérico, aleatorio opcional y sin eco; el PIN no se acepta por voz.
+- Cada autenticación queda en la auditoría con quién, método, hora, dispositivo y venta.
+- Cambiar la atribución de una venta confirmada requiere `sale_seller:change` (gerencia), motivo y aviso a los vendedores afectados; mueve la comisión con entradas negativas y positivas en el periodo actual.
+
+### 3.4 Protección de datos y plataforma
+- TLS en todo; HSTS; cabeceras de seguridad en Nginx; rate limiting por IP y por usuario.
+- Cifrado en reposo: disco del servidor, base local de la app con SQLCipher, backups cifrados.
+- Datos personales mínimos; consentimiento registrado (Ley 29733); enmascarado de DNI/teléfono en reportes para roles que no lo necesitan.
+- Sueldos y comisiones: columnas de montos cifradas a nivel de aplicación, acceso solo con permisos de `payroll:*` y auditoría de cada lectura de la liquidación.
+- Secretos en variables de entorno cifradas (sops/age) o Vault; rotación de credenciales de OSE y pasarela.
+- Auditoría encadenada por hash (cada registro incluye el hash del anterior), exportada diariamente a almacenamiento inmutable (MinIO con object lock).
+- Pruebas: OWASP ZAP en CI contra staging, dependencias con Dependabot/OWASP Dependency-Check, revisión de seguridad por cada entrega.
+
+---
+
+## 4. Plan de resiliencia ante desconexión de internet
+
+### 4.1 Niveles de defensa
+| Nivel | Medida | Cubre |
+|---|---|---|
+| 1. Evitar | Router con doble WAN (fibra + 4G/5G) y failover automático en cada sucursal; UPS para router, impresora y carga de dispositivos. | La mayoría de cortes (minutos/horas). |
+| 2. Tolerar | App Kotlin **offline-first**: lee siempre de la base local y sincroniza en segundo plano. | Cortes totales hasta 72 h. |
+| 3. Cumplir | Comprobantes de contingencia con numeración reservada y envío diferido a la OSE. | Obligación tributaria durante el corte (validar plazos y formato vigentes con el contador). |
+| 4. Recuperar | Sincronización idempotente, bandeja de conflictos, conciliación de caja. | Consistencia posterior. |
+| 5. Servidor central caído | Igual que nivel 2 para todas las sucursales; backend con health checks, reinicio automático, PITR y runbook de restauración (RTO 4 h). | Falla del VPS o del proveedor. |
+
+### 4.2 Qué funciona sin conexión
+| Función | Sin conexión | Condición |
+|---|---|---|
+| Buscar productos, precios, stock local | ✅ | Datos sincronizados ≤ 72 h |
+| Vender no serializados | ✅ | Stock local puede quedar negativo y se reporta |
+| Vender serializados | ✅ | Unidad en la sucursal y `DISPONIBLE` en la caché |
+| Comprobante electrónico | ✅ contingencia | Bloque de numeración disponible |
+| Pago en efectivo / tarjeta con terminal autónomo | ✅ | — |
+| Billeteras QR / transferencias | ⚠️ | "Pendiente de verificación"; el supervisor concilia luego |
+| Descuentos | ✅ hasta el límite del rol | Autorización de supervisor con PIN/QR local |
+| Anulaciones, cambios de precio, alta de usuarios | ❌ | Requieren servidor |
+| Consultar garantías | ✅ | Garantías de unidades vendidas en la sucursal (caché) |
+| Conteos y recepciones | ✅ | Se validan al sincronizar |
+| Comandos de voz | ✅ | Reconocimiento en el dispositivo (Android 13+) |
+| Autenticación del vendedor | ✅ | PIN verificado contra el hash local; constancia firmada por el dispositivo que viaja en `SALE_CREATED` y el servidor revalida |
+| Comisión ganada del vendedor | ⚠️ | Muestra la última cifra confirmada por el servidor con su hora, y aparte la comisión estimada de las ventas locales como "pendiente" |
+| Asistente IA, reportes consolidados | ❌ | — |
+
+### 4.3 Por qué el riesgo de doble venta es bajo
+Una unidad serializada es un objeto físico en una sucursal. Sin conexión solo puede venderla quien la tiene en la mano en esa tienda. El riesgo real es: (a) el mismo IMEI escaneado dos veces por error en dos dispositivos de la misma tienda; (b) la unidad reservada en línea por otro canal (fase 3). Mitigaciones: los dispositivos de una misma sucursal se sincronizan por la red local cuando hay LAN pero no internet (opcional, fase 1.1: un dispositivo "maestro de sucursal" con servidor HTTP embebido), y el e-commerce solo reserva stock de sucursales en línea en los últimos 5 min.
+
+### 4.4 Protocolo de sincronización
+Diagrama: `uml/06-secuencia-sincronizacion-offline.puml`.
+
+**Descarga (pull):** `GET /sync/changes?since={row_version}&scope=branch:{id}` devuelve cambios de catálogo, precios, unidades, clientes y garantías de la sucursal, paginados. El dispositivo guarda el último `row_version`. Cada 15 min con conexión y al recibir un push FCM de "cambios importantes" (precios).
+
+**Subida (push):** `POST /sync/operations` con un lote firmado por el dispositivo:
+```json
+{
+  "deviceId": "dev_01J…",
+  "batchSignature": "base64…",
+  "operations": [
+    { "idempotencyKey": "0193…", "type": "SALE_CREATED", "occurredAt": "2027-06-10T15:42:10-05:00",
+      "offline": true, "baseRowVersion": 884512, "payload": { "…": "…" } }
+  ]
+}
+```
+Por cada operación el servidor: verifica firma y dispositivo → busca `idempotencyKey` (si existe, devuelve el resultado anterior) → revalida permisos → aplica el caso de uso normal → responde `APPLIED`, `APPLIED_WITH_WARNINGS` (p. ej. stock negativo) o `CONFLICT` (a la bandeja). Las operaciones se procesan en orden por dispositivo.
+
+**En la app:** Room guarda `pending_operation` (estado `PENDING/SENDING/APPLIED/CONFLICT`); WorkManager ejecuta la sincronización con reintentos exponenciales y restricción "red disponible". La venta se confirma localmente al cliente; el estado de sincronización se muestra en la barra superior ("3 operaciones pendientes").
+
+### 4.5 Numeración de contingencia
+- El servidor asigna a cada dispositivo bloques de, p. ej., 200 números de una serie de contingencia exclusiva (`RF-OFF-04`, `RN-08`).
+- Cuando quedan < 25 % de números, el dispositivo pide un bloque nuevo mientras tenga conexión.
+- El comprobante offline se genera y firma según lo que admita la OSE elegida (algunas permiten firma en el cliente; si no, se emite un comprobante de contingencia y se envía después). **Decisión a cerrar en el ADR-007 con la OSE seleccionada.**
+
+### 4.6 Pruebas de resiliencia
+- Prueba de corte simulado (modo avión) de 4 h en el piloto (H3) y de 72 h en staging con datos sintéticos.
+- Pruebas automatizadas: sincronización con duplicados, desorden, reintentos, revocación de permiso a mitad del corte, bloque agotado.
+- Runbook para el personal: qué hacer si no hay internet, si no hay luz, si la impresora falla.
+
+---
+
+## 5. Motor de garantías
+
+Diagramas: `uml/08-estado-garantia.puml`, `uml/04-clases-dominio.puml`.
+
+### 5.1 Tipos
+| Tipo | Origen | Inicio | Duración |
+|---|---|---|---|
+| `SALE` | `SaleConfirmed` | Fecha de entrega | `store_months` de la política (snapshot) |
+| `SUPPLIER` | `GoodsReceived` | Fecha de recepción o de factura del proveedor | Condiciones del proveedor/fabricante |
+| `REPAIR` | `ServiceOrderClosed` (pagada) | Fecha de entrega de la reparación | Días configurados (p. ej. 90) |
+
+### 5.2 Cálculo
+```text
+ends_on        = starts_on + months(policy.store_months) + extension_days
+days_remaining = ends_on − today (America/Lima)
+status         = ANULADA     si la venta fue devuelta
+               | EN_RECLAMO  si hay un reclamo abierto
+               | VENCIDA     si days_remaining < 0
+               | POR_VENCER  si days_remaining ≤ policy.expiring_threshold_days
+               | VIGENTE
+```
+- `extension_days` se suma al cerrar un reclamo si `extend_on_repair = true` (días entre apertura y cierre).
+- Al reemplazar la unidad, la garantía se transfiere a la nueva unidad con la fecha de fin restante (o se reinicia, según política).
+- El estado se calcula al consultar (siempre correcto) y además se materializa con un job diario 02:00 para alertas y paneles.
+
+### 5.3 Alertas
+- Interna: garantías de **proveedor** por vencer sobre unidades en stock, en servicio o con reclamo → RMA a tiempo.
+- Cliente (con consentimiento): aviso 30 días antes del fin; ofrecer extensión de garantía o mantenimiento (oportunidad comercial).
+- Panel: por vencer, en reclamo, tiempo medio de resolución, tasa de fallas por marca/modelo/proveedor.
+
+---
+
+## 6. Motor de remuneraciones (sueldo fijo, por porcentaje o mixto)
+
+Diagramas: `uml/04-clases-dominio.puml` (paquete Remuneraciones) y `uml/13-actividad-liquidacion.puml`. Requisitos: RF-REM-*, RN-13..19.
+
+### 6.1 Esquemas
+| Tipo | Componente fijo | Componente variable | Validación al guardar |
+|---|---|---|---|
+| `FIJO` | `base_salary` | — | `base_salary > 0`, sin política |
+| `PORCENTAJE` | — | política de comisión | política obligatoria; aviso de complemento a la RMV si `full_time` |
+| `MIXTO` | `base_salary` | política de comisión | ambos obligatorios |
+
+El esquema tiene vigencia (`valid_from`, `valid_to`). Para cada fecha hay un solo esquema vigente por colaborador; el cambio cierra el anterior el día previo. No se aceptan fechas dentro de un periodo cerrado.
+
+### 6.2 Políticas de comisión
+Las políticas son datos, no código: el negocio las crea y versiona en el ERP. Ejemplo de `rules`:
+```json
+{
+  "base": "NET_SALES",
+  "defaultRate": 0.02,
+  "byCategory": { "Accesorios": 0.05, "Laptops": 0.015 },
+  "excluded": { "categories": ["Servicios de instalación"] },
+  "discountPenalty": { "overPct": 10, "rateFactor": 0.5 },
+  "tiers": [
+    { "fromGoalPct": 0,   "multiplier": 1.0 },
+    { "fromGoalPct": 100, "multiplier": 1.25 }
+  ],
+  "cap": null,
+  "accrual": "ON_CONFIRM",
+  "service": { "laborRate": 0.10, "warrantyRepairFixed": 0 }
+}
+```
+Precedencia de tasas: producto, luego marca, luego categoría y al final la tasa general. Cada versión publicada es inmutable; editar una política crea la versión siguiente con su fecha de vigencia.
+
+### 6.3 Devengo (al confirmar la venta)
+```text
+para cada vendedor v de la venta (share_pct):
+  para cada línea l:
+    base_l   = l.neto_sin_igv            (NET_SALES)
+             | l.neto_sin_igv − l.costo  (GROSS_MARGIN)
+    tasa_l   = tasa por precedencia de la política vigente en la fecha de la venta
+    tasa_l   = tasa_l × rateFactor       si el descuento de la línea supera overPct
+  comision_v = Σ (base_l × tasa_l) × share_pct
+  → commission_entry(SALE, monto = comision_v, policy_snapshot)
+```
+- `SaleReturned` o `SaleVoided` crean entradas negativas proporcionales a lo devuelto, en el periodo **actual**.
+- Con `accrual = ON_PAYMENT` (ventas al crédito), el devengo espera el evento de cobro de `finance`.
+- Las entradas solo se insertan, nunca se editan: la liquidación es la suma de entradas y siempre se puede recalcular (RNF-19).
+- Los tramos por meta (`tiers`) se aplican al liquidar, porque dependen del total del periodo.
+- Solo devengan los vendedores de `sale_seller` con autenticación válida (RN-21); una atribución en conflicto no devenga hasta resolverse.
+- Tras insertar cada entrada se publica `CommissionAccrued { employeeId, saleId, amount }`, que alimenta el aviso al vendedor (RF-REM-14) y el saldo "ganado" del periodo.
+
+**Comisión ganada individual (lectura):** `GET /me/commissions?period=2027-07` devuelve, solo para el usuario autenticado, `earned` (suma de entradas de ventas confirmadas, ya restadas las reversiones), `pending` (estimado de ventas aún no sincronizadas, calculado en la app con la política en caché), `reversed`, `goalProgress` y la lista por venta (`saleNumber`, fecha, base, tasa, `share_pct`, monto). `GET /commissions?branchId=…&period=…` da lo mismo por vendedor para supervisor (su sucursal), RR. HH. y gerencia. Ningún endpoint permite a un vendedor ver la comisión de otro.
+
+### 6.4 Liquidación del periodo
+```text
+fijo        = base_salary × días_trabajados / días_del_periodo        (FIJO, MIXTO)
+variable    = Σ commission_entry del periodo × multiplicador_de_tramo  (PORCENTAJE, MIXTO)
+variable    = min(variable, cap)                                      si hay tope
+complemento = max(0, RMV_proporcional − (fijo + variable))           si full_time y esquema PORCENTAJE o MIXTO
+bruto       = fijo + variable + complemento + ajustes_manuales
+```
+Estados: `ABIERTO` → `EN_REVISION` → `APROBADO` (gerencia) → `CERRADO`. Al cerrar se publica `PayPeriodClosed` y se genera la exportación (CSV/Excel) para el software de planillas. Las cifras de RMV, días del periodo y redondeo son parámetros; las reglas legales se validan con el contador antes del Sprint 13.
+
+### 6.5 Pantallas
+- **Web (RR. HH.):** colaboradores con su esquema vigente e historial; editor de políticas con vista previa sobre ventas reales; liquidación del periodo con detalle por venta, ajustes, aprobación y exportación.
+- **POS, paso "¿Quién vendió?":** aparece al pulsar Cobrar; lista de vendedores de la sucursal con foto, botón para escanear fotocheck, teclado de PIN sin eco y, con dos o más vendedores, el reparto (partes iguales por defecto). Confirmar queda deshabilitado hasta que todos estén verificados.
+- **POS, después de confirmar:** aviso discreto "Ganaste S/ 28.11 con esta venta" para cada vendedor, que se cierra solo a los 4 s y no aparece en la pantalla orientada al cliente; la política puede desactivarlo y dejar solo el aviso en el teléfono del vendedor.
+- **App (vendedor), "Mis comisiones":** total ganado del periodo en grande, pendiente de sincronizar aparte, reversiones, avance de meta y lista venta por venta con su monto. En una caja compartida se abre solo tras el PIN del vendedor y se cierra a los 30 s.
+- **Web (supervisor, RR. HH., gerencia):** tabla de comisión ganada por vendedor con detalle por venta, filtrada por sucursal según el permiso.
+
+---
+
+## 7. Comandos de voz en el POS
+
+Diagrama: `uml/07-secuencia-comando-voz.puml`.
+
+### 7.1 Arquitectura en la app
+```text
+Botón "pulsar para hablar"
+   └─▶ SpeechRecognizer (Android, idioma es-PE/es-419, preferir reconocimiento en el dispositivo)
+         └─▶ texto + alternativas (n-best)
+               └─▶ VoiceCommandParser (gramática local, determinista)
+                     ├─ normaliza números ("dos" → 2, "ciento veintiocho" → 128)
+                     ├─ detecta intención por patrones
+                     └─ extrae entidades (cantidad, producto, medio de pago, serie)
+                           └─▶ ProductMatcher (búsqueda difusa local: FTS4 + sinónimos + trigramas)
+                                 └─▶ CommandExecutor → ViewModel del POS (mismas acciones que la UI táctil)
+```
+- **Sin LLM en la ruta crítica**: la gramática es rápida, funciona sin conexión y es predecible. En la fase 2 se añade un intérprete con LLM solo para frases que la gramática no entienda, y solo en línea.
+- Diccionario de sinónimos editable desde el ERP ("tipo c" = "USB-C", "cel" = "celular", nombres comerciales de modelos).
+- Si el reconocimiento en el dispositivo no está disponible, se usa el reconocedor estándar (en línea) y se informa.
+
+### 7.2 Gramática inicial
+| Intención | Ejemplos | Acción | Confirmación |
+|---|---|---|---|
+| `BUSCAR` | "buscar Galaxy A55", "busca laptop Lenovo i5" | Muestra resultados | — |
+| `AGREGAR` | "agrega dos cargadores tipo C", "añade iPhone 15 128 negro" | Agrega con opción deshacer | Si hay > 1 candidato, elegir |
+| `QUITAR` | "quita el último", "elimina las fundas" | Quita ítem | Deshacer |
+| `CANTIDAD` | "cambia a tres" | Cambia cantidad del ítem seleccionado | — |
+| `STOCK` | "cuántos Redmi Note 13 hay" | Muestra stock por almacén | — |
+| `PRECIO` | "precio del AirPods Pro" | Muestra precio | — |
+| `GARANTIA` | "garantía del IMEI 3569…" | Abre consulta de garantía | — |
+| `DESCUENTO` | "descuento de cinco por ciento" | Prepara descuento | **Táctil** (+ supervisor si excede) |
+| `COBRAR` | "cobrar en efectivo", "cobrar con tarjeta" | Abre pantalla de cobro con el medio | **Táctil** |
+| `CLIENTE` | "cliente DNI 4…" | Busca cliente | — |
+| `VACIAR` | "vaciar carrito" | Vacía | **Táctil** |
+
+### 7.3 UX y privacidad
+- Indicador visual de escucha, transcripción en vivo y "Entendí: Agregar 2 × Cargador USB-C 25W" antes de ejecutar.
+- Audio no se graba ni se envía al servidor; solo se registra la intención ejecutada en la auditoría.
+- Ruido de tienda: recomendar auriculares con micrófono para cajas de alto tráfico; umbral de confianza configurable.
+- Conjunto de evaluación de 200 frases reales grabadas en el piloto para medir RNF-03.
+
+---
+
+## 8. App Kotlin (POS, inventario, proyecciones)
+
+| Aspecto | Elección |
+|---|---|
+| UI | Jetpack Compose + Material 3; diseño adaptable teléfono/tablet (layout de 2 paneles en tablet) |
+| Arquitectura | MVVM + casos de uso, módulos Gradle por función (`:feature:pos`, `:feature:inventory`, `:feature:warranty`, `:feature:forecast`, `:feature:commissions`, `:core:data`, `:core:sync`, `:core:security`, `:core:voice`) |
+| DI | Hilt |
+| Datos locales | Room + SQLCipher; DataStore para preferencias |
+| Red | Retrofit/OkHttp con cliente generado desde OpenAPI; certificado fijado (pinning) |
+| Sincronización | WorkManager (periódico + en reconexión), FCM para avisos |
+| Escaneo | CameraX + ML Kit Barcode; soporte de lectores integrados (Zebra DataWedge / Honeywell) vía intents |
+| Voz | `SpeechRecognizer` (en el dispositivo cuando esté disponible) |
+| Impresión | ESC/POS por Bluetooth/red; PDF para correo/WhatsApp |
+| Gráficos (proyecciones) | Vico (Compose) |
+| Seguridad | AppAuth, Android Keystore, bloqueo por PIN, borrado remoto al revocar el dispositivo |
+| Distribución | Google Play privado (Managed Google Play) o MDM; actualizaciones forzadas por versión mínima |
+| Pruebas | JUnit, Turbine, Compose UI tests, pruebas de sincronización con servidor simulado |
+
+**Pantallas principales:** Login → PIN de turno → Inicio (caja, sincronización) → POS (catálogo/carrito/voz) → Cobro → ¿Quién vendió? (PIN del vendedor) → Comprobante con aviso de comisión · Inventario (recepción, conteo, transferencia, consulta de unidad) · Garantías (consulta, reclamo) · Proyecciones (ventas vs meta, cobertura de stock, reposición) · Mis comisiones (vendedores con esquema por porcentaje o mixto) · Sincronización y conflictos (supervisor).
+
+---
+
+## 9. Web Angular (ERP / back-office)
+
+| Aspecto | Elección |
+|---|---|
+| Framework | Angular (versión LTS vigente) con componentes standalone, signals y control de flujo nativo |
+| Workspace | Angular CLI con proyectos `erp-admin` (fase 1) y `storefront` (fase 3, SSR) + librerías compartidas `ui`, `api-client`, `auth` |
+| Componentes | PrimeNG (tablas densas, filtros, formularios) + tokens de diseño propios; un solo kit |
+| Estado | Signals + servicios por función; NgRx SignalStore solo en vistas complejas |
+| API | Cliente generado con OpenAPI Generator; interceptor de errores y de correlación |
+| Autenticación | BFF: sesión por cookie; guardas de ruta y directiva `*hasPermission` (solo UX; el servidor decide) |
+| Formularios | Reactive Forms tipados, validadores compartidos (RUC, DNI, IMEI) |
+| Pruebas | Vitest/Jest para unidades; Playwright para Python con Chromium para E2E, humo y capturas (ver §5.6 de 03-plan-orquestacion) |
+| i18n | es-PE; formatos de moneda y fecha con `Intl` |
+
+**Pantallas fase 1:** panel, catálogo, inventario (stock, unidades, kárdex, transferencias, conteos), compras, recepciones, ventas, clientes, garantías (tablero con semáforo y días restantes), servicio técnico (kanban por estado), cajas, finanzas, personal y remuneraciones (colaboradores, esquemas, políticas de comisión, liquidación), reportes, configuración (usuarios, roles, sucursales, dispositivos, políticas, bloques de contingencia), auditoría.
+
+---
+
+## 10. Integraciones
+| Integración | Patrón | Notas |
+|---|---|---|
+| OSE/PSE | Adapter + Strategy por proveedor; envío asíncrono con outbox y reintentos (Resilience4j) | Seleccionar proveedor en Sprint 7 (ADR-007) |
+| Terminal de tarjetas | Independiente (autónomo con SIM); registro manual del voucher | Integración directa en fase posterior si el proveedor ofrece SDK |
+| Billeteras QR | Registro con verificación manual o por API del banco si existe | |
+| Correo / WhatsApp | Adapter; WhatsApp Business API para comprobantes y avisos de garantía/servicio | Consentimiento del cliente |
+| Consulta DNI/RUC | Adapter opcional con caché | Proveedor por definir |
+| Software contable | Exportación por archivo (CSV/Excel) en fase 1 | |
+| Software de planillas | Exportación de la liquidación por archivo (CSV/Excel) en fase 1 | La planilla legal (aportes, CTS, gratificaciones, PLAME) no se calcula en el ERP |
+
+---
+
+## 11. Despliegue, operación y calidad
+- **Entornos:** `dev` (Docker Compose local con Testcontainers), `staging` (VPS), `prod` (VPS). Base de datos de producción con réplica en caliente o servicio gestionado si el presupuesto lo permite.
+- **CI/CD (GitHub Actions):** build + pruebas + verificación de módulos + análisis estático (SpotBugs/Detekt/ESLint) + escaneo de dependencias → imagen Docker → despliegue a staging automático → producción con aprobación manual. App: build firmado y publicación en canal interno de pruebas.
+- **Backups:** pgBackRest/WAL-G a almacenamiento S3 externo, PITR, restauración probada cada mes.
+- **Observabilidad:** OpenTelemetry → Prometheus, Grafana, Loki, Tempo. Paneles: latencia, errores, cola de sincronización por dispositivo, comprobantes pendientes, garantías por vencer.
+- **Alertas:** comprobantes rechazados, dispositivos sin sincronizar > 2 h con conexión, backups fallidos, errores 5xx.
+
+---
+
+## 12. Registro de decisiones (ADRs a redactar en `docs/adr/`)
+| ADR | Decisión | Estado |
+|---|---|---|
+| 001 | Monolito modular con Spring Modulith y hexagonal | Aceptada |
+| 002 | Angular para web (ERP y futura tienda con SSR) | Aceptada (negocio) |
+| 003 | Kotlin nativo + Compose para la app | Aceptada (negocio) |
+| 004 | Keycloak como proveedor de identidad; BFF para web | Propuesta |
+| 005 | Offline-first en la app con sincronización por operaciones idempotentes | Propuesta |
+| 006 | Gramática local para comandos de voz; LLM solo como respaldo en línea (fase 2) | Propuesta |
+| 007 | Proveedor OSE/PSE y estrategia de contingencia | Pendiente (Sprint 7) |
+| 008 | PrimeNG como kit de componentes | Propuesta |
+| 009 | Esquema por módulo en PostgreSQL | Propuesta |
+| 010 | Estado de garantía calculado al leer + materializado diario | Propuesta |
+| 011 | Remuneraciones: esquemas fijo, porcentaje o mixto; políticas de comisión como datos versionados; devengos solo de inserción; planilla legal fuera del ERP | Propuesta (validar con contador) |
+| 012 | Autenticación del vendedor en cada venta con PIN propio (o biometría en su teléfono), verificación de un solo uso ligada al carrito y constancia firmada en contingencia | Propuesta |

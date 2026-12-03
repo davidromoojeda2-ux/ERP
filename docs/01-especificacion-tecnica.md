@@ -1,0 +1,512 @@
+# Especificación técnica — Plataforma TechStore
+
+| Campo | Valor |
+|---|---|
+| Versión | 1.4 (reemplaza el plan v1.1 e incorpora `analisis-mejoras-plan-v1.1.md`; añade personal y remuneraciones, autenticación del vendedor en cada venta y comisión individual visible) |
+| Fecha | 2 de diciembre de 2026 |
+| Estado | Borrador para validación con el negocio |
+| Documentos relacionados | `02-diseno-sistema.md`, `03-plan-orquestacion.md`, `uml/` |
+
+---
+
+## 1. Introducción
+
+### 1.1 Propósito
+Definir qué debe hacer la plataforma TechStore, con qué calidad y en qué orden se construirá. Sirve de contrato entre negocio, desarrollo y QA.
+
+### 1.2 Alcance
+Plataforma para una tienda de celulares, computadoras, componentes y accesorios con servicio técnico. **Prioridad: el sistema interno** (ERP web + app Android para POS, inventario y proyecciones). El e-commerce se entrega en una fase posterior.
+
+### 1.3 Decisiones fijadas por el negocio
+| Decisión | Valor |
+|---|---|
+| Capa visual web | **Angular + TypeScript** (back-office/ERP y, más adelante, tienda en línea con Angular SSR) |
+| App móvil | **Kotlin nativo (Android) + Jetpack Compose**: POS, inventario y proyecciones |
+| Backend | Java (LTS vigente) + Spring Boot + Spring Modulith, arquitectura hexagonal |
+| Base de datos | PostgreSQL (+ pgvector en la fase de IA) |
+| Seguridad | Capa dedicada de autenticación y autorización (Keycloak + Spring Security) |
+| Requisitos especiales | Seguimiento de plazos de garantía, operación ante caída de internet, comandos de voz en el POS |
+| Remuneración del personal | Cada colaborador tiene un **esquema de sueldo**: **fijo**, **por porcentaje** (comisión) o **mixto** (fijo + comisión), según las políticas del negocio. Las políticas se configuran en el ERP sin programar (ver §3.11) |
+
+### 1.4 Glosario
+| Término | Definición |
+|---|---|
+| Producto | Artículo del catálogo (p. ej. "iPhone 15 128 GB Negro"). |
+| SKU | Código único de un producto o variante vendible. |
+| Unidad serializada | Ejemplar físico identificado por número de serie y/o IMEI. |
+| Existencia | Cantidad de un SKU en un almacén. |
+| Reserva | Bloqueo temporal de unidades o cantidad para una venta en curso. |
+| Kárdex | Registro valorizado y cronológico de entradas y salidas por producto. |
+| Garantía de venta | Cobertura que la tienda otorga al cliente sobre una unidad vendida. |
+| Garantía de proveedor | Cobertura que el proveedor/fabricante otorga a la tienda sobre una unidad comprada. |
+| Garantía de reparación | Cobertura sobre un trabajo de servicio técnico realizado. |
+| RMA | Devolución de una unidad defectuosa al proveedor. |
+| Modo contingencia | Operación del POS sin conexión al servidor central. |
+| Dispositivo POS | Teléfono, tablet o terminal Android registrado que ejecuta la app Kotlin. |
+| Colaborador | Persona que trabaja en la tienda (vendedor, cajero, técnico, almacenero…); puede o no tener usuario en el sistema. |
+| Esquema de remuneración | Forma de pago de un colaborador con fecha de vigencia: `FIJO`, `PORCENTAJE` o `MIXTO`. |
+| Sueldo fijo | Monto mensual (base) que no depende de las ventas. |
+| Comisión | Monto variable: porcentaje sobre la base comisionable de las ventas u órdenes de servicio atribuidas al colaborador. |
+| Base comisionable | Monto sobre el que se aplica el porcentaje: venta neta sin IGV o margen bruto, según la política. |
+| Política de comisión | Reglas versionadas del negocio: base, tasas por categoría, marca o producto, tramos por meta, exclusiones y topes. |
+| Liquidación | Cálculo cerrado de un periodo (mes o quincena): fijo + comisiones − reversiones + complementos = bruto a pagar. |
+| RMV | Remuneración mínima vital vigente en Perú (parámetro del sistema, no un valor fijo en el código). |
+| Autenticación del vendedor | Verificación, en cada venta, de que el vendedor a quien se atribuye la venta está presente y la acepta (PIN de vendedor o biometría en su propio dispositivo). Vale solo para esa venta. |
+| Comisión ganada | Comisión de ventas confirmadas por el servidor, ya descontadas las reversiones. Las ventas de contingencia aún no sincronizadas se muestran aparte como comisión pendiente. |
+
+---
+
+## 2. Descripción general
+
+### 2.1 Actores
+| Actor | Canal | Descripción |
+|---|---|---|
+| Administrador del sistema | Web | Configura usuarios, roles, sucursales, parámetros y dispositivos. |
+| Gerente | Web, app | Consulta indicadores y proyecciones; aprueba excepciones. |
+| Supervisor de tienda | App, web | Abre/cierra caja, autoriza descuentos y anulaciones. |
+| Cajero / vendedor | App (POS) | Vende, cobra, emite comprobantes, usa comandos de voz. Se autentica en cada venta que se le atribuye y consulta la comisión que ganó, venta por venta, si su esquema es por porcentaje o mixto. |
+| Responsable de personal (RR. HH.) | Web | Registra colaboradores, asigna esquemas de remuneración, configura políticas de comisión y prepara la liquidación del periodo. |
+| Almacenero | App, web | Recibe mercadería, escanea series, transfiere, cuenta inventario. |
+| Técnico | Web, app | Gestiona órdenes de servicio y reclamos de garantía. |
+| Comprador | Web | Gestiona proveedores, cotizaciones y órdenes de compra. |
+| Contador | Web | Consulta finanzas, exporta información contable y la liquidación de remuneraciones para la planilla. |
+| Auditor | Web | Consulta auditoría en modo lectura. |
+| Cliente | Presencial (fase 1), web (fase 3) | Compra, consulta garantías y estado de reparaciones. |
+| Sistemas externos | API | OSE/PSE (comprobantes), pasarela de pago, proveedor LLM/OCR, redes sociales. |
+
+### 2.2 Supuestos y restricciones
+- Operación en Perú (comprobantes electrónicos SUNAT vía OSE/PSE, moneda PEN y USD, IGV). **Validar todas las reglas tributarias con un contador antes del Sprint 10.**
+- Equipo de referencia: 1 PO, 2 backend, 1 frontend Angular, 1 Android Kotlin, 1 QA/DevOps compartido; aceleración con agentes de IA (ver `03-plan-orquestacion.md`). El calendario debe recalcularse con la velocidad real medida en los Sprints 2–4.
+- Los dispositivos POS son Android 10+; el reconocimiento de voz sin conexión requiere Android 13+ con el paquete de idioma español descargado.
+- Backend centralizado en la nube (VPS/Linux + Docker); las sucursales pueden perder internet.
+
+---
+
+## 3. Requisitos funcionales
+
+Prioridad **MoSCoW**: **M** = debe (MVP), **S** = debería, **C** = podría, **W** = no en esta versión. "Sprint" indica dónde se implementa (ver §7).
+
+### 3.1 Identidad, seguridad y auditoría (SEC)
+| ID | Requisito | Prio | Sprint |
+|---|---|---|---|
+| RF-SEC-01 | Iniciar sesión con usuario y contraseña mediante OpenID Connect (Keycloak). | M | 3 |
+| RF-SEC-02 | MFA obligatorio (TOTP) para Administrador, Gerente y Contador; opcional para el resto. | M | 3 |
+| RF-SEC-03 | Gestionar roles y permisos granulares (`recurso:acción`), asignables por sucursal. | M | 3 |
+| RF-SEC-04 | Restringir datos por sucursal: un usuario solo ve/opera las sucursales asignadas. | M | 3 |
+| RF-SEC-05 | Límites por monto: descuento máximo, anulación y devolución según rol; si se excede, pedir autorización de supervisor. | M | 9 |
+| RF-SEC-06 | Autorización de supervisor en el POS mediante PIN o escaneo de QR del supervisor (también en modo contingencia). | M | 9 |
+| RF-SEC-07 | Registrar y aprobar dispositivos POS; revocar un dispositivo de forma remota. | M | 3 |
+| RF-SEC-08 | Desbloqueo del POS con PIN personal tras un inicio de sesión completo reciente (sesión de turno). | M | 9 |
+| RF-SEC-09 | Bloqueo de cuenta por intentos fallidos y política de contraseñas. | M | 3 |
+| RF-SEC-10 | Registro de auditoría inmutable de operaciones sensibles (quién, qué, cuándo, desde qué dispositivo, antes/después). | M | 3 |
+| RF-SEC-11 | Cerrar sesiones activas de un usuario (al despedirlo o perder un dispositivo). | M | 3 |
+| RF-SEC-12 | Cuentas de servicio para integraciones (client credentials) con alcances mínimos. | S | 10 |
+| RF-SEC-13 | **Autenticación del vendedor en cada venta:** antes de confirmar el cobro, cada vendedor al que se atribuye la venta se identifica (elige su nombre o escanea su fotocheck QR) e ingresa su PIN de vendedor; en su propio teléfono puede usar huella o rostro. Se exige aunque el vendedor sea el mismo usuario que tiene abierta la caja. Funciona también en contingencia. | M | 9 |
+| RF-SEC-14 | Bloquear al vendedor en el dispositivo tras 5 PIN fallidos seguidos; lo desbloquea un supervisor (CU-09) o el propio vendedor con un inicio de sesión completo. Cada intento queda auditado. | M | 9 |
+
+### 3.2 Catálogo y precios (CAT)
+| ID | Requisito | Prio | Sprint |
+|---|---|---|---|
+| RF-CAT-01 | Gestionar categorías jerárquicas, marcas y atributos por categoría (RAM, almacenamiento, color…). | M | 4 |
+| RF-CAT-02 | Gestionar productos con variantes, imágenes, código de barras y SKU. | M | 4 |
+| RF-CAT-03 | Indicar el modo de seguimiento del producto: sin serie, serie o IMEI (1 o 2). | M | 4 |
+| RF-CAT-04 | Definir la política de garantía por producto, marca o categoría (meses de tienda y meses de fabricante). | M | 4 |
+| RF-CAT-05 | Listas de precios (público, mayorista, web) en PEN o USD, con o sin IGV. | M | 4 |
+| RF-CAT-06 | Tipo de cambio diario registrado y usado en ventas en USD. | M | 4 |
+| RF-CAT-07 | Afectación tributaria por producto (gravado, exonerado, inafecto). | M | 4 |
+| RF-CAT-08 | Búsqueda por texto, código de barras, SKU y atributos. | M | 4 |
+| RF-CAT-09 | Importación masiva de productos desde Excel/CSV con validación. | S | 4 |
+
+### 3.3 Inventario (INV)
+| ID | Requisito | Prio | Sprint |
+|---|---|---|---|
+| RF-INV-01 | Gestionar sucursales y almacenes (tienda, depósito, servicio técnico, mermas). | M | 5 |
+| RF-INV-02 | Registrar unidades serializadas con estado (`DISPONIBLE, RESERVADO, VENDIDO, EN_SERVICIO, EN_RMA, DEVUELTO, BAJA`). | M | 5 |
+| RF-INV-03 | Validar formato de IMEI (15 dígitos, Luhn) y unicidad de series/IMEI. | M | 5 |
+| RF-INV-04 | Registrar movimientos (entrada, salida, ajuste, transferencia) con motivo y documento origen. | M | 5 |
+| RF-INV-05 | Kárdex valorizado por producto y almacén (costo promedio ponderado; costo específico para serializados). | M | 5 |
+| RF-INV-06 | Transferencias entre almacenes con estados (`SOLICITADA, EN_TRÁNSITO, RECIBIDA`). | M | 6 |
+| RF-INV-07 | Conteos cíclicos y totales con app (escaneo), diferencias y ajuste aprobado. | M | 6 |
+| RF-INV-08 | Reservas con vencimiento automático. | M | 6 |
+| RF-INV-09 | Alertas de stock mínimo y de unidades sin movimiento (> N días). | S | 6 |
+| RF-INV-10 | Consultar historial completo de una unidad por serie/IMEI (compra, venta, servicio, garantía). | M | 6 |
+
+### 3.4 Compras y recepción (PUR)
+| ID | Requisito | Prio | Sprint |
+|---|---|---|---|
+| RF-PUR-01 | Gestionar proveedores (RUC, contactos, condiciones de pago, garantía que otorgan). | M | 7 |
+| RF-PUR-02 | Registrar cotizaciones y compararlas. | S | 7 |
+| RF-PUR-03 | Crear órdenes de compra con estados y aprobación por monto. | M | 7 |
+| RF-PUR-04 | Recibir mercadería total o parcial contra una OC. | M | 8 |
+| RF-PUR-05 | Capturar series/IMEI por escáner (app) durante la recepción, en lote. | M | 8 |
+| RF-PUR-06 | Registrar diferencias (faltantes, sobrantes, dañados). | M | 8 |
+| RF-PUR-07 | Iniciar la garantía de proveedor de cada unidad recibida. | M | 8 |
+| RF-PUR-08 | Registrar la factura del proveedor y generar la cuenta por pagar. | M | 8 |
+
+### 3.5 Clientes, ventas y POS (POS)
+| ID | Requisito | Prio | Sprint |
+|---|---|---|---|
+| RF-POS-01 | Registrar clientes (DNI/RUC/CE) con validación de formato; consulta opcional a servicio externo de padrón. | M | 9 |
+| RF-POS-02 | Abrir y cerrar caja con arqueo y diferencias. | M | 9 |
+| RF-POS-03 | Vender desde la app Kotlin: buscar o escanear, agregar, exigir escaneo de serie en productos serializados. | M | 9 |
+| RF-POS-04 | Aplicar descuentos según límites del rol (RF-SEC-05). | M | 9 |
+| RF-POS-05 | Pagos mixtos: efectivo, tarjeta (terminal externo), transferencia y billeteras QR. | M | 9 |
+| RF-POS-06 | Cotizaciones y separación de productos (reserva). | S | 9 |
+| RF-POS-07 | Imprimir ticket en impresora térmica Bluetooth/red y enviar comprobante por correo/WhatsApp. | M | 10 |
+| RF-POS-08 | Emitir boleta y factura electrónica vía OSE/PSE. | M | 10 |
+| RF-POS-09 | Devoluciones y cambios con nota de crédito; la unidad vuelve a inventario con estado según inspección. | M | 10 |
+| RF-POS-10 | Anular venta dentro de los plazos permitidos con autorización. | M | 10 |
+| RF-POS-11 | Operar en **modo contingencia** sin internet (ver §3.8). | M | 12 |
+| RF-POS-12 | **Comandos de voz** en el POS (ver §3.9). | M | 13 |
+
+### 3.6 Garantías (WAR) — seguimiento de plazos
+| ID | Requisito | Prio | Sprint |
+|---|---|---|---|
+| RF-WAR-01 | Al vender una unidad, crear automáticamente su garantía de venta con inicio = fecha de entrega y fin = inicio + meses de la política vigente. | M | 11 |
+| RF-WAR-02 | Guardar la política aplicada como copia (si la política cambia después, la garantía no cambia). | M | 11 |
+| RF-WAR-03 | Calcular el estado: `VIGENTE`, `POR_VENCER` (≤ 30 días, configurable), `VENCIDA`, `EN_RECLAMO`, `ANULADA`. | M | 11 |
+| RF-WAR-04 | Consultar la garantía por serie, IMEI, número de comprobante, DNI/RUC o teléfono del cliente, mostrando días restantes. | M | 11 |
+| RF-WAR-05 | Registrar reclamos de garantía que generan una orden de servicio vinculada. | M | 11 |
+| RF-WAR-06 | Extender el fin de la garantía por los días que el equipo estuvo en reparación (configurable sí/no). | S | 11 |
+| RF-WAR-07 | Al reemplazar una unidad, transferir la garantía restante (o reiniciarla según política). | S | 11 |
+| RF-WAR-08 | Seguimiento de la garantía del proveedor y alerta antes de que venza para gestionar RMA a tiempo. | M | 11 |
+| RF-WAR-09 | Garantía de reparación (p. ej. 90 días) sobre el trabajo y repuestos de una orden de servicio. | M | 11 |
+| RF-WAR-10 | Proceso diario que recalcula estados y genera alertas internas (y avisos opcionales al cliente). | M | 11 |
+| RF-WAR-11 | Panel de garantías: por vencer, en reclamo, tiempo promedio de resolución, tasa de fallas por marca/modelo. | S | 14 |
+| RF-WAR-12 | El cliente consulta su garantía en la web con su comprobante. | C | 25 |
+
+### 3.7 Servicio técnico (SRV)
+| ID | Requisito | Prio | Sprint |
+|---|---|---|---|
+| RF-SRV-01 | Crear orden de servicio con datos del equipo, falla reportada, accesorios entregados y fotos. | M | 11 |
+| RF-SRV-02 | Estados: `RECIBIDO → DIAGNÓSTICO → PRESUPUESTO → APROBADO/RECHAZADO → EN_REPARACIÓN → LISTO → ENTREGADO` (+ `EN_RMA`). | M | 11 |
+| RF-SRV-03 | Determinar automáticamente si la orden está cubierta por garantía. | M | 11 |
+| RF-SRV-04 | Presupuesto y aprobación del cliente (firma en pantalla o mensaje). | M | 11 |
+| RF-SRV-05 | Consumir repuestos desde el almacén de servicio técnico. | M | 11 |
+| RF-SRV-06 | Notificar al cliente cambios de estado. | S | 11 |
+| RF-SRV-07 | Cobrar el servicio desde el POS. | M | 11 |
+
+### 3.8 Resiliencia ante desconexión (OFF)
+| ID | Requisito | Prio | Sprint |
+|---|---|---|---|
+| RF-OFF-01 | Detectar pérdida de conexión y pasar a modo contingencia, mostrándolo claramente en pantalla. | M | 12 |
+| RF-OFF-02 | Mantener en el dispositivo catálogo, precios, clientes frecuentes, unidades serializadas de la sucursal y políticas de garantía (sincronizados cada ≤ 15 min mientras hay conexión). | M | 12 |
+| RF-OFF-03 | Vender sin conexión: productos no serializados y unidades serializadas que estén en la sucursal con estado `DISPONIBLE` en la caché local. | M | 12 |
+| RF-OFF-04 | Emitir comprobantes de contingencia con numeración de un bloque reservado por dispositivo, enviándolos a la OSE al reconectar dentro del plazo legal. | M | 12 |
+| RF-OFF-05 | Pagos sin conexión: efectivo y tarjeta con terminal autónomo; billeteras QR quedan "pendientes de verificación". | M | 12 |
+| RF-OFF-06 | Cola local persistente de operaciones con clave de idempotencia; sincronización automática al reconectar. | M | 12 |
+| RF-OFF-07 | Resolver conflictos (p. ej. unidad vendida dos veces) en una bandeja de conflictos para el supervisor. | M | 12 |
+| RF-OFF-08 | Limitar el modo contingencia: duración máxima de sesión (12 h), montos máximos y operaciones permitidas (sin anulaciones ni cambios de precio). | M | 12 |
+| RF-OFF-09 | Conteos de inventario y recepciones sin conexión, sincronizados después. | S | 12 |
+| RF-OFF-10 | Consultar garantías desde la caché local de la sucursal. | S | 12 |
+
+### 3.9 Comandos de voz en el POS (VOZ)
+| ID | Requisito | Prio | Sprint |
+|---|---|---|---|
+| RF-VOZ-01 | Activar la voz con botón de "pulsar para hablar" (nunca escucha permanente). | M | 13 |
+| RF-VOZ-02 | Buscar productos por voz ("buscar iPhone 15 de 128"). | M | 13 |
+| RF-VOZ-03 | Agregar al carrito por voz con cantidad ("agrega dos cargadores tipo C"). | M | 13 |
+| RF-VOZ-04 | Consultar stock y precio ("¿cuántos Galaxy A55 hay?"). | M | 13 |
+| RF-VOZ-05 | Consultar garantía ("garantía de la serie …" o "del IMEI …"). | S | 13 |
+| RF-VOZ-06 | Quitar ítems, cambiar cantidad, vaciar carrito. | M | 13 |
+| RF-VOZ-07 | Iniciar cobro y elegir medio de pago ("cobrar en efectivo"); **la confirmación final siempre es táctil**. | M | 13 |
+| RF-VOZ-08 | Descuentos por voz solo dentro del límite del rol y con confirmación táctil. | S | 13 |
+| RF-VOZ-09 | Mostrar la transcripción y la interpretación antes de ejecutar; permitir corregir. | M | 13 |
+| RF-VOZ-10 | Funcionar sin conexión con reconocimiento en el dispositivo y gramática local. | S | 13 |
+| RF-VOZ-11 | Comandos conversacionales abiertos con asistente IA (requiere conexión). | C | 19 |
+
+### 3.10 Finanzas, reportes y proyecciones (FIN/REP)
+| ID | Requisito | Prio | Sprint |
+|---|---|---|---|
+| RF-FIN-01 | Cuentas por cobrar y por pagar con vencimientos. | M | 13 |
+| RF-FIN-02 | Ingresos y egresos de caja; flujo de caja por sucursal. | M | 13 |
+| RF-FIN-03 | Exportar asientos/ventas/compras en formato para el software contable. | M | 13 |
+| RF-REP-01 | Reportes de ventas, márgenes, inventario valorizado, rotación y kárdex. | M | 14 |
+| RF-REP-02 | Panel gerencial web y móvil (ventas del día, ticket promedio, top productos). | M | 14 |
+| RF-REP-03 | **Proyecciones básicas en la app**: ventas proyectadas del mes, días de cobertura de stock y sugerencia de reposición (promedio móvil / estacionalidad simple). | M | 14 |
+| RF-REP-04 | Predicción de demanda con modelos estadísticos/ML y explicación asistida por IA. | S | 20 |
+
+### 3.11 Personal y remuneraciones (REM)
+El negocio decide cómo paga a cada colaborador. El sistema no impone un modelo: registra el esquema de cada persona y calcula su remuneración con la política vigente.
+
+| Esquema | Cómo se calcula | Ejemplo |
+|---|---|---|
+| `FIJO` | Sueldo base mensual, prorrateado por días si ingresa o cesa a mitad del periodo | Almacenero: S/ 1 500 al mes |
+| `PORCENTAJE` | Solo comisión: % de la base comisionable de sus ventas u órdenes de servicio | Vendedor: 4 % de sus ventas netas sin IGV |
+| `MIXTO` | Sueldo base + comisión | Vendedor: S/ 1 200 + 2 % de sus ventas; con ventas de S/ 60 000 cobra S/ 1 200 + S/ 1 200 = S/ 2 400 |
+
+| ID | Requisito | Prio | Sprint |
+|---|---|---|---|
+| RF-REM-01 | Registrar colaboradores: documento, nombre, sucursal, cargo, fecha de ingreso y cese, y vínculo con su usuario del sistema. Todo colaborador que vende debe tener usuario, PIN de vendedor y fotocheck QR para poder autenticarse en las ventas. | M | 9 |
+| RF-REM-02 | Asignar a cada colaborador un esquema de remuneración (`FIJO`, `PORCENTAJE` o `MIXTO`) con fecha de vigencia, sueldo base (si aplica) y política de comisión (si aplica); conservar el historial de cambios. | M | 9 |
+| RF-REM-03 | Atribuir cada venta a uno o más vendedores con porcentaje de reparto (suma 100 %). **Solo se atribuye a vendedores que se autenticaron en esa misma venta (RF-SEC-13)**; no hay vendedor por defecto. Corregir la atribución de una venta confirmada requiere autorización de gerencia, notifica a los vendedores afectados y queda auditado. | M | 9 |
+| RF-REM-04 | Configurar políticas de comisión versionadas según las políticas del negocio: base comisionable (venta neta sin IGV o margen bruto), tasa general, tasas por categoría, marca o producto, tramos escalonados por cumplimiento de meta y tope opcional. | M | 13 |
+| RF-REM-05 | Calcular la comisión al confirmar cada venta (las de contingencia, al sincronizarse) con la política vigente en la fecha de la venta, y revertirla en proporción ante devoluciones, notas de crédito o anulaciones. | M | 13 |
+| RF-REM-06 | Comisión de técnicos sobre la mano de obra cobrada en órdenes de servicio; las reparaciones en garantía comisionan según la política (monto fijo por reparación o nada). | S | 13 |
+| RF-REM-07 | Reglas de la política: productos o categorías sin comisión, menor tasa si el descuento supera un límite y ventas al crédito que comisionan recién al cobrarse (configurable). | S | 13 |
+| RF-REM-08 | Liquidar por periodo (mensual por defecto; quincenal configurable): sueldo fijo prorrateado + comisiones − reversiones + complementos = bruto. Flujo: abierto, en revisión, aprobado por gerencia y cerrado. Un periodo cerrado no se modifica; los ajustes posteriores van al siguiente. | M | 14 |
+| RF-REM-09 | Garantizar el mínimo legal: si un colaborador con esquema `PORCENTAJE` o `MIXTO` y jornada completa queda por debajo de la RMV del periodo, el sistema lo alerta y calcula el complemento según la política. Validar la regla con un contador o abogado laboral. | M | 14 |
+| RF-REM-10 | Exportar la liquidación (CSV/Excel) con detalle por colaborador para el software de planillas o el contador. | M | 14 |
+| RF-REM-11 | **Comisión ganada individual (app):** tras autenticarse, cada vendedor ve en "Mis comisiones" el total ganado en el periodo, el detalle venta por venta (fecha, comprobante, base, tasa, monto y reversiones), la comisión pendiente de ventas aún no sincronizadas y su avance de meta. Solo ve lo suyo. | M | 13 |
+| RF-REM-14 | **Comisión por venta:** al confirmarse cada venta, el sistema informa a cada vendedor autenticado el monto que ganó con ella (en su teléfono si tiene la app; en la caja compartida, en un aviso discreto que se cierra solo y que la política puede ocultar). En contingencia se muestra como estimado hasta sincronizar. | M | 13 |
+| RF-REM-12 | **Comisión ganada individual (web):** tabla por vendedor con ventas, comisión ganada, reversiones, pendiente y avance de meta, con detalle por venta; el supervisor ve su sucursal y RR. HH. y gerencia, todas. Incluye el costo de personal sobre ventas. | M | 13 |
+| RF-REM-13 | Simular una política nueva sobre las ventas de un periodo anterior antes de activarla. | C | 20 |
+
+**Fuera de alcance de la Fase 1:** la planilla legal completa (descuentos AFP/ONP, EsSalud, CTS, gratificaciones, boletas de pago y PLAME). El ERP entrega el bruto calculado; la planilla se procesa en el software de planillas o con el contador.
+
+### 3.12 Fases posteriores (resumen)
+| Área | Requisitos clave | Fase |
+|---|---|---|
+| Documentos, OCR, extracción | Captura con cámara (app), OCR, validación humana, vinculación a recepción. | 2 |
+| RAG y asistente interno | KB interna con permisos, tool calling sobre casos de uso del ERP, voz conversacional. | 2 |
+| E-commerce | Catálogo, búsqueda, carrito, checkout, pasarela, reservas omnicanal, recojo en tienda. | 3 |
+| MCP | Servidor MCP de solo lectura para agentes externos (productos, disponibilidad, políticas). | 3 |
+| Marketing y agentes | Redes sociales, calendario, IA de contenido, agentes con aprobación humana. | 4 |
+| Planilla completa (opcional) | Boletas de pago, aportes y PLAME a partir de la liquidación del ERP, o integración con un software de planillas. | 4, a evaluar |
+
+---
+
+## 4. Requisitos no funcionales
+
+| ID | Atributo | Requisito medible |
+|---|---|---|
+| RNF-01 | Rendimiento API | p95 < 300 ms en consultas de catálogo, stock y garantía con 50 usuarios concurrentes. |
+| RNF-02 | Rendimiento POS | Agregar ítem por escaneo < 300 ms; venta completa (cobrar → ticket) < 2 s en línea y < 1 s en contingencia. |
+| RNF-03 | Voz | Transcripción + interpretación < 1,5 s; precisión de intención ≥ 95 % en el conjunto de prueba de 200 frases. |
+| RNF-04 | Disponibilidad | 99,5 % mensual del backend en horario comercial (9:00–21:00). |
+| RNF-05 | Continuidad | Las sucursales venden hasta **72 h** sin conexión; sincronización de 500 operaciones < 2 min al reconectar. |
+| RNF-06 | Integridad | Cero ventas duplicadas por reintentos (idempotencia); cero unidades serializadas vendidas dos veces en línea. |
+| RNF-07 | Respaldo | RPO ≤ 15 min (WAL/PITR), RTO ≤ 4 h; prueba de restauración mensual documentada. |
+| RNF-08 | Seguridad | Cumplir OWASP ASVS 4.x nivel 2; TLS 1.2+; datos sensibles cifrados en reposo; secretos fuera del código. |
+| RNF-09 | Sesiones | Web: inactividad 30 min; POS: sesión de turno máx. 12 h con desbloqueo por PIN. |
+| RNF-10 | Auditoría | Registros de auditoría inalterables (encadenados por hash) y retenidos ≥ 5 años. |
+| RNF-11 | Privacidad | Cumplir la Ley 29733 y su reglamento (consentimiento, finalidad, derechos ARCO). |
+| RNF-12 | Usabilidad | Venta típica en ≤ 5 toques sin contar el PIN del vendedor; un cajero nuevo opera solo tras ≤ 2 h de capacitación (SUS ≥ 75). |
+| RNF-13 | Accesibilidad | Web WCAG 2.2 AA; app con tamaños táctiles ≥ 48 dp y soporte de TalkBack en flujos principales. |
+| RNF-14 | Compatibilidad | Web: últimas 2 versiones de Chrome, Edge y Firefox; app: Android 10+ (voz offline Android 13+). |
+| RNF-15 | Mantenibilidad | Cobertura de pruebas ≥ 80 % en dominio/aplicación; límites de módulos verificados en CI. |
+| RNF-16 | Observabilidad | Trazas, métricas y logs correlacionados (OpenTelemetry); alertas de errores y de cola de sincronización. |
+| RNF-17 | Escalabilidad | Soportar 10 sucursales, 50 dispositivos POS y 200 000 unidades serializadas sin cambiar la arquitectura. |
+| RNF-18 | Localización | Español (Perú), zona horaria America/Lima, montos con 2 decimales y redondeo según norma. |
+| RNF-19 | Exactitud de remuneraciones | Comisiones exactas al céntimo y reproducibles: recalcular un periodo con los mismos datos da el mismo resultado. Cada importe se puede rastrear hasta la venta, la política y la versión usadas. |
+| RNF-21 | Autenticación del vendedor | Paso de autenticación ≤ 4 s con PIN y ≤ 2 s con biometría (p95); verificación local en contingencia ≤ 500 ms. El PIN no se muestra en pantalla, no se dicta por voz y no viaja ni se guarda en claro. |
+| RNF-20 | Confidencialidad de remuneraciones | Sueldos y comisiones solo visibles para RR. HH., gerencia y contador; cada colaborador ve solo lo suyo. Todo cambio de esquema o política queda auditado. |
+
+---
+
+## 5. Casos de uso
+
+Diagrama: `uml/01-casos-de-uso.puml`. Se detallan los críticos; el resto sigue la misma plantilla en el backlog.
+
+### CU-01 Vender en el POS (en línea)
+| Campo | Detalle |
+|---|---|
+| Actor | Cajero (secundario: Supervisor, OSE) |
+| Precondición | Caja abierta; dispositivo registrado; sesión de turno activa. |
+| Flujo principal | 1. El cajero escanea o busca un producto (táctil o voz). 2. Si es serializado, el sistema pide escanear la serie/IMEI y valida que esté `DISPONIBLE` en la sucursal; la reserva. 3. Repite por cada ítem. 4. Identifica al cliente (opcional para boleta bajo el monto mínimo). 5. Elige medio(s) de pago. 6. **Cada vendedor de la venta se autentica (CU-17)**; si son varios, se indica el reparto. 7. Confirma (táctil). 8. El sistema registra la venta con sus vendedores autenticados, descuenta inventario, crea garantías, calcula la comisión de cada vendedor, emite el comprobante y lo imprime. 9. Cada vendedor ve la comisión que ganó con esa venta (RF-REM-14). |
+| Alternos | 2a. Unidad no disponible → mensaje y sugerencia de otra unidad. 4a. Descuento sobre el límite → autorización de supervisor (CU-09). 6a. PIN incorrecto → reintento; al quinto fallo, vendedor bloqueado en el dispositivo (RF-SEC-14). 6b. Sin vendedor autenticado → no se puede confirmar. 8a. OSE no responde → comprobante queda pendiente de envío; la venta se confirma. |
+| Postcondición | Venta `CONFIRMADA`, kárdex actualizado, garantías `VIGENTE`, auditoría registrada. |
+| Requisitos | RF-POS-03..08, RF-WAR-01, RF-SEC-13, RF-REM-03, RF-REM-14, RNF-02, RNF-06, RNF-21 |
+
+### CU-02 Vender en modo contingencia
+| Campo | Detalle |
+|---|---|
+| Actor | Cajero |
+| Precondición | Catálogo y unidades sincronizados en las últimas 72 h; sesión de turno vigente; bloque de numeración de contingencia disponible. |
+| Flujo principal | 1. El sistema detecta la falta de conexión y muestra la banda "Contingencia". 2. Igual a CU-01 pasos 1–7 usando datos locales; el PIN del vendedor se verifica contra el verificador local y el dispositivo firma la constancia. 3. El dispositivo asigna número del bloque reservado, genera el comprobante, imprime y guarda la operación en la cola local con clave de idempotencia. 4. Al reconectar, la cola se envía en orden; el servidor confirma cada operación. |
+| Alternos | 3a. Bloque de numeración agotado → solo ventas con ticket interno "pendiente de comprobante" (si la normativa lo permite) o detener ventas. 4a. Conflicto (unidad ya vendida) → operación a la bandeja de conflictos (CU-12). 4b. El vendedor estaba inactivo o fuera de la sucursal en la fecha de la venta → venta aplicada, atribución a la bandeja de conflictos y sin comisión hasta resolverla. |
+| Postcondición | Ventas sincronizadas y comprobantes enviados a la OSE. |
+| Requisitos | RF-OFF-01..08, RNF-05 |
+
+### CU-03 Venta por comandos de voz
+| Campo | Detalle |
+|---|---|
+| Actor | Cajero |
+| Flujo principal | 1. Mantiene pulsado el botón de micrófono y habla ("agrega dos fundas iPhone 15"). 2. El sistema transcribe en el dispositivo. 3. El intérprete identifica intención (`AGREGAR`), cantidad (2) y producto (búsqueda difusa). 4. Muestra transcripción + interpretación + producto encontrado. 5. Si hay un solo candidato con confianza alta, lo agrega y muestra "deshacer"; si hay varios, muestra opciones para tocar. |
+| Alternos | 3a. Intención no reconocida → "No entendí, ¿puedes repetir?". 3b. Comando sensible (cobrar, descuento) → requiere confirmación táctil. 3c. La autenticación del vendedor nunca se hace por voz: el PIN se teclea. |
+| Requisitos | RF-VOZ-01..10, RNF-03 |
+
+### CU-04 Recibir mercadería con series
+Actor: Almacenero. Flujo: selecciona OC → escanea cada caja/unidad (series/IMEI en lote) → el sistema valida formato, duplicados y cantidades → registra diferencias → confirma → crea unidades `DISPONIBLE`, kárdex, garantía de proveedor y cuenta por pagar. Alternos: serie duplicada, cantidad mayor a la OC (requiere aprobación), unidad dañada (`BAJA`/RMA). Requisitos: RF-PUR-04..08, RF-INV-02..05.
+
+### CU-05 Consultar garantía
+Actor: Cajero o Técnico (fase 3: Cliente). Flujo: ingresa o escanea serie/IMEI/comprobante, o lo dicta por voz → el sistema muestra producto, cliente, fecha de venta, política, fecha de fin, **días restantes** y estado (semáforo) → historial de reclamos. Requisitos: RF-WAR-03, RF-WAR-04.
+
+### CU-06 Registrar reclamo de garantía
+Actor: Técnico. Flujo: consulta la garantía (CU-05) → si está `VIGENTE`/`POR_VENCER`, crea orden de servicio cubierta → la garantía pasa a `EN_RECLAMO` y la unidad a `EN_SERVICIO` → al entregar, la garantía vuelve a `VIGENTE` con fin extendido por los días en reparación (si aplica). Alternos: garantía vencida → orden de servicio con presupuesto; falla por mal uso → reclamo rechazado con evidencia (fotos). Si se requiere, inicia RMA al proveedor verificando su garantía (RF-WAR-08).
+
+### CU-07 Alertas diarias de garantías
+Actor: Sistema (tarea programada 02:00). Flujo: recalcula estados → genera alertas de garantías de proveedor por vencer con unidades en stock o en servicio → genera avisos opcionales a clientes → publica métricas.
+
+### CU-08 Iniciar sesión y autorizar
+Actor: Cualquier usuario. Flujo web: Angular → BFF → Keycloak (código + PKCE) → MFA si el rol lo exige → sesión con cookie segura. Flujo app: AppAuth (código + PKCE) → tokens en Android Keystore → PIN de turno. Cada solicitud se autoriza por permiso, sucursal y límite. Ver `uml/12-secuencia-autenticacion.puml`.
+
+### CU-09 Autorización de supervisor
+Actor: Cajero + Supervisor. Flujo: el sistema detecta acción sobre el límite → muestra "requiere autorización" → el supervisor ingresa su PIN o escanea su QR personal en el dispositivo → se valida (en línea contra el servidor; en contingencia contra el verificador local firmado) → se registra en auditoría con ambos usuarios.
+
+### CU-10 Abrir y cerrar caja
+Apertura con monto inicial; cierre con arqueo por medio de pago, diferencias y firma del supervisor; en contingencia el cierre queda provisional hasta sincronizar.
+
+### CU-11 Transferir y contar inventario
+Transferencia: origen crea, despacha (unidades `EN_TRÁNSITO`), destino escanea y recibe. Conteo: app escanea, compara con teórico, diferencias a aprobación de ajuste.
+
+### CU-12 Resolver conflictos de sincronización
+Actor: Supervisor. Flujo: abre la bandeja → ve cada conflicto (tipo, operaciones, dispositivos) → elige resolución (anular venta duplicada con nota de crédito, aceptar stock negativo y ajustar, reasignar unidad) → queda auditado.
+
+### CU-13 Consultar proyecciones en la app
+Actor: Gerente. Flujo: abre "Proyecciones" → ve ventas proyectadas del mes vs. meta, cobertura de stock en días por producto y sugerencias de reposición → puede crear un borrador de OC desde la sugerencia.
+
+### CU-14 Gestionar orden de servicio
+Actor: Técnico. Ver estados en RF-SRV-02 y `uml/09-estado-orden-servicio.puml`.
+
+### CU-15 Configurar el esquema de remuneración
+| Campo | Detalle |
+|---|---|
+| Actor | Responsable de personal (secundario: Gerente) |
+| Precondición | Colaborador registrado; políticas de comisión creadas si el esquema las usa. |
+| Flujo principal | 1. Abre la ficha del colaborador. 2. Elige el tipo de sueldo: fijo, por porcentaje o mixto. 3. Según el tipo, ingresa el sueldo base, elige la política de comisión o ambos. 4. Indica la fecha de inicio de vigencia. 5. El sistema valida (fijo exige base, porcentaje exige política, mixto exige ambos) y cierra la vigencia del esquema anterior. |
+| Alternos | 4a. Fecha dentro de un periodo cerrado: se rechaza. 5a. Esquema por porcentaje con jornada completa: aviso del complemento a la RMV (RF-REM-09). |
+| Postcondición | Esquema vigente, historial conservado y cambio auditado. |
+| Requisitos | RF-REM-01, RF-REM-02, RNF-20 |
+
+### CU-16 Liquidar remuneraciones del periodo
+| Campo | Detalle |
+|---|---|
+| Actor | Responsable de personal (secundario: Gerente, Contador) |
+| Precondición | Periodo abierto; ventas del periodo sincronizadas (sin operaciones pendientes en dispositivos). |
+| Flujo principal | 1. Abre la liquidación del periodo. 2. El sistema calcula por colaborador: fijo prorrateado, comisiones devengadas, reversiones por devoluciones y complemento a la RMV. 3. Revisa el detalle venta por venta y registra ajustes manuales con motivo. 4. Envía a revisión. 5. El gerente aprueba. 6. Se cierra el periodo y se exporta para planillas. |
+| Alternos | 2a. Hay dispositivos con ventas sin sincronizar: aviso; se puede esperar o liquidar y llevar la diferencia al periodo siguiente. 5a. El gerente observa: vuelve a revisión. |
+| Postcondición | Periodo cerrado e inmutable; exportación generada; evento para finanzas. |
+| Requisitos | RF-REM-05, RF-REM-08..10, RNF-19 |
+| Diagrama | `uml/13-actividad-liquidacion.puml` |
+
+### CU-17 Autenticar al vendedor de la venta
+| Campo | Detalle |
+|---|---|
+| Actor | Vendedor (secundario: Cajero, Supervisor) |
+| Precondición | Carrito con ítems y medio de pago elegido; el vendedor tiene usuario activo asignado a la sucursal. |
+| Flujo principal | 1. Al pulsar Cobrar, el POS muestra "¿Quién vendió?". 2. El vendedor toca su nombre en la lista de la sucursal o escanea su fotocheck QR. 3. Ingresa su PIN de vendedor (o usa huella o rostro si la venta se hace en su propio teléfono). 4. El sistema verifica (en línea contra el servidor; en contingencia contra el verificador local) y muestra su nombre con una marca de verificado. 5. Si hay otro vendedor, se repite y se fija el reparto (por defecto, partes iguales). 6. Se habilita Confirmar. |
+| Alternos | 3a. PIN incorrecto: reintento; al quinto fallo, bloqueo en el dispositivo (RF-SEC-14). 4a. Vendedor inactivo, cesado o de otra sucursal: rechazado. 4b. Pasan más de 5 minutos o cambia el carrito: la autenticación caduca y se repite. |
+| Postcondición | La venta lleva una constancia de un solo uso por vendedor (quién, método, hora y dispositivo, firmada por el dispositivo), registrada en la auditoría. |
+| Requisitos | RF-SEC-13, RF-SEC-14, RF-REM-03, RNF-21 |
+
+### CU-18 Consultar mis comisiones
+| Campo | Detalle |
+|---|---|
+| Actor | Vendedor |
+| Precondición | Esquema `PORCENTAJE` o `MIXTO` vigente. |
+| Flujo principal | 1. Abre "Mis comisiones" en la app (en la caja compartida, previa autenticación con su PIN; la vista se cierra sola a los 30 s). 2. Ve el total ganado en el periodo, la comisión pendiente de sincronizar, las reversiones y el avance de meta. 3. Toca una venta y ve comprobante, base, tasa y monto. |
+| Alternos | 1a. Sin conexión: muestra la última cifra confirmada con su hora y las ventas locales como estimadas. |
+| Requisitos | RF-REM-11, RF-REM-14, RNF-20 |
+
+---
+
+## 6. Reglas de negocio
+
+| ID | Regla |
+|---|---|
+| RN-01 | Una unidad serializada solo puede estar en una venta confirmada a la vez. |
+| RN-02 | El stock no serializado no puede quedar negativo en línea; en contingencia se permite y se reporta. |
+| RN-03 | La garantía de venta inicia en la fecha de entrega al cliente; su duración es la de la política vigente al momento de la venta. |
+| RN-04 | Si "extender por reparación" está activo, el fin de la garantía se mueve tantos días como la unidad estuvo `EN_SERVICIO` por reclamo. |
+| RN-05 | Una garantía `POR_VENCER` es la que tiene ≤ 30 días restantes (parámetro). |
+| RN-06 | Descuentos > límite del rol requieren autorización de un usuario con límite suficiente. |
+| RN-07 | Las devoluciones generan nota de crédito; nunca se elimina un comprobante. |
+| RN-08 | Cada dispositivo POS recibe bloques de numeración de contingencia exclusivos; un número no se reutiliza. |
+| RN-09 | Los comandos de voz nunca confirman un pago, una anulación ni un descuento sin confirmación táctil. |
+| RN-10 | Toda operación de escritura del POS lleva una clave de idempotencia generada en el dispositivo (UUIDv7). |
+| RN-11 | El costo de una unidad serializada es el de su recepción; para no serializados, el costo promedio ponderado del almacén. |
+| RN-12 | Los precios en USD se convierten con el tipo de cambio del día de la venta y se guardan ambos montos. |
+| RN-13 | Cada colaborador tiene un solo esquema de remuneración vigente por fecha; `FIJO` exige sueldo base, `PORCENTAJE` exige política de comisión y `MIXTO` exige ambos. |
+| RN-14 | La comisión se calcula con la política vigente en la fecha de la venta (se guarda una copia), no con la vigente al liquidar. |
+| RN-15 | La base comisionable por defecto es la venta neta sin IGV y después de descuentos; la política puede cambiarla a margen bruto (venta neta − costo de la unidad). |
+| RN-16 | Una devolución o anulación revierte la comisión en el periodo en que ocurre; nunca reabre un periodo cerrado. |
+| RN-17 | El reparto de una venta entre vendedores suma 100 %. |
+| RN-18 | El sueldo fijo se prorratea por días calendario trabajados cuando el colaborador ingresa o cesa dentro del periodo. |
+| RN-19 | Si el bruto de un colaborador con jornada completa es menor a la RMV del periodo, se paga un complemento hasta la RMV (regla por validar con asesoría laboral). |
+| RN-20 | Ninguna venta se confirma sin la autenticación de cada vendedor al que se atribuye. Cada autenticación vale para una sola venta y caduca a los 5 minutos o si cambia el carrito. |
+| RN-21 | Solo genera comisión el vendedor autenticado en la venta. Una corrección posterior de la atribución requiere autorización de gerencia y mueve la comisión en el periodo actual. |
+| RN-22 | La comisión "ganada" incluye solo ventas confirmadas por el servidor; las de contingencia se muestran como "pendiente" hasta sincronizar. |
+
+---
+
+## 7. Plan de entregas, prioridades y calendario
+
+### 7.1 Fases (prioridad: sistema interno primero)
+| Fase | Sprints | Fechas | Versión | Resultado |
+|---|---|---|---|---|
+| 1. Núcleo operativo interno | 1–14 | 04/01/2027 – 16/07/2027 | ERP 1.0 | ERP web Angular + app Kotlin POS/inventario, garantías, contingencia, voz, proyecciones básicas |
+| 2. Inteligencia interna | 15–21 | 19/07/2027 – 22/10/2027 | 2.0 | Documentos, OCR, RAG interno, asistente, predicción de demanda |
+| 3. Canal digital | 22–27 | 25/10/2027 – 14/01/2028 | 3.0 | E-commerce Angular SSR, pagos en línea, omnicanal, servidor MCP |
+| 4. Inteligencia comercial | 28–33 | 17/01/2028 – 07/04/2028 | 4.0 | Marketing, agentes, analítica avanzada |
+
+Sprints de 2 semanas (lunes a viernes de la semana siguiente). Total: 33 sprints ≈ 66 semanas.
+
+### 7.2 Calendario detallado
+| Sprint | Fechas | Objetivo | Entregables clave | Prioridad |
+|---|---|---|---|---|
+| 1 | 04/01 – 15/01/2027 | Descubrimiento y diseño | Procesos actuales, personas, prototipos Figma validados, ADRs, backlog priorizado, NFR acordados | M |
+| 2 | 18/01 – 29/01 | Fundaciones | Monorepo, CI/CD, Docker, entornos dev/staging, Spring Modulith, shell Angular, shell Kotlin, contratos OpenAPI, observabilidad | M |
+| 3 | 01/02 – 12/02 | Seguridad | Keycloak, BFF web, AppAuth en app, RBAC + sucursal, MFA, registro de dispositivos, auditoría con hash | M |
+| 4 | 15/02 – 26/02 | Catálogo y precios | Categorías, atributos, productos, variantes, seguimiento serie/IMEI, políticas de garantía, listas de precios, impuestos | M |
+| 5 | 01/03 – 12/03 | Inventario I | Almacenes, unidades serializadas, movimientos, kárdex valorizado | M |
+| 6 | 15/03 – 26/03 | Inventario II + app | Transferencias, conteos con escáner (Kotlin), reservas, alertas, historial de unidad *(Semana Santa: capacidad −20 %)* | M |
+| 7 | 29/03 – 09/04 | Compras | Proveedores, cotizaciones, OC con aprobación | M |
+| 8 | 12/04 – 23/04 | Recepción | Recepción con escaneo en lote, diferencias, garantía de proveedor, CxP | M |
+| 9 | 26/04 – 07/05 | POS en línea | Clientes, caja, venta en app Kotlin, descuentos con límites, autorización de supervisor, pagos mixtos; colaboradores, esquema de sueldo (fijo, porcentaje o mixto), autenticación del vendedor en cada venta (también en contingencia) | M |
+| 10 | 10/05 – 21/05 | Comprobantes | Integración OSE/PSE, boleta/factura, impresión térmica, devoluciones y notas de crédito | M |
+| 11 | 24/05 – 04/06 | Garantías y servicio técnico | Garantías automáticas con plazos y estados, alertas diarias, reclamos, órdenes de servicio, garantía de proveedor y de reparación | M |
+| 12 | 07/06 – 18/06 | Resiliencia offline | Caché local, cola de sincronización, numeración de contingencia, bandeja de conflictos, pruebas de corte de red | M |
+| 13 | 21/06 – 02/07 | Voz + finanzas + comisiones | Comandos de voz en POS, CxC/CxP, caja, exportación contable, políticas de comisión, cálculo por venta y comisión ganada individual (app "Mis comisiones" y tabla web por vendedor) | M |
+| 14 | 05/07 – 16/07 | Reportes y salida a producción | Reportes, panel gerencial, proyecciones en app, liquidación de remuneraciones y exportación para planillas, migración de datos, capacitación, go-live → **ERP 1.0** | M |
+| 15 | 19/07 – 30/07 | Estabilización + documentos | Soporte post-salida (hypercare) y gestión documental; iniciar trámite de apps de Meta/TikTok *(Fiestas Patrias: capacidad −20 %)* | S |
+| 16 | 02/08 – 13/08 | Escáner documental | Captura con cámara en Kotlin, corrección de imagen, OCR | S |
+| 17 | 16/08 – 27/08 | Extracción | Extracción de campos, comparación con OC, validación humana | S |
+| 18 | 30/08 – 10/09 | RAG interno | pgvector, ingesta, recuperación híbrida con permisos | S |
+| 19 | 13/09 – 24/09 | Asistente interno | Tool calling sobre casos de uso, voz conversacional (RF-VOZ-11) | S |
+| 20 | 27/09 – 08/10 | Predicción de demanda | Modelos estadísticos, reposición sugerida, proyecciones avanzadas en app | S |
+| 21 | 11/10 – 22/10 | Estabilización → **2.0** | Evaluación RAG, costos IA, seguridad | S |
+| 22 | 25/10 – 05/11 | API pública + MCP | API storefront, servidor MCP de solo lectura | S |
+| 23 | 08/11 – 19/11 | Tienda I | Angular SSR: catálogo, búsqueda, fichas, SEO, schema.org | S |
+| 24 | 22/11 – 03/12 | Tienda II | Carrito, checkout, pasarela con webhooks verificados | S |
+| 25 | 06/12 – 17/12 | Omnicanal | Reservas web, recojo en tienda, devoluciones, consulta de garantía por cliente | S |
+| 26 | 20/12 – 31/12 | Capacidad reducida (fiestas) | Corrección de defectos, rendimiento, RAG público | C |
+| 27 | 03/01 – 14/01/2028 | Estabilización → **3.0** | Pruebas de carga, seguridad, lanzamiento web | S |
+| 28 | 17/01 – 28/01 | Redes sociales | Conexión de cuentas y autorizaciones | C |
+| 29 | 31/01 – 11/02 | Calendario e IA de contenido | Publicaciones, borradores generados, aprobación | C |
+| 30 | 14/02 – 25/02 | Publicación y métricas | APIs sociales, estadísticas | C |
+| 31 | 28/02 – 10/03 | Agentes | Agentes de inventario, compras, ventas y marketing con aprobación humana | C |
+| 32 | 13/03 – 24/03 | Analítica avanzada | Paneles, CQRS ligero; MCP App opcional | C |
+| 33 | 27/03 – 07/04 | Integración final → **4.0** | Pruebas integrales, seguridad, despliegue | C |
+
+> **Carga de remuneraciones:** los Sprints 9, 13 y 14 crecen. Lo imprescindible desde el primer día es la autenticación del vendedor en cada venta y el esquema de cada colaborador (Sprint 9). Con eso, el cálculo y la liquidación pueden pasar al Sprint 15 sin perder datos, siempre que estén listos antes del cierre de julio de 2027, el primer periodo tras la salida.
+
+> **Riesgo de calendario:** el go-live (Sprint 14) cae justo antes de Fiestas Patrias, temporada de alta venta. Alternativa recomendada: salida por módulos (inventario y compras en Sprint 8, POS en Sprint 12 en una sucursal piloto) y congelar cambios del 20/07 al 31/07.
+
+### 7.3 Hitos y criterios de aceptación de la Fase 1
+| Hito | Fecha | Criterio |
+|---|---|---|
+| H1 Esqueleto andante | 29/01/2027 | Un usuario inicia sesión en web y app y ve datos desde la API en staging. |
+| H2 Inventario operativo | 23/04/2027 | Recepción con series desde la app y kárdex correcto. Piloto interno de inventario. |
+| H3 POS piloto | 18/06/2027 | Una sucursal vende con comprobante electrónico, incluido un corte de internet simulado de 4 h. |
+| H4 ERP 1.0 | 16/07/2027 | Flujo completo: proveedor → OC → recepción con IMEI → venta POS (incluida una por voz) → comprobante → garantía con días restantes → reclamo → orden de servicio → reportes → liquidación de un vendedor con sueldo mixto y otro por porcentaje, incluida una devolución. Cada venta del recorrido exige el PIN de su vendedor y cada uno ve su comisión ganada. |
+
+### 7.4 Definición de terminado
+Criterios de aceptación cumplidos · pruebas automatizadas (unitarias + integración; E2E en flujos críticos) · revisión de código (humana, aun si el código lo generó un agente) · verificación de módulos y análisis estático en verde · permisos y auditoría aplicados · documentación de API actualizada · desplegado en staging · demo en la Review.
+
+---
+
+## 8. Matriz de trazabilidad (extracto)
+| Caso de uso | Requisitos | Diagramas | Prototipo Figma |
+|---|---|---|---|
+| CU-01 | RF-POS-03..08, RF-WAR-01 | `05-secuencia-venta-pos` | [POS, venta con voz](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=13-2) (`pos-venta-voz.html`) |
+| CU-02 | RF-OFF-* | `06-secuencia-sincronizacion-offline`, `11-actividad-contingencia` | [POS, contingencia](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=14-2) (`pos-contingencia.html`) |
+| CU-03 | RF-VOZ-* | `07-secuencia-comando-voz` | [POS, venta con voz](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=13-2) |
+| CU-05/06/07 | RF-WAR-* | `08-estado-garantia` | [Web, garantías](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=11-2), [App, consulta de garantía](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=16-2) |
+| CU-08/09 | RF-SEC-* | `12-secuencia-autenticacion` | [App, PIN de turno](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=15-2) |
+| CU-13 | RF-REP-03 | — | [App, proyecciones](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=17-2) |
+| CU-14 | RF-SRV-* | `09-estado-orden-servicio` | [Web, servicio técnico](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=12-2) (`web-servicio.html`) |
+| CU-17/18 | RF-SEC-13, RF-SEC-14, RF-REM-03, RF-REM-11, RF-REM-14 | `05-secuencia-venta-pos`, `06-secuencia-sincronizacion-offline` | [POS, ¿Quién vendió?](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=18-2), [App, mis comisiones](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=19-2) |
+| CU-15/16 | RF-REM-* | `04-clases-dominio`, `13-actividad-liquidacion` | Pendiente (sin cuota de Figma este mes) |
+
+Prototipos **v2** (vigentes): archivo de Figma "TechStore – Prototipos Fase 1" (https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4). Fuente HTML/CSS en `prototipos-v2/`; dirección visual en [04-direccion-visual-v2.md](04-direccion-visual-v2.md). Las páginas **Sistema de diseño** y **Prototipos** conservan la v1 como antecedente.

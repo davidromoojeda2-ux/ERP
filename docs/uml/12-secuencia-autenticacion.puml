@@ -1,0 +1,56 @@
+@startuml 12-secuencia-autenticacion
+title CU-08 Autenticación y autorización (web BFF y app POS)
+autonumber
+
+actor Usuario
+participant "Angular ERP" as WEB
+participant "App Kotlin\n(AppAuth)" as APP
+participant "Backend\n(BFF / API)" as BE
+participant "Keycloak" as KC
+participant "identity\n(PermissionEvaluator)" as IDN
+participant "Caso de uso" as UC
+participant "audit" as AUD
+
+== Web (patrón BFF) ==
+Usuario -> WEB : abrir ERP
+WEB -> BE : GET /api/me (sin sesión)
+BE --> WEB : 401
+WEB -> BE : GET /oauth2/authorization/keycloak
+BE --> Usuario : redirección a Keycloak (code + PKCE, state)
+Usuario -> KC : usuario + contraseña + TOTP (si el rol lo exige)
+KC --> BE : código de autorización (callback)
+BE -> KC : intercambiar código (cliente confidencial)
+KC --> BE : id_token, access_token, refresh_token
+BE -> IDN : cargar AuthorizationContext\n(permisos, sucursales, límites)
+BE --> WEB : Set-Cookie SESSION (HttpOnly, Secure, SameSite=Strict)\n+ token CSRF
+note right of WEB : Los tokens nunca llegan al navegador
+
+== App POS (código + PKCE) ==
+Usuario -> APP : iniciar sesión
+APP -> KC : authorize (PKCE, navegador del sistema)
+Usuario -> KC : credenciales (+ MFA según rol)
+KC --> APP : código
+APP -> KC : token (code_verifier)
+KC --> APP : access (5 min) + refresh rotativo
+APP -> APP : cifrar tokens con Android Keystore
+APP -> BE : POST /devices/session (firmado con clave del dispositivo)
+BE -> IDN : dispositivo activo y asignado a la sucursal
+BE --> APP : contexto + hash del PIN de turno (para contingencia)
+Usuario -> APP : define/ingresa PIN de turno (12 h)
+
+== Autorización de cada operación ==
+APP -> BE : POST /sales (Bearer, Idempotency-Key, X-Device-Signature)
+BE -> BE : validar JWT (firma JWKS, exp, aud)
+BE -> IDN : hasPermission(branch, "sale:create")
+alt sin permiso o sucursal no asignada
+  IDN --> BE : denegado
+  BE -> AUD : registrar intento denegado
+  BE --> APP : 403
+else permitido
+  BE -> UC : ejecutar(cmd, AuthorizationContext)
+  UC -> IDN : verificar límite (descuento <= límite del rol)
+  UC -> AUD : registrar operación (antes/después, hash encadenado)
+  UC --> BE : resultado
+  BE --> APP : 201
+end
+@enduml

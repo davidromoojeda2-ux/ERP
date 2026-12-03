@@ -1,0 +1,65 @@
+@startuml 06-secuencia-sincronizacion-offline
+title CU-02 Venta en contingencia y sincronización posterior (con autenticación del vendedor)
+autonumber
+actor Cajero
+actor Vendedor
+participant "App Kotlin" as APP
+database "Room\n(pending_operation)" as ROOM
+participant "WorkManager\n(SyncWorker)" as WM
+participant "sync API" as SYNC
+participant "identity" as IDN
+database "sync.inbound_operation" as IDEMP
+participant "sales / inventory /\ninvoicing" as DOM
+participant "OSE / PSE" as OSE
+actor Supervisor
+
+== Sin conexión ==
+APP -> APP : ConnectivityMonitor = OFFLINE\nbanda "Contingencia"
+Cajero -> APP : registra venta (datos locales)
+APP -> ROOM : verificar unidad DISPONIBLE en la sucursal
+APP -> ROOM : tomar número del bloque de contingencia
+Vendedor -> APP : elige su nombre + PIN de vendedor
+APP -> ROOM : verificar PIN contra hash Argon2id local\n(5 fallos: vendedor bloqueado en el dispositivo)
+APP -> APP : constancia {userId, method, verifiedAt,\nsaleDraftHash} firmada con la clave del dispositivo
+APP -> ROOM : guardar SALE_CREATED\n(idempotencyKey UUIDv7, offline = true,\nvendedores con su constancia)
+APP -> ROOM : marcar unidad VENDIDO (local)
+APP -> Cajero : comprobante de contingencia impreso
+APP -> Vendedor : comisión estimada de la venta\n(se muestra como "pendiente")
+
+== Reconexión ==
+WM -> WM : restricción "red disponible" cumplida
+WM -> ROOM : leer operaciones PENDING (en orden)
+WM -> SYNC : POST /sync/operations\n(lote firmado con la clave del dispositivo)
+SYNC -> IDN : verificar firma y dispositivo activo
+loop por cada operación
+  SYNC -> IDEMP : ¿existe idempotencyKey?
+  alt ya procesada
+    IDEMP --> SYNC : resultado anterior
+  else nueva
+    SYNC -> IDN : revalidar permisos del usuario
+    SYNC -> DOM : aplicar caso de uso\n(mismas reglas que en línea)
+    SYNC -> IDN : validar constancia del vendedor\n(firma, activo y en la sucursal en verifiedAt,\nno usada antes)
+    opt constancia inválida
+      SYNC -> IDEMP : venta APPLIED, atribución en CONFLICT\n(sin comisión hasta resolver)
+    end
+    alt unidad ya vendida u otra regla violada
+      DOM --> SYNC : CONFLICT
+      SYNC -> IDEMP : guardar CONFLICT
+    else aplicada
+      DOM --> SYNC : APPLIED / APPLIED_WITH_WARNINGS
+      SYNC -> IDEMP : guardar APPLIED
+      DOM -> OSE : enviar comprobante de contingencia (outbox)
+    end
+  end
+end
+SYNC --> WM : resultado por operación
+WM -> ROOM : actualizar estados
+WM -> SYNC : GET /sync/changes?since=rowVersion
+SYNC --> WM : cambios (catálogo, precios, unidades, garantías)
+WM -> ROOM : aplicar cambios\n(incluye hashes de PIN de vendedor rotados\ny comisión ganada confirmada)
+
+opt hubo conflictos
+  SYNC -> Supervisor : notificación "conflictos por resolver"
+  Supervisor -> SYNC : resolver (CU-12)
+end
+@enduml

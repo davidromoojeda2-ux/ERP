@@ -1,0 +1,126 @@
+@startuml 01-casos-de-uso
+title TechStore - Casos de uso (Fase 1: sistema interno)
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+
+actor "Cajero" as CAJ
+actor "Supervisor" as SUP
+actor "Almacenero" as ALM
+actor "Técnico" as TEC
+actor "Comprador" as COM
+actor "Gerente" as GER
+actor "Contador" as CON
+actor "Administrador" as ADM
+actor "Responsable de\npersonal (RR. HH.)" as RRHH
+actor "Vendedor" as VEN
+actor "Sistema\n(planificador)" as SYS
+actor "OSE / PSE" as OSE <<externo>>
+actor "Keycloak" as KC <<externo>>
+
+SUP -|> CAJ
+CAJ -|> VEN
+GER -|> SUP
+
+rectangle "Plataforma TechStore" {
+  package "Seguridad" {
+    usecase "CU-08 Iniciar sesión\ny autorizar" as UC08
+    usecase "CU-09 Autorizar como\nsupervisor" as UC09
+    usecase "CU-17 Autenticar vendedor\nen cada venta (PIN)" as UC17
+    usecase "Registrar / revocar\ndispositivo POS" as UCDEV
+    usecase "Gestionar usuarios,\nroles y permisos" as UCUSR
+  }
+  package "POS (app Kotlin)" {
+    usecase "CU-01 Vender\nen línea" as UC01
+    usecase "CU-02 Vender en\nmodo contingencia" as UC02
+    usecase "CU-03 Usar comandos\nde voz" as UC03
+    usecase "CU-10 Abrir / cerrar caja" as UC10
+    usecase "Emitir comprobante\nelectrónico" as UCINV
+    usecase "Devolver / cambiar\n(nota de crédito)" as UCRET
+    usecase "Escanear serie / IMEI" as UCSCAN
+    usecase "CU-12 Resolver conflictos\nde sincronización" as UC12
+  }
+  package "Inventario y compras" {
+    usecase "Gestionar catálogo\ny precios" as UCCAT
+    usecase "Crear orden de compra" as UCPO
+    usecase "CU-04 Recibir mercadería\ncon series" as UC04
+    usecase "CU-11 Transferir y\ncontar inventario" as UC11
+  }
+  package "Garantías y servicio" {
+    usecase "CU-05 Consultar garantía\n(días restantes)" as UC05
+    usecase "CU-06 Registrar reclamo\nde garantía" as UC06
+    usecase "CU-14 Gestionar orden\nde servicio" as UC14
+    usecase "CU-07 Recalcular plazos\ny generar alertas" as UC07
+    usecase "Gestionar RMA\nal proveedor" as UCRMA
+  }
+  package "Gestión" {
+    usecase "CU-13 Consultar\nproyecciones" as UC13
+    usecase "Consultar reportes\ny paneles" as UCREP
+    usecase "Gestionar CxC / CxP\ny exportar contabilidad" as UCFIN
+  }
+  package "Personal y remuneraciones" {
+    usecase "Registrar colaborador" as UCEMP
+    usecase "CU-15 Configurar esquema de sueldo\n(fijo, porcentaje o mixto)" as UC15
+    usecase "Configurar políticas\nde comisión" as UCPOL
+    usecase "Calcular comisión\npor venta" as UCCOM
+    usecase "CU-16 Liquidar remuneraciones\ndel periodo" as UC16
+    usecase "Aprobar liquidación" as UCAPR
+    usecase "Exportar para planillas" as UCEXP
+    usecase "CU-18 Consultar mi comisión\nganada (por venta y periodo)" as UCMY
+    usecase "Ver comisión ganada\npor vendedor" as UCTEAM
+  }
+}
+
+CAJ --> UC01
+CAJ --> UC02
+CAJ --> UC03
+CAJ --> UC05
+CAJ --> UCRET
+SUP --> UC10
+SUP --> UC09
+SUP --> UC12
+ALM --> UC04
+ALM --> UC11
+COM --> UCPO
+COM --> UCCAT
+TEC --> UC06
+TEC --> UC14
+TEC --> UCRMA
+GER --> UC13
+GER --> UCREP
+CON --> UCFIN
+ADM --> UCUSR
+ADM --> UCDEV
+SYS --> UC07
+RRHH --> UCEMP
+RRHH --> UC15
+RRHH --> UCPOL
+RRHH --> UC16
+GER --> UCAPR
+CON --> UCEXP
+VEN --> UCMY
+VEN --> UC17
+SUP --> UCTEAM
+RRHH --> UCTEAM
+UC01 ..> UC17 : <<include>>
+UC02 ..> UC17 : <<include>>
+UC15 ..> UCEMP : <<include>>
+UC16 ..> UCCOM : <<include>>
+UC16 ..> UCAPR : <<include>>
+UC16 <.. UCEXP : <<extend>>
+UC01 ..> UCCOM : <<include>>\n(si el vendedor comisiona)
+
+UC01 ..> UCSCAN : <<include>>
+UC01 ..> UCINV : <<include>>
+UC02 ..> UCINV : <<include>>
+UC04 ..> UCSCAN : <<include>>
+UC01 <.. UC03 : <<extend>>
+UC01 <.. UC09 : <<extend>>\n(descuento sobre límite)
+UC02 <.. UC09 : <<extend>>
+UC06 ..> UC05 : <<include>>
+UC06 ..> UC14 : <<include>>
+UC14 <.. UCRMA : <<extend>>
+UC01 ..> UC08 : <<include>>
+UCINV --> OSE
+UC08 --> KC
+@enduml

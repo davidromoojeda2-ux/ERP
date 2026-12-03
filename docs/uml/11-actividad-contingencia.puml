@@ -1,0 +1,59 @@
+@startuml 11-actividad-contingencia
+title Actividad - Plan de resiliencia ante caída de internet en sucursal
+
+|Router|
+start
+:Fibra cae;
+if (¿4G de respaldo activo?) then (sí)
+  :Failover automático (< 30 s)
+  la app sigue en línea (latencia mayor);
+  stop
+else (no)
+  :Sucursal sin salida a internet;
+endif
+|App POS|
+:ConnectivityMonitor detecta OFFLINE\n(3 health checks fallidos);
+:Mostrar banda "Contingencia"\ny operaciones pendientes;
+if (¿Datos locales sincronizados <= 72 h\ny sesión de turno vigente?) then (sí)
+  repeat
+    :Registrar venta con datos locales;
+    if (¿Producto serializado?) then (sí)
+      if (¿Unidad DISPONIBLE en la sucursal (local)?) then (sí)
+      else (no)
+        :Bloquear la venta de esa unidad;
+      endif
+    endif
+    if (¿Descuento sobre el límite?) then (sí)
+      :Autorización de supervisor\n(PIN/QR verificado localmente);
+    endif
+    if (¿Medio de pago?) then (efectivo / tarjeta autónoma)
+    else (QR / transferencia)
+      :Marcar "pendiente de verificación";
+    endif
+    :Tomar número del bloque de contingencia;
+    if (¿Bloque agotado?) then (sí)
+      :Detener emisión\n(seguir procedimiento normativo);
+    endif
+    :Imprimir comprobante de contingencia;
+    :Guardar operación en cola (idempotencyKey);
+  repeat while (¿Sigue sin conexión?) is (sí)
+  ->no;
+else (no)
+  :Solo consultas; ventas suspendidas\n(procedimiento manual de respaldo);
+  stop
+endif
+|Servidor|
+:Recibir lote firmado;
+:Aplicar operaciones idempotentes en orden;
+fork
+  :Enviar comprobantes a OSE;
+fork again
+  :Conflictos -> bandeja del supervisor;
+fork again
+  :Actualizar kárdex, garantías, caja;
+end fork
+|App POS|
+:Descargar cambios (catálogo, precios, unidades);
+:Supervisor concilia pagos pendientes\ny cierra caja definitiva;
+stop
+@enduml

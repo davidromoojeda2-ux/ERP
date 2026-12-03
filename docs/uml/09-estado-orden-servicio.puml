@@ -1,0 +1,24 @@
+@startuml 09-estado-orden-servicio
+title Máquina de estados - Orden de servicio técnico
+
+[*] --> RECIBIDO : crear orden\n(equipo, falla, accesorios, fotos)
+RECIBIDO --> DIAGNOSTICO : asignar técnico
+DIAGNOSTICO --> EN_REPARACION : [cubierta por garantía]
+DIAGNOSTICO --> PRESUPUESTO : [no cubierta]
+DIAGNOSTICO --> EN_RMA : [requiere proveedor\ny garantía de proveedor vigente]
+PRESUPUESTO --> APROBADO : cliente acepta
+PRESUPUESTO --> RECHAZADO : cliente rechaza
+APROBADO --> EN_REPARACION
+EN_REPARACION --> LISTO : reparación terminada\n(consumo de repuestos)
+EN_RMA --> LISTO : unidad reparada/reemplazada\npor el proveedor
+RECHAZADO --> LISTO : devolver sin reparar
+LISTO --> ENTREGADO : entrega + cobro en POS\n/ ServiceOrderClosed
+ENTREGADO --> [*]
+
+note right of ENTREGADO
+  ServiceOrderClosed:
+  - cierra el reclamo (extiende garantía)
+  - crea Warranty(REPAIR) si hubo cobro
+  - unidad vuelve a VENDIDO (del cliente)
+end note
+@enduml

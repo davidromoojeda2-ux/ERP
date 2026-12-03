@@ -1,0 +1,55 @@
+@startuml 13-actividad-liquidacion
+title Actividad - Comisiones y liquidación del periodo (sueldo fijo, por porcentaje o mixto)
+
+|Sistema (compensation)|
+start
+:Recibe SaleConfirmed\n(o la venta de contingencia al sincronizar);
+:Lee los vendedores autenticados en la venta\ny su reparto (suma 100 %);
+repeat
+  :Busca el esquema vigente del vendedor\nen la fecha de la venta;
+  if (¿Esquema PORCENTAJE o MIXTO?) then (sí)
+    :Toma la política de comisión vigente\nen la fecha de la venta (copia);
+    :Base por línea: neto sin IGV\no margen bruto según la política;
+    :Tasa por precedencia:\nproducto, marca, categoría, general;
+    :Registra CommissionEntry (solo inserción);
+  else (FIJO)
+    :No genera comisión;
+  endif
+repeat while (¿Quedan vendedores?) is (sí)
+-> no;
+note right
+  SaleReturned / SaleVoided generan
+  entradas negativas en el periodo actual.
+  Un periodo cerrado no se reabre.
+end note
+
+|Responsable de personal|
+:Abre la liquidación del periodo;
+|Sistema (compensation)|
+if (¿Dispositivos con ventas sin sincronizar?) then (sí)
+  :Avisa; la diferencia pasará\nal periodo siguiente si no se espera;
+endif
+:Por colaborador calcula:\nfijo prorrateado por días,\ncomisiones del periodo × tramo de meta,\ntope si existe;
+if (¿Jornada completa y bruto < RMV?) then (sí)
+  :Agrega complemento hasta la RMV;
+endif
+|Responsable de personal|
+:Revisa el detalle venta por venta\ny registra ajustes con motivo;
+:Envía a revisión;
+|Gerente|
+if (¿Aprueba?) then (sí)
+  :Aprueba la liquidación;
+else (no)
+  :Observa con comentario;
+  |Responsable de personal|
+  :Corrige y reenvía;
+  |Gerente|
+  :Aprueba la liquidación;
+endif
+|Sistema (compensation)|
+:Cierra el periodo (inmutable);
+:Publica PayPeriodClosed\n(finanzas y auditoría);
+|Contador|
+:Exporta la liquidación (CSV/Excel)\npara el software de planillas;
+stop
+@enduml

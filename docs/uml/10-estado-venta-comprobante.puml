@@ -1,0 +1,25 @@
+@startuml 10-estado-venta-comprobante
+title Máquinas de estados - Venta y comprobante electrónico
+
+state "Venta" as V {
+  [*] --> BORRADOR
+  BORRADOR --> CONFIRMADA : confirm()\n[pagos = total]
+  BORRADOR --> CANCELADA : cancelar / reservas expiran
+  CONFIRMADA --> DEVUELTA_PARCIAL : returnItems(parcial)
+  CONFIRMADA --> DEVUELTA : returnItems(total)
+  DEVUELTA_PARCIAL --> DEVUELTA : returnItems(resto)
+  CONFIRMADA --> ANULADA : void() [supervisor y plazo]
+}
+
+state "Comprobante" as C {
+  [*] --> GENERADO
+  GENERADO --> PENDIENTE_ENVIO : contingencia / OSE no disponible
+  GENERADO --> ENVIADO : envío a OSE
+  PENDIENTE_ENVIO --> ENVIADO : reconexión / reintento
+  ENVIADO --> ACEPTADO : CDR OK
+  ENVIADO --> OBSERVADO : CDR con observaciones
+  ENVIADO --> RECHAZADO : CDR rechazo
+  RECHAZADO --> GENERADO : corregir y reemitir\n(alerta a supervisor)
+  ACEPTADO --> ANULADO_CON_NC : nota de crédito
+}
+@enduml

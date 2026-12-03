@@ -1,0 +1,100 @@
+@startuml 05-secuencia-venta-pos
+title CU-01 Venta en POS con unidad serializada (en línea), autenticación del vendedor y comisión ganada
+autonumber
+actor Cajero
+actor Vendedor
+participant "App Kotlin\n(PosViewModel)" as APP
+database "Room local" as ROOM
+participant "mobileapi" as API
+participant "identity\n(autorización)" as IDN
+participant "sales" as SAL
+participant "inventory" as INV
+participant "Event Registry\n(outbox)" as EVT
+participant "compensation" as CMP
+participant "warranty" as WAR
+participant "invoicing" as IVC
+participant "OSE / PSE" as OSE
+
+Cajero -> APP : escanea código de barras
+APP -> ROOM : buscar producto
+ROOM --> APP : Producto (trackingMode = IMEI)
+APP -> Cajero : "Escanee el IMEI"
+Cajero -> APP : escanea IMEI
+APP -> APP : valida formato (Luhn)
+APP -> API : POST /reservations {imei, branch}\nIdempotency-Key
+API -> IDN : can(ctx, "sale:create", branch)
+IDN --> API : permitido
+API -> INV : reserveUnit(imei, branch)
+INV -> INV : SELECT ... FOR UPDATE\nDISPONIBLE -> RESERVADO
+INV --> API : reservaId (TTL 15 min)
+API --> APP : 201 reserva
+APP -> Cajero : ítem en carrito
+
+Cajero -> APP : cobrar (efectivo)
+== Autenticación del vendedor (RF-SEC-13, CU-17) ==
+APP -> APP : saleDraftHash = hash(ítems, precios, total)
+APP -> Vendedor : "¿Quién vendió?"
+Vendedor -> APP : elige su nombre o escanea su fotocheck\n+ teclea su PIN (sin eco, nunca por voz)
+APP -> API : POST /seller-verifications\n{userId, method, pinProof, saleDraftHash, deviceId}
+API -> IDN : verificar PIN (Argon2id), usuario activo,\nsucursal y "sale:attribute"
+alt PIN incorrecto
+  IDN --> API : 401 (intentos fallidos + 1)
+  API --> APP : reintentar; al quinto fallo,\nvendedor bloqueado en el dispositivo
+else verificado
+  IDN -> IDN : crear SellerVerification\n(un solo uso, caduca en 5 min)
+  IDN --> API : verificationId
+  API --> APP : 201 verificationId
+  APP -> Vendedor : nombre con marca de verificado
+end
+note over APP, Vendedor
+  Si hay más de un vendedor, cada uno repite el paso
+  y se fija el reparto (suma 100 %).
+  Confirmar se habilita solo con todos verificados.
+end note
+
+Cajero -> APP : confirmar (táctil)
+APP -> API : POST /sales (líneas, pagos,\nsellers[{userId, sharePct, verificationId}])\nIdempotency-Key
+API -> SAL : createSale(cmd, ctx)
+SAL -> IDN : consumir verificaciones\n(vigentes, sin usar, mismo saleDraftHash)
+alt falta o caducó una verificación
+  SAL --> API : 422 SELLER_VERIFICATION_REQUIRED
+  API --> APP : repetir "¿Quién vendió?"
+else verificaciones válidas
+  SAL -> IDN : verificar límite de descuento
+  alt descuento sobre el límite
+    SAL --> API : 403 REQUIRES_SUPERVISOR
+    API --> APP : solicitar autorización (CU-09)
+  else dentro del límite
+    group transacción local
+      SAL -> INV : consumir reservas\nRESERVADO -> VENDIDO + kárdex
+      SAL -> SAL : Sale.confirm() con SaleSeller\n(verificationId, authMethod, verifiedAt)
+      SAL -> EVT : registrar SaleConfirmed
+    end
+    SAL --> API : venta confirmada
+    API --> APP : 201 {saleId, number}
+  end
+end
+
+EVT -> CMP : SaleConfirmed
+CMP -> CMP : por cada vendedor autenticado:\nbase × tasa × reparto\n-> CommissionEntry (solo inserción)
+CMP -> EVT : CommissionAccrued {employeeId, saleId, amount}
+EVT -> APP : push al vendedor (FCM)
+APP -> Vendedor : "Ganaste S/ 28.11 con esta venta"\n(aviso discreto o en su teléfono)
+EVT -> WAR : SaleConfirmed
+WAR -> WAR : crear Warranty(SALE)\nstartsOn = fecha de entrega\nendsOn = startsOn + storeMonths
+EVT -> IVC : SaleConfirmed
+IVC -> OSE : enviar boleta (asíncrono, reintentos)
+OSE --> IVC : CDR aceptado
+IVC -> APP : push "comprobante aceptado" (FCM)
+APP -> Cajero : imprime ticket / envía por WhatsApp
+
+== Consulta individual (RF-REM-11, CU-18) ==
+Vendedor -> APP : abre "Mis comisiones"
+APP -> API : GET /me/commissions?period=actual
+API -> IDN : can(ctx, "commission:read:self")
+API -> CMP : comisión ganada solo de ctx.userId
+CMP --> API : earned, reversed, goalProgress,\ndetalle venta por venta
+API --> APP : 200
+APP -> APP : suma "pendiente" de ventas locales\naún no sincronizadas (estimado)
+APP -> Vendedor : total ganado, pendiente, reversiones\ny detalle por venta
+@enduml
