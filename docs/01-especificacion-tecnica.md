@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.4 (reemplaza el plan v1.1 e incorpora `analisis-mejoras-plan-v1.1.md`; añade personal y remuneraciones, autenticación del vendedor en cada venta y comisión individual visible) |
-| Fecha | 2 de diciembre de 2026 |
+| Versión | 1.5 (reemplaza el plan v1.1 e incorpora `analisis-mejoras-plan-v1.1.md`; añade personal y remuneraciones, autenticación del vendedor en cada venta, comisión individual visible y, en 1.5, perfiles configurables con delegación (CU-19), componentes reutilizables y buenas prácticas (RNF-22..24)) |
+| Fecha | 3 de diciembre de 2026 |
 | Estado | Borrador para validación con el negocio |
 | Documentos relacionados | `02-diseno-sistema.md`, `03-plan-orquestacion.md`, `uml/` |
 
@@ -257,9 +257,9 @@ El negocio decide cómo paga a cada colaborador. El sistema no impone un modelo:
 | RF-REM-09 | Garantizar el mínimo legal: si un colaborador con esquema `PORCENTAJE` o `MIXTO` y jornada completa queda por debajo de la RMV del periodo, el sistema lo alerta y calcula el complemento según la política. Validar la regla con un contador o abogado laboral. | M | 14 |
 | RF-REM-10 | Exportar la liquidación (CSV/Excel) con detalle por colaborador para el software de planillas o el contador. | M | 14 |
 | RF-REM-11 | **Comisión ganada individual (app):** tras autenticarse, cada vendedor ve en "Mis comisiones" el total ganado en el periodo, el detalle venta por venta (fecha, comprobante, base, tasa, monto y reversiones), la comisión pendiente de ventas aún no sincronizadas y su avance de meta. Solo ve lo suyo. | M | 13 |
-| RF-REM-14 | **Comisión por venta:** al confirmarse cada venta, el sistema informa a cada vendedor autenticado el monto que ganó con ella (en su teléfono si tiene la app; en la caja compartida, en un aviso discreto que se cierra solo y que la política puede ocultar). En contingencia se muestra como estimado hasta sincronizar. | M | 13 |
 | RF-REM-12 | **Comisión ganada individual (web):** tabla por vendedor con ventas, comisión ganada, reversiones, pendiente y avance de meta, con detalle por venta; el supervisor ve su sucursal y RR. HH. y gerencia, todas. Incluye el costo de personal sobre ventas. | M | 13 |
 | RF-REM-13 | Simular una política nueva sobre las ventas de un periodo anterior antes de activarla. | C | 20 |
+| RF-REM-14 | **Comisión por venta:** al confirmarse cada venta, el sistema informa a cada vendedor autenticado el monto que ganó con ella (en su teléfono si tiene la app; en la caja compartida, en un aviso discreto que se cierra solo y que la política puede ocultar). En contingencia se muestra como estimado hasta sincronizar. | M | 13 |
 
 **Fuera de alcance de la Fase 1:** la planilla legal completa (descuentos AFP/ONP, EsSalud, CTS, gratificaciones, boletas de pago y PLAME). El ERP entrega el bruto calculado; la planilla se procesa en el software de planillas o con el contador.
 
@@ -298,8 +298,8 @@ El negocio decide cómo paga a cada colaborador. El sistema no impone un modelo:
 | RNF-17 | Escalabilidad | Soportar 10 sucursales, 50 dispositivos POS y 200 000 unidades serializadas sin cambiar la arquitectura. |
 | RNF-18 | Localización | Español (Perú), zona horaria America/Lima, montos con 2 decimales y redondeo según norma. |
 | RNF-19 | Exactitud de remuneraciones | Comisiones exactas al céntimo y reproducibles: recalcular un periodo con los mismos datos da el mismo resultado. Cada importe se puede rastrear hasta la venta, la política y la versión usadas. |
+| RNF-20 | Confidencialidad de remuneraciones | Sueldos y comisiones solo visibles para quien tenga en su perfil los permisos de remuneraciones (por defecto RR. HH., Gerente y Contador); cada colaborador ve solo lo suyo. Todo cambio de esquema o política queda auditado. |
 | RNF-21 | Autenticación del vendedor | Paso de autenticación ≤ 4 s con PIN y ≤ 2 s con biometría (p95); verificación local en contingencia ≤ 500 ms. El PIN no se muestra en pantalla, no se dicta por voz y no viaja ni se guarda en claro. |
-| RNF-20 | Confidencialidad de remuneraciones | Sueldos y comisiones solo visibles para RR. HH., gerencia y contador; cada colaborador ve solo lo suyo. Todo cambio de esquema o política queda auditado. |
 | RNF-22 | Autorización | El 100 % de los casos de uso y endpoints declara su permiso; una prueba automática falla si alguno no lo hace. La verificación de permiso suma ≤ 5 ms (p95) por solicitud. Un cambio de perfil rige en ≤ 60 s en la web y en la siguiente sincronización en la app. |
 | RNF-23 | Componentes reutilizables | Toda pantalla web se arma con la librería compartida `ui` y toda pantalla de la app con el módulo `:core:designsystem`, ambos con los tokens de la dirección visual v2. Una pieza que aparece en dos o más pantallas pasa a la librería; una pantalla no copia ni reimplementa un componente que ya existe. Cero colores, tipografías ni espaciados literales fuera de los tokens (regla de lint). Cada componente compartido tiene catálogo visual (Storybook o Compose Preview), pruebas propias y cumple RNF-13. |
 | RNF-24 | Buenas prácticas de código | Principios SOLID y código limpio; nombres del dominio según el glosario; formato automático; análisis estático sin errores ni advertencias nuevas; complejidad ciclomática ≤ 10 por método; duplicación ≤ 3 %; sin código muerto ni `TODO` sin issue; sin secretos ni datos personales en código o logs; dependencias sin vulnerabilidades altas o críticas; revisión de una persona en cada PR. Todo se verifica en CI. |
@@ -527,7 +527,7 @@ Criterios de aceptación cumplidos · pruebas automatizadas (unitarias + integra
 ## 8. Matriz de trazabilidad (extracto)
 | Caso de uso | Requisitos | Diagramas | Prototipo Figma |
 |---|---|---|---|
-| CU-01 | RF-POS-03..08, RF-WAR-01 | `05-secuencia-venta-pos` | [POS, venta con voz](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=13-2) (`pos-venta-voz.html`) |
+| CU-01 | RF-POS-03..08, RF-WAR-01, RF-SEC-13, RF-REM-03 | `05-secuencia-venta-pos` | [POS, venta con voz](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=13-2) (`pos-venta-voz.html`) |
 | CU-02 | RF-OFF-* | `06-secuencia-sincronizacion-offline`, `11-actividad-contingencia` | [POS, contingencia](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=14-2) (`pos-contingencia.html`) |
 | CU-03 | RF-VOZ-* | `07-secuencia-comando-voz` | [POS, venta con voz](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=13-2) |
 | CU-05/06/07 | RF-WAR-* | `08-estado-garantia` | [Web, garantías](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=11-2), [App, consulta de garantía](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=16-2) |
