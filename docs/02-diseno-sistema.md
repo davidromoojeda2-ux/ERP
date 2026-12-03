@@ -51,7 +51,7 @@ Diagramas: contexto y componentes en `uml/02-componentes.puml`, despliegue en `u
 ```text
 com.techstore
 ├── shared          Money, Ids (UUIDv7), errores, eventos base, utilidades de tiempo
-├── identity        usuarios↔Keycloak, roles, permisos, sucursales asignadas, dispositivos, PIN
+├── identity        usuarios↔Keycloak, perfiles (módulos y acciones), permisos y límites, sucursales asignadas, dispositivos, PIN
 ├── audit           registro inmutable encadenado por hash
 ├── catalog         categorías, marcas, atributos, productos, variantes, políticas de garantía
 ├── pricing         listas de precios, impuestos, tipo de cambio
@@ -103,6 +103,7 @@ inventory/
 | `PayPeriodClosed` | compensation | finance (provisión de remuneraciones), notifications, audit |
 | `CommissionAccrued` | compensation | notifications (aviso al vendedor con el monto ganado en esa venta), reports |
 | `SellerVerificationFailed` | identity | audit, notifications (al supervisor tras el bloqueo) |
+| `ProfileChanged` / `UserProfilesChanged` | identity | audit (antes y después), sync (envía la autorización nueva a los dispositivos), webbff (invalida el contexto de autorización en caché) |
 
 Se publican con **Spring Modulith Events** (registro persistente = outbox transaccional); se reintentan si un consumidor falla.
 
@@ -123,6 +124,12 @@ Modelo de datos principal (extracto; diagrama de clases en `uml/04-clases-domini
 | `inventory.movement` | id, type, product_id, unit_id?, qty, cost, warehouse_id, source_doc, occurred_at, user_id, device_id |
 | `sales.sale` | id, number, branch_id, customer_id, status, totals, currency, fx_rate, idempotency_key, device_id, offline (bool) |
 | `sales.sale_seller` | sale_id, employee_id, share_pct (la suma por venta es 100), verification_id, auth_method (`PIN/QR_PIN/BIOMETRIC`), verified_at, device_id, device_signature |
+| `identity.app_module` | code (`inventory`, `sales`…), name, menu_order, parent_code? (catálogo declarado por el código, no editable) |
+| `identity.permission` | code (`recurso:acción`), module_code, action (`VIEW/CREATE/EDIT/DELETE/VOID/APPROVE/EXPORT/PRINT/…`), sensitive (bool), description (catálogo declarado por el código) |
+| `identity.profile` | id, name, description, system (bool), status (`ACTIVO/INACTIVO`), version |
+| `identity.profile_permission` | profile_id, permission_code |
+| `identity.profile_limit` | profile_id, limit_type (`DISCOUNT_PCT/VOID_AMOUNT/RETURN_AMOUNT/PO_APPROVAL_AMOUNT`), value |
+| `identity.user_profile` | user_id, profile_id, branch_id, assigned_by, assigned_at |
 | `identity.seller_credential` | user_id, pin_hash (Argon2id), badge_qr_id, failed_attempts, locked_until?, rotated_at |
 | `identity.seller_verification` | id, user_id, branch_id, device_id, sale_draft_hash, method, verified_at, expires_at, used_by_sale_id?, offline (bool) |
 | `warranty.warranty` | id, type (`SALE/SUPPLIER/REPAIR`), unit_id, sale_id?, policy_snapshot (jsonb), starts_on, ends_on, extension_days, status |
@@ -156,9 +163,15 @@ Diagramas: `uml/12-secuencia-autenticacion.puml`, `uml/02-componentes.puml`.
 **Registro de dispositivos:** cada POS se da de alta con un código de un solo uso emitido por un administrador. El dispositivo genera un par de claves en Android Keystore (no exportable), registra la clave pública y firma cada lote de sincronización. Se puede revocar al instante; un dispositivo revocado recibe `401` y borra sus datos locales. Opcional: Play Integrity API para detectar dispositivos alterados.
 
 ### 3.2 Autorización
-Modelo **RBAC + atributos** (sucursal, monto, estado de conexión):
+Modelo **RBAC + atributos** (sucursal, monto, estado de conexión) con **perfiles configurables por el Administrador** (RF-SEC-03, RF-SEC-15..19, CU-19; ADR-014). Keycloak solo autentica (identidad, contraseña, MFA); qué módulos ve cada usuario y qué acciones puede hacer vive en el módulo `identity`.
 
-| Rol | Permisos representativos |
+**Catálogo en el código, asignación en datos.** Cada módulo del backend declara en su API pública su entrada de menú y sus permisos (`SalesPermissions.CREATE = "sale:create"`, con acción y si es sensible); al arrancar, `identity` sincroniza ese catálogo en `identity.app_module` y `identity.permission`. Desde la interfaz no se inventan permisos: el Administrador solo combina los que el código declara. Un permiso que el código deja de declarar se marca obsoleto y se avisa en la pantalla de perfiles.
+
+Acciones estándar por módulo: `view`, `create`, `edit`, `delete` (borrado lógico de maestros sin movimientos, RN-27), `void` (anular documentos), `approve`, `export`, `print`; más las propias del módulo (`discount:apply`, `cash:open`, `conflict:resolve`…). `view` es requisito del resto (RN-24).
+
+Perfiles iniciales (plantillas del sistema; el Administrador los duplica y ajusta, no los elimina):
+
+| Perfil | Permisos representativos |
 |---|---|
 | ADMIN | `user:*`, `device:*`, `config:*` (sin operar ventas) |
 | GERENTE | `report:read`, `forecast:read`, `discount:approve≤30%`, `adjustment:approve`, `payroll:approve`, `sale_seller:change` |
@@ -175,10 +188,14 @@ Modelo **RBAC + atributos** (sucursal, monto, estado de conexión):
 | SUPERVISOR (adicional) | `commission:read:branch` (comisión ganada de cada vendedor de su sucursal) |
 
 Implementación:
-- Los roles viven en Keycloak; los **permisos y límites** en el módulo `identity` (editables sin redeploy) y se resuelven al iniciar sesión en un `AuthorizationContext` (usuario, permisos, sucursales, límites, dispositivo).
-- Verificación en la **capa de aplicación**, no solo en controladores: `@PreAuthorize("hasPermission(#branchId, 'Branch', 'sale:create')")` con un `PermissionEvaluator` propio, y reglas de límite dentro del caso de uso (`DiscountPolicy.check(ctx, discount)`).
+- **Perfiles, permisos y límites** viven en `identity` (editables sin desplegar, versionados y auditados). Al iniciar sesión se resuelven en un `AuthorizationContext` (usuario, permisos por sucursal, límites, dispositivo, versión). El contexto se guarda en caché con vida máxima de 60 s y se invalida al recibir `ProfileChanged` o `UserProfilesChanged` (RF-SEC-17).
+- Keycloak conserva el usuario y la política de MFA: si un usuario recibe un permiso sensible, `identity` lo agrega al grupo de Keycloak que exige TOTP (RF-SEC-18).
+- Verificación en la **capa de aplicación**, no solo en controladores: `@PreAuthorize("hasPermission(#branchId, 'Branch', 'sale:create')")` con un `PermissionEvaluator` propio, y reglas de límite dentro del caso de uso (`DiscountPolicy.check(ctx, discount)`). Una prueba de arquitectura (ArchUnit) falla si un puerto de entrada no declara su permiso (RNF-22).
 - Filtrado por sucursal automático en repositorios de lectura (criterio por `branch_id` desde el contexto).
-- La app oculta acciones no permitidas, pero **el servidor revalida todo**, incluidas las operaciones sincronizadas desde contingencia (si el permiso se revocó entretanto, la operación va a revisión).
+- Los clientes piden su autorización efectiva (módulos visibles, acciones por módulo y límites) a una operación de `contracts/` que define `contract-designer` en el Sprint 3. La web arma el menú y las rutas con ella (guarda de ruta `permissionGuard`, directiva `*hasPermission` y componentes de `ui` que reciben el permiso). La app la guarda en Room y la actualiza en cada sincronización.
+- La interfaz oculta lo no permitido, pero **el servidor revalida todo**, incluidas las operaciones sincronizadas desde contingencia (si el permiso se revocó entretanto, la operación va a revisión).
+- Salvaguardas en el caso de uso, no en la pantalla: al menos un administrador activo, nadie se quita a sí mismo Administración, perfiles del sistema no se eliminan, bloqueo optimista por `version` del perfil (RN-25, CU-19 6b).
+- **Designación de administradores de perfiles** (RF-SEC-20): permisos `profile:view`, `profile:create`, `profile:edit`, `profile:deactivate` y `profile:assign`, delegables por sucursal; `profile:delegate` (designar quién administra perfiles) es sensible, solo del perfil Administrador y no se puede incluir en otro perfil. Cada caso de uso de perfiles aplica `NoEscalationPolicy.check(ctx, cambio)` (RN-28): permisos otorgados ⊆ permisos efectivos del actor en esa sucursal, límites ≤ los suyos, sucursales ⊆ las suyas, actor ≠ usuario afectado. La auditoría guarda quién designó y quién hizo cada cambio; retirar la designación publica `UserProfilesChanged`.
 
 ### 3.3 Autenticación del vendedor en cada venta
 Diagrama: `uml/05-secuencia-venta-pos.puml`.
@@ -429,7 +446,8 @@ Botón "pulsar para hablar"
 | Aspecto | Elección |
 |---|---|
 | UI | Jetpack Compose + Material 3; diseño adaptable teléfono/tablet (layout de 2 paneles en tablet) |
-| Arquitectura | MVVM + casos de uso, módulos Gradle por función (`:feature:pos`, `:feature:inventory`, `:feature:warranty`, `:feature:forecast`, `:feature:commissions`, `:core:data`, `:core:sync`, `:core:security`, `:core:voice`) |
+| Arquitectura | MVVM + casos de uso, módulos Gradle por función (`:feature:pos`, `:feature:inventory`, `:feature:warranty`, `:feature:forecast`, `:feature:commissions`, `:core:designsystem`, `:core:data`, `:core:sync`, `:core:security`, `:core:voice`) |
+| Componentes | `:core:designsystem`: tema Material 3 con los tokens v2 y componentes compartidos (encabezado, botón y acción con permiso, tarjeta de producto, lista con estados vacío/carga/error, teclado de PIN, selector de vendedor, banda de contingencia, insignia de estado de garantía, campo de monto y de serie/IMEI). Las features no definen colores ni estilos propios; cada componente tiene Compose Preview y prueba de UI (RNF-23). |
 | DI | Hilt |
 | Datos locales | Room + SQLCipher; DataStore para preferencias |
 | Red | Retrofit/OkHttp con cliente generado desde OpenAPI; certificado fijado (pinning) |
@@ -452,7 +470,8 @@ Botón "pulsar para hablar"
 |---|---|
 | Framework | Angular (versión LTS vigente) con componentes standalone, signals y control de flujo nativo |
 | Workspace | Angular CLI con proyectos `erp-admin` (fase 1) y `storefront` (fase 3, SSR) + librerías compartidas `ui`, `api-client`, `auth` |
-| Componentes | PrimeNG (tablas densas, filtros, formularios) + tokens de diseño propios; un solo kit |
+| Componentes | Librería compartida `ui` (prefijo `ts-`) sobre PrimeNG y los tokens v2; las pantallas usan `ui`, no PrimeNG directo, para poder cambiar el kit sin tocarlas (RNF-23). Componentes base: `ts-page-header`, `ts-data-table` (paginación, orden, columnas, exportar), `ts-filter-bar`, `ts-form-field` y validadores, `ts-money-input`, `ts-serial-input`, `ts-branch-selector`, `ts-status-badge` (semáforo), `ts-confirm-dialog`, `ts-empty-state` / `ts-error-state` / `ts-loading`, `ts-permission-matrix` (CU-19) y `ts-action-button` que recibe el permiso y se oculta o deshabilita solo. Catálogo en Storybook con pruebas de accesibilidad. |
+| Patrón de pantalla | Componente contenedor (ruta, datos, permisos) + componentes de presentación sin lógica de negocio (`input`/`output`, `OnPush`); una pantalla CRUD típica es una composición de `ts-page-header` + `ts-filter-bar` + `ts-data-table` + formulario en `ts-form-field` |
 | Estado | Signals + servicios por función; NgRx SignalStore solo en vistas complejas |
 | API | Cliente generado con OpenAPI Generator; interceptor de errores y de correlación |
 | Autenticación | BFF: sesión por cookie; guardas de ruta y directiva `*hasPermission` (solo UX; el servidor decide) |
@@ -460,7 +479,7 @@ Botón "pulsar para hablar"
 | Pruebas | Vitest/Jest para unidades; Playwright para Python con Chromium para E2E, humo y capturas (ver §5.6 de 03-plan-orquestacion) |
 | i18n | es-PE; formatos de moneda y fecha con `Intl` |
 
-**Pantallas fase 1:** panel, catálogo, inventario (stock, unidades, kárdex, transferencias, conteos), compras, recepciones, ventas, clientes, garantías (tablero con semáforo y días restantes), servicio técnico (kanban por estado), cajas, finanzas, personal y remuneraciones (colaboradores, esquemas, políticas de comisión, liquidación), reportes, configuración (usuarios, roles, sucursales, dispositivos, políticas, bloques de contingencia), auditoría.
+**Pantallas fase 1:** panel, catálogo, inventario (stock, unidades, kárdex, transferencias, conteos), compras, recepciones, ventas, clientes, garantías (tablero con semáforo y días restantes), servicio técnico (kanban por estado), cajas, finanzas, personal y remuneraciones (colaboradores, esquemas, políticas de comisión, liquidación), reportes, configuración (usuarios, perfiles y permisos con matriz de módulos × acciones, sucursales, dispositivos, políticas, bloques de contingencia), auditoría.
 
 ---
 
@@ -484,6 +503,16 @@ Botón "pulsar para hablar"
 - **Observabilidad:** OpenTelemetry → Prometheus, Grafana, Loki, Tempo. Paneles: latencia, errores, cola de sincronización por dispositivo, comprobantes pendientes, garantías por vencer.
 - **Alertas:** comprobantes rechazados, dispositivos sin sincronizar > 2 h con conexión, backups fallidos, errores 5xx.
 
+### 11.1 Buenas prácticas de código (RNF-23, RNF-24)
+| Tema | Práctica |
+|---|---|
+| Diseño | SOLID; hexagonal en el backend (dominio sin Spring ni JPA); una responsabilidad por clase y por componente; composición antes que herencia; inmutabilidad en valores (`Money`, ids, comandos). |
+| Reutilización | Regla de tres: lo repetido dos veces se vigila, a la tercera se extrae; lo visual va a `ui` o `:core:designsystem`, lo de dominio a `shared` o a la API del módulo dueño. Nunca copiar entre módulos para saltarse un límite. |
+| Nombres | Código en inglés con los términos del glosario (`Warranty`, `SaleSeller`, `PayScheme`); textos de interfaz en español (es-PE) desde archivos de traducción, nunca escritos en el componente. |
+| Errores | `ProblemDetail` en la API con códigos estables; sin excepciones tragadas; logs estructurados con id de correlación y sin datos personales, PIN ni montos de sueldo. |
+| Estilo y análisis | Backend: Spotless, Checkstyle, SpotBugs, ArchUnit y `ApplicationModules.verify()`. Web: angular-eslint, Prettier, Stylelint con regla de solo tokens. App: ktlint, Detekt, Android Lint. Puerta de calidad en CI: complejidad ≤ 10, duplicación ≤ 3 %, cobertura ≥ 80 % en dominio y aplicación, dependencias sin vulnerabilidades altas. |
+| Cambios | Commits atómicos con Conventional Commits; PR pequeño, uno por historia, revisado por una persona; refactor, formato y funcionalidad en commits separados. |
+
 ---
 
 ## 12. Registro de decisiones (ADRs a redactar en `docs/adr/`)
@@ -496,9 +525,10 @@ Botón "pulsar para hablar"
 | 005 | Offline-first en la app con sincronización por operaciones idempotentes | Propuesta |
 | 006 | Gramática local para comandos de voz; LLM solo como respaldo en línea (fase 2) | Propuesta |
 | 007 | Proveedor OSE/PSE y estrategia de contingencia | Pendiente (Sprint 7) |
-| 008 | PrimeNG como kit de componentes | Propuesta |
+| 008 | PrimeNG como kit de componentes, envuelto en la librería compartida `ui` | Propuesta |
 | 009 | Esquema por módulo en PostgreSQL | Propuesta |
 | 010 | Estado de garantía calculado al leer + materializado diario | Propuesta |
 | 011 | Remuneraciones: esquemas fijo, porcentaje o mixto; políticas de comisión como datos versionados; devengos solo de inserción; planilla legal fuera del ERP | Propuesta (validar con contador) |
 | 012 | Autenticación del vendedor en cada venta con PIN propio (o biometría en su teléfono), verificación de un solo uso ligada al carrito y constancia firmada en contingencia | Propuesta |
 | 013 | [Desarrollo guiado por especificaciones con GitHub Spec Kit](adr/ADR-013-spec-driven-development-spec-kit.md) | Aceptada |
+| 014 | [Perfiles configurables con permisos por módulo y acción en `identity`; Keycloak solo autentica](adr/ADR-014-perfiles-configurables.md) | Aceptada |

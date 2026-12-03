@@ -24,7 +24,17 @@ Argumento: entidad o pantalla (`$ARGUMENTS`).
 - Componentes `standalone`, `ChangeDetectionStrategy.OnPush`, control de flujo `@if/@for`, `inject()`.
 - Formularios: Reactive Forms tipados; validadores compartidos (RUC, DNI, IMEI) de `libs/ui`.
 - Tokens y componentes de `libs/ui` (colores `--mascara`, `--etiqueta`…, Barlow / Barlow Semi Condensed). No colores ni fuentes sueltas.
-- Permisos: directiva `*hasPermission` y guardas de ruta (solo UX: el servidor decide).
+
+## Componentes reutilizables (RNF-23, constitución IX)
+- Arma la pantalla con `libs/ui`: `ts-page-header`, `ts-filter-bar`, `ts-data-table`, `ts-form-field`, `ts-money-input`, `ts-serial-input`, `ts-status-badge`, `ts-confirm-dialog`, `ts-empty-state` / `ts-error-state` / `ts-loading`, `ts-action-button`. No uses PrimeNG directo en `pages/` ni en `ui/` de la feature.
+- Antes de crear un componente, busca en `libs/ui`. Si lo que necesitas ya aparece en otra pantalla, extráelo a `libs/ui` (con historia en Storybook, prueba y accesibilidad) en un commit `refactor(ui): ...` separado, y luego úsalo.
+- Lo que queda en la feature es solo lo propio de esa pantalla, sin lógica de negocio en componentes de presentación.
+
+## Permisos (RF-SEC-15, RF-SEC-16)
+- La ruta usa `canMatch: [permissionGuard('<recurso>:view')]`; el menú sale de la autorización efectiva del usuario, no de una lista fija.
+- Cada acción (crear, editar, eliminar, anular, aprobar, exportar, imprimir) va en `ts-action-button` o con `*hasPermission` usando el permiso exacto del catálogo del módulo; nunca compares nombres de perfil.
+- "Eliminar" solo en maestros sin movimientos; en documentos, "Anular" (RN-27). Ambas piden confirmación con `ts-confirm-dialog`.
+- Es solo UX: el servidor decide. Prueba que un usuario sin el permiso no ve el botón y que la ruta muestra "Sin acceso".
 - Montos con `Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' })`; fechas en `America/Lima`.
 
 ## Estados obligatorios
@@ -39,3 +49,5 @@ Argumento: entidad o pantalla (`$ARGUMENTS`).
 ## Criterios de terminado
 - `npm run lint`, `npm test` y las pruebas de navegador pasan.
 - La pantalla coincide con el prototipo (captura lado a lado en el PR).
+- Sin estilos ni componentes duplicados fuera de `libs/ui`; lint de tokens en verde.
+- Menú, ruta y botones probados con al menos dos perfiles (con y sin el permiso).

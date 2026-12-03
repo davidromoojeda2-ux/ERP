@@ -28,7 +28,9 @@ rectangle "Plataforma TechStore" {
     usecase "CU-09 Autorizar como\nsupervisor" as UC09
     usecase "CU-17 Autenticar vendedor\nen cada venta (PIN)" as UC17
     usecase "Registrar / revocar\ndispositivo POS" as UCDEV
-    usecase "Gestionar usuarios,\nroles y permisos" as UCUSR
+    usecase "Gestionar usuarios\ny asignar perfiles por sucursal" as UCUSR
+    usecase "CU-19 Administrar perfiles:\nmódulos y acciones permitidas" as UC19
+    usecase "Designar quién más\nadministra perfiles" as UCDEL
   }
   package "POS (app Kotlin)" {
     usecase "CU-01 Vender\nen línea" as UC01
@@ -91,6 +93,12 @@ GER --> UCREP
 CON --> UCFIN
 ADM --> UCUSR
 ADM --> UCDEV
+ADM --> UC19
+ADM --> UCDEL
+UC19 <.. UCDEL : <<extend>>\n(solo el Administrador)
+GER --> UC19 : si fue designado\n(sin escalar permisos)
+UCUSR ..> UC19 : <<include>>\n(elige perfiles existentes)
+UC08 ..> UC19 : usa los permisos\nconfigurados
 SYS --> UC07
 RRHH --> UCEMP
 RRHH --> UC15

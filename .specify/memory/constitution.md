@@ -20,13 +20,16 @@ TDD: cada escenario Gherkin tiene al menos una prueba que falla antes de impleme
 Dinero con `BigDecimal`/`Money`; IGV 18 % incluido en el precio; zona horaria `America/Lima`. Cada venta exige la autenticación de cada vendedor atribuido (RF-SEC-13) y el reparto entre vendedores suma 100 %. Comprobantes electrónicos según SUNAT/OSE. Datos personales según la Ley 29733.
 
 ### VI. Seguridad y auditoría
-Permiso en la capa de aplicación y filtro por sucursal; auditoría encadenada en acciones sensibles; idempotencia en toda operación reintentable. El PIN nunca se dicta por voz, ni viaja ni se guarda en claro. Sin secretos ni datos personales en código, logs, especificaciones o avisos.
+Cada perfil accede solo a los módulos y acciones que el Administrador le asigna (RF-SEC-15; denegación por defecto, RN-23). Todo caso de uso declara su permiso `recurso:acción` del catálogo de su módulo; la interfaz muestra solo lo permitido, pero decide el servidor. Permiso en la capa de aplicación y filtro por sucursal; auditoría encadenada en acciones sensibles; idempotencia en toda operación reintentable. El PIN nunca se dicta por voz, ni viaja ni se guarda en claro. Sin secretos ni datos personales en código, logs, especificaciones o avisos.
 
 ### VII. Offline primero en la app
 La app lee de Room y escribe operaciones sincronizables; el servidor revalida todo lo que llega por sincronización. Toda especificación de la app define su comportamiento sin conexión y la resolución de conflictos.
 
 ### VIII. Simplicidad
 Se construye lo que pide la especificación y nada más (YAGNI). Toda complejidad adicional (nuevo módulo, nueva dependencia, nuevo patrón) se justifica en la sección de complejidad del plan o en un ADR.
+
+### IX. Componentes reutilizables y buenas prácticas
+Las vistas se arman con componentes compartidos: librería `ui` en la web y `:core:designsystem` en la app, con los tokens de la dirección visual v2 (RNF-23). Antes de crear un componente se busca uno existente; lo que se repite en dos pantallas pasa a la librería. El código sigue SOLID, los nombres del glosario y las puertas de calidad de RNF-24 (análisis estático, complejidad, duplicación, dependencias). El plan indica qué componentes reutiliza y cuáles agrega a la librería.
 
 ## Flujo de trabajo
 
@@ -48,4 +51,6 @@ Se construye lo que pide la especificación y nada más (YAGNI). Toda complejida
 
 Esta constitución prevalece sobre cualquier otra práctica en el flujo de Spec Kit. Cambiarla exige un PR con justificación, aprobación humana, nueva versión (SemVer: MAJOR si elimina o redefine un principio, MINOR si agrega uno, PATCH si aclara) y, si afecta la arquitectura, un ADR. Todo plan incluye una verificación explícita contra estos principios y todo PR la revisa.
 
-**Versión**: 1.0.0 | **Ratificada**: 2026-12-03 | **Última modificación**: 2026-12-03
+**Versión**: 1.1.0 | **Ratificada**: 2026-12-03 | **Última modificación**: 2026-12-03
+
+Historial: 1.1.0 agrega el principio IX (componentes reutilizables y buenas prácticas) y precisa el VI con perfiles configurables por módulo y acción (ADR-014).

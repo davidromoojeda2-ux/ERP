@@ -45,7 +45,10 @@ Fuente de verdad: `docs/01-especificacion-tecnica.md` (RF, RNF, CU, RN) y `docs/
 - La planilla legal (AFP/ONP, EsSalud, CTS, PLAME) está fuera del ERP: solo se exporta.
 
 ## Seguridad transversal
-- Permisos de la forma `recurso:acción[≤límite]` (ver §3.2 del diseño); se verifican en la capa de aplicación, no solo en el controlador.
+- Perfiles configurables (CU-19): el Administrador asigna a cada perfil módulos y acciones (`view`, `create`, `edit`, `delete`, `void`, `approve`, `export`, `print` y propias). Denegación por defecto; varios perfiles suman permisos y en límites rige el mayor (RN-23); `view` es requisito del resto (RN-24).
+- Permisos de la forma `recurso:acción[≤límite]` (ver §3.2 del diseño), declarados en el catálogo del módulo dueño, nunca escritos sueltos; se verifican en la capa de aplicación, no solo en el controlador.
+- El Administrador puede designar a otros usuarios para administrar perfiles (RF-SEC-20). Sin escalada (RN-28): el designado solo otorga lo que él tiene, en sus sucursales, nunca sobre sí mismo, y no designa a otros (`profile:delegate` es exclusivo del Administrador).
+- "Eliminar" es borrado lógico de maestros sin movimientos; los documentos con efecto contable, tributario o de inventario se anulan (RN-27).
 - Filtra por sucursal desde el `AuthorizationContext`.
 - Toda acción sensible escribe en `audit` (hash encadenado).
 - Operaciones sincronizadas desde contingencia se revalidan en el servidor como si fueran en línea.
