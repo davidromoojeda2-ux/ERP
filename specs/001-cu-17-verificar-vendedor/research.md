@@ -52,7 +52,7 @@ Fase 0 de `/speckit-plan`. Cada punto: decisión, por qué y alternativas. Base:
 - **Por qué:** así la respuesta no permite saber si el PIN era correcto.
 
 ## R11. Conflicto de atribución y comisión
-- **Decisión:** si la revalidación sin conexión falla, `sync` aplica la venta con `attribution_status = EN_CONFLICTO` en `sales.sale_seller` y crea un conflicto `SELLER_ATTRIBUTION` para la bandeja (la pantalla es de CU-12). `SaleConfirmed` lleva `attributionStatus` por vendedor; `compensation` (Sprint 13) no devenga mientras esté `EN_CONFLICTO`.
+- **Decisión:** si la revalidación sin conexión falla, `sync` pide a `sales` (por su puerto público `OfflineSaleApi`) que aplique la venta con `attribution_status = EN_CONFLICTO` en `sales.sale_seller`, y crea en su propio esquema un conflicto `SELLER_ATTRIBUTION` para la bandeja (la pantalla es de CU-12). Del mismo modo, los intentos y desbloqueos sin conexión pasan por `SellerLockoutApi` de `identity`: `sync` nunca escribe tablas de otro módulo. `SaleConfirmed` lleva `attributionStatus` por vendedor; `compensation` (Sprint 13) no devenga mientras esté `EN_CONFLICTO`.
 - **Por qué:** la venta no se pierde (el cliente ya pagó) y nadie cobra comisión sin una autenticación válida (FR-011, SC-001).
 
 ## R12. Eventos y avisos
