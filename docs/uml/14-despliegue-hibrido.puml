@@ -1,0 +1,69 @@
+@startuml 14-despliegue-hibrido
+title TechStore - Despliegue híbrido propuesto (ADR-015, propuesta)
+
+node "Sucursal (n)" as SUC {
+  node "Servidor de tienda\n(mini PC Ubuntu LTS, LUKS, UPS)" as EDGE <<device>> {
+    node "traefik (local)" as ETR <<container>>
+    node "erp-web (estáticos Angular)" as EFE <<container>>
+    node "techstore-backend\nmodo sucursal" as EBE <<container>>
+    database "PostgreSQL local\n(datos de la sucursal,\ncola de operaciones)" as EPG
+  }
+  node "Tablet / handheld Android" as DEV <<device>> {
+    artifact "techstore-pos.apk"
+    database "Room + SQLCipher" as ROOM
+  }
+  node "PC de oficina\n(navegador)" as PC <<device>>
+  node "Impresora térmica" as PRN <<device>>
+  node "Router doble WAN\n(fibra + 4G) + UPS" as RTR <<device>>
+}
+
+cloud "Nube" as NUBE {
+  node "VPS panel Dokploy" as DKP <<server>>
+  node "Producción - nodo 1 (Swarm)" as P1 {
+    node "traefik (balanceo)" as TR1 <<container>>
+    node "backend réplica 1..n" as BE1 <<container>>
+    node "keycloak" as KC <<container>>
+    node "redis (sesiones)" as RD <<container>>
+  }
+  node "Producción - nodo 2 (Swarm, antes del Sprint 33)" as P2 {
+    node "traefik (balanceo)" as TR2 <<container>>
+    node "backend réplica 1..n" as BE2 <<container>>
+  }
+  node "VPS staging" as STG
+  database "PostgreSQL gestionado HA\n(o primario + réplica)" as PG
+  node "Registro de imágenes" as REG
+  node "Observabilidad\n(Prometheus, Grafana, Loki, Tempo)" as OBS
+}
+
+cloud "IP flotante / balanceador del proveedor / DNS con failover" as LB
+cloud "S3 externo\n(respaldos BD y Dokploy)" as S3
+cloud "OSE/PSE · FCM · WhatsApp · correo · Slack" as EXT
+
+PC -- ETR : HTTPS (LAN)
+DEV -- ETR : relevo y arbitraje\nsi no hay nube (LAN)
+DEV -- PRN : Bluetooth / LAN
+ETR -- EFE
+ETR -- EBE
+EBE -- EPG
+DEV -- RTR
+EDGE -- RTR
+RTR -- LB : HTTPS 443\n(/sync/changes, /sync/operations)
+LB -- TR1
+LB -- TR2
+TR1 -- BE1
+TR2 -- BE2
+BE1 -- PG
+BE2 -- PG
+BE1 -- RD
+KC -- PG
+BE1 -- EXT
+PG -- S3 : WAL / PITR
+DKP -- P1 : despliegue (SSH)
+DKP -- P2 : despliegue (SSH)
+DKP -- STG : despliegue (SSH)
+DKP .. EDGE : despliegue por red privada\n(WireGuard/Tailscale, a probar)
+DKP -- S3 : respaldo del panel
+P1 -- P2 : Swarm por red privada cifrada
+P1 -- REG
+BE1 -- OBS : OTLP
+@enduml
