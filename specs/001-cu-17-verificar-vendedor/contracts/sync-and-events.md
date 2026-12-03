@@ -50,6 +50,7 @@ El servidor responde por operación:
 | `SellerVerificationFailed` | identity | audit | userId, deviceId, branchId, reason (`PIN_INVALID`, `NOT_ELIGIBLE`, `LOCKED`), at |
 | `SellerLocked` | identity | audit, notifications (push a los supervisores de la sucursal, FR-014) | userId, deviceId, branchId, at |
 | `SellerUnlocked` | identity | audit | userId, deviceId, by (`SUPERVISOR`/`SELF_FULL_LOGIN`), supervisorId?, at |
+| `DeviceSessionStarted` (nuevo si CU-08 no lo define) | identity, al aceptar `POST /devices/session` tras un inicio de sesión completo en Keycloak (UML 12) | identity (desbloqueo propio, E11), audit | userId, deviceId, branchId, at |
 | `SaleConfirmed` (cambio) | sales | compensation y demás | por vendedor: employeeId, sharePct, authMethod, attributionStatus (`VALIDA`/`EN_CONFLICTO`) |
 
 Ningún evento lleva el PIN, el hash ni la firma biométrica (SC-005).

@@ -76,7 +76,8 @@ contracts/
 ├── openapi/mobile-api.yaml          # createSellerVerification, createSellerBiometricChallenge,
 │                                    # registerSellerBiometricKey, unlockSeller; cambio en confirmSale
 ├── openapi/sync-api.yaml            # branch_sellers, SALE_CREATED.sellerAttestations, SELLER_PIN_ATTEMPT, SELLER_UNLOCK
-├── events/                          # SellerVerified, SellerVerificationFailed, SellerLocked, SellerUnlocked, SaleConfirmed
+├── events/                          # SellerVerified, SellerVerificationFailed, SellerLocked, SellerUnlocked,
+│                                    # DeviceSessionStarted, SaleConfirmed
 └── examples/sale-draft-hash.json    # vector de prueba JCS compartido (R4)
 
 backend/src/main/java/com/techstore/

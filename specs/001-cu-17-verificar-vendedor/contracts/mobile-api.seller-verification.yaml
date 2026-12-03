@@ -51,7 +51,10 @@ paths:
     post:
       operationId: createSellerBiometricChallenge
       summary: Nonce de un solo uso para firmar con biometría (US6).
+      description: Un reintento con la misma Idempotency-Key devuelve el mismo nonce mientras no caduque.
       x-permission: sale:create
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
         required: true
         content:
@@ -77,8 +80,12 @@ paths:
     post:
       operationId: registerSellerBiometricKey
       summary: Registra la clave pública biométrica del vendedor en su propio teléfono (US6).
-      description: Solo tras inicio de sesión completo y si el dispositivo está asignado al vendedor.
+      description: >
+        Solo tras inicio de sesión completo y si el dispositivo está asignado al vendedor.
+        Un reintento con la misma Idempotency-Key, o con la misma clave pública para el mismo vendedor y dispositivo, devuelve 201 sin duplicar.
       x-permission: sale:attribute
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
         required: true
         content:
