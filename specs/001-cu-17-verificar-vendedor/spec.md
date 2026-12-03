@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-03
 
-**Status**: Aprobada por la persona responsable del proyecto el 2026-12-03 (lista para `/speckit-plan`)
+**Status**: Aprobada por la persona responsable del proyecto el 2026-12-03; con plan y tareas. Cambio aprobado el 2026-12-03 tras `/speckit-analyze` (F3): la revalidación sin conexión también exige `sale:attribute` (FR-010, E22).
 
 **Input**: User description: "Autenticar al vendedor en cada venta (CU-17)": antes de confirmar el cobro, cada vendedor al que se atribuye la venta se identifica y confirma con su PIN propio (o biometría en su propio teléfono), también sin conexión.
 
@@ -99,7 +99,7 @@ Durante una caída de internet, la caja verifica el PIN con la información que 
 
 1. **CU-17-E20** **Dado** la caja sin conexión, **Cuando** Diego ingresa su PIN correcto, **Entonces** queda verificado en menos de medio segundo, la venta se confirma localmente y lleva una constancia firmada por la caja.
 2. **CU-17-E21** **Dado** una venta hecha sin conexión con constancia válida, **Cuando** la caja sincroniza, **Entonces** el servidor acepta la atribución y la venta queda igual que una hecha en línea.
-3. **CU-17-E22** **Dado** una venta hecha sin conexión cuya constancia no es válida (firma alterada, constancia ya usada o vendedor inactivo o de otra sucursal a esa hora), **Cuando** la caja sincroniza, **Entonces** la venta se registra (el cliente ya pagó), pero la atribución va a la bandeja de conflictos para gerencia y no genera comisión hasta resolverse.
+3. **CU-17-E22** **Dado** una venta hecha sin conexión cuya constancia no es válida (firma alterada, constancia ya usada, o vendedor inactivo, de otra sucursal o sin la acción "recibir la atribución de ventas" a esa hora), **Cuando** la caja sincroniza, **Entonces** la venta se registra (el cliente ya pagó), pero la atribución va a la bandeja de conflictos para gerencia y no genera comisión hasta resolverse.
 4. **CU-17-E23** **Dado** un vendedor cesado mientras la caja estaba sin conexión, **Cuando** la caja sincroniza, **Entonces** su información de PIN se elimina de esa caja y ya no puede autenticarse en ella.
 5. **CU-17-E24** **Dado** la caja sin conexión, **Cuando** un vendedor falla el PIN 5 veces seguidas, **Entonces** queda bloqueado en esa caja igual que en línea y los intentos se auditan al sincronizar.
 
@@ -144,7 +144,7 @@ Cuando la venta se hace en el teléfono del propio vendedor, este puede confirma
 - **FR-007**: El sistema MUST auditar cada intento (exitoso o fallido), bloqueo y desbloqueo con quién, método, hora, caja, sucursal y venta, sin el PIN.
 - **FR-008**: El sistema MUST permitir varios vendedores autenticados por venta con reparto en porcentajes, por defecto en partes iguales, que debe sumar exactamente 100 % (RF-REM-03).
 - **FR-009**: Cada venta confirmada MUST guardar, por vendedor, una constancia con quién, método, hora, caja y venta.
-- **FR-010**: Sin conexión, la caja MUST verificar el PIN localmente y emitir una constancia firmada por la caja que viaja con la venta; al sincronizar, el servidor MUST revalidar firma, uso único y que el vendedor estuviera activo y asignado a la sucursal a esa hora.
+- **FR-010**: Sin conexión, la caja MUST verificar el PIN localmente y emitir una constancia firmada por la caja que viaja con la venta; al sincronizar, el servidor MUST revalidar firma, uso único y que el vendedor estuviera activo, asignado a la sucursal y con la acción "recibir la atribución de ventas" en su perfil a esa hora.
 - **FR-011**: Si la revalidación de una venta sin conexión falla, el sistema MUST registrar la venta, enviar su atribución a la bandeja de conflictos y no generar comisión hasta que gerencia la resuelva.
 - **FR-012**: Al sincronizar, la caja MUST actualizar la información de PIN de los vendedores de su sucursal y eliminar la de los vendedores cesados o reasignados.
 - **FR-013**: El sistema MUST rechazar a vendedores inactivos, cesados, de otra sucursal o cuyo perfil no incluye "recibir la atribución de ventas", con un mensaje claro y sin revelar si el PIN era correcto.
