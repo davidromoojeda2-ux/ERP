@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=412">
+<title>App, Mis comisiones (v2)</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="phone.css">
+<style>
+  .content { gap: 14px; }
+  .toast { display: flex; gap: 12px; align-items: center; background: var(--etiqueta); color: var(--mascara-profunda); border-radius: 2px; padding: 10px 14px; }
+  .toast svg { flex: none; }
+  .toast b { display: block; font: 700 18px/1.15 var(--cond); }
+  .toast span { font-size: 13px; font-weight: 500; }
+
+  .earned small { display: block; font-size: 15px; color: var(--tinta-suave); }
+  .earned b { display: block; font: 700 64px/0.95 var(--cond); margin: 2px 0 6px; }
+  .earned__kv { display: flex; justify-content: space-between; font-size: 14px; padding: 3px 0; }
+  .earned__kv span:last-child { font: 600 15px/1.3 var(--cond); }
+  .earned__kv--pend span:last-child { color: var(--mascara-profunda); background: var(--etiqueta-suave); padding: 0 4px; }
+  .earned__kv--rev span:last-child { color: var(--falla); }
+
+  .goal { background: var(--papel); border-radius: 2px; padding: 12px 14px; }
+  .goal__top { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; }
+  .goal__top b { font: 600 16px/1.2 var(--cond); }
+  .goal__bar { position: relative; height: 10px; background: var(--antiestatica); margin: 10px 0 6px; }
+  .goal__bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--mascara); }
+  .goal__note { font-size: 13px; color: var(--tinta-suave); }
+
+  .moves { background: var(--papel); border-radius: 2px; }
+  .mv { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 10px 14px; border-bottom: 1px solid var(--antiestatica); }
+  .mv:last-child { border-bottom: 0; }
+  .mv__name { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mv__amt { font: 600 17px/1.2 var(--cond); white-space: nowrap; text-align: right; }
+  .mv__sub { font: 500 13px/1.3 var(--cond); color: var(--tinta-suave); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mv .estado { justify-self: end; }
+  .mv--rev .mv__amt { color: var(--falla); }
+  .mv--pend .mv__amt { color: var(--tinta-suave); }
+  .privacy { font-size: 12px; color: var(--tinta-suave); text-align: center; margin-top: auto; }
+</style>
+<script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+</head>
+<body>
+<div class="screen screen--phone">
+  <div class="status"><span>15:43</span><span>4G 64 %</span></div>
+  <div class="appbar">
+    <div class="appbar__title"><b>Mis comisiones</b><span>Diego Ramos, julio 2027</span></div>
+    <span class="conn"><i></i>Enviando 1 venta</span>
+  </div>
+
+  <div class="content">
+    <div class="toast">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#123328" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>
+      <div><b>Ganaste S/ 28.11 con la boleta B001-004512</b><span>iPhone 15, venta compartida con Lucía Vargas</span></div>
+    </div>
+
+    <div class="earned">
+      <small>Ganado en julio, confirmado</small>
+      <b class="num">S/ 1 284.60</b>
+      <div class="earned__kv earned__kv--pend"><span>Pendiente, 1 venta sin enviar</span><span>S/ 15.24</span></div>
+      <div class="earned__kv earned__kv--rev"><span>Devoluciones, ya descontadas</span><span>−S/ 22.22</span></div>
+    </div>
+
+    <div class="goal">
+      <div class="goal__top"><span>Meta de ventas del mes</span><b>S/ 42 780 de S/ 60 000</b></div>
+      <div class="goal__bar"><i style="width:71.3%"></i></div>
+      <div class="goal__note">Llevas 71 %. Al llegar al 100 % tu tasa de comisión sube 25 %.</div>
+    </div>
+
+    <div class="section-title">Venta por venta <span>63 ventas este mes</span></div>
+    <div class="moves">
+      <div class="mv">
+        <span class="mv__name">B001-004512, iPhone 15 y 2 más</span><span class="mv__amt">S/ 28.11</span>
+        <span class="mv__sub">Hoy 15:42, base S/ 3 259.32, tu parte 50 %</span><span class="estado estado--vigente">Ganada</span>
+      </div>
+      <div class="mv mv--pend">
+        <span class="mv__name">C901-000188, Galaxy A35 128 GB</span><span class="mv__amt">S/ 15.24</span>
+        <span class="mv__sub">Hoy 13:05 sin señal, base S/ 1 016.10</span><span class="estado estado--contingencia">Pendiente</span>
+      </div>
+      <div class="mv">
+        <span class="mv__name">B001-004470, Redmi Note 13 256 GB</span><span class="mv__amt">S/ 13.97</span>
+        <span class="mv__sub">Ayer 18:20, base S/ 931.36, tu parte 100 %</span><span class="estado estado--vigente">Ganada</span>
+      </div>
+      <div class="mv mv--rev">
+        <span class="mv__name">Devolución de Galaxy Watch6 44 mm</span><span class="mv__amt">−S/ 22.22</span>
+        <span class="mv__sub">28 jul, nota de crédito BC01-000031</span><span class="estado estado--vencida">Revertida</span>
+      </div>
+    </div>
+    <p class="privacy">Solo tú ves estas cifras. Tu supervisor ve el total de la sucursal.</p>
+  </div>
+
+  <nav class="nav">
+    <span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16l-1.5 12h-13z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>Vender</span>
+    <span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l9-5 9 5v10l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v10"/></svg>Inventario</span>
+    <span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12V3h9l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Garantías</span>
+    <span class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.6-.6-3-1.6M12 6v2M12 16v2"/></svg>Comisiones</span>
+  </nav>
+</div>
+</body>
+</html>

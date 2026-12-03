@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<title>POS, Venta con voz (v2)</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="pos.css">
+<script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+</head>
+<body>
+<div class="screen screen--tablet">
+  <header class="topbar">
+    <div class="topbar__title"><b>Caja 2, Sucursal Centro</b><span>Lucía Vargas, turno tarde</span></div>
+    <span class="conn"><i></i>En línea</span>
+    <span class="btn btn--sut" style="color:var(--papel)">Menú</span>
+  </header>
+
+  <div class="pos">
+    <section class="work">
+      <div class="scan scan--xl">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1A2421" stroke-width="2" stroke-linecap="round"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3"/><path d="M7 8v8M10 8v8M13 8v8M16 8v8"/></svg>
+        <span class="scan__text scan__text--value">cargador usb-c 25</span>
+        <span class="scan__state">3 resultados</span>
+      </div>
+
+      <div class="results">
+        <div class="prod prod--hit">
+          <div><div class="prod__name">Cargador Samsung USB-C 25 W</div><div class="prod__sub">EP-TA800, quedan 14 en esta sucursal</div></div>
+          <div class="prod__price">S/ 79.00</div>
+        </div>
+        <div class="prod">
+          <div><div class="prod__name">Cargador Xiaomi USB-C 33 W</div><div class="prod__sub">MDY-11-EZ, quedan 6</div></div>
+          <div class="prod__price">S/ 69.00</div>
+        </div>
+        <div class="prod">
+          <div><div class="prod__name">Cargador Anker Nano USB-C 30 W</div><div class="prod__sub">A2147, quedan 2</div></div>
+          <div class="prod__price">S/ 99.00</div>
+        </div>
+      </div>
+
+      <div class="also">Suelen llevarse con el iPhone 15</div>
+      <div class="results">
+        <div class="prod">
+          <div><div class="prod__name">Mica de vidrio templado iPhone 15</div><div class="prod__sub">Instalación gratis, quedan 22</div></div>
+          <div class="prod__price">S/ 35.00</div>
+        </div>
+        <div class="prod">
+          <div><div class="prod__name">Cable USB-C a USB-C 1 m trenzado</div><div class="prod__sub">quedan 31</div></div>
+          <div class="prod__price">S/ 39.00</div>
+        </div>
+      </div>
+
+      <div class="voice">
+        <div class="voice__row"><span class="voice__label">Dijiste</span><span class="voice__heard">agrega dos cargadores tipo c de veinticinco</span></div>
+        <div class="voice__row voice__row--main">
+          <span class="voice__label">Entendí</span>
+          <span class="voice__did">Agregar 2 cargadores Samsung USB-C 25 W</span>
+          <span class="btn btn--sec">Deshacer</span>
+        </div>
+        <div class="voice__hint">También puedes decir: «cliente con DNI 45871236», «quita la funda», «total».</div>
+      </div>
+    </section>
+
+    <aside class="ticket-wrap">
+      <div class="ticket">
+        <div class="ticket__head"><b>Boleta</b><span>Cliente: público general</span></div>
+        <div class="line">
+          <div class="line__name">iPhone 15 128 GB negro<small>IMEI 356938 07 423441 7, garantía 12 meses</small></div>
+          <div class="line__amt">S/ 3 599.00</div>
+        </div>
+        <div class="line">
+          <div class="line__name">Funda MagSafe transparente<small>1 × S/ 89.00</small></div>
+          <div class="line__amt">S/ 89.00</div>
+        </div>
+        <div class="line line--new">
+          <div class="line__name">Cargador Samsung USB-C 25 W<small>2 × S/ 79.00, agregado por voz</small></div>
+          <div class="line__amt">S/ 158.00</div>
+        </div>
+        <div class="ticket__sums">
+          <div><span>Op. gravada</span><span>S/ 3 259.32</span></div>
+          <div><span>IGV 18 %</span><span>S/ 586.68</span></div>
+        </div>
+        <div class="ticket__total"><span>Total</span><b>S/ 3 846.00</b></div>
+        <svg class="ticket__teeth" viewBox="0 0 360 12" preserveAspectRatio="none" width="100%" height="12"><path d="M0 0H360V0L351 12L342 0L333 12L324 0L315 12L306 0L297 12L288 0L279 12L270 0L261 12L252 0L243 12L234 0L225 12L216 0L207 12L198 0L189 12L180 0L171 12L162 0L153 12L144 0L135 12L126 0L117 12L108 0L99 12L90 0L81 12L72 0L63 12L54 0L45 12L36 0L27 12L18 0L9 12L0 0Z" fill="#FFFFFF"/></svg>
+      </div>
+      <div class="pay">
+        <span class="btn btn--pri btn--xl pay__go">Cobrar S/ 3 846.00</span>
+        <span class="mic mic--on" title="Mantén presionado para hablar">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#123328" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+        </span>
+      </div>
+      <p class="pay__note">Mantén el botón amarillo para hablar. Cobrar, descontar y vaciar siempre piden un toque.</p>
+    </aside>
+  </div>
+</div>
+</body>
+</html>

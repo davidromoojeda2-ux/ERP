@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=412">
+<title>App, Proyecciones (v2)</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="phone.css">
+<style>
+  .lead b { font: 700 44px/1 var(--cond); }
+  .lead p { font-size: 16px; margin-top: 4px; }
+  .lead em { font-style: normal; font-weight: 600; color: var(--mascara); }
+  .chart { background: var(--papel); border-radius: 2px; padding: 14px 14px 10px; }
+  .bars { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; align-items: end; height: 150px; border-bottom: 1px solid var(--tinta-suave); }
+  .bar { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; }
+  .bar small { font: 600 12px/1 var(--cond); margin-bottom: 4px; }
+  .bar i { display: block; width: 100%; background: var(--mascara); }
+  .bar--proj i { background: transparent; border: 2px dashed var(--mascara); border-bottom: 0; }
+  .bar--proj small { color: var(--mascara); }
+  .weeks { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; margin-top: 6px; font: 500 12px/1 var(--cond); color: var(--tinta-suave); text-align: center; }
+  .chart__key { display: flex; gap: 18px; margin-top: 10px; font-size: 12px; color: var(--tinta-suave); }
+  .chart__key span { display: inline-flex; align-items: center; gap: 6px; }
+  .chart__key i { width: 12px; height: 10px; display: inline-block; }
+  .restock { background: var(--papel); border-radius: 2px; }
+  .rs { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 11px 14px; border-bottom: 1px solid var(--antiestatica); align-items: center; }
+  .rs:last-child { border-bottom: 0; }
+  .rs__name { font-weight: 600; font-size: 15px; }
+  .rs__buy { font: 600 15px/1 var(--cond); color: var(--mascara); white-space: nowrap; }
+  .rs__days { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; }
+  .rs__days div { flex: 1; height: 6px; background: var(--antiestatica); position: relative; }
+  .rs__days div i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--mascara); }
+  .rs__days span { font: 500 13px/1 var(--cond); color: var(--tinta-suave); white-space: nowrap; width: 128px; text-align: right; }
+  .rs--urgent .rs__days div i { background: var(--falla); }
+  .rs--urgent .rs__days span { color: var(--falla); }
+  .rs--soon .rs__days div i { background: var(--etiqueta); }
+</style>
+<script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+</head>
+<body>
+<div class="screen screen--phone">
+  <div class="status"><span>08:45</span><span>Wi-Fi 91 %</span></div>
+  <div class="appbar">
+    <div class="appbar__title"><b>Proyecciones</b><span>Sucursal Centro, próximas 4 semanas</span></div>
+    <span class="conn"><i></i>En línea</span>
+  </div>
+
+  <div class="content">
+    <div class="lead"><b>312 unidades</b><p>es lo que venderías en las próximas 4 semanas, <em>8 % más</em> que en las 4 anteriores. La campaña de julio empuja celulares de gama media.</p></div>
+
+    <div class="chart">
+      <div class="bars">
+        <div class="bar"><small>61</small><i style="height:56%"></i></div>
+        <div class="bar"><small>70</small><i style="height:64%"></i></div>
+        <div class="bar"><small>66</small><i style="height:60%"></i></div>
+        <div class="bar"><small>92</small><i style="height:84%"></i></div>
+        <div class="bar bar--proj"><small>72</small><i style="height:66%"></i></div>
+        <div class="bar bar--proj"><small>74</small><i style="height:68%"></i></div>
+        <div class="bar bar--proj"><small>78</small><i style="height:71%"></i></div>
+        <div class="bar bar--proj"><small>88</small><i style="height:80%"></i></div>
+      </div>
+      <div class="weeks"><span>1 jun</span><span>8 jun</span><span>15 jun</span><span>22 jun</span><span>29 jun</span><span>6 jul</span><span>13 jul</span><span>20 jul</span></div>
+      <div class="chart__key"><span><i style="background:var(--mascara)"></i>Vendido</span><span><i style="border:2px dashed var(--mascara)"></i>Proyectado</span></div>
+    </div>
+
+    <div class="section-title">Reponer pronto <span>según días de stock</span></div>
+    <div class="restock">
+      <div class="rs rs--urgent"><span class="rs__name">Cargador Samsung USB-C 25 W</span><span class="rs__buy">Pedir 40</span><div class="rs__days"><div><i style="width:12%"></i></div><span>quedan 3 días</span></div></div>
+      <div class="rs rs--urgent"><span class="rs__name">Galaxy A35 128 GB</span><span class="rs__buy">Pedir 12</span><div class="rs__days"><div><i style="width:20%"></i></div><span>quedan 5 días</span></div></div>
+      <div class="rs rs--soon"><span class="rs__name">Mica de vidrio iPhone 15</span><span class="rs__buy">Pedir 60</span><div class="rs__days"><div><i style="width:36%"></i></div><span>quedan 9 días</span></div></div>
+      <div class="rs"><span class="rs__name">Redmi Note 13 256 GB</span><span class="rs__buy">Pedir 8</span><div class="rs__days"><div><i style="width:56%"></i></div><span>quedan 14 días</span></div></div>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16l-1.5 12h-13z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>Vender</span>
+    <span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l9-5 9 5v10l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v10"/></svg>Inventario</span>
+    <span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12V3h9l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Garantías</span>
+    <span class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Proyecciones</span>
+  </nav>
+</div>
+</body>
+</html>

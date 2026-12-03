@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<title>POS, ¿Quién vendió? (v2)</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="pos.css">
+<style>
+  .who { flex: 1; display: grid; grid-template-columns: 1fr 340px; grid-template-rows: auto 1fr; gap: 20px; min-height: 0; }
+  .who__head { grid-column: 1 / -1; }
+  .who__head b { display: block; font: 700 34px/1.05 var(--cond); }
+  .who__head p { font-size: 16px; color: var(--tinta-suave); margin-top: 4px; }
+
+  .sellers-list { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+  .roster { background: var(--papel); border-radius: 2px; }
+  .person { display: flex; align-items: center; gap: 14px; padding: 11px 16px; border-bottom: 1px solid var(--borde); }
+  .person:last-child { border-bottom: 0; }
+  .person__init { width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--antiestatica); color: var(--mascara); display: flex; align-items: center; justify-content: center; font: 700 16px/1 var(--cond); }
+  .person__name { font-weight: 600; font-size: 16px; }
+  .person__role { font: 500 14px/1.3 var(--cond); color: var(--tinta-suave); }
+  .person .estado { margin-left: auto; }
+  .person--ok .person__init { background: var(--mascara); color: var(--papel); }
+  .person--now { background: var(--etiqueta-suave); box-shadow: inset 4px 0 0 var(--etiqueta); }
+  .person--now .person__init { background: var(--etiqueta); color: var(--mascara-profunda); }
+  .badge-scan { display: flex; align-items: center; gap: 12px; }
+  .badge-scan .btn { flex: none; }
+  .badge-scan span { font-size: 14px; color: var(--tinta-suave); }
+
+  .pinpad { background: var(--mascara-profunda); color: var(--papel); border-radius: 8px; padding: 20px 20px 18px; display: flex; flex-direction: column; }
+  .pinpad__who { font: 700 26px/1.1 var(--cond); }
+  .pinpad__ask { font-size: 15px; color: var(--rail-texto); margin-top: 4px; }
+  .pinpad .dots { display: flex; gap: 12px; margin: 20px 0 6px; }
+  .pinpad .dots i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--rail-texto); }
+  .pinpad .dots i.on { background: var(--etiqueta); border-color: var(--etiqueta); }
+  .pinpad__tries { font-size: 13px; color: var(--rail-texto); }
+  .pinpad .keys { margin-top: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .pinpad .key { height: 56px; border-radius: 8px; background: var(--mascara); display: flex; align-items: center; justify-content: center; font: 600 26px/1 var(--cond); }
+  .pinpad .key--ghost { background: transparent; font: 500 15px/1.2 var(--sans); color: var(--rail-texto); text-align: center; }
+  .pinpad__note { font-size: 13px; color: var(--rail-texto); margin-top: 12px; }
+
+  .split { background: var(--papel); padding: 14px 20px; margin-top: 8px; border-radius: 2px; }
+  .split__head { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 8px; border-bottom: 1.5px dashed var(--borde); }
+  .split__head b { font: 700 18px/1 var(--cond); }
+  .split__head span { font-size: 13px; color: var(--tinta-suave); }
+  .split__row { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 9px 0; border-bottom: 1px solid var(--antiestatica); }
+  .split__row:last-child { border-bottom: 0; padding-bottom: 2px; }
+  .split__name { font-weight: 600; font-size: 15px; }
+  .split__pct { font: 600 17px/1.2 var(--cond); text-align: right; }
+  .split__state { grid-column: 1 / -1; font: 500 13px/1.3 var(--cond); color: var(--tinta-suave); }
+  .split__state--ok { color: var(--mascara); }
+  .split__state--wait { color: var(--mascara-profunda); }
+
+  .pay__go--off { background: var(--anulada); color: var(--tinta-suave); }
+</style>
+<script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+</head>
+<body>
+<div class="screen screen--tablet">
+  <header class="topbar">
+    <div class="topbar__title"><b>Caja 2, Sucursal Centro</b><span>Lucía Vargas, turno tarde</span></div>
+    <span class="conn"><i></i>En línea</span>
+    <span class="btn btn--sut" style="color:var(--papel)">Volver al carrito</span>
+  </header>
+
+  <div class="pos">
+    <section class="work">
+      <div class="who">
+        <div class="who__head">
+          <b>¿Quién vendió?</b>
+          <p>Cada vendedor confirma con su propio PIN, aunque sea quien atiende la caja. Solo los verificados reciben comisión por esta venta.</p>
+        </div>
+
+        <div class="sellers-list">
+          <div class="roster">
+            <div class="person person--ok">
+              <span class="person__init">DR</span>
+              <div><div class="person__name">Diego Ramos</div><div class="person__role">Asesor de ventas</div></div>
+              <span class="estado estado--vigente">Verificado 15:41</span>
+            </div>
+            <div class="person person--now">
+              <span class="person__init">LV</span>
+              <div><div class="person__name">Lucía Vargas</div><div class="person__role">Cajera, atiende esta caja</div></div>
+              <span class="estado estado--porvencer">Ingresando PIN</span>
+            </div>
+            <div class="person">
+              <span class="person__init">AQ</span>
+              <div><div class="person__name">Andrea Quispe</div><div class="person__role">Asesora de ventas</div></div>
+            </div>
+            <div class="person">
+              <span class="person__init">MH</span>
+              <div><div class="person__name">Marco Huamán</div><div class="person__role">Asesor de ventas</div></div>
+            </div>
+            <div class="person">
+              <span class="person__init">KT</span>
+              <div><div class="person__name">Kevin Torres</div><div class="person__role">Asesor técnico</div></div>
+            </div>
+          </div>
+          <div class="badge-scan">
+            <span class="btn btn--sec">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1A2421" stroke-width="2" stroke-linecap="round"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3"/><rect x="7" y="7" width="4" height="4"/><rect x="13" y="13" width="4" height="4"/><path d="M13 7h4v2M7 15v2h2"/></svg>
+              Escanear fotocheck
+            </span>
+            <span>o toca tu nombre en la lista</span>
+          </div>
+        </div>
+
+        <div class="pinpad">
+          <div class="pinpad__who">Lucía Vargas</div>
+          <div class="pinpad__ask">Ingresa tu PIN de vendedor.</div>
+          <div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
+          <div class="pinpad__tries">Al quinto intento fallido se bloquea tu PIN en esta caja.</div>
+          <div class="keys">
+            <span class="key">1</span><span class="key">2</span><span class="key">3</span>
+            <span class="key">4</span><span class="key">5</span><span class="key">6</span>
+            <span class="key">7</span><span class="key">8</span><span class="key">9</span>
+            <span class="key key--ghost">Cancelar</span><span class="key">0</span>
+            <span class="key key--ghost"><svg width="26" height="20" viewBox="0 0 26 20" fill="none" stroke="#B9CEC4" stroke-width="2" stroke-linejoin="round"><path d="M8 2h16v16H8L1 10z"/><path d="M13 7l6 6M19 7l-6 6"/></svg></span>
+          </div>
+          <div class="pinpad__note">El PIN no se muestra y no se acepta por voz.</div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="ticket-wrap">
+      <div class="ticket">
+        <div class="ticket__head"><b>Boleta</b><span>Pago en efectivo</span></div>
+        <div class="line">
+          <div class="line__name">iPhone 15 128 GB negro<small>IMEI 356938 07 423441 7, garantía 12 meses</small></div>
+          <div class="line__amt">S/ 3 599.00</div>
+        </div>
+        <div class="line">
+          <div class="line__name">Funda MagSafe transparente<small>1 × S/ 89.00</small></div>
+          <div class="line__amt">S/ 89.00</div>
+        </div>
+        <div class="line">
+          <div class="line__name">Cargador Samsung USB-C 25 W<small>2 × S/ 79.00</small></div>
+          <div class="line__amt">S/ 158.00</div>
+        </div>
+        <div class="ticket__sums">
+          <div><span>Op. gravada</span><span>S/ 3 259.32</span></div>
+          <div><span>IGV 18 %</span><span>S/ 586.68</span></div>
+        </div>
+        <div class="ticket__total"><span>Total</span><b>S/ 3 846.00</b></div>
+        <svg class="ticket__teeth" viewBox="0 0 360 12" preserveAspectRatio="none" width="100%" height="12"><path d="M0 0H360V0L351 12L342 0L333 12L324 0L315 12L306 0L297 12L288 0L279 12L270 0L261 12L252 0L243 12L234 0L225 12L216 0L207 12L198 0L189 12L180 0L171 12L162 0L153 12L144 0L135 12L126 0L117 12L108 0L99 12L90 0L81 12L72 0L63 12L54 0L45 12L36 0L27 12L18 0L9 12L0 0Z" fill="#FFFFFF"/></svg>
+      </div>
+
+      <div class="split">
+        <div class="split__head"><b>Vendedores</b><span>Partes iguales, puedes cambiarlas</span></div>
+        <div class="split__row">
+          <span class="split__name">Diego Ramos</span><span class="split__pct">50 %</span>
+          <span class="split__state split__state--ok">Verificado con PIN a las 15:41</span>
+        </div>
+        <div class="split__row">
+          <span class="split__name">Lucía Vargas</span><span class="split__pct">50 %</span>
+          <span class="split__state split__state--wait">Falta su PIN</span>
+        </div>
+      </div>
+
+      <div class="pay">
+        <span class="btn btn--xl pay__go pay__go--off">Confirmar S/ 3 846.00</span>
+      </div>
+      <p class="pay__note">Se habilita cuando todos los vendedores estén verificados. La verificación vence en 5 minutos o si cambias el carrito.</p>
+    </aside>
+  </div>
+</div>
+</body>
+</html>

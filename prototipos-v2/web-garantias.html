@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>Web, Garantías (v2)</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .head { display: flex; align-items: center; gap: 24px; padding: 28px 36px 20px; }
+  .head h1 { font: 700 34px/1 var(--cond); }
+  .head .scan { flex: 1; }
+  .summary { display: flex; align-items: center; gap: 48px; padding: 4px 36px 24px; }
+  .lead { display: flex; align-items: baseline; gap: 14px; flex: none; }
+  .lead b { font: 700 56px/1 var(--cond); }
+  .lead p { width: 330px; font-size: 17px; }
+  .dist { flex: 1; }
+  .dist__bar { display: flex; gap: 2px; height: 14px; margin-bottom: 10px; }
+  .dist__bar span { display: block; height: 100%; }
+  .legend { display: flex; gap: 28px; font-size: 14px; color: var(--tinta-suave); }
+  .legend span { display: inline-flex; align-items: center; gap: 8px; }
+  .legend i { width: 10px; height: 10px; display: inline-block; }
+  .legend b { font: 600 16px/1 var(--cond); color: var(--tinta); }
+  .body { flex: 1; display: flex; min-height: 0; }
+  .table { flex: 1; border-top: 1px solid var(--borde); border-right: 1px solid var(--borde); }
+  .table__row { grid-template-columns: minmax(0,1fr) 150px 100px 160px 92px; column-gap: 18px; padding-left: 28px; padding-right: 20px; }
+  .side { width: 360px; flex: none; padding: 18px 24px; display: flex; flex-direction: column; gap: 12px; }
+  .side .tag__big b { font-size: 80px; }
+  .side .tag__kv { padding: 2px 0; }
+  .side h2 { font-size: 14px; font-weight: 500; color: var(--tinta-suave); }
+  .actions { display: flex; flex-direction: column; gap: 10px; }
+  .note { font-size: 13px; color: var(--tinta-suave); }
+  .days-warn { color: var(--mascara-profunda); }
+  .days-bad { color: var(--falla); }
+</style>
+<script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+</head>
+<body>
+<div class="screen screen--web">
+  <nav class="rail">
+    <div class="rail__brand"><b>TechStore</b><span>Sucursal Centro, Lima</span></div>
+    <div class="rail__item">Inicio</div>
+    <div class="rail__item">Catálogo</div>
+    <div class="rail__item">Inventario</div>
+    <div class="rail__item">Compras</div>
+    <div class="rail__item">Ventas y caja</div>
+    <div class="rail__item rail__item--on">Garantías</div>
+    <div class="rail__item">Servicio técnico</div>
+    <div class="rail__item">Finanzas</div>
+    <div class="rail__item">Reportes</div>
+    <div class="rail__item">Dispositivos</div>
+    <div class="rail__who"><b>Ana Torres</b><span>Supervisora</span></div>
+  </nav>
+
+  <main class="main">
+    <header class="head">
+      <h1>Garantías</h1>
+      <div class="scan">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1A2421" stroke-width="2" stroke-linecap="round"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3"/><path d="M7 8v8M10 8v8M13 8v8M16 8v8"/></svg>
+        <span class="scan__text">Escanea o escribe IMEI, serie, comprobante o DNI</span>
+        <span class="scan__state">Lector listo</span>
+      </div>
+      <span class="btn btn--sut">Exportar</span>
+    </header>
+
+    <section class="summary">
+      <div class="lead"><b>86</b><p>garantías vencen en los próximos 30 días. 9 son de proveedor: gestiona el RMA antes de que caduquen.</p></div>
+      <div class="dist">
+        <div class="dist__bar">
+          <span style="flex:1248;background:var(--mascara)"></span>
+          <span style="flex:86;background:var(--etiqueta)"></span>
+          <span style="flex:24;background:var(--cobalto)"></span>
+          <span style="flex:31;background:var(--falla)"></span>
+        </div>
+        <div class="legend">
+          <span><i style="background:var(--mascara)"></i><b>1 248</b>vigentes</span>
+          <span><i style="background:var(--etiqueta)"></i><b>86</b>por vencer</span>
+          <span><i style="background:var(--cobalto)"></i><b>14</b>en reclamo</span>
+          <span><i style="background:var(--falla)"></i><b>31</b>vencidas este mes</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="body">
+      <section class="table">
+        <div class="table__row table__row--head"><span>Unidad</span><span>Cliente</span><span>Vence</span><span>Tiempo de garantía</span><span>Estado</span></div>
+        <div class="table__row">
+          <div><div class="cell-main">iPhone 15 128 GB negro</div><div class="cell-sub">IMEI 356938 07 423441 7</div></div>
+          <div class="cell">Carlos Rojas</div>
+          <div><div class="cell">12/03/2028</div><div class="cell-sub">272 días</div></div>
+          <div class="ruler ruler--vigente" data-f="0.25"></div>
+          <div><span class="estado estado--vigente">Vigente</span></div>
+        </div>
+        <div class="table__row table__row--sel">
+          <div><div class="cell-main">Galaxy A55 256 GB</div><div class="cell-sub">IMEI 352104 11 870990 2</div></div>
+          <div class="cell">María Huamán</div>
+          <div><div class="cell">28/06/2027</div><div class="cell-sub days-warn">18 días</div></div>
+          <div class="ruler ruler--porvencer" data-f="0.95"></div>
+          <div><span class="estado estado--porvencer">Por vencer</span></div>
+        </div>
+        <div class="table__row">
+          <div><div class="cell-main">Lenovo IdeaPad Slim 5 i5</div><div class="cell-sub">Serie PF4X8K2M</div></div>
+          <div class="cell">Inversiones Andinas SAC</div>
+          <div><div class="cell">02/07/2027</div><div class="cell-sub days-warn">22 días</div></div>
+          <div class="ruler ruler--porvencer" data-f="0.94"></div>
+          <div><span class="estado estado--porvencer">Por vencer</span></div>
+        </div>
+        <div class="table__row">
+          <div><div class="cell-main">Redmi Note 13 Pro</div><div class="cell-sub">IMEI 359871 02 554003 5</div></div>
+          <div class="cell">Luis Quispe</div>
+          <div><div class="cell">15/01/2028</div><div class="cell-sub">216 días, en taller</div></div>
+          <div class="ruler ruler--reclamo" data-f="0.41"></div>
+          <div><span class="estado estado--reclamo">En reclamo</span></div>
+        </div>
+        <div class="table__row">
+          <div><div class="cell-main">MacBook Air M3 13"</div><div class="cell-sub">Serie C02ZK1LMD6, reparación</div></div>
+          <div class="cell">Rosa Paredes</div>
+          <div><div class="cell">19/07/2027</div><div class="cell-sub">45 días</div></div>
+          <div class="ruler ruler--vigente" data-f="0.5"></div>
+          <div><span class="estado estado--vigente">Vigente</span></div>
+        </div>
+        <div class="table__row">
+          <div><div class="cell-main">Monitor LG 27" 4K</div><div class="cell-sub">Serie 7HX2LQ19, de proveedor</div></div>
+          <div class="cell">Deltron (proveedor)</div>
+          <div><div class="cell">10/06/2027</div><div class="cell-sub days-bad">venció hace 2 días</div></div>
+          <div class="ruler ruler--vencida" data-f="1"></div>
+          <div><span class="estado estado--vencida">Vencida</span></div>
+        </div>
+        <div class="table__row">
+          <div><div class="cell-main">Motorola G84</div><div class="cell-sub">IMEI 351234 98 117781 1</div></div>
+          <div class="cell">Jorge Salas</div>
+          <div><div class="cell">—</div><div class="cell-sub">venta devuelta</div></div>
+          <div class="ruler ruler--anulada" data-f="0"></div>
+          <div><span class="estado estado--anulada">Anulada</span></div>
+        </div>
+        <div class="table__row">
+          <div><div class="cell-main">AirPods Pro (2.ª gen.)</div><div class="cell-sub">Serie GX7QH2K9</div></div>
+          <div class="cell">Paola Medina</div>
+          <div><div class="cell">03/09/2027</div><div class="cell-sub">111 días</div></div>
+          <div class="ruler ruler--vigente" data-f="0.7"></div>
+          <div><span class="estado estado--vigente">Vigente</span></div>
+        </div>
+      </section>
+
+      <aside class="side">
+        <h2>Unidad seleccionada</h2>
+        <div class="tag">
+          <div class="tag__head"><span class="tag__hole"></span><span class="tag__name">Galaxy A55 256 GB</span></div>
+          <div class="tag__id">IMEI 352104 11 870990 2</div>
+          <div class="tag__big"><b>18</b><span>días de garantía</span></div>
+          <div class="tag__due">Vence el 28 de junio de 2027</div>
+          <div class="ruler ruler--ontag" data-f="0.95"></div>
+          <div class="tag__scale"><span>Vendido el 28/06/2026</span><span>12 meses de tienda</span></div>
+          <div class="tag__kv"><span>Cliente</span><b>María Huamán</b></div>
+          <div class="tag__kv"><span>Comprobante</span><b>B001-00012874</b></div>
+          <div class="tag__kv"><span>Extensión por reparación</span><b>ninguna</b></div>
+          <div class="tag__perf"></div>
+          <div class="tag__stub"><small>Garantía del proveedor</small><b>Intcomex, vence el 15/09/2027 (97 días)</b></div>
+        </div>
+        <div class="actions">
+          <span class="btn btn--pri btn--block">Registrar reclamo de garantía</span>
+          <span class="btn btn--sec btn--block">Avisar al cliente por WhatsApp</span>
+        </div>
+        <p class="note">El cliente aceptó recibir avisos. El último se envió hace 12 días.</p>
+      </aside>
+    </div>
+  </main>
+</div>
+<script src="ruler.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "prototipos-v2",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "4173", "--directory", "D:/Proyecto-ERP/prototipos-v2"],
+      "port": 4173
+    }
+  ]
+}

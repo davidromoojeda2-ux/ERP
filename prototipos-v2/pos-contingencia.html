@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<title>POS, Contingencia sin internet (v2)</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="pos.css">
+<style>
+  .topbar--alert { background: var(--etiqueta); color: var(--mascara-profunda); }
+  .topbar--alert .topbar__title span { color: var(--mascara-profunda); }
+  .offline { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; font: 600 15px/1 var(--sans); }
+  .offline i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--mascara-profunda); }
+  .series { text-align: right; font-size: 13px; }
+  .series b { display: block; font: 600 17px/1.2 var(--cond); }
+  .panels { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; flex: 1; min-height: 0; }
+  .panel { background: var(--papel); border-radius: 2px; padding: 16px 18px; display: flex; flex-direction: column; }
+  .panel h2 { font: 600 18px/1.2 var(--cond); margin-bottom: 10px; display: flex; justify-content: space-between; }
+  .panel h2 span { color: var(--tinta-suave); }
+  .can { display: flex; gap: 10px; padding: 7px 0; font-size: 15px; border-bottom: 1px solid var(--antiestatica); }
+  .can:last-child { border-bottom: 0; }
+  .can i { flex: none; width: 18px; height: 18px; border-radius: 2px; margin-top: 2px; display: flex; align-items: center; justify-content: center; }
+  .can--ok i { background: var(--mascara-suave); }
+  .can--wait i { background: var(--etiqueta-suave); }
+  .can small { display: block; font-size: 13px; color: var(--tinta-suave); }
+  .op { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 9px 0; border-bottom: 1px solid var(--antiestatica); }
+  .op:last-of-type { border-bottom: 0; }
+  .op b { font: 600 16px/1.2 var(--cond); }
+  .op .amt { font: 600 16px/1.2 var(--cond); text-align: right; }
+  .op small { font-size: 13px; color: var(--tinta-suave); }
+  .op .estado { justify-self: end; }
+  .panel__foot { margin-top: auto; padding-top: 10px; font-size: 13px; color: var(--tinta-suave); }
+</style>
+<script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+</head>
+<body>
+<div class="screen screen--tablet">
+  <header class="topbar topbar--alert">
+    <div class="topbar__title"><b>Sin internet desde las 15:32. Sigues vendiendo en contingencia.</b><span>Caja 2, Sucursal Centro. Lucía Vargas, turno tarde.</span></div>
+    <span class="offline"><i></i>Fibra y 4G caídos</span>
+    <div class="series">Serie de contingencia<b>B901, quedan 412 números</b></div>
+  </header>
+
+  <div class="pos">
+    <section class="work">
+      <div class="scan scan--xl">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1A2421" stroke-width="2" stroke-linecap="round"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3"/><path d="M7 8v8M10 8v8M13 8v8M16 8v8"/></svg>
+        <span class="scan__text">Escanea el producto o el IMEI. El catálogo local está al día hasta las 15:31.</span>
+        <span class="scan__state">Lector listo</span>
+      </div>
+
+      <div class="panels">
+        <div class="panel">
+          <h2>Qué puedes hacer ahora</h2>
+          <div class="can can--ok"><i><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6.5l2.5 2.5L10 3.5" stroke="#1E4D3B" stroke-width="2" fill="none"/></svg></i><div>Vender en efectivo y con tarjeta<small>El POS de la tarjeta usa su propio chip de datos</small></div></div>
+          <div class="can can--ok"><i><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6.5l2.5 2.5L10 3.5" stroke="#1E4D3B" stroke-width="2" fill="none"/></svg></i><div>Registrar IMEI y abrir la garantía<small>Se confirma al volver la conexión</small></div></div>
+          <div class="can can--ok"><i><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6.5l2.5 2.5L10 3.5" stroke="#1E4D3B" stroke-width="2" fill="none"/></svg></i><div>Imprimir boleta de contingencia<small>Con serie B901 y aviso al cliente</small></div></div>
+          <div class="can can--wait"><i><svg width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4" stroke="#123328" stroke-width="1.6" fill="none"/><path d="M6 4v2.2l1.4 1" stroke="#123328" stroke-width="1.4" fill="none"/></svg></i><div>Yape, Plin y transferencias<small>Esperan conexión</small></div></div>
+          <div class="can can--wait"><i><svg width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4" stroke="#123328" stroke-width="1.6" fill="none"/><path d="M6 4v2.2l1.4 1" stroke="#123328" stroke-width="1.4" fill="none"/></svg></i><div>Stock de otras sucursales y facturas<small>Esperan conexión</small></div></div>
+        </div>
+
+        <div class="panel">
+          <h2>Por sincronizar <span>5 operaciones</span></h2>
+          <div class="op"><b>Venta B901-00000088</b><span class="amt">S/ 1 249.00</span><small>15:58, Galaxy A35 con IMEI</small><span class="estado estado--contingencia">En cola</span></div>
+          <div class="op"><b>Venta B901-00000087</b><span class="amt">S/ 89.00</span><small>15:51, funda y mica</small><span class="estado estado--contingencia">En cola</span></div>
+          <div class="op"><b>Garantía de IMEI 3521...0094</b><span class="amt">12 meses</span><small>15:51, se abre con la venta 087</small><span class="estado estado--contingencia">En cola</span></div>
+          <div class="op"><b>Venta B901-00000086</b><span class="amt">S/ 2 599.00</span><small>15:44, laptop con serie</small><span class="estado estado--contingencia">En cola</span></div>
+          <div class="op"><b>Ajuste de caja</b><span class="amt">S/ 50.00</span><small>15:40, sencillo inicial</small><span class="estado estado--contingencia">En cola</span></div>
+          <p class="panel__foot">Se envían solas al volver la conexión. Cada una lleva su clave, así que no se duplican.</p>
+        </div>
+      </div>
+    </section>
+
+    <aside class="ticket-wrap">
+      <div class="ticket">
+        <div class="ticket__head"><b>Boleta de contingencia</b><span>B901-00000089</span></div>
+        <div class="line">
+          <div class="line__name">Redmi Note 13 256 GB<small>IMEI 359871 02 661204 8, garantía 12 meses</small></div>
+          <div class="line__amt">S/ 999.00</div>
+        </div>
+        <div class="line">
+          <div class="line__name">Mica de vidrio templado<small>1 × S/ 35.00</small></div>
+          <div class="line__amt">S/ 35.00</div>
+        </div>
+        <div class="ticket__sums">
+          <div><span>Op. gravada</span><span>S/ 876.27</span></div>
+          <div><span>IGV 18 %</span><span>S/ 157.73</span></div>
+        </div>
+        <div class="ticket__total"><span>Total</span><b>S/ 1 034.00</b></div>
+        <svg class="ticket__teeth" viewBox="0 0 360 12" preserveAspectRatio="none" width="100%" height="12"><path d="M0 0H360V0L351 12L342 0L333 12L324 0L315 12L306 0L297 12L288 0L279 12L270 0L261 12L252 0L243 12L234 0L225 12L216 0L207 12L198 0L189 12L180 0L171 12L162 0L153 12L144 0L135 12L126 0L117 12L108 0L99 12L90 0L81 12L72 0L63 12L54 0L45 12L36 0L27 12L18 0L9 12L0 0Z" fill="#FFFFFF"/></svg>
+      </div>
+      <div class="pay">
+        <span class="btn btn--ate btn--xl pay__go">Cobrar en contingencia</span>
+      </div>
+      <p class="pay__note">El comprobante se envía a SUNAT dentro del plazo cuando vuelva la conexión.</p>
+    </aside>
+  </div>
+</div>
+</body>
+</html>
