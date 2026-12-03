@@ -123,7 +123,7 @@ Cuando la venta se hace en el teléfono del propio vendedor, este puede confirma
 
 ### Edge Cases
 
-- **CU-17-E28** Vendedor inactivo, cesado o asignado a otra sucursal: no aparece en la lista y, si escanea su fotocheck, se rechaza con "No puedes vender en esta sucursal".
+- **CU-17-E28** Vendedor inactivo, cesado, asignado a otra sucursal o sin la acción "recibir la atribución de ventas" en su perfil: no aparece en la lista y, si escanea su fotocheck, se rechaza con "No puedes vender en esta sucursal".
 - **CU-17-E29** El vendedor ya se fue de la tienda: la venta no puede atribuírsele; se atribuye a quien esté presente y se autentique. No existe vendedor por defecto ni autorización de supervisor que reemplace la autenticación.
 - **CU-17-E30** Se cancela el cobro o se vuelve al carrito: las autenticaciones hechas se descartan.
 - **CU-17-E31** Se cae la conexión entre la autenticación en línea y la confirmación: se pide autenticar de nuevo en modo contingencia antes de confirmar.
@@ -136,7 +136,7 @@ Cuando la venta se hace en el teléfono del propio vendedor, este puede confirma
 ### Functional Requirements
 
 - **FR-001**: El sistema MUST impedir confirmar una venta si alguno de los vendedores a los que se atribuye no se autenticó en esa misma venta (RN-20, RF-SEC-13). La regla se valida también en el servidor, no solo en la pantalla.
-- **FR-002**: Al cobrar, el sistema MUST mostrar los vendedores activos asignados a la sucursal de la caja y permitir identificarse tocando el nombre o escaneando el fotocheck QR.
+- **FR-002**: Al cobrar, el sistema MUST mostrar los vendedores activos asignados a la sucursal de la caja cuyo perfil en esa sucursal incluye la acción "recibir la atribución de ventas" (la asigna el Administrador, CU-19), y permitir identificarse tocando el nombre o escaneando el fotocheck QR.
 - **FR-003**: El vendedor MUST confirmar con un PIN numérico de 6 dígitos propio; en su teléfono asignado MAY usar biometría. La sesión de caja nunca reemplaza esta autenticación.
 - **FR-004**: El PIN MUST ingresarse con teclado numérico sin eco; no se muestra, no se acepta por voz, no se guarda ni viaja en claro y no se registra en ningún log ni auditoría.
 - **FR-005**: Cada autenticación MUST valer para una sola venta, en una sola caja, para el carrito exacto en que se hizo, y caducar a los 5 minutos o ante cualquier cambio del carrito.
@@ -147,7 +147,7 @@ Cuando la venta se hace en el teléfono del propio vendedor, este puede confirma
 - **FR-010**: Sin conexión, la caja MUST verificar el PIN localmente y emitir una constancia firmada por la caja que viaja con la venta; al sincronizar, el servidor MUST revalidar firma, uso único y que el vendedor estuviera activo y asignado a la sucursal a esa hora.
 - **FR-011**: Si la revalidación de una venta sin conexión falla, el sistema MUST registrar la venta, enviar su atribución a la bandeja de conflictos y no generar comisión hasta que gerencia la resuelva.
 - **FR-012**: Al sincronizar, la caja MUST actualizar la información de PIN de los vendedores de su sucursal y eliminar la de los vendedores cesados o reasignados.
-- **FR-013**: El sistema MUST rechazar a vendedores inactivos, cesados o de otra sucursal, con un mensaje claro y sin revelar si el PIN era correcto.
+- **FR-013**: El sistema MUST rechazar a vendedores inactivos, cesados, de otra sucursal o cuyo perfil no incluye "recibir la atribución de ventas", con un mensaje claro y sin revelar si el PIN era correcto.
 - **FR-014**: El sistema MUST avisar al supervisor de la sucursal cuando un vendedor queda bloqueado.
 
 ### Key Entities *(include if feature involves data)*
@@ -177,3 +177,4 @@ Cuando la venta se hace en el teléfono del propio vendedor, este puede confirma
 - La biometría solo se ofrece en el teléfono asignado al propio vendedor, usando la biometría del sistema del teléfono; el sistema nunca recibe ni guarda la huella o el rostro.
 - El aviso de comisión ganada por venta (RF-REM-14, CU-18) y la corrección de la atribución de una venta confirmada (RF-REM-03, gerencia) quedan fuera de esta historia.
 - El flujo de autorización de supervisor (CU-09) ya existe o se implementa en su propia historia; aquí solo se usa para desbloquear.
+- Los perfiles configurables (CU-19, Sprint 3) ya existen: el Administrador asigna a los perfiles de venta la acción "recibir la atribución de ventas" (permiso `sale:attribute`). Si un perfil la pierde, el vendedor deja de aparecer en la lista desde la siguiente sincronización de la caja.
