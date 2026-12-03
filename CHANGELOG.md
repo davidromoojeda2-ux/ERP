@@ -10,6 +10,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - El Administrador puede designar a otros usuarios para administrar perfiles, por sucursal y sin escalada de privilegios (RF-SEC-20, RN-28).
 - Componentes reutilizables (`ui` en web, `:core:designsystem` en la app) y buenas prácticas de código con puertas de calidad en CI (RNF-23, RNF-24).
 
+### Cambiado
+- Documentación uniformizada: especificación v1.5, diseño v1.3 y plan de orquestación v1.1. "Perfil" reemplaza a "rol"; la autenticación del vendedor y la autorización de supervisor sin conexión pasan al Sprint 12 con la contingencia; el bloqueo del vendedor es por caja con sus eventos; mismos comandos de verificación (con detekt) en `CLAUDE.md`, agentes y plan; `/historia` trabaja desde `specs/`.
+
 ## [0.1.0] - 2026-12-03
 ### Agregado
 - Especificación técnica v1.4, diseño del sistema v1.2, plan de orquestación y dirección visual v2.

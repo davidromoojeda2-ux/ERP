@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.2 (añade el motor de remuneraciones, la autenticación del vendedor en cada venta y la comisión ganada individual) |
-| Fecha | 2 de diciembre de 2026 |
+| Versión | 1.3 (añade el motor de remuneraciones, la autenticación del vendedor en cada venta y la comisión ganada individual; en 1.3, perfiles configurables en `identity` (ADR-014), componentes reutilizables, buenas prácticas y el bloqueo del vendedor por caja) |
+| Fecha | 3 de diciembre de 2026 |
 | Requisitos | `01-especificacion-tecnica.md` |
 | Diagramas | `uml/` (PlantUML) |
 

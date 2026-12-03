@@ -8,6 +8,8 @@
 | 4 | Diagramas UML (PlantUML) | [uml/](uml/) |
 | 5 | Prototipos visuales v2 | Figma: [TechStore – Prototipos Fase 1](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4); fuente HTML/CSS en [../prototipos-v2/](../prototipos-v2/) |
 | 6 | Dirección visual v2 (skill frontend-design) | [04-direccion-visual-v2.md](04-direccion-visual-v2.md) |
+| 7 | Registros de decisión (ADR-013 Spec Kit, ADR-014 perfiles; los ADR 001–012 figuran en §12 del diseño) | [adr/](adr/) |
+| 8 | Especificaciones por historia (Spec Kit) y constitución | [../specs/](../specs/), [../.specify/memory/constitution.md](../.specify/memory/constitution.md) |
 | — | Análisis del plan v1.1 (antecedente) | [analisis-mejoras-plan-v1.1.md](analisis-mejoras-plan-v1.1.md) |
 
 ## Diagramas UML
@@ -17,7 +19,7 @@
 | `01-casos-de-uso.puml` | Casos de uso | Actores y casos de uso de la Fase 1 |
 | `02-componentes.puml` | Componentes | Módulos Spring Modulith, canales, eventos, infraestructura |
 | `03-despliegue.puml` | Despliegue | Sucursal (app, impresora, router 4G), VPS, backups |
-| `04-clases-dominio.puml` | Clases | Modelo de dominio: catálogo, inventario, ventas, garantías, servicio, identidad, remuneraciones |
+| `04-clases-dominio.puml` | Clases | Modelo de dominio: catálogo, inventario, ventas, garantías, servicio, identidad (perfiles, permisos, verificación del vendedor), remuneraciones |
 | `05-secuencia-venta-pos.puml` | Secuencia | Venta con IMEI en línea, autenticación del vendedor, comisión ganada, garantía y comprobante |
 | `06-secuencia-sincronizacion-offline.puml` | Secuencia | Venta en contingencia con PIN del vendedor verificado localmente y sincronización idempotente |
 | `07-secuencia-comando-voz.puml` | Secuencia | Comando de voz en el POS |
@@ -60,7 +62,7 @@ Concepto «etiqueta técnica»: máscara verde de circuito, etiqueta amarilla so
 
 Para verlas o volver a capturarlas: `python -m http.server 4173 --directory prototipos-v2` y abrir `http://localhost:4173/`. Cada HTML incluye el script de captura de Figma, cuya barra permite recapturar a mano.
 
-**Agentes y skills de desarrollo:** 11 agentes en `.claude/agents/` (arquitecto, spec-writer, contract-designer, backend-implementer, angular-implementer, android-implementer, qa-engineer, reviewer, security-reviewer, devops-agent, ux-designer) y 8 skills de proyecto en `.claude/skills/` (dominio-techstore, nuevo-modulo, nuevo-caso-uso, endpoint, pantalla-crud, feature-android, historia, adr). Las reglas globales están en `CLAUDE.md`; detalle en §5 del [plan de orquestación](03-plan-orquestacion.md).
+**Agentes y skills de desarrollo:** 11 agentes en `.claude/agents/` (arquitecto, spec-writer, contract-designer, backend-implementer, angular-implementer, android-implementer, qa-engineer, reviewer, security-reviewer, devops-agent, ux-designer) y 8 skills de proyecto en `.claude/skills/` (dominio-techstore, nuevo-modulo, nuevo-caso-uso, endpoint, pantalla-crud, feature-android, historia, adr), más las `speckit-*` de Spec Kit y las importadas `frontend-design` y `webapp-testing`. Las reglas globales están en `CLAUDE.md`; detalle en §5 del [plan de orquestación](03-plan-orquestacion.md).
 
 **Pruebas en navegador** (Playwright para Python + Chromium, ver §5.6 del [plan de orquestación](03-plan-orquestacion.md)):
 

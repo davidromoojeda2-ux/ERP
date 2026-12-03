@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.0 |
-| Fecha | 2 de diciembre de 2026 |
+| Versión | 1.1 (agrega Spec Kit, versionado, avisos, pruebas de navegador y la alineación con perfiles y componentes) |
+| Fecha | 3 de diciembre de 2026 |
 | Objetivo | Reducir el tiempo de la Fase 1 trabajando en paralelo (personas + agentes de IA) sin perder calidad ni coherencia arquitectónica. |
 
 ---
