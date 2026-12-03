@@ -41,10 +41,10 @@ Decisiones en [research.md](research.md).
 |---|---|---|
 | I. Especificación primero | Sí | `spec.md` aprobada; el plan no agrega comportamiento. El límite global entre cajas (R3) queda como propuesta para cambiar la spec, no se implementa |
 | II. Contrato primero | Sí | Operaciones, sincronización y eventos propuestos en [contracts/](contracts/); `contract-designer` los pasa a `contracts/` como primera tarea |
-| III. Módulos con límites | Sí | `identity` (credenciales, verificaciones, bloqueos), `sales` (consume por `SellerVerificationApi`), `sync` (constancias y conflicto), `audit` y `notifications` por eventos. Sin acceso a tablas de otro módulo |
+| III. Módulos con límites | Sí | `identity` (credenciales, verificaciones, bloqueos), `sales` (consume por `SellerVerificationApi`), `sync` (constancias y conflicto; aplica por `OfflineSaleApi` de `sales` y `SellerLockoutApi` de `identity`), `audit` y `notifications` por eventos. Sin acceso a tablas de otro módulo |
 | IV. Pruebas primero | Sí | TDD con pruebas nombradas `CU-17-E1..E34`; integración con Testcontainers; contrato; Compose UI |
 | V. Negocio peruano | Sí | Reparto con `BigDecimal` que suma 100.00; horas en `America/Lima`; RN-20 y RN-17 |
-| VI. Seguridad y auditoría | Sí | Permisos `sale:create`, `sale:attribute`, `seller_lockout:unlock` (nuevo en el catálogo de `identity`, asignado al perfil Supervisor); elegibilidad antes del PIN; auditoría sin PIN; idempotencia; revisión de `security-reviewer` obligatoria |
+| VI. Seguridad y auditoría | Sí | Permisos `sale:create`, `sale:attribute`, `seller_lockout:unlock` (nuevo en el catálogo de `identity`, asignado al perfil Supervisor); los casos de uso internos que no inicia una persona (`ConsumeSellerVerifications`, `UnlockSellerOnFullLogin`, `RevalidateSellerAttestation`) se marcan `@SystemOperation` y solo se invocan desde eventos o la API de otro módulo, nunca desde un controlador; elegibilidad antes del PIN; auditoría sin PIN; idempotencia; revisión de `security-reviewer` obligatoria |
 | VII. Offline primero | Sí | La lista se lee de Room; hay verificación local, constancia firmada, revalidación y conflicto definidos (US5) |
 | VIII. Simplicidad | Sí, con 2 dependencias justificadas | Ver Complexity Tracking |
 | IX. Componentes reutilizables | Sí | Usa de `:core:designsystem` el teclado de PIN, el selector de vendedor, la lista con estados, el encabezado y la acción con permiso. Si faltan, se crean en `:core:designsystem` (commit `refactor(designsystem)`), no en la feature |

@@ -56,7 +56,7 @@ Fase 0 de `/speckit-plan`. Cada punto: decisión, por qué y alternativas. Base:
 - **Por qué:** la venta no se pierde (el cliente ya pagó) y nadie cobra comisión sin una autenticación válida (FR-011, SC-001).
 
 ## R12. Eventos y avisos
-- **Decisión:** `SellerVerified` y `SellerVerificationFailed` (a `audit`), `SellerLocked` (a `audit` y a `notifications`: push FCM a los supervisores de la sucursal, FR-014), `SellerUnlocked` (a `audit`). Se actualizará la tabla §2.3 de `docs/02`, que hoy usa `SellerVerificationFailed` para el aviso.
+- **Decisión:** `SellerVerified` y `SellerVerificationFailed` (a `audit`), `SellerLocked` (a `audit` y a `notifications`: push FCM a los supervisores de la sucursal, FR-014), `SellerUnlocked` (a `audit`). La tabla §2.3 de `docs/02` (v1.3) ya los recoge. El desbloqueo propio escucha `DeviceSessionStarted`, que `identity` publica al aceptar la sesión de un dispositivo tras un inicio de sesión completo.
 - **Por qué:** separar el bloqueo del intento evita avisar al supervisor por cada error.
 
 ## R13. Medición de RNF-21 / SC-002

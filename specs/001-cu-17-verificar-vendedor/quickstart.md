@@ -31,6 +31,7 @@ Resultado esperado: cada escenario `CU-17-E1` a `CU-17-E34` tiene al menos una p
 | Reconectar | E21 | Venta sincronizada con atribución `VALIDA` |
 | Cesar a un vendedor en el servidor durante el corte, vender con él y reconectar | E22, E23 | Venta registrada; atribución en la bandeja de conflictos; el vendedor desaparece de la caja |
 | Teléfono de Diego: confirmar con huella | E25–E27 | Verificado en ≤ 2 s; en la caja compartida no aparece la opción |
+| Prueba de usabilidad: 20 ventas típicas con un vendedor, cronometradas por un observador | SC-002, SC-003 | Autenticación con PIN ≤ 4 s en el p95 (desde tocar el nombre hasta "Verificado"); ≤ 5 toques además del PIN; anotar tiempos y toques aquí junto con las mediciones de T080 |
 
 ## Comprobaciones de seguridad
 - Buscar el PIN de prueba en logs del backend, Logcat, auditoría, eventos del outbox y avisos: **cero** coincidencias (SC-005).

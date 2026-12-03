@@ -31,7 +31,7 @@ description: "Tareas de CU-17: autenticar al vendedor en cada venta"
 
 - [ ] T001 Incorporar `createSellerVerification`, `createSellerBiometricChallenge`, `registerSellerBiometricKey`, `unlockSeller` y el cambio de `confirmSale` (campo `sellers[]` y errores `SELLER_*`) desde `specs/001-cu-17-verificar-vendedor/contracts/mobile-api.seller-verification.yaml` a `contracts/openapi/mobile-api.yaml` (agente `contract-designer`)
 - [ ] T002 [P] Incorporar el recurso de pull `branch_sellers`, `SALE_CREATED.sellerAttestations[]` y las operaciones `SELLER_PIN_ATTEMPT` y `SELLER_UNLOCK` desde `contracts/sync-and-events.md` a `contracts/openapi/sync-api.yaml`
-- [ ] T003 [P] Crear los esquemas de `SellerVerified`, `SellerVerificationFailed`, `SellerLocked` y `SellerUnlocked`, y el cambio de `SaleConfirmed` (`attributionStatus` por vendedor), en `contracts/events/`
+- [ ] T003 [P] Crear los esquemas de `SellerVerified`, `SellerVerificationFailed`, `SellerLocked`, `SellerUnlocked` y `DeviceSessionStarted` (si CU-08 aún no lo define), y el cambio de `SaleConfirmed` (`attributionStatus` por vendedor), en `contracts/events/`
 - [ ] T004 [P] Crear el vector de prueba de la huella del carrito (JSON del carrito, JSON canónico RFC 8785 y SHA-256 base64url esperado) en `contracts/examples/sale-draft-hash.json` (research R4)
 - [ ] T005 [P] Agregar la librería JCS RFC 8785 al catálogo de versiones y a `backend/build.gradle.kts` (plan, Complexity Tracking)
 - [ ] T006 [P] Agregar `argon2kt`, `androidx.biometric` y la librería JCS a `mobile/gradle/libs.versions.toml` y a los módulos `:core:security` y `:core:data`
@@ -51,7 +51,7 @@ description: "Tareas de CU-17: autenticar al vendedor en cada venta"
 - [ ] T011 Implementar el objeto de valor `SaleDraftHash` (JCS + SHA-256 base64url, `data-model.md` `seller_verification.sale_draft_hash`) en `backend/src/main/java/com/techstore/identity/domain/seller/SaleDraftHash.java` y exponerlo en `identity/api/` para `sales`
 - [ ] T012 [P] Prueba y cálculo de la huella en la app con el mismo vector en `mobile/core/data/src/test/kotlin/com/techstore/core/data/sale/SaleDraftHashTest.kt` y `mobile/core/data/src/main/kotlin/com/techstore/core/data/sale/SaleDraftHash.kt`
 - [ ] T013 [P] Declarar en el catálogo de permisos de `identity` `seller_lockout:unlock` (sensible: no; perfil inicial Supervisor) y confirmar `sale:attribute` y `sale:create` en `backend/src/main/java/com/techstore/identity/api/IdentityPermissions.java` (RF-SEC-15, ADR-014)
-- [ ] T014 [P] Crear los eventos `SellerVerified`, `SellerVerificationFailed`, `SellerLocked` y `SellerUnlocked` según `contracts/events/` en `backend/src/main/java/com/techstore/identity/api/events/`
+- [ ] T014 [P] Crear los eventos `SellerVerified`, `SellerVerificationFailed`, `SellerLocked`, `SellerUnlocked` y `DeviceSessionStarted` (este último publicado al aceptar `POST /devices/session` tras un inicio de sesión completo) según `contracts/events/` en `backend/src/main/java/com/techstore/identity/api/events/`
 - [ ] T015 [P] Agregar las acciones de auditoría de `data-model.md` `audit.audit_entry` (`SELLER_VERIFIED`, `SELLER_PIN_FAILED`, `SELLER_LOCKED`, `SELLER_UNLOCKED`, `SELLER_NOT_ELIGIBLE`) y su listener en `backend/src/main/java/com/techstore/audit/application/SellerAuditListener.java`
 - [ ] T016 Definir el puerto público `SellerVerificationApi` (`consume(saleId, deviceId, saleDraftHash, sellers)` con resultado por vendedor `MISSING/EXPIRED/ALREADY_USED/OTHER_DEVICE/CART_CHANGED`) en `backend/src/main/java/com/techstore/identity/api/SellerVerificationApi.java`
 - [ ] T017 [P] Prueba de integración del pull `branch_sellers`: solo vendedores activos de la sucursal con `sale:attribute`, `deleted = true` al salir (`CU-17-E28` base) en `backend/src/test/java/com/techstore/sync/BranchSellersPullIT.java`
@@ -116,7 +116,7 @@ description: "Tareas de CU-17: autenticar al vendedor en cada venta"
 - [ ] T044 [US2] Agregado `SellerLockout` (contador por vendedor y caja, transición a bloqueado al quinto fallo, desbloqueo) en `backend/src/main/java/com/techstore/identity/domain/seller/SellerLockout.java` y su persistencia en `identity/infrastructure/persistence/`
 - [ ] T045 [US2] Integrar el bloqueo en `VerifySeller` (rechazar si está bloqueado; contar el fallo; reiniciar con un acierto; publicar `SellerLocked`) en `backend/src/main/java/com/techstore/identity/application/VerifySeller.java`
 - [ ] T046 [US2] Caso de uso `UnlockSeller` (permiso `seller_lockout:unlock`, autorización de supervisor CU-09 vigente) y controlador de `unlockSeller` en `backend/src/main/java/com/techstore/identity/application/UnlockSeller.java` y `identity/infrastructure/web/SellerLockoutController.java`
-- [ ] T047 [US2] Desbloqueo propio tras un inicio de sesión completo del vendedor en ese dispositivo (listener del evento de login, `SellerUnlocked` con `SELF_FULL_LOGIN`) en `backend/src/main/java/com/techstore/identity/application/UnlockSellerOnFullLogin.java`
+- [ ] T047 [US2] Desbloqueo propio tras un inicio de sesión completo del vendedor en ese dispositivo (listener de `DeviceSessionStarted`, `SellerUnlocked` con `SELF_FULL_LOGIN`; operación de sistema `@SystemOperation`) en `backend/src/main/java/com/techstore/identity/application/UnlockSellerOnFullLogin.java`
 - [ ] T048 [P] [US2] Listener de `SellerLocked` que envía push FCM a los supervisores de la sucursal (FR-014) en `backend/src/main/java/com/techstore/notifications/application/SellerLockedNotifier.java`
 - [ ] T049 [US2] Mostrar "PIN incorrecto" con intentos restantes, estado bloqueado y acceso al desbloqueo de supervisor (CU-09) en `WhoSoldViewModel` y `SellerPinSheet` de `mobile/feature/pos/src/main/kotlin/com/techstore/feature/pos/sellerverification/`
 
@@ -220,13 +220,13 @@ description: "Tareas de CU-17: autenticar al vendedor en cada venta"
 ## Phase 9: Polish & Cross-Cutting Concerns
 
 - [ ] T077 [P] Prueba `PinNeverLoggedTest` que recorre logs, auditoría, outbox y avisos tras un recorrido completo y no encuentra el PIN de prueba (SC-005) en `backend/src/test/java/com/techstore/identity/PinNeverLoggedTest.java`, y la regla equivalente para Logcat en `mobile/core/security/src/test/`
-- [ ] T078 [P] Prueba ArchUnit de que los puertos de entrada de esta historia declaran su permiso (RNF-22) en `backend/src/test/java/com/techstore/architecture/PermissionDeclaredTest.java`
+- [ ] T078 [P] Prueba ArchUnit de que los puertos de entrada de esta historia declaran su permiso (RNF-22); quedan exentos solo los marcados `@SystemOperation` (T034, T047, T067), y la misma prueba verifica que ningún controlador los invoca, en `backend/src/test/java/com/techstore/architecture/PermissionDeclaredTest.java`
 - [ ] T079 [P] Verificación de módulos `ApplicationModules.verify()` y `ApplicationModuleTest` de `identity` y `sales` en `backend/src/test/java/com/techstore/ModularityTest.java`
-- [ ] T080 [P] Medir la latencia: en línea ≤ 800 ms p95 en staging y sin conexión ≤ 500 ms en el equipo de referencia (research R13); anotar los resultados en `specs/001-cu-17-verificar-vendedor/quickstart.md`
-- [ ] T081 [P] Verificar que `docs/02-diseno-sistema.md` §2.3 (eventos), §2.4 (`seller_lockout`, `seller_biometric_key`, `attribution_status`), §3.2 (`seller_lockout:unlock`) y §3.3 coincidan con lo implementado; corregir solo si difieren
+- [ ] T080 [P] Medir la latencia: en línea ≤ 800 ms p95 en staging, sin conexión ≤ 500 ms en el equipo de referencia y biometría ≤ 2 s en el teléfono asignado (research R13, SC-002); anotar los resultados en `specs/001-cu-17-verificar-vendedor/quickstart.md`
+- [ ] T081 [P] Verificar que `docs/02-diseno-sistema.md` §2.3 (eventos), §2.4 (`seller_lockout`, `seller_biometric_key`, `attribution_status`), §3.2 (`seller_lockout:unlock` y la exención de las operaciones de sistema `@SystemOperation`) y §3.3 coincidan con lo implementado; corregir solo si difieren
 - [ ] T082 [P] Verificar `docs/uml/05-secuencia-venta-pos.puml` contra lo implementado y, si cambia, regenerar su SVG con `java -jar tools/plantuml/plantuml.jar -charset UTF-8 -Playout=smetana -tsvg -o svg docs/uml/05-secuencia-venta-pos.puml`
 - [ ] T083 Revisión de `security-reviewer` (PIN, Keystore, firmas, biometría, datos personales) y de `reviewer` (cumplimiento de la spec y de la constitución); corregir los hallazgos
-- [ ] T084 Ejecutar el recorrido de `specs/001-cu-17-verificar-vendedor/quickstart.md` en staging y adjuntar al PR los comandos, sus salidas y las capturas
+- [ ] T084 Ejecutar el recorrido de `specs/001-cu-17-verificar-vendedor/quickstart.md` en staging, incluida la prueba de usabilidad de SC-002 (≤ 4 s con PIN, p95) y SC-003 (≤ 5 toques además del PIN), y adjuntar al PR los comandos, sus salidas y las capturas
 - [ ] T085 Agregar la entrada en `CHANGELOG.md` [Sin publicar], abrir el PR de `feat/cu-17-verificar-vendedor` (CI con máximo dos intentos) y avisar en `#techstore-avisos`
 
 ---
