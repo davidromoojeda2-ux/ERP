@@ -351,7 +351,7 @@ Actor: Técnico. Flujo: consulta la garantía (CU-05) → si está `VIGENTE`/`PO
 Actor: Sistema (tarea programada 02:00). Flujo: recalcula estados → genera alertas de garantías de proveedor por vencer con unidades en stock o en servicio → genera avisos opcionales a clientes → publica métricas.
 
 ### CU-08 Iniciar sesión y autorizar
-Actor: Cualquier usuario. Flujo web: Angular → BFF → Keycloak (código + PKCE) → MFA si el rol lo exige → sesión con cookie segura. Flujo app: AppAuth (código + PKCE) → tokens en Android Keystore → PIN de turno. Cada solicitud se autoriza por permiso, sucursal y límite. Ver `uml/12-secuencia-autenticacion.puml`.
+Actor: Cualquier usuario. Flujo web: Angular → BFF → Keycloak (código + PKCE) → MFA si el perfil lo exige → sesión con cookie segura. Flujo app: AppAuth (código + PKCE) → tokens en Android Keystore → PIN de turno. Cada solicitud se autoriza por permiso, sucursal y límite. Ver `uml/12-secuencia-autenticacion.puml`.
 
 ### CU-09 Autorización de supervisor
 Actor: Cajero + Supervisor. Flujo: el sistema detecta acción sobre el límite → muestra "requiere autorización" → el supervisor ingresa su PIN o escanea su QR personal en el dispositivo → se valida (en línea contra el servidor; en contingencia contra el verificador local firmado) → se registra en auditoría con ambos usuarios.
