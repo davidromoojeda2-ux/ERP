@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | Propuesta (validar con gerencia: hardware por tienda y licencia de Dokploy; con `security-reviewer`: datos y sesiones en el nodo local). El reemplazo de Redis por MongoDB en el VPS ya está decidido por el negocio (2026-12-03) |
+| Estado | Propuesta (validar con gerencia: hardware por tienda y licencia de Dokploy; con `security-reviewer`: datos y sesiones en el nodo local). Ya están decididos por el negocio el reemplazo de Redis por MongoDB en el VPS (2026-12-03) y la construcción de las imágenes en GitHub (2026-12-04) |
 | Fecha | 2026-12-03 |
 | Requisitos | RNF-04, RNF-05, RNF-07, RNF-08, RNF-09, RNF-10, RNF-11, RNF-20, RNF-22, RF-SEC-17, RF-OFF-01..10, ADR-005, ADR-009; nuevo requisito propuesto RF-OFF-11 (ERP web de la tienda sin internet) |
 
@@ -18,6 +18,8 @@ Pedidos del negocio (3 de diciembre de 2026):
 - "El ERP en servidor local (PC de tienda) debería seguir funcionando sin internet guardando los datos en local hasta sincronizarse."
 - "El proyecto utilizará Dokploy."
 - "Reemplaza redis por mongoDB alojado en el vps."
+
+Pedido del negocio (4 de diciembre de 2026): en el CI, las imágenes se construyen en GitHub.
 
 Restricciones:
 - Equipo pequeño y un solo perfil DevOps compartido.
@@ -71,7 +73,7 @@ Se propone la **opción D**, en dos capas.
 - **Traefik**, integrado en Dokploy, reemplaza a Nginx como proxy de entrada: TLS, enrutamiento y **balanceo de carga**. El límite de peticiones usa el middleware de Traefik. El filtro de ataques (WAF), que Nginx tenía previsto, se cubre con un plugin de Traefik o con el WAF del proveedor; queda por elegir en el Sprint 2.
 - **Balanceo en dos pasos:**
   1. Desde el Sprint 2: el backend corre con **2 réplicas** tras Traefik en el nodo de producción. Cubre caídas y reinicios del proceso y permite desplegar sin cortar el servicio.
-  2. Antes de la salida a producción (Sprint 33): un **segundo nodo de producción** en clúster Docker Swarm. Los nodos se comunican por una red privada cifrada (WireGuard o Tailscale) y usan un registro externo de imágenes. El tráfico entra por la IP flotante o el balanceador del proveedor, o en su defecto por un DNS con conmutación por error.
+  2. Antes de la salida a producción (Sprint 33): un **segundo nodo de producción** en clúster Docker Swarm. Los nodos se comunican por una red privada cifrada (WireGuard o Tailscale) y descargan las imágenes del registro externo GHCR (ver "Imágenes construidas en GitHub"). El tráfico entra por la IP flotante o el balanceador del proveedor, o en su defecto por un DNS con conmutación por error.
 - **PostgreSQL gestionado con alta disponibilidad** como opción por defecto, fuera de Swarm. Si el presupuesto no alcanza: un primario y una réplica en caliente con pgBackRest/WAL-G a S3. Se mantienen RPO ≤ 15 min y RTO ≤ 4 h (RNF-07).
 - **Requisitos para tener réplicas:**
   - El backend debe ser sin estado: sesión del BFF en MongoDB con Spring Session (ver "Sesiones y caché").
@@ -79,6 +81,18 @@ Se propone la **opción D**, en dos capas.
   - Cada réplica expone `/health` para el rollback automático.
   - Keycloak queda en 1 réplica en la Fase 1; pasa a 2 con su clúster cuando lo pida la disponibilidad medida.
 - **Observabilidad propia** (Prometheus, Grafana, Loki y Tempo), como ya prevé `docs/02` §11, porque el monitoreo de servidores remotos de Dokploy solo existe en su versión Cloud. Los avisos de despliegue de Dokploy van a Slack `#techstore-avisos`.
+
+### Imágenes construidas en GitHub (decidido el 2026-12-04)
+- **Dónde se construyen:** solo en GitHub Actions. Esto cubre el backend, el ERP web y el backend en modo sucursal. Ningún servidor construye imágenes: ni el panel Dokploy, ni los nodos de producción o staging, ni el nodo de tienda. Los servidores solo descargan y ejecutan.
+- **Registro:** GitHub Container Registry (`ghcr.io`), en paquetes privados de la organización. Es el registro externo que exige el clúster Swarm.
+- **Etiquetas:** cada imagen lleva el SHA del commit; las versiones llevan además `vX.Y.Z` (SemVer). No se despliega `latest`.
+- **Una imagen por versión:** la misma imagen, fijada por su digest, pasa de staging a producción y a las tiendas. Producción no vuelve a construirla.
+- **En Dokploy:** cada aplicación usa como fuente "Docker image", no "Git" ni build en el servidor. Descarga con un token de solo lectura (`read:packages`) guardado en el registro de Dokploy, nunca en el repositorio. El rollback vuelve a un digest anterior del registro.
+- **Antes de publicar:** el workflow publica la imagen solo si pasan las pruebas y el escaneo de dependencias y de la imagen.
+- **Por qué:**
+  - Las tiendas reciben una imagen ya probada. Así se evita que el mini PC de la tienda y el VPS gasten CPU y memoria en compilar.
+  - El modo Stack de Dokploy no construye.
+  - Lo que se probó en staging es exactamente lo que corre en producción.
 
 ### Sesiones y caché: MongoDB en el VPS (reemplaza a Redis)
 Por decisión del negocio del 3 de diciembre de 2026, **MongoDB alojado en el VPS reemplaza a Redis** en todos sus usos. PostgreSQL sigue siendo la única base de los datos de negocio (ADR-009); MongoDB no guarda datos de negocio ni personales más allá de la sesión.

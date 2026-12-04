@@ -17,6 +17,10 @@ node "Sucursal (n)" as SUC {
   node "Router doble WAN\n(fibra + 4G) + UPS" as RTR <<device>>
 }
 
+cloud "GitHub" as GH {
+  node "GitHub Actions\n(build, pruebas, escaneo)" as GHA
+}
+
 cloud "Nube" as NUBE {
   node "VPS panel Dokploy" as DKP <<server>>
   node "Producción - nodo 1 (Swarm)" as P1 {
@@ -31,7 +35,7 @@ cloud "Nube" as NUBE {
   }
   node "VPS staging" as STG
   database "PostgreSQL gestionado HA\n(o primario + réplica)" as PG
-  node "Registro de imágenes" as REG
+  node "GitHub Container Registry\n(ghcr.io, privado)" as REG
   node "Observabilidad\n(Prometheus, Grafana, Loki, Tempo)" as OBS
 }
 
@@ -65,6 +69,10 @@ DKP -- STG : despliegue (SSH)
 DKP .. EDGE : despliegue por red privada\n(WireGuard/Tailscale, a probar)
 DKP -- S3 : respaldo del panel
 P1 -- P2 : Swarm por red privada cifrada
-P1 -- REG
+GHA --> REG : publica imágenes\n(SHA y vX.Y.Z)
+P1 --> REG : descarga por digest
+P2 --> REG : descarga por digest
+STG --> REG : descarga por digest
+EDGE ..> REG : descarga por digest
 BE1 -- OBS : OTLP
 @enduml

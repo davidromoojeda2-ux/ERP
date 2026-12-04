@@ -501,10 +501,15 @@ Botón "pulsar para hablar"
 ---
 
 ## 11. Despliegue, operación y calidad
-> Propuesta en revisión: ADR-015 cambia este apartado (Dokploy, Traefik con réplicas, segundo nodo, base gestionada, MongoDB en el VPS en lugar de Redis y nodo local por tienda; diagrama `uml/14-despliegue-hibrido.puml`). Lo que sigue rige hasta que se acepte, salvo el reemplazo de Redis por MongoDB, que ya rige por decisión del negocio.
+> Propuesta en revisión: ADR-015 cambia este apartado (Dokploy, Traefik con réplicas, segundo nodo, base gestionada, MongoDB en el VPS en lugar de Redis y nodo local por tienda; diagrama `uml/14-despliegue-hibrido.puml`). Lo que sigue rige hasta que se acepte, salvo dos puntos que ya rigen por decisión del negocio: el reemplazo de Redis por MongoDB y la construcción de imágenes en GitHub.
 
 - **Entornos:** `dev` (Docker Compose local con Testcontainers), `staging` (VPS), `prod` (VPS). Base de datos de producción con réplica en caliente o servicio gestionado si el presupuesto lo permite.
-- **CI/CD (GitHub Actions):** build + pruebas + verificación de módulos + análisis estático (SpotBugs/Detekt/ESLint) + escaneo de dependencias → imagen Docker → despliegue a staging automático → producción con aprobación manual. App: build firmado y publicación en canal interno de pruebas.
+- **CI/CD (GitHub Actions):** build + pruebas + verificación de módulos + análisis estático (SpotBugs/Detekt/ESLint) + escaneo de dependencias → imagen Docker → despliegue a staging automático → producción con aprobación manual.
+  - Las imágenes se construyen solo en GitHub Actions y se publican en GitHub Container Registry (`ghcr.io`, privado). Ningún servidor construye imágenes: ni el VPS, ni Dokploy, ni el nodo de tienda.
+  - Etiquetas: el SHA del commit, más `vX.Y.Z` en las versiones; nunca `latest`.
+  - La misma imagen, fijada por su digest, pasa de staging a producción y a las tiendas.
+  - Los servidores la descargan con un token de solo lectura que no vive en el repositorio.
+  - Detalle en ADR-015, "Imágenes construidas en GitHub". App: build firmado y publicación en canal interno de pruebas.
 - **Backups:** pgBackRest/WAL-G a almacenamiento S3 externo, PITR, restauración probada cada mes.
 - **Observabilidad:** OpenTelemetry → Prometheus, Grafana, Loki, Tempo. Paneles: latencia, errores, cola de sincronización por dispositivo, comprobantes pendientes, garantías por vencer.
 - **Alertas:** comprobantes rechazados, dispositivos sin sincronizar > 2 h con conexión, backups fallidos, errores 5xx.
