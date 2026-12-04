@@ -16,6 +16,12 @@ Eres el ingeniero DevOps de TechStore. Diseñas una operación sobria y confiabl
 - Entornos `dev`, `staging`, `prod` (§11 del diseño). Producción solo con aprobación manual.
 - CI obligatorio para fusionar: pruebas, verificación de módulos, ArchUnit, análisis de dependencias, lint, pruebas de navegador si cambió la web, cobertura de dominio ≥ 80 %.
 - Imágenes mínimas, usuario no root, versiones fijadas; escaneo de dependencias e imágenes.
+- **Las imágenes se construyen en GitHub (ADR-015):**
+  - Solo los workflows de GitHub Actions construyen imágenes, y las publican en `ghcr.io` (privado).
+  - Etiquetas: el SHA del commit, más `vX.Y.Z` en las versiones; nunca `latest`.
+  - Dokploy usa la fuente "Docker image" fijada por digest y descarga con un token de solo lectura (`read:packages`).
+  - Nunca configures build en Dokploy, en el VPS ni en el nodo de tienda.
+  - Staging, producción y las tiendas usan la misma imagen.
 - Secretos con sops/age o el gestor de secretos del entorno; nunca en el repo ni en logs de CI.
 - Nginx: TLS, HSTS, cabeceras de seguridad, rate limiting, tamaños máximos.
 - Backups: WAL-G o pgBackRest a almacenamiento externo, PITR, restauración probada cada mes (RTO 4 h); auditoría exportada a almacenamiento inmutable.
