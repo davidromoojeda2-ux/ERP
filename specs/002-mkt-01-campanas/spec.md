@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-04
 
-**Status**: Aprobada por la persona responsable del proyecto el 2026-12-04, incluidos los supuestos de un solo número de WhatsApp en el MVP, código fijo desde la primera activación y cierre automático al fin de la vigencia.
+**Status**: Aprobada por la persona responsable del proyecto el 2026-12-04, incluidos los supuestos de un solo número de WhatsApp en el MVP, código fijo desde la primera activación y cierre automático al fin de la vigencia. Ajustes tras `/speckit-analyze` aprobados el mismo día: `utm_campaign` en minúsculas, permiso para activar, reglas de número de WhatsApp, mensaje y URL de destino, reactivación con vigencia, transiciones repetidas sin efecto y campañas fuera de sucursal tratadas como inexistentes.
 
 **Input**: User description: "Historia MKT-01 del stream H (Sprint 3): el Responsable de marketing crea, edita, pausa y cierra campañas con objetivo, fechas, canales (WhatsApp, Messenger, Instagram, Meta Lead Ads, TikTok), sucursales, productos o categorías promocionados, presupuesto y un código de campaña único; el sistema genera enlaces de clic a WhatsApp con mensaje prellenado que incluye el código y enlaces con UTM para usar en anuncios."
 
@@ -46,9 +46,9 @@ En el detalle de la campaña, Carla copia el enlace de clic a WhatsApp con un me
 **Acceptance Scenarios**:
 
 1. **MKT-01-E7** **Dado** la campaña `CLASES27` con canal WhatsApp, **Cuando** Carla abre el detalle, **Entonces** ve un enlace de clic a WhatsApp al número de la tienda con el mensaje prellenado "Hola, vi su anuncio CLASES27 y quiero más información", listo para copiar.
-2. **MKT-01-E8** **Dado** el detalle de la campaña, **Cuando** Carla edita el texto del mensaje prellenado, **Entonces** el sistema exige que el texto siga incluyendo el código de la campaña y regenera el enlace.
-3. **MKT-01-E9** **Dado** la campaña `CLASES27` con canales Instagram y TikTok, **Cuando** Carla abre el detalle, **Entonces** ve por cada canal los parámetros `utm_source` (`instagram`, `tiktok`), `utm_medium` (`paid_social`) y `utm_campaign` (`CLASES27`), listos para copiar.
-4. **MKT-01-E10** **Dado** que Carla ingresa una URL de destino (por ejemplo, la página de Facebook de la tienda), **Cuando** pide el enlace con UTM de un canal, **Entonces** recibe esa URL con los parámetros UTM agregados sin perder los que ya tenía.
+2. **MKT-01-E8** **Dado** el detalle de la campaña, **Cuando** Carla edita el texto del mensaje prellenado, **Entonces** el sistema exige que el texto, de hasta 500 caracteres, siga incluyendo el código de la campaña como palabra completa y regenera el enlace.
+3. **MKT-01-E9** **Dado** la campaña `CLASES27` con canales Instagram y TikTok, **Cuando** Carla abre el detalle, **Entonces** ve por cada canal los parámetros `utm_source` (`instagram`, `tiktok`), `utm_medium` (`paid_social`) y `utm_campaign` con el código en minúsculas (`clases27`), listos para copiar.
+4. **MKT-01-E10** **Dado** que Carla ingresa una URL de destino `https` (por ejemplo, la página de Facebook de la tienda), **Cuando** pide el enlace con UTM de un canal, **Entonces** recibe esa URL con los parámetros UTM agregados sin perder los que ya tenía.
 5. **MKT-01-E11** **Dado** que hay más de un número de WhatsApp configurado, **Cuando** Carla genera el enlace, **Entonces** elige a qué número apunta; con uno solo, se usa ese.
 
 ---
@@ -63,8 +63,8 @@ Carla activa la campaña cuando publica los anuncios, la pausa si necesita deten
 
 **Acceptance Scenarios**:
 
-1. **MKT-01-E12** **Dado** una campaña en `BORRADOR` cuya fecha de fin no pasó, **Cuando** Carla la activa, **Entonces** pasa a `ACTIVA` y su código queda fijo.
-2. **MKT-01-E13** **Dado** una campaña cuya fecha de fin ya pasó, **Cuando** Carla intenta activarla, **Entonces** el sistema lo impide y le pide corregir las fechas.
+1. **MKT-01-E12** **Dado** una campaña en `BORRADOR` cuya fecha de fin no pasó y, si tiene canal WhatsApp, con un número de destino elegido, **Cuando** Carla la activa, **Entonces** pasa a `ACTIVA` y su código queda fijo.
+2. **MKT-01-E13** **Dado** una campaña cuya fecha de fin ya pasó, **Cuando** Carla intenta activarla o reactivarla, **Entonces** el sistema lo impide y le pide corregir las fechas.
 3. **MKT-01-E14** **Dado** una campaña `ACTIVA`, **Cuando** Carla intenta cambiar el código, **Entonces** el sistema lo rechaza indicando que el código ya puede estar publicado en anuncios.
 4. **MKT-01-E15** **Dado** una campaña `ACTIVA`, **Cuando** Carla la pausa con un motivo, **Entonces** pasa a `PAUSADA`; **y Cuando** la reactiva, **Entonces** vuelve a `ACTIVA`. Ambos cambios quedan auditados con el motivo.
 5. **MKT-01-E16** **Dado** una campaña `ACTIVA` o `PAUSADA`, **Cuando** Carla la cierra con un motivo, **Entonces** pasa a `CERRADA` y ya no se puede editar, activar ni pausar.
@@ -107,22 +107,22 @@ Carla edita los datos de una campaña en curso (presupuesto, fechas, canales, pr
 
 - **FR-001**: El sistema DEBE permitir a un usuario con `campaign:create` registrar una campaña con nombre, objetivo (de una lista: generar leads, vender un producto o categoría, separaciones, remarketing, marca), fecha de inicio y de fin, uno o más canales (WhatsApp, Messenger, Instagram, Meta Lead Ads, TikTok), una o más sucursales activas, productos o categorías promocionados (opcional), presupuesto en soles (opcional, ≥ 0) y código.
 - **FR-002**: El sistema DEBE proponer un código a partir del nombre y el año, y garantizar que cada código sea único entre todas las campañas existentes o eliminadas, sin distinguir mayúsculas; los códigos se guardan en mayúsculas y aceptan solo A-Z, dígitos y guion, de 4 a 20 caracteres.
-- **FR-003**: El sistema DEBE manejar los estados `BORRADOR`, `ACTIVA`, `PAUSADA` y `CERRADA` con las transiciones activar (`BORRADOR` → `ACTIVA`), pausar (`ACTIVA` → `PAUSADA`), reactivar (`PAUSADA` → `ACTIVA`) y cerrar (`ACTIVA` o `PAUSADA` → `CERRADA`); pausar y cerrar exigen un motivo.
-- **FR-004**: El sistema DEBE impedir activar una campaña cuya fecha de fin ya pasó y DEBE cerrar de forma automática, una vez al día, las campañas activas o pausadas cuya fecha de fin terminó (23:59 America/Lima), avisando a quien la creó.
+- **FR-003**: El sistema DEBE manejar los estados `BORRADOR`, `ACTIVA`, `PAUSADA` y `CERRADA` con las transiciones activar (`BORRADOR` → `ACTIVA`), pausar (`ACTIVA` → `PAUSADA`), reactivar (`PAUSADA` → `ACTIVA`) y cerrar (`ACTIVA` o `PAUSADA` → `CERRADA`); pausar y cerrar exigen un motivo. Repetir una transición ya aplicada (por ejemplo, pausar una campaña ya pausada) responde con el estado actual y no registra un cambio nuevo.
+- **FR-004**: El sistema DEBE impedir activar o reactivar una campaña cuya fecha de fin ya pasó y DEBE cerrar de forma automática, una vez al día, las campañas activas o pausadas cuya fecha de fin terminó (23:59 America/Lima), avisando a quien la creó.
 - **FR-005**: El sistema DEBE impedir cambiar el código de una campaña que estuvo activa alguna vez e impedir cualquier cambio en una campaña `CERRADA`.
-- **FR-006**: El sistema DEBE generar, para cada campaña con canal WhatsApp, un enlace de clic a WhatsApp al número de la tienda elegido con un mensaje prellenado editable que siempre contenga el código de la campaña.
-- **FR-007**: El sistema DEBE generar, para cada canal de la campaña, los parámetros UTM (`utm_source` según el canal, `utm_medium` = `paid_social`, `utm_campaign` = código) y, si el usuario indica una URL de destino, esa URL con los parámetros agregados, conservando los que ya tenía.
+- **FR-006**: El sistema DEBE generar, para cada campaña con canal WhatsApp, un enlace de clic a WhatsApp al número de la tienda elegido con un mensaje prellenado editable, de hasta 500 caracteres, que siempre contenga el código de la campaña como palabra completa (sin distinguir mayúsculas). Activar una campaña con canal WhatsApp exige un número de destino elegido.
+- **FR-007**: El sistema DEBE generar, para cada canal de la campaña, los parámetros UTM (`utm_source`: `whatsapp`; `facebook` para Messenger; `instagram`; `facebook` con `utm_content=lead_ads` para Meta Lead Ads; `tiktok`; `utm_medium` = `paid_social`; `utm_campaign` = código en minúsculas) y, si hay una URL de destino `https`, esa URL con los parámetros agregados, conservando los que ya tenía. La campaña guarda una URL de destino por defecto; al pedir un enlace se puede indicar otra. La atribución compara el código sin distinguir mayúsculas.
 - **FR-008**: El sistema DEBE permitir a un usuario con `campaign:edit` modificar los datos de una campaña no cerrada, con control de edición concurrente que avise del conflicto en lugar de sobrescribir.
 - **FR-009**: El sistema DEBE permitir eliminar (borrado lógico) solo campañas en `BORRADOR` que nunca estuvieron activas; su código queda reservado.
-- **FR-010**: El sistema DEBE listar las campañas con filtros por estado, canal, sucursal y rango de fechas, y búsqueda por nombre o código, mostrando a cada usuario solo las campañas que incluyen alguna de sus sucursales.
-- **FR-011**: Cada operación DEBE declarar y verificar en el servidor su permiso del catálogo del módulo Marketing: `campaign:view`, `campaign:create`, `campaign:edit`, `campaign:pause` (pausar y reactivar), `campaign:close` y `campaign:delete`; la interfaz DEBE ocultar lo no permitido (RN-23, RN-24).
+- **FR-010**: El sistema DEBE listar las campañas con filtros por estado, canal, sucursal y rango de fechas, y búsqueda por nombre o código, mostrando a cada usuario solo las campañas que incluyen alguna de sus sucursales; una campaña fuera de sus sucursales se trata como inexistente.
+- **FR-011**: Cada operación DEBE declarar y verificar en el servidor su permiso del catálogo del módulo Marketing: `campaign:view`, `campaign:create`, `campaign:edit`, `campaign:pause`, `campaign:close` y `campaign:delete`. Activar requiere `campaign:edit`; pausar y reactivar requieren `campaign:pause`. La interfaz DEBE ocultar lo no permitido (RN-23, RN-24).
 - **FR-012**: El sistema DEBE auditar la creación, cada edición (antes y después), los cambios de estado con su motivo y la eliminación, con usuario y hora.
 - **FR-013**: El código de la campaña y los valores UTM DEBEN quedar disponibles para que las historias de captura de leads (RF-MKT-03, RF-MKT-06) atribuyan cada lead a su campaña; esta historia no procesa leads.
 
 ### Key Entities *(include if feature involves data)*
 
 - **Campaña**: acción de marketing con código único, nombre, objetivo, vigencia, canales, sucursales, productos o categorías promocionados, presupuesto, estado, motivo del último cambio de estado y versión para la edición concurrente.
-- **Enlace de campaña**: por canal; para WhatsApp, número de destino y mensaje prellenado con el código; para los demás, parámetros UTM y URL de destino opcional.
+- **Enlace de campaña**: por canal; para WhatsApp, número de destino y mensaje prellenado con el código; para los demás, parámetros UTM y URL de destino (una por defecto por campaña; al pedir un enlace se puede indicar otra).
 - **Número de WhatsApp de la tienda**: número configurado en el ERP al que apuntan los enlaces de clic (su conexión con la API de WhatsApp pertenece a RF-MKT-03).
 
 ## Success Criteria *(mandatory)*

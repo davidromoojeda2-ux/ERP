@@ -34,3 +34,4 @@
 - Validación en una iteración. Los parámetros UTM y el enlace de clic a WhatsApp se nombran porque son el entregable que el negocio pega en sus anuncios, no un detalle de implementación.
 - Supuestos a confirmar al aprobar: un solo número de WhatsApp en el MVP, objetivos de una lista fija, cierre automático al fin de la vigencia y código fijo desde la primera activación.
 - Aprobada el 2026-12-04; lista para `/speckit-plan`.
+- Ajustada el 2026-12-04 tras `/speckit-analyze` (utm_campaign en minúsculas, permiso para activar, reglas de número, mensaje y URL de destino, transiciones repetidas sin efecto); cambios aprobados por la persona responsable.
