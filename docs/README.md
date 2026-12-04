@@ -63,6 +63,7 @@ Concepto «etiqueta técnica»: máscara verde de circuito, etiqueta amarilla so
 | App, consulta de garantía | 412 × 915 | [16-2](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=16-2) | `app-garantia.html` |
 | App, proyecciones | 412 × 915 | [17-2](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=17-2) | `app-proyecciones.html` |
 | App, mis comisiones | 412 × 915 | [19-2](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=19-2) | `app-comisiones.html` |
+| Web, campañas de marketing (MKT-01): lista, formulario y detalle con enlaces | 1440 × 900 | Captura a Figma pendiente | `web-campanas.html` (18 vistas con `?vista=`, listadas al pie de la página), aprobado el 2026-12-04 |
 
 Para verlas o volver a capturarlas: `python -m http.server 4173 --directory prototipos-v2` y abrir `http://localhost:4173/`. Cada HTML incluye el script de captura de Figma, cuya barra permite recapturar a mano.
 
