@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.3 (añade el motor de remuneraciones, la autenticación del vendedor en cada venta y la comisión ganada individual; en 1.3, perfiles configurables en `identity` (ADR-014), componentes reutilizables, buenas prácticas y el bloqueo del vendedor por caja) |
-| Fecha | 3 de diciembre de 2026 |
+| Versión | 1.4 (añade el motor de remuneraciones, la autenticación del vendedor en cada venta y la comisión ganada individual; en 1.3, perfiles configurables en `identity` (ADR-014), componentes reutilizables, buenas prácticas y el bloqueo del vendedor por caja; en 1.4, el módulo `marketing` con leads por canal y bots de IA (§13, ADR-016)) |
+| Fecha | 4 de diciembre de 2026 |
 | Requisitos | `01-especificacion-tecnica.md` |
 | Diagramas | `uml/` (PlantUML) |
 
@@ -31,7 +31,7 @@
              │ PostgreSQL · MongoDB · MinIO · Prometheus/Grafana/Loki     │
              └───────────────┬────────────────────────────────────────────┘
                              ▼
-                 OSE/PSE (SUNAT) · pasarela · correo/WhatsApp · LLM (fase 2)
+                 OSE/PSE (SUNAT) · pasarela · correo/WhatsApp · Meta y TikTok (webhooks de leads) · LLM (bot de leads desde la fase 1, ADR-016)
 ```
 
 Diagramas: contexto y componentes en `uml/02-componentes.puml`, despliegue en `uml/03-despliegue.puml`.
@@ -68,16 +68,18 @@ com.techstore
 ├── compensation    colaboradores, esquemas de sueldo (fijo, porcentaje, mixto), políticas de comisión, devengos y liquidaciones
 ├── reports         consultas de lectura y proyecciones básicas
 ├── sync            protocolo de sincronización con dispositivos (pull de cambios, push de operaciones)
-├── notifications   correo, WhatsApp, push (FCM)
-└── channels        adaptadores de entrada: webbff, mobileapi, (fase 3) storefrontapi, mcp
+├── notifications   correo, WhatsApp, push (FCM): avisos transaccionales
+├── marketing       campañas, leads, conversaciones, bot de IA (calificar y derivar), asignación, atribución (stream H, §13)
+└── channels        adaptadores de entrada: webbff, mobileapi, webhooks (Meta, TikTok), (fase 3) storefrontapi, mcp
 ```
-Fases 2–4 añaden `documents`, `ai`, `forecasting`, `ecommerce`, `marketing`.
+Fases 2–4 añaden `documents`, `ai`, `forecasting`, `ecommerce`.
 
 **Reglas de dependencia** (verificadas con `ApplicationModules.verify()` en CI):
 - Un módulo solo usa la API pública (`api` / `@NamedInterface`) de otro o reacciona a sus eventos.
 - `channels` depende de los módulos; ningún módulo depende de `channels`.
 - `warranty` escucha `SaleConfirmed`, `UnitReplaced`, `ServiceOrderClosed`; no llama a `sales` directamente.
 - `compensation` escucha `SaleConfirmed`, `SaleReturned`, `SaleVoided` y `ServiceOrderClosed`; `sales` solo guarda quién vendió y en qué proporción, sin saber nada de comisiones.
+- `marketing` escucha `SaleConfirmed`, `SaleReturned` y `SaleVoided` para la atribución y consulta `catalog`, `pricing` e `inventory` solo por su API pública (herramientas de solo lectura del bot). `sales` guarda el `lead_id` opcional que elige el vendedor, sin saber nada de campañas.
 
 ### 2.2 Estructura interna de un módulo
 ```text
@@ -105,6 +107,10 @@ inventory/
 | `SellerVerified` / `SellerVerificationFailed` | identity | audit (sin PIN, hash ni firma) |
 | `SellerLocked` | identity | audit, notifications (push a los supervisores de la sucursal) |
 | `SellerUnlocked` | identity | audit |
+| `LeadCaptured` | marketing | reports, audit (sin el contenido de la conversación) |
+| `LeadQualified` / `LeadAssigned` | marketing | notifications (push o correo al vendedor asignado), reports |
+| `LeadSlaBreached` | marketing | notifications (aviso al supervisor), reports |
+| `LeadConverted` / `LeadLost` | marketing | reports |
 | `ProfileChanged` / `UserProfilesChanged` | identity | audit (antes y después), sync (envía la autorización nueva a los dispositivos), webbff (invalida el contexto de autorización en caché) |
 
 Se publican con **Spring Modulith Events** (registro persistente = outbox transaccional); se reintentan si un consumidor falla.
@@ -124,7 +130,7 @@ Modelo de datos principal (extracto; diagrama de clases en `uml/04-clases-domini
 | `inventory.inventory_unit` | id, product_id, serial, imei1, imei2, warehouse_id, status, unit_cost, received_at, row_version |
 | `inventory.stock` | product_id, warehouse_id, on_hand, reserved, avg_cost, version |
 | `inventory.movement` | id, type, product_id, unit_id?, qty, cost, warehouse_id, source_doc, occurred_at, user_id, device_id |
-| `sales.sale` | id, number, branch_id, customer_id, status, totals, currency, fx_rate, idempotency_key, device_id, offline (bool) |
+| `sales.sale` | id, number, branch_id, customer_id, status, totals, currency, fx_rate, idempotency_key, device_id, offline (bool), lead_id? (referencia opaca que elige el vendedor; viaja en `SaleConfirmed`) |
 | `sales.sale_seller` | sale_id, employee_id, share_pct (la suma por venta es 100), verification_id, auth_method (`PIN/QR_PIN/BIOMETRIC`), verified_at, device_id, device_signature?, attribution_status (`VALIDA/EN_CONFLICTO`) |
 | `identity.app_module` | code (`inventory`, `sales`…), name, menu_order, parent_code? (catálogo declarado por el código, no editable) |
 | `identity.permission` | code (`recurso:acción`), module_code, action (`VIEW/CREATE/EDIT/DELETE/VOID/APPROVE/EXPORT/PRINT/…`), sensitive (bool), description (catálogo declarado por el código) |
@@ -147,6 +153,14 @@ Modelo de datos principal (extracto; diagrama de clases en `uml/04-clases-domini
 | `compensation.commission_entry` | id, employee_id, period, source_type (`SALE/RETURN/VOID/SERVICE_ORDER/ADJUSTMENT`), source_id, base_amount, rate, share_pct, amount, policy_snapshot (jsonb), created_at (solo inserción) |
 | `compensation.pay_period` | id, period (`2027-07`), frequency (`MENSUAL/QUINCENAL`), status (`ABIERTO/EN_REVISION/APROBADO/CERRADO`), approved_by?, closed_at? |
 | `compensation.settlement_line` | pay_period_id, employee_id, scheme_type, fixed_amount, commission_amount, reversal_amount, rmv_top_up, adjustments, gross_total |
+| `marketing.campaign` | id, code (único), name, objective, starts_on, ends_on, channels[], branch_ids[], product_scope (jsonb), budget, status (`BORRADOR/ACTIVA/PAUSADA/CERRADA`), version |
+| `marketing.campaign_spend` | campaign_id, channel, period, amount (Money, PEN), registered_by |
+| `marketing.lead` | id, contact_key (E.164 o id del canal), phone?, display_name?, origin_channel, campaign_id?, attribution_signal (`AD_REFERRAL/FORM/CODE/UTM/ORGANIC`), status, score (`CALIENTE/TIBIO/FRIO`)?, qualification (jsonb), branch_id?, assigned_to?, first_human_reply_at?, sla_due_at?, customer_id?, sale_id?, lost_reason?, marketing_consent_at?, consent_revoked_at?, last_message_at, version |
+| `marketing.lead_channel_identity` | lead_id, channel, external_id (PSID, IGSID, wa_id, id de TikTok) (único por canal) |
+| `marketing.conversation_message` | id, lead_id, channel, direction (`IN/OUT`), author (`LEAD/BOT/USER`), user_id?, provider_message_id (único, idempotencia), body, tool_calls (jsonb)?, created_at (retención según RNF-27) |
+| `marketing.assignment_rule` | id, branch_id, strategy (`ROTACION/CATEGORIA/CARGA`), params (jsonb), sla_minutes, business_hours (jsonb), active |
+| `marketing.bot_config` | id, version, status (`BORRADOR/PUBLICADA`), tone, welcome_text, privacy_notice, faq (jsonb), allowed_topics[], handoff_threshold, monthly_budget, published_by, published_at |
+| `marketing.bot_usage` | period, provider, input_tokens, output_tokens, cost, template_messages, template_cost |
 
 ---
 
@@ -179,14 +193,15 @@ Perfiles iniciales (plantillas del sistema; el Administrador los duplica y ajust
 |---|---|
 | ADMIN | `user:*`, `profile:*` (incluido `profile:delegate`, exclusivo), `device:*`, `config:*` (sin operar ventas) |
 | GERENTE | `report:read`, `forecast:read`, `discount:approve≤30%`, `adjustment:approve`, `payroll:approve`, `sale_seller:change` |
-| SUPERVISOR | `cash:open/close`, `sale:void`, `discount:approve≤15%`, `conflict:resolve`, `seller_lockout:unlock` |
+| SUPERVISOR | `cash:open/close`, `sale:void`, `discount:approve≤15%`, `conflict:resolve`, `seller_lockout:unlock`, `lead:view` y `lead:assign` en su sucursal |
 | CAJERO | `sale:create`, `discount:apply≤5%`, `warranty:read`, `customer:create` |
-| VENDEDOR | `sale:attribute` (puede recibir la atribución de una venta tras autenticarse), `commission:read:self` |
+| VENDEDOR | `sale:attribute` (puede recibir la atribución de una venta tras autenticarse), `commission:read:self`, `lead:view:self`, `lead:attend` |
 | ALMACENERO | `receipt:create`, `transfer:*`, `count:*`, `unit:read` |
 | TECNICO | `service:*`, `warranty:claim`, `rma:create` |
 | COMPRADOR | `supplier:*`, `po:create`, `po:approve≤límite` |
 | CONTADOR | `finance:*`, `export:accounting`, `report:read`, `payroll:read`, `payroll:export` |
 | AUDITOR | `audit:read`, `report:read` |
+| MARKETING | `campaign:*`, `lead:view`, `lead:assign`, `lead:export` (sensible), `bot_config:edit` (sensible), `marketing_report:read` |
 | RRHH | `employee:*`, `pay_scheme:*`, `commission_policy:*`, `payroll:prepare`, `payroll:export` |
 | Cualquier colaborador con usuario | `commission:read:self` (solo su propia comisión ganada y su detalle por venta) |
 | SUPERVISOR (adicional) | `commission:read:branch` (comisión ganada de cada vendedor de su sucursal) |
@@ -494,6 +509,10 @@ Botón "pulsar para hablar"
 | Terminal de tarjetas | Independiente (autónomo con SIM); registro manual del voucher | Integración directa en fase posterior si el proveedor ofrece SDK |
 | Billeteras QR | Registro con verificación manual o por API del banco si existe | |
 | Correo / WhatsApp | Adapter; WhatsApp Business API para comprobantes y avisos de garantía/servicio | Consentimiento del cliente |
+| WhatsApp Cloud API (conversacional) | Webhook entrante en `channels.webhooks` (firma `X-Hub-Signature-256`, idempotencia por id de mensaje); respuestas por `ConversationGateway` en `marketing` | Ventana de 24 h; fuera de ella, solo plantillas aprobadas con consentimiento (RN-33). Número distinto o compartido con los avisos transaccionales: se decide en el Sprint 1 |
+| Meta Graph API (Messenger, Instagram Direct, Lead Ads) | Webhooks de páginas y de `leadgen`; lectura del formulario con un token de usuario del sistema | App de Meta verificada y con permisos aprobados desde el Sprint 1 (ADR-016) |
+| TikTok for Business (Lead Generation) | Webhook o descarga programada de leads de formularios; mensajería solo si la API está disponible en Perú | App de TikTok en revisión desde el Sprint 1 |
+| Proveedor de LLM (bot de leads) | Puerto `LeadAssistant` con adaptador; herramientas de solo lectura sobre el ERP; reintentos y corte por presupuesto | Recomendado: Claude (API de Anthropic); se confirma en el Sprint 1. Sin datos de pago en el contexto |
 | Consulta DNI/RUC | Adapter opcional con caché | Proveedor por definir |
 | Software contable | Exportación por archivo (CSV/Excel) en fase 1 | |
 | Software de planillas | Exportación de la liquidación por archivo (CSV/Excel) en fase 1 | La planilla legal (aportes, CTS, gratificaciones, PLAME) no se calcula en el ERP |
@@ -539,3 +558,80 @@ Botón "pulsar para hablar"
 | 013 | [Desarrollo guiado por especificaciones con GitHub Spec Kit](adr/ADR-013-spec-driven-development-spec-kit.md) | Aceptada |
 | 014 | [Perfiles configurables con permisos por módulo y acción en `identity`; Keycloak solo autentica](adr/ADR-014-perfiles-configurables.md) | Aceptada |
 | 015 | [Despliegue híbrido: nube con Dokploy y balanceo, más un nodo local por tienda para operar el ERP sin internet](adr/ADR-015-despliegue-hibrido-dokploy.md) | Propuesta (gerencia y `security-reviewer`) |
+| 016 | [Módulo `marketing`: campañas y leads por canal con bots de IA que califican y derivan, adelantado a la Fase 1 en el stream H](adr/ADR-016-marketing-leads-bots-ia.md) | Propuesta (gerencia, `arquitecto` y `security-reviewer`) |
+
+---
+
+## 13. Marketing y leads con bots de IA (stream H, ADR-016)
+
+Requisitos: RF-MKT-01..17, CU-20..22, RN-29..35, RNF-25..27 (`01` §3.12). Calendario: `01` §7.2.1. Diagramas: `uml/15-secuencia-lead-bot.puml` y `uml/16-estado-lead.puml`.
+
+### 13.1 Piezas
+```text
+Meta (WhatsApp, Messenger, Instagram, Lead Ads) · TikTok
+        │ webhooks firmados
+        ▼
+channels.webhooks ── valida firma, responde 200 en ≤ 2 s, guarda el evento crudo (idempotente) ──▶ cola (outbox)
+        ▼
+marketing.application
+  ├── ReceiveInboundMessage   crea o actualiza el lead (RN-29), atribuye canal y campaña, guarda el mensaje
+  ├── RunAssistantTurn        llama a LeadAssistant si el lead está con el bot (RN-32)
+  ├── QualifyLead / HandOff   puntaje y derivación (RF-MKT-08, RF-MKT-09)
+  ├── AssignLead / CheckSla   reglas por sucursal y SLA (job cada minuto)
+  ├── ReplyAsUser             respuesta del vendedor desde la bandeja o la app
+  └── AttributeSale           escucha SaleConfirmed / SaleReturned / SaleVoided
+        │ puertos de salida
+        ├── LeadAssistant ──────▶ adaptador LLM (herramientas: searchProducts, getPrice, getStockByBranch,
+        │                         getWarrantyPolicy, getStoreInfo; todas de solo lectura vía API pública)
+        ├── ConversationGateway ─▶ adaptadores WhatsApp / Messenger / Instagram / TikTok
+        └── LeadRepository, CampaignRepository, BotConfigRepository (esquema marketing)
+```
+
+### 13.2 Flujo de un mensaje
+1. El webhook llega a `channels.webhooks`: se verifica la firma con el secreto de la app; si falla, responde 401 y registra un evento de seguridad. Se guarda `provider_message_id`; si ya existe, responde 200 y no procesa (los proveedores reintentan).
+2. `ReceiveInboundMessage` (transacción): busca el lead abierto por `contact_key` o por identidad de canal; si no hay, crea uno `NUEVO` con la señal de atribución (referencia del anuncio de clic a WhatsApp, id del formulario, código de campaña en el texto o UTM).
+3. Si el lead está `NUEVO`, `EN_CONVERSACION` o `CALIFICADO` sin vendedor, `RunAssistantTurn` arma el contexto (configuración publicada del bot, últimos N mensajes, calificación parcial) y llama a `LeadAssistant`.
+4. El modelo decide qué herramientas usar; cada resultado lleva su hora de consulta. Un **filtro de salida** en el caso de uso revisa la respuesta: montos que no aparecen en los resultados de las herramientas, palabras de descuento o reserva, pedidos de datos de pago. Si algo falla, reemplaza la respuesta por una fija y deriva (RN-30).
+5. Se envía la respuesta por `ConversationGateway` y se publican `LeadCaptured`, `LeadQualified` o `LeadAssigned`, según corresponda.
+
+### 13.3 Bot: salvaguardas y evaluación
+- **Solo herramientas para los hechos:** el prompt del sistema prohíbe inventar datos y el filtro de salida lo verifica. Sin herramienta para algo (reclamos, garantía de una unidad, descuentos), se deriva.
+- **Derivación** (RF-MKT-09): intención "hablar con persona", confianza baja (< umbral de `bot_config`), tema fuera de `allowed_topics`, puntaje `CALIENTE` o tres turnos sin avance.
+- **Modelos:** uno rápido y barato para clasificar la intención y calificar; uno mayor para redactar respuestas con herramientas. Los dos van detrás del mismo puerto. Se registran tokens y costo en `marketing.bot_usage`.
+- **Evaluación (RNF-26):** conjunto de 200 conversaciones anotadas en `backend/src/test/resources/marketing/eval/` (preguntas de catálogo, precios, stock, garantía, intentos de descuento, inyección de instrucciones en el mensaje del cliente, spam). Corre en CI con el adaptador real en un trabajo nocturno y con respuestas grabadas en cada PR. Publicar una configuración nueva del bot exige pasar la evaluación.
+- **Inyección de instrucciones:** el texto del cliente nunca se trata como instrucción; las herramientas son de solo lectura y no reciben ids que el cliente pueda elegir para leer datos de otros clientes.
+
+### 13.4 Asignación y SLA
+- La sucursal sale de la calificación (sucursal preferida) o de la campaña; si no hay, va a la sucursal por defecto del canal.
+- Estrategias: `ROTACION` (rotación entre vendedores con turno abierto), `CATEGORIA` (vendedores etiquetados por categoría) y `CARGA` (menos leads abiertos). Solo reciben leads usuarios con `lead:attend` en esa sucursal.
+- `sla_due_at` = asignación + `sla_minutes` dentro de `business_hours`. Un job cada minuto reasigna los vencidos y publica `LeadSlaBreached`.
+
+### 13.5 Atribución
+- Explícita: en el POS, el vendedor elige uno de sus leads abiertos (lista corta de "Mis leads") y el `lead_id` viaja en la venta y en `SaleConfirmed`.
+- Implícita: si la venta no trae `lead_id`, `AttributeSale` busca un lead abierto o derivado cuyo teléfono o documento coincida con el del cliente dentro de la ventana de 30 días (RN-34).
+- `SaleReturned` y `SaleVoided` no reabren el lead: marcan la atribución como devuelta para el panel.
+- Las ventas en contingencia se atribuyen cuando se sincronizan.
+
+### 13.6 Pantallas
+- **Web, Marketing › Campañas:** lista y formulario; detalle con enlaces de clic a WhatsApp, código, inversión y resultados.
+- **Web, Marketing › Leads:** bandeja con filtros (RF-MKT-11); ficha con la conversación (mensajes del bot marcados), la calificación, el historial, las acciones "Tomar", "Devolver al bot", "Reasignar" y "Cerrar como perdido", y la caja de respuesta (con aviso de ventana de 24 h y selector de plantilla).
+- **Web, Marketing › Bot:** configuración en borrador, vista previa con chat de prueba, resultado de la evaluación y publicación con motivo.
+- **Web, Marketing › Panel:** embudo, conversión, tiempos, costo por lead y por venta, por canal, campaña y sucursal.
+- **App, "Mis leads":** lista de leads asignados con puntaje, ficha con conversación y respuesta; en el cobro del POS, selector opcional "¿Viene de un lead?".
+- Todo con componentes de `ui` y `:core:designsystem` (RNF-23); prototipos `web-leads.html`, `web-campanas.html` y `app-mis-leads.html` en `prototipos-v2/` (Sprint 2).
+
+### 13.7 Proyección: canal web y tienda física (fuera del MVP)
+| Canal | Cómo entra el lead | Qué se reutiliza | Qué falta | Cuándo |
+|---|---|---|---|---|
+| Tienda física | (a) El vendedor registra al visitante interesado en la app ("Nuevo lead": nombre, teléfono, producto de interés, consentimiento firmado en pantalla). (b) QR en vitrina y mostrador que abre WhatsApp con un mensaje prellenado con el código de la sucursal o la campaña. | Lead, estados, asignación (el que registra queda asignado), atribución y panel; el QR reutiliza toda la entrada por WhatsApp. | Formulario en la app (funciona offline: el lead se guarda en Room y se sincroniza como operación idempotente); canal `TIENDA` en el panel; impresión de QR por sucursal y campaña. | Sprints 15–16 (tras el go-live) |
+| Web | (a) Formulario de contacto o "Avísame cuando haya stock" en la ficha de producto. (b) Chat web con el mismo bot (mismo `LeadAssistant` y configuración) en la tienda Angular SSR. | Todo el módulo `marketing`; el bot y sus herramientas; atribución por UTM, que ya existe. | Adaptador `ConversationGateway` web (WebSocket o SSE vía `storefrontapi`), widget en la tienda, protección contra bots (rate limit y desafío), vínculo lead–pedido web además de lead–venta POS. | Sprints 23–25 (Fase 3, tienda en línea) |
+
+Ambos canales entran como un `origin_channel` nuevo, sin cambiar el modelo del lead ni las reglas RN-29..35. Por eso pueden planificarse más tarde sin rehacer el MVP.
+
+### 13.8 Seguridad, privacidad y costos
+- Secretos de las apps (app secret, tokens de usuario del sistema, claves de TikTok y del LLM) en el gestor de secretos del despliegue, nunca en el repositorio; rotación trimestral.
+- `lead:export` y `bot_config:edit` son sensibles: exigen MFA (ADR-014) y quedan auditados con antes y después.
+- Logs sin el cuerpo de los mensajes ni teléfonos completos (se enmascaran); la conversación solo vive en `marketing.conversation_message`.
+- Retención: leads sin conversión anonimizados a los 12 meses (job mensual); derechos ARCO atendidos desde la ficha del lead.
+- Presupuesto: alerta al 80 % del gasto mensual de IA y plantillas; al 100 %, `LeadAssistant` cambia a respuestas fijas y deriva todo (RNF-27).
+- Revisión obligatoria de `security-reviewer` en todo PR que toque `channels.webhooks`, los adaptadores de canal o el filtro de salida.
