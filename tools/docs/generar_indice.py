@@ -199,6 +199,7 @@ def main() -> int:
     contenido = generar()
     if "--check" in sys.argv[1:]:
         actual = SALIDA.read_text(encoding="utf-8") if SALIDA.exists() else ""
+        actual = actual.replace("\r\n", "\n")  # git en Windows puede convertirlo a CRLF
         if actual != contenido:
             print("docs/indice-spec.md está desactualizado: ejecuta python tools/docs/generar_indice.py")
             return 1
