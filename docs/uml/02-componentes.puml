@@ -16,6 +16,7 @@ package "techstore-backend (Spring Boot + Spring Modulith)" {
     [webbff\n(sesión OIDC, CSRF)] as BFF
     [mobileapi\n(JWT)] as MAPI
     [sync\n(pull cambios / push operaciones)] as SYNC
+    [webhooks\n(Meta, TikTok;\nfirma verificada)] as WHK
   }
   package "seguridad transversal" {
     [identity\n(permisos, sucursales,\ndispositivos, PIN de turno\ny PIN de vendedor)] as IDN
@@ -37,6 +38,7 @@ package "techstore-backend (Spring Boot + Spring Modulith)" {
     [compensation\n(esquemas de sueldo,\ncomisiones, liquidación)] as CMP
     [reports] as REP
     [notifications] as NOT
+    [marketing\n(campañas, leads,\nbot de IA, atribución)] as MKT
   }
   interface "Eventos de dominio\n(Modulith Event Registry / outbox)" as EVT
 }
@@ -46,12 +48,27 @@ database "MongoDB\n(sesiones BFF y caché)" as RDS
 database "MinIO (S3)" as S3
 cloud "OSE / PSE" as OSE
 cloud "WhatsApp / correo / FCM" as MSG
+cloud "Meta (WhatsApp Cloud API,\nMessenger, Instagram, Lead Ads)\ny TikTok for Business" as SOC
+cloud "Proveedor LLM" as LLM
 
 WEB --> NGX
 APP --> NGX
 NGX --> BFF
 NGX --> MAPI
 NGX --> SYNC
+SOC --> NGX : webhooks
+NGX --> WHK
+WHK --> MKT : mensaje entrante
+BFF --> MKT
+MAPI --> MKT : mis leads
+MKT --> CAT : herramientas del bot\n(solo lectura)
+MKT --> PRC
+MKT --> INV
+MKT --> LLM : LeadAssistant
+MKT --> SOC : ConversationGateway
+MKT --> EVT : LeadCaptured / LeadAssigned /\nLeadConverted
+EVT --> MKT : SaleConfirmed
+MKT --> PG
 NGX --> KC
 BFF ..> KC : OIDC code flow
 MAPI ..> KC : validación JWT (JWKS)
