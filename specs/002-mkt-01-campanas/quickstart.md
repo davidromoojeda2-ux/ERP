@@ -31,11 +31,13 @@ Resultado esperado: cada escenario `MKT-01-E1` a `MKT-01-E24` tiene al menos una
 | Quita el código del mensaje prellenado | E8 | No se guarda; pide incluir el código |
 | Pega una URL de destino con `?ref=bio#top` y pide el enlace con UTM | E10 | Conserva `ref` y `#top` y agrega los `utm_*` |
 | Activa; intenta cambiar el código | E12, E14 | `ACTIVA`; cambio de código rechazado |
-| Pausa con motivo, reactiva, cierra con motivo | E15, E16 | Estados correctos; auditoría con motivos; la cerrada ya no se edita |
+| Pausa con motivo, repite la pausa, reactiva, cierra con motivo | E15, E16 | Estados correctos; la pausa repetida responde 200 sin otra entrada en auditoría; auditoría con motivos; la cerrada ya no se edita |
+| Pausa otra campaña, cambia su fecha de fin a ayer e intenta reactivarla | E13 | Rechazado con `CAMPAIGN_ENDED`; pide corregir las fechas |
 | Cambia la fecha de fin a ayer y ejecuta el job de cierre | E17 | `CERRADA` con "Fin de vigencia"; Carla recibe el aviso |
 | Edita la misma campaña desde dos navegadores | E20 | El segundo recibe aviso de conflicto |
 | Entra el supervisor de Miraflores; luego el usuario sin permisos | E22, E23 | El supervisor ve solo campañas con Miraflores y sin botones; el otro no ve el módulo y la API responde 403 |
 
 ## Medición
-- SC-001: cronometrar a dos usuarias del negocio creando una campaña y copiando sus enlaces (< 3 min).
-- SC-006: cargar 500 campañas de prueba y medir la lista con filtros (< 1 s).
+- SC-001: cronometrar a dos usuarias del negocio creando una campaña y copiando sus enlaces (< 3 min); resultado en el PR.
+- SC-002: abrir el enlace de WhatsApp en un Android y un iPhone; resultado en el PR.
+- SC-006: `ListCampaignsPerformanceIT` (`@Tag("perf")`) con 500 campañas, p95 < 1 s.

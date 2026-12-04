@@ -1,6 +1,8 @@
 # Propuesta de contrato para MKT-01 (fragmento de contracts/openapi/admin-api.yaml).
 # contract-designer la incorpora al contrato del repositorio antes de implementar (constitución II).
 # Todas las operaciones van por el BFF web (sesión OIDC, CSRF) y verifican el permiso en la capa de aplicación.
+# Transiciones (activar, pausar, reactivar, cerrar): si la campaña ya está en el estado pedido, responden 200 con el
+# detalle actual y sin evento nuevo; ese chequeo va antes del de If-Match, así un reintento no da conflicto (FR-003, R14).
 openapi: 3.1.0
 info:
   title: TechStore admin API - campañas de marketing (MKT-01)
@@ -152,7 +154,7 @@ paths:
       - $ref: '#/components/parameters/CampaignId'
     post:
       operationId: pauseCampaign
-      summary: ACTIVA → PAUSADA con motivo (MKT-01-E15).
+      summary: ACTIVA → PAUSADA con motivo (MKT-01-E15). Idempotente si ya está PAUSADA.
       x-permission: campaign:pause
       parameters:
         - $ref: '#/components/parameters/IfMatch'
@@ -177,7 +179,7 @@ paths:
       - $ref: '#/components/parameters/CampaignId'
     post:
       operationId: resumeCampaign
-      summary: PAUSADA → ACTIVA (MKT-01-E15).
+      summary: PAUSADA → ACTIVA (MKT-01-E15, E13). Idempotente si ya está ACTIVA; CAMPAIGN_ENDED si la fecha de fin pasó.
       x-permission: campaign:pause
       parameters:
         - $ref: '#/components/parameters/IfMatch'
@@ -197,7 +199,7 @@ paths:
       - $ref: '#/components/parameters/CampaignId'
     post:
       operationId: closeCampaign
-      summary: ACTIVA o PAUSADA → CERRADA con motivo (MKT-01-E16, E24).
+      summary: ACTIVA o PAUSADA → CERRADA con motivo (MKT-01-E16, E24). Idempotente si ya está CERRADA.
       x-permission: campaign:close
       parameters:
         - $ref: '#/components/parameters/IfMatch'
@@ -226,7 +228,7 @@ paths:
       x-permission: campaign:view
       parameters:
         - { name: channel, in: query, required: true, schema: { $ref: '#/components/schemas/Channel' } }
-        - { name: destinationUrl, in: query, required: true, schema: { type: string, format: uri, maxLength: 2048 } }
+        - { name: destinationUrl, in: query, required: false, description: Si falta se usa la URL de destino guardada en la campaña, schema: { type: string, format: uri, maxLength: 2048 } }
       responses:
         '200':
           description: URL con parámetros UTM (conserva los existentes y el fragmento).
@@ -238,7 +240,7 @@ paths:
                 properties:
                   url: { type: string, format: uri }
         '422':
-          description: code=CAMPAIGN_CHANNEL_NOT_IN_CAMPAIGN o URL no https.
+          description: code=CAMPAIGN_CHANNEL_NOT_IN_CAMPAIGN, URL no https o CAMPAIGN_DESTINATION_URL_REQUIRED (sin URL en la consulta ni guardada).
           content:
             application/problem+json:
               schema: { $ref: '#/components/schemas/Problem' }

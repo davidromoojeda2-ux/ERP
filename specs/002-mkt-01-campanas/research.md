@@ -41,6 +41,7 @@ Fase 0 de `/speckit-plan`. Cada punto: decisión, por qué y alternativas. Base:
 - **Decisión:** `utm_source` por canal (`whatsapp`, `facebook` para Messenger, `instagram`, `facebook` con `utm_content=lead_ads` para Meta Lead Ads, `tiktok`), `utm_medium=paid_social`, `utm_campaign=<código en minúsculas>`. Los valores en minúsculas evitan que las herramientas de analítica separen `CLASES27` de `clases27`; la atribución compara sin distinguir mayúsculas. Al construir la URL con destino se conservan los parámetros y el fragmento existentes y se reemplazan solo los `utm_*` repetidos.
 - **Por qué:** convención estándar de Google Analytics y de los paneles de Meta y TikTok; FR-007 y MKT-01-E9/E10.
 - **Alternativas:** código en mayúsculas en `utm_campaign` (las herramientas lo tratan como distinto si alguien lo escribe a mano en minúsculas).
+- **Estado:** confirmado en la spec (MKT-01-E9 y FR-007) el 2026-12-04, tras `/speckit-analyze`. La URL de destino por defecto se guarda en la campaña; `getCampaignUtmLink` acepta otra en la consulta.
 
 ## R9. Productos y categorías promocionados
 - **Decisión:** la campaña guarda ids de producto y de categoría como referencias opacas y los valida con `CatalogApi` (existencia y estado activo) al guardar. Como `catalog` llega en el Sprint 4, el selector de productos y categorías se implementa al final de la historia (US1 parte B), cuando la API pública del catálogo esté en `contracts/`; antes, las campañas se crean como generales (MKT-01-E5 ya lo permite).
@@ -65,3 +66,8 @@ Fase 0 de `/speckit-plan`. Cada punto: decisión, por qué y alternativas. Base:
 - **Decisión:** tres vistas en `web/` (lista con filtros, formulario crear/editar, detalle con enlaces y acciones de estado) armadas con `ui`: tabla de datos, barra de filtros, campos de formulario, selector múltiple, insignia de estado, diálogo de confirmación con motivo y botón con permiso. Si `ui` no tiene un "campo de solo lectura con copiar", se agrega a `ui` con su historia de catálogo y pruebas (commit `feat(ui)`), no dentro de la pantalla.
 - **Por qué:** constitución IX y RNF-23; el botón de copiar se reutilizará en leads y segmentos.
 - **Alternativas:** implementar el copiar dentro de la pantalla (duplicación segura en otras pantallas de marketing).
+
+## R14. Transiciones de estado repetidas
+- **Decisión:** activar, pausar, reactivar y cerrar son idempotentes por estado: si la campaña ya está en el estado pedido, el caso de uso devuelve el detalle actual con 200, sin cambiar la versión ni publicar `CampaignChanged`. Ese chequeo va antes del de `If-Match`, así el reintento de una llamada que sí se aplicó (con la versión vieja) no termina en `CAMPAIGN_VERSION_CONFLICT`.
+- **Por qué:** constitución VI (idempotencia en toda operación reintentable) y FR-003, sin agregar `Idempotency-Key` ni una tabla de claves a operaciones que ya son idempotentes por naturaleza.
+- **Alternativas:** `Idempotency-Key` en cada transición (más infraestructura sin ganancia); responder 409 al reintento (obliga al cliente a recargar aunque el cambio se aplicó).

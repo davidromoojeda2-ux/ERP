@@ -8,7 +8,7 @@
 
 El Responsable de marketing crea campañas con un código único y obtiene los enlaces para sus anuncios.
 - **Backend:** agregado `Campaign` en el módulo nuevo `marketing` (hexagonal, esquema `marketing`), con estados `BORRADOR`, `ACTIVA`, `PAUSADA` y `CERRADA`, código fijo desde la primera activación, unicidad que incluye campañas eliminadas, bloqueo optimista y cierre automático diario idempotente.
-- **Enlaces:** se derivan al leer: clic a WhatsApp (`wa.me`) con mensaje prellenado que siempre incluye el código, y parámetros UTM por canal con `utm_campaign` = código.
+- **Enlaces:** se derivan al leer: clic a WhatsApp (`wa.me`) con mensaje prellenado que siempre incluye el código, y parámetros UTM por canal con `utm_campaign` = código en minúsculas; la URL de destino por defecto se guarda en la campaña.
 - **Seguridad:** permisos `campaign:*` declarados en el catálogo de `marketing` (ADR-014), filtro por sucursal, auditoría por el evento `CampaignChanged`.
 - **Web:** lista con filtros, formulario y detalle con botones de copiar, con componentes de `ui`.
 - **Para después:** `CampaignApi.findByCode` y `findByUtmCampaign` quedan listos para la captura de leads (RF-MKT-03..06).
@@ -29,7 +29,7 @@ Decisiones en [research.md](research.md).
 
 **Project Type**: aplicación web + API (monolito modular), más el contrato. Sin cambios en la app Kotlin.
 
-**Performance Goals**: lista de campañas < 1 s con 500 registros (SC-006); operaciones de escritura < 300 ms p95 (RNF-01 como referencia).
+**Performance Goals**: lista de campañas < 1 s con 500 registros (SC-006), medida en una prueba de rendimiento aparte. Sin objetivo propio para las escrituras (RNF-01 trata de consultas de catálogo, stock y garantía).
 
 **Constraints**: código nunca reutilizado; zona America/Lima para vigencia y cierre automático; dinero con `Money` en PEN; sin datos personales en la auditoría de campañas; denegación por defecto (RN-23).
 
@@ -46,7 +46,7 @@ Decisiones en [research.md](research.md).
 | III. Módulos con límites | Sí | Todo en `marketing`; usa `BranchApi` y `AuthorizationContext` de `identity` y `CatalogApi` de `catalog` por su API pública; `audit` y `notifications` por el evento `CampaignChanged`. Sin acceso a tablas de otro módulo |
 | IV. Pruebas primero | Sí | TDD con pruebas `MKT-01-E1..E24`: dominio (código, transiciones, mensaje con código, UTM), integración con Testcontainers (unicidad, cierre automático, filtro por sucursal), contrato, componentes web y Playwright |
 | V. Negocio peruano | Sí | Presupuesto con `Money` en PEN; vigencia y cierre a las 23:59 America/Lima; sin datos personales en la campaña |
-| VI. Seguridad y auditoría | Sí | Permisos `campaign:view/create/edit/pause/close/delete` declarados en el catálogo de `marketing`; verificación en la capa de aplicación; filtro por sucursal (R10); auditoría de todo cambio; idempotencia en la creación (`Idempotency-Key`) y en el cierre automático (R5); `CloseExpiredCampaigns` es `@SystemOperation`, solo lo invoca el job |
+| VI. Seguridad y auditoría | Sí | Permisos `campaign:view/create/edit/pause/close/delete` declarados en el catálogo de `marketing`; verificación en la capa de aplicación; filtro por sucursal (R10); auditoría de todo cambio; idempotencia en la creación (`Idempotency-Key`), en las transiciones de estado (si la campaña ya está en el estado pedido responde 200 sin evento; se revisa antes que `If-Match`, R14) y en el cierre automático (R5); `CloseExpiredCampaigns` es `@SystemOperation`, solo lo invoca el job |
 | VII. Offline primero en la app | No aplica | La historia no toca la app |
 | VIII. Simplicidad | Sí | Sin dependencias nuevas; enlaces derivados al leer, sin tablas extra; números de WhatsApp solo de lectura (R7); sin candado distribuido (R5) |
 | IX. Componentes reutilizables | Sí | Usa de `ui`: tabla de datos, barra de filtros, campos de formulario, selector múltiple, selector de fechas, insignia de estado, diálogo con motivo y botón con permiso. Si falta el "campo de solo lectura con copiar", se agrega a `ui` con catálogo visual y pruebas (commit `feat(ui)`) |

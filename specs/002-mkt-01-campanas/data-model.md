@@ -22,7 +22,7 @@ Esquema `marketing` (PostgreSQL, Flyway). Coincide con `docs/02` §2.4 (`marketi
 | was_activated | boolean | `true` desde la primera activación |
 | whatsapp_number_id | uuid nullable | Obligatorio si `channels` incluye `WHATSAPP` al activar |
 | whatsapp_message | varchar(500) nullable | Debe contener `code` como palabra completa (sin distinguir mayúsculas); por defecto el de R6 |
-| destination_url | varchar(2048) nullable | `https://` válida |
+| destination_url | varchar(2048) nullable | `https://` válida; URL por defecto del enlace con UTM (al pedir el enlace se puede indicar otra) |
 | created_by | uuid | Usuario que creó (recibe el aviso de cierre automático) |
 | created_at, updated_at | timestamptz | |
 | deleted_at | timestamptz nullable | Borrado lógico, solo `BORRADOR` y `!was_activated` |
@@ -43,6 +43,8 @@ Esquema `marketing` (PostgreSQL, Flyway). Coincide con `docs/02` §2.4 (`marketi
 | `BORRADOR` (`!was_activated`) | eliminar | (borrado lógico) | `campaign:delete` | — |
 
 Editar (`campaign:edit`) está permitido en `BORRADOR`, `ACTIVA` y `PAUSADA`; el código solo en `BORRADOR` sin activación previa.
+
+Repetir activar, pausar, reactivar o cerrar sobre una campaña que ya está en el estado destino no cambia nada: devuelve el estado actual, sin nueva versión ni evento (FR-003, R14).
 
 ## WhatsAppNumber
 
