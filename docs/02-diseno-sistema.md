@@ -509,7 +509,8 @@ Botón "pulsar para hablar"
   - Etiquetas: el SHA del commit, más `vX.Y.Z` en las versiones; nunca `latest`.
   - La misma imagen, fijada por su digest, pasa de staging a producción y a las tiendas.
   - Los servidores la descargan con un token de solo lectura que no vive en el repositorio.
-  - Detalle en ADR-015, "Imágenes construidas en GitHub". App: build firmado y publicación en canal interno de pruebas.
+  - Detalle en ADR-015, "Imágenes construidas en GitHub".
+  - App Android: build firmado y publicación en canal interno de pruebas.
 - **Backups:** pgBackRest/WAL-G a almacenamiento S3 externo, PITR, restauración probada cada mes.
 - **Observabilidad:** OpenTelemetry → Prometheus, Grafana, Loki, Tempo. Paneles: latencia, errores, cola de sincronización por dispositivo, comprobantes pendientes, garantías por vencer.
 - **Alertas:** comprobantes rechazados, dispositivos sin sincronizar > 2 h con conexión, backups fallidos, errores 5xx.
