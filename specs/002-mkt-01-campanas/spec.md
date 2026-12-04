@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-04
 
-**Status**: Borrador, pendiente de aprobación por la persona responsable del proyecto.
+**Status**: Aprobada por la persona responsable del proyecto el 2026-12-04, incluidos los supuestos de un solo número de WhatsApp en el MVP, código fijo desde la primera activación y cierre automático al fin de la vigencia.
 
 **Input**: User description: "Historia MKT-01 del stream H (Sprint 3): el Responsable de marketing crea, edita, pausa y cierra campañas con objetivo, fechas, canales (WhatsApp, Messenger, Instagram, Meta Lead Ads, TikTok), sucursales, productos o categorías promocionados, presupuesto y un código de campaña único; el sistema genera enlaces de clic a WhatsApp con mensaje prellenado que incluye el código y enlaces con UTM para usar en anuncios."
 
