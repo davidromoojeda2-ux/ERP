@@ -160,7 +160,8 @@ Modelo de datos principal (extracto; diagrama de clases en `uml/04-clases-domini
 | `compensation.commission_entry` | id, employee_id, period, source_type (`SALE/RETURN/VOID/SERVICE_ORDER/ADJUSTMENT`), source_id, base_amount, rate, share_pct, amount, policy_snapshot (jsonb), created_at (solo inserción) |
 | `compensation.pay_period` | id, period (`2027-07`), frequency (`MENSUAL/QUINCENAL`), status (`ABIERTO/EN_REVISION/APROBADO/CERRADO`), approved_by?, closed_at? |
 | `compensation.settlement_line` | pay_period_id, employee_id, scheme_type, fixed_amount, commission_amount, reversal_amount, rmv_top_up, adjustments, gross_total |
-| `marketing.campaign` | id, code (único), name, objective, starts_on, ends_on, channels[], branch_ids[], product_scope (jsonb), budget, status (`BORRADOR/ACTIVA/PAUSADA/CERRADA`), version |
+| `marketing.campaign` | id, code (único, incluye eliminadas; fijo desde la primera activación), name, objective, start_date, end_date, channels[], branch_ids[], product_ids[], category_ids[], budget (PEN)?, status (`BORRADOR/ACTIVA/PAUSADA/CERRADA`), status_reason?, was_activated, whatsapp_number_id?, whatsapp_message?, destination_url?, created_by, deleted_at?, version (MKT-01) |
+| `marketing.whatsapp_number` | id, phone_e164 (único), display_name, active (números de la tienda a los que apuntan los enlaces de clic) |
 | `marketing.campaign_spend` | campaign_id, channel, period, amount (Money, PEN), registered_by |
 | `marketing.lead` | id, contact_key (E.164 o id del canal), phone?, display_name?, origin_channel, campaign_id?, attribution_signal (`AD_REFERRAL/FORM/CODE/UTM/ORGANIC`), status, score (`PRIORITARIO/CALIENTE/TIBIO/FRIO`)?, contact_id, separation_id?, qualification (jsonb), branch_id?, assigned_to?, first_human_reply_at?, sla_due_at?, customer_id?, sale_id?, lost_reason?, marketing_consent_at?, consent_revoked_at?, last_message_at, version |
 | `marketing.lead_channel_identity` | lead_id, channel, external_id (PSID, IGSID, wa_id, id de TikTok) (único por canal) |
@@ -205,7 +206,7 @@ Perfiles iniciales (plantillas del sistema; el Administrador los duplica y ajust
 |---|---|
 | ADMIN | `user:*`, `profile:*` (incluido `profile:delegate`, exclusivo), `device:*`, `config:*` (sin operar ventas) |
 | GERENTE | `report:read`, `forecast:read`, `discount:approve≤30%`, `adjustment:approve`, `payroll:approve`, `sale_seller:change` |
-| SUPERVISOR | `cash:open/close`, `sale:void`, `discount:approve≤15%`, `conflict:resolve`, `seller_lockout:unlock`, `lead:view` y `lead:assign` en su sucursal, `separation:refund` |
+| SUPERVISOR | `cash:open/close`, `sale:void`, `discount:approve≤15%`, `conflict:resolve`, `seller_lockout:unlock`, `lead:view` y `lead:assign` en su sucursal, `separation:refund`, `campaign:view` |
 | CAJERO | `sale:create`, `discount:apply≤5%`, `warranty:read`, `customer:create`, `separation:view`, `separation:confirm_payment`, `separation:complete` |
 | VENDEDOR | `sale:attribute` (puede recibir la atribución de una venta tras autenticarse), `commission:read:self`, `lead:view:self`, `lead:attend`, `separation:view` |
 | ALMACENERO | `receipt:create`, `transfer:*`, `count:*`, `unit:read` |
