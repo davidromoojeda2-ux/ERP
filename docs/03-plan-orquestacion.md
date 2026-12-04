@@ -67,7 +67,7 @@ Un monorepo permite que un solo cambio de contrato actualice backend, cliente An
 | E. Calidad | QA | `qa-engineer`, `reviewer` | Pruebas E2E, contrato, carga, resiliencia |
 | F. Producto y diseño | PO + diseño | `analista-requisitos`, `spec-writer`, `ux-designer` | Requisitos levantados y validados, documentos coherentes, historias con criterios, prototipos Figma |
 | G. Arquitectura y modelamiento | Tech Lead | `arquitecto`, `disenador-sistema`, `contract-designer` | Arquitectura por fase, ADR, modelos de dominio y datos, UML, contratos |
-| H. Marketing y leads (prioridad temprana) | 1 full stack + responsable de marketing del negocio | `backend-implementer`, `angular-implementer`, `contract-designer`; `android-implementer` solo en S9; `security-reviewer` en webhooks y bot | Campañas, leads por WhatsApp, Messenger, Instagram y TikTok, bot de IA que califica y deriva, asignación, atribución y panel (`01` §7.2.1, `02` §13) |
+| H. Marketing y leads (prioridad temprana) | 1 full stack + responsable de marketing del negocio | `backend-implementer`, `angular-implementer`, `contract-designer`; `android-implementer` solo en S9; `security-reviewer` en webhooks y bot | Campañas, leads por WhatsApp, Messenger, Instagram y TikTok, bot de IA que califica, deriva y solicita separaciones con adelanto, asignación, atribución, contactos clasificados, segmentos, remarketing y panel (`01` §7.2.1, `02` §13) |
 
 ### 3.1 Ritmo dentro de un sprint
 ```text
@@ -100,10 +100,10 @@ S13 Comisiones depende de S9 (vendedor en la venta) y S10 (devoluciones); S14 Li
 **Stream H (marketing y leads) fuera del camino crítico:** corre en paralelo con capacidad propia y solo consume API públicas ya planificadas.
 ```text
 H1 Trámites Meta/TikTok + ADR-016 ─▶ H2 módulo marketing ─▶ H3 campañas y bandeja (con S3 permisos) ─▶ H4 WhatsApp ─▶ H5 bot v1 (con S4 catálogo + importación temprana)
-  ─▶ H6 Meta + atribución = H-M1 piloto ─▶ H7 asignación ─▶ H8 TikTok ─▶ H9 conversión (con S9 POS, único punto de contacto con el stream D)
-  ─▶ H10 panel ─▶ H11 seguimiento ─▶ H12 evaluación = H-M2 ─▶ H13 privacidad ─▶ H14 salida con ERP 1.0
+  ─▶ H6 Meta + atribución = H-M1 piloto ─▶ H7 asignación + solicitud de separación ─▶ H8 TikTok + contactos ─▶ H9 conversión (con S9 POS, único punto de contacto con el stream D)
+  ─▶ H10 panel + segmentos ─▶ H11 separación con adelanto (con S10 comprobantes) ─▶ H12 evaluación + remarketing = H-M2 ─▶ H13 privacidad ─▶ H14 salida con ERP 1.0
 ```
-Requisitos del stream H hacia otros streams: A habilita producción para el módulo `marketing` antes del S6; B publica la API de catálogo y precios en S4 y la de stock en S5; D agrega "Mis leads" y el selector de lead en el cobro en S9. Si H se atrasa, se mueven sus hitos, nunca los del POS.
+Requisitos del stream H hacia otros streams: A habilita producción para el módulo `marketing` antes del S6; B publica la API de catálogo y precios en S4 y la de stock en S5; D agrega "Mis leads" y el selector de lead en el cobro en S9; en S11 el stream H implementa el agregado `Separation` en `sales` y "Cobrar separación" en el POS, con revisión del responsable de B y de D, y usa las reservas (S6), los pagos con billetera (S9) y los comprobantes (S10) ya entregados. Si H se atrasa, se mueven sus hitos, nunca los del POS.
 
 Con estos adelantos se estima recuperar **1,5–2 sprints** de la Fase 1 (que podrían convertirse en un sprint de amortiguación antes del go-live).
 

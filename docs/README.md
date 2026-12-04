@@ -8,7 +8,7 @@
 | 4 | Diagramas UML (PlantUML) | [uml/](uml/) |
 | 5 | Prototipos visuales v2 | Figma: [TechStore – Prototipos Fase 1](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4); fuente HTML/CSS en [../prototipos-v2/](../prototipos-v2/) |
 | 6 | Dirección visual v2 (skill frontend-design) | [04-direccion-visual-v2.md](04-direccion-visual-v2.md) |
-| 7 | Registros de decisión (ADR-013 Spec Kit, ADR-014 perfiles, ADR-016 marketing y leads con bots de IA; los ADR 001–012 figuran en §12 del diseño) | [adr/](adr/) |
+| 7 | Registros de decisión (ADR-013 Spec Kit, ADR-014 perfiles, ADR-015 despliegue híbrido, ADR-016 marketing, leads con bots de IA, separaciones y remarketing; los ADR 001–012 figuran en §12 del diseño) | [adr/](adr/) |
 | 8 | Especificaciones por historia (Spec Kit) y constitución | [../specs/](../specs/), [../.specify/memory/constitution.md](../.specify/memory/constitution.md) |
 | — | Análisis del plan v1.1 (antecedente) | [analisis-mejoras-plan-v1.1.md](analisis-mejoras-plan-v1.1.md) |
 
@@ -32,6 +32,7 @@
 | `14-despliegue-hibrido.puml` | Despliegue | Propuesta de ADR-015: Dokploy, Traefik con réplicas, segundo nodo, base gestionada, MongoDB para sesiones y caché, y nodo local por tienda |
 | `15-secuencia-lead-bot.puml` | Secuencia | Lead por WhatsApp atendido por el bot de IA, derivado a un vendedor y atribuido a una venta (stream H) |
 | `16-estado-lead.puml` | Estados | Ciclo de vida del lead (RN-35) |
+| `17-estado-separacion.puml` | Estados | Separación con adelanto: pago, confirmación, vencimiento y paso a venta (CU-23) |
 
 **SVG generados:** [uml/svg/](uml/svg/) (se abren en el navegador). Para regenerarlos tras editar un `.puml` (PlantUML 1.2026.10 en `tools/plantuml/`, motor de diseño Smetana, no requiere Graphviz):
 
