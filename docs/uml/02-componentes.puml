@@ -65,9 +65,12 @@ MKT --> CAT : herramientas del bot\n(solo lectura)
 MKT --> PRC
 MKT --> INV
 MKT --> LLM : LeadAssistant
-MKT --> SOC : ConversationGateway
-MKT --> EVT : LeadCaptured / LeadAssigned /\nLeadConverted
-EVT --> MKT : SaleConfirmed
+MKT --> SOC : ConversationGateway /\nAudienceGateway (SHA-256)
+MKT --> SAL : requestSeparation\n(única escritura del bot)
+MKT --> EVT : LeadCaptured / LeadAssigned /\nLeadConverted / ContactClassified
+EVT --> MKT : SaleConfirmed /\nSeparationConfirmed / Expired / Completed
+SAL --> EVT : Separation*
+EVT --> INV : SeparationConfirmed\n(reserva hasta el vencimiento)
 MKT --> PG
 NGX --> KC
 BFF ..> KC : OIDC code flow

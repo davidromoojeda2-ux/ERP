@@ -1,0 +1,31 @@
+@startuml 17-estado-separacion
+title Máquina de estados - Separación con adelanto (CU-23, RN-36..38)
+
+[*] --> PENDIENTE_PAGO : requestSeparation (bot o usuario)\nprecio congelado, adelanto mínimo,\nbloqueo corto de la unidad\n/ SeparationRequested
+PENDIENTE_PAGO --> EXPIRADA_SIN_PAGO : vence el bloqueo para pagar\n(por defecto 2 h)\nlibera la unidad
+PENDIENTE_PAGO --> PENDIENTE_PAGO : pago rechazado con motivo\n(monto, titular o fecha no coinciden)
+PENDIENTE_PAGO --> CONFIRMADA : pago verificado por la pasarela\no por separation:confirm_payment\n(no el vendedor del lead, RN-37)\n/ SeparationConfirmed
+CONFIRMADA --> COMPLETADA : cobro del saldo en el POS\n(la venta descuenta el adelanto)\n/ SeparationCompleted
+CONFIRMADA --> VENCIDA : 23:59 America/Lima del último día\nde vigencia sin recoger\n/ SeparationExpired
+CONFIRMADA --> CANCELADA : el cliente cancela;\nseparation:refund aprueba\n/ SeparationCancelled
+EXPIRADA_SIN_PAGO --> [*]
+COMPLETADA --> [*]
+VENCIDA --> [*]
+CANCELADA --> [*]
+
+note right of CONFIRMADA
+  - inventory: unidad reservada hasta el vencimiento
+  - invoicing: comprobante del adelanto
+  - finance: anticipo de cliente
+  - marketing: lead SEPARADO y PRIORITARIO,
+    recordatorios 24 h y 3 h antes del vencimiento
+end note
+
+note right of VENCIDA
+  Se libera la unidad y se aplica la condición
+  de devolución aceptada antes del pago
+  (devolución total o saldo a favor, RN-36).
+  El contacto entra al segmento
+  "separación vencida" para remarketing.
+end note
+@enduml

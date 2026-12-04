@@ -14,6 +14,11 @@ ASIGNADO --> GANADO : SaleConfirmed vinculada
 EN_CONVERSACION --> GANADO : SaleConfirmed por coincidencia
 EN_ATENCION --> PERDIDO : cierre con motivo\n/ LeadLost
 ASIGNADO --> PERDIDO : cierre con motivo
+EN_CONVERSACION --> SEPARADO : SeparationConfirmed\n(adelanto verificado; puntaje PRIORITARIO,\nSLA corto, RF-MKT-20)
+ASIGNADO --> SEPARADO : SeparationConfirmed
+EN_ATENCION --> SEPARADO : SeparationConfirmed
+SEPARADO --> GANADO : SeparationCompleted\n(cobro del saldo en el POS)\n/ LeadConverted
+SEPARADO --> EN_ATENCION : SeparationExpired /\nSeparationCancelled
 EN_CONVERSACION --> DESCARTADO : spam o abuso
 NUEVO --> DESCARTADO : spam
 GANADO --> [*]
