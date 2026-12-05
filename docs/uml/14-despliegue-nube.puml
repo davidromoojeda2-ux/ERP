@@ -16,8 +16,12 @@ cloud "GitHub" as GH {
 }
 
 cloud "Nube" as NUBE {
-  node "VPS panel Dokploy" as DKP <<server>>
-  node "Producción - nodo 1 (Swarm)" as P1 {
+  node "VPS existente (16 GB)" as DKP <<server>> {
+    node "panel Dokploy\n(solo por Tailscale, sin funciones de pago)" as PANEL <<container>>
+    node "staging\n(datos sintéticos)" as STG <<container>>
+    node "Observabilidad\n(Prometheus, Grafana, Loki, Tempo)" as OBS <<container>>
+  }
+  node "Producción - nodo 1 (Swarm, desde el Sprint 6)" as P1 {
     node "traefik (balanceo)" as TR1 <<container>>
     node "erp-web (estáticos Angular)" as FE <<container>>
     node "backend réplica 1..n" as BE1 <<container>>
@@ -30,9 +34,7 @@ cloud "Nube" as NUBE {
     node "backend réplica 1..n" as BE2 <<container>>
     database "PostgreSQL réplica en caliente\n(se promueve por runbook)" as PGR
   }
-  node "VPS staging" as STG
   node "GitHub Container Registry\n(ghcr.io, privado)" as REG
-  node "Observabilidad\n(Prometheus, Grafana, Loki, Tempo)" as OBS
 }
 
 cloud "IP flotante / balanceador del proveedor / DNS con failover" as LB
@@ -56,16 +58,15 @@ KC -- PG
 BE1 -- EXT
 PG -- PGR : replicación en streaming
 PG -- S3 : WAL / PITR
-DKP -- P1 : despliegue (SSH)
-DKP -- P2 : despliegue (SSH)
-DKP -- STG : despliegue (SSH)
-DKP -- S3 : respaldo del panel
+PANEL -- P1 : despliegue (SSH)
+PANEL -- P2 : despliegue (SSH)
+PANEL -- S3 : respaldo del panel
 P1 -- P2 : Swarm por red privada cifrada
 GHA --> REG : publica imágenes\n(SHA y vX.Y.Z)
 P1 --> REG : descarga por digest
 P2 --> REG : descarga por digest
 STG --> REG : descarga por digest
-BE1 -- OBS : OTLP
+BE1 -- OBS : OTLP y Logs & Metrics
 
 note bottom of SUC
   Sin internet, la tienda opera solo con la app (docs/02 §4.2).

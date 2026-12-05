@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | **Aceptada** por el negocio el 2026-12-04 (opción E), con las condiciones de "Preguntas abiertas". Incluye las decisiones previas del negocio: MongoDB en lugar de Redis en el VPS (2026-12-03), imágenes construidas en GitHub (2026-12-04) y ningún servidor local en la tienda por ahora (2026-12-04). La pregunta 1 se resolvió el 2026-12-05: alta disponibilidad propia desde la salida a producción del Sprint 14 (ver "Alta disponibilidad desde el Sprint 14") |
-| Fecha | Propuesta: 2026-12-03 · Aceptada: 2026-12-04 · Alta disponibilidad decidida: 2026-12-05 |
+| Estado | **Aceptada** por el negocio el 2026-12-04 (opción E), con las condiciones de "Preguntas abiertas". Incluye las decisiones previas del negocio: MongoDB en lugar de Redis en el VPS (2026-12-03), imágenes construidas en GitHub (2026-12-04) y ningún servidor local en la tienda por ahora (2026-12-04). La pregunta 1 se resolvió el 2026-12-05: alta disponibilidad propia desde la salida a producción del Sprint 14 (ver "Alta disponibilidad desde el Sprint 14"). La pregunta 2 se resolvió el mismo día: Dokploy sin funciones de pago, con el panel y staging en el VPS que TechStore ya tiene (ver "Panel, staging y producción" y "Licencia de Dokploy") |
+| Fecha | Propuesta: 2026-12-03 · Aceptada: 2026-12-04 · Preguntas 1 y 2 resueltas: 2026-12-05 |
 | Archivo | Se llamaba `ADR-015-despliegue-hibrido-dokploy.md`; se renombró al dejar de ser híbrido. El diagrama `uml/14-despliegue-hibrido.puml` pasó a `uml/14-despliegue-nube.puml` |
 | Requisitos | RNF-04, RNF-05, RNF-07, RNF-08, RNF-10, RNF-11, RNF-22, RF-SEC-17, RF-OFF-01..10, ADR-005, ADR-009 |
 
@@ -36,7 +36,7 @@ Si no se decide, una falla del VPS detiene a todas las sucursales hasta 4 h (RTO
 | Tema | Dato | Fuente |
 |---|---|---|
 | Qué es | PaaS autoalojable sobre Docker y Traefik ("open source alternative to Heroku, Vercel, and Netlify") | docs.dokploy.com/docs/core |
-| Licencia | Apache 2.0, salvo la carpeta `/proprietary`, bajo la "Dokploy Source Available license (DSAL) 1.0": su uso en producción exige un acuerdo comercial con Dokploy. La página no dice qué funciones caen ahí | github.com/Dokploy/dokploy (LICENSE.MD, LICENSE_PROPRIETARY.md) |
+| Licencia | Apache 2.0, salvo la carpeta `/proprietary`, bajo la "Dokploy Source Available license (DSAL) 1.0": su uso en producción exige un acuerdo comercial con Dokploy. Qué funciones caen ahí: fila "Funciones de pago" | github.com/Dokploy/dokploy (LICENSE.MD, LICENSE_PROPRIETARY.md) |
 | Requisitos | ≥ 2 GB de RAM y 30 GB de disco; puertos 80 y 443 (Traefik) y 3000 (panel) | docs/core/installation |
 | Sistemas | Probado en Ubuntu 18.04–24.04, Debian 10–12, Fedora 40 y CentOS 8–9. Windows no figura | docs/core/installation |
 | Balanceo | Traefik integrado "for routing and load balancing"; el número de réplicas se fija en Cluster Settings | README; docs/core/applications |
@@ -45,7 +45,8 @@ Si no se decide, una falla del VPS detiene a todas las sucursales hasta 4 h (RTO
 | Compose | Modos "Docker Compose" y "Stack" (Swarm); en Stack no hay build | docs/core/docker-compose |
 | Respaldos | Del propio Dokploy (su PostgreSQL y `/etc/dokploy`) a S3, con cron; de bases de datos "to an external storage destination" | docs/core/backups; README |
 | Rollback | Automático por health check en Swarm (endpoint `/health`), o manual por registro, a cualquier versión anterior. Documentado para Applications | docs/core/applications/rollbacks |
-| Monitoreo | Gráficos por aplicación. El monitoreo de servidores remotos solo está en Dokploy Cloud | docs/core/applications; docs/core/remote-servers |
+| Monitoreo | Gráficos por aplicación. El monitoreo de servidores remotos solo está en Dokploy Cloud. Son gratuitos (Apache 2.0) el monitoreo del servidor del panel, la sección Docker, los registros en vivo y "Logs & Metrics", que envía registros y métricas a Loki y Prometheus | docs/core/applications; docs/core/remote-servers; código del repositorio (2026-12-04) |
+| Funciones de pago | Las carpetas `/proprietary` (DSAL 1.0) contienen: inicio de sesión con SSO (OIDC, SAML, SCIM), con Google o con GitHub; roles personalizados; acceso de un usuario solo a ciertos servidores; auditoría del propio panel; marca blanca | github.com/Dokploy/dokploy, rama `canary` del 2026-12-04 |
 | Avisos | Slack, Discord, Telegram y correo, entre otros | README |
 | Tailscale | Guía para acceder al panel y a las apps por red privada sin abrir puertos. No documenta despliegue a servidores detrás de NAT | docs/core/guides/tailscale |
 | Bases que gestiona | MySQL, PostgreSQL, MongoDB, MariaDB, libsql y Redis | README |
@@ -73,24 +74,46 @@ Si no se decide, una falla del VPS detiene a todas las sucursales hasta 4 h (RTO
 Se adopta la **opción E**. La opción D queda diferida: su diseño de referencia está en "Opción diferida: nodo local de tienda", para retomarla sin rehacer el análisis.
 
 ### Nube
-- **Dokploy** instalado en un VPS pequeño propio, solo como panel. Producción y staging son "servidores remotos" separados, como recomienda la documentación. Si el panel cae, las aplicaciones siguen corriendo y solo se detienen los despliegues; el panel se respalda a S3 con su respaldo programado.
+- **Dokploy** en el VPS de 16 GB que TechStore ya tiene en Hostinger, con Dokploy instalado: ahí corren el panel, staging y la observabilidad. Producción va en servidores remotos aparte, como recomienda la documentación, y llega con el primer piloto con datos reales (ver "Panel, staging y producción"). Si el panel cae, producción sigue corriendo y solo se detienen los despliegues; el panel se respalda a S3 con su respaldo programado. No se usan funciones de pago (ver "Licencia de Dokploy").
 - **Traefik**, integrado en Dokploy, reemplaza a Nginx como proxy de entrada: TLS, enrutamiento y **balanceo de carga**. El límite de peticiones usa el middleware de Traefik. El filtro de ataques (WAF), que Nginx tenía previsto, se cubre con el plugin Coraza de Traefik y el OWASP Core Rule Set, gratuitos (ADR-018, decidido el 2026-12-05).
-- **Balanceo en dos pasos:**
-  1. Desde el Sprint 2: el backend corre con **2 réplicas** tras Traefik en el nodo de producción. Cubre caídas y reinicios del proceso y permite desplegar sin cortar el servicio.
-  2. Antes de la salida a producción del ERP 1.0 (Sprint 14): un **segundo nodo de producción** en clúster Docker Swarm. Los nodos se comunican por una red privada cifrada (WireGuard o Tailscale) y descargan las imágenes del registro externo GHCR (ver "Imágenes construidas en GitHub"). El tráfico entra por la IP flotante o el balanceador del proveedor, o en su defecto por un DNS con conmutación por error.
+- **Balanceo en tres pasos:**
+  1. Desde el Sprint 2: el backend corre con **2 réplicas** tras Traefik en staging. Así se prueba desde el principio que es sin estado, el bloqueo distribuido y el despliegue sin corte.
+  2. Desde el Sprint 6: el primer servidor de producción, también con 2 réplicas tras Traefik. Cubre caídas y reinicios del proceso y permite desplegar sin cortar el servicio.
+  3. Antes de la salida a producción del ERP 1.0 (Sprint 14): un **segundo nodo de producción** en clúster Docker Swarm. Los nodos se comunican por una red privada cifrada (WireGuard o Tailscale) y descargan las imágenes del registro externo GHCR (ver "Imágenes construidas en GitHub"). El tráfico entra por la IP flotante o el balanceador del proveedor, o en su defecto por un DNS con conmutación por error.
 - **PostgreSQL con alta disponibilidad propia:** un primario en un nodo y una réplica en caliente en el otro, con respaldos continuos a S3 (Backblaze B2). Reemplaza a la base gestionada que este ADR proponía por defecto; detalle en "Alta disponibilidad desde el Sprint 14". Se mantienen RPO ≤ 15 min y RTO ≤ 4 h (RNF-07).
 - **Requisitos para tener réplicas:**
   - El backend debe ser sin estado: sesión del BFF en MongoDB con Spring Session (ver "Sesiones y caché").
   - Las tareas programadas y el reenvío del outbox de Spring Modulith deben tener bloqueo distribuido (ShedLock o equivalente).
   - Cada réplica expone `/health` para el rollback automático.
   - Keycloak queda en 1 réplica en la Fase 1; pasa a 2 con su clúster cuando lo pida la disponibilidad medida.
-- **Observabilidad propia** (Prometheus, Grafana, Loki y Tempo), como ya prevé `docs/02` §11, porque el monitoreo de servidores remotos de Dokploy solo existe en su versión Cloud. Los avisos de despliegue de Dokploy van a Slack `#techstore-avisos`.
+- **Observabilidad propia** (Prometheus, Grafana, Loki y Tempo), como ya prevé `docs/02` §11, porque el monitoreo de servidores remotos de Dokploy solo existe en su versión Cloud. Corre en el VPS del panel, fuera de producción, así que sigue viendo producción aunque esta caiga. Los avisos de despliegue de Dokploy van a Slack `#techstore-avisos`.
+  - Los paneles gratuitos de Dokploy (monitoreo del servidor, sección Docker y registros en vivo) sirven para ver de un vistazo la salud del servidor y de los contenedores. El panel de Hostinger queda para cuando Dokploy no responde.
+  - La función "Logs & Metrics" de Dokploy envía registros y métricas a ese Loki y Prometheus, sin recolectores aparte. `devops-agent` confirma en el Sprint 2 que cubre también los servidores remotos de producción; si no, instala ahí el recolector de OpenTelemetry.
+  - Lo propio del ERP lo dan las métricas y trazas de la aplicación (OpenTelemetry): latencia de la API, cola de sincronización, eventos pendientes, push fallidos, búsqueda en registros de días anteriores y alertas a Slack. Ninguno de los paneles anteriores lo cubre.
+
+### Panel, staging y producción (decidido el 2026-12-05)
+TechStore ya tiene un VPS de Hostinger con 16 GB de RAM y Dokploy instalado. Se usa así (opción A):
+- **Panel, staging y observabilidad en ese VPS.** Se estiman 6 a 8 GB: sistema y Docker, panel con Traefik y el WAF, backend, Keycloak, PostgreSQL y MongoDB de staging (con la caché de MongoDB limitada) y la observabilidad. Se confirma con `docker stats` cuando todo esté corriendo.
+- **Producción no va en ese VPS**, aunque entraría (11 a 14 GB en total): si ese único servidor cae se cae todo, y una prueba de carga en staging le quitaría recursos a producción.
+- **Producción llega con los primeros datos reales.** El primero es el piloto de marketing H-M1, que recibe leads reales en el Sprint 6 (`docs/03`: el stream A habilita producción para `marketing` antes del S6). El primer servidor de producción (16 GB) se aprueba antes del Sprint 5 (01/03/2027) y se arma en ese sprint. Cuesta unos US$ 30 al mes con los respaldos en B2 (unos US$ 14 en promoción). Antes no hay producción, y staging trabaja solo con datos sintéticos.
+- **El segundo servidor** llega antes de la salida del Sprint 14 (ver "Alta disponibilidad desde el Sprint 14").
+
+### Licencia de Dokploy: sin funciones de pago (decidido el 2026-12-05)
+Resuelve la pregunta 2. Todo lo que usa este diseño es Apache 2.0: el panel, los servidores remotos, el clúster Swarm, los respaldos a S3, los avisos a Slack, los paneles de monitoreo y "Logs & Metrics". **No se usan las funciones DSAL de la fila "Funciones de pago" ni Dokploy Cloud.**
+
+Lo que implica: todo usuario del panel que no sea administrador ve todos los servidores, también producción, y Dokploy no registra quién desplegó qué. Por eso rigen estas condiciones:
+1. Al panel entran solo 1 o 2 administradores, con doble factor y solo por Tailscale; el puerto 3000 no queda abierto a internet. A los servidores se entra por SSH solo con llave.
+2. Quién desplegó qué queda en GitHub Actions, en las etiquetas `vX.Y.Z` y en los avisos de `#techstore-avisos`, no en Dokploy.
+3. `devops-agent` fija la versión de Dokploy y revisa `/proprietary` en cada actualización, para que ninguna función que se use pase a ser de pago.
+4. Si alguien necesita acceso solo a staging, se reabre esta decisión: se compra la licencia o se usa un panel aparte para staging.
+
+El panel ya instalado está expuesto en internet. La condición 1 se cumple de inmediato, sin esperar al Sprint 2: activar el doble factor, entrar por Tailscale y cerrar el puerto 3000, y dejar SSH solo con llave. Lo hace la persona que administra el VPS.
 
 ### Alta disponibilidad desde el Sprint 14 (decidido el 2026-12-05)
 Resuelve la pregunta 1. La versión anterior ponía el segundo nodo y la base con alta disponibilidad "antes de la salida a producción (Sprint 33)", pero el ERP 1.0 sale a producción en el **Sprint 14** (05/07–16/07/2027, `docs/01` §7.2); el Sprint 33 es la integración de la versión 4.0. Con un solo servidor, una caída del ERP web de hasta 4 h (el RTO) bastaría para incumplir RNF-04: el 99,5 % del horario comercial (9:00–21:00) admite menos de 2 h sin servicio al mes. Las tablets seguirían vendiendo sin conexión (RNF-05), pero la web y los usuarios centrales no.
 
 **Qué se arma**, con el proveedor del VPS actual (Hostinger):
-- Dos servidores de producción de 16 GB de RAM (plan KVM 4) en clúster Docker Swarm, unidos por la red privada cifrada.
+- Dos servidores de producción de 16 GB de RAM (plan KVM 4) en clúster Docker Swarm, unidos por la red privada cifrada. El primero ya está en producción desde el Sprint 6 (ver "Panel, staging y producción").
 - El backend repartido entre los dos, con Traefik en cada uno.
 - PostgreSQL primario en un servidor y réplica en caliente en el otro, por replicación en streaming. pgBackRest o WAL-G envían el WAL a Backblaze B2 (compatible con S3), y la restauración se prueba cada mes (RNF-07).
 - MongoDB como replica set de 3 miembros (ver "Sesiones y caché").
@@ -98,7 +121,7 @@ Resuelve la pregunta 1. La versión anterior ponía el segundo nodo y la base co
 **Si cae un servidor:**
 - Las réplicas del backend en el otro servidor siguen atendiendo y Traefik deja de enviar tráfico al caído.
 - PostgreSQL no conmuta solo. Con dos servidores, una promoción automática puede dejar dos primarios a la vez (*split brain*), y PostgreSQL no trae el mecanismo para detectar la caída del primario. La réplica se promueve con un procedimiento del runbook, con aviso a Slack `#techstore-avisos`. Meta: base de vuelta en 15 min o menos.
-- Swarm, y una conmutación automática de PostgreSQL si se agrega después (por ejemplo con Patroni), necesitan un tercer voto: con dos managers, la caída de uno deja al clúster sin quórum. El candidato es el servidor del panel, donde ya va el árbitro de MongoDB. Lo define `devops-agent` en el Sprint 12.
+- Swarm, y una conmutación automática de PostgreSQL si se agrega después (por ejemplo con Patroni), necesitan un tercer voto: con dos managers, la caída de uno deja al clúster sin quórum. El candidato es el VPS del panel, que también aloja staging y donde ya va el árbitro de MongoDB. Lo define `devops-agent` en el Sprint 12, y confirma que staging no le quite recursos.
 
 **Costo cotizado el 2026-12-05** (USD al mes, sin impuestos, a precio de renovación; pagando 24 meses por adelantado, los dos primeros años cuestan menos):
 
@@ -114,7 +137,7 @@ Resuelve la pregunta 1. La versión anterior ponía el segundo nodo y la base co
 - AWS RDS en São Paulo con réplica en otra zona ronda US$ 100 al mes sin almacenamiento. El dato sale de una tabla de terceros; hay que confirmarlo en la calculadora de AWS.
 - En los dos casos la base quedaría en otro proveedor: cada consulta sale a internet y suma latencia.
 
-**Compra:** la compra de los dos servidores se aprueba antes del Sprint 12 (07/06/2027), para armarlos y probarlos en los Sprints 12 y 13. Si no llega a tiempo, la salida del Sprint 14 queda en riesgo y se revisa con gerencia.
+**Compra:** la del primer servidor se aprueba antes del Sprint 5 (ver "Panel, staging y producción"). La compra del segundo se aprueba antes del Sprint 12 (07/06/2027), para armarlo y probarlo en los Sprints 12 y 13. Si no llega a tiempo, la salida del Sprint 14 queda en riesgo y se revisa con gerencia.
 
 Fuentes (consultadas el 2026-12-05): hostinger.com/pricing/vps-hosting; hostinger.com/vps/docker/postgresql; docs.digitalocean.com/products/databases/postgresql/details/pricing y …/how-to/add-standby-nodes; bytebase.com/dbcost/rds/instance/db.t4g.small; aws.amazon.com/rds/postgresql/pricing; backblaze.com/cloud-storage/pricing; docs.docker.com/engine/swarm/admin_guide (quórum de managers); postgresql.org/docs/current/warm-standby-failover.html.
 
@@ -177,6 +200,8 @@ Es el diseño de referencia para retomar la opción D. No rige.
 - **Más difícil:**
   - Durante un corte, la tienda no tiene ERP web.
   - Hacer el backend sin estado y con bloqueo distribuido.
+  - Sin roles ni auditoría en el panel de Dokploy: el acceso se limita a 1 o 2 administradores y la trazabilidad de los despliegues queda fuera de Dokploy.
+  - El panel, staging y la observabilidad comparten un servidor: si cae, se detienen los despliegues, staging y la observabilidad, pero no producción.
   - Operar la réplica de PostgreSQL por cuenta propia: replicación, respaldos a B2 y una promoción por runbook que exige a alguien disponible en horario comercial.
   - Operar un segundo motor de base de datos (MongoDB) junto a PostgreSQL: respaldos, actualizaciones, usuarios y, más adelante, su replica set.
   - Sostener las sesiones con una extensión de la comunidad (`mongo-spring-session`) en lugar de un módulo propio de Spring Session; hay que confirmar en el Sprint 2 que es compatible con la versión de Spring Boot elegida.
@@ -187,7 +212,8 @@ Es el diseño de referencia para retomar la opción D. No rige.
   - `uml/02-componentes.puml`, el agente `devops-agent`, la skill `disenar-arquitectura` y el árbol de `docs/03` §2: Traefik y Dokploy en lugar de Nginx.
   - El calendario no cambia; desde el 2026-12-05, la salida del Sprint 14 requiere los dos servidores de producción (`docs/01` §7.2).
 - **Vigilar:**
-  - Qué funciones de Dokploy caen bajo la licencia DSAL: revisar la carpeta `/proprietary` antes de instalar Dokploy en el Sprint 2, y no depender de esas funciones sin acuerdo comercial.
+  - Que ninguna función que se use pase a `/proprietary` en una actualización de Dokploy (condición 3 de "Licencia de Dokploy").
+  - El uso real de memoria del VPS del panel, estimado en 6 a 8 GB de 16.
   - Que MongoDB nunca quede expuesto fuera de la red interna y que nadie guarde en él datos de negocio.
   - Que ninguna regla dependa del índice TTL para la vida máxima de 60 s.
   - Cuánto duran los cortes reales por sucursal y qué tareas de la web quedan frenadas: es el dato para reabrir la opción D.
@@ -196,12 +222,12 @@ Es el diseño de referencia para retomar la opción D. No rige.
   - Restauración de PostgreSQL desde B2 a un punto en el tiempo, antes del Sprint 14 y después cada mes (RNF-07).
   - Prueba de carga con 2 réplicas (RNF-01).
   - Los simulacros de corte de internet del POS de `docs/02` §4.6 se mantienen.
-- **Revisar:** al cierre del Sprint 2 (Dokploy, Traefik y réplicas), al cierre del Sprint 12 (si se retoma la opción D con los datos de la contingencia) y al cierre del Sprint 13 (segundo servidor, réplica de PostgreSQL y simulacros, antes de la salida del Sprint 14).
+- **Revisar:** al cierre del Sprint 2 (Dokploy, Traefik, réplicas en staging y "Logs & Metrics"), al cierre del Sprint 5 (primer servidor de producción), al cierre del Sprint 12 (si se retoma la opción D con los datos de la contingencia) y al cierre del Sprint 13 (segundo servidor, réplica de PostgreSQL y simulacros, antes de la salida del Sprint 14).
 
 ## Preguntas abiertas (condiciones de la aceptación)
 No cambian la arquitectura, pero deben resolverse en el plazo indicado:
 
 | # | Pregunta | Quién | Plazo |
 |---|---|---|---|
-| 1 | ¿Presupuesto mensual para base gestionada con alta disponibilidad y un segundo nodo? **Resuelta el 2026-12-05:** alta disponibilidad propia desde el Sprint 14, unos US$ 59 al mes (ver "Alta disponibilidad desde el Sprint 14"). Falta aprobar la compra de los dos servidores | Gerencia | Compra aprobada antes del Sprint 12 |
-| 2 | ¿Se usará alguna función de Dokploy bajo la licencia DSAL o Dokploy Cloud? | `devops-agent` y gerencia | Antes de instalar Dokploy (Sprint 2) |
+| 1 | ¿Presupuesto mensual para base gestionada con alta disponibilidad y un segundo nodo? **Resuelta el 2026-12-05:** alta disponibilidad propia desde el Sprint 14, unos US$ 59 al mes (ver "Alta disponibilidad desde el Sprint 14"). Falta aprobar la compra: el primer servidor antes del Sprint 5 y el segundo antes del Sprint 12 | Gerencia | Compras aprobadas antes de los Sprints 5 y 12 |
+| 2 | ¿Se usará alguna función de Dokploy bajo la licencia DSAL o Dokploy Cloud? **Resuelta el 2026-12-05:** no, con las cuatro condiciones de "Licencia de Dokploy" | `devops-agent` y gerencia | Condición 1 de inmediato (el panel ya está en internet); las demás desde el Sprint 2 |
