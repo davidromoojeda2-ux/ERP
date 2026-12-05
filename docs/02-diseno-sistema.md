@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.7.1 (añade el motor de remuneraciones, la autenticación del vendedor en cada venta y la comisión ganada individual; en 1.3, perfiles configurables en `identity` (ADR-014), componentes reutilizables, buenas prácticas y el bloqueo del vendedor por caja; en 1.4, el módulo `marketing` con leads por canal y bots de IA (§13, ADR-016); en 1.5, despliegue en la nube con Dokploy, Traefik con réplicas, base gestionada, MongoDB e imágenes construidas en GitHub (ADR-015); en 1.5.1, vencimiento de la reserva en §2.4; en 1.6, el evento `CampaignChanged` y el SLA de prioridad en `marketing.assignment_rule`; en 1.6.1, §12 enlaza los ADR 001 a 012 ya redactados; en 1.7, Angular Material y CDK en la librería `ui` (ADR-008) y, en §2.4, esquema `platform`, índices obligatorios y procedimientos almacenados para consultas (ADR-009); en 1.7.1, identificación del cliente sin consulta externa: validación local e ingreso manual más lectura del DNI con la cámara (§10, ADR-017); en 1.7.2, WAF con el plugin Coraza de Traefik y el OWASP CRS (§3.4, ADR-018) y, en §10, Claude como proveedor del LLM del bot de leads y un solo número de WhatsApp para el bot y los avisos transaccionales (ADR-016)) |
+| Versión | 1.7.3 (añade el motor de remuneraciones, la autenticación del vendedor en cada venta y la comisión ganada individual; en 1.3, perfiles configurables en `identity` (ADR-014), componentes reutilizables, buenas prácticas y el bloqueo del vendedor por caja; en 1.4, el módulo `marketing` con leads por canal y bots de IA (§13, ADR-016); en 1.5, despliegue en la nube con Dokploy, Traefik con réplicas, base gestionada, MongoDB e imágenes construidas en GitHub (ADR-015); en 1.5.1, vencimiento de la reserva en §2.4; en 1.6, el evento `CampaignChanged` y el SLA de prioridad en `marketing.assignment_rule`; en 1.6.1, §12 enlaza los ADR 001 a 012 ya redactados; en 1.7, Angular Material y CDK en la librería `ui` (ADR-008) y, en §2.4, esquema `platform`, índices obligatorios y procedimientos almacenados para consultas (ADR-009); en 1.7.1, identificación del cliente sin consulta externa: validación local e ingreso manual más lectura del DNI con la cámara (§10, ADR-017); en 1.7.2, WAF con el plugin Coraza de Traefik y el OWASP CRS (§3.4, ADR-018) y, en §10, Claude como proveedor del LLM del bot de leads y un solo número de WhatsApp para el bot y los avisos transaccionales (ADR-016); en 1.7.3, ADR-004 y ADR-005 aceptados: base propia de Keycloak, sesión del POS de 12 h y sincronización autenticada por el dispositivo (§3.1), sin sincronización local entre dispositivos (§4.3), versión de esquema por operación y hora del dispositivo (§4.4)) |
 | Fecha | 5 de diciembre de 2026 |
 | Requisitos | `01-especificacion-tecnica.md` |
 | Diagramas | `uml/` (PlantUML) |
@@ -190,13 +190,15 @@ Diagramas: `uml/12-secuencia-autenticacion.puml`, `uml/02-componentes.puml`.
 | Cliente | Mecanismo |
 |---|---|
 | Web Angular | **Patrón BFF**: el backend actúa como cliente OIDC confidencial (Spring Security `oauth2Login`). El navegador solo tiene una cookie de sesión `HttpOnly; Secure; SameSite=Strict`; los tokens nunca llegan a JavaScript. CSRF con token de doble envío. |
-| App Kotlin | **Authorization Code + PKCE** con AppAuth contra Keycloak. Access token corto (5 min) y refresh token rotativo, cifrados con Android Keystore. |
+| App Kotlin | **Authorization Code + PKCE** con AppAuth contra Keycloak. Access token corto (5 min) y refresh token rotativo, cifrados con Android Keystore. El cliente del POS en Keycloak tiene sesión de 12 h, el largo del turno (el máximo por defecto del realm es de 10 h). |
 | Sesión de turno POS | Tras un login completo, el cajero desbloquea con **PIN de 6 dígitos** durante máximo 12 h. El PIN se verifica en línea; en contingencia, contra un hash Argon2 entregado al dispositivo y cifrado. 5 intentos fallidos → bloqueo local. |
 | Vendedor en cada venta | **Paso obligatorio antes de confirmar cada venta** (RF-SEC-13): cada vendedor al que se atribuye se identifica (lista de la sucursal o fotocheck QR) y teclea su PIN de vendedor; en su propio teléfono, biometría del sistema. No reutiliza la sesión del cajero: aunque sea la misma persona, vuelve a autenticarse. Detalle en §3.3. |
 | Integraciones | Client Credentials con alcances mínimos (OSE webhook, futuros socios). |
 | MFA | TOTP obligatorio para quien tenga un perfil con acciones sensibles (RF-SEC-02, RF-SEC-18; política de Keycloak por grupo). |
 
-**Registro de dispositivos:** cada POS se da de alta con un código de un solo uso emitido por un administrador. El dispositivo genera un par de claves en Android Keystore (no exportable), registra la clave pública y firma cada lote de sincronización. Se puede revocar al instante; un dispositivo revocado recibe `401` y borra sus datos locales. Opcional: Play Integrity API para detectar dispositivos alterados.
+**Registro de dispositivos:** cada POS se da de alta con un código de un solo uso emitido por un administrador. El dispositivo genera un par de claves en Android Keystore (no exportable), registra la clave pública y firma cada lote de sincronización. Se puede revocar al instante; un dispositivo revocado recibe `401` y borra sus datos locales. Opcional: Play Integrity API para detectar dispositivos alterados. La sincronización (`/sync/changes` y `/sync/operations`) se autentica con esta identidad del dispositivo, no con la sesión del usuario: una cola de hasta 72 h se sube aunque haya vencido el token del cajero, y el servidor revalida los permisos del autor de cada operación (ADR-004, ADR-005).
+
+**Base de Keycloak:** base de datos propia (`keycloak`) en la misma instancia de PostgreSQL gestionado, con su propio usuario y sin acceso a los esquemas del ERP; sus migraciones las hace Keycloak, no Flyway (ADR-004).
 
 ### 3.2 Autorización
 Modelo **RBAC + atributos** (sucursal, monto, estado de conexión) con **perfiles configurables por el Administrador** (RF-SEC-03, RF-SEC-15..19, CU-19; ADR-014). Keycloak solo autentica (identidad, contraseña, MFA); qué módulos ve cada usuario y qué acciones puede hacer vive en el módulo `identity`.
@@ -297,7 +299,7 @@ Diagrama: `uml/05-secuencia-venta-pos.puml`.
 | Asistente IA, reportes consolidados | ❌ | — |
 
 ### 4.3 Por qué el riesgo de doble venta es bajo
-Una unidad serializada es un objeto físico en una sucursal. Sin conexión solo puede venderla quien la tiene en la mano en esa tienda. El riesgo real es: (a) el mismo IMEI escaneado dos veces por error en dos dispositivos de la misma tienda; (b) la unidad reservada en línea por otro canal (fase 3). Mitigaciones: los dispositivos de una misma sucursal se sincronizan por la red local cuando hay LAN pero no internet (opcional, fase 1.1: un dispositivo "maestro de sucursal" con servidor HTTP embebido), y el e-commerce solo reserva stock de sucursales en línea en los últimos 5 min.
+Una unidad serializada es un objeto físico en una sucursal. Sin conexión solo puede venderla quien la tiene en la mano en esa tienda. El riesgo real es: (a) el mismo IMEI escaneado dos veces por error en dos dispositivos de la misma tienda; (b) la unidad reservada en línea por otro canal (fase 3). Mitigaciones: en (a), la segunda venta se aplica con advertencia y va a la bandeja de conflictos, porque una venta cobrada no se rechaza; no hay sincronización local entre los dispositivos de la sucursal (descartada el 2026-12-05, ADR-005, en línea con ADR-015). En (b), el e-commerce solo reserva stock de sucursales en línea en los últimos 5 min.
 
 ### 4.4 Protocolo de sincronización
 Diagrama: `uml/06-secuencia-sincronizacion-offline.puml`.
@@ -309,13 +311,16 @@ Diagrama: `uml/06-secuencia-sincronizacion-offline.puml`.
 {
   "deviceId": "dev_01J…",
   "batchSignature": "base64…",
+  "sentAt": "2027-06-10T18:05:00-05:00",
   "operations": [
-    { "idempotencyKey": "0193…", "type": "SALE_CREATED", "occurredAt": "2027-06-10T15:42:10-05:00",
+    { "idempotencyKey": "0193…", "type": "SALE_CREATED", "schemaVersion": 1, "occurredAt": "2027-06-10T15:42:10-05:00",
       "offline": true, "baseRowVersion": 884512, "payload": { "…": "…" } }
   ]
 }
 ```
 Por cada operación el servidor: verifica firma y dispositivo → busca `idempotencyKey` (si existe, devuelve el resultado anterior) → revalida permisos → aplica el caso de uso normal → responde `APPLIED`, `APPLIED_WITH_WARNINGS` (p. ej. stock negativo) o `CONFLICT` (a la bandeja). Las operaciones se procesan en orden por dispositivo.
+
+**Autenticación, versión y hora (ADR-005):** la sincronización se autentica con el dispositivo, no con la sesión del usuario (§3.1). Cada operación lleva `schemaVersion`: el servidor acepta la versión vigente y la anterior de cada tipo; una versión que ya no acepta va a la bandeja de conflictos sin perderse y la app avisa que debe actualizarse, y las migraciones de Room conservan `pending_operation`. El servidor compara `sentAt` con su hora, guarda el desfase con el lote y avisa en la app y al supervisor si supera el umbral (parámetro, 5 min por defecto); `occurredAt` se guarda tal como llegó, junto a la hora de recepción.
 
 **En la app:** Room guarda `pending_operation` (estado `PENDING/SENDING/APPLIED/CONFLICT`); WorkManager ejecuta la sincronización con reintentos exponenciales y restricción "red disponible". La venta se confirma localmente al cliente; el estado de sincronización se muestra en la barra superior ("3 operaciones pendientes").
 
@@ -574,8 +579,8 @@ Rige ADR-015 (aceptado el 2026-12-04); diagrama `uml/14-despliegue-nube.puml`.
 | 001 | [Monolito modular con Spring Modulith y hexagonal](adr/ADR-001-monolito-modular-spring-modulith.md) | Aceptada |
 | 002 | [Angular para web (ERP y futura tienda con SSR)](adr/ADR-002-angular-web.md) | Aceptada (negocio) |
 | 003 | [Kotlin nativo + Compose para la app](adr/ADR-003-kotlin-compose-app.md) | Aceptada (negocio) |
-| 004 | [Keycloak como proveedor de identidad; BFF para web](adr/ADR-004-keycloak-bff.md) | Propuesta |
-| 005 | [Offline-first en la app con sincronización por operaciones idempotentes](adr/ADR-005-offline-first-operaciones-idempotentes.md) | Propuesta |
+| 004 | [Keycloak como proveedor de identidad; BFF para web](adr/ADR-004-keycloak-bff.md) | Aceptada (2026-12-05) |
+| 005 | [Offline-first en la app con sincronización por operaciones idempotentes](adr/ADR-005-offline-first-operaciones-idempotentes.md) | Aceptada (2026-12-05) |
 | 006 | [Gramática local para comandos de voz; LLM solo como respaldo en línea (fase 2)](adr/ADR-006-voz-gramatica-local.md) | Propuesta |
 | 007 | [Proveedor OSE/PSE y estrategia de contingencia](adr/ADR-007-ose-pse-contingencia.md) | Pendiente (Sprint 7) |
 | 008 | [Angular Material y Angular CDK como kit de componentes, envueltos en la librería compartida `ui`](adr/ADR-008-angular-material-libreria-ui.md) | Aceptada (2026-12-05) |
