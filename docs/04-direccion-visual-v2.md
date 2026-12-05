@@ -1,5 +1,12 @@
 # Dirección visual v2 — TechStore (skill frontend-design)
 
+| Campo | Valor |
+|---|---|
+| Versión | 2.0 (reemplaza la dirección visual v1) |
+| Fecha | 3 de diciembre de 2026 |
+| Prototipos | `prototipos-v2/` (enlaces de Figma en `docs/README.md`) |
+| Documentos relacionados | `01-especificacion-tecnica.md`, `02-diseno-sistema.md` §8 (app) y §9 (web) |
+
 ## Brief
 - **Tema:** tienda de celulares, laptops y componentes con taller de reparación, en Lima.
 - **Público:** cajeros de pie con un lector en la mano y clientes esperando; almaceneros escaneando cajas; técnicos de mostrador; gerencia.

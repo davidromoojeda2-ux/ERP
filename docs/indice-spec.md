@@ -137,17 +137,17 @@ No leas este índice completo ni los documentos completos:
 | 304–317 | 8. Métricas de la orquestación |
 | 318–327 | 9. Riesgos de acelerar con agentes y cómo controlarlos |
 
-### `docs/04-direccion-visual-v2.md` (72 líneas)
+### `docs/04-direccion-visual-v2.md` (79 líneas)
 
 | Líneas | Sección |
 |---|---|
-| 3–7 | Brief |
-| 8–10 | Por qué cambiar la v1 |
-| 11–13 | Concepto: el mundo de la etiqueta técnica |
-| 14–32 | Tokens |
-| 33–59 | Layout |
-| 60–66 | Principios |
-| 67–72 | Revisión frente al brief (antes de construir) |
+| 10–14 | Brief |
+| 15–17 | Por qué cambiar la v1 |
+| 18–20 | Concepto: el mundo de la etiqueta técnica |
+| 21–39 | Tokens |
+| 40–66 | Layout |
+| 67–73 | Principios |
+| 74–79 | Revisión frente al brief (antes de construir) |
 
 ## IDs definidos en `docs/01-especificacion-tecnica.md` (191)
 
@@ -204,7 +204,7 @@ Para leer la definición: `Read` en la línea indicada (una fila de tabla o el t
 | RF-INV-05 | 136 | Kárdex valorizado por producto y almacén (costo promedio po… |
 | RF-INV-06 | 137 | Transferencias entre almacenes con estados (SOLICITADA, EN_… |
 | RF-INV-07 | 138 | Conteos cíclicos y totales con app (escaneo), diferencias y… |
-| RF-INV-08 | 139 | Reservas con vencimiento automático. |
+| RF-INV-08 | 139 | Reservas con vencimiento automático: una reserva para una v… |
 | RF-INV-09 | 140 | Alertas de stock mínimo y de unidades sin movimiento (> N d… |
 | RF-INV-10 | 141 | Consultar historial completo de una unidad por serie/IMEI (… |
 
