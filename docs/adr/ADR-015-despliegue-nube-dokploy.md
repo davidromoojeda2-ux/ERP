@@ -74,7 +74,7 @@ Se adopta la **opción E**. La opción D queda diferida: su diseño de referenci
 
 ### Nube
 - **Dokploy** instalado en un VPS pequeño propio, solo como panel. Producción y staging son "servidores remotos" separados, como recomienda la documentación. Si el panel cae, las aplicaciones siguen corriendo y solo se detienen los despliegues; el panel se respalda a S3 con su respaldo programado.
-- **Traefik**, integrado en Dokploy, reemplaza a Nginx como proxy de entrada: TLS, enrutamiento y **balanceo de carga**. El límite de peticiones usa el middleware de Traefik. El filtro de ataques (WAF), que Nginx tenía previsto, se cubre con un plugin de Traefik o con el WAF del proveedor; queda por elegir en el Sprint 2.
+- **Traefik**, integrado en Dokploy, reemplaza a Nginx como proxy de entrada: TLS, enrutamiento y **balanceo de carga**. El límite de peticiones usa el middleware de Traefik. El filtro de ataques (WAF), que Nginx tenía previsto, se cubre con el plugin Coraza de Traefik y el OWASP Core Rule Set, gratuitos (ADR-018, decidido el 2026-12-05).
 - **Balanceo en dos pasos:**
   1. Desde el Sprint 2: el backend corre con **2 réplicas** tras Traefik en el nodo de producción. Cubre caídas y reinicios del proceso y permite desplegar sin cortar el servicio.
   2. Antes de la salida a producción (Sprint 33): un **segundo nodo de producción** en clúster Docker Swarm. Los nodos se comunican por una red privada cifrada (WireGuard o Tailscale) y descargan las imágenes del registro externo GHCR (ver "Imágenes construidas en GitHub"). El tráfico entra por la IP flotante o el balanceador del proveedor, o en su defecto por un DNS con conmutación por error.

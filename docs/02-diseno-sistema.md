@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.7.1 (añade el motor de remuneraciones, la autenticación del vendedor en cada venta y la comisión ganada individual; en 1.3, perfiles configurables en `identity` (ADR-014), componentes reutilizables, buenas prácticas y el bloqueo del vendedor por caja; en 1.4, el módulo `marketing` con leads por canal y bots de IA (§13, ADR-016); en 1.5, despliegue en la nube con Dokploy, Traefik con réplicas, base gestionada, MongoDB e imágenes construidas en GitHub (ADR-015); en 1.5.1, vencimiento de la reserva en §2.4; en 1.6, el evento `CampaignChanged` y el SLA de prioridad en `marketing.assignment_rule`; en 1.6.1, §12 enlaza los ADR 001 a 012 ya redactados; en 1.7, Angular Material y CDK en la librería `ui` (ADR-008) y, en §2.4, esquema `platform`, índices obligatorios y procedimientos almacenados para consultas (ADR-009); en 1.7.1, identificación del cliente sin consulta externa: validación local e ingreso manual más lectura del DNI con la cámara (§10, ADR-017)) |
+| Versión | 1.7.1 (añade el motor de remuneraciones, la autenticación del vendedor en cada venta y la comisión ganada individual; en 1.3, perfiles configurables en `identity` (ADR-014), componentes reutilizables, buenas prácticas y el bloqueo del vendedor por caja; en 1.4, el módulo `marketing` con leads por canal y bots de IA (§13, ADR-016); en 1.5, despliegue en la nube con Dokploy, Traefik con réplicas, base gestionada, MongoDB e imágenes construidas en GitHub (ADR-015); en 1.5.1, vencimiento de la reserva en §2.4; en 1.6, el evento `CampaignChanged` y el SLA de prioridad en `marketing.assignment_rule`; en 1.6.1, §12 enlaza los ADR 001 a 012 ya redactados; en 1.7, Angular Material y CDK en la librería `ui` (ADR-008) y, en §2.4, esquema `platform`, índices obligatorios y procedimientos almacenados para consultas (ADR-009); en 1.7.1, identificación del cliente sin consulta externa: validación local e ingreso manual más lectura del DNI con la cámara (§10, ADR-017); en 1.7.2, WAF con el plugin Coraza de Traefik y el OWASP CRS (§3.4, ADR-018)) |
 | Fecha | 5 de diciembre de 2026 |
 | Requisitos | `01-especificacion-tecnica.md` |
 | Diagramas | `uml/` (PlantUML) |
@@ -257,7 +257,7 @@ Diagrama: `uml/05-secuencia-venta-pos.puml`.
 - Cambiar la atribución de una venta confirmada requiere `sale_seller:change` (gerencia), motivo y aviso a los vendedores afectados; mueve la comisión con entradas negativas y positivas en el periodo actual.
 
 ### 3.4 Protección de datos y plataforma
-- TLS en todo; HSTS; cabeceras de seguridad y rate limiting por IP y por usuario con middlewares de Traefik (ADR-015). El WAF va como plugin de Traefik o como servicio del proveedor; se elige en el Sprint 2.
+- TLS en todo; HSTS; cabeceras de seguridad y rate limiting por IP y por usuario con middlewares de Traefik (ADR-015). WAF gratuito con el plugin Coraza de Traefik y el OWASP Core Rule Set en todos los routers públicos: solo detección en staging desde el Sprint 2 y bloqueo en producción después de la prueba de rendimiento y falsos positivos (ADR-018).
 - Cifrado en reposo: disco del servidor, base local de la app con SQLCipher, backups cifrados.
 - Datos personales mínimos; consentimiento registrado (Ley 29733); enmascarado de DNI/teléfono en reportes para perfiles que no lo necesitan.
 - Sueldos y comisiones: columnas de montos cifradas a nivel de aplicación, acceso solo con permisos de `payroll:*` y auditoría de cada lectura de la liquidación.
@@ -588,6 +588,7 @@ Rige ADR-015 (aceptado el 2026-12-04); diagrama `uml/14-despliegue-nube.puml`.
 | 015 | [Despliegue en la nube con Dokploy y balanceo; la tienda opera sin internet solo con la app (nodo local diferido)](adr/ADR-015-despliegue-nube-dokploy.md) | Aceptada |
 | 016 | [Módulo `marketing`: campañas y leads por canal con bots de IA que califican, derivan y solicitan separaciones con adelanto, más contactos clasificados para remarketing, adelantado a la Fase 1 en el stream H](adr/ADR-016-marketing-leads-bots-ia.md) | Aceptada |
 | 017 | [Identificación del cliente sin consulta externa: validación local e ingreso manual, más lectura del DNI físico con la cámara de la tablet](adr/ADR-017-identificacion-cliente-sin-consulta-externa.md) | Aceptada |
+| 018 | [WAF gratuito en Traefik: plugin Coraza con el OWASP Core Rule Set, primero en modo de solo detección](adr/ADR-018-waf-coraza-traefik.md) | Aceptada (2026-12-05) |
 
 ---
 

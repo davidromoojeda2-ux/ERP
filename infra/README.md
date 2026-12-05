@@ -6,7 +6,7 @@ Infraestructura y operación de TechStore, según ADR-015: todo corre en la nube
 |---|---|---|
 | `compose/` | `docker-compose` de desarrollo: PostgreSQL, Keycloak, MongoDB (sesiones y caché), MinIO | S1 |
 | `keycloak/` | Export del realm `techstore` (clientes BFF y app, MFA), sin secretos | S1–S3 |
-| `dokploy/` | Configuración de staging y producción, Traefik (TLS, balanceo entre réplicas, rate limit) | S1–S2 |
+| `dokploy/` | Configuración de staging y producción, Traefik (TLS, balanceo entre réplicas, rate limit, WAF Coraza con el OWASP CRS, ADR-018) | S1–S2 |
 | `observability/` | OpenTelemetry, Prometheus, Grafana, Loki; paneles y alertas (`docs/02` §11) | S2 |
 | `backup/` | WAL-G o pgBackRest, PITR y runbook de restauración (RTO 4 h) | S2 |
 
