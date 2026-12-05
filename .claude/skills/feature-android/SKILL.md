@@ -30,7 +30,7 @@ Datos en `:core:data` (repositorios), `:core:database` (Room + SQLCipher), `:cor
 - Cada escritura de negocio se guarda como `pending_operation` con `idempotencyKey` UUIDv7, `occurredAt`, `baseRowVersion` y payload; `SyncWorker` la envía en orden por dispositivo.
 - Estados de operación `PENDING/SENDING/APPLIED/CONFLICT`; los conflictos se muestran, no se descartan.
 - Nada que el diseño marque ❌ sin conexión (anulaciones, alta de usuarios) se ofrece offline: muestra por qué.
-- PIN (turno o vendedor): verificación contra hash Argon2id local, nunca en logs, teclado sin eco; 5 fallos bloquean. Constancias firmadas con la clave del dispositivo (Keystore).
+- PIN (turno o vendedor): verificación contra hash Argon2id local, nunca en logs, teclado sin eco; 5 fallos seguidos bloquean en esa caja y 8 en 24 h entre todas bloquean en todas (llega en el pull `branch_sellers` o por push). Constancias firmadas con la clave del dispositivo (Keystore).
 - Montos con `BigDecimal` o céntimos `Long`; formato `es-PE`.
 
 ## UI

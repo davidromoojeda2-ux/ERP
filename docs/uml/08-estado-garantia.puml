@@ -1,16 +1,16 @@
 @startuml 08-estado-garantia
 title Máquina de estados - Garantía (seguimiento de plazos)
 
-[*] --> VIGENTE : SaleConfirmed / GoodsReceived /\nServiceOrderClosed\n[endsOn = startsOn + meses]
+[*] --> VIGENTE : SaleConfirmed / GoodsReceived /\nServiceOrderClosed\n[endsOn = startsOn + meses;\nexpiringOn = endsOn - umbral]
 
 state VIGENTE : días restantes > umbral (30)
-state POR_VENCER : 0 <= días restantes <= umbral\nentry / alerta interna y aviso al cliente
+state POR_VENCER : 0 <= días restantes <= umbral\n(solo lectura: sin avisos ni alertas)
 state EN_RECLAMO : reclamo abierto\nunidad EN_SERVICIO
 state VENCIDA : días restantes < 0
 state ANULADA : venta devuelta / unidad dada de baja
 
-VIGENTE --> POR_VENCER : job diario\n[días restantes <= umbral]
-POR_VENCER --> VENCIDA : job diario\n[días restantes < 0]
+VIGENTE --> POR_VENCER : job diario 02:00\n[expiringOn <= hoy]
+POR_VENCER --> VENCIDA : job diario 02:00\n[endsOn < hoy]
 VIGENTE --> EN_RECLAMO : openClaim(orden)
 POR_VENCER --> EN_RECLAMO : openClaim(orden)
 EN_RECLAMO --> VIGENTE : closeClaim(días)\n[extendOnRepair: endsOn += días]\n[días restantes > umbral]

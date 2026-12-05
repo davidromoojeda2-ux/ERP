@@ -9,7 +9,7 @@
 Antes de confirmar cada venta, cada vendedor atribuido se identifica (lista o fotocheck QR) y confirma con su PIN de 6 dígitos, o con biometría en su propio teléfono.
 - **En línea:** el módulo `identity` valida la elegibilidad y el PIN (Argon2id) y emite una verificación de un solo uso ligada al vendedor, la caja y la huella del carrito (JCS + SHA-256), que caduca a los 5 minutos. `sales` la consume en la misma transacción de la venta.
 - **Sin conexión:** la app verifica contra un hash cifrado con Keystore y adjunta a `SALE_CREATED` una constancia firmada (ECDSA P-256). El servidor la revalida al sincronizar; si falla, la venta se registra y la atribución va a la bandeja de conflictos sin comisión.
-- **Bloqueo:** 5 fallos seguidos bloquean al vendedor en esa caja; se audita y se avisa al supervisor.
+- **Bloqueo:** 5 fallos seguidos bloquean al vendedor en esa caja; 8 fallos en 24 h entre todas las cajas lo bloquean en todas y solo lo levanta su inicio de sesión completo (FR-015, ADR-012); se audita y se avisa al supervisor.
 
 Decisiones en [research.md](research.md).
 
@@ -39,7 +39,7 @@ Decisiones en [research.md](research.md).
 
 | Principio | Cumple | Cómo |
 |---|---|---|
-| I. Especificación primero | Sí | `spec.md` aprobada; el plan no agrega comportamiento. El límite global entre cajas (R3) queda como propuesta para cambiar la spec, no se implementa |
+| I. Especificación primero | Sí | `spec.md` aprobada; el plan no agrega comportamiento. El límite global entre cajas se agregó primero a la spec el 2026-12-05 (FR-015, ADR-012); el plan lo implementa en R7 |
 | II. Contrato primero | Sí | Operaciones, sincronización y eventos propuestos en [contracts/](contracts/); `contract-designer` los pasa a `contracts/` como primera tarea |
 | III. Módulos con límites | Sí | `identity` (credenciales, verificaciones, bloqueos), `sales` (consume por `SellerVerificationApi`), `sync` (constancias y conflicto; aplica por `OfflineSaleApi` de `sales` y `SellerLockoutApi` de `identity`), `audit` y `notifications` por eventos. Sin acceso a tablas de otro módulo |
 | IV. Pruebas primero | Sí | TDD con pruebas nombradas `CU-17-E1..E34`; integración con Testcontainers; contrato; Compose UI |
@@ -49,7 +49,7 @@ Decisiones en [research.md](research.md).
 | VIII. Simplicidad | Sí, con 2 dependencias justificadas | Ver Complexity Tracking |
 | IX. Componentes reutilizables | Sí | Usa de `:core:designsystem` el teclado de PIN, el selector de vendedor, la lista con estados, el encabezado y la acción con permiso. Si faltan, se crean en `:core:designsystem` (commit `refactor(designsystem)`), no en la feature |
 
-**Re-evaluación tras la fase 1:** sin violaciones nuevas. El modelo agrega dos tablas (`seller_lockout`, `seller_biometric_key`) que salen directo de la spec (bloqueo por caja, US6), no de una preferencia técnica.
+**Re-evaluación tras la fase 1:** sin violaciones nuevas. El modelo agrega tres tablas (`seller_lockout`, `seller_pin_failure`, `seller_biometric_key`) y dos columnas del bloqueo global en `seller_credential`, que salen directo de la spec (bloqueo por caja y en todas, US6), no de una preferencia técnica.
 
 ## Project Structure
 

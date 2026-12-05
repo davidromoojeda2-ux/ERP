@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.7.3 (añade el motor de remuneraciones, la autenticación del vendedor en cada venta y la comisión ganada individual; en 1.3, perfiles configurables en `identity` (ADR-014), componentes reutilizables, buenas prácticas y el bloqueo del vendedor por caja; en 1.4, el módulo `marketing` con leads por canal y bots de IA (§13, ADR-016); en 1.5, despliegue en la nube con Dokploy, Traefik con réplicas, base gestionada, MongoDB e imágenes construidas en GitHub (ADR-015); en 1.5.1, vencimiento de la reserva en §2.4; en 1.6, el evento `CampaignChanged` y el SLA de prioridad en `marketing.assignment_rule`; en 1.6.1, §12 enlaza los ADR 001 a 012 ya redactados; en 1.7, Angular Material y CDK en la librería `ui` (ADR-008) y, en §2.4, esquema `platform`, índices obligatorios y procedimientos almacenados para consultas (ADR-009); en 1.7.1, identificación del cliente sin consulta externa: validación local e ingreso manual más lectura del DNI con la cámara (§10, ADR-017); en 1.7.2, WAF con el plugin Coraza de Traefik y el OWASP CRS (§3.4, ADR-018) y, en §10, Claude como proveedor del LLM del bot de leads y un solo número de WhatsApp para el bot y los avisos transaccionales (ADR-016); en 1.7.3, ADR-004 y ADR-005 aceptados: base propia de Keycloak, sesión del POS de 12 h y sincronización autenticada por el dispositivo (§3.1), sin sincronización local entre dispositivos (§4.3), versión de esquema por operación y hora del dispositivo (§4.4)) |
+| Versión | 1.7.4 (añade el motor de remuneraciones, la autenticación del vendedor en cada venta y la comisión ganada individual; en 1.3, perfiles configurables en `identity` (ADR-014), componentes reutilizables, buenas prácticas y el bloqueo del vendedor por caja; en 1.4, el módulo `marketing` con leads por canal y bots de IA (§13, ADR-016); en 1.5, despliegue en la nube con Dokploy, Traefik con réplicas, base gestionada, MongoDB e imágenes construidas en GitHub (ADR-015); en 1.5.1, vencimiento de la reserva en §2.4; en 1.6, el evento `CampaignChanged` y el SLA de prioridad en `marketing.assignment_rule`; en 1.6.1, §12 enlaza los ADR 001 a 012 ya redactados; en 1.7, Angular Material y CDK en la librería `ui` (ADR-008) y, en §2.4, esquema `platform`, índices obligatorios y procedimientos almacenados para consultas (ADR-009); en 1.7.1, identificación del cliente sin consulta externa: validación local e ingreso manual más lectura del DNI con la cámara (§10, ADR-017); en 1.7.2, WAF con el plugin Coraza de Traefik y el OWASP CRS (§3.4, ADR-018) y, en §10, Claude como proveedor del LLM del bot de leads y un solo número de WhatsApp para el bot y los avisos transaccionales (ADR-016); en 1.7.3, ADR-004 y ADR-005 aceptados: base propia de Keycloak, sesión del POS de 12 h y sincronización autenticada por el dispositivo (§3.1), sin sincronización local entre dispositivos (§4.3), versión de esquema por operación y hora del dispositivo (§4.4); en 1.7.4, ADR-006, ADR-010 y ADR-012 aceptados: voz solo con reconocimiento en el dispositivo (§7.1, §7.3); job de garantías en Java sobre fechas guardadas e indexadas, garantías de solo lectura sin avisos ni alertas (§2.3, §2.4, §5.2, §5.3, §10); límite global de 8 PIN de vendedor fallidos en 24 h entre todas las cajas (§2.3, §2.4, §3.3)) |
 | Fecha | 5 de diciembre de 2026 |
 | Requisitos | `01-especificacion-tecnica.md` |
 | Diagramas | `uml/` (PlantUML) |
@@ -102,12 +102,11 @@ inventory/
 | `SaleConfirmed` | sales | inventory, warranty, invoicing, finance, reports, compensation |
 | `SaleReturned` / `SaleVoided` | sales | inventory, warranty (anular/ajustar), invoicing (nota de crédito), compensation (reversión) |
 | `ServiceOrderOpened/Closed` | service | warranty (pausa/extensión), inventory (estado de unidad), compensation (comisión del técnico al cerrar) |
-| `WarrantyExpiring` | warranty | notifications |
 | `InvoiceRejected` | invoicing | notifications, pos |
 | `PayPeriodClosed` | compensation | finance (provisión de remuneraciones), notifications, audit |
 | `CommissionAccrued` | compensation | notifications (aviso al vendedor con el monto ganado en esa venta), reports |
 | `SellerVerified` / `SellerVerificationFailed` | identity | audit (sin PIN, hash ni firma) |
-| `SellerLocked` | identity | audit, notifications (push a los supervisores de la sucursal) |
+| `SellerLocked` (alcance `DEVICE` o `GLOBAL`) | identity | audit, notifications (push a los supervisores de la sucursal; si es global, también a las cajas de sus sucursales) |
 | `SellerUnlocked` | identity | audit |
 | `CampaignChanged` | marketing | audit (antes, después y motivo), notifications (solo el cierre automático por fin de vigencia, al creador de la campaña) |
 | `LeadCaptured` | marketing | reports, audit (sin el contenido de la conversación) |
@@ -127,7 +126,7 @@ Se publican con **Spring Modulith Events** (registro persistente = outbox transa
 - PostgreSQL con migraciones Flyway; un esquema por módulo (`inventory.*`, `sales.*`…) para reforzar límites (ADR-009). Las tablas técnicas compartidas (outbox de Spring Modulith, bloqueos de jobs, historial de Flyway) van en el esquema `platform`, nunca en `public`.
 - Sin claves foráneas entre esquemas: un módulo guarda el id del dato de otro y lo valida por su API pública o por eventos. Las lecturas entre módulos (`reports` incluido) usan solo vistas o funciones que el módulo dueño publica.
 - Índices obligatorios: cada consulta nueva de lista, búsqueda, filtro u orden llega con su índice en la misma migración (ids de otros módulos, claves naturales únicas, `branch_id` con los filtros habituales, `row_version`, índices parciales por estado y `pg_trgm` para buscar productos). Las consultas críticas de RNF-01 se prueban con `EXPLAIN`.
-- Procedimientos y funciones almacenadas (PL/pgSQL), vistas y vistas materializadas para lecturas pesadas y procesos masivos (kárdex valorizado, reportes, paneles, materialización de garantías). Viven en el esquema del módulo dueño, se versionan con Flyway y se usan por un puerto de salida. Las reglas de negocio y las escrituras de los casos de uso siguen en el dominio Java.
+- Procedimientos y funciones almacenadas (PL/pgSQL), vistas y vistas materializadas para lecturas pesadas y procesos masivos (kárdex valorizado, reportes y paneles, incluido el de garantías). Viven en el esquema del módulo dueño, se versionan con Flyway y se usan por un puerto de salida. Las reglas de negocio y las escrituras de los casos de uso siguen en el dominio Java.
 - Claves UUIDv7; códigos legibles aparte (`OC-2027-000123`, `OS-2027-000045`).
 - Bloqueo optimista (`@Version`) en agregados; `SELECT … FOR UPDATE` al reservar unidades serializadas; la reserva vence a los 15 min (parámetro, RF-INV-08).
 - Columna `row_version` (bigint secuencial global) en tablas replicadas a dispositivos para sincronización incremental.
@@ -150,11 +149,12 @@ Modelo de datos principal (extracto; diagrama de clases en `uml/04-clases-domini
 | `identity.profile_permission` | profile_id, permission_code |
 | `identity.profile_limit` | profile_id, limit_type (`DISCOUNT_PCT/VOID_AMOUNT/RETURN_AMOUNT/PO_APPROVAL_AMOUNT`), value |
 | `identity.user_profile` | user_id, profile_id, branch_id, assigned_by, assigned_at |
-| `identity.seller_credential` | user_id, pin_hash (Argon2id, formato PHC), badge_qr_id?, rotated_at |
-| `identity.seller_lockout` | user_id + device_id (PK), failed_attempts (0..5), locked_at?, unlocked_at?, unlocked_by?, unlock_reason? (el bloqueo es por vendedor y caja) |
+| `identity.seller_credential` | user_id, pin_hash (Argon2id, formato PHC), badge_qr_id?, rotated_at, global_locked_at?, global_unlocked_at? (bloqueo en todas las cajas, ADR-012) |
+| `identity.seller_lockout` | user_id + device_id (PK), failed_attempts (0..5), locked_at?, unlocked_at?, unlocked_by?, unlock_reason? (bloqueo por vendedor y caja; el global va en `seller_credential`) |
+| `identity.seller_pin_failure` | id, user_id, device_id, failed_at, offline (bool) (fallos para el límite global de 24 h; índice (user_id, failed_at); se purgan a los 30 días y la auditoría guarda el registro permanente) |
 | `identity.seller_verification` | id, user_id, branch_id, device_id, sale_draft_hash, method, verified_at, expires_at, used_by_sale_id?, offline (bool), device_signature? |
 | `identity.seller_biometric_key` | user_id + device_id (PK), public_key (EC P-256), registered_at, revoked_at? (solo en el teléfono asignado al vendedor) |
-| `warranty.warranty` | id, type (`SALE/SUPPLIER/REPAIR`), unit_id, sale_id?, policy_snapshot (jsonb), starts_on, ends_on, extension_days, status |
+| `warranty.warranty` | id, type (`SALE/SUPPLIER/REPAIR`), unit_id, sale_id?, policy_snapshot (jsonb), starts_on, ends_on, expiring_on (= ends_on − umbral de la política; ambas fechas las calcula el dominio Java), extension_days, status (materializado; índices parciales sobre `ends_on` y `expiring_on` para `VIGENTE` y `POR_VENCER`, ADR-010) |
 | `warranty.claim` | id, warranty_id, service_order_id, opened_at, closed_at, resolution |
 | `invoicing.contingency_block` | id, device_id, series, from_number, to_number, next_number, status |
 | `sync.inbound_operation` | idempotency_key (PK), device_id, type, payload_hash, status, result, received_at |
@@ -253,7 +253,9 @@ Diagrama: `uml/05-secuencia-venta-pos.puml`.
 - Al sincronizar, el servidor valida la firma, que el vendedor estuviera activo, asignado a la sucursal y con `sale:attribute` en `verifiedAt` y que la constancia no se haya usado antes. Si algo falla, la venta se aplica (el cliente ya pagó), pero la atribución va a la bandeja de conflictos y no genera comisión hasta que gerencia la resuelva.
 
 **Controles:**
-- 5 PIN fallidos seguidos bloquean a ese vendedor en esa caja (`identity.seller_lockout`; en otra caja puede seguir vendiendo). El desbloqueo lo hace un supervisor con `seller_lockout:unlock` y autorización CU-09, o el propio vendedor con un login completo. Cada fallo publica `SellerVerificationFailed`; el bloqueo, `SellerLocked` (aviso push a los supervisores); el desbloqueo, `SellerUnlocked`. Sin conexión, la caja lleva su propio contador y lo sincroniza con `SELLER_PIN_ATTEMPT`.
+- 5 PIN fallidos seguidos bloquean a ese vendedor en esa caja (`identity.seller_lockout`; en otra caja puede seguir vendiendo). El desbloqueo lo hace un supervisor con `seller_lockout:unlock` y autorización CU-09, o el propio vendedor con un login completo.
+- **Límite global (ADR-012):** 8 PIN fallidos en 24 h sumando todas las cajas (`identity.seller_pin_failure`) bloquean al vendedor en todas (`seller_credential.global_locked_at`). Un acierto reinicia el contador de la caja, pero no borra esos fallos. Solo lo levanta el propio vendedor con un login completo, y desde ahí cuentan solo los fallos nuevos; un supervisor no puede levantarlo. Las cajas lo reciben en el pull de `branch_sellers` (`globallyLocked`) y por push; una caja sin conexión lo aplica al reconectar, y una venta que atribuyó al vendedor después de la hora del bloqueo va a la bandeja de conflictos.
+- Cada fallo publica `SellerVerificationFailed`; cada bloqueo, `SellerLocked` con su alcance (`DEVICE` o `GLOBAL`; aviso push a los supervisores); el desbloqueo, `SellerUnlocked`. Sin conexión, la caja lleva su propio contador y sube cada intento con `SELLER_PIN_ATTEMPT`, que también cuenta para el límite global con la hora del intento.
 - El teclado del PIN es numérico, aleatorio opcional y sin eco; el PIN no se acepta por voz.
 - Cada autenticación queda en la auditoría con quién, método, hora, dispositivo y venta.
 - Cambiar la atribución de una venta confirmada requiere `sale_seller:change` (gerencia), motivo y aviso a los vendedores afectados; mueve la comisión con entradas negativas y positivas en el periodo actual.
@@ -350,6 +352,7 @@ Diagramas: `uml/08-estado-garantia.puml`, `uml/04-clases-dominio.puml`.
 ### 5.2 Cálculo
 ```text
 ends_on        = starts_on + months(policy.store_months) + extension_days
+expiring_on    = ends_on − policy.expiring_threshold_days
 days_remaining = ends_on − today (America/Lima)
 status         = ANULADA     si la venta fue devuelta
                | EN_RECLAMO  si hay un reclamo abierto
@@ -359,12 +362,15 @@ status         = ANULADA     si la venta fue devuelta
 ```
 - `extension_days` se suma al cerrar un reclamo si `extend_on_repair = true` (días entre apertura y cierre).
 - Al reemplazar la unidad, la garantía se transfiere a la nueva unidad con la fecha de fin restante (o se reinicia, según política).
-- El estado se calcula al consultar (siempre correcto) y además se materializa con un job diario 02:00 para alertas y paneles.
+- **Una sola regla, en Java (ADR-010).** El dominio calcula y guarda `ends_on` y `expiring_on` al crear la garantía, al extenderla, al transferirla y al cerrar un reclamo. La consulta puntual (POS, web) calcula el estado al leer con esa función; la app sin conexión aplica la misma regla en Kotlin sobre las fechas de su caché, y las dos pasan los mismos casos de prueba compartidos.
+- **Job diario 02:00 (America/Lima), en Java** con bloqueo entre réplicas (ShedLock, tabla en `platform`). Pasa la fecha de hoy a dos `UPDATE` por conjunto en PostgreSQL que solo comparan fechas guardadas: `VIGENTE`/`POR_VENCER` → `VENCIDA` si `ends_on < hoy`, y `VIGENTE` → `POR_VENCER` si `expiring_on ≤ hoy`, cada uno con su índice parcial. `RETURNING` solo da los conteos para las métricas del job; no publica eventos ni alertas (§5.3). Al terminar, refresca con `REFRESH … CONCURRENTLY` la vista materializada del panel.
+- Si un día el job no corre, la corrida siguiente se pone al día (compara con `<` y `≤`); correrlo dos veces el mismo día no cambia nada.
+- Los eventos que cambian el estado al momento (reclamo abierto o cerrado, devolución, reemplazo) actualizan el estado y las fechas en la misma transacción.
 
-### 5.3 Alertas
-- Interna: garantías de **proveedor** por vencer sobre unidades en stock, en servicio o con reclamo → RMA a tiempo.
-- Cliente (con consentimiento): aviso 30 días antes del fin; ofrecer extensión de garantía o mantenimiento (oportunidad comercial).
-- Panel: por vencer, en reclamo, tiempo medio de resolución, tasa de fallas por marca/modelo/proveedor.
+### 5.3 Consulta, listados y panel (solo lectura)
+- **Sin avisos ni alertas** (decidido el 2026-12-05, ADR-010): el sistema no envía avisos al cliente (vencimiento u ofertas de extensión) ni alertas internas. El cliente consulta su garantía en la tienda (CU-05) y, más adelante, en la web (RF-WAR-12).
+- Garantías de **proveedor** por vencer (RF-WAR-08): listado de solo lectura con filtros por estado, proveedor, sucursal y situación de la unidad (en stock, en servicio o con reclamo), para tramitar el RMA a tiempo.
+- Panel: por vencer, en reclamo, tiempo medio de resolución, tasa de fallas por marca/modelo/proveedor. Los conteos por estado salen de la vista materializada que refresca el job.
 
 ---
 
@@ -447,7 +453,7 @@ Diagrama: `uml/07-secuencia-comando-voz.puml`.
 ### 7.1 Arquitectura en la app
 ```text
 Botón "pulsar para hablar"
-   └─▶ SpeechRecognizer (Android, idioma es-PE/es-419, preferir reconocimiento en el dispositivo)
+   └─▶ SpeechRecognizer (Android, idioma es-PE/es-419, solo reconocimiento en el dispositivo)
          └─▶ texto + alternativas (n-best)
                └─▶ VoiceCommandParser (gramática local, determinista)
                      ├─ normaliza números ("dos" → 2, "ciento veintiocho" → 128)
@@ -456,9 +462,9 @@ Botón "pulsar para hablar"
                            └─▶ ProductMatcher (búsqueda difusa local: FTS4 + sinónimos + trigramas)
                                  └─▶ CommandExecutor → ViewModel del POS (mismas acciones que la UI táctil)
 ```
-- **Sin LLM en la ruta crítica**: la gramática es rápida, funciona sin conexión y es predecible. En la fase 2 se añade un intérprete con LLM solo para frases que la gramática no entienda, y solo en línea.
+- **Sin LLM en la ruta crítica**: la gramática es rápida, funciona sin conexión y es predecible. En el Sprint 19 (RF-VOZ-11) se añade un intérprete con Claude (ADR-016) solo para las frases que la gramática no entienda y solo con conexión: recibe el texto transcrito, nunca el audio, devuelve una intención del catálogo de §7.2 y nada se ejecuta sin el "Entendí: …" ni sin las confirmaciones táctiles de RN-09.
 - Diccionario de sinónimos editable desde el ERP ("tipo c" = "USB-C", "cel" = "celular", nombres comerciales de modelos).
-- Si el reconocimiento en el dispositivo no está disponible, se usa el reconocedor estándar (en línea) y se informa.
+- **Solo en el dispositivo (ADR-006):** nunca se usa el reconocedor en línea. Si el equipo no tiene el paquete de voz en español sin conexión, o tiene Android 12 o anterior, el micrófono no aparece, la caja se usa con la pantalla táctil y la pantalla de Inicio lo indica.
 
 ### 7.2 Gramática inicial
 | Intención | Ejemplos | Acción | Confirmación |
@@ -477,7 +483,7 @@ Botón "pulsar para hablar"
 
 ### 7.3 UX y privacidad
 - Indicador visual de escucha, transcripción en vivo y "Entendí: Agregar 2 × Cargador USB-C 25W" antes de ejecutar.
-- Audio no se graba ni se envía al servidor; solo se registra la intención ejecutada en la auditoría.
+- El audio no se graba ni sale de la tablet, ni hacia el servidor ni hacia un reconocedor en línea; solo se registra la intención ejecutada en la auditoría.
 - Ruido de tienda: recomendar auriculares con micrófono para cajas de alto tráfico; umbral de confianza configurable.
 - Conjunto de evaluación de 200 frases reales grabadas en el piloto para medir RNF-03.
 
@@ -531,7 +537,7 @@ Botón "pulsar para hablar"
 | OSE/PSE | Adapter + Strategy por proveedor; envío asíncrono con outbox y reintentos (Resilience4j) | Seleccionar proveedor en Sprint 7 (ADR-007) |
 | Terminal de tarjetas | Independiente (autónomo con SIM); registro manual del voucher | Integración directa en fase posterior si el proveedor ofrece SDK |
 | Billeteras QR | Registro con verificación manual o por API del banco si existe | |
-| Correo / WhatsApp | Adapter; WhatsApp Business API para comprobantes y avisos de garantía/servicio, con el mismo número que el bot de leads (ADR-016) | Consentimiento del cliente; fuera de la ventana de 24 h, solo plantillas de utilidad aprobadas |
+| Correo / WhatsApp | Adapter; WhatsApp Business API para comprobantes y avisos de servicio técnico (sin avisos de garantía, ADR-010), con el mismo número que el bot de leads (ADR-016) | Consentimiento del cliente; fuera de la ventana de 24 h, solo plantillas de utilidad aprobadas |
 | WhatsApp Cloud API (conversacional) | Webhook entrante en `channels.webhooks` (firma `X-Hub-Signature-256`, idempotencia por id de mensaje); respuestas por `ConversationGateway` en `marketing` | Ventana de 24 h; fuera de ella, solo plantillas aprobadas con consentimiento (RN-33). Un solo número para el bot y los avisos transaccionales (ADR-016): calidad y límites de envío compartidos; las respuestas a un aviso entran como conversación en `marketing` |
 | Meta Graph API (Messenger, Instagram Direct, Lead Ads) | Webhooks de páginas y de `leadgen`; lectura del formulario con un token de usuario del sistema | App de Meta verificada y con permisos aprobados desde el Sprint 1 (ADR-016) |
 | TikTok for Business (Lead Generation) | Webhook o descarga programada de leads de formularios; mensajería solo si la API está disponible en Perú | App de TikTok en revisión desde el Sprint 1 |
@@ -581,13 +587,13 @@ Rige ADR-015 (aceptado el 2026-12-04); diagrama `uml/14-despliegue-nube.puml`.
 | 003 | [Kotlin nativo + Compose para la app](adr/ADR-003-kotlin-compose-app.md) | Aceptada (negocio) |
 | 004 | [Keycloak como proveedor de identidad; BFF para web](adr/ADR-004-keycloak-bff.md) | Aceptada (2026-12-05) |
 | 005 | [Offline-first en la app con sincronización por operaciones idempotentes](adr/ADR-005-offline-first-operaciones-idempotentes.md) | Aceptada (2026-12-05) |
-| 006 | [Gramática local para comandos de voz; LLM solo como respaldo en línea (fase 2)](adr/ADR-006-voz-gramatica-local.md) | Propuesta |
+| 006 | [Reconocimiento de voz solo en el dispositivo y gramática local; el intérprete con LLM de RF-VOZ-11 recibe solo texto](adr/ADR-006-voz-gramatica-local.md) | Aceptada (2026-12-05) |
 | 007 | [Proveedor OSE/PSE y estrategia de contingencia](adr/ADR-007-ose-pse-contingencia.md) | Pendiente (Sprint 7) |
 | 008 | [Angular Material y Angular CDK como kit de componentes, envueltos en la librería compartida `ui`](adr/ADR-008-angular-material-libreria-ui.md) | Aceptada (2026-12-05) |
 | 009 | [Esquema por módulo en PostgreSQL, con índices obligatorios y procedimientos almacenados para optimizar consultas](adr/ADR-009-esquema-por-modulo-postgresql.md) | Aceptada (2026-12-05) |
-| 010 | [Estado de garantía calculado al leer + materializado diario](adr/ADR-010-estado-garantia-calculado-materializado.md) | Propuesta |
+| 010 | [Estado de garantía calculado al leer y materializado a diario por un job en Java sobre PostgreSQL; garantías de solo lectura, sin avisos ni alertas](adr/ADR-010-estado-garantia-calculado-materializado.md) | Aceptada (2026-12-05) |
 | 011 | [Remuneraciones: esquemas fijo, porcentaje o mixto; políticas de comisión como datos versionados; devengos solo de inserción; planilla legal fuera del ERP](adr/ADR-011-remuneraciones-esquemas-politicas.md) | Propuesta (validar con contador) |
-| 012 | [Autenticación del vendedor en cada venta con PIN propio (o biometría en su teléfono), verificación de un solo uso ligada al carrito y constancia firmada en contingencia](adr/ADR-012-autenticacion-vendedor-cada-venta.md) | Propuesta |
+| 012 | [Autenticación del vendedor en cada venta con PIN propio (o biometría en su teléfono), verificación de un solo uso ligada al carrito y constancia firmada en contingencia; límite global de 8 PIN fallidos en 24 h](adr/ADR-012-autenticacion-vendedor-cada-venta.md) | Aceptada (2026-12-05) |
 | 013 | [Desarrollo guiado por especificaciones con GitHub Spec Kit](adr/ADR-013-spec-driven-development-spec-kit.md) | Aceptada |
 | 014 | [Perfiles configurables con permisos por módulo y acción en `identity`; Keycloak solo autentica](adr/ADR-014-perfiles-configurables.md) | Aceptada |
 | 015 | [Despliegue en la nube con Dokploy y balanceo; la tienda opera sin internet solo con la app (nodo local diferido)](adr/ADR-015-despliegue-nube-dokploy.md) | Aceptada |

@@ -19,7 +19,7 @@ Cajero -> APP : registra venta (datos locales)
 APP -> ROOM : verificar unidad DISPONIBLE en la sucursal
 APP -> ROOM : tomar número del bloque de contingencia
 Vendedor -> APP : elige su nombre + PIN de vendedor
-APP -> ROOM : verificar PIN contra hash Argon2id local\n(5 fallos: vendedor bloqueado en el dispositivo)
+APP -> ROOM : verificar PIN contra hash Argon2id local\n(5 fallos: bloqueado en el dispositivo;\nel bloqueo global llega en el pull)
 APP -> APP : constancia {userId, method, verifiedAt,\nsaleDraftHash} firmada con la clave del dispositivo
 APP -> ROOM : guardar SALE_CREATED\n(idempotencyKey UUIDv7, offline = true,\nvendedores con su constancia)
 APP -> ROOM : marcar unidad VENDIDO (local)
