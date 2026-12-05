@@ -13,7 +13,7 @@ participant "Event Registry\n(outbox)" as EVT
 participant "compensation" as CMP
 participant "warranty" as WAR
 participant "invoicing" as IVC
-participant "OSE / PSE" as OSE
+participant "OSE" as OSE
 
 Cajero -> APP : escanea código de barras
 APP -> ROOM : buscar producto
@@ -92,6 +92,7 @@ APP -> Vendedor : "Ganaste S/ 28.11 con esta venta"\n(aviso discreto o en su tel
 EVT -> WAR : SaleConfirmed
 WAR -> WAR : crear Warranty(SALE)\nstartsOn = fecha de entrega\nendsOn = startsOn + storeMonths
 EVT -> IVC : SaleConfirmed
+IVC -> IVC : XML UBL 2.1 firmado con el\ncertificado de TechStore (ADR-007)
 IVC -> OSE : enviar boleta (asíncrono, reintentos)
 OSE --> IVC : CDR aceptado
 IVC -> APP : push "comprobante aceptado" (FCM)
