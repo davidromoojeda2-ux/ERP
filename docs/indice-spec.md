@@ -14,7 +14,7 @@ No leas este índice completo ni los documentos completos:
 
 ## Mapa de secciones
 
-### `docs/01-especificacion-tecnica.md` (702 líneas)
+### `docs/01-especificacion-tecnica.md` (703 líneas)
 
 | Líneas | Sección |
 |---|---|
@@ -40,43 +40,43 @@ No leas este índice completo ni los documentos completos:
 | 256–283 |   3.11 Personal y remuneraciones (REM) |
 | 284–315 |   3.12 Marketing y leads por canal con bots de IA (MKT) — str… |
 | 316–327 |   3.13 Fases posteriores (resumen) |
-| 328–362 | 4. Requisitos no funcionales |
-| 363–539 | 5. Casos de uso |
-| 367–376 |   CU-01 Vender en el POS (en línea) |
-| 377–386 |   CU-02 Vender en modo contingencia |
-| 387–394 |   CU-03 Venta por comandos de voz |
-| 395–397 |   CU-04 Recibir mercadería con series |
-| 398–400 |   CU-05 Consultar garantía |
-| 401–403 |   CU-06 Registrar reclamo de garantía |
-| 404–406 |   CU-07 Actualización diaria de estados de garantía |
-| 407–409 |   CU-08 Iniciar sesión y autorizar |
-| 410–412 |   CU-09 Autorización de supervisor |
-| 413–415 |   CU-10 Abrir y cerrar caja |
-| 416–418 |   CU-11 Transferir y contar inventario |
-| 419–421 |   CU-12 Resolver conflictos de sincronización |
-| 422–424 |   CU-13 Consultar proyecciones en la app |
-| 425–427 |   CU-14 Gestionar orden de servicio |
-| 428–437 |   CU-15 Configurar el esquema de remuneración |
-| 438–448 |   CU-16 Liquidar remuneraciones del periodo |
-| 449–458 |   CU-17 Autenticar al vendedor de la venta |
-| 459–467 |   CU-18 Consultar mis comisiones |
-| 468–477 |   CU-19 Administrar perfiles y permisos |
-| 478–487 |   CU-20 Atender un lead con el bot de IA |
-| 488–497 |   CU-21 Tomar, atender y convertir un lead |
-| 498–507 |   CU-22 Gestionar una campaña y medir sus resultados |
-| 508–517 |   CU-23 Separar un producto con adelanto desde el bot |
-| 518–527 |   CU-24 Segmentar contactos y hacer remarketing |
-| 528–539 |   CU-25 Gestionar el stock mínimo y atender los avisos de sto… |
-| 540–588 | 6. Reglas de negocio |
-| 589–681 | 7. Plan de entregas, prioridades y calendario |
-| 591–601 |   7.1 Fases (prioridad: sistema interno primero) |
-| 602–642 |   7.2 Calendario detallado |
-| 643–666 |   7.2.1 Stream H: marketing y leads con bots de IA (paralelo… |
-| 667–676 |   7.3 Hitos y criterios de aceptación de la Fase 1 |
-| 677–681 |   7.4 Definición de terminado |
-| 682–702 | 8. Matriz de trazabilidad (extracto) |
+| 328–363 | 4. Requisitos no funcionales |
+| 364–540 | 5. Casos de uso |
+| 368–377 |   CU-01 Vender en el POS (en línea) |
+| 378–387 |   CU-02 Vender en modo contingencia |
+| 388–395 |   CU-03 Venta por comandos de voz |
+| 396–398 |   CU-04 Recibir mercadería con series |
+| 399–401 |   CU-05 Consultar garantía |
+| 402–404 |   CU-06 Registrar reclamo de garantía |
+| 405–407 |   CU-07 Actualización diaria de estados de garantía |
+| 408–410 |   CU-08 Iniciar sesión y autorizar |
+| 411–413 |   CU-09 Autorización de supervisor |
+| 414–416 |   CU-10 Abrir y cerrar caja |
+| 417–419 |   CU-11 Transferir y contar inventario |
+| 420–422 |   CU-12 Resolver conflictos de sincronización |
+| 423–425 |   CU-13 Consultar proyecciones en la app |
+| 426–428 |   CU-14 Gestionar orden de servicio |
+| 429–438 |   CU-15 Configurar el esquema de remuneración |
+| 439–449 |   CU-16 Liquidar remuneraciones del periodo |
+| 450–459 |   CU-17 Autenticar al vendedor de la venta |
+| 460–468 |   CU-18 Consultar mis comisiones |
+| 469–478 |   CU-19 Administrar perfiles y permisos |
+| 479–488 |   CU-20 Atender un lead con el bot de IA |
+| 489–498 |   CU-21 Tomar, atender y convertir un lead |
+| 499–508 |   CU-22 Gestionar una campaña y medir sus resultados |
+| 509–518 |   CU-23 Separar un producto con adelanto desde el bot |
+| 519–528 |   CU-24 Segmentar contactos y hacer remarketing |
+| 529–540 |   CU-25 Gestionar el stock mínimo y atender los avisos de sto… |
+| 541–589 | 6. Reglas de negocio |
+| 590–682 | 7. Plan de entregas, prioridades y calendario |
+| 592–602 |   7.1 Fases (prioridad: sistema interno primero) |
+| 603–643 |   7.2 Calendario detallado |
+| 644–667 |   7.2.1 Stream H: marketing y leads con bots de IA (paralelo… |
+| 668–677 |   7.3 Hitos y criterios de aceptación de la Fase 1 |
+| 678–682 |   7.4 Definición de terminado |
+| 683–703 | 8. Matriz de trazabilidad (extracto) |
 
-### `docs/02-diseno-sistema.md` (749 líneas)
+### `docs/02-diseno-sistema.md` (768 líneas)
 
 | Líneas | Sección |
 |---|---|
@@ -113,32 +113,33 @@ No leas este índice completo ni los documentos completos:
 | 463–478 |   7.1 Arquitectura en la app |
 | 479–493 |   7.2 Gramática inicial |
 | 494–501 |   7.3 UX y privacidad |
-| 502–524 | 8. App Kotlin (POS, inventario, proyecciones) |
-| 525–543 | 9. Web Angular (ERP / back-office) |
-| 544–562 | 10. Integraciones |
-| 563–591 | 11. Despliegue, operación y calidad |
-| 580–591 |   11.1 Buenas prácticas de código (RNF-23, RNF-24) |
-| 592–615 | 12. Registro de decisiones (ADRs en docs/adr/) |
-| 616–713 | 13. Marketing y leads con bots de IA (stream H, ADR-016) |
-| 620–642 |   13.1 Piezas |
-| 643–649 |   13.2 Flujo de un mensaje |
-| 650–657 |   13.3 Bot: salvaguardas y evaluación |
-| 658–662 |   13.4 Asignación y SLA |
-| 663–668 |   13.5 Atribución |
-| 669–676 |   13.6 Pantallas |
-| 677–684 |   13.7 Proyección: canal web y tienda física (fuera del MVP) |
-| 685–693 |   13.8 Seguridad, privacidad y costos |
-| 694–702 |   13.9 Separaciones con adelanto (CU-23) |
-| 703–713 |   13.10 Contactos, clasificación y remarketing (CU-24) |
-| 714–749 | 14. Stock mínimo, avisos de stock bajo y sugerencias (RF-IN… |
-| 717–721 |   14.1 Mínimo y disponible |
-| 722–728 |   14.2 Detección y aviso |
-| 729–732 |   14.3 Push y resumen diario (notifications) |
-| 733–743 |   14.4 Sugerencias (reports, RF-INV-11) |
-| 744–746 |   14.5 Sin movimiento |
-| 747–749 |   14.6 Pantallas y contratos |
+| 502–525 | 8. App Kotlin (POS, inventario, proyecciones) |
+| 526–544 | 9. Web Angular (ERP / back-office) |
+| 545–563 | 10. Integraciones |
+| 564–610 | 11. Despliegue, operación y calidad |
+| 581–590 |   11.1 Buenas prácticas de código (RNF-23, RNF-24) |
+| 591–610 |   11.2 Validación en dos capas (RNF-29) |
+| 611–634 | 12. Registro de decisiones (ADRs en docs/adr/) |
+| 635–732 | 13. Marketing y leads con bots de IA (stream H, ADR-016) |
+| 639–661 |   13.1 Piezas |
+| 662–668 |   13.2 Flujo de un mensaje |
+| 669–676 |   13.3 Bot: salvaguardas y evaluación |
+| 677–681 |   13.4 Asignación y SLA |
+| 682–687 |   13.5 Atribución |
+| 688–695 |   13.6 Pantallas |
+| 696–703 |   13.7 Proyección: canal web y tienda física (fuera del MVP) |
+| 704–712 |   13.8 Seguridad, privacidad y costos |
+| 713–721 |   13.9 Separaciones con adelanto (CU-23) |
+| 722–732 |   13.10 Contactos, clasificación y remarketing (CU-24) |
+| 733–768 | 14. Stock mínimo, avisos de stock bajo y sugerencias (RF-IN… |
+| 736–740 |   14.1 Mínimo y disponible |
+| 741–747 |   14.2 Detección y aviso |
+| 748–751 |   14.3 Push y resumen diario (notifications) |
+| 752–762 |   14.4 Sugerencias (reports, RF-INV-11) |
+| 763–765 |   14.5 Sin movimiento |
+| 766–768 |   14.6 Pantallas y contratos |
 
-### `docs/03-plan-orquestacion.md` (342 líneas)
+### `docs/03-plan-orquestacion.md` (343 líneas)
 
 | Líneas | Sección |
 |---|---|
@@ -147,21 +148,21 @@ No leas este índice completo ni los documentos completos:
 | 63–115 | 3. Flujos de trabajo paralelos (workstreams) |
 | 76–87 |   3.1 Ritmo dentro de un sprint |
 | 88–115 |   3.2 Camino crítico de la Fase 1 |
-| 116–164 | 4. Definición de "historia lista para agente" |
-| 148–164 |   4.1 Especificación en el repositorio con Spec Kit (ADR-013) |
-| 165–287 | 5. Agentes y herramientas |
-| 167–185 |   5.1 Subagentes especializados (.claude/agents/) |
-| 186–203 |   5.2 Comandos/skills de andamiaje |
-| 204–212 |   5.3 Hooks y guardas automáticas (.claude/settings.json + CI) |
-| 213–223 |   5.3.1 Versionado y commits |
-| 224–228 |   5.3.2 Avisos |
-| 229–236 |   5.4 Servidores MCP útiles para el desarrollo |
-| 237–261 |   5.5 Orquestación de sesiones paralelas |
-| 262–287 |   5.6 Pruebas de navegador con Playwright (Python) |
-| 288–303 | 6. Aceleradores técnicos |
-| 304–316 | 7. Plan de arranque (Sprints 1–2) |
-| 317–330 | 8. Métricas de la orquestación |
-| 331–342 | 9. Riesgos de acelerar con agentes y cómo controlarlos |
+| 116–165 | 4. Definición de "historia lista para agente" |
+| 149–165 |   4.1 Especificación en el repositorio con Spec Kit (ADR-013) |
+| 166–288 | 5. Agentes y herramientas |
+| 168–186 |   5.1 Subagentes especializados (.claude/agents/) |
+| 187–204 |   5.2 Comandos/skills de andamiaje |
+| 205–213 |   5.3 Hooks y guardas automáticas (.claude/settings.json + CI) |
+| 214–224 |   5.3.1 Versionado y commits |
+| 225–229 |   5.3.2 Avisos |
+| 230–237 |   5.4 Servidores MCP útiles para el desarrollo |
+| 238–262 |   5.5 Orquestación de sesiones paralelas |
+| 263–288 |   5.6 Pruebas de navegador con Playwright (Python) |
+| 289–304 | 6. Aceleradores técnicos |
+| 305–317 | 7. Plan de arranque (Sprints 1–2) |
+| 318–331 | 8. Métricas de la orquestación |
+| 332–343 | 9. Riesgos de acelerar con agentes y cómo controlarlos |
 
 ### `docs/04-direccion-visual-v2.md` (79 líneas)
 
@@ -175,7 +176,7 @@ No leas este índice completo ni los documentos completos:
 | 67–73 | Principios |
 | 74–79 | Revisión frente al brief (antes de construir) |
 
-## IDs definidos en `docs/01-especificacion-tecnica.md` (240)
+## IDs definidos en `docs/01-especificacion-tecnica.md` (241)
 
 Para leer la definición: `Read` en la línea indicada (una fila de tabla o el título del CU).
 
@@ -422,83 +423,84 @@ Para leer la definición: `Read` en la línea indicada (una fila de tabla o el t
 | RNF-26 | 357 | Calidad del bot: En el conjunto de evaluación de 200 conver… |
 | RNF-27 | 358 | Privacidad, seguridad y costo del canal: Ley 29733: aviso d… |
 | RNF-28 | 359 | Separaciones con adelanto: Verificación del adelanto ≤ 15 m… |
+| RNF-29 | 360 | Validación en dos capas: Todo dato que entra al sistema se… |
 
 ### CU
 
 | ID | Línea | Resumen |
 |---|---|---|
-| CU-01 | 367 | Vender en el POS (en línea) |
-| CU-02 | 377 | Vender en modo contingencia |
-| CU-03 | 387 | Venta por comandos de voz |
-| CU-04 | 395 | Recibir mercadería con series |
-| CU-05 | 398 | Consultar garantía |
-| CU-06 | 401 | Registrar reclamo de garantía |
-| CU-07 | 404 | Actualización diaria de estados de garantía |
-| CU-08 | 407 | Iniciar sesión y autorizar |
-| CU-09 | 410 | Autorización de supervisor |
-| CU-10 | 413 | Abrir y cerrar caja |
-| CU-11 | 416 | Transferir y contar inventario |
-| CU-12 | 419 | Resolver conflictos de sincronización |
-| CU-13 | 422 | Consultar proyecciones en la app |
-| CU-14 | 425 | Gestionar orden de servicio |
-| CU-15 | 428 | Configurar el esquema de remuneración |
-| CU-16 | 438 | Liquidar remuneraciones del periodo |
-| CU-17 | 449 | Autenticar al vendedor de la venta |
-| CU-18 | 459 | Consultar mis comisiones |
-| CU-19 | 468 | Administrar perfiles y permisos |
-| CU-20 | 478 | Atender un lead con el bot de IA |
-| CU-21 | 488 | Tomar, atender y convertir un lead |
-| CU-22 | 498 | Gestionar una campaña y medir sus resultados |
-| CU-23 | 508 | Separar un producto con adelanto desde el bot |
-| CU-24 | 518 | Segmentar contactos y hacer remarketing |
-| CU-25 | 528 | Gestionar el stock mínimo y atender los avisos de stock bajo |
+| CU-01 | 368 | Vender en el POS (en línea) |
+| CU-02 | 378 | Vender en modo contingencia |
+| CU-03 | 388 | Venta por comandos de voz |
+| CU-04 | 396 | Recibir mercadería con series |
+| CU-05 | 399 | Consultar garantía |
+| CU-06 | 402 | Registrar reclamo de garantía |
+| CU-07 | 405 | Actualización diaria de estados de garantía |
+| CU-08 | 408 | Iniciar sesión y autorizar |
+| CU-09 | 411 | Autorización de supervisor |
+| CU-10 | 414 | Abrir y cerrar caja |
+| CU-11 | 417 | Transferir y contar inventario |
+| CU-12 | 420 | Resolver conflictos de sincronización |
+| CU-13 | 423 | Consultar proyecciones en la app |
+| CU-14 | 426 | Gestionar orden de servicio |
+| CU-15 | 429 | Configurar el esquema de remuneración |
+| CU-16 | 439 | Liquidar remuneraciones del periodo |
+| CU-17 | 450 | Autenticar al vendedor de la venta |
+| CU-18 | 460 | Consultar mis comisiones |
+| CU-19 | 469 | Administrar perfiles y permisos |
+| CU-20 | 479 | Atender un lead con el bot de IA |
+| CU-21 | 489 | Tomar, atender y convertir un lead |
+| CU-22 | 499 | Gestionar una campaña y medir sus resultados |
+| CU-23 | 509 | Separar un producto con adelanto desde el bot |
+| CU-24 | 519 | Segmentar contactos y hacer remarketing |
+| CU-25 | 529 | Gestionar el stock mínimo y atender los avisos de stock bajo |
 
 ### RN
 
 | ID | Línea | Resumen |
 |---|---|---|
-| RN-01 | 544 | Una unidad serializada solo puede estar en una venta confir… |
-| RN-02 | 545 | El stock no serializado no puede quedar negativo en línea… |
-| RN-03 | 546 | La garantía de venta inicia en la fecha de entrega al clien… |
-| RN-04 | 547 | Si "extender por reparación" está activo, el fin de la gara… |
-| RN-05 | 548 | Una garantía POR_VENCER es la que tiene ≤ 30 días restantes… |
-| RN-06 | 549 | Descuentos > límite del perfil requieren autorización de un… |
-| RN-07 | 550 | Las devoluciones generan nota de crédito; nunca se elimina… |
-| RN-08 | 551 | Cada dispositivo POS recibe bloques de numeración de contin… |
-| RN-09 | 552 | Los comandos de voz nunca confirman un pago, una anulación… |
-| RN-10 | 553 | Toda operación de escritura del POS lleva una clave de idem… |
-| RN-11 | 554 | El costo de una unidad serializada es el de su recepción; p… |
-| RN-12 | 555 | Los precios en USD se convierten con el tipo de cambio del… |
-| RN-13 | 556 | Cada colaborador tiene un solo esquema de remuneración vige… |
-| RN-14 | 557 | La comisión se calcula con la política vigente en la fecha… |
-| RN-15 | 558 | La base comisionable por defecto es la venta neta sin IGV y… |
-| RN-16 | 559 | Una devolución o anulación revierte la comisión en el perio… |
-| RN-17 | 560 | El reparto de una venta entre vendedores suma 100 %. |
-| RN-18 | 561 | El sueldo fijo se prorratea por días calendario trabajados… |
-| RN-19 | 562 | Si el bruto de un colaborador con jornada completa es menor… |
-| RN-20 | 563 | Ninguna venta se confirma sin la autenticación de cada vend… |
-| RN-21 | 564 | Solo genera comisión el vendedor autenticado en la venta. U… |
-| RN-22 | 565 | La comisión "ganada" incluye solo ventas confirmadas por el… |
-| RN-23 | 566 | Denegación por defecto: un usuario solo usa los módulos y a… |
-| RN-24 | 567 | "Ver" es requisito de cualquier otra acción del mismo módul… |
-| RN-25 | 568 | Siempre hay al menos un usuario activo con acceso a Adminis… |
-| RN-26 | 569 | Separación de funciones: al guardar un perfil que combina a… |
-| RN-27 | 570 | "Eliminar" solo aplica a registros maestros sin movimientos… |
-| RN-28 | 571 | Sin escalada de privilegios: quien administra perfiles por… |
-| RN-29 | 572 | Un contacto (teléfono en formato E.164 o el identificador d… |
-| RN-30 | 573 | El bot nunca ofrece descuentos ni promete precios distintos… |
-| RN-31 | 574 | El bot se identifica como asistente automático en el primer… |
-| RN-32 | 575 | Cuando un vendedor toma una conversación, el bot deja de re… |
-| RN-33 | 576 | Los mensajes de seguimiento fuera de la ventana de 24 h de… |
-| RN-34 | 577 | Una venta se atribuye como máximo a un lead y a la campaña… |
-| RN-35 | 578 | Estados del lead: NUEVO → EN_CONVERSACION (bot) → CALIFICAD… |
-| RN-36 | 579 | Política de separación (parámetros por categoría): adelanto… |
-| RN-37 | 580 | Una separación se confirma solo con pago verificado por la… |
-| RN-38 | 581 | Mientras la separación está vigente, el precio queda congel… |
-| RN-39 | 582 | Remarketing solo a contactos con consentimiento de remarket… |
-| RN-40 | 583 | Recurrencia del contacto: NUEVO (un solo lead, sin compras)… |
-| RN-41 | 584 | Aviso de stock bajo: se abre cuando el disponible de un pro… |
-| RN-42 | 585 | Las sugerencias de mínimo, reposición y descarte (RF-INV-11… |
+| RN-01 | 545 | Una unidad serializada solo puede estar en una venta confir… |
+| RN-02 | 546 | El stock no serializado no puede quedar negativo en línea… |
+| RN-03 | 547 | La garantía de venta inicia en la fecha de entrega al clien… |
+| RN-04 | 548 | Si "extender por reparación" está activo, el fin de la gara… |
+| RN-05 | 549 | Una garantía POR_VENCER es la que tiene ≤ 30 días restantes… |
+| RN-06 | 550 | Descuentos > límite del perfil requieren autorización de un… |
+| RN-07 | 551 | Las devoluciones generan nota de crédito; nunca se elimina… |
+| RN-08 | 552 | Cada dispositivo POS recibe bloques de numeración de contin… |
+| RN-09 | 553 | Los comandos de voz nunca confirman un pago, una anulación… |
+| RN-10 | 554 | Toda operación de escritura del POS lleva una clave de idem… |
+| RN-11 | 555 | El costo de una unidad serializada es el de su recepción; p… |
+| RN-12 | 556 | Los precios en USD se convierten con el tipo de cambio del… |
+| RN-13 | 557 | Cada colaborador tiene un solo esquema de remuneración vige… |
+| RN-14 | 558 | La comisión se calcula con la política vigente en la fecha… |
+| RN-15 | 559 | La base comisionable por defecto es la venta neta sin IGV y… |
+| RN-16 | 560 | Una devolución o anulación revierte la comisión en el perio… |
+| RN-17 | 561 | El reparto de una venta entre vendedores suma 100 %. |
+| RN-18 | 562 | El sueldo fijo se prorratea por días calendario trabajados… |
+| RN-19 | 563 | Si el bruto de un colaborador con jornada completa es menor… |
+| RN-20 | 564 | Ninguna venta se confirma sin la autenticación de cada vend… |
+| RN-21 | 565 | Solo genera comisión el vendedor autenticado en la venta. U… |
+| RN-22 | 566 | La comisión "ganada" incluye solo ventas confirmadas por el… |
+| RN-23 | 567 | Denegación por defecto: un usuario solo usa los módulos y a… |
+| RN-24 | 568 | "Ver" es requisito de cualquier otra acción del mismo módul… |
+| RN-25 | 569 | Siempre hay al menos un usuario activo con acceso a Adminis… |
+| RN-26 | 570 | Separación de funciones: al guardar un perfil que combina a… |
+| RN-27 | 571 | "Eliminar" solo aplica a registros maestros sin movimientos… |
+| RN-28 | 572 | Sin escalada de privilegios: quien administra perfiles por… |
+| RN-29 | 573 | Un contacto (teléfono en formato E.164 o el identificador d… |
+| RN-30 | 574 | El bot nunca ofrece descuentos ni promete precios distintos… |
+| RN-31 | 575 | El bot se identifica como asistente automático en el primer… |
+| RN-32 | 576 | Cuando un vendedor toma una conversación, el bot deja de re… |
+| RN-33 | 577 | Los mensajes de seguimiento fuera de la ventana de 24 h de… |
+| RN-34 | 578 | Una venta se atribuye como máximo a un lead y a la campaña… |
+| RN-35 | 579 | Estados del lead: NUEVO → EN_CONVERSACION (bot) → CALIFICAD… |
+| RN-36 | 580 | Política de separación (parámetros por categoría): adelanto… |
+| RN-37 | 581 | Una separación se confirma solo con pago verificado por la… |
+| RN-38 | 582 | Mientras la separación está vigente, el precio queda congel… |
+| RN-39 | 583 | Remarketing solo a contactos con consentimiento de remarket… |
+| RN-40 | 584 | Recurrencia del contacto: NUEVO (un solo lead, sin compras)… |
+| RN-41 | 585 | Aviso de stock bajo: se abre cuando el disponible de un pro… |
+| RN-42 | 586 | Las sugerencias de mínimo, reposición y descarte (RF-INV-11… |
 
 ## ADR en `docs/adr/`
 
