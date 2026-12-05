@@ -52,7 +52,7 @@ rectangle "Plataforma TechStore" {
     usecase "CU-05 Consultar garantía\n(días restantes)" as UC05
     usecase "CU-06 Registrar reclamo\nde garantía" as UC06
     usecase "CU-14 Gestionar orden\nde servicio" as UC14
-    usecase "CU-07 Recalcular plazos\ny generar alertas" as UC07
+    usecase "CU-07 Recalcular plazos\n(sin alertas)" as UC07
     usecase "Gestionar RMA\nal proveedor" as UCRMA
   }
   package "Gestión" {

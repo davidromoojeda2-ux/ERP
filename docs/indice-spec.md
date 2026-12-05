@@ -48,7 +48,7 @@ No leas este índice completo ni los documentos completos:
 | 393–395 |   CU-04 Recibir mercadería con series |
 | 396–398 |   CU-05 Consultar garantía |
 | 399–401 |   CU-06 Registrar reclamo de garantía |
-| 402–404 |   CU-07 Alertas diarias de garantías |
+| 402–404 |   CU-07 Actualización diaria de estados de garantía |
 | 405–407 |   CU-08 Iniciar sesión y autorizar |
 | 408–410 |   CU-09 Autorización de supervisor |
 | 411–413 |   CU-10 Abrir y cerrar caja |
@@ -75,60 +75,60 @@ No leas este índice completo ni los documentos completos:
 | 663–667 |   7.4 Definición de terminado |
 | 668–687 | 8. Matriz de trazabilidad (extracto) |
 
-### `docs/02-diseno-sistema.md` (701 líneas)
+### `docs/02-diseno-sistema.md` (700 líneas)
 
 | Líneas | Sección |
 |---|---|
 | 12–48 | 1. Vista general |
 | 40–48 |   1.1 Principios |
-| 49–185 | 2. Backend |
+| 49–184 | 2. Backend |
 | 51–85 |   2.1 Módulos (Spring Modulith) |
 | 86–97 |   2.2 Estructura interna de un módulo |
-| 98–125 |   2.3 Eventos de dominio principales |
-| 126–185 |   2.4 Persistencia |
-| 186–274 | 3. Capa de seguridad: autenticación y autorización |
-| 190–203 |   3.1 Autenticación |
-| 204–239 |   3.2 Autorización |
-| 240–263 |   3.3 Autenticación del vendedor en cada venta |
-| 264–274 |   3.4 Protección de datos y plataforma |
-| 275–341 | 4. Plan de resiliencia ante desconexión de internet |
-| 277–285 |   4.1 Niveles de defensa |
-| 286–303 |   4.2 Qué funciona sin conexión |
-| 304–306 |   4.3 Por qué el riesgo de doble venta es bajo |
-| 307–329 |   4.4 Protocolo de sincronización |
-| 330–334 |   4.5 Numeración de contingencia |
-| 335–341 |   4.6 Pruebas de resiliencia |
-| 342–377 | 5. Motor de garantías |
-| 346–352 |   5.1 Tipos |
-| 353–370 |   5.2 Cálculo |
-| 371–377 |   5.3 Alertas |
-| 378–449 | 6. Motor de remuneraciones (sueldo fijo, por porcentaje o m… |
-| 382–390 |   6.1 Esquemas |
-| 391–410 |   6.2 Políticas de comisión |
-| 411–430 |   6.3 Devengo (al confirmar la venta) |
-| 431–440 |   6.4 Liquidación del periodo |
-| 441–449 |   6.5 Pantallas |
-| 450–492 | 7. Comandos de voz en el POS |
-| 454–469 |   7.1 Arquitectura en la app |
-| 470–484 |   7.2 Gramática inicial |
-| 485–492 |   7.3 UX y privacidad |
-| 493–515 | 8. App Kotlin (POS, inventario, proyecciones) |
-| 516–534 | 9. Web Angular (ERP / back-office) |
-| 535–553 | 10. Integraciones |
-| 554–582 | 11. Despliegue, operación y calidad |
-| 571–582 |   11.1 Buenas prácticas de código (RNF-23, RNF-24) |
-| 583–606 | 12. Registro de decisiones (ADRs en docs/adr/) |
-| 607–701 | 13. Marketing y leads con bots de IA (stream H, ADR-016) |
-| 611–633 |   13.1 Piezas |
-| 634–640 |   13.2 Flujo de un mensaje |
-| 641–648 |   13.3 Bot: salvaguardas y evaluación |
-| 649–653 |   13.4 Asignación y SLA |
-| 654–659 |   13.5 Atribución |
-| 660–667 |   13.6 Pantallas |
-| 668–675 |   13.7 Proyección: canal web y tienda física (fuera del MVP) |
-| 676–684 |   13.8 Seguridad, privacidad y costos |
-| 685–693 |   13.9 Separaciones con adelanto (CU-23) |
-| 694–701 |   13.10 Contactos, clasificación y remarketing (CU-24) |
+| 98–124 |   2.3 Eventos de dominio principales |
+| 125–184 |   2.4 Persistencia |
+| 185–273 | 3. Capa de seguridad: autenticación y autorización |
+| 189–202 |   3.1 Autenticación |
+| 203–238 |   3.2 Autorización |
+| 239–262 |   3.3 Autenticación del vendedor en cada venta |
+| 263–273 |   3.4 Protección de datos y plataforma |
+| 274–340 | 4. Plan de resiliencia ante desconexión de internet |
+| 276–284 |   4.1 Niveles de defensa |
+| 285–302 |   4.2 Qué funciona sin conexión |
+| 303–305 |   4.3 Por qué el riesgo de doble venta es bajo |
+| 306–328 |   4.4 Protocolo de sincronización |
+| 329–333 |   4.5 Numeración de contingencia |
+| 334–340 |   4.6 Pruebas de resiliencia |
+| 341–376 | 5. Motor de garantías |
+| 345–351 |   5.1 Tipos |
+| 352–369 |   5.2 Cálculo |
+| 370–376 |   5.3 Consulta, listados y panel (solo lectura) |
+| 377–448 | 6. Motor de remuneraciones (sueldo fijo, por porcentaje o m… |
+| 381–389 |   6.1 Esquemas |
+| 390–409 |   6.2 Políticas de comisión |
+| 410–429 |   6.3 Devengo (al confirmar la venta) |
+| 430–439 |   6.4 Liquidación del periodo |
+| 440–448 |   6.5 Pantallas |
+| 449–491 | 7. Comandos de voz en el POS |
+| 453–468 |   7.1 Arquitectura en la app |
+| 469–483 |   7.2 Gramática inicial |
+| 484–491 |   7.3 UX y privacidad |
+| 492–514 | 8. App Kotlin (POS, inventario, proyecciones) |
+| 515–533 | 9. Web Angular (ERP / back-office) |
+| 534–552 | 10. Integraciones |
+| 553–581 | 11. Despliegue, operación y calidad |
+| 570–581 |   11.1 Buenas prácticas de código (RNF-23, RNF-24) |
+| 582–605 | 12. Registro de decisiones (ADRs en docs/adr/) |
+| 606–700 | 13. Marketing y leads con bots de IA (stream H, ADR-016) |
+| 610–632 |   13.1 Piezas |
+| 633–639 |   13.2 Flujo de un mensaje |
+| 640–647 |   13.3 Bot: salvaguardas y evaluación |
+| 648–652 |   13.4 Asignación y SLA |
+| 653–658 |   13.5 Atribución |
+| 659–666 |   13.6 Pantallas |
+| 667–674 |   13.7 Proyección: canal web y tienda física (fuera del MVP) |
+| 675–683 |   13.8 Seguridad, privacidad y costos |
+| 684–692 |   13.9 Separaciones con adelanto (CU-23) |
+| 693–700 |   13.10 Contactos, clasificación y remarketing (CU-24) |
 
 ### `docs/03-plan-orquestacion.md` (342 líneas)
 
@@ -267,9 +267,9 @@ Para leer la definición: `Read` en la línea indicada (una fila de tabla o el t
 | RF-WAR-05 | 194 | Registrar reclamos de garantía que generan una orden de ser… |
 | RF-WAR-06 | 195 | Extender el fin de la garantía por los días que el equipo e… |
 | RF-WAR-07 | 196 | Al reemplazar una unidad, transferir la garantía restante (… |
-| RF-WAR-08 | 197 | Seguimiento de la garantía del proveedor y alerta antes de… |
+| RF-WAR-08 | 197 | Seguimiento de la garantía del proveedor para gestionar el… |
 | RF-WAR-09 | 198 | Garantía de reparación (p. ej. 90 días) sobre el trabajo y… |
-| RF-WAR-10 | 199 | Proceso diario que recalcula estados y genera alertas inter… |
+| RF-WAR-10 | 199 | Proceso diario que recalcula estados para las consultas, li… |
 | RF-WAR-11 | 200 | Panel de garantías: por vencer, en reclamo, tiempo promedio… |
 | RF-WAR-12 | 201 | El cliente consulta su garantía en la web con su comprobant… |
 
@@ -424,7 +424,7 @@ Para leer la definición: `Read` en la línea indicada (una fila de tabla o el t
 | CU-04 | 393 | Recibir mercadería con series |
 | CU-05 | 396 | Consultar garantía |
 | CU-06 | 399 | Registrar reclamo de garantía |
-| CU-07 | 402 | Alertas diarias de garantías |
+| CU-07 | 402 | Actualización diaria de estados de garantía |
 | CU-08 | 405 | Iniciar sesión y autorizar |
 | CU-09 | 408 | Autorización de supervisor |
 | CU-10 | 411 | Abrir y cerrar caja |
