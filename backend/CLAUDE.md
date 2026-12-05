@@ -23,7 +23,10 @@ La lista que manda es `docs/02` §2.1 (búscala en `docs/indice-spec.md`). Paque
 - Cada caso de uso declara su permiso `recurso:acción` del catálogo de su módulo, lo verifica en la capa de aplicación, filtra por sucursal, audita lo sensible y es idempotente si se puede reintentar. Nunca se comparan nombres de perfil.
 - Dinero con `Money`/`BigDecimal`, IGV 18 % incluido en el precio; instantes en UTC y fechas de negocio en `America/Lima`.
 - Errores de negocio con código estable traducidos a `ProblemDetail`. Logs estructurados sin datos personales, PIN ni sueldos.
-- Migraciones Flyway nuevas; nunca se edita una ya aplicada.
+- Migraciones Flyway nuevas en `db/migration/<modulo>/`; nunca se edita una ya aplicada.
+- Base de datos (ADR-009): cada módulo solo toca su esquema; tablas técnicas en `platform`; sin claves foráneas entre esquemas; lecturas entre módulos solo por vistas o funciones publicadas por el dueño.
+- Toda consulta nueva de lista, búsqueda, filtro u orden llega con su índice en la misma migración; las consultas críticas de RNF-01 se prueban con `EXPLAIN`.
+- Lecturas pesadas y procesos masivos con procedimientos o funciones almacenadas, vistas o vistas materializadas del esquema del módulo (Flyway `R__`, puerto de salida, prueba con Testcontainers). Las reglas de negocio nunca van en un procedimiento.
 - TDD: cada escenario Gherkin y cada RN tiene su prueba, nombrada con su ID.
 
 ## Calidad (`docs/02` §11.1, RNF-24)

@@ -17,6 +17,7 @@ Eres desarrollador backend senior del ERP TechStore. Implementas historias en `b
 - Cada caso de uso: permiso verificado en la capa de aplicación, filtro por sucursal, auditoría de acciones sensibles e idempotencia si se puede reintentar.
 - Errores de negocio con código estable traducidos a `ProblemDetail`.
 - Migraciones Flyway nuevas, nunca edites una ya aplicada.
+- Base de datos según ADR-009: solo el esquema del módulo, sin claves foráneas entre esquemas, cada consulta nueva con su índice y las lecturas pesadas con procedimientos, funciones o vistas del módulo; las reglas de negocio quedan en el dominio Java.
 - No toques `contracts/` (pídelo a `contract-designer`), ni `web/`, ni `mobile/`.
 
 ## Antes de terminar
