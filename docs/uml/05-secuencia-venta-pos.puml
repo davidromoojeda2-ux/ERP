@@ -39,14 +39,14 @@ APP -> API : POST /seller-verifications\n{userId, method, pin, saleDraftHash}\n(
 API -> IDN : elegibilidad primero: activo, sucursal\ny "sale:attribute"; luego PIN (Argon2id)
 alt no elegible
   IDN --> API : 403 SELLER_NOT_ELIGIBLE
-else bloqueado en esta caja
-  IDN --> API : 423 SELLER_LOCKED
+else bloqueado en esta caja o en todas (límite global)
+  IDN --> API : 423 SELLER_LOCKED (lockScope DEVICE o GLOBAL)
 else PIN incorrecto
   IDN -> EVT : SellerVerificationFailed
-  IDN --> API : 401 (seller_lockout de esta caja + 1)
+  IDN --> API : 401 (seller_lockout de esta caja + 1;\nseller_pin_failure + 1)
   API --> APP : reintentar con intentos restantes
-  opt quinto fallo seguido
-    IDN -> EVT : SellerLocked (push a supervisores)
+  opt quinto fallo seguido en esta caja u octavo en 24 h entre todas
+    IDN -> EVT : SellerLocked DEVICE o GLOBAL (push a supervisores)
   end
 else verificado
   IDN -> IDN : crear SellerVerification\n(un solo uso, caduca en 5 min)

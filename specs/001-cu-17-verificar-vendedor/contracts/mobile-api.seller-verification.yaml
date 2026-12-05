@@ -3,7 +3,7 @@
 openapi: 3.1.0
 info:
   title: TechStore mobile API - autenticación del vendedor (CU-17)
-  version: 0.1.0-propuesta
+  version: 0.2.0-propuesta
 paths:
   /seller-verifications:
     post:
@@ -28,7 +28,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/SellerVerification' }
         '401':
-          description: PIN o firma biométrica incorrectos (E8). code=SELLER_PIN_INVALID con remainingAttempts.
+          description: PIN o firma biométrica incorrectos (E8). code=SELLER_PIN_INVALID con remainingAttempts (el menor entre lo que queda en este dispositivo y en el límite global, FR-015).
           content:
             application/problem+json:
               schema: { $ref: '#/components/schemas/SellerPinProblem' }
@@ -43,10 +43,10 @@ paths:
             application/problem+json:
               schema: { $ref: '#/components/schemas/Problem' }
         '423':
-          description: code=SELLER_LOCKED en este dispositivo (E10).
+          description: code=SELLER_LOCKED con lockScope DEVICE (bloqueado en este dispositivo, E10) o GLOBAL (bloqueado en todos tras 8 fallos en 24 h; solo lo levanta su inicio de sesión completo, E35 y E36).
           content:
             application/problem+json:
-              schema: { $ref: '#/components/schemas/Problem' }
+              schema: { $ref: '#/components/schemas/SellerLockedProblem' }
   /seller-verifications/challenges:
     post:
       operationId: createSellerBiometricChallenge
@@ -102,7 +102,7 @@ paths:
     post:
       operationId: unlockSeller
       summary: Desbloquea a un vendedor en un dispositivo (E11).
-      description: Exige una autorización de supervisor vigente (CU-09) en supervisorAuthorizationId. Queda auditado.
+      description: Exige una autorización de supervisor vigente (CU-09) en supervisorAuthorizationId. Queda auditado. No levanta el bloqueo en todos los dispositivos (E36), que solo levanta el inicio de sesión completo del vendedor.
       x-permission: seller_lockout:unlock
       parameters:
         - { name: userId, in: path, required: true, schema: { type: string, format: uuid } }
@@ -120,6 +120,7 @@ paths:
       responses:
         '204': { description: Desbloqueado. }
         '403': { description: code=SUPERVISOR_AUTHORIZATION_REQUIRED }
+        '409': { description: code=SELLER_GLOBALLY_LOCKED (E36) }
   /sales:
     post:
       operationId: confirmSale
@@ -201,7 +202,14 @@ components:
         - $ref: '#/components/schemas/Problem'
         - type: object
           properties:
-            remainingAttempts: { type: integer, minimum: 0, maximum: 4 }
+            remainingAttempts: { type: integer, minimum: 0, maximum: 4, description: El menor entre lo que queda en este dispositivo y en el límite global de 24 h (FR-015) }
+    SellerLockedProblem:
+      allOf:
+        - $ref: '#/components/schemas/Problem'
+        - type: object
+          required: [lockScope]
+          properties:
+            lockScope: { type: string, enum: [DEVICE, GLOBAL], description: DEVICE bloqueado en este dispositivo (E10); GLOBAL bloqueado en todos (E35) }
     SellerVerificationProblem:
       allOf:
         - $ref: '#/components/schemas/Problem'

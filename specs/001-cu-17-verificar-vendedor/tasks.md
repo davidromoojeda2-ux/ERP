@@ -8,6 +8,8 @@ description: "Tareas de CU-17: autenticar al vendedor en cada venta"
 
 **Prerequisites**: esqueleto del Sprint 2; registro de dispositivos, perfiles y autorización efectiva del Sprint 3; `confirmSale` de CU-01; CU-09 para el desbloqueo.
 
+**Cambio del 2026-12-05 (ADR-012)**: límite global de 8 fallos en 24 h entre todas las cajas (FR-015, `CU-17-E35` a `CU-17-E37`): tareas T086 a T091 y ajustes en T061, T062 y T067.
+
 **Tests**: obligatorias por la constitución (principio IV, TDD). Cada prueba lleva en su nombre el ID del escenario (`CU-17-E<n>`), se escribe primero y debe fallar antes de implementar.
 
 **Organization**: por historia de usuario; cada fase se puede probar por sí sola. Un commit atómico por tarea o grupo lógico, con Conventional Commits y el id `CU-17` (por ejemplo `feat(identity): verificar PIN del vendedor (CU-17)`).
@@ -98,11 +100,11 @@ description: "Tareas de CU-17: autenticar al vendedor en cada venta"
 
 ---
 
-## Phase 4: User Story 2 - El PIN incorrecto se reintenta y bloquea al quinto fallo (Priority: P1)
+## Phase 4: User Story 2 - El PIN incorrecto se reintenta y bloquea al quinto fallo en la caja o al octavo entre todas (Priority: P1)
 
-**Goal**: 5 fallos seguidos bloquean al vendedor en esa caja; se avisa al supervisor y se desbloquea con CU-09 o con un inicio de sesión completo.
+**Goal**: 5 fallos seguidos bloquean al vendedor en esa caja; se avisa al supervisor y se desbloquea con CU-09 o con un inicio de sesión completo. 8 fallos en 24 h entre todas las cajas lo bloquean en todas, y eso solo lo levanta su inicio de sesión completo.
 
-**Independent Test**: 4 fallos y un acierto reinician el contador; 5 fallos bloquean y auditan; el supervisor desbloquea.
+**Independent Test**: 2 fallos y un acierto reinician el contador de la caja; 5 fallos bloquean y auditan; el supervisor desbloquea. Con otro vendedor, 4 fallos en cada una de dos cajas bloquean en todas; el supervisor no puede desbloquear y el inicio de sesión completo sí.
 
 ### Tests for User Story 2 ⚠️
 
@@ -119,6 +121,15 @@ description: "Tareas de CU-17: autenticar al vendedor en cada venta"
 - [ ] T047 [US2] Desbloqueo propio tras un inicio de sesión completo del vendedor en ese dispositivo (listener de `DeviceSessionStarted`, `SellerUnlocked` con `SELF_FULL_LOGIN`; operación de sistema `@SystemOperation`) en `backend/src/main/java/com/techstore/identity/application/UnlockSellerOnFullLogin.java`
 - [ ] T048 [P] [US2] Listener de `SellerLocked` que envía push FCM a los supervisores de la sucursal (FR-014) en `backend/src/main/java/com/techstore/notifications/application/SellerLockedNotifier.java`
 - [ ] T049 [US2] Mostrar "PIN incorrecto" con intentos restantes, estado bloqueado y acceso al desbloqueo de supervisor (CU-09) en `WhoSoldViewModel` y `SellerPinSheet` de `mobile/feature/pos/src/main/kotlin/com/techstore/feature/pos/sellerverification/`
+
+### Límite global (FR-015, cambio del 2026-12-05)
+
+- [ ] T086 [P] [US2] Pruebas de dominio `SellerGlobalLockoutTest` (`CU-17-E35`: el octavo fallo en 24 h entre dos cajas bloquea en todas; `CU-17-E9`: un acierto no borra los fallos; no cuentan los de más de 24 h ni los anteriores al desbloqueo; `CU-17-E36`: el supervisor no lo levanta y el inicio de sesión completo sí) en `backend/src/test/java/com/techstore/identity/domain/seller/SellerGlobalLockoutTest.java`
+- [ ] T087 [P] [US2] Prueba de integración `SellerGlobalLockoutIT` (423 con `lockScope = GLOBAL`, `remainingAttempts` igual al menor de los dos límites, `unlockSeller` responde 409 `SELLER_GLOBALLY_LOCKED`, `SellerLocked` con `scope = GLOBAL` y su aviso, desbloqueo con inicio de sesión completo en otro dispositivo) en `backend/src/test/java/com/techstore/identity/SellerGlobalLockoutIT.java`
+- [ ] T088 [US2] Migración `V<n>__identity_seller_pin_failure.sql` con la tabla `data-model.md` `seller_pin_failure`, su índice `(user_id, failed_at)` y las columnas `data-model.md` `seller_credential.global_locked_at` y `data-model.md` `seller_credential.global_unlocked_at` en `backend/src/main/resources/db/migration/`
+- [ ] T089 [US2] Límite global en el agregado `SellerCredential` y en `VerifySeller` y `SellerLockoutApi.recordOfflineAttempt` (guardar el fallo, contar los de 24 h posteriores al último desbloqueo, bloquear en todas y publicar `SellerLocked` con `scope = GLOBAL`); `UnlockSeller` responde 409 `SELLER_GLOBALLY_LOCKED`; `UnlockSellerOnFullLogin` levanta también el global, en `backend/src/main/java/com/techstore/identity/domain/seller/` e `identity/application/`
+- [ ] T090 [US2] Campo `globallyLocked` en el pull `branch_sellers` y push a las cajas de las sucursales del vendedor en `SellerLockedNotifier` cuando el alcance es global, en `backend/src/main/java/com/techstore/sync/` y `backend/src/main/java/com/techstore/notifications/application/SellerLockedNotifier.java`
+- [ ] T091 [US2] En la app, guardar `globallyLocked` en `BranchSellerEntity` y mostrar "Bloqueado en todas las cajas: inicia sesión con tu usuario para desbloquearte" sin ofrecer el desbloqueo de supervisor, en `mobile/core/database/` y `WhoSoldViewModel` de `mobile/feature/pos/src/main/kotlin/com/techstore/feature/pos/sellerverification/`
 
 **Checkpoint**: US1 y US2 funcionan por separado.
 
@@ -177,8 +188,8 @@ description: "Tareas de CU-17: autenticar al vendedor en cada venta"
 
 - [ ] T059 [P] [US5] Pruebas `LocalPinVerifierTest` (`CU-17-E20`: acierto y tiempo ≤ 500 ms medido; `CU-17-E24`: bloqueo local al quinto fallo) en `mobile/core/security/src/test/kotlin/com/techstore/core/security/seller/LocalPinVerifierTest.kt`
 - [ ] T060 [P] [US5] Prueba `AttestationSignerTest` (firma ECDSA P-256 sobre el JSON canónico; verificación con la clave pública) en `mobile/core/security/src/androidTest/kotlin/com/techstore/core/security/seller/AttestationSignerTest.kt`
-- [ ] T061 [P] [US5] Prueba de integración `SellerAttestationRevalidationIT` (`CU-17-E21`: `APPLIED`; `CU-17-E22`: firma alterada, constancia usada, vendedor inactivo, de otra sucursal o sin `sale:attribute` en `verifiedAt` → `APPLIED_WITH_WARNINGS` y conflicto; `CU-17-E24`: intentos sincronizados auditados y bloqueo aplicado) en `backend/src/test/java/com/techstore/sync/SellerAttestationRevalidationIT.java`
-- [ ] T062 [P] [US5] Prueba de sincronización con MockWebServer (`CU-17-E23`: vendedor cesado → su fila y su verificador se borran; `CU-17-E31`: si la red se cae entre verificar y confirmar, se pide autenticar de nuevo sin conexión) en `mobile/core/sync/src/test/kotlin/com/techstore/core/sync/SellerOfflineSyncTest.kt`
+- [ ] T061 [P] [US5] Prueba de integración `SellerAttestationRevalidationIT` (`CU-17-E21`: `APPLIED`; `CU-17-E22`: firma alterada, constancia usada, vendedor inactivo, de otra sucursal o sin `sale:attribute` en `verifiedAt` → `APPLIED_WITH_WARNINGS` y conflicto; `CU-17-E24`: intentos sincronizados auditados y bloqueo aplicado; `CU-17-E37`: los intentos sincronizados cuentan para el límite global con su hora, y una constancia con `verifiedAt` posterior al bloqueo global va a conflicto `BLOQUEO_GLOBAL`) en `backend/src/test/java/com/techstore/sync/SellerAttestationRevalidationIT.java`
+- [ ] T062 [P] [US5] Prueba de sincronización con MockWebServer (`CU-17-E23`: vendedor cesado → su fila y su verificador se borran; `CU-17-E37`: `globallyLocked` llega en el pull y la caja deja de autenticar al vendedor; `CU-17-E31`: si la red se cae entre verificar y confirmar, se pide autenticar de nuevo sin conexión) en `mobile/core/sync/src/test/kotlin/com/techstore/core/sync/SellerOfflineSyncTest.kt`
 
 ### Implementation for User Story 5
 
@@ -186,7 +197,7 @@ description: "Tareas de CU-17: autenticar al vendedor en cada venta"
 - [ ] T064 [P] [US5] `AttestationSigner` con la clave de registro del dispositivo (research R6) en `mobile/core/security/src/main/kotlin/com/techstore/core/security/seller/AttestationSigner.kt`
 - [ ] T065 [US5] Ruta sin conexión de `SellerVerificationRepository`: verificación local, constancia firmada (`data-model.md` `SellerVerificationEntity`) y operaciones `SELLER_PIN_ATTEMPT` y `SELLER_UNLOCK` en `PendingOperation` en `mobile/core/data/src/main/kotlin/com/techstore/core/data/seller/SellerVerificationRepository.kt`
 - [ ] T066 [US5] Incluir `sellerAttestations[]` en la operación `SALE_CREATED` del POS sin conexión en `mobile/feature/pos/src/main/kotlin/com/techstore/feature/pos/checkout/OfflineSaleOperationFactory.kt`
-- [ ] T067 [US5] Caso de uso `RevalidateSellerAttestation` (firma con la clave pública del dispositivo, `attestationId` único como `seller_verification` con `offline = true`, elegibilidad en `verifiedAt`; `data-model.md` `seller_verification.offline` y `data-model.md` `seller_verification.device_signature`) en `backend/src/main/java/com/techstore/identity/application/RevalidateSellerAttestation.java`
+- [ ] T067 [US5] Caso de uso `RevalidateSellerAttestation` (firma con la clave pública del dispositivo, `attestationId` único como `seller_verification` con `offline = true`, elegibilidad y ausencia de bloqueo global en `verifiedAt`; `data-model.md` `seller_verification.offline` y `data-model.md` `seller_verification.device_signature`) en `backend/src/main/java/com/techstore/identity/application/RevalidateSellerAttestation.java`
 - [ ] T068 [US5] Puerto público de `sales` `OfflineSaleApi.recordOfflineSale(...)` que aplica la venta y fija `data-model.md` `sale_seller.attribution_status` dentro de `sales` (`backend/src/main/java/com/techstore/sales/api/OfflineSaleApi.java` y su implementación en `sales/application/`); en el handler de `SALE_CREATED` de `sync`, llamarlo con el resultado de `RevalidateSellerAttestation` y crear en el esquema propio de `sync` el conflicto `data-model.md` `sync.conflict.type` = `SELLER_ATTRIBUTION` con `data-model.md` `sync.conflict.reason`, respondiendo `APPLIED_WITH_WARNINGS`, en `backend/src/main/java/com/techstore/sync/application/SaleCreatedHandler.java`. `sync` no escribe tablas de `sales` ni de `identity` (constitución III)
 - [ ] T069 [US5] Puerto público de `identity` `SellerLockoutApi` (`recordOfflineAttempt`, `unlockFromOffline` con la constancia CU-09) en `backend/src/main/java/com/techstore/identity/api/SellerLockoutApi.java`, implementado sobre `SellerLockout`; los handlers de `SELLER_PIN_ATTEMPT` y `SELLER_UNLOCK` de `sync` solo lo invocan, en `backend/src/main/java/com/techstore/sync/application/SellerOperationsHandler.java`
 - [ ] T070 [US5] Banda "Contingencia" en "¿Quién vendió?" y nueva autenticación cuando cambia el estado de la conexión (`CU-17-E31`) en `WhoSoldViewModel` de `mobile/feature/pos/src/main/kotlin/com/techstore/feature/pos/sellerverification/`
