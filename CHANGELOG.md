@@ -10,7 +10,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - El Administrador puede designar a otros usuarios para administrar perfiles, por sucursal y sin escalada de privilegios (RF-SEC-20, RN-28).
 - Componentes reutilizables (`ui` en web, `:core:designsystem` en la app) y buenas prácticas de código con puertas de calidad en CI (RNF-23, RNF-24).
 - Agente `analista-requisitos` con las skills `/levantar-requisitos` (plan, mapa de interesados, cuestionario, guía de entrevista, taller, observación y acta de validación) y `/revisar-consistencia` (auditoría y normalización entre documentos).
-- ADR-015 (propuesta): despliegue en la nube con Dokploy, balanceo con Traefik y réplicas y base gestionada; diagrama `uml/14-despliegue-hibrido.puml`. Por decisión del negocio, la tienda no tiene servidor local: sin internet opera solo con la app, y el nodo local queda como opción diferida.
+- ADR-015 (propuesta): despliegue en la nube con Dokploy, balanceo con Traefik y réplicas y base gestionada; diagrama `uml/14-despliegue-nube.puml`. Por decisión del negocio, la tienda no tiene servidor local: sin internet opera solo con la app, y el nodo local queda como opción diferida.
 - Agente `disenador-sistema` con la skill `/modelar-sistema` (dominio, datos, eventos, estados, secuencias y UML) y skill `/disenar-arquitectura` para el `arquitecto` (atributos de calidad, ADD, C4, riesgos y funciones de aptitud).
 
 ### Cambiado
