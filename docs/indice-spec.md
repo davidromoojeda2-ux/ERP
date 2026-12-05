@@ -117,7 +117,7 @@ No leas este índice completo ni los documentos completos:
 | 520–538 | 10. Integraciones |
 | 539–567 | 11. Despliegue, operación y calidad |
 | 556–567 |   11.1 Buenas prácticas de código (RNF-23, RNF-24) |
-| 568–589 | 12. Registro de decisiones (ADRs a redactar en docs/adr/) |
+| 568–589 | 12. Registro de decisiones (ADRs en docs/adr/) |
 | 590–684 | 13. Marketing y leads con bots de IA (stream H, ADR-016) |
 | 594–616 |   13.1 Piezas |
 | 617–623 |   13.2 Flujo de un mensaje |
@@ -492,6 +492,18 @@ Para leer la definición: `Read` en la línea indicada (una fila de tabla o el t
 
 | Archivo | Título |
 |---|---|
+| `docs/adr/ADR-001-monolito-modular-spring-modulith.md` | ADR-001 Monolito modular con Spring Modulith y arquitectura… |
+| `docs/adr/ADR-002-angular-web.md` | ADR-002 Angular para la web: ERP de back-office y, en la Fa… |
+| `docs/adr/ADR-003-kotlin-compose-app.md` | ADR-003 App nativa en Kotlin con Jetpack Compose para POS… |
+| `docs/adr/ADR-004-keycloak-bff.md` | ADR-004 Keycloak como proveedor de identidad; patrón BFF pa… |
+| `docs/adr/ADR-005-offline-first-operaciones-idempotentes.md` | ADR-005 App offline-first con sincronización por operacione… |
+| `docs/adr/ADR-006-voz-gramatica-local.md` | ADR-006 Comandos de voz con reconocimiento en el dispositiv… |
+| `docs/adr/ADR-007-ose-pse-contingencia.md` | ADR-007 Proveedor de comprobantes electrónicos (OSE/PSE) y… |
+| `docs/adr/ADR-008-primeng-libreria-ui.md` | ADR-008 PrimeNG como kit de componentes de la web, envuelto… |
+| `docs/adr/ADR-009-esquema-por-modulo-postgresql.md` | ADR-009 Un esquema de PostgreSQL por módulo |
+| `docs/adr/ADR-010-estado-garantia-calculado-materializado.md` | ADR-010 Estado de la garantía calculado al leer y materiali… |
+| `docs/adr/ADR-011-remuneraciones-esquemas-politicas.md` | ADR-011 Remuneraciones: esquemas fijo, porcentaje o mixto… |
+| `docs/adr/ADR-012-autenticacion-vendedor-cada-venta.md` | ADR-012 Autenticación del vendedor en cada venta con PIN pr… |
 | `docs/adr/ADR-013-spec-driven-development-spec-kit.md` | ADR-013 Desarrollo guiado por especificaciones con GitHub S… |
 | `docs/adr/ADR-014-perfiles-configurables.md` | ADR-014 Perfiles configurables con permisos por módulo y ac… |
 | `docs/adr/ADR-015-despliegue-nube-dokploy.md` | ADR-015 Despliegue en la nube con Dokploy y balanceo; la ti… |

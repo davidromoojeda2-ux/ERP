@@ -1,0 +1,48 @@
+# ADR-004 Keycloak como proveedor de identidad; patrón BFF para la web y AppAuth con PKCE en la app
+
+| Campo | Valor |
+|---|---|
+| Estado | Propuesta. La valida la persona responsable del proyecto, con revisión de `security-reviewer`, antes del Sprint 3 |
+| Fecha | 2026-12-04 |
+| Requisitos | RF-SEC-01, RF-SEC-02, RF-SEC-07, RF-SEC-08, RF-SEC-09, RF-SEC-11, RF-SEC-12, RF-SEC-18, RNF-08, RNF-09; `docs/02` §3.1 |
+| Relacionados | ADR-014 (Keycloak solo autentica; perfiles en `identity`), ADR-015 (Keycloak en Dokploy; sesiones del BFF en MongoDB), ADR-003 (app nativa) |
+
+## Contexto
+El negocio fijó una capa dedicada de autenticación con Keycloak y Spring Security (`docs/01` §1.3). Falta registrar cómo se usa en cada cliente. Necesidades:
+- Inicio de sesión con OpenID Connect, MFA con TOTP para quien tenga permisos sensibles, bloqueo por intentos fallidos y cierre de sesiones de un usuario (RF-SEC-01, 02, 09, 11).
+- Web: inactividad máxima de 30 min. POS: turno de hasta 12 h con desbloqueo por PIN (RNF-09).
+- Cuentas de servicio para integraciones (RF-SEC-12).
+- OWASP ASVS nivel 2 y secretos fuera del código (RNF-08).
+- Los permisos viven en `identity`, no en el proveedor de identidad (ADR-014).
+
+Si no se decide, la web guardaría tokens en el navegador (expuestos a XSS) y cada cliente resolvería la sesión a su manera.
+
+## Opciones
+**Proveedor de identidad**
+
+| Opción | A favor | En contra | Costo / riesgo |
+|---|---|---|---|
+| **Keycloak autoalojado** | Código abierto (Apache 2.0); OIDC, MFA, políticas de contraseña y bloqueo incluidos; grupos para exigir TOTP; corre en el mismo Dokploy (ADR-015); los datos personales quedan en la infraestructura propia (Ley 29733) | Hay que operarlo: actualizaciones, base de datos y respaldo, tema de login en español | Medio: una pieza más que mantener, pero ahorra ~1 sprint frente a construir el login (`docs/03` §6) |
+| Proveedor gestionado (Auth0, Okta, Entra ID, Cognito) | Sin operación propia; alta disponibilidad del proveedor | Cobro por usuario activo; datos de identidad fuera de la infraestructura propia; dependencia del proveedor | Medio: costo recurrente y transferencia internacional de datos |
+| Login propio con Spring Authorization Server | Control total | Construir y mantener MFA, recuperación, bloqueo y pantallas | Alto: seguridad crítica escrita a mano |
+
+**Sesión en la web**
+
+| Opción | A favor | En contra | Costo / riesgo |
+|---|---|---|---|
+| SPA con tokens en el navegador (PKCE en JavaScript) | Sin estado en el servidor | Tokens alcanzables por XSS; renovación silenciosa frágil con las restricciones de cookies de terceros | Alto para un ERP con sueldos y datos personales |
+| **BFF: el backend es el cliente OIDC confidencial** | El navegador solo tiene una cookie `HttpOnly; Secure; SameSite=Strict`; los tokens nunca llegan a JavaScript; CSRF con token de doble envío | Sesión con estado en el servidor (MongoDB, ADR-015); hay que replicarla entre réplicas | Bajo |
+
+## Decisión
+Se propone:
+- **Keycloak autoalojado** como proveedor de identidad (usuario, contraseña, MFA, bloqueo, sesiones), con el realm `techstore` exportado sin secretos en `infra/keycloak/`. Solo autentica: perfiles, permisos y límites viven en `identity` (ADR-014).
+- **Web con patrón BFF**: Spring Security `oauth2Login` como cliente confidencial; sesión por cookie guardada en MongoDB; inactividad de 30 min.
+- **App con Authorization Code + PKCE** usando AppAuth; access token de 5 min y refresh token rotativo, ambos cifrados con Android Keystore. Tras el login completo, el turno se desbloquea con PIN de 6 dígitos hasta 12 h.
+- **Integraciones con Client Credentials** y alcances mínimos.
+- **MFA TOTP por grupo de Keycloak**: `identity` agrega al grupo a quien recibe un permiso sensible (RF-SEC-18).
+
+## Consecuencias
+- Más fácil: login, MFA y bloqueo sin construirlos; cerrar todas las sesiones de un usuario desde un solo lugar; cumplir ASVS en la web sin tokens en el navegador.
+- Más difícil: operar Keycloak (versiones, respaldo de su base, tema en español); coordinar el MFA entre Keycloak e `identity`; la sesión del BFF depende de MongoDB.
+- Vigilar: avisos de seguridad de Keycloak y su ciclo de versiones; que ningún cliente web reciba tokens; tamaño y vida de las sesiones en MongoDB.
+- Revisar al cierre del Sprint 3 (seguridad) y antes de la Fase 3, cuando los clientes del e-commerce necesiten su propio flujo de identidad.

@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.6 (añade el motor de remuneraciones, la autenticación del vendedor en cada venta y la comisión ganada individual; en 1.3, perfiles configurables en `identity` (ADR-014), componentes reutilizables, buenas prácticas y el bloqueo del vendedor por caja; en 1.4, el módulo `marketing` con leads por canal y bots de IA (§13, ADR-016); en 1.5, despliegue en la nube con Dokploy, Traefik con réplicas, base gestionada, MongoDB e imágenes construidas en GitHub (ADR-015); en 1.5.1, vencimiento de la reserva en §2.4; en 1.6, el evento `CampaignChanged` y el SLA de prioridad en `marketing.assignment_rule`) |
+| Versión | 1.6.1 (añade el motor de remuneraciones, la autenticación del vendedor en cada venta y la comisión ganada individual; en 1.3, perfiles configurables en `identity` (ADR-014), componentes reutilizables, buenas prácticas y el bloqueo del vendedor por caja; en 1.4, el módulo `marketing` con leads por canal y bots de IA (§13, ADR-016); en 1.5, despliegue en la nube con Dokploy, Traefik con réplicas, base gestionada, MongoDB e imágenes construidas en GitHub (ADR-015); en 1.5.1, vencimiento de la reserva en §2.4; en 1.6, el evento `CampaignChanged` y el SLA de prioridad en `marketing.assignment_rule`; en 1.6.1, §12 enlaza los ADR 001 a 012 ya redactados) |
 | Fecha | 4 de diciembre de 2026 |
 | Requisitos | `01-especificacion-tecnica.md` |
 | Diagramas | `uml/` (PlantUML) |
@@ -565,21 +565,21 @@ Rige ADR-015 (aceptado el 2026-12-04); diagrama `uml/14-despliegue-nube.puml`.
 
 ---
 
-## 12. Registro de decisiones (ADRs a redactar en `docs/adr/`)
+## 12. Registro de decisiones (ADRs en `docs/adr/`)
 | ADR | Decisión | Estado |
 |---|---|---|
-| 001 | Monolito modular con Spring Modulith y hexagonal | Aceptada |
-| 002 | Angular para web (ERP y futura tienda con SSR) | Aceptada (negocio) |
-| 003 | Kotlin nativo + Compose para la app | Aceptada (negocio) |
-| 004 | Keycloak como proveedor de identidad; BFF para web | Propuesta |
-| 005 | Offline-first en la app con sincronización por operaciones idempotentes | Propuesta |
-| 006 | Gramática local para comandos de voz; LLM solo como respaldo en línea (fase 2) | Propuesta |
-| 007 | Proveedor OSE/PSE y estrategia de contingencia | Pendiente (Sprint 7) |
-| 008 | PrimeNG como kit de componentes, envuelto en la librería compartida `ui` | Propuesta |
-| 009 | Esquema por módulo en PostgreSQL | Propuesta |
-| 010 | Estado de garantía calculado al leer + materializado diario | Propuesta |
-| 011 | Remuneraciones: esquemas fijo, porcentaje o mixto; políticas de comisión como datos versionados; devengos solo de inserción; planilla legal fuera del ERP | Propuesta (validar con contador) |
-| 012 | Autenticación del vendedor en cada venta con PIN propio (o biometría en su teléfono), verificación de un solo uso ligada al carrito y constancia firmada en contingencia | Propuesta |
+| 001 | [Monolito modular con Spring Modulith y hexagonal](adr/ADR-001-monolito-modular-spring-modulith.md) | Aceptada |
+| 002 | [Angular para web (ERP y futura tienda con SSR)](adr/ADR-002-angular-web.md) | Aceptada (negocio) |
+| 003 | [Kotlin nativo + Compose para la app](adr/ADR-003-kotlin-compose-app.md) | Aceptada (negocio) |
+| 004 | [Keycloak como proveedor de identidad; BFF para web](adr/ADR-004-keycloak-bff.md) | Propuesta |
+| 005 | [Offline-first en la app con sincronización por operaciones idempotentes](adr/ADR-005-offline-first-operaciones-idempotentes.md) | Propuesta |
+| 006 | [Gramática local para comandos de voz; LLM solo como respaldo en línea (fase 2)](adr/ADR-006-voz-gramatica-local.md) | Propuesta |
+| 007 | [Proveedor OSE/PSE y estrategia de contingencia](adr/ADR-007-ose-pse-contingencia.md) | Pendiente (Sprint 7) |
+| 008 | [PrimeNG como kit de componentes, envuelto en la librería compartida `ui`](adr/ADR-008-primeng-libreria-ui.md) | Propuesta |
+| 009 | [Esquema por módulo en PostgreSQL](adr/ADR-009-esquema-por-modulo-postgresql.md) | Propuesta |
+| 010 | [Estado de garantía calculado al leer + materializado diario](adr/ADR-010-estado-garantia-calculado-materializado.md) | Propuesta |
+| 011 | [Remuneraciones: esquemas fijo, porcentaje o mixto; políticas de comisión como datos versionados; devengos solo de inserción; planilla legal fuera del ERP](adr/ADR-011-remuneraciones-esquemas-politicas.md) | Propuesta (validar con contador) |
+| 012 | [Autenticación del vendedor en cada venta con PIN propio (o biometría en su teléfono), verificación de un solo uso ligada al carrito y constancia firmada en contingencia](adr/ADR-012-autenticacion-vendedor-cada-venta.md) | Propuesta |
 | 013 | [Desarrollo guiado por especificaciones con GitHub Spec Kit](adr/ADR-013-spec-driven-development-spec-kit.md) | Aceptada |
 | 014 | [Perfiles configurables con permisos por módulo y acción en `identity`; Keycloak solo autentica](adr/ADR-014-perfiles-configurables.md) | Aceptada |
 | 015 | [Despliegue en la nube con Dokploy y balanceo; la tienda opera sin internet solo con la app (nodo local diferido)](adr/ADR-015-despliegue-nube-dokploy.md) | Aceptada |
