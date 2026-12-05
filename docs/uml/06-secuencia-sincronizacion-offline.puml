@@ -10,7 +10,7 @@ participant "sync API" as SYNC
 participant "identity" as IDN
 database "sync.inbound_operation" as IDEMP
 participant "sales / inventory /\ninvoicing" as DOM
-participant "OSE / PSE" as OSE
+participant "OSE" as OSE
 actor Supervisor
 
 == Sin conexión ==
@@ -49,7 +49,7 @@ loop por cada operación
     else aplicada
       DOM --> SYNC : APPLIED / APPLIED_WITH_WARNINGS
       SYNC -> IDEMP : guardar APPLIED
-      DOM -> OSE : enviar comprobante de contingencia (outbox)
+      DOM -> OSE : firmar en invoicing y enviar el comprobante\nde contingencia (outbox; la tablet no firma, ADR-007)
     end
   end
 end

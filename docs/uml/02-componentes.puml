@@ -46,7 +46,7 @@ package "techstore-backend (Spring Boot + Spring Modulith)" {
 database "PostgreSQL\n(esquema por módulo)" as PG
 database "MongoDB\n(sesiones BFF y caché)" as RDS
 database "MinIO (S3)" as S3
-cloud "OSE / PSE" as OSE
+cloud "OSE" as OSE
 cloud "WhatsApp / correo / FCM" as MSG
 cloud "Meta (WhatsApp Cloud API,\nMessenger, Instagram, Lead Ads)\ny TikTok for Business" as SOC
 cloud "Proveedor LLM" as LLM

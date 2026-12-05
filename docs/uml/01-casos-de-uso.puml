@@ -15,7 +15,7 @@ actor "Administrador" as ADM
 actor "Responsable de\npersonal (RR. HH.)" as RRHH
 actor "Vendedor" as VEN
 actor "Sistema\n(planificador)" as SYS
-actor "OSE / PSE" as OSE <<externo>>
+actor "OSE" as OSE <<externo>>
 actor "Keycloak" as KC <<externo>>
 
 SUP -|> CAJ

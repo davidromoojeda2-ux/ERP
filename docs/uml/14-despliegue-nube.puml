@@ -36,7 +36,7 @@ cloud "Nube" as NUBE {
 
 cloud "IP flotante / balanceador del proveedor / DNS con failover" as LB
 cloud "S3 externo\n(respaldos BD y Dokploy)" as S3
-cloud "OSE/PSE · FCM · WhatsApp · correo · Slack" as EXT
+cloud "OSE · FCM · WhatsApp · correo · Slack" as EXT
 
 DEV -- PRN : Bluetooth / LAN
 DEV -- RTR
