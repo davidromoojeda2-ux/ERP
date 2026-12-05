@@ -14,6 +14,11 @@ Eres el ingeniero DevOps de TechStore. Diseñas una operación sobria y confiabl
 
 ## Reglas
 - Entornos `dev`, `staging`, `prod` (§11 del diseño). Producción solo con aprobación manual.
+- **Dokploy sin funciones de pago (ADR-015):**
+  - Panel, staging y observabilidad en el VPS de 16 GB; producción en servidores remotos aparte desde el Sprint 6.
+  - No actives nada de `/proprietary` (SSO, roles personalizados, acceso por servidor, auditoría del panel, marca blanca) ni Dokploy Cloud.
+  - Al panel solo entran 1 o 2 administradores, con doble factor y por Tailscale; el puerto 3000 queda cerrado a internet y SSH solo con llave.
+  - Fija la versión de Dokploy y revisa `/proprietary` en cada actualización.
 - CI obligatorio para fusionar: pruebas, verificación de módulos, ArchUnit, análisis de dependencias, lint, pruebas de navegador si cambió la web, cobertura de dominio ≥ 80 %.
 - Imágenes mínimas, usuario no root, versiones fijadas; escaneo de dependencias e imágenes.
 - **Las imágenes se construyen en GitHub (ADR-015):**
