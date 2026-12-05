@@ -13,8 +13,11 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - ADR-015 (aceptada el 2026-12-04): despliegue en la nube con Dokploy, balanceo con Traefik y réplicas y base gestionada; diagrama `uml/14-despliegue-nube.puml`, que reemplaza a `uml/03-despliegue.puml`. La tienda no tiene servidor local: sin internet opera solo con la app, y el nodo local queda como opción diferida. El ADR y el diagrama se renombraron de "despliegue-hibrido" a "despliegue-nube".
 - Agente `disenador-sistema` con la skill `/modelar-sistema` (dominio, datos, eventos, estados, secuencias y UML) y skill `/disenar-arquitectura` para el `arquitecto` (atributos de calidad, ADD, C4, riesgos y funciones de aptitud).
 - Índice generado de la especificación (`docs/indice-spec.md`, `tools/docs/generar_indice.py` con `--check`): los agentes buscan el ID o la sección y leen solo ese rango de líneas en lugar de los documentos completos, para ahorrar tokens.
+- Marketing y leads por canal con bots de IA en la Fase 1, stream H (ADR-016): especificación v1.6 (§3.12, RF-MKT-01..24, CU-20..24 y sus RN), módulo `marketing` en el diseño v1.4 (§13), stream H en el plan de orquestación v1.2, diagramas de marketing y prototipo `web-campanas`.
+- Historia MKT-01 (campañas con código único y enlaces de clic): `specs/002-mkt-01-campanas` con spec, plan, tareas, modelo de datos y contratos propuestos.
 
 ### Cambiado
+- Diseño del sistema v1.6: evento `CampaignChanged` en §2.3 y `priority_sla_minutes` en `marketing.assignment_rule` (RF-MKT-20); especificación v1.7: RF-MKT-17 vuelve a su orden numérico. Hallazgos de `/revisar-consistencia`.
 - Diseño del sistema v1.5: Traefik reemplaza a Nginx; Dokploy gestiona staging y producción, con 2 réplicas del backend, segundo nodo antes del Sprint 33 y PostgreSQL gestionado (ADR-015).
 - MongoDB alojado en el VPS reemplaza a Redis para las sesiones del BFF y la caché de autorización (ADR-015); la vida máxima de 60 s se comprueba al leer, no con el índice TTL.
 - Las imágenes de contenedor se construyen solo en GitHub Actions y se publican en `ghcr.io`; Dokploy y el VPS solo las descargan por digest (ADR-015, `docs/02` §11).
