@@ -68,4 +68,4 @@ Una historia de punta a punta: `/historia <id>`.
 - Historia en commits atómicos con Conventional Commits, CI en verde (máximo dos intentos) y aviso enviado a `#techstore-avisos`.
 
 ## Entorno local
-Windows con PowerShell y Git Bash; usa `gradlew.bat` si `./gradlew` no corre. Git está en `D:\dev\git` (si `git` no aparece en el PATH de la sesión, usa `D:\dev\git\cmd\git.exe`). El webhook de Slack va en la variable de usuario `TECHSTORE_SLACK_WEBHOOK_URL`, nunca en el repo. Pruebas de navegador: `pip install playwright` y `playwright install chromium`.
+Windows con PowerShell y Git Bash; usa `gradlew.bat` si `./gradlew` no corre. Git está en `D:\dev\git` (si `git` no aparece en el PATH de la sesión, usa `D:\dev\git\cmd\git.exe`). El backend usa el JDK 25 (Temurin) de `D:\dev\jdk\temurin-25`; `D:\dev\jdk\use-jdk.ps1 -Version 25` lo activa en la sesión, en `JAVA_HOME` y en Gradle. El webhook de Slack va en la variable de usuario `TECHSTORE_SLACK_WEBHOOK_URL`, nunca en el repo. Pruebas de navegador: `pip install playwright` y `playwright install chromium`.

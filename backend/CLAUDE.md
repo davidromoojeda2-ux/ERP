@@ -1,6 +1,6 @@
 # backend/, reglas para agentes
 
-Monolito modular con Spring Boot y Spring Modulith (ADR-001), Java 21, Gradle, PostgreSQL con un esquema por módulo (ADR-009), Flyway y Testcontainers. Lo hace el agente `backend-implementer` con las skills `/nuevo-modulo`, `/nuevo-caso-uso` y `/endpoint`. Las reglas de la raíz (`CLAUDE.md`) también aplican.
+Monolito modular con Spring Boot 4.x y Spring Modulith (ADR-001), Java 25 (LTS) con toolchain de Gradle, Gradle 9, PostgreSQL con un esquema por módulo (ADR-009), Flyway y Testcontainers. Lo hace el agente `backend-implementer` con las skills `/nuevo-modulo`, `/nuevo-caso-uso` y `/endpoint`. Las reglas de la raíz (`CLAUDE.md`) también aplican.
 
 ## Módulos
 La lista que manda es `docs/02` §2.1 (búscala en `docs/indice-spec.md`). Paquete base `com.techstore`; `shared` guarda `Money`, ids UUIDv7, errores y eventos base, y `channels` guarda los adaptadores de entrada (BFF web, API móvil, webhooks). Las fases 2 a 4 agregan `documents`, `ai`, `forecasting` y `ecommerce`.
