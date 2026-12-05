@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.7 (reemplaza el plan v1.1 e incorpora `analisis-mejoras-plan-v1.1.md`; añade personal y remuneraciones, autenticación del vendedor en cada venta, comisión individual visible, perfiles configurables con delegación (CU-19), componentes reutilizables y buenas prácticas (RNF-22..24); en 1.5.1, vencimiento de la reserva de 15 min en RF-INV-08; en 1.6, marketing y leads por canal con bots de IA adelantado a la Fase 1 en el stream H, con separaciones con adelanto y remarketing por segmentos (§3.12, CU-20..24, ADR-016); en 1.7, RF-MKT-17 vuelve a su orden numérico en §3.12) |
-| Fecha | 4 de diciembre de 2026 |
+| Versión | 1.7 (reemplaza el plan v1.1 e incorpora `analisis-mejoras-plan-v1.1.md`; añade personal y remuneraciones, autenticación del vendedor en cada venta, comisión individual visible, perfiles configurables con delegación (CU-19), componentes reutilizables y buenas prácticas (RNF-22..24); en 1.5.1, vencimiento de la reserva de 15 min en RF-INV-08; en 1.6, marketing y leads por canal con bots de IA adelantado a la Fase 1 en el stream H, con separaciones con adelanto y remarketing por segmentos (§3.12, CU-20..24, ADR-016); en 1.7, RF-MKT-17 vuelve a su orden numérico en §3.12; en 1.7.1, RF-POS-01 sin consulta a padrón externo y con lectura del DNI con la cámara (ADR-017)) |
+| Fecha | 5 de diciembre de 2026 |
 | Estado | Borrador para validación con el negocio |
 | Documentos relacionados | `02-diseno-sistema.md`, `03-plan-orquestacion.md`, `uml/` |
 
@@ -171,7 +171,7 @@ Prioridad **MoSCoW**: **M** = debe (MVP), **S** = debería, **C** = podría, **W
 ### 3.5 Clientes, ventas y POS (POS)
 | ID | Requisito | Prio | Sprint |
 |---|---|---|---|
-| RF-POS-01 | Registrar clientes (DNI/RUC/CE) con validación de formato; consulta opcional a servicio externo de padrón. | M | 9 |
+| RF-POS-01 | Registrar clientes (DNI/RUC/CE) escribiendo los datos con validación de formato (dígito verificador del RUC) o, en la app, leyendo el DNI físico con la cámara de la tablet sin conexión; sin consulta a servicios externos de padrón (ADR-017). | M | 9 |
 | RF-POS-02 | Abrir y cerrar caja con arqueo y diferencias. | M | 9 |
 | RF-POS-03 | Vender desde la app Kotlin: buscar o escanear, agregar, exigir escaneo de serie en productos serializados. | M | 9 |
 | RF-POS-04 | Aplicar descuentos según los límites del perfil (RF-SEC-05). | M | 9 |

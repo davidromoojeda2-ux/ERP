@@ -75,7 +75,7 @@ No leas este índice completo ni los documentos completos:
 | 663–667 |   7.4 Definición de terminado |
 | 668–687 | 8. Matriz de trazabilidad (extracto) |
 
-### `docs/02-diseno-sistema.md` (687 líneas)
+### `docs/02-diseno-sistema.md` (688 líneas)
 
 | Líneas | Sección |
 |---|---|
@@ -117,18 +117,18 @@ No leas este índice completo ni los documentos completos:
 | 523–541 | 10. Integraciones |
 | 542–570 | 11. Despliegue, operación y calidad |
 | 559–570 |   11.1 Buenas prácticas de código (RNF-23, RNF-24) |
-| 571–592 | 12. Registro de decisiones (ADRs en docs/adr/) |
-| 593–687 | 13. Marketing y leads con bots de IA (stream H, ADR-016) |
-| 597–619 |   13.1 Piezas |
-| 620–626 |   13.2 Flujo de un mensaje |
-| 627–634 |   13.3 Bot: salvaguardas y evaluación |
-| 635–639 |   13.4 Asignación y SLA |
-| 640–645 |   13.5 Atribución |
-| 646–653 |   13.6 Pantallas |
-| 654–661 |   13.7 Proyección: canal web y tienda física (fuera del MVP) |
-| 662–670 |   13.8 Seguridad, privacidad y costos |
-| 671–679 |   13.9 Separaciones con adelanto (CU-23) |
-| 680–687 |   13.10 Contactos, clasificación y remarketing (CU-24) |
+| 571–593 | 12. Registro de decisiones (ADRs en docs/adr/) |
+| 594–688 | 13. Marketing y leads con bots de IA (stream H, ADR-016) |
+| 598–620 |   13.1 Piezas |
+| 621–627 |   13.2 Flujo de un mensaje |
+| 628–635 |   13.3 Bot: salvaguardas y evaluación |
+| 636–640 |   13.4 Asignación y SLA |
+| 641–646 |   13.5 Atribución |
+| 647–654 |   13.6 Pantallas |
+| 655–662 |   13.7 Proyección: canal web y tienda física (fuera del MVP) |
+| 663–671 |   13.8 Seguridad, privacidad y costos |
+| 672–680 |   13.9 Separaciones con adelanto (CU-23) |
+| 681–688 |   13.10 Contactos, clasificación y remarketing (CU-24) |
 
 ### `docs/03-plan-orquestacion.md` (342 líneas)
 
@@ -243,7 +243,7 @@ Para leer la definición: `Read` en la línea indicada (una fila de tabla o el t
 
 | ID | Línea | Resumen |
 |---|---|---|
-| RF-POS-01 | 174 | Registrar clientes (DNI/RUC/CE) con validación de formato… |
+| RF-POS-01 | 174 | Registrar clientes (DNI/RUC/CE) escribiendo los datos con v… |
 | RF-POS-02 | 175 | Abrir y cerrar caja con arqueo y diferencias. |
 | RF-POS-03 | 176 | Vender desde la app Kotlin: buscar o escanear, agregar, exi… |
 | RF-POS-04 | 177 | Aplicar descuentos según los límites del perfil (RF-SEC-05). |
@@ -508,3 +508,4 @@ Para leer la definición: `Read` en la línea indicada (una fila de tabla o el t
 | `docs/adr/ADR-014-perfiles-configurables.md` | ADR-014 Perfiles configurables con permisos por módulo y ac… |
 | `docs/adr/ADR-015-despliegue-nube-dokploy.md` | ADR-015 Despliegue en la nube con Dokploy y balanceo; la ti… |
 | `docs/adr/ADR-016-marketing-leads-bots-ia.md` | ADR-016 Módulo marketing: campañas, leads por canal con bot… |
+| `docs/adr/ADR-017-identificacion-cliente-sin-consulta-externa.md` | ADR-017 Identificación del cliente sin consulta externa: va… |
