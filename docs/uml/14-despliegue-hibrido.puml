@@ -1,18 +1,12 @@
 @startuml 14-despliegue-hibrido
-title TechStore - Despliegue híbrido propuesto (ADR-015, propuesta)
+title TechStore - Despliegue en la nube propuesto (ADR-015, propuesta; sin servidor local en la tienda)
 
 node "Sucursal (n)" as SUC {
-  node "Servidor de tienda\n(mini PC Ubuntu LTS, LUKS, UPS)" as EDGE <<device>> {
-    node "traefik (local)" as ETR <<container>>
-    node "erp-web (estáticos Angular)" as EFE <<container>>
-    node "techstore-backend\nmodo sucursal" as EBE <<container>>
-    database "PostgreSQL local\n(datos de la sucursal,\ncola de operaciones)" as EPG
-  }
-  node "Tablet / handheld Android" as DEV <<device>> {
+  node "Tablet / handheld Android\n(offline-first: opera sin internet)" as DEV <<device>> {
     artifact "techstore-pos.apk"
-    database "Room + SQLCipher" as ROOM
+    database "Room + SQLCipher\n(cola de operaciones)" as ROOM
   }
-  node "PC de oficina\n(navegador)" as PC <<device>>
+  node "PC de oficina\n(navegador; ERP web solo con internet)" as PC <<device>>
   node "Impresora térmica" as PRN <<device>>
   node "Router doble WAN\n(fibra + 4G) + UPS" as RTR <<device>>
 }
@@ -25,6 +19,7 @@ cloud "Nube" as NUBE {
   node "VPS panel Dokploy" as DKP <<server>>
   node "Producción - nodo 1 (Swarm)" as P1 {
     node "traefik (balanceo)" as TR1 <<container>>
+    node "erp-web (estáticos Angular)" as FE <<container>>
     node "backend réplica 1..n" as BE1 <<container>>
     node "keycloak" as KC <<container>>
     node "mongodb\n(sesiones BFF y caché;\nreplica set de 3 antes del Sprint 33)" as RD <<container>>
@@ -43,17 +38,13 @@ cloud "IP flotante / balanceador del proveedor / DNS con failover" as LB
 cloud "S3 externo\n(respaldos BD y Dokploy)" as S3
 cloud "OSE/PSE · FCM · WhatsApp · correo · Slack" as EXT
 
-PC -- ETR : HTTPS (LAN)
-DEV -- ETR : relevo y arbitraje\nsi no hay nube (LAN)
 DEV -- PRN : Bluetooth / LAN
-ETR -- EFE
-ETR -- EBE
-EBE -- EPG
 DEV -- RTR
-EDGE -- RTR
-RTR -- LB : HTTPS 443\n(/sync/changes, /sync/operations)
+PC -- RTR
+RTR -- LB : HTTPS 443\n(ERP web, API, /sync/*)
 LB -- TR1
 LB -- TR2
+TR1 -- FE
 TR1 -- BE1
 TR2 -- BE2
 BE1 -- PG
@@ -66,13 +57,16 @@ PG -- S3 : WAL / PITR
 DKP -- P1 : despliegue (SSH)
 DKP -- P2 : despliegue (SSH)
 DKP -- STG : despliegue (SSH)
-DKP .. EDGE : despliegue por red privada\n(WireGuard/Tailscale, a probar)
 DKP -- S3 : respaldo del panel
 P1 -- P2 : Swarm por red privada cifrada
 GHA --> REG : publica imágenes\n(SHA y vX.Y.Z)
 P1 --> REG : descarga por digest
 P2 --> REG : descarga por digest
 STG --> REG : descarga por digest
-EDGE ..> REG : descarga por digest
 BE1 -- OBS : OTLP
+
+note bottom of SUC
+  Sin internet, la tienda opera solo con la app (docs/02 §4.2).
+  El nodo local de tienda queda diferido (ADR-015, "Opción diferida").
+end note
 @enduml

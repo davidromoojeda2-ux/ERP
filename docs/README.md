@@ -29,7 +29,7 @@
 | `11-actividad-contingencia.puml` | Actividad | Plan de resiliencia ante caída de internet |
 | `12-secuencia-autenticacion.puml` | Secuencia | Autenticación (BFF web, AppAuth móvil) y autorización |
 | `13-actividad-liquidacion.puml` | Actividad | Comisiones por venta y liquidación del periodo (sueldo fijo, por porcentaje o mixto) |
-| `14-despliegue-hibrido.puml` | Despliegue | Propuesta de ADR-015: Dokploy, Traefik con réplicas, segundo nodo, base gestionada, MongoDB para sesiones y caché, y nodo local por tienda |
+| `14-despliegue-hibrido.puml` | Despliegue | Propuesta de ADR-015: Dokploy, Traefik con réplicas, segundo nodo, base gestionada y MongoDB para sesiones y caché; la tienda sin servidor local (nodo local diferido) |
 
 **SVG generados:** [uml/svg/](uml/svg/) (se abren en el navegador). Para regenerarlos tras editar un `.puml` (PlantUML 1.2026.10 en `tools/plantuml/`, motor de diseño Smetana, no requiere Graphviz):
 
