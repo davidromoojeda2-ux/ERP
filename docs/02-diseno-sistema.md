@@ -574,7 +574,7 @@ Rige ADR-015 (aceptado el 2026-12-04); diagrama `uml/14-despliegue-nube.puml`.
 | 004 | [Keycloak como proveedor de identidad; BFF para web](adr/ADR-004-keycloak-bff.md) | Propuesta |
 | 005 | [Offline-first en la app con sincronización por operaciones idempotentes](adr/ADR-005-offline-first-operaciones-idempotentes.md) | Propuesta |
 | 006 | [Gramática local para comandos de voz; LLM solo como respaldo en línea (fase 2)](adr/ADR-006-voz-gramatica-local.md) | Propuesta |
-| 007 | Proveedor OSE/PSE y estrategia de contingencia | Pendiente (Sprint 7) |
+| 007 | [Proveedor OSE/PSE y estrategia de contingencia](adr/ADR-007-ose-pse-contingencia.md) | Pendiente (Sprint 7) |
 | 008 | PrimeNG como kit de componentes, envuelto en la librería compartida `ui` | Propuesta |
 | 009 | Esquema por módulo en PostgreSQL | Propuesta |
 | 010 | Estado de garantía calculado al leer + materializado diario | Propuesta |
