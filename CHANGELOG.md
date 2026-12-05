@@ -15,6 +15,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - Índice generado de la especificación (`docs/indice-spec.md`, `tools/docs/generar_indice.py` con `--check`): los agentes buscan el ID o la sección y leen solo ese rango de líneas en lugar de los documentos completos, para ahorrar tokens.
 
 ### Cambiado
+- La reserva de una unidad o cantidad para una venta en curso vence a los 15 min (parámetro): especificación v1.5.1 (RF-INV-08 y glosario), diseño v1.5.1 y skill `dominio-techstore`.
 - Dirección visual v2 con tabla de versión y fecha, como `docs/01` a `docs/03` (hallazgo de `/revisar-consistencia`).
 - Regla de ramas: toda rama integrada en `main` se borra en local y en el remoto, junto con su worktree (`CLAUDE.md`, `docs/03` §5.3.1, `/historia`, `/revisar-consistencia`, `devops-agent`).
 - Diseño del sistema v1.5: Traefik reemplaza a Nginx; Dokploy gestiona staging y producción, con 2 réplicas del backend, segundo nodo antes del Sprint 33 y PostgreSQL gestionado (ADR-015).

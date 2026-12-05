@@ -204,7 +204,7 @@ Para leer la definición: `Read` en la línea indicada (una fila de tabla o el t
 | RF-INV-05 | 136 | Kárdex valorizado por producto y almacén (costo promedio po… |
 | RF-INV-06 | 137 | Transferencias entre almacenes con estados (SOLICITADA, EN_… |
 | RF-INV-07 | 138 | Conteos cíclicos y totales con app (escaneo), diferencias y… |
-| RF-INV-08 | 139 | Reservas con vencimiento automático. |
+| RF-INV-08 | 139 | Reservas con vencimiento automático: una reserva para una v… |
 | RF-INV-09 | 140 | Alertas de stock mínimo y de unidades sin movimiento (> N d… |
 | RF-INV-10 | 141 | Consultar historial completo de una unidad por serie/IMEI (… |
 

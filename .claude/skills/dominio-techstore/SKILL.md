@@ -22,7 +22,7 @@ Fuente de verdad: `docs/01-especificacion-tecnica.md` (RF, RNF, CU, RN) y `docs/
 
 ## Productos, unidades y stock
 - `tracking_mode`: `NONE`, `SERIAL` o `IMEI`. Una unidad serializada es un registro de `inventory_unit` con estado (`DISPONIBLE`, `RESERVADO`, `VENDIDO`, `EN_TRANSITO`, `EN_SERVICIO`…).
-- Valida el IMEI con Luhn; reserva con `SELECT … FOR UPDATE` y TTL de 15 min.
+- Valida el IMEI con Luhn; reserva con `SELECT … FOR UPDATE` y vencimiento de 15 min (parámetro, RF-INV-08).
 - Todo cambio de stock deja un `movement` (kárdex) con documento de origen, usuario y dispositivo.
 
 ## Ventas (CU-01, CU-02)
