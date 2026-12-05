@@ -37,7 +37,7 @@ techstore/
 │   └── CLAUDE.md
 ├── specs/                        una carpeta por historia: spec.md, plan.md, tasks.md (Spec Kit, §4.1)
 ├── prototipos-v2/                prototipos HTML/CSS v2 capturados a Figma
-├── infra/                        docker-compose, Keycloak realm export, Nginx, observabilidad
+├── infra/                        docker-compose, Keycloak realm export, Dokploy/Traefik, observabilidad
 ├── tests/                        pruebas de navegador con Playwright (Python): humo, E2E y capturas
 ├── tools/
 │   ├── notify/                   avisos a Slack y resumen de sprint
@@ -193,6 +193,7 @@ Están en `.claude/skills/<nombre>/SKILL.md`, junto con las `speckit-*` de Spec 
 - Antes de terminar una tarea (los mismos comandos de la definición de terminado de `CLAUDE.md`): backend `./gradlew test` (incluye `ApplicationModules.verify()` y ArchUnit); web `npm run lint` y `npm test`; app `./gradlew testDebugUnitTest ktlintCheck detekt`; y, si tocó pantallas, las pruebas de navegador de §5.6.
 - Bloquear ediciones en `contracts/` fuera del agente autorizado (`contract-designer`) y en archivos de secretos.
 - CI obligatorio para fusionar: pruebas, verificación de módulos, ArchUnit, análisis de dependencias, ZAP (staging), cobertura ≥ 80 % en dominio.
+- Imágenes de contenedor: se construyen solo en GitHub Actions y se publican en `ghcr.io` con el SHA del commit (más `vX.Y.Z` en las versiones). Los servidores solo las descargan (ADR-015, `docs/02` §11).
 - **Avisos a Slack (ya configurado):** los hooks `Notification` (Claude espera permiso o respuesta) y `Stop` (Claude terminó un turno) ejecutan `tools/notify/slack-notify.ps1`, que publica en el canal privado `#techstore-avisos` (`C0CP39JN1CM`) con el webhook de la variable `TECHSTORE_SLACK_WEBHOOK_URL`. Sin la variable, el script no hace nada y no bloquea.
 - **CI con tope de dos intentos:** los workflows no usan reintentos automáticos en bucle. Si un job falla, se permite un segundo intento (corrección o reintento manual justificado); si vuelve a fallar, el último paso del workflow (`if: failure()`) publica en Slack con el secreto `SLACK_WEBHOOK_URL` del repositorio y el trabajo se escala a una persona.
 
@@ -288,7 +289,7 @@ En CI se ejecuta en el job de frontend; una falla bloquea la fusión. Nota para 
 | Día | Producto / diseño | Plataforma | Backend | Web | Móvil |
 |---|---|---|---|---|---|
 | S1 d1–3 | Talleres de procesos en tienda, personas | Monorepo, CLAUDE.md, CI vacío | ADRs 001–006 | Estructura de workspace | Estructura multi-módulo |
-| S1 d4–7 | Validar prototipos Figma con usuarios | docker-compose (Postgres, Keycloak, Redis, MinIO) | Plantilla de módulo + `/nuevo-caso-uso` | Librería `ui` con tokens v2 y layout | `:core:designsystem` con tema Compose desde tokens v2, navegación |
+| S1 d4–7 | Validar prototipos Figma con usuarios | docker-compose (Postgres, Keycloak, MongoDB, MinIO) | Plantilla de módulo + `/nuevo-caso-uso` | Librería `ui` con tokens v2 y layout | `:core:designsystem` con tema Compose desde tokens v2, navegación |
 | S1 d8–10 | Backlog Fase 1 con etiquetas `agent-ready` | Staging en VPS | Contratos v0 (catálogo, auth) | Shell con login BFF simulado | Login AppAuth contra Keycloak local |
 | S2 | Historias de S3–S4 refinadas | Observabilidad, backups, secretos | Modulith + seguridad base + auditoría | Shell real + primera pantalla con componentes `ui` | Room + esqueleto de sincronización (el motor completo avanza desde S5, §3) |
 

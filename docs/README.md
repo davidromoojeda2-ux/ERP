@@ -8,7 +8,7 @@
 | 4 | Diagramas UML (PlantUML) | [uml/](uml/) |
 | 5 | Prototipos visuales v2 | Figma: [TechStore – Prototipos Fase 1](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4); fuente HTML/CSS en [../prototipos-v2/](../prototipos-v2/) |
 | 6 | Dirección visual v2 (skill frontend-design) | [04-direccion-visual-v2.md](04-direccion-visual-v2.md) |
-| 7 | Registros de decisión (ADR-013 Spec Kit, ADR-014 perfiles; los ADR 001–012 figuran en §12 del diseño) | [adr/](adr/) |
+| 7 | Registros de decisión (ADR-013 Spec Kit, ADR-014 perfiles, ADR-015 despliegue en la nube; los ADR 001–012 figuran en §12 del diseño) | [adr/](adr/) |
 | 8 | Especificaciones por historia (Spec Kit) y constitución | [../specs/](../specs/), [../.specify/memory/constitution.md](../.specify/memory/constitution.md) |
 | — | Análisis del plan v1.1 (antecedente) | [analisis-mejoras-plan-v1.1.md](analisis-mejoras-plan-v1.1.md) |
 
@@ -18,7 +18,7 @@
 |---|---|---|
 | `01-casos-de-uso.puml` | Casos de uso | Actores y casos de uso de la Fase 1 |
 | `02-componentes.puml` | Componentes | Módulos Spring Modulith, canales, eventos, infraestructura |
-| `03-despliegue.puml` | Despliegue | Sucursal (app, impresora, router 4G), VPS, backups |
+| `03-despliegue.puml` | Despliegue | Antecedente, reemplazado por `14-despliegue-nube.puml` (ADR-015): sucursal, VPS único con Nginx, backups |
 | `04-clases-dominio.puml` | Clases | Modelo de dominio: catálogo, inventario, ventas, garantías, servicio, identidad (perfiles, permisos, verificación del vendedor), remuneraciones |
 | `05-secuencia-venta-pos.puml` | Secuencia | Venta con IMEI en línea, autenticación del vendedor, comisión ganada, garantía y comprobante |
 | `06-secuencia-sincronizacion-offline.puml` | Secuencia | Venta en contingencia con PIN del vendedor verificado localmente y sincronización idempotente |
@@ -29,6 +29,7 @@
 | `11-actividad-contingencia.puml` | Actividad | Plan de resiliencia ante caída de internet |
 | `12-secuencia-autenticacion.puml` | Secuencia | Autenticación (BFF web, AppAuth móvil) y autorización |
 | `13-actividad-liquidacion.puml` | Actividad | Comisiones por venta y liquidación del periodo (sueldo fijo, por porcentaje o mixto) |
+| `14-despliegue-nube.puml` | Despliegue | Vigente (ADR-015): Dokploy, Traefik con réplicas, segundo nodo, base gestionada y MongoDB para sesiones y caché; la tienda sin servidor local (nodo local diferido) |
 
 **SVG generados:** [uml/svg/](uml/svg/) (se abren en el navegador). Para regenerarlos tras editar un `.puml` (PlantUML 1.2026.10 en `tools/plantuml/`, motor de diseño Smetana, no requiere Graphviz):
 
