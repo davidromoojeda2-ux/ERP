@@ -117,7 +117,7 @@ No leas este índice completo ni los documentos completos:
 | 520–538 | 10. Integraciones |
 | 539–567 | 11. Despliegue, operación y calidad |
 | 556–567 |   11.1 Buenas prácticas de código (RNF-23, RNF-24) |
-| 568–589 | 12. Registro de decisiones (ADRs a redactar en docs/adr/) |
+| 568–589 | 12. Registro de decisiones (ADRs en docs/adr/) |
 | 590–684 | 13. Marketing y leads con bots de IA (stream H, ADR-016) |
 | 594–616 |   13.1 Piezas |
 | 617–623 |   13.2 Flujo de un mensaje |
