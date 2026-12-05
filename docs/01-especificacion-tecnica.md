@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.7.3 (reemplaza el plan v1.1 e incorpora `analisis-mejoras-plan-v1.1.md`; añade personal y remuneraciones, autenticación del vendedor en cada venta, comisión individual visible, perfiles configurables con delegación (CU-19), componentes reutilizables y buenas prácticas (RNF-22..24); en 1.5.1, vencimiento de la reserva de 15 min en RF-INV-08; en 1.6, marketing y leads por canal con bots de IA adelantado a la Fase 1 en el stream H, con separaciones con adelanto y remarketing por segmentos (§3.12, CU-20..24, ADR-016); en 1.7, RF-MKT-17 vuelve a su orden numérico en §3.12; en 1.7.1, RF-POS-01 sin consulta a padrón externo y con lectura del DNI con la cámara (ADR-017); en 1.7.2, el Sprint 1 del stream H fija el presupuesto del LLM, con Claude como proveedor, y tramita un solo número de WhatsApp Business para el bot y los avisos transaccionales (ADR-016); en 1.7.3, Java 25 (LTS) en el backend (§1.3)) |
+| Versión | 1.7.4 (reemplaza el plan v1.1 e incorpora `analisis-mejoras-plan-v1.1.md`; añade personal y remuneraciones, autenticación del vendedor en cada venta, comisión individual visible, perfiles configurables con delegación (CU-19), componentes reutilizables y buenas prácticas (RNF-22..24); en 1.5.1, vencimiento de la reserva de 15 min en RF-INV-08; en 1.6, marketing y leads por canal con bots de IA adelantado a la Fase 1 en el stream H, con separaciones con adelanto y remarketing por segmentos (§3.12, CU-20..24, ADR-016); en 1.7, RF-MKT-17 vuelve a su orden numérico en §3.12; en 1.7.1, RF-POS-01 sin consulta a padrón externo y con lectura del DNI con la cámara (ADR-017); en 1.7.2, el Sprint 1 del stream H fija el presupuesto del LLM, con Claude como proveedor, y tramita un solo número de WhatsApp Business para el bot y los avisos transaccionales (ADR-016); en 1.7.3, Java 25 (LTS) en el backend (§1.3); en 1.7.4, sin avisos de garantía al cliente (RF-WAR-10, CU-07, ADR-010)) |
 | Fecha | 5 de diciembre de 2026 |
 | Estado | Borrador para validación con el negocio |
 | Documentos relacionados | `02-diseno-sistema.md`, `03-plan-orquestacion.md`, `uml/` |
@@ -196,7 +196,7 @@ Prioridad **MoSCoW**: **M** = debe (MVP), **S** = debería, **C** = podría, **W
 | RF-WAR-07 | Al reemplazar una unidad, transferir la garantía restante (o reiniciarla según política). | S | 11 |
 | RF-WAR-08 | Seguimiento de la garantía del proveedor y alerta antes de que venza para gestionar RMA a tiempo. | M | 11 |
 | RF-WAR-09 | Garantía de reparación (p. ej. 90 días) sobre el trabajo y repuestos de una orden de servicio. | M | 11 |
-| RF-WAR-10 | Proceso diario que recalcula estados y genera alertas internas (y avisos opcionales al cliente). | M | 11 |
+| RF-WAR-10 | Proceso diario que recalcula estados y genera alertas internas. Sin avisos al cliente (ADR-010). | M | 11 |
 | RF-WAR-11 | Panel de garantías: por vencer, en reclamo, tiempo promedio de resolución, tasa de fallas por marca/modelo. | S | 14 |
 | RF-WAR-12 | El cliente consulta su garantía en la web con su comprobante. | C | 25 |
 
@@ -400,7 +400,7 @@ Actor: Cajero o Técnico (fase 3: Cliente). Flujo: ingresa o escanea serie/IMEI/
 Actor: Técnico. Flujo: consulta la garantía (CU-05) → si está `VIGENTE`/`POR_VENCER`, crea orden de servicio cubierta → la garantía pasa a `EN_RECLAMO` y la unidad a `EN_SERVICIO` → al entregar, la garantía vuelve a `VIGENTE` con fin extendido por los días en reparación (si aplica). Alternos: garantía vencida → orden de servicio con presupuesto; falla por mal uso → reclamo rechazado con evidencia (fotos). Si se requiere, inicia RMA al proveedor verificando su garantía (RF-WAR-08).
 
 ### CU-07 Alertas diarias de garantías
-Actor: Sistema (tarea programada 02:00). Flujo: recalcula estados → genera alertas de garantías de proveedor por vencer con unidades en stock o en servicio → genera avisos opcionales a clientes → publica métricas.
+Actor: Sistema (tarea programada 02:00). Flujo: recalcula estados → genera alertas de garantías de proveedor por vencer con unidades en stock o en servicio → publica métricas. No envía avisos a clientes (ADR-010).
 
 ### CU-08 Iniciar sesión y autorizar
 Actor: Cualquier usuario. Flujo web: Angular → BFF → Keycloak (código + PKCE) → MFA si el perfil lo exige → sesión con cookie segura. Flujo app: AppAuth (código + PKCE) → tokens en Android Keystore → PIN de turno. Cada solicitud se autoriza por permiso, sucursal y límite. Ver `uml/12-secuencia-autenticacion.puml`.

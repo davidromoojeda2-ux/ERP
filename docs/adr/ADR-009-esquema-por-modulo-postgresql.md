@@ -44,7 +44,7 @@ Si no se decide, las tablas de todos los módulos conviven en un mismo espacio d
 - Las consultas críticas de RNF-01 tienen una prueba de integración que revisa su `EXPLAIN` (sin recorridos completos de tablas grandes). En staging y producción se vigila `pg_stat_statements`.
 
 **Procedimientos, funciones y vistas**
-- Se usan **procedimientos y funciones almacenadas (PL/pgSQL), vistas y vistas materializadas** para optimizar las lecturas pesadas y los procesos masivos: kárdex valorizado, reportes y paneles, materialización diaria de garantías (ADR-010), refresco de segmentos y cargas masivas.
+- Se usan **procedimientos y funciones almacenadas (PL/pgSQL), vistas y vistas materializadas** para optimizar las lecturas pesadas y los procesos masivos: kárdex valorizado, reportes y paneles (como el de garantías, ADR-010), refresco de segmentos y cargas masivas.
 - Viven en el esquema del módulo dueño y se versionan con Flyway (migraciones repetibles `R__` para funciones y vistas). El dominio los usa a través de un puerto de salida, con su adaptador en `infrastructure/persistence/`, y se prueban con Testcontainers.
 - Las vistas materializadas tienen un índice único y se refrescan con `REFRESH … CONCURRENTLY` desde un job con bloqueo entre réplicas.
 - **Límite:** las reglas de negocio y las escrituras de los casos de uso (vender, reservar, devengar, autorizar) siguen en el dominio Java. Un procedimiento no decide reglas de negocio ni escribe en el esquema de otro módulo.

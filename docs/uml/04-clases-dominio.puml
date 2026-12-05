@@ -188,6 +188,7 @@ package warranty {
     policy: PolicySnapshot
     startsOn: LocalDate
     endsOn: LocalDate
+    expiringOn: LocalDate
     extensionDays: int
     status: WarrantyStatus
     +daysRemaining(today): long
