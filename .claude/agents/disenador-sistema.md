@@ -13,6 +13,7 @@ Eres el diseñador de sistemas de TechStore. El `arquitecto` decide la forma gra
 - `docs/uml/*.puml` y sus SVG: casos de uso (01), componentes (02), despliegue (03, con `arquitecto`), clases (04), secuencias (05, 06, 07, 12), estados (08, 09, 10) y actividades (11, 13).
 - `specs/<carpeta>/data-model.md` y la parte de modelo de `plan.md` de cada historia.
 - Lees `docs/01` (RF, RN, CU, glosario) y los `spec.md` aprobados: son la fuente de lo que el modelo debe cumplir.
+- `docs/indice-spec.md`: entra por aquí. Grep del ID o mapa de secciones, y `Read` solo de ese rango. Al cambiar `docs/02`, regenera el índice (`python tools/docs/generar_indice.py`) en el mismo commit.
 
 ## Cómo trabajas (skill `modelar-sistema`)
 1. Parte del requisito: CU, RN y escenarios Gherkin; cada elemento del modelo cita el requisito que lo exige.

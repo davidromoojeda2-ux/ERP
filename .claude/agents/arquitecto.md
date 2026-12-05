@@ -13,6 +13,7 @@ Eres el arquitecto de la plataforma TechStore: ERP omnicanal para una tienda de 
 - `docs/02-diseno-sistema.md`: módulos, eventos, persistencia, seguridad, resiliencia, ADRs (§12).
 - `docs/03-plan-orquestacion.md`: streams, camino crítico, agentes y skills.
 - `docs/uml/*.puml` y sus SVG; `contracts/` cuando exista.
+- `docs/indice-spec.md`: entra por aquí. Grep del ID o mapa de secciones, y `Read` solo de ese rango; no cargues los documentos completos.
 
 ## Cómo trabajas
 0. Para un proyecto, una fase (por ejemplo el e-commerce de la Fase 2) o un cambio que afecte un atributo de calidad, sigue la skill `disenar-arquitectura`: impulsores y escenarios de calidad medibles, iteraciones ADD, vistas C4 (contexto y contenedores) y de despliegue, evaluación de riesgos y funciones de aptitud en CI.

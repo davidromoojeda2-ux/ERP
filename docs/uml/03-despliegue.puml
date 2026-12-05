@@ -1,5 +1,5 @@
 @startuml 03-despliegue
-title TechStore - Diagrama de despliegue (Fase 1)
+title TechStore - Diagrama de despliegue (Fase 1) - ANTECEDENTE: reemplazado por 14-despliegue-nube (ADR-015)
 
 node "Sucursal (n)" as SUC {
   node "Tablet / handheld Android" as DEV <<device>> {
