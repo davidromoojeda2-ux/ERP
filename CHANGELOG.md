@@ -12,6 +12,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - Agente `analista-requisitos` con las skills `/levantar-requisitos` (plan, mapa de interesados, cuestionario, guía de entrevista, taller, observación y acta de validación) y `/revisar-consistencia` (auditoría y normalización entre documentos).
 - ADR-015 (aceptada el 2026-12-04): despliegue en la nube con Dokploy, balanceo con Traefik y réplicas y base gestionada; diagrama `uml/14-despliegue-nube.puml`, que reemplaza a `uml/03-despliegue.puml`. La tienda no tiene servidor local: sin internet opera solo con la app, y el nodo local queda como opción diferida. El ADR y el diagrama se renombraron de "despliegue-hibrido" a "despliegue-nube".
 - Agente `disenador-sistema` con la skill `/modelar-sistema` (dominio, datos, eventos, estados, secuencias y UML) y skill `/disenar-arquitectura` para el `arquitecto` (atributos de calidad, ADD, C4, riesgos y funciones de aptitud).
+- Índice generado de la especificación (`docs/indice-spec.md`, `tools/docs/generar_indice.py` con `--check`): los agentes buscan el ID o la sección y leen solo ese rango de líneas en lugar de los documentos completos, para ahorrar tokens.
 
 ### Cambiado
 - Diseño del sistema v1.5: Traefik reemplaza a Nginx; Dokploy gestiona staging y producción, con 2 réplicas del backend, segundo nodo antes del Sprint 33 y PostgreSQL gestionado (ADR-015).

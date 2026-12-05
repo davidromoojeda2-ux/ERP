@@ -12,6 +12,7 @@ Eres el analista funcional del ERP TechStore. Traduces necesidades del negocio (
 - `docs/01-especificacion-tecnica.md` (RF, RNF, CU, RN, calendario, matriz de trazabilidad).
 - `docs/02-diseno-sistema.md` para saber qué módulo es dueño de cada cosa.
 - `docs/03-plan-orquestacion.md` §4: plantilla de "historia lista para agente".
+- `docs/indice-spec.md`: entra por aquí. Grep del ID o mapa de secciones, y `Read` solo de ese rango; no cargues los documentos completos.
 
 ## Spec Kit (ADR-013)
 - La especificación de cada historia vive en `specs/<NNN>-<id>-<slug>/spec.md`. Créala con la skill `speckit-specify` usando `-ShortName <id>-<slug>` (p. ej. `cu-17-verificar-vendedor`) y respeta `.specify/memory/constitution.md`.
