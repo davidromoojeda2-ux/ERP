@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.1 (agrega Spec Kit, versionado, avisos, pruebas de navegador y la alineación con perfiles y componentes) |
-| Fecha | 3 de diciembre de 2026 |
+| Versión | 1.1.1 (agrega Spec Kit, versionado, avisos, pruebas de navegador y la alineación con perfiles y componentes; en 1.1.1, el árbol del repositorio incluye `tools/docs/`, `.agents/` y las carpetas de `tests/`) |
+| Fecha | 4 de diciembre de 2026 |
 | Objetivo | Reducir el tiempo de la Fase 1 trabajando en paralelo (personas + agentes de IA) sin perder calidad ni coherencia arquitectónica. |
 
 ---
@@ -38,8 +38,9 @@ techstore/
 ├── specs/                        una carpeta por historia: spec.md, plan.md, tasks.md (Spec Kit, §4.1)
 ├── prototipos-v2/                prototipos HTML/CSS v2 capturados a Figma
 ├── infra/                        docker-compose, Keycloak realm export, Dokploy/Traefik, observabilidad
-├── tests/                        pruebas de navegador con Playwright (Python): humo, E2E y capturas
+├── tests/                        pruebas de navegador con Playwright (Python): prototipos/ y e2e/
 ├── tools/
+│   ├── docs/                     generar_indice.py: índice de la especificación (docs/indice-spec.md)
 │   ├── notify/                   avisos a Slack y resumen de sprint
 │   ├── plantuml/                 plantuml.jar (no versionado)
 │   ├── scaffold/                 generadores (módulo, caso de uso, pantalla, feature Android)
@@ -48,9 +49,12 @@ techstore/
 │   ├── agents/                   subagentes especializados (ver §5)
 │   ├── skills/                   /historia, /nuevo-modulo, /nuevo-caso-uso, /pantalla-crud, /feature-android, /speckit-*…
 │   └── settings.json             hooks de avisos, formato, pruebas y verificación de módulos
+├── .agents/                      skills de terceros instaladas (frontend-design, webapp-testing), fijadas en skills-lock.json
 ├── .specify/                     constitución y plantillas de Spec Kit (ADR-013)
-└── docs/                         especificación, diseño, dirección visual, ADRs, UML
+└── docs/                         especificación, diseño, dirección visual, ADRs, UML, índice
 ```
+
+Cada carpeta de primer nivel tiene su README o su `CLAUDE.md` con lo que contiene y quién la edita. `backend/`, `web/` y `mobile/` arrancan solo con su `CLAUDE.md`; sus esqueletos de compilación se crean en el Sprint 2 (§7).
 
 Un monorepo permite que un solo cambio de contrato actualice backend, cliente Angular y cliente Kotlin en el mismo PR, y que los agentes vean todo el contexto.
 
