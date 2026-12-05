@@ -46,7 +46,7 @@ Decisiones en [research.md](research.md).
 | III. Módulos con límites | Sí | Mínimo, aviso y listados en `inventory`; envío y tokens en `notifications`; destinatarios por la API pública de `identity`; producto por la vista publicada de `catalog` (ADR-009); `audit` por el evento. `notifications` consulta los avisos por `LowStockAlertApi`. Dominio sin Spring ni JPA |
 | IV. Pruebas primero | Sí | TDD con `CU-25-E1..E33`: dominio (`shouldAlert`, transiciones, validación), integración con Testcontainers (vista del disponible, apertura y cierre, concurrencia, horario, resumen, `fn_stale_stock`), módulo con `Scenario`, contrato, permisos, componentes web, app y Playwright. E12 y las de ventas quedan escritas y deshabilitadas con su ID hasta CU-23 y el Sprint 9 |
 | V. Negocio peruano | Sí | Horario, resumen y días en America/Lima; cantidades enteras; sin montos (no hay dinero en esta historia) |
-| VI. Seguridad y auditoría | Sí | Permisos `stock_minimum:view/edit` y `stock_alert:view/receive` declarados en `InventoryPermissions`; verificación en la capa de aplicación; sucursal ajena = 404, sin `edit` = 403; auditoría de cada cambio de mínimo y de reposición con motivo; `If-Match` en las escrituras; idempotencia en las escrituras (R5), en la apertura (R4), en el push y en el resumen (R9, R11); jobs como operaciones de sistema; el token de push solo actúa sobre la propia sesión (R10); credenciales fuera del repo |
+| VI. Seguridad y auditoría | Sí | Permisos `stock_minimum:view/edit` y `stock_alert:view/receive` declarados en `InventoryPermissions`; verificación en la capa de aplicación; sucursal ajena = 404, sin `edit` = 403; auditoría de cada cambio de mínimo y de reposición con motivo; `If-Match` en las escrituras; idempotencia en las escrituras (R5), en la apertura (R4), en el push y en el resumen (R9, R11); jobs como operaciones de sistema; el token de push pide `push_token:register` (permiso base de todo colaborador con usuario) y solo actúa sobre la propia sesión (R10); credenciales fuera del repo |
 | VII. Offline primero en la app | Sí | La app no evalúa avisos: las operaciones de contingencia se evalúan al sincronizar (E17). Al tocar el push, la consulta de stock lee Room y pide una descarga si hay conexión (R16). El registro del token se reintenta con WorkManager |
 | VIII. Simplicidad | Sí | Sin cola de push diferidos (se derivan de los avisos abiertos, R9); disponible en una vista, no en una columna; parámetros en configuración, sin pantalla (R12); FCM por HTTP v1 sin el SDK de Firebase en el servidor; las dependencias nuevas ya estaban previstas en el diseño |
 | IX. Componentes reutilizables | Sí | Web: tabla de datos, barra de filtros, selector de sucursal, campo numérico, insignia de estado, panel lateral, diálogo con motivo y botón con permiso de `ui`. Si falta la "regla de nivel" del prototipo (disponible frente al mínimo), se agrega a `ui` con catálogo visual y pruebas (commit `feat(ui)`). App: lista con estados de `:core:designsystem` |
@@ -57,7 +57,8 @@ Decisiones en [research.md](research.md).
 - `status` en `catalog.product` y el evento `ProductStatusChanged` (edge case de producto desactivado, R7);
 - `notifications.push_token` y `notifications.notification_delivery` (FR-007 a FR-009, R9 a R11);
 - la operación `getStockMinimum` y las de token de push en §14.6;
-- las vistas publicadas `inventory.v_alert_available` y `catalog.v_product_ref` en §14.1.
+- las vistas publicadas `inventory.v_alert_available` y `catalog.v_product_ref` en §14.1;
+- el permiso base `push_token:register` en §3.2 (R10).
 
 ## Project Structure
 
@@ -101,6 +102,7 @@ backend/src/main/java/com/techstore/inventory/
     ├── persistence/                 # entidades JPA, repositorios, consultas nativas sobre las vistas y la función
     └── web/                         # controlador generado desde el operationId
 backend/src/main/java/com/techstore/notifications/
+├── api/                             # NotificationsPermissions (push_token:register)
 ├── application/                     # SendStockAlertPush (listener de StockBelowMinimum), SendStockDigest,
 │                                    # RegisterPushToken, DeletePushToken
 │   └── port/                        # out: PushGateway, MailGateway, DeliveryLog, PushTokenRepository, RecipientDirectory

@@ -3,7 +3,7 @@
 Guía para comprobar que la historia funciona. Los contratos están en [contracts/](contracts/), los datos en [data-model.md](data-model.md) y las decisiones en [research.md](research.md).
 
 ## Requisitos previos
-- Sprint 3: Keycloak, BFF, AppAuth, registro de dispositivos, catálogo de permisos con los `stock_minimum:*` y `stock_alert:*` de `inventory` y las plantillas de perfil de `docs/02` §3.2.
+- Sprint 3: Keycloak, BFF, AppAuth, registro de dispositivos, catálogo de permisos con los `stock_minimum:*` y `stock_alert:*` de `inventory`, `push_token:register` de `notifications` y las plantillas de perfil de `docs/02` §3.2.
 - Sprint 4: productos con estado y la vista `catalog.v_product_ref` (o la agrega esta historia, R6).
 - Sprint 5: almacenes con `kind`, stock, movimientos y kárdex.
 - Proyecto de FCM de prueba y servidor SMTP de prueba (Mailpit en `docker-compose`); credenciales en variables de entorno, nunca en el repo (`TECHSTORE_FCM_CREDENTIALS_FILE`, `SPRING_MAIL_*`).
