@@ -25,6 +25,8 @@ Lista los entregables y su versión/fecha: `docs/01..04`, `docs/README.md`, `doc
 | Specs | `spec.md`, `plan.md`, `tasks.md`, `data-model.md` y `contracts/` de cada carpeta coinciden entre sí y con `docs/` (rutas, nombres de campos, sprints) |
 | Versiones | Cada documento cambiado tiene versión y fecha nuevas y su entrada en `CHANGELOG.md`; `docs/README.md` lista lo que existe |
 | Agentes y skills | Cada skill citada en un agente existe; tablas de `CLAUDE.md`, `docs/03` §5 y `docs/README.md` cuentan lo mismo |
+| Ramas integradas | `git branch --merged main` solo muestra `main`; si aparece otra rama, se borra junto con su worktree (regla de `CLAUDE.md`) |
+| Índice de la especificación | `python tools/docs/generar_indice.py --check` pasa; si falla, regenéralo en un commit `docs: ...` propio |
 
 En scripts de PowerShell, usa variables explícitas en bucles anidados (no `$_` dentro de `Where-Object` anidado).
 

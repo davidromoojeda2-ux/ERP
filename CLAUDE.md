@@ -8,6 +8,7 @@ ERP omnicanal para una tienda de tecnología en Perú. Fase 1: sistema interno (
 - `docs/03-plan-orquestacion.md`: streams, agentes, skills, definición de historia lista para agente.
 - `docs/04-direccion-visual-v2.md` y `prototipos-v2/`: diseño visual y prototipos (enlaces Figma en `docs/README.md`).
 - `docs/uml/`: diagramas PlantUML; regenera el SVG al editar uno.
+- **Lectura por índice:** no leas `docs/01` a `04` completos. Busca el ID con Grep en `docs/indice-spec.md` (o usa su mapa de secciones) y lee solo ese rango de líneas. Leer un documento entero solo vale para auditar su coherencia. Si cambias `docs/01` a `04` o `docs/adr/`, regenera el índice con `python tools/docs/generar_indice.py` en el mismo commit.
 
 ## Agentes (`.claude/agents/`) y skills (`.claude/skills/`)
 | Necesidad | Agente | Skills |
@@ -46,7 +47,13 @@ Una historia de punta a punta: `/historia <id>`.
 - Secretos fuera del repo; no leas ni copies archivos `.env` reales.
 
 ## Versionado, CI/CD y avisos
-- **Todo va versionado en git.** Ramas `feat/<historia>`, `fix/<id>`, `chore/<tema>` desde `main`; `main` protegida y solo recibe PR aprobados por una persona. Versiones con SemVer y etiquetas `vX.Y.Z`; cada versión agrega su entrada en `CHANGELOG.md`.
+- **Todo va versionado en git.** Ramas `feat/<historia>`, `fix/<id>`, `chore/<tema>` desde `main`; `main` protegida y solo recibe PR aprobados por una persona.
+- **Rama integrada en `main`, rama eliminada.** En cuanto una rama entra en `main`:
+  - Borra la rama local y la remota (`git push origin --delete <rama>`, o el borrado automático de GitHub).
+  - Borra también su worktree, si tiene uno.
+  - Antes de borrar, comprueba que está en `main` con `git merge-base --is-ancestor <rama> main`. Si su trabajo vive en otra rama, primero fusiónala ahí.
+  - No borres nunca una rama con commits que no estén en `main` ni en otra rama sin preguntarle a una persona.
+- Versiones con SemVer y etiquetas `vX.Y.Z`; cada versión agrega su entrada en `CHANGELOG.md`.
 - **Commits atómicos.** Un commit = un cambio lógico que compila y pasa sus pruebas; no mezcles refactor, formato y funcionalidad. Mensajes con Conventional Commits (`feat(sales): ...`, `fix(sync): ...`, `docs: ...`, `test: ...`, `chore: ...`) e id de historia cuando exista. Un PR por historia; si crece, divídelo.
 - **CI/CD: máximo dos intentos.** Si un pipeline falla, haz como mucho dos intentos en total (el original y una corrección o reintento justificado). Si el segundo también falla: detente, no reintentes en bucle, deja el diagnóstico en el PR y avisa en Slack para que decida una persona. Nunca desactives pruebas ni verificaciones para que pase.
 - **Avisos siempre por Slack**, estés o no conectado, al canal privado `#techstore-avisos` (ID `C0CP39JN1CM`): fin de una tarea o historia, bloqueo o pregunta pendiente, PR listo para revisar, CI fallido tras el segundo intento, despliegue hecho o fallido. Los hooks `Notification` y `Stop` de `.claude/settings.json` ya avisan con `tools/notify/slack-notify.ps1`; para un aviso propio: `powershell -NoProfile -File tools/notify/slack-notify.ps1 -Text "..."` (o `slack_send_message` al canal). Mensajes cortos, sin secretos, tokens ni datos personales.
@@ -57,7 +64,7 @@ Una historia de punta a punta: `/historia <id>`.
 - Criterios Gherkin cubiertos por pruebas que pasan; comandos ejecutados y su salida en el PR.
 - Backend: `./gradlew test` con verificación de módulos. Web: `npm run lint`, `npm test`. App: `./gradlew testDebugUnitTest ktlintCheck detekt`.
 - Si se tocaron pantallas: `python tests/prototipos/verificar_prototipos.py` o la prueba de navegador equivalente.
-- Documentación y diagramas actualizados cuando cambia el comportamiento o el diseño.
+- Documentación y diagramas actualizados cuando cambia el comportamiento o el diseño; `python tools/docs/generar_indice.py --check` en verde.
 - Historia en commits atómicos con Conventional Commits, CI en verde (máximo dos intentos) y aviso enviado a `#techstore-avisos`.
 
 ## Entorno local

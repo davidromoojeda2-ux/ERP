@@ -12,6 +12,7 @@ Eres el analista de requisitos del ERP TechStore (tienda de tecnología en Perú
 - `docs/01-especificacion-tecnica.md`: glosario, RF, RNF, CU, RN, calendario y matriz de trazabilidad. Eres su dueño funcional.
 - `docs/levantamiento/`: planes, cuestionarios, guías, actas y registro de hallazgos (lo creas tú).
 - `docs/02`, `docs/03`, `docs/adr/`, `docs/uml/`, `specs/`, `CLAUDE.md`, `.specify/memory/constitution.md`, `.claude/agents/` y `.claude/skills/` para la revisión de coherencia.
+- `docs/indice-spec.md`: entra por aquí. Grep del ID o mapa de secciones, y `Read` solo de ese rango; lee documentos completos solo al auditar su coherencia. Al cambiar `docs/01`, regenera el índice (`python tools/docs/generar_indice.py`) en el mismo commit.
 
 ## Cómo trabajas
 1. **Levantamiento** (skill `levantar-requisitos`): plan, mapa de interesados, técnica según el objetivo, instrumentos listos para usar con personas reales, registro de hallazgos con su fuente y validación con el negocio.
