@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.7.2 (reemplaza el plan v1.1 e incorpora `analisis-mejoras-plan-v1.1.md`; añade personal y remuneraciones, autenticación del vendedor en cada venta, comisión individual visible, perfiles configurables con delegación (CU-19), componentes reutilizables y buenas prácticas (RNF-22..24); en 1.5.1, vencimiento de la reserva de 15 min en RF-INV-08; en 1.6, marketing y leads por canal con bots de IA adelantado a la Fase 1 en el stream H, con separaciones con adelanto y remarketing por segmentos (§3.12, CU-20..24, ADR-016); en 1.7, RF-MKT-17 vuelve a su orden numérico en §3.12; en 1.7.1, RF-POS-01 sin consulta a padrón externo y con lectura del DNI con la cámara (ADR-017); en 1.7.2, el Sprint 1 del stream H fija el presupuesto del LLM, con Claude como proveedor, y tramita un solo número de WhatsApp Business para el bot y los avisos transaccionales (ADR-016)) |
+| Versión | 1.7.3 (reemplaza el plan v1.1 e incorpora `analisis-mejoras-plan-v1.1.md`; añade personal y remuneraciones, autenticación del vendedor en cada venta, comisión individual visible, perfiles configurables con delegación (CU-19), componentes reutilizables y buenas prácticas (RNF-22..24); en 1.5.1, vencimiento de la reserva de 15 min en RF-INV-08; en 1.6, marketing y leads por canal con bots de IA adelantado a la Fase 1 en el stream H, con separaciones con adelanto y remarketing por segmentos (§3.12, CU-20..24, ADR-016); en 1.7, RF-MKT-17 vuelve a su orden numérico en §3.12; en 1.7.1, RF-POS-01 sin consulta a padrón externo y con lectura del DNI con la cámara (ADR-017); en 1.7.2, el Sprint 1 del stream H fija el presupuesto del LLM, con Claude como proveedor, y tramita un solo número de WhatsApp Business para el bot y los avisos transaccionales (ADR-016); en 1.7.3, Java 25 (LTS) en el backend (§1.3)) |
 | Fecha | 5 de diciembre de 2026 |
 | Estado | Borrador para validación con el negocio |
 | Documentos relacionados | `02-diseno-sistema.md`, `03-plan-orquestacion.md`, `uml/` |
@@ -22,7 +22,7 @@ Plataforma para una tienda de celulares, computadoras, componentes y accesorios 
 |---|---|
 | Capa visual web | **Angular + TypeScript** (back-office/ERP y, más adelante, tienda en línea con Angular SSR) |
 | App móvil | **Kotlin nativo (Android) + Jetpack Compose**: POS, inventario y proyecciones |
-| Backend | Java (LTS vigente) + Spring Boot + Spring Modulith, arquitectura hexagonal |
+| Backend | Java 25 (LTS) + Spring Boot + Spring Modulith, arquitectura hexagonal |
 | Base de datos | PostgreSQL (+ pgvector en la fase de IA) |
 | Seguridad | Capa dedicada de autenticación y autorización (Keycloak + Spring Security) |
 | Requisitos especiales | Seguimiento de plazos de garantía, operación ante caída de internet, comandos de voz en el POS |

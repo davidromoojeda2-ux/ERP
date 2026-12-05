@@ -17,7 +17,7 @@ Decisiones en [research.md](research.md).
 
 ## Technical Context
 
-**Language/Version**: Java 21 (LTS) en el backend; TypeScript con Angular en la web. Las versiones exactas las fija el esqueleto del Sprint 2.
+**Language/Version**: Java 25 (LTS) en el backend; TypeScript con Angular en la web. Las versiones exactas las fija el esqueleto del Sprint 2.
 
 **Primary Dependencies**: Spring Boot + Spring Modulith (eventos con outbox, `@Scheduled` para el cierre diario), Spring Security (`PermissionEvaluator` propio), Spring Data JPA, Flyway. Web: Angular (standalone, signals), Angular Material envuelto en `ui` (ADR-008), cliente generado desde `contracts/openapi/admin-api.yaml`. Sin dependencias nuevas.
 

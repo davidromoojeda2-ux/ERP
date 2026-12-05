@@ -29,8 +29,9 @@ APP -> Vendedor : comisión estimada de la venta\n(se muestra como "pendiente")
 == Reconexión ==
 WM -> WM : restricción "red disponible" cumplida
 WM -> ROOM : leer operaciones PENDING (en orden)
-WM -> SYNC : POST /sync/operations\n(lote firmado con la clave del dispositivo)
-SYNC -> IDN : verificar firma y dispositivo activo
+WM -> SYNC : POST /sync/operations\n(lote firmado con la clave del dispositivo, con sentAt)
+SYNC -> IDN : verificar firma y dispositivo activo\n(autentica el dispositivo, no la sesión del usuario)
+SYNC -> SYNC : guardar el desfase de reloj (sentAt)\ny avisar si supera el umbral
 loop por cada operación
   SYNC -> IDEMP : ¿existe idempotencyKey?
   alt ya procesada

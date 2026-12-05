@@ -116,7 +116,7 @@ Por decisión del negocio del 3 de diciembre de 2026, **MongoDB alojado en el VP
 - **Con internet:** el ERP web y la app trabajan contra la nube. El router con doble WAN (fibra + 4G) y UPS cubre la mayoría de los cortes (`docs/02` §4.1, nivel 1).
 - **Sin internet:** la tienda opera solo con la app en las tablets, que ya es offline-first. Funciona lo que indica `docs/02` §4.2: ventas, comprobantes de contingencia, autenticación del vendedor, consulta de garantías, conteos y recepciones. Todo se sincroniza al volver la conexión con el protocolo idempotente (ADR-005).
 - **El ERP web no está disponible en la tienda durante un corte.** Lo que solo existe en la web espera a que vuelva internet. Los usuarios centrales (Contador, RR. HH., Gerente) trabajan desde la nube y no dependen de la tienda.
-- **Doble venta dentro de la tienda:** el riesgo sigue siendo bajo (`docs/02` §4.3). El "maestro de sucursal" en una tablet sigue siendo opcional para la fase 1.1.
+- **Doble venta dentro de la tienda:** el riesgo sigue siendo bajo (`docs/02` §4.3). El "maestro de sucursal" en una tablet, que quedaba como opción para la fase 1.1, se descartó el 2026-12-05 (ADR-005).
 - **Nada nuevo que instalar ni mantener en la tienda**, aparte del router y el UPS ya previstos.
 
 ### Opción diferida: nodo local de tienda

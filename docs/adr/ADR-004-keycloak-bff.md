@@ -2,10 +2,10 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | Propuesta. La valida la persona responsable del proyecto, con revisión de `security-reviewer`, antes del Sprint 3 |
-| Fecha | 2026-12-04 |
+| Estado | **Aceptada** el 2026-12-05 por la persona responsable del proyecto, con las cuatro precisiones de la decisión. `security-reviewer` revisa la configuración del realm en el Sprint 3 |
+| Fecha | Propuesta: 2026-12-04 · Aceptada: 2026-12-05 |
 | Requisitos | RF-SEC-01, RF-SEC-02, RF-SEC-07, RF-SEC-08, RF-SEC-09, RF-SEC-11, RF-SEC-12, RF-SEC-18, RNF-08, RNF-09; `docs/02` §3.1 |
-| Relacionados | ADR-014 (Keycloak solo autentica; perfiles en `identity`), ADR-015 (Keycloak en Dokploy; sesiones del BFF en MongoDB), ADR-003 (app nativa) |
+| Relacionados | ADR-014 (Keycloak solo autentica; perfiles en `identity`), ADR-015 (Keycloak en Dokploy; sesiones del BFF en MongoDB), ADR-003 (app nativa), ADR-005 (sincronización autenticada por el dispositivo), ADR-009 (esquemas del ERP) |
 
 ## Contexto
 El negocio fijó una capa dedicada de autenticación con Keycloak y Spring Security (`docs/01` §1.3). Falta registrar cómo se usa en cada cliente. Necesidades:
@@ -34,15 +34,21 @@ Si no se decide, la web guardaría tokens en el navegador (expuestos a XSS) y ca
 | **BFF: el backend es el cliente OIDC confidencial** | El navegador solo tiene una cookie `HttpOnly; Secure; SameSite=Strict`; los tokens nunca llegan a JavaScript; CSRF con token de doble envío | Sesión con estado en el servidor (MongoDB, ADR-015); hay que replicarla entre réplicas | Bajo |
 
 ## Decisión
-Se propone:
+Se decide:
 - **Keycloak autoalojado** como proveedor de identidad (usuario, contraseña, MFA, bloqueo, sesiones), con el realm `techstore` exportado sin secretos en `infra/keycloak/`. Solo autentica: perfiles, permisos y límites viven en `identity` (ADR-014).
 - **Web con patrón BFF**: Spring Security `oauth2Login` como cliente confidencial; sesión por cookie guardada en MongoDB; inactividad de 30 min.
 - **App con Authorization Code + PKCE** usando AppAuth; access token de 5 min y refresh token rotativo, ambos cifrados con Android Keystore. Tras el login completo, el turno se desbloquea con PIN de 6 dígitos hasta 12 h.
 - **Integraciones con Client Credentials** y alcances mínimos.
 - **MFA TOTP por grupo de Keycloak**: `identity` agrega al grupo a quien recibe un permiso sensible (RF-SEC-18).
 
+**Precisiones (2026-12-05)**
+1. **Base de Keycloak.** Keycloak usa una base de datos propia (`keycloak`) en la misma instancia de PostgreSQL gestionado, con su propio usuario y sin acceso a los esquemas del ERP. Sus migraciones las hace Keycloak, no Flyway (ADR-009). El respaldo y la recuperación a un punto en el tiempo son los de la instancia (ADR-015).
+2. **Sesión del POS.** El cliente del POS en Keycloak tiene su propia vida de sesión: inactividad y máximo de 12 h, el largo del turno (RNF-09). El máximo por defecto de un realm de Keycloak es de 10 h y cortaría el turno. Al vencer, el cajero hace un login completo; sin conexión, el turno sigue con el PIN (`docs/02` §3.1).
+3. **Sincronización autenticada por el dispositivo.** `GET /sync/changes` y `POST /sync/operations` se autentican con la identidad del dispositivo registrado (firma con su clave no exportable del Android Keystore), no con el token del usuario. Así una cola de hasta 72 h se sube aunque haya vencido la sesión del cajero, y el servidor revalida en cada operación los permisos de quien la hizo (ADR-005, ADR-014). El resto de las llamadas de la app usa el token del usuario. El mecanismo exacto (firma de cada petición con marca de tiempo, o un token corto del dispositivo obtenido con un desafío firmado) lo fija el contrato `sync-api.yaml`, con revisión de `security-reviewer`.
+4. **Sesiones del BFF.** Se guardan con `org.mongodb:mongodb-spring-session` 4.x, la integración que mantiene MongoDB, alineada con Spring Session 4 y Spring Boot 4. La prueba del Sprint 2 de ADR-015 confirma la versión exacta. Si fallara, el plan B es Spring Session JDBC en el esquema `platform`.
+
 ## Consecuencias
 - Más fácil: login, MFA y bloqueo sin construirlos; cerrar todas las sesiones de un usuario desde un solo lugar; cumplir ASVS en la web sin tokens en el navegador.
 - Más difícil: operar Keycloak (versiones, respaldo de su base, tema en español); coordinar el MFA entre Keycloak e `identity`; la sesión del BFF depende de MongoDB.
-- Vigilar: avisos de seguridad de Keycloak y su ciclo de versiones; que ningún cliente web reciba tokens; tamaño y vida de las sesiones en MongoDB.
+- Vigilar: avisos de seguridad de Keycloak y su ciclo de versiones; que ningún cliente web reciba tokens; tamaño y vida de las sesiones en MongoDB; que la sesión del cliente del POS siga cubriendo el turno.
 - Revisar al cierre del Sprint 3 (seguridad) y antes de la Fase 3, cuando los clientes del e-commerce necesiten su propio flujo de identidad.
