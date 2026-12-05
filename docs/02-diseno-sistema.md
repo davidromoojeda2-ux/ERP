@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.6.1 (añade el motor de remuneraciones, la autenticación del vendedor en cada venta y la comisión ganada individual; en 1.3, perfiles configurables en `identity` (ADR-014), componentes reutilizables, buenas prácticas y el bloqueo del vendedor por caja; en 1.4, el módulo `marketing` con leads por canal y bots de IA (§13, ADR-016); en 1.5, despliegue en la nube con Dokploy, Traefik con réplicas, base gestionada, MongoDB e imágenes construidas en GitHub (ADR-015); en 1.5.1, vencimiento de la reserva en §2.4; en 1.6, el evento `CampaignChanged` y el SLA de prioridad en `marketing.assignment_rule`; en 1.6.1, §12 enlaza los ADR 001 a 012 ya redactados) |
+| Versión | 1.7 (añade el motor de remuneraciones, la autenticación del vendedor en cada venta y la comisión ganada individual; en 1.3, perfiles configurables en `identity` (ADR-014), componentes reutilizables, buenas prácticas y el bloqueo del vendedor por caja; en 1.4, el módulo `marketing` con leads por canal y bots de IA (§13, ADR-016); en 1.5, despliegue en la nube con Dokploy, Traefik con réplicas, base gestionada, MongoDB e imágenes construidas en GitHub (ADR-015); en 1.5.1, vencimiento de la reserva en §2.4; en 1.6, el evento `CampaignChanged` y el SLA de prioridad en `marketing.assignment_rule`; en 1.6.1, §12 enlaza los ADR 001 a 012 ya redactados; en 1.7, Angular Material y CDK en la librería `ui` (ADR-008) y, en §2.4, esquema `platform`, índices obligatorios y procedimientos almacenados para consultas (ADR-009)) |
 | Fecha | 4 de diciembre de 2026 |
 | Requisitos | `01-especificacion-tecnica.md` |
 | Diagramas | `uml/` (PlantUML) |
@@ -124,7 +124,10 @@ inventory/
 Se publican con **Spring Modulith Events** (registro persistente = outbox transaccional); se reintentan si un consumidor falla.
 
 ### 2.4 Persistencia
-- PostgreSQL con migraciones Flyway; un esquema por módulo (`inventory.*`, `sales.*`…) para reforzar límites.
+- PostgreSQL con migraciones Flyway; un esquema por módulo (`inventory.*`, `sales.*`…) para reforzar límites (ADR-009). Las tablas técnicas compartidas (outbox de Spring Modulith, bloqueos de jobs, historial de Flyway) van en el esquema `platform`, nunca en `public`.
+- Sin claves foráneas entre esquemas: un módulo guarda el id del dato de otro y lo valida por su API pública o por eventos. Las lecturas entre módulos (`reports` incluido) usan solo vistas o funciones que el módulo dueño publica.
+- Índices obligatorios: cada consulta nueva de lista, búsqueda, filtro u orden llega con su índice en la misma migración (ids de otros módulos, claves naturales únicas, `branch_id` con los filtros habituales, `row_version`, índices parciales por estado y `pg_trgm` para buscar productos). Las consultas críticas de RNF-01 se prueban con `EXPLAIN`.
+- Procedimientos y funciones almacenadas (PL/pgSQL), vistas y vistas materializadas para lecturas pesadas y procesos masivos (kárdex valorizado, reportes, paneles, materialización de garantías). Viven en el esquema del módulo dueño, se versionan con Flyway y se usan por un puerto de salida. Las reglas de negocio y las escrituras de los casos de uso siguen en el dominio Java.
 - Claves UUIDv7; códigos legibles aparte (`OC-2027-000123`, `OS-2027-000045`).
 - Bloqueo optimista (`@Version`) en agregados; `SELECT … FOR UPDATE` al reservar unidades serializadas; la reserva vence a los 15 min (parámetro, RF-INV-08).
 - Columna `row_version` (bigint secuencial global) en tablas replicadas a dispositivos para sincronización incremental.
@@ -504,7 +507,7 @@ Botón "pulsar para hablar"
 |---|---|
 | Framework | Angular (versión LTS vigente) con componentes standalone, signals y control de flujo nativo |
 | Workspace | Angular CLI con proyectos `erp-admin` (fase 1) y `storefront` (fase 3, SSR) + librerías compartidas `ui`, `api-client`, `auth` |
-| Componentes | Librería compartida `ui` (prefijo `ts-`) sobre PrimeNG y los tokens v2; las pantallas usan `ui`, no PrimeNG directo, para poder cambiar el kit sin tocarlas (RNF-23). Componentes base: `ts-page-header`, `ts-data-table` (paginación, orden, columnas, exportar), `ts-filter-bar`, `ts-form-field` y validadores, `ts-money-input`, `ts-serial-input`, `ts-branch-selector`, `ts-status-badge` (semáforo), `ts-confirm-dialog`, `ts-empty-state` / `ts-error-state` / `ts-loading`, `ts-permission-matrix` (CU-19) y `ts-action-button` que recibe el permiso y se oculta o deshabilita solo. Catálogo en Storybook con pruebas de accesibilidad. |
+| Componentes | Librería compartida `ui` (prefijo `ts-`) sobre Angular Material y Angular CDK con los tokens v2 (ADR-008); las pantallas usan `ui`, nunca Material ni CDK directo, para poder cambiar el kit sin tocarlas (RNF-23). Componentes base: `ts-page-header`, `ts-data-table` (paginación, orden, columnas, exportar), `ts-filter-bar`, `ts-form-field` y validadores, `ts-money-input`, `ts-serial-input`, `ts-branch-selector`, `ts-status-badge` (semáforo), `ts-confirm-dialog`, `ts-empty-state` / `ts-error-state` / `ts-loading`, `ts-permission-matrix` (CU-19) y `ts-action-button` que recibe el permiso y se oculta o deshabilita solo. Catálogo en Storybook con pruebas de accesibilidad. |
 | Patrón de pantalla | Componente contenedor (ruta, datos, permisos) + componentes de presentación sin lógica de negocio (`input`/`output`, `OnPush`); una pantalla CRUD típica es una composición de `ts-page-header` + `ts-filter-bar` + `ts-data-table` + formulario en `ts-form-field` |
 | Estado | Signals + servicios por función; NgRx SignalStore solo en vistas complejas |
 | API | Cliente generado con OpenAPI Generator; interceptor de errores y de correlación |
@@ -575,8 +578,8 @@ Rige ADR-015 (aceptado el 2026-12-04); diagrama `uml/14-despliegue-nube.puml`.
 | 005 | [Offline-first en la app con sincronización por operaciones idempotentes](adr/ADR-005-offline-first-operaciones-idempotentes.md) | Propuesta |
 | 006 | [Gramática local para comandos de voz; LLM solo como respaldo en línea (fase 2)](adr/ADR-006-voz-gramatica-local.md) | Propuesta |
 | 007 | [Proveedor OSE/PSE y estrategia de contingencia](adr/ADR-007-ose-pse-contingencia.md) | Pendiente (Sprint 7) |
-| 008 | [PrimeNG como kit de componentes, envuelto en la librería compartida `ui`](adr/ADR-008-primeng-libreria-ui.md) | Propuesta |
-| 009 | [Esquema por módulo en PostgreSQL](adr/ADR-009-esquema-por-modulo-postgresql.md) | Propuesta |
+| 008 | [Angular Material y Angular CDK como kit de componentes, envueltos en la librería compartida `ui`](adr/ADR-008-angular-material-libreria-ui.md) | Aceptada (2026-12-05) |
+| 009 | [Esquema por módulo en PostgreSQL, con índices obligatorios y procedimientos almacenados para optimizar consultas](adr/ADR-009-esquema-por-modulo-postgresql.md) | Aceptada (2026-12-05) |
 | 010 | [Estado de garantía calculado al leer + materializado diario](adr/ADR-010-estado-garantia-calculado-materializado.md) | Propuesta |
 | 011 | [Remuneraciones: esquemas fijo, porcentaje o mixto; políticas de comisión como datos versionados; devengos solo de inserción; planilla legal fuera del ERP](adr/ADR-011-remuneraciones-esquemas-politicas.md) | Propuesta (validar con contador) |
 | 012 | [Autenticación del vendedor en cada venta con PIN propio (o biometría en su teléfono), verificación de un solo uso ligada al carrito y constancia firmada en contingencia](adr/ADR-012-autenticacion-vendedor-cada-venta.md) | Propuesta |

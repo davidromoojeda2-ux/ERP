@@ -22,7 +22,7 @@ Argumentos: `<modulo> <NombreCasoUso>` (`$ARGUMENTS`).
    - Publica eventos con `ApplicationEventPublisher` dentro de la transacción (outbox de Modulith).
    - Registra auditoría para acciones sensibles.
    - Idempotencia: si el comando trae `idempotencyKey`, devuelve el resultado anterior en vez de repetir.
-4. **Puerto de salida y adaptador JPA** en `infrastructure/persistence/` con su migración Flyway si cambia el esquema.
+4. **Puerto de salida y adaptador JPA** en `infrastructure/persistence/` con su migración Flyway si cambia el esquema, incluidos los índices de sus consultas (ADR-009).
 5. **Prueba de integración** con Testcontainers (PostgreSQL real), cubriendo el camino feliz, el error de permiso y la idempotencia.
 6. **Prueba de módulo** (`@ApplicationModuleTest` + `Scenario`) cuando el caso de uso publica o escucha eventos.
 
