@@ -311,7 +311,7 @@ components:
       type: object
       required: [minQty]
       properties:
-        minQty: { type: integer, minimum: 0, maximum: 100000 }
+        minQty: { type: integer, minimum: 0 }
     ReasonInput:
       type: object
       required: [reason]

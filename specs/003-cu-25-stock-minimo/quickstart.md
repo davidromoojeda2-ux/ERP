@@ -7,7 +7,7 @@ Guía para comprobar que la historia funciona. Los contratos están en [contract
 - Sprint 4: productos con estado y la vista `catalog.v_product_ref` (o la agrega esta historia, R6).
 - Sprint 5: almacenes con `kind`, stock, movimientos y kárdex.
 - Proyecto de FCM de prueba y servidor SMTP de prueba (Mailpit en `docker-compose`); credenciales en variables de entorno, nunca en el repo (`TECHSTORE_FCM_CREDENTIALS_FILE`, `SPRING_MAIL_*`).
-- Datos semilla de prueba (`backend/src/test/resources/seed/cu-25.sql` o equivalente): sucursales Miraflores (almacenes "Tienda Miraflores", "Depósito Miraflores", "Servicio técnico Miraflores") y San Isidro; productos "Samsung Galaxy A55 5G 256 GB" (IMEI), "Cargador Samsung 25 W USB-C" (sin serie) y "Funda Galaxy S21"; usuarios Jorge Ramos (comprador, Miraflores y San Isidro), Rosa Díaz (compradora, Miraflores), Lucía Torres (supervisora, Miraflores), Pedro Huamán (almacenero, Miraflores), un usuario con `stock_alert:receive` solo en San Isidro, un usuario sin permisos de Inventario y un usuario sin correo; reloj de prueba fijo (`Clock`) en America/Lima.
+- Datos semilla de prueba (`backend/src/test/resources/seed/cu-25.sql` o equivalente): sucursales Miraflores (almacenes "Tienda Miraflores", "Depósito Miraflores", "Servicio técnico Miraflores") y San Isidro; productos "Samsung Galaxy A55 5G 256 GB" (IMEI), "Cargador Samsung 25 W USB-C" (sin serie) y "Funda Galaxy S21"; usuarios Jorge Ramos (comprador, Miraflores y San Isidro), Rosa Díaz (compradora, Miraflores), Lucía Torres (supervisora, Miraflores), Pedro Huamán (copia del perfil ALMACENERO sin `stock_alert:receive`, Miraflores), un usuario con `stock_alert:receive` solo en San Isidro, un usuario sin permisos de Inventario y un usuario sin correo; reloj de prueba fijo (`Clock`) en America/Lima.
 
 ## Pruebas automáticas
 ```powershell
@@ -31,7 +31,7 @@ Resultado esperado: cada escenario `CU-25-E1` a `CU-25-E33` tiene al menos una p
 | Pedro abre la misma pantalla; con la consola envía igual un `PUT` | E2 | Ve la lista sin control de edición; el servidor responde 403 |
 | Jorge y Rosa abren el mínimo; Rosa guarda 8 y luego Jorge guarda 6 | E3 | Jorge recibe el aviso de conflicto y ve 8 |
 | Jorge escribe -1, 2.5 y "cinco" | E4 | El formulario y el servidor (422) rechazan cada valor |
-| Ajuste de salida deja el Galaxy A55 en 5 a las 10:15 | E8, E14, E18 | Aviso abierto; Lucía y Jorge reciben el push en la app; Pedro y el de San Isidro no; Lucía toca el push y se abre la consulta de stock del Galaxy A55 en Miraflores |
+| Ajuste de salida deja el Galaxy A55 en 5 a las 10:15 | E8, E14, E18 | Aviso abierto; Lucía y Jorge reciben el push en la app; Pedro y el de San Isidro no; Lucía toca el push y se abre la consulta de stock del Galaxy A55 en Miraflores, también sin conexión con lo último sincronizado |
 | Otra salida lo deja en 4; luego una entrada de 8 lo sube a 12; luego vuelve a 5 | E9, E10 | Sin push en la segunda salida; el aviso se cierra con la entrada; se abre otro con su push |
 | Reserva de carrito de 2 unidades con disponible 6 | E11 | Sin aviso; el panel muestra las 2 en "No cuentan" |
 | Transferencias de la tienda al depósito y de la tienda a servicio técnico | E13 | Sin cambio en la primera, tampoco mientras está en tránsito; aviso en la segunda |
@@ -45,7 +45,7 @@ Resultado esperado: cada escenario `CU-25-E1` a `CU-25-E33` tiene al menos una p
 | Jorge abre Inventario › Sin movimiento con 90 y con 60 días | E30..E33 | Filas y días correctos; ningún push ni correo por esas unidades |
 
 ## Medición
-- SC-001: en el piloto, `notification_delivery.sent_at − low_stock_alert.opened_at` de los push dentro del horario (p95 < 1 min); consulta en el PR.
+- SC-001: en el piloto, para cada push dentro del horario, `notification_delivery.sent_at` menos la hora del último movimiento del producto en los almacenes de la sucursal anterior a `low_stock_alert.opened_at` (p95 < 1 min); los avisos abiertos por un cambio del mínimo no cuentan; consulta en el PR.
 - SC-003: revisar durante dos semanas del piloto las horas de envío del resumen (todas antes de las 08:10) y que no haya correos vacíos.
 - SC-004: cronometrar a dos compradores fijando un mínimo desde la lista (< 15 s); resultado en el PR.
 - SC-005: `StockListsPerformanceIT` (`@Tag("perf")`) con 5 000 productos y 20 000 unidades serializadas: los tres listados < 2 s y `EXPLAIN` sin recorridos completos de tablas grandes.

@@ -47,7 +47,7 @@ Sin fila = "sin mínimo". No se borra: bajar a 0 conserva la fila y su historial
 | closed_at | timestamptz nullable | `NULL` mientras está abierto |
 | close_reason | varchar(20) nullable | `ABOVE_MINIMUM`, `MINIMUM_ZERO`, `REPLENISHMENT_STOPPED`, `PRODUCT_INACTIVE`; obligatorio si `closed_at` no es nulo |
 
-Índices: único parcial `(product_id, branch_id) WHERE closed_at IS NULL` (un aviso abierto por producto y sucursal, RN-41); `(branch_id, opened_at) WHERE closed_at IS NULL` para el listado "Stock bajo" y el resumen. `CHECK ((closed_at IS NULL) = (close_reason IS NULL))`. Se conserva todo el historial (FR-015).
+Índices: único parcial `(product_id, branch_id) WHERE closed_at IS NULL` (un aviso abierto por producto y sucursal, RN-41); `(branch_id, opened_at) WHERE closed_at IS NULL` para el listado "Stock bajo" y el resumen. `CHECK ((closed_at IS NULL) = (close_reason IS NULL))`. Se conserva todo el historial (FR-015). Sin `version`: solo lo cambian `EvaluateLowStock` y los casos de uso que cierran avisos, siempre bajo el bloqueo de la fila del mínimo (research R4) y con `UPDATE … WHERE closed_at IS NULL`.
 
 ### Transiciones
 
