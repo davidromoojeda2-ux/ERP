@@ -243,7 +243,7 @@ Para leer la definición: `Read` en la línea indicada (una fila de tabla o el t
 
 | ID | Línea | Resumen |
 |---|---|---|
-| RF-POS-01 | 174 | Registrar clientes (DNI/RUC/CE) con validación de formato… |
+| RF-POS-01 | 174 | Registrar clientes (DNI/RUC/CE) escribiendo los datos con v… |
 | RF-POS-02 | 175 | Abrir y cerrar caja con arqueo y diferencias. |
 | RF-POS-03 | 176 | Vender desde la app Kotlin: buscar o escanear, agregar, exi… |
 | RF-POS-04 | 177 | Aplicar descuentos según los límites del perfil (RF-SEC-05). |
