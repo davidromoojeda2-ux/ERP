@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.5.1 (reemplaza el plan v1.1 e incorpora `analisis-mejoras-plan-v1.1.md`; añade personal y remuneraciones, autenticación del vendedor en cada venta, comisión individual visible y, en 1.5, perfiles configurables con delegación (CU-19), componentes reutilizables y buenas prácticas (RNF-22..24); en 1.5.1, vencimiento de la reserva de 15 min en RF-INV-08) |
+| Versión | 1.7 (reemplaza el plan v1.1 e incorpora `analisis-mejoras-plan-v1.1.md`; añade personal y remuneraciones, autenticación del vendedor en cada venta, comisión individual visible, perfiles configurables con delegación (CU-19), componentes reutilizables y buenas prácticas (RNF-22..24); en 1.5.1, vencimiento de la reserva de 15 min en RF-INV-08; en 1.6, marketing y leads por canal con bots de IA adelantado a la Fase 1 en el stream H, con separaciones con adelanto y remarketing por segmentos (§3.12, CU-20..24, ADR-016); en 1.7, RF-MKT-17 vuelve a su orden numérico en §3.12) |
 | Fecha | 4 de diciembre de 2026 |
 | Estado | Borrador para validación con el negocio |
 | Documentos relacionados | `02-diseno-sistema.md`, `03-plan-orquestacion.md`, `uml/` |
@@ -27,6 +27,7 @@ Plataforma para una tienda de celulares, computadoras, componentes y accesorios 
 | Seguridad | Capa dedicada de autenticación y autorización (Keycloak + Spring Security) |
 | Requisitos especiales | Seguimiento de plazos de garantía, operación ante caída de internet, comandos de voz en el POS |
 | Remuneración del personal | Cada colaborador tiene un **esquema de sueldo**: **fijo**, **por porcentaje** (comisión) o **mixto** (fijo + comisión), según las políticas del negocio. Las políticas se configuran en el ERP sin programar (ver §3.11) |
+| Marketing y leads | **Prioridad desde los primeros sprints** (stream paralelo H, Sprints 1–14): campañas y leads por WhatsApp, Facebook, Instagram y TikTok, atendidos por bots de IA que **califican, derivan y ayudan a separar productos con adelanto** (el adelanto da prioridad de seguimiento). Todos los contactos se guardan y se clasifican para **remarketing**. El canal web y la tienda física quedan proyectados (ver §3.12, ADR-016) |
 
 ### 1.4 Glosario
 | Término | Definición |
@@ -54,7 +55,20 @@ Plataforma para una tienda de celulares, computadoras, componentes y accesorios 
 | Autenticación del vendedor | Verificación, en cada venta, de que el vendedor a quien se atribuye la venta está presente y la acepta (PIN de vendedor o biometría en su propio dispositivo). Vale solo para esa venta. |
 | Comisión ganada | Comisión de ventas confirmadas por el servidor, ya descontadas las reversiones. Las ventas de contingencia aún no sincronizadas se muestran aparte como comisión pendiente. |
 | Perfil | Conjunto de módulos y acciones permitidas, con sus límites por monto, que el Administrador define y asigna a usuarios por sucursal (reemplaza al término "rol" de versiones anteriores). |
-| Módulo (de la interfaz) | Área funcional del ERP o de la app que aparece en el menú: Catálogo, Inventario, Compras, Ventas y POS, Caja, Garantías, Servicio técnico, Finanzas, Personal y remuneraciones, Reportes, Auditoría, Administración. |
+| Módulo (de la interfaz) | Área funcional del ERP o de la app que aparece en el menú: Catálogo, Inventario, Compras, Ventas y POS, Caja, Garantías, Servicio técnico, Finanzas, Personal y remuneraciones, Marketing, Reportes, Auditoría, Administración. |
+| Campaña | Acción de marketing con objetivo, fechas, canales, presupuesto, productos o categorías promocionados y un código propio para atribuir leads y ventas. |
+| Canal (de marketing) | Medio por el que llega un lead: WhatsApp, Messenger, Instagram, formulario Meta Lead Ads, TikTok y, más adelante, web y tienda física. |
+| Lead | Persona interesada que contactó a la tienda por un canal y todavía no compró. Tiene canal y campaña de origen, conversación, calificación, estado y vendedor asignado. |
+| Bot de IA | Asistente automático que conversa con el lead en su canal, responde con datos del ERP, lo califica, le ayuda a solicitar una separación con adelanto y lo deriva a un vendedor. No ofrece descuentos, no confirma pagos, no recibe datos de tarjeta y no cierra ventas. |
+| Calificación del lead | Resultado del bot: producto de interés, presupuesto, urgencia, sucursal preferida y forma de pago, con un puntaje `CALIENTE`, `TIBIO` o `FRIO` y su motivo. Un lead con separación confirmada pasa a `PRIORITARIO`. |
+| Derivación | Paso de una conversación del bot a un vendedor. Desde ese momento el bot deja de responder en ella. |
+| Atribución | Vínculo entre una venta confirmada, el lead que la originó y la campaña de origen de ese lead. |
+| Separación | Compromiso de compra de un producto en una sucursal, asegurado con un adelanto: congela el precio de lista y reserva la unidad hasta su vencimiento. Termina en venta, vencimiento o cancelación. |
+| Adelanto | Pago a cuenta de una separación (anticipo, en términos de SUNAT). Genera su propio comprobante y se descuenta en el comprobante de la venta. |
+| Contacto (de marketing) | Persona única detrás de uno o varios leads, canales y compras: guarda su historial de interacciones, intereses, consentimientos y clasificación. |
+| Recurrencia | Clasificación del contacto según cuántas veces vuelve a escribir o a comprar: `NUEVO`, `RECURRENTE`, `CLIENTE`, `CLIENTE_FRECUENTE` o `INACTIVO` (RN-40). |
+| Segmento | Grupo de contactos definido por reglas (recurrencia, intereses, estado, canal, fechas, compras) o por una lista fija, que se usa para remarketing. |
+| Remarketing | Volver a contactar a un segmento con consentimiento: plantillas de WhatsApp o audiencias personalizadas en Meta y TikTok. |
 | Acción | Operación que un perfil puede hacer dentro de un módulo: ver, crear, editar, eliminar, anular, aprobar, exportar, imprimir o una propia del módulo (aplicar descuento, abrir caja, resolver conflicto…). Se guarda como permiso `recurso:acción`. |
 
 ---
@@ -74,8 +88,10 @@ Plataforma para una tienda de celulares, computadoras, componentes y accesorios 
 | Comprador | Web | Gestiona proveedores, cotizaciones y órdenes de compra. |
 | Contador | Web | Consulta finanzas, exporta información contable y la liquidación de remuneraciones para la planilla. |
 | Auditor | Web | Consulta auditoría en modo lectura. |
+| Responsable de marketing | Web | Crea campañas, registra la inversión, configura el bot, reparte leads entre sucursales y mide resultados por canal y campaña. |
 | Cliente | Presencial (fase 1), web (fase 3) | Compra, consulta garantías y estado de reparaciones. |
-| Sistemas externos | API | OSE/PSE (comprobantes), pasarela de pago, proveedor LLM/OCR, redes sociales. |
+| Lead (cliente potencial) | WhatsApp, Messenger, Instagram, TikTok (fase 1); web y tienda física (proyección) | Pregunta por productos, precios y stock; conversa con el bot y luego con un vendedor. |
+| Sistemas externos | API | OSE/PSE (comprobantes), pasarela de pago, proveedor LLM/OCR, Meta (WhatsApp Cloud API, Messenger, Instagram, Lead Ads), TikTok for Business. |
 
 ### 2.2 Supuestos y restricciones
 - Operación en Perú (comprobantes electrónicos SUNAT vía OSE/PSE, moneda PEN y USD, IGV). **Validar todas las reglas tributarias con un contador antes del Sprint 10.**
@@ -263,14 +279,46 @@ El negocio decide cómo paga a cada colaborador. El sistema no impone un modelo:
 
 **Fuera de alcance de la Fase 1:** la planilla legal completa (descuentos AFP/ONP, EsSalud, CTS, gratificaciones, boletas de pago y PLAME). El ERP entrega el bruto calculado; la planilla se procesa en el software de planillas o con el contador.
 
-### 3.12 Fases posteriores (resumen)
+### 3.12 Marketing y leads por canal con bots de IA (MKT) — stream H, prioridad temprana
+Se construye en paralelo a la Fase 1 (ADR-016). La columna "Sprint" indica el sprint del stream H.
+
+| ID | Requisito | Prioridad | Sprint |
+|---|---|---|---|
+| RF-MKT-01 | **Campañas:** crear, editar, pausar y cerrar campañas con objetivo, fechas, canales, sucursales, productos o categorías promocionados, presupuesto y un código de campaña único (para anuncios, mensajes prellenados y UTM). | M | 3 |
+| RF-MKT-02 | Registrar la inversión de cada campaña por canal y periodo (en soles) para calcular el costo por lead y por venta. | S | 10 |
+| RF-MKT-03 | **WhatsApp Business (Cloud API):** recibir los mensajes por un webhook con firma verificada, crear o actualizar el lead del número y guardar la conversación. Responder dentro de la ventana de 24 h. | M | 4 |
+| RF-MKT-04 | **Meta:** recibir los mensajes de Facebook Messenger e Instagram Direct y los formularios de Meta Lead Ads, y crear o actualizar el lead. | M | 6 |
+| RF-MKT-05 | **TikTok:** recibir los leads de los formularios de TikTok Lead Generation. Si la API de mensajería de TikTok está disponible en Perú, recibir y responder también los mensajes directos. | M (formularios), S (mensajes) | 8 |
+| RF-MKT-06 | **Atribución del lead a canal y campaña:** por la referencia del anuncio de clic a WhatsApp o Messenger, por el formulario de origen, por el código de campaña presente en el mensaje o por UTM. Sin señal, el lead queda como "orgánico" del canal. | M | 6 |
+| RF-MKT-07 | **Bot de IA, respuestas:** responder en español (Perú), en el canal del lead, preguntas de productos, características, precios de lista, stock por sucursal, horarios, ubicación, medios de pago aceptados y políticas de garantía, **solo con datos que devuelvan las herramientas del ERP**. Sin dato, deriva. | M | 5 (stock: 9) |
+| RF-MKT-08 | **Bot de IA, calificación:** obtener en la conversación el producto de interés, el presupuesto, la urgencia, la sucursal preferida y la forma de pago, y asignar un puntaje `CALIENTE`, `TIBIO` o `FRIO` con su motivo visible para el vendedor. | M | 5 |
+| RF-MKT-09 | **Derivación a un vendedor:** cuando el cliente lo pide, cuando la confianza del bot es baja, cuando el tema está fuera de alcance (reclamo, descuento, cambio de precio, pago con tarjeta) o cuando el lead es `CALIENTE` o `PRIORITARIO`. El bot avisa al cliente y deja de responder en esa conversación. | M | 5 |
+| RF-MKT-10 | **Asignación:** repartir los leads entre los vendedores de la sucursal según reglas configurables (rotación, categoría, carga y horario), con un plazo máximo para la primera respuesta humana (SLA). Si el plazo vence, el lead se reasigna y se avisa al supervisor. | M | 7 |
+| RF-MKT-11 | **Bandeja de leads (web):** lista con filtros por estado, canal, campaña, sucursal, vendedor, puntaje y fecha; ficha con la conversación completa, la calificación, el historial de estados y la respuesta del vendedor desde el ERP. | M | 3 (lista), 7 (respuesta) |
+| RF-MKT-12 | **"Mis leads" en la app:** el vendedor ve y atiende sus leads asignados y, al vender, vincula la venta a un lead desde el POS. | S | 9 |
+| RF-MKT-13 | **Conversión y atribución a la venta:** al confirmarse una venta vinculada a un lead (de forma explícita o por coincidencia de teléfono o documento del cliente dentro de la ventana de atribución), el lead pasa a `GANADO` y la venta queda atribuida a su campaña. Un lead se cierra como `PERDIDO` con un motivo de una lista. | M | 9 |
+| RF-MKT-14 | **Seguimiento:** enviar mensajes de seguimiento con plantillas aprobadas de WhatsApp solo a leads con consentimiento de marketing; recordar al vendedor los leads sin respuesta. | S | 11 |
+| RF-MKT-15 | **Panel de marketing:** leads por canal y campaña, embudo por estado, tasa de conversión, tiempo de primera respuesta (bot y humano), porcentaje de derivación, costo por lead y por venta y ventas atribuidas, por sucursal y periodo. | M | 10 |
+| RF-MKT-16 | **Configuración del bot sin programar:** tono, mensaje de bienvenida y aviso de privacidad, horario de atención humana, temas permitidos, respuestas fijas (preguntas frecuentes), umbral de derivación y presupuesto mensual de IA. Configuración versionada y auditada. | S | 11 |
+| RF-MKT-17 | **Proyección, canal web y tienda física (fuera del MVP):** formulario y chat en la tienda en línea con el mismo bot, y registro del lead por el vendedor en la app o por QR en la tienda. Diseño y calendario en `docs/02` §13.7. | C | 15–16 (tienda), 23–25 (web) |
+| RF-MKT-18 | **Separación por el bot:** a pedido del lead, el bot solicita una separación del producto en una sucursal mediante la API de ventas: muestra el precio de lista, el adelanto mínimo calculado por la política, la vigencia y las condiciones de devolución del adelanto, y envía las instrucciones de pago (QR de Yape o Plin, cuenta para transferencia o enlace de pago de la pasarela cuando esté contratada). El monto lo calcula el ERP, nunca el modelo. | M | 7 (solicitud), 11 (adelanto) |
+| RF-MKT-19 | **Confirmación del adelanto:** el pago se verifica por la pasarela (enlace de pago) o por un usuario con `separation:confirm_payment` que revisa el comprobante de la billetera o la transferencia que el lead envía por el chat. Al confirmarse, se emite el comprobante del adelanto, se reserva la unidad hasta el vencimiento y el bot avisa al cliente. | M | 11 |
+| RF-MKT-20 | **Prioridad por separación:** un lead con separación confirmada pasa a `PRIORITARIO`: va primero en la bandeja y en "Mis leads", tiene un SLA más corto (por defecto 5 min en horario de atención) y genera recordatorios al vendedor y al cliente antes del vencimiento. Con separación solicitada y pendiente de pago, el lead es `CALIENTE`. | M | 7 (solicitud), 11 |
+| RF-MKT-21 | **Perfil de contacto:** guardar a toda persona que escribe, deja un formulario o compra como un contacto único (fusionando canales por teléfono o documento) con su historial de leads, conversaciones, separaciones, compras, intereses y consentimientos. | M | 8 |
+| RF-MKT-22 | **Clasificación de contactos:** clasificar de forma automática y diaria a cada contacto por recurrencia (RN-40), intereses (categorías, marcas y productos consultados, extraídos de las conversaciones), etapa (lead abierto, separación vigente, separación vencida, comprador) y valor (recencia, frecuencia y monto de compra). | M | 8 (recurrencia), 10 (intereses y valor) |
+| RF-MKT-23 | **Segmentos:** crear segmentos dinámicos por reglas combinables sobre la clasificación (por ejemplo "consultó iPhone en 30 días y no compró", "separación vencida", "cliente frecuente inactivo 90 días") y listas fijas; ver el tamaño del segmento y cuántos tienen consentimiento. | M | 10 |
+| RF-MKT-24 | **Activación de remarketing:** enviar campañas de WhatsApp con plantilla aprobada a un segmento (solo contactos con consentimiento vigente, con tope de frecuencia) y sincronizar segmentos como audiencias personalizadas de Meta y TikTok con teléfonos y correos cifrados con SHA-256, incluidas las audiencias de exclusión (quienes ya compraron). Cada envío o sincronización se registra como una campaña de remarketing para medir sus leads y ventas. | M | 12 |
+
+**Fuera de alcance del stream H:** publicación orgánica de contenido y calendario editorial (Fase 4), compra y gestión de anuncios desde el ERP, bots que ofrecen descuentos, confirman pagos o reciben datos de tarjeta, separaciones sin adelanto verificado, envíos masivos sin consentimiento y CRM avanzado (oportunidades B2B, pronóstico comercial).
+
+### 3.13 Fases posteriores (resumen)
 | Área | Requisitos clave | Fase |
 |---|---|---|
 | Documentos, OCR, extracción | Captura con cámara (app), OCR, validación humana, vinculación a recepción. | 2 |
 | RAG y asistente interno | KB interna con permisos, tool calling sobre casos de uso del ERP, voz conversacional. | 2 |
 | E-commerce | Catálogo, búsqueda, carrito, checkout, pasarela, reservas omnicanal, recojo en tienda. | 3 |
 | MCP | Servidor MCP de solo lectura para agentes externos (productos, disponibilidad, políticas). | 3 |
-| Marketing y agentes | Redes sociales, calendario, IA de contenido, agentes con aprobación humana. | 4 |
+| Marketing de contenido y agentes | Publicación orgánica en redes sobre las cuentas ya conectadas en el stream H, calendario, IA de contenido, agentes con aprobación humana. (Campañas y leads con bots de IA se adelantan a la Fase 1, §3.12.) | 4 |
 | Planilla completa (opcional) | Boletas de pago, aportes y PLAME a partir de la liquidación del ERP, o integración con un software de planillas. | 4, a evaluar |
 
 ---
@@ -303,6 +351,10 @@ El negocio decide cómo paga a cada colaborador. El sistema no impone un modelo:
 | RNF-22 | Autorización | El 100 % de los casos de uso y endpoints declara su permiso; una prueba automática falla si alguno no lo hace. La verificación de permiso suma ≤ 5 ms (p95) por solicitud. Un cambio de perfil rige en ≤ 60 s en la web y en la siguiente sincronización en la app. |
 | RNF-23 | Componentes reutilizables | Toda pantalla web se arma con la librería compartida `ui` y toda pantalla de la app con el módulo `:core:designsystem`, ambos con los tokens de la dirección visual v2. Una pieza que aparece en dos o más pantallas pasa a la librería; una pantalla no copia ni reimplementa un componente que ya existe. Cero colores, tipografías ni espaciados literales fuera de los tokens (regla de lint). Cada componente compartido tiene catálogo visual (Storybook o Compose Preview), pruebas propias y cumple RNF-13. |
 | RNF-24 | Buenas prácticas de código | Principios SOLID y código limpio; nombres del dominio según el glosario; formato automático; análisis estático sin errores ni advertencias nuevas; complejidad ciclomática ≤ 10 por método; duplicación ≤ 3 %; sin código muerto ni `TODO` sin issue; sin secretos ni datos personales en código o logs; dependencias sin vulnerabilidades altas o críticas; revisión de una persona en cada PR. Todo se verifica en CI. |
+| RNF-25 | Tiempo de respuesta del bot | El webhook acusa recibo en ≤ 2 s y procesa de forma asíncrona. Primera respuesta del bot ≤ 10 s (p95) desde que llega el mensaje. El bot atiende 24/7 con disponibilidad del 99 % mensual; fuera del horario de atención humana informa cuándo responderá un vendedor. La primera respuesta humana a un lead derivado llega dentro del SLA de la sucursal (por defecto 15 min en horario de atención). |
+| RNF-26 | Calidad del bot | En el conjunto de evaluación de 200 conversaciones: ≥ 90 % de respuestas correctas, ≥ 95 % de derivaciones correctas, cero precios o stock que no vengan de una herramienta del ERP y cero ofertas de descuento, reserva o pago. La evaluación corre en CI ante cada cambio de configuración, prompt o modelo. |
+| RNF-27 | Privacidad, seguridad y costo del canal | Ley 29733: aviso de privacidad y de asistente automático en el primer mensaje; consentimiento de marketing separado y revocable con "BAJA"; datos de leads sin conversión anonimizados a los 12 meses (parámetro). Firma de cada webhook verificada; tokens de Meta y TikTok fuera del repositorio y rotados; conversaciones sin datos de tarjeta. Presupuesto mensual de IA y de plantillas con alerta al 80 %; al 100 % el bot pasa a respuestas fijas y deriva. Remarketing: banco de datos de contactos inscrito ante la Autoridad Nacional de Protección de Datos Personales; consentimiento específico para remarketing y para la transferencia a Meta y TikTok (flujo transfronterizo); audiencias solo con datos cifrados con SHA-256 y solo de contactos con consentimiento; una revocación sale de todas las audiencias en la siguiente sincronización (≤ 24 h). |
+| RNF-28 | Separaciones con adelanto | Verificación del adelanto ≤ 15 min (p90) en horario de atención; cero separaciones confirmadas sin pago verificado; cero unidades serializadas separadas o vendidas dos veces (RN-01); el comprobante del adelanto se emite al confirmar el pago. |
 
 ---
 
@@ -421,6 +473,56 @@ Actor: Técnico. Ver estados en RF-SRV-02 y `uml/09-estado-orden-servicio.puml`.
 | Postcondición | Perfil guardado con nueva versión; los usuarios afectados ven el menú y las acciones nuevas en ≤ 60 s (web) o en la siguiente sincronización (app); cambio auditado con antes, después y motivo. |
 | Requisitos | RF-SEC-02, RF-SEC-03, RF-SEC-04, RF-SEC-05, RF-SEC-10, RF-SEC-15..20, RN-23..28, RNF-22 |
 
+### CU-20 Atender un lead con el bot de IA
+| Campo | Detalle |
+|---|---|
+| Actor | Lead (cliente potencial); secundario: bot de IA |
+| Precondición | Canal conectado y aprobado (WhatsApp, Messenger, Instagram o TikTok); bot activo con una configuración publicada. |
+| Flujo principal | 1. El lead escribe al número o a la cuenta de la tienda, a menudo desde un anuncio. 2. El sistema valida la firma del webhook, identifica el contacto, crea el lead (o agrega el mensaje a su lead abierto, RN-29) y lo atribuye al canal y a la campaña (RF-MKT-06). 3. El bot saluda, se presenta como asistente automático y muestra el aviso de privacidad (RN-31). 4. El bot responde las preguntas consultando catálogo, precios, stock y políticas por las herramientas del ERP (RN-30). 5. En la conversación obtiene los datos de calificación y asigna un puntaje (RF-MKT-08). 6. Ofrece el consentimiento para recibir novedades y lo registra si el lead acepta. 7. Deriva el lead: lo deja `CALIFICADO` y la asignación lo entrega a un vendedor (CU-21). |
+| Alternos | 4a. La herramienta no devuelve el dato (producto sin stock en el ERP, precio no publicado): el bot lo dice y deriva. 4b. Piden descuento, cambio de precio, pago con tarjeta por el chat, reclamo o garantía de una unidad concreta: el bot explica que lo verá un vendedor y deriva (RF-MKT-09). 4e. El lead quiere asegurar el producto: el bot inicia una separación con adelanto (CU-23). 4c. El lead pide hablar con una persona: deriva de inmediato. 4d. Baja confianza en la intención o la respuesta: deriva. 5a. Lead `CALIENTE`: deriva con prioridad y avisa al vendedor. 6a. El lead escribe "BAJA": se revoca el consentimiento y no recibe seguimiento (RN-33). 7a. Fuera del horario de atención humana: informa a qué hora responderá un vendedor. 7b. Spam o insultos repetidos: el lead pasa a `DESCARTADO` y la conversación se cierra. 7c. Presupuesto de IA agotado: el bot solo envía respuestas fijas y deriva todo (RNF-27). |
+| Postcondición | Lead registrado con canal, campaña, conversación, calificación y consentimiento; eventos `LeadCaptured` y `LeadQualified` publicados. |
+| Requisitos | RF-MKT-03..09, RF-MKT-18, RF-MKT-21, RN-29..32, RNF-25..27 |
+
+### CU-21 Tomar, atender y convertir un lead
+| Campo | Detalle |
+|---|---|
+| Actor | Vendedor; secundario: supervisor de tienda |
+| Precondición | Lead derivado y asignado al vendedor (RF-MKT-10); permiso `lead:attend`. |
+| Flujo principal | 1. El vendedor recibe el aviso del lead asignado con su puntaje y su resumen. 2. Abre la ficha en la bandeja web o en "Mis leads" (app) y ve la conversación y la calificación. 3. Toma la conversación: el lead pasa a `EN_ATENCION` y el bot deja de responder (RN-32). 4. Responde al cliente desde el ERP por el mismo canal. 5. El cliente visita la tienda o confirma la compra; en el POS, el vendedor vincula la venta al lead (o el sistema lo vincula por teléfono o documento, RN-34). 6. Al confirmarse la venta, el lead pasa a `GANADO` y la venta queda atribuida a la campaña. |
+| Alternos | 3a. El plazo de primera respuesta vence: el lead se reasigna a otro vendedor y se avisa al supervisor (RF-MKT-10). 4a. Fuera de la ventana de 24 h de WhatsApp: solo se puede enviar una plantilla aprobada, y solo si el lead dio su consentimiento (RN-33). 5a. El cliente no compra: el vendedor cierra el lead como `PERDIDO` con un motivo (precio, sin stock, compró en otro lugar, sin respuesta…). 5b. El vendedor devuelve la conversación al bot (consulta resuelta sin compra inmediata). 6a. La venta se anula o se devuelve: la atribución se mantiene y el panel la descuenta como devuelta; el lead no se reabre. |
+| Postcondición | Lead `GANADO` o `PERDIDO` con motivo; `LeadConverted` o `LeadLost` publicados; acción auditada. La comisión del vendedor no cambia por la atribución (RN-21). |
+| Requisitos | RF-MKT-09..13, RN-32..35, RNF-25 |
+
+### CU-22 Gestionar una campaña y medir sus resultados
+| Campo | Detalle |
+|---|---|
+| Actor | Responsable de marketing; secundario: gerente |
+| Precondición | Sesión web con permisos `campaign:*` y `marketing_report:read`. |
+| Flujo principal | 1. Crea la campaña con objetivo, fechas, canales, sucursales, productos o categorías y presupuesto; el sistema genera el código de campaña y los enlaces de clic a WhatsApp con mensaje prellenado y UTM. 2. Usa esos enlaces y códigos en los anuncios de Meta y TikTok. 3. Registra la inversión por canal y periodo. 4. Durante la campaña revisa en el panel los leads por canal, el embudo, los tiempos de respuesta y la derivación. 5. Al cierre ve las ventas atribuidas, la tasa de conversión, el costo por lead y por venta, y exporta el resultado. |
+| Alternos | 1a. El código ya existe: el sistema propone otro. 4a. Una sucursal no responde dentro del SLA: el panel la marca y el responsable reparte los leads a otra sucursal. 5a. Exportar leads con datos personales exige `lead:export` (sensible, con MFA) y queda auditado. |
+| Postcondición | Campaña con resultados trazables hasta cada lead y cada venta. |
+| Requisitos | RF-MKT-01, RF-MKT-02, RF-MKT-06, RF-MKT-15, RF-MKT-16, RN-34 |
+
+### CU-23 Separar un producto con adelanto desde el bot
+| Campo | Detalle |
+|---|---|
+| Actor | Lead (cliente potencial); secundarios: bot de IA, cajero o vendedor que verifica el pago, pasarela de pago |
+| Precondición | Lead en conversación con el bot (CU-20); producto con precio de lista publicado y stock en la sucursal elegida; política de separación vigente. |
+| Flujo principal | 1. El lead pide asegurar un producto. 2. El bot confirma el producto, la sucursal y los datos mínimos (nombre y documento para el comprobante) y llama a la herramienta `requestSeparation`. 3. El ERP crea la separación `PENDIENTE_PAGO` con precio congelado, adelanto mínimo, vigencia y un bloqueo corto de la unidad mientras se paga (por defecto 2 h), y devuelve las instrucciones de pago. 4. El bot muestra precio, adelanto, vigencia y condiciones de devolución del adelanto, y envía las instrucciones de pago. 5. El lead paga y envía el comprobante de la billetera o de la transferencia por el chat (o paga en el enlace de la pasarela). 6. Un usuario con `separation:confirm_payment` verifica el pago desde la bandeja (o la pasarela lo confirma por webhook). 7. La separación pasa a `CONFIRMADA`: se emite el comprobante del adelanto, la unidad queda reservada hasta el vencimiento y el lead pasa a `SEPARADO` y `PRIORITARIO` (RF-MKT-20). 8. El bot confirma al cliente con el código de separación, la sucursal y la fecha límite. 9. El cliente recoge en tienda; en el POS el cajero busca la separación por código y cobra el saldo; la venta descuenta el adelanto y la separación pasa a `COMPLETADA`. |
+| Alternos | 3a. Sin stock en la sucursal: el bot ofrece otras sucursales con stock o deriva. 3b. Producto sin precio publicado o fuera de la política (por ejemplo, de pedido especial): deriva. 5a. El lead no paga dentro del bloqueo corto: la separación pasa a `EXPIRADA_SIN_PAGO` y se libera la unidad. 6a. El pago no coincide (monto, titular o fecha): el verificador lo rechaza con un motivo y el bot pide revisarlo; no se confirma nada. 6b. El lead envía datos de tarjeta por el chat: el bot no los usa, los oculta en la bandeja y le pide pagar por los medios indicados. 9a. Vence sin recoger: la separación pasa a `VENCIDA`, se libera la unidad, se aplica la condición de devolución aceptada y el contacto entra al segmento "separación vencida". 9b. El cliente cancela: `CANCELADA`, con devolución según la condición aceptada y aprobación de un usuario con `separation:refund`. |
+| Postcondición | Separación con adelanto verificado, comprobante del adelanto emitido, unidad reservada y lead priorizado; eventos `SeparationConfirmed` y, al final, `SeparationCompleted`, `SeparationExpired` o `SeparationCancelled`. |
+| Requisitos | RF-MKT-18..20, RN-36..38, RNF-28 |
+
+### CU-24 Segmentar contactos y hacer remarketing
+| Campo | Detalle |
+|---|---|
+| Actor | Responsable de marketing |
+| Precondición | Permisos `segment:*` y `remarketing:send` o `audience:sync` (sensibles, con MFA). |
+| Flujo principal | 1. Abre Marketing › Contactos y ve a los contactos con su recurrencia, intereses, etapa y valor. 2. Crea un segmento con reglas (por ejemplo, `RECURRENTE` + interés "laptops gamer" + sin compra en 60 días). 3. El sistema muestra cuántos contactos cumplen y cuántos tienen consentimiento de remarketing. 4. Elige la activación: campaña de WhatsApp con una plantilla aprobada o audiencia en Meta o TikTok (con su audiencia de exclusión). 5. Confirma con un motivo; el sistema crea la campaña de remarketing con su código, envía o sincroniza solo a contactos con consentimiento y respeta el tope de frecuencia (RN-39). 6. Las respuestas crean leads nuevos atribuidos a esa campaña (RN-35) y el panel muestra sus resultados. |
+| Alternos | 3a. Menos de 100 contactos con consentimiento: Meta y TikTok no aceptan la audiencia; el sistema lo advierte. 5a. Un contacto revocó el consentimiento: queda fuera del envío y sale de las audiencias en la siguiente sincronización. 5b. Plantilla rechazada por Meta: no se envía y se avisa al responsable. |
+| Postcondición | Envío o audiencia registrados como campaña, auditados y medibles hasta las ventas. |
+| Requisitos | RF-MKT-21..24, RN-39, RN-40, RNF-27 |
+
 ---
 
 ## 6. Reglas de negocio
@@ -455,6 +557,18 @@ Actor: Técnico. Ver estados en RF-SRV-02 y `uml/09-estado-orden-servicio.puml`.
 | RN-26 | Separación de funciones: al guardar un perfil que combina acciones incompatibles (crear y aprobar la misma orden de compra; preparar y aprobar la liquidación; registrar y aprobar un ajuste de inventario), el sistema advierte y pide un motivo. Aun con ambas acciones, nadie aprueba una operación que él mismo creó. |
 | RN-27 | "Eliminar" solo aplica a registros maestros sin movimientos (borrado lógico, recuperable y auditado). Los documentos con efecto contable, tributario o de inventario no se eliminan: se anulan o se revierten (RN-07). |
 | RN-28 | Sin escalada de privilegios: quien administra perfiles por designación solo otorga permisos y límites que él mismo tiene en esa sucursal, solo asigna perfiles en sus sucursales, no edita perfiles que incluyen permisos que él no tiene, no cambia sus propios perfiles ni asignaciones y no designa a otros. Designar administradores de perfiles es exclusivo del Administrador. |
+| RN-29 | Un contacto (teléfono en formato E.164 o el identificador de la cuenta en el canal) tiene como máximo un lead abierto. Un mensaje nuevo de ese contacto se agrega a su lead abierto. Si el mismo teléfono aparece en otro canal, los leads se fusionan y se conserva el canal y la campaña del primer contacto. |
+| RN-30 | El bot nunca ofrece descuentos ni promete precios distintos a la lista vigente, nunca da por confirmado un pago y nunca pide ni usa datos de tarjeta. Solo puede solicitar separaciones por la herramienta del ERP, que fija el precio, el adelanto y la vigencia. Todo precio, stock, monto o plazo que menciona viene de una herramienta del ERP en esa conversación, con la hora de la consulta. Si no tiene el dato, deriva. |
+| RN-31 | El bot se identifica como asistente automático en el primer mensaje e informa la finalidad del tratamiento de datos (Ley 29733). El lead puede pedir hablar con una persona en cualquier momento. |
+| RN-32 | Cuando un vendedor toma una conversación, el bot deja de responder en ella hasta que el vendedor la devuelva o cierre el lead. |
+| RN-33 | Los mensajes de seguimiento fuera de la ventana de 24 h de WhatsApp solo se envían con plantilla aprobada y consentimiento de marketing vigente. "BAJA" o "STOP" revoca el consentimiento al instante, en cualquier canal. |
+| RN-34 | Una venta se atribuye como máximo a un lead y a la campaña de origen de ese lead. La vinculación explícita del vendedor en el POS manda; sin ella, se vincula por teléfono o documento del cliente si la venta ocurre dentro de los 30 días (parámetro) desde el último mensaje del lead. La atribución no cambia la comisión del vendedor (RN-21). |
+| RN-35 | Estados del lead: `NUEVO` → `EN_CONVERSACION` (bot) → `CALIFICADO` → `ASIGNADO` → `EN_ATENCION` → `GANADO` o `PERDIDO` (con motivo); `DESCARTADO` para spam. Con una separación confirmada el lead pasa a `SEPARADO` (desde cualquier estado abierto) y de ahí a `GANADO` al completarse; si la separación vence o se cancela, vuelve a `EN_ATENCION`. Un lead `GANADO`, `PERDIDO` o `DESCARTADO` no se reabre: un mensaje nuevo de ese contacto crea otro lead. |
+| RN-36 | Política de separación (parámetros por categoría): adelanto mínimo (por defecto 20 % del precio de lista), vigencia (por defecto 3 días calendario), bloqueo de la unidad mientras se paga (por defecto 2 h) y condición de devolución del adelanto si la separación vence o se cancela (devolución total o saldo a favor). La condición se muestra y se acepta antes del pago (Ley 29571) y queda guardada en la separación. |
+| RN-37 | Una separación se confirma solo con pago verificado por la pasarela o por una persona con `separation:confirm_payment`, y quien verifica no puede ser el vendedor asignado al lead (RN-26). El adelanto genera su comprobante al confirmarse y la venta final lo descuenta. Un contacto tiene como máximo 2 separaciones vigentes (parámetro). |
+| RN-38 | Mientras la separación está vigente, el precio queda congelado y la unidad reservada no se vende a otro cliente; la separación caduca a las 23:59 (America/Lima) del último día de vigencia. |
+| RN-39 | Remarketing solo a contactos con consentimiento de remarketing vigente. Tope de frecuencia: 2 mensajes de remarketing por contacto por semana (parámetro), sumando todas las campañas. Las audiencias de Meta y TikTok se envían solo con datos cifrados con SHA-256 y se actualizan a diario, quitando a quien revocó. |
+| RN-40 | Recurrencia del contacto: `NUEVO` (un solo lead, sin compras); `RECURRENTE` (2 o más leads o conversaciones en 90 días, sin compras); `CLIENTE` (1 compra en 12 meses); `CLIENTE_FRECUENTE` (2 o más compras en 12 meses); `INACTIVO` (sin interacción ni compra en 180 días). Los umbrales son parámetros; la clasificación se recalcula a diario y ante cada lead o venta. |
 
 ---
 
@@ -464,11 +578,12 @@ Actor: Técnico. Ver estados en RF-SRV-02 y `uml/09-estado-orden-servicio.puml`.
 | Fase | Sprints | Fechas | Versión | Resultado |
 |---|---|---|---|---|
 | 1. Núcleo operativo interno | 1–14 | 04/01/2027 – 16/07/2027 | ERP 1.0 | ERP web Angular + app Kotlin POS/inventario, garantías, contingencia, voz, proyecciones básicas |
+| 1H. Marketing y leads (stream paralelo H) | 1–14 | 04/01/2027 – 16/07/2027 | Piloto en S6; completo con ERP 1.0 | Campañas, leads por WhatsApp, Messenger, Instagram y TikTok, bots de IA que califican, derivan y ayudan a separar con adelanto, asignación a vendedores, atribución a ventas, contactos clasificados, remarketing y panel (§3.12, §7.2.1) |
 | 2. Inteligencia interna | 15–21 | 19/07/2027 – 22/10/2027 | 2.0 | Documentos, OCR, RAG interno, asistente, predicción de demanda |
 | 3. Canal digital | 22–27 | 25/10/2027 – 14/01/2028 | 3.0 | E-commerce Angular SSR, pagos en línea, omnicanal, servidor MCP |
-| 4. Inteligencia comercial | 28–33 | 17/01/2028 – 07/04/2028 | 4.0 | Marketing, agentes, analítica avanzada |
+| 4. Inteligencia comercial | 28–33 | 17/01/2028 – 07/04/2028 | 4.0 | Marketing de contenido (publicación orgánica), agentes, analítica avanzada |
 
-Sprints de 2 semanas (lunes a viernes de la semana siguiente). Total: 33 sprints ≈ 66 semanas.
+Sprints de 2 semanas (lunes a viernes de la semana siguiente). Total: 33 sprints ≈ 66 semanas. El stream H comparte los sprints de la Fase 1 con capacidad propia (ADR-016).
 
 ### 7.2 Calendario detallado
 | Sprint | Fechas | Objetivo | Entregables clave | Prioridad |
@@ -487,7 +602,7 @@ Sprints de 2 semanas (lunes a viernes de la semana siguiente). Total: 33 sprints
 | 12 | 07/06 – 18/06 | Resiliencia offline | Caché local, cola de sincronización, numeración de contingencia, autenticación del vendedor y autorización de supervisor sin conexión, bandeja de conflictos, pruebas de corte de red | M |
 | 13 | 21/06 – 02/07 | Voz + finanzas + comisiones | Comandos de voz en POS, CxC/CxP, caja, exportación contable, políticas de comisión, cálculo por venta y comisión ganada individual (app "Mis comisiones" y tabla web por vendedor) | M |
 | 14 | 05/07 – 16/07 | Reportes y salida a producción | Reportes, panel gerencial, proyecciones en app, liquidación de remuneraciones y exportación para planillas, migración de datos, capacitación, go-live → **ERP 1.0** | M |
-| 15 | 19/07 – 30/07 | Estabilización + documentos | Soporte post-salida (hypercare) y gestión documental; iniciar trámite de apps de Meta/TikTok *(Fiestas Patrias: capacidad −20 %)* | S |
+| 15 | 19/07 – 30/07 | Estabilización + documentos | Soporte post-salida (hypercare) y gestión documental; leads de tienda física (proyección del stream H, §7.2.1) *(Fiestas Patrias: capacidad −20 %)* | S |
 | 16 | 02/08 – 13/08 | Escáner documental | Captura con cámara en Kotlin, corrección de imagen, OCR | S |
 | 17 | 16/08 – 27/08 | Extracción | Extracción de campos, comparación con OC, validación humana | S |
 | 18 | 30/08 – 10/09 | RAG interno | pgvector, ingesta, recuperación híbrida con permisos | S |
@@ -500,7 +615,7 @@ Sprints de 2 semanas (lunes a viernes de la semana siguiente). Total: 33 sprints
 | 25 | 06/12 – 17/12 | Omnicanal | Reservas web, recojo en tienda, devoluciones, consulta de garantía por cliente | S |
 | 26 | 20/12 – 31/12 | Capacidad reducida (fiestas) | Corrección de defectos, rendimiento, RAG público | C |
 | 27 | 03/01 – 14/01/2028 | Estabilización → **3.0** | Pruebas de carga, seguridad, lanzamiento web | S |
-| 28 | 17/01 – 28/01 | Redes sociales | Conexión de cuentas y autorizaciones | C |
+| 28 | 17/01 – 28/01 | Redes sociales | Publicación orgánica sobre las cuentas ya conectadas en el stream H (sin repetir la conexión ni la revisión de apps) | C |
 | 29 | 31/01 – 11/02 | Calendario e IA de contenido | Publicaciones, borradores generados, aprobación | C |
 | 30 | 14/02 – 25/02 | Publicación y métricas | APIs sociales, estadísticas | C |
 | 31 | 28/02 – 10/03 | Agentes | Agentes de inventario, compras, ventas y marketing con aprobación humana | C |
@@ -511,13 +626,39 @@ Sprints de 2 semanas (lunes a viernes de la semana siguiente). Total: 33 sprints
 
 > **Riesgo de calendario:** el go-live (Sprint 14) cae justo antes de Fiestas Patrias, temporada de alta venta. Alternativa recomendada: salida por módulos (inventario y compras en Sprint 8, POS en Sprint 12 en una sucursal piloto) y congelar cambios del 20/07 al 31/07.
 
+### 7.2.1 Stream H: marketing y leads con bots de IA (paralelo a la Fase 1, prioridad M)
+Capacidad propia: una persona (full stack) con los agentes `backend-implementer` y `angular-implementer`; `android-implementer` solo en el Sprint 9, coordinado con el stream D. El stream H consume las API públicas que entregan los demás streams y no les quita capacidad (ADR-016).
+
+| Sprint | Fechas | Objetivo | Entregables clave | Depende de |
+|---|---|---|---|---|
+| 1 | 04/01 – 15/01/2027 | Descubrimiento y trámites | Embudo actual, canales y volumen de mensajes, KPIs de marketing; **verificación del negocio en Meta, número de WhatsApp Business, app de Meta (mensajería de WhatsApp, Messenger, Instagram, Lead Ads) y app de TikTok for Business enviadas a revisión**; proveedor de LLM y presupuesto mensual; ADR-016 aceptado | — |
+| 2 | 18/01 – 29/01 | Fundaciones del módulo | Módulo `marketing` (andamiaje), contratos de webhooks y eventos (`LeadCaptured`…), simulador de webhooks en `tools/mocks`, sandbox de WhatsApp Cloud API, puertos `ConversationGateway` y `LeadAssistant` | S2 Fundaciones |
+| 3 | 01/02 – 12/02 | Campañas y bandeja | Campañas con código y enlaces de clic a WhatsApp (RF-MKT-01), modelo del lead y sus estados, bandeja de leads web en modo lectura, permisos de Marketing en el catálogo y plantilla de perfil MARKETING | S3 Seguridad |
+| 4 | 15/02 – 26/02 | WhatsApp entrante | Webhook firmado e idempotente, lead por número, conversación, aviso de privacidad y consentimiento, respuestas fijas sin IA (RF-MKT-03) | S4 Catálogo (contrato) |
+| 5 | 01/03 – 12/03 | Bot de IA v1 | Bot en WhatsApp con herramientas de catálogo y precios, calificación, derivación y filtro de salida (RF-MKT-07..09); **importación temprana del catálogo y las listas de precios**; evaluación con 100 conversaciones | S4 Catálogo |
+| 6 | 15/03 – 26/03 | Meta y atribución → **H-M1** | Messenger, Instagram Direct y Meta Lead Ads (RF-MKT-04); atribución por anuncio, formulario y código (RF-MKT-06); **piloto con una campaña real** *(Semana Santa: capacidad −20 %)* | Producción habilitada para `marketing` (stream A) |
+| 7 | 29/03 – 09/04 | Asignación, SLA y solicitud de separación | Reglas de asignación por sucursal, SLA de primera respuesta, reasignación, avisos al vendedor y respuesta desde la bandeja (RF-MKT-10, RF-MKT-11); el bot registra la solicitud de separación sin pago y el lead sube a `CALIENTE` con prioridad en la bandeja (RF-MKT-18, RF-MKT-20) | S3 (usuarios y sucursales) |
+| 8 | 12/04 – 23/04 | TikTok, multicanal y contactos | TikTok Lead Generation (y mensajes si la API está disponible), fusión de leads entre canales (RN-29), perfil de contacto único y clasificación por recurrencia (RF-MKT-21, RF-MKT-22, RN-40) | App de TikTok aprobada |
+| 9 | 26/04 – 07/05 | Conversión | "Mis leads" en la app, vínculo lead–venta en el POS, atribución por `SaleConfirmed` (RF-MKT-12, RF-MKT-13); stock por sucursal en el bot donde el inventario ya opera | S9 POS, H2 inventario |
+| 10 | 10/05 – 21/05 | Panel y segmentos | Embudo, conversión, tiempos, costo por lead y por venta, inversión por campaña (RF-MKT-02, RF-MKT-15); intereses y valor del contacto, segmentos dinámicos y listas (RF-MKT-22, RF-MKT-23) | S9 |
+| 11 | 24/05 – 04/06 | Separación con adelanto y seguimiento | Separación completa: instrucciones de pago, verificación del adelanto, comprobante del adelanto, reserva hasta el vencimiento, cobro del saldo en el POS, vencimiento y devolución (RF-MKT-18..20, CU-23); plantillas de WhatsApp con consentimiento y recordatorios (RF-MKT-14) | S6 reservas, S9 pagos, S10 comprobantes |
+| 12 | 07/06 – 18/06 | Calidad del bot y remarketing → **H-M2** | Evaluación con 200 conversaciones en CI (RNF-26), incluidas las separaciones; carga de webhooks; presupuesto de IA con cortes (RNF-27); campañas de WhatsApp a segmentos y audiencias de Meta y TikTok con exclusiones (RF-MKT-24, CU-24) | Apps de Meta y TikTok con permisos de audiencias |
+| 13 | 21/06 – 02/07 | Privacidad, seguridad y configuración | Derechos ARCO sobre contactos y leads, retención y anonimización, inscripción del banco de datos, revisión de `security-reviewer`, rotación de tokens; configuración del bot sin programar y versionada (RF-MKT-16) | — |
+| 14 | 05/07 – 16/07 | Salida con ERP 1.0 | Capacitación de vendedores en la bandeja y en "Mis leads", todas las sucursales conectadas, panel en la revisión gerencial | S14 Go-live |
+| 15–16 | 19/07 – 13/08 | Proyección: tienda física | Registro del lead por el vendedor en la app y QR en tienda hacia WhatsApp con código de sucursal (`docs/02` §13.7) | Stream H estable |
+| 23–25 | 08/11 – 17/12 | Proyección: canal web | Formulario de contacto y chat web con el mismo bot en la tienda Angular SSR, atribución por UTM y vínculo con pedidos web (`docs/02` §13.7) | Fase 3 (tienda) |
+
+> **Riesgo del stream H:** la revisión de las apps de Meta y TikTok puede tardar de 2 a 6 semanas y es el principal riesgo de H-M1. Por eso el trámite se envía en el Sprint 1 y WhatsApp va primero. Si TikTok no se aprueba a tiempo, el Sprint 8 adelanta el trabajo del 10 y TikTok pasa al siguiente sprint libre. Si el stream H se atrasa, se mueven sus hitos, nunca el camino crítico del POS.
+
 ### 7.3 Hitos y criterios de aceptación de la Fase 1
 | Hito | Fecha | Criterio |
 |---|---|---|
 | H1 Esqueleto andante | 29/01/2027 | Un usuario inicia sesión en web y app y ve datos desde la API en staging. (Al cierre del Sprint 3, además, solo ve los módulos y acciones de su perfil.) |
+| H-M1 Bot de leads en piloto | 26/03/2027 | Una campaña real recibe leads por WhatsApp e Instagram; el bot responde con el catálogo y los precios importados, califica y deriva; los vendedores atienden desde la bandeja web; el panel cuenta leads por canal y campaña. |
 | H2 Inventario operativo | 23/04/2027 | Recepción con series desde la app y kárdex correcto. Piloto interno de inventario. |
+| H-M2 Leads multicanal con atribución | 18/06/2027 | Leads de WhatsApp, Messenger, Instagram y TikTok asignados por sucursal con SLA; al menos una venta del POS atribuida a su campaña; una separación con adelanto verificado que termina en venta; un segmento enviado como audiencia a Meta; el bot pasa la evaluación de 200 conversaciones (RNF-26). |
 | H3 POS piloto | 18/06/2027 | Una sucursal vende con comprobante electrónico, incluido un corte de internet simulado de 4 h. |
-| H4 ERP 1.0 | 16/07/2027 | Flujo completo: proveedor → OC → recepción con IMEI → venta POS (incluida una por voz) → comprobante → garantía con días restantes → reclamo → orden de servicio → reportes → liquidación de un vendedor con sueldo mixto y otro por porcentaje, incluida una devolución. Cada venta del recorrido exige el PIN de su vendedor y cada uno ve su comisión ganada. |
+| H4 ERP 1.0 | 16/07/2027 | Flujo completo: proveedor → OC → recepción con IMEI → venta POS (incluida una por voz) → comprobante → garantía con días restantes → reclamo → orden de servicio → reportes → liquidación de un vendedor con sueldo mixto y otro por porcentaje, incluida una devolución. Cada venta del recorrido exige el PIN de su vendedor y cada uno ve su comisión ganada. Una de las ventas nace de un lead de WhatsApp atendido por el bot y queda atribuida a su campaña. |
 
 ### 7.4 Definición de terminado
 Criterios de aceptación cumplidos · pruebas automatizadas (unitarias + integración; E2E en flujos críticos) · revisión de código (humana, aun si el código lo generó un agente) · verificación de módulos y análisis estático en verde (RNF-24) · pantallas armadas con los componentes compartidos (RNF-23) · permisos y auditoría aplicados, con menú y acciones según el perfil · documentación de API actualizada · desplegado en staging · demo en la Review.
@@ -537,5 +678,10 @@ Criterios de aceptación cumplidos · pruebas automatizadas (unitarias + integra
 | CU-17/18 | RF-SEC-13, RF-SEC-14, RF-REM-03, RF-REM-11, RF-REM-14 | `05-secuencia-venta-pos`, `06-secuencia-sincronizacion-offline` | [POS, ¿Quién vendió?](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=18-2), [App, mis comisiones](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=19-2) |
 | CU-19 | RF-SEC-02..05, RF-SEC-15..20, RN-23..28, RNF-22 | `01-casos-de-uso` | Pendiente (prototipo `web-perfiles.html` por crear) |
 | CU-15/16 | RF-REM-* | `04-clases-dominio`, `13-actividad-liquidacion` | Pendiente (sin cuota de Figma este mes) |
+| CU-20 | RF-MKT-03..09, RN-29..32, RNF-25..27 | `15-secuencia-lead-bot`, `16-estado-lead` | Pendiente (prototipo `web-leads.html` por crear en el Sprint 2) |
+| CU-21 | RF-MKT-09..13, RN-32..35 | `15-secuencia-lead-bot`, `16-estado-lead` | Pendiente (`web-leads.html`, `app-mis-leads.html`) |
+| CU-22 | RF-MKT-01, RF-MKT-02, RF-MKT-06, RF-MKT-15, RF-MKT-16 | `02-componentes` | Prototipo HTML `web-campanas.html` (MKT-01; aprobado el 2026-12-04; captura a Figma pendiente) |
+| CU-23 | RF-MKT-18..20, RN-36..38, RNF-28 | `17-estado-separacion`, `16-estado-lead` | Pendiente (`web-leads.html`, `pos-cobro-separacion.html`) |
+| CU-24 | RF-MKT-21..24, RN-39, RN-40 | `02-componentes` | Pendiente (`web-contactos-segmentos.html`) |
 
 Prototipos **v2** (vigentes): archivo de Figma "TechStore – Prototipos Fase 1" (https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4). Fuente HTML/CSS en `prototipos-v2/`; dirección visual en [04-direccion-visual-v2.md](04-direccion-visual-v2.md). Las páginas **Sistema de diseño** y **Prototipos** conservan la v1 como antecedente.

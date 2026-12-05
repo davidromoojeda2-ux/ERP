@@ -18,6 +18,7 @@ import re
 import sys
 import threading
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 from playwright.sync_api import sync_playwright
 
@@ -48,6 +49,23 @@ PANTALLAS = {
     "app-garantia.html": (412, 915),
     "app-proyecciones.html": (412, 915),
     "app-comisiones.html": (412, 915),
+}
+
+# web-campanas.html (MKT-01) es una sola pantalla con varias vistas elegidas con ?vista=
+VISTAS_CAMPANAS = (
+    "lista", "lista-supervisor", "lista-sin-resultados", "lista-vacia", "lista-error",
+    "nueva", "nueva-errores", "editar", "editar-conflicto",
+    "detalle", "detalle-supervisor", "detalle-borrador", "detalle-pausada", "detalle-cerrada",
+    "detalle-avisos", "detalle-pausar", "detalle-cerrar", "detalle-eliminar",
+)
+PANTALLAS.update({f"web-campanas.html?vista={v}": (1440, 900) for v in VISTAS_CAMPANAS})
+
+# Acciones de campaña por estado para un perfil con todos los permisos campaign:* (data-model.md, transiciones)
+ACCIONES_CAMPANA = {
+    "BORRADOR": {"ACTIVATE", "EDIT", "DELETE"},
+    "ACTIVA": {"PAUSE", "EDIT", "CLOSE"},
+    "PAUSADA": {"RESUME", "EDIT", "CLOSE"},
+    "CERRADA": set(),
 }
 
 # Reglas de texto de la dirección visual v2 (docs/04-direccion-visual-v2.md, principio 5)
@@ -133,6 +151,52 @@ def verificar_comision(page, fallas):
         fallas.append(f"aviso de comisión ({aviso}) no coincide con la fila {boleta} ({fila})")
 
 
+def verificar_campanas(page, fallas):
+    """Campañas (MKT-01): código en el enlace de WhatsApp, utm_campaign en minúsculas y acciones según estado y permiso."""
+    pantalla = page.locator(".screen")
+    if pantalla.get_attribute("data-vista") is None:
+        return
+    perfil = pantalla.get_attribute("data-perfil")
+    visibles = {b.get_attribute("data-accion") for b in page.locator(".screen [data-accion]:visible").all()}
+    if perfil == "supervisor":
+        crear = page.locator('.screen [data-perm="campaign:create"]:visible').count()
+        if visibles or crear:
+            fallas.append(f"la supervisora con solo campaign:view ve acciones {sorted(visibles)} o crear ({crear}) (MKT-01-E22)")
+    if pantalla.get_attribute("data-pane") != "detalle":
+        return
+    codigo = page.locator("[data-campana]").get_attribute("data-campana")
+    estado = pantalla.get_attribute("data-estado")
+    cabecera = {b.get_attribute("data-accion") for b in page.locator("#det-acciones [data-accion]:visible").all()}
+    esperado = ACCIONES_CAMPANA[estado] if perfil == "marketing" else set()
+    if cabecera != esperado:
+        fallas.append(f"acciones en {estado}: {sorted(cabecera)}, se esperan {sorted(esperado)}")
+    enlace = page.locator("#wa-link").inner_text()
+    partes = urlsplit(enlace)
+    texto = parse_qs(partes.query).get("text", [""])[0]
+    if partes.scheme != "https" or partes.netloc != "wa.me" or not re.fullmatch(r"/\d{8,15}", partes.path):
+        fallas.append(f"enlace de WhatsApp mal formado: {enlace}")
+    if not re.search(rf"(?<![A-Za-z0-9-]){re.escape(codigo)}(?![A-Za-z0-9-])", texto, re.I):
+        fallas.append(f"el mensaje del enlace no incluye {codigo}: «{texto}» (MKT-01-E7, E8)")
+    if texto != page.locator("#wa-msg").input_value():
+        fallas.append("el enlace de WhatsApp no corresponde al mensaje prellenado")
+    for valor in page.locator("[data-utm-campaign]").all_inner_texts():
+        if valor != codigo.lower():
+            fallas.append(f"utm_campaign «{valor}», se espera el código en minúsculas «{codigo.lower()}» (MKT-01-E9)")
+    con_utm = parse_qs(urlsplit(page.locator("#gen-link").inner_text()).query)
+    if con_utm.get("utm_campaign") != [codigo.lower()] or "ref" not in con_utm:
+        fallas.append(f"enlace con UTM sin utm_campaign={codigo.lower()} o sin los parámetros previos (MKT-01-E10)")
+    for monto in page.locator(".soles").all_inner_texts():
+        if not re.fullmatch(r"S/ \d{1,3}( \d{3})*\.\d{2}", monto):
+            fallas.append(f"monto con formato distinto de «S/ 3 000.00»: «{monto}»")
+
+
+def nombre_captura(archivo: str) -> str:
+    """web-campanas.html?vista=detalle → web-campanas--detalle.png"""
+    base, _, consulta = archivo.partition("?")
+    nombre = base.removesuffix(".html")
+    return f"{nombre}--{consulta.split('=', 1)[-1]}.png" if consulta else f"{nombre}.png"
+
+
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     CAPTURAS.mkdir(parents=True, exist_ok=True)
@@ -185,8 +249,9 @@ def main() -> int:
             verificar_ticket(page, fallas)
             verificar_reparto(page, fallas)
             verificar_comision(page, fallas)
+            verificar_campanas(page, fallas)
 
-            page.locator(".screen").screenshot(path=str(CAPTURAS / archivo.replace(".html", ".png")))
+            page.locator(".screen").screenshot(path=str(CAPTURAS / nombre_captura(archivo)))
             page.close()
             resultados[archivo] = fallas
         browser.close()
@@ -196,7 +261,7 @@ def main() -> int:
     total_fallas = 0
     for archivo, fallas in resultados.items():
         estado = "OK" if not fallas else f"{len(fallas)} falla(s)"
-        print(f"{archivo:26} {estado}")
+        print(f"{archivo:46} {estado}")
         for f in fallas:
             print(f"    - {f}")
         total_fallas += len(fallas)

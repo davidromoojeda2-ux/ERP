@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.1.1 (agrega Spec Kit, versionado, avisos, pruebas de navegador y la alineación con perfiles y componentes; en 1.1.1, el árbol del repositorio incluye `tools/docs/`, `.agents/` y las carpetas de `tests/`) |
+| Versión | 1.2 (agrega Spec Kit, versionado, avisos, pruebas de navegador y la alineación con perfiles y componentes; en 1.1.1, el árbol del repositorio incluye `tools/docs/`, `.agents/` y las carpetas de `tests/`; en 1.2, el stream H de marketing y leads con bots de IA, ADR-016) |
 | Fecha | 4 de diciembre de 2026 |
 | Objetivo | Reducir el tiempo de la Fase 1 trabajando en paralelo (personas + agentes de IA) sin perder calidad ni coherencia arquitectónica. |
 
@@ -71,6 +71,7 @@ Un monorepo permite que un solo cambio de contrato actualice backend, cliente An
 | E. Calidad | QA | `qa-engineer`, `reviewer` | Pruebas E2E, contrato, carga, resiliencia |
 | F. Producto y diseño | PO + diseño | `analista-requisitos`, `spec-writer`, `ux-designer` | Requisitos levantados y validados, documentos coherentes, historias con criterios, prototipos Figma |
 | G. Arquitectura y modelamiento | Tech Lead | `arquitecto`, `disenador-sistema`, `contract-designer` | Arquitectura por fase, ADR, modelos de dominio y datos, UML, contratos |
+| H. Marketing y leads (prioridad temprana) | 1 full stack + responsable de marketing del negocio | `backend-implementer`, `angular-implementer`, `contract-designer`; `android-implementer` solo en S9; `security-reviewer` en webhooks y bot | Campañas, leads por WhatsApp, Messenger, Instagram y TikTok, bot de IA que califica, deriva y solicita separaciones con adelanto, asignación, atribución, contactos clasificados, segmentos, remarketing y panel (`01` §7.2.1, `02` §13) |
 
 ### 3.1 Ritmo dentro de un sprint
 ```text
@@ -99,6 +100,14 @@ S13 Comisiones depende de S9 (vendedor en la venta) y S10 (devoluciones); S14 Li
 - La **integración OSE** se prueba contra el ambiente beta del proveedor desde S8, apenas se elija (ADR-007 en S7).
 - El **motor de garantías** (cálculo de plazos y estados) es dominio puro: se implementa con TDD desde S6 sin esperar a ventas.
 - El **motor de remuneraciones** (esquemas fijo, porcentaje y mixto; tasas por precedencia; tramos; prorrateo; complemento a la RMV) también es dominio puro: se implementa con TDD desde S7 con tablas de ejemplos validadas por el contador. Así en S13 solo se conecta a los eventos de venta.
+
+**Stream H (marketing y leads) fuera del camino crítico:** corre en paralelo con capacidad propia y solo consume API públicas ya planificadas.
+```text
+H1 Trámites Meta/TikTok + ADR-016 ─▶ H2 módulo marketing ─▶ H3 campañas y bandeja (con S3 permisos) ─▶ H4 WhatsApp ─▶ H5 bot v1 (con S4 catálogo + importación temprana)
+  ─▶ H6 Meta + atribución = H-M1 piloto ─▶ H7 asignación + solicitud de separación ─▶ H8 TikTok + contactos ─▶ H9 conversión (con S9 POS, único punto de contacto con el stream D)
+  ─▶ H10 panel + segmentos ─▶ H11 separación con adelanto (con S10 comprobantes) ─▶ H12 evaluación + remarketing = H-M2 ─▶ H13 privacidad ─▶ H14 salida con ERP 1.0
+```
+Requisitos del stream H hacia otros streams: A habilita producción para el módulo `marketing` antes del S6; B publica la API de catálogo y precios en S4 y la de stock en S5; D agrega "Mis leads" y el selector de lead en el cobro en S9; en S11 el stream H implementa el agregado `Separation` en `sales` y "Cobrar separación" en el POS, con revisión del responsable de B y de D, y usa las reservas (S6), los pagos con billetera (S9) y los comprobantes (S10) ya entregados. Si H se atrasa, se mueven sus hitos, nunca los del POS.
 
 Con estos adelantos se estima recuperar **1,5–2 sprints** de la Fase 1 (que podrían convertirse en un sprint de amortiguación antes del go-live).
 
@@ -298,7 +307,7 @@ En CI se ejecuta en el job de frontend; una falla bloquea la fusión. Nota para 
 |---|---|---|---|---|---|
 | S1 d1–3 | Talleres de procesos en tienda, personas | Monorepo, CLAUDE.md, CI vacío | ADRs 001–006 | Estructura de workspace | Estructura multi-módulo |
 | S1 d4–7 | Validar prototipos Figma con usuarios | docker-compose (Postgres, Keycloak, MongoDB, MinIO) | Plantilla de módulo + `/nuevo-caso-uso` | Librería `ui` con tokens v2 y layout | `:core:designsystem` con tema Compose desde tokens v2, navegación |
-| S1 d8–10 | Backlog Fase 1 con etiquetas `agent-ready` | Staging en VPS | Contratos v0 (catálogo, auth) | Shell con login BFF simulado | Login AppAuth contra Keycloak local |
+| S1 d8–10 | Backlog Fase 1 con etiquetas `agent-ready`; **stream H: trámites de Meta y TikTok enviados, ADR-016 aceptado, proveedor de LLM elegido** | Staging en VPS | Contratos v0 (catálogo, auth) | Shell con login BFF simulado | Login AppAuth contra Keycloak local |
 | S2 | Historias de S3–S4 refinadas | Observabilidad, backups, secretos | Modulith + seguridad base + auditoría | Shell real + primera pantalla con componentes `ui` | Room + esqueleto de sincronización (el motor completo avanza desde S5, §3) |
 
 Salida del Sprint 2 = **H1 esqueleto andante** (login en web y app, datos reales desde staging).
@@ -329,3 +338,5 @@ Salida del Sprint 2 = **H1 esqueleto andante** (login en web y app, datos reales
 | Cuello de botella en revisión humana | Límite de WIP, PRs pequeños, revisión de agente previa |
 | Dependencia excesiva de una persona | ADRs, documentación generada y rotación de revisores |
 | Fuga de secretos en contexto de agentes | Secretos fuera del repo, hooks que bloquean lectura de `.env` reales |
+| Bot de leads que inventa precios o promete descuentos | Datos solo por herramientas del ERP, filtro de salida en el caso de uso, evaluación de 200 conversaciones en CI (RNF-26) y revisión de `security-reviewer` en el stream H |
+| El stream H quita capacidad al camino crítico | Capacidad propia; WIP limitado; sus dependencias con otros streams fijadas en §3.2 |

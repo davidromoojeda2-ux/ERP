@@ -8,7 +8,7 @@
 | 4 | Diagramas UML (PlantUML) | [uml/](uml/) |
 | 5 | Prototipos visuales v2 | Figma: [TechStore – Prototipos Fase 1](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4); fuente HTML/CSS en [../prototipos-v2/](../prototipos-v2/) |
 | 6 | Dirección visual v2 (skill frontend-design) | [04-direccion-visual-v2.md](04-direccion-visual-v2.md) |
-| 7 | Registros de decisión (ADR-013 Spec Kit, ADR-014 perfiles, ADR-015 despliegue en la nube; los ADR 001–012 figuran en §12 del diseño) | [adr/](adr/) |
+| 7 | Registros de decisión (ADR-013 Spec Kit, ADR-014 perfiles, ADR-015 despliegue en la nube, ADR-016 marketing, leads con bots de IA, separaciones y remarketing; los ADR 001–012 figuran en §12 del diseño) | [adr/](adr/) |
 | 8 | Especificaciones por historia (Spec Kit) y constitución | [../specs/](../specs/), [../.specify/memory/constitution.md](../.specify/memory/constitution.md) |
 | 9 | Índice de la especificación (generado: mapa de secciones e IDs con su línea, para leer por partes) | [indice-spec.md](indice-spec.md), se genera con `python tools/docs/generar_indice.py` |
 | — | Análisis del plan v1.1 (antecedente) | [analisis-mejoras-plan-v1.1.md](analisis-mejoras-plan-v1.1.md) |
@@ -31,6 +31,9 @@
 | `12-secuencia-autenticacion.puml` | Secuencia | Autenticación (BFF web, AppAuth móvil) y autorización |
 | `13-actividad-liquidacion.puml` | Actividad | Comisiones por venta y liquidación del periodo (sueldo fijo, por porcentaje o mixto) |
 | `14-despliegue-nube.puml` | Despliegue | Vigente (ADR-015): Dokploy, Traefik con réplicas, segundo nodo, base gestionada y MongoDB para sesiones y caché; la tienda sin servidor local (nodo local diferido) |
+| `15-secuencia-lead-bot.puml` | Secuencia | Lead por WhatsApp atendido por el bot de IA, derivado a un vendedor y atribuido a una venta (stream H) |
+| `16-estado-lead.puml` | Estados | Ciclo de vida del lead (RN-35) |
+| `17-estado-separacion.puml` | Estados | Separación con adelanto: pago, confirmación, vencimiento y paso a venta (CU-23) |
 
 **SVG generados:** [uml/svg/](uml/svg/) (se abren en el navegador). Para regenerarlos tras editar un `.puml` (PlantUML 1.2026.10 en `tools/plantuml/`, motor de diseño Smetana, no requiere Graphviz):
 
@@ -61,6 +64,7 @@ Concepto «etiqueta técnica»: máscara verde de circuito, etiqueta amarilla so
 | App, consulta de garantía | 412 × 915 | [16-2](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=16-2) | `app-garantia.html` |
 | App, proyecciones | 412 × 915 | [17-2](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=17-2) | `app-proyecciones.html` |
 | App, mis comisiones | 412 × 915 | [19-2](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=19-2) | `app-comisiones.html` |
+| Web, campañas de marketing (MKT-01): lista, formulario y detalle con enlaces | 1440 × 900 | Captura a Figma pendiente | `web-campanas.html` (18 vistas con `?vista=`, listadas al pie de la página), aprobado el 2026-12-04 |
 
 Para verlas o volver a capturarlas: `python -m http.server 4173 --directory prototipos-v2` y abrir `http://localhost:4173/`. Cada HTML incluye el script de captura de Figma, cuya barra permite recapturar a mano.
 

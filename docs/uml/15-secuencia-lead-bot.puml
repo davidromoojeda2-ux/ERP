@@ -1,0 +1,47 @@
+@startuml 15-secuencia-lead-bot
+title Secuencia - Lead por WhatsApp atendido por el bot de IA, derivado y convertido (CU-20, CU-21)
+autonumber
+
+actor "Lead" as L
+participant "Meta\n(WhatsApp Cloud API)" as META
+participant "channels.webhooks" as WHK
+participant "marketing\n(casos de uso)" as MKT
+participant "LeadAssistant\n(adaptador LLM)" as BOT
+participant "catalog / pricing /\ninventory (API pública)" as ERP
+participant "ConversationGateway" as GW
+actor "Vendedor" as V
+participant "sales (POS)" as SAL
+
+L -> META : "Hola, ¿tienen el Galaxy A55?"\n(desde anuncio de clic a WhatsApp)
+META -> WHK : POST webhook + X-Hub-Signature-256
+WHK -> WHK : verificar firma;\nprovider_message_id ya procesado?
+WHK --> META : 200 (≤ 2 s)
+WHK -> MKT : ReceiveInboundMessage (asíncrono, outbox)
+MKT -> MKT : lead abierto por contact_key (RN-29)\no crear NUEVO + atribución\n(referencia del anuncio → campaña)
+MKT -> BOT : RunAssistantTurn(config publicada,\nhistorial, calificación parcial)
+BOT -> ERP : searchProducts("Galaxy A55")
+ERP --> BOT : SKU, precio de lista (hora de consulta)
+BOT -> ERP : getStockByBranch(sku)
+ERP --> BOT : stock por sucursal
+BOT --> MKT : respuesta + calificación\n(interés, presupuesto, sucursal) + confianza
+MKT -> MKT : filtro de salida (RN-30):\nmontos ⊆ resultados de herramientas,\nsin descuentos, reservas ni pagos
+MKT -> GW : enviar respuesta\n(aviso de asistente y privacidad si es el primer mensaje, RN-31)
+GW -> META : mensaje de texto
+META -> L : respuesta del bot
+
+alt lead CALIENTE, pide una persona o confianza baja
+  MKT -> MKT : HandOff → CALIFICADO;\nAssignLead (reglas de la sucursal, sla_due_at)
+  MKT -> V : LeadAssigned (push o correo)
+  V -> MKT : Tomar conversación (lead:attend)
+  MKT -> MKT : EN_ATENCION; el bot calla (RN-32)
+  V -> MKT : responder desde la bandeja o "Mis leads"
+  MKT -> GW : mensaje del vendedor
+else vence el SLA sin respuesta humana
+  MKT -> MKT : reasignar; LeadSlaBreached → supervisor
+end
+
+L -> SAL : compra en tienda
+V -> SAL : cobrar; "¿Viene de un lead?" → elige el lead
+SAL -> MKT : SaleConfirmed(lead_id, cliente)
+MKT -> MKT : AttributeSale (RN-34) → GANADO;\nLeadConverted
+@enduml

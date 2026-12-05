@@ -1,0 +1,35 @@
+@startuml 16-estado-lead
+title Máquina de estados - Lead (RN-35)
+
+[*] --> NUEVO : primer mensaje o formulario\n/ LeadCaptured
+NUEVO --> EN_CONVERSACION : el bot responde
+NUEVO --> CALIFICADO : formulario Lead Ads / TikTok\ncon datos completos
+EN_CONVERSACION --> CALIFICADO : derivación\n(pide persona, CALIENTE,\nconfianza baja, tema fuera de alcance)\n/ LeadQualified
+CALIFICADO --> ASIGNADO : regla de la sucursal\n/ LeadAssigned
+ASIGNADO --> ASIGNADO : vence SLA → reasignar\n/ LeadSlaBreached
+ASIGNADO --> EN_ATENCION : el vendedor toma la conversación\n(el bot calla, RN-32)
+EN_ATENCION --> EN_CONVERSACION : el vendedor la devuelve al bot
+EN_ATENCION --> GANADO : SaleConfirmed vinculada\n(explícita o por coincidencia, RN-34)\n/ LeadConverted
+ASIGNADO --> GANADO : SaleConfirmed vinculada
+EN_CONVERSACION --> GANADO : SaleConfirmed por coincidencia
+EN_ATENCION --> PERDIDO : cierre con motivo\n/ LeadLost
+ASIGNADO --> PERDIDO : cierre con motivo
+EN_CONVERSACION --> SEPARADO : SeparationConfirmed\n(adelanto verificado; puntaje PRIORITARIO,\nSLA corto, RF-MKT-20)
+ASIGNADO --> SEPARADO : SeparationConfirmed
+EN_ATENCION --> SEPARADO : SeparationConfirmed
+SEPARADO --> GANADO : SeparationCompleted\n(cobro del saldo en el POS)\n/ LeadConverted
+SEPARADO --> EN_ATENCION : SeparationExpired /\nSeparationCancelled
+EN_CONVERSACION --> DESCARTADO : spam o abuso
+NUEVO --> DESCARTADO : spam
+GANADO --> [*]
+PERDIDO --> [*]
+DESCARTADO --> [*]
+
+note right of GANADO
+  Estados finales: no se reabren.
+  Un mensaje nuevo del contacto
+  crea otro lead (RN-35).
+  Devolución o anulación de la venta:
+  la atribución se marca devuelta.
+end note
+@enduml

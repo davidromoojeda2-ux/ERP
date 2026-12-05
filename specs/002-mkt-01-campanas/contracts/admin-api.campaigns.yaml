@@ -1,0 +1,419 @@
+# Propuesta de contrato para MKT-01 (fragmento de contracts/openapi/admin-api.yaml).
+# contract-designer la incorpora al contrato del repositorio antes de implementar (constitución II).
+# Todas las operaciones van por el BFF web (sesión OIDC, CSRF) y verifican el permiso en la capa de aplicación.
+# Transiciones (activar, pausar, reactivar, cerrar): si la campaña ya está en el estado pedido, responden 200 con el
+# detalle actual y sin evento nuevo; ese chequeo va antes del de If-Match, así un reintento no da conflicto (FR-003, R14).
+openapi: 3.1.0
+info:
+  title: TechStore admin API - campañas de marketing (MKT-01)
+  version: 0.1.0-propuesta
+paths:
+  /marketing/campaigns:
+    get:
+      operationId: listCampaigns
+      summary: Lista campañas visibles para el usuario (FR-010, MKT-01-E21, E22).
+      description: Solo campañas que comparten al menos una sucursal con los permisos campaign:view del usuario. Excluye las eliminadas.
+      x-permission: campaign:view
+      parameters:
+        - { name: status, in: query, schema: { type: array, items: { $ref: '#/components/schemas/CampaignStatus' } } }
+        - { name: channel, in: query, schema: { type: array, items: { $ref: '#/components/schemas/Channel' } } }
+        - { name: branchId, in: query, schema: { type: array, items: { type: string, format: uuid } } }
+        - { name: from, in: query, description: Campañas vigentes en algún día del rango, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+        - { name: q, in: query, description: Busca en nombre o código, schema: { type: string, maxLength: 120 } }
+        - { name: page, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+        - { name: size, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+      responses:
+        '200':
+          description: Página de campañas.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CampaignPage' }
+    post:
+      operationId: createCampaign
+      summary: Crea una campaña en BORRADOR (FR-001, FR-002, MKT-01-E1..E6).
+      x-permission: campaign:create
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CampaignInput' }
+      responses:
+        '201':
+          description: Campaña creada.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Campaign' }
+        '409':
+          description: code=CAMPAIGN_CODE_TAKEN con suggestedCode (MKT-01-E3).
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/CodeTakenProblem' }
+        '422':
+          description: code=CAMPAIGN_INVALID con errores por campo (MKT-01-E4).
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/ValidationProblem' }
+  /marketing/campaigns/code-suggestion:
+    get:
+      operationId: suggestCampaignCode
+      summary: Propone un código libre a partir del nombre y la fecha de inicio (R2).
+      x-permission: campaign:create
+      parameters:
+        - { name: name, in: query, required: true, schema: { type: string, maxLength: 120 } }
+        - { name: startDate, in: query, required: true, schema: { type: string, format: date } }
+      responses:
+        '200':
+          description: Código propuesto, libre al momento de la consulta.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [code]
+                properties:
+                  code: { type: string, example: VUELTACLASES27 }
+  /marketing/campaigns/{campaignId}:
+    parameters:
+      - $ref: '#/components/parameters/CampaignId'
+    get:
+      operationId: getCampaign
+      summary: Detalle con enlaces derivados (FR-006, FR-007, MKT-01-E7, E9, E11).
+      x-permission: campaign:view
+      responses:
+        '200':
+          description: Campaña con enlaces.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CampaignDetail' }
+        '404':
+          description: No existe o no es visible para el usuario (no se distingue).
+    put:
+      operationId: updateCampaign
+      summary: Edita una campaña no cerrada (FR-005, FR-008, MKT-01-E8, E10, E14, E19, E20).
+      x-permission: campaign:edit
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CampaignInput' }
+      responses:
+        '200':
+          description: Campaña actualizada.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CampaignDetail' }
+        '409':
+          description: code=CAMPAIGN_VERSION_CONFLICT (E20), CAMPAIGN_CODE_LOCKED (E14), CAMPAIGN_CLOSED o CAMPAIGN_CODE_TAKEN.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '422':
+          description: code=CAMPAIGN_INVALID (por ejemplo, mensaje de WhatsApp sin el código, E8).
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/ValidationProblem' }
+    delete:
+      operationId: deleteCampaign
+      summary: Borrado lógico de un borrador nunca activado (FR-009, MKT-01-E18).
+      x-permission: campaign:delete
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '204': { description: Eliminada; el código queda reservado. }
+        '409':
+          description: code=CAMPAIGN_NOT_DELETABLE (estuvo activa) o CAMPAIGN_VERSION_CONFLICT.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /marketing/campaigns/{campaignId}/activation:
+    parameters:
+      - $ref: '#/components/parameters/CampaignId'
+    post:
+      operationId: activateCampaign
+      summary: BORRADOR → ACTIVA (MKT-01-E12, E13). Idempotente si ya está ACTIVA.
+      x-permission: campaign:edit
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: Campaña activa.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CampaignDetail' }
+        '409':
+          description: code=CAMPAIGN_ENDED (E13), CAMPAIGN_WHATSAPP_NUMBER_REQUIRED, CAMPAIGN_INVALID_TRANSITION o CAMPAIGN_VERSION_CONFLICT.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /marketing/campaigns/{campaignId}/pause:
+    parameters:
+      - $ref: '#/components/parameters/CampaignId'
+    post:
+      operationId: pauseCampaign
+      summary: ACTIVA → PAUSADA con motivo (MKT-01-E15). Idempotente si ya está PAUSADA.
+      x-permission: campaign:pause
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReasonInput' }
+      responses:
+        '200':
+          description: Campaña pausada.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CampaignDetail' }
+        '409':
+          description: code=CAMPAIGN_INVALID_TRANSITION o CAMPAIGN_VERSION_CONFLICT.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /marketing/campaigns/{campaignId}/resume:
+    parameters:
+      - $ref: '#/components/parameters/CampaignId'
+    post:
+      operationId: resumeCampaign
+      summary: PAUSADA → ACTIVA (MKT-01-E15, E13). Idempotente si ya está ACTIVA; CAMPAIGN_ENDED si la fecha de fin pasó.
+      x-permission: campaign:pause
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: Campaña activa.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CampaignDetail' }
+        '409':
+          description: code=CAMPAIGN_ENDED, CAMPAIGN_INVALID_TRANSITION o CAMPAIGN_VERSION_CONFLICT.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /marketing/campaigns/{campaignId}/closure:
+    parameters:
+      - $ref: '#/components/parameters/CampaignId'
+    post:
+      operationId: closeCampaign
+      summary: ACTIVA o PAUSADA → CERRADA con motivo (MKT-01-E16, E24). Idempotente si ya está CERRADA.
+      x-permission: campaign:close
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReasonInput' }
+      responses:
+        '200':
+          description: Campaña cerrada.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CampaignDetail' }
+        '409':
+          description: code=CAMPAIGN_INVALID_TRANSITION o CAMPAIGN_VERSION_CONFLICT.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /marketing/campaigns/{campaignId}/utm-link:
+    parameters:
+      - $ref: '#/components/parameters/CampaignId'
+    get:
+      operationId: getCampaignUtmLink
+      summary: URL de destino con los UTM de un canal (FR-007, MKT-01-E10).
+      x-permission: campaign:view
+      parameters:
+        - { name: channel, in: query, required: true, schema: { $ref: '#/components/schemas/Channel' } }
+        - { name: destinationUrl, in: query, required: false, description: Si falta se usa la URL de destino guardada en la campaña, schema: { type: string, format: uri, maxLength: 2048 } }
+      responses:
+        '200':
+          description: URL con parámetros UTM (conserva los existentes y el fragmento).
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [url]
+                properties:
+                  url: { type: string, format: uri }
+        '422':
+          description: code=CAMPAIGN_CHANNEL_NOT_IN_CAMPAIGN, URL no https o CAMPAIGN_DESTINATION_URL_REQUIRED (sin URL en la consulta ni guardada).
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /marketing/whatsapp-numbers:
+    get:
+      operationId: listWhatsAppNumbers
+      summary: Números de WhatsApp de la tienda activos, para elegir el destino del enlace (MKT-01-E11).
+      x-permission: campaign:view
+      responses:
+        '200':
+          description: Números activos.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/WhatsAppNumber' }
+components:
+  parameters:
+    CampaignId:
+      { name: campaignId, in: path, required: true, schema: { type: string, format: uuid } }
+    IdempotencyKey:
+      { name: Idempotency-Key, in: header, required: true, schema: { type: string, format: uuid } }
+    IfMatch:
+      name: If-Match
+      in: header
+      required: true
+      description: Versión de la campaña (ETag) para el control de edición concurrente.
+      schema: { type: string }
+  schemas:
+    CampaignStatus: { type: string, enum: [BORRADOR, ACTIVA, PAUSADA, CERRADA] }
+    Channel: { type: string, enum: [WHATSAPP, MESSENGER, INSTAGRAM, META_LEAD_ADS, TIKTOK] }
+    Objective: { type: string, enum: [GENERAR_LEADS, VENDER_PRODUCTO, SEPARACIONES, REMARKETING, MARCA] }
+    Money:
+      type: object
+      required: [amount, currency]
+      properties:
+        amount: { type: string, pattern: '^[0-9]{1,12}\.[0-9]{2}$', example: '3000.00' }
+        currency: { type: string, enum: [PEN] }
+    CampaignInput:
+      type: object
+      required: [name, objective, startDate, endDate, channels, branchIds, code]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 120 }
+        objective: { $ref: '#/components/schemas/Objective' }
+        startDate: { type: string, format: date }
+        endDate: { type: string, format: date }
+        channels: { type: array, minItems: 1, uniqueItems: true, items: { $ref: '#/components/schemas/Channel' } }
+        branchIds: { type: array, minItems: 1, uniqueItems: true, items: { type: string, format: uuid } }
+        productIds: { type: array, uniqueItems: true, items: { type: string, format: uuid } }
+        categoryIds: { type: array, uniqueItems: true, items: { type: string, format: uuid } }
+        budget: { oneOf: [ { $ref: '#/components/schemas/Money' }, { type: 'null' } ] }
+        code: { type: string, pattern: '^[A-Za-z0-9-]{4,20}$', description: Se guarda en mayúsculas }
+        whatsappNumberId: { type: [string, 'null'], format: uuid }
+        whatsappMessage: { type: [string, 'null'], maxLength: 500 }
+        destinationUrl: { type: [string, 'null'], format: uri, maxLength: 2048 }
+    Campaign:
+      type: object
+      required: [id, code, name, objective, startDate, endDate, channels, branches, status, wasActivated, version]
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string }
+        name: { type: string }
+        objective: { $ref: '#/components/schemas/Objective' }
+        startDate: { type: string, format: date }
+        endDate: { type: string, format: date }
+        channels: { type: array, items: { $ref: '#/components/schemas/Channel' } }
+        branches:
+          type: array
+          items:
+            type: object
+            required: [id, name, active]
+            properties:
+              id: { type: string, format: uuid }
+              name: { type: string }
+              active: { type: boolean }
+        budget: { oneOf: [ { $ref: '#/components/schemas/Money' }, { type: 'null' } ] }
+        status: { $ref: '#/components/schemas/CampaignStatus' }
+        statusReason: { type: [string, 'null'] }
+        wasActivated: { type: boolean }
+        version: { type: integer, format: int64 }
+    CampaignDetail:
+      allOf:
+        - $ref: '#/components/schemas/Campaign'
+        - type: object
+          properties:
+            products:
+              type: array
+              items: { $ref: '#/components/schemas/CatalogRef' }
+            categories:
+              type: array
+              items: { $ref: '#/components/schemas/CatalogRef' }
+            whatsappLink:
+              type: [object, 'null']
+              description: Presente si la campaña incluye WHATSAPP y tiene número.
+              properties:
+                number: { $ref: '#/components/schemas/WhatsAppNumber' }
+                message: { type: string }
+                url: { type: string, format: uri, example: 'https://wa.me/51999000111?text=Hola%2C%20vi%20su%20anuncio%20CLASES27%20y%20quiero%20m%C3%A1s%20informaci%C3%B3n' }
+                numberInactive: { type: boolean, description: true si el número ya no está activo (edge case) }
+            utm:
+              type: array
+              items:
+                type: object
+                required: [channel, utmSource, utmMedium, utmCampaign, query]
+                properties:
+                  channel: { $ref: '#/components/schemas/Channel' }
+                  utmSource: { type: string, example: instagram }
+                  utmMedium: { type: string, example: paid_social }
+                  utmCampaign: { type: string, example: clases27 }
+                  utmContent: { type: [string, 'null'], example: lead_ads }
+                  query: { type: string, example: 'utm_source=instagram&utm_medium=paid_social&utm_campaign=clases27' }
+            destinationUrl: { type: [string, 'null'], format: uri }
+            allowedActions:
+              type: array
+              description: Acciones que el usuario puede hacer sobre esta campaña según estado y permisos (la interfaz las usa para mostrar botones; el servidor revalida).
+              items: { type: string, enum: [EDIT, EDIT_CODE, ACTIVATE, PAUSE, RESUME, CLOSE, DELETE] }
+    CatalogRef:
+      type: object
+      required: [id, name, active]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        active: { type: boolean }
+    CampaignPage:
+      type: object
+      required: [items, page, size, total]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Campaign' } }
+        page: { type: integer }
+        size: { type: integer }
+        total: { type: integer, format: int64 }
+    ReasonInput:
+      type: object
+      required: [reason]
+      properties:
+        reason: { type: string, minLength: 3, maxLength: 300 }
+    WhatsAppNumber:
+      type: object
+      required: [id, phoneE164, displayName, active]
+      properties:
+        id: { type: string, format: uuid }
+        phoneE164: { type: string, example: '+51999000111' }
+        displayName: { type: string, example: Tienda principal }
+        active: { type: boolean }
+    Problem:
+      type: object
+      description: RFC 9457 ProblemDetail con code estable.
+      required: [type, title, status, code]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        code: { type: string }
+    CodeTakenProblem:
+      allOf:
+        - $ref: '#/components/schemas/Problem'
+        - type: object
+          required: [suggestedCode]
+          properties:
+            suggestedCode: { type: string }
+    ValidationProblem:
+      allOf:
+        - $ref: '#/components/schemas/Problem'
+        - type: object
+          required: [errors]
+          properties:
+            errors:
+              type: array
+              items:
+                type: object
+                required: [field, code, message]
+                properties:
+                  field: { type: string, example: endDate }
+                  code: { type: string, example: END_BEFORE_START }
+                  message: { type: string }

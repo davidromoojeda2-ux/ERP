@@ -1,0 +1,1076 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>Web, Campañas de marketing (v2)</title>
+<link rel="stylesheet" href="styles.css">
+<!--
+  Prototipo de MKT-01 (specs/002-mkt-01-campanas). Una sola pantalla de 1440 × 900 con varias vistas,
+  elegidas con ?vista=<nombre> (lista al final de la página). Las acciones visibles salen de la misma tabla
+  de transiciones y permisos de data-model.md: la interfaz oculta lo no permitido y el servidor decide.
+  Componentes para la librería ui (research R13): barra de filtros, insignia de estado, selector múltiple
+  (chips), campo de solo lectura con copiar (ui-copy-field), diálogo con motivo y botón con permiso.
+-->
+<style>
+  [hidden] { display: none !important; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn--sm { font-size: 14px; padding: 7px 12px; }
+  .btn--falla { background: var(--falla); color: var(--papel); }
+  .btn--sut.btn--falla-texto { color: var(--falla); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* Riel: grupo de módulo con sus pantallas */
+  .rail__group { padding: 14px 20px 4px 16px; font-size: 13px; color: var(--rail-texto); }
+  .rail__item--sub { gap: 26px; }
+
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .pane { display: none; flex: 1; flex-direction: column; min-height: 0; }
+  .screen[data-pane="lista"] .pane--lista,
+  .screen[data-pane="form"] .pane--form,
+  .screen[data-pane="detalle"] .pane--detalle { display: flex; }
+
+  .crumb { display: flex; gap: 8px; padding: 22px 36px 0; font-size: 14px; color: var(--tinta-suave); }
+  .crumb a { color: var(--mascara); font-weight: 600; text-decoration: none; }
+  .head { display: flex; align-items: center; gap: 16px; padding: 28px 36px 18px; }
+  .crumb + .head { padding-top: 8px; }
+  .head h1 { font: 700 34px/1 var(--cond); white-space: nowrap; }
+  .head__acts { margin-left: auto; display: flex; gap: 10px; }
+
+  /* Insignias de estado de campaña (borrador = etiqueta aún sin imprimir) */
+  .estado--borrador { background: var(--papel); color: var(--tinta-suave); box-shadow: inset 0 0 0 1px var(--tinta-suave); }
+  .estado--activa { background: var(--mascara-suave); color: var(--mascara); }
+  .estado--pausada { background: var(--cobalto-suave); color: var(--cobalto); }
+  .estado--cerrada { background: var(--anulada); color: var(--tinta-suave); }
+
+  /* Avisos en franja */
+  .banner { display: flex; align-items: center; gap: 16px; margin: 0 36px 14px; padding: 10px 12px 10px 16px; border-radius: 2px; font-size: 15px; }
+  .banner p { flex: 1; }
+  .banner--ate { background: var(--etiqueta); color: var(--mascara-profunda); }
+  .banner--falla { background: var(--falla-suave); color: var(--falla); }
+  .banner--info { background: var(--papel); box-shadow: inset 4px 0 0 var(--cobalto); }
+  .banner--fin { background: var(--papel); box-shadow: inset 4px 0 0 var(--tinta-suave); }
+
+  /* ---------- Lista ---------- */
+  .search { flex: 1; display: flex; align-items: center; gap: 10px; background: var(--papel); border: 2px solid var(--tinta); border-radius: 8px; padding: 0 14px; }
+  .search input { flex: 1; border: 0; background: none; padding: 11px 0; font-size: 17px; }
+  .search input:focus { outline: none; }
+  .search:focus-within { outline: 2px solid var(--tinta); outline-offset: 2px; }
+  .summary { display: flex; align-items: center; justify-content: space-between; gap: 32px; padding: 0 36px 18px; }
+  .lead { display: flex; align-items: baseline; gap: 14px; }
+  .lead b { font: 700 56px/1 var(--cond); }
+  .lead p { width: 520px; font-size: 17px; }
+  .legend { display: flex; gap: 24px; font-size: 14px; color: var(--tinta-suave); }
+  .legend span { display: inline-flex; align-items: center; gap: 8px; }
+  .legend i { width: 10px; height: 10px; display: inline-block; }
+  .legend b { font: 600 16px/1 var(--cond); color: var(--tinta); }
+
+  .filters { display: flex; align-items: flex-end; gap: 14px; padding: 0 36px 16px; }
+  .fil { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 500; color: var(--tinta-suave); }
+  .sel { position: relative; display: block; }
+  .sel select, .fil input { appearance: none; width: 100%; background: var(--papel); border: 1.5px solid var(--borde); border-radius: 8px; padding: 8px 34px 8px 12px; font-size: 15px; color: var(--tinta); }
+  .fil input { padding-right: 12px; font-family: var(--cond); font-weight: 500; }
+  .sel::after { content: ''; position: absolute; right: 14px; top: 50%; width: 7px; height: 7px; border-right: 2px solid var(--tinta); border-bottom: 2px solid var(--tinta); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+  .fil--estado { width: 150px; } .fil--canal { width: 170px; } .fil--suc { width: 190px; }
+  .fil--rango { flex-direction: column; }
+  .rango { display: flex; align-items: center; gap: 8px; color: var(--tinta-suave); font-size: 14px; }
+  .rango input { width: 120px; }
+
+  .table { flex: 1; border-top: 1px solid var(--borde); min-height: 0; }
+  .lista .table__row { grid-template-columns: minmax(0, 1fr) 84px 270px 168px 150px 184px; column-gap: 16px; padding: 10px 24px 10px 36px; }
+  .lista--sin-acciones .table__row { grid-template-columns: minmax(0, 1fr) 84px 270px 190px 170px; }
+  .lista--sin-acciones .acts { display: none; }
+  .fila--abre { cursor: pointer; }
+  .fila--abre:hover { background: var(--antiestatica); }
+  .code-chip { display: inline-block; margin-top: 4px; font: 600 14px/1 var(--cond); letter-spacing: .02em; padding: 3px 5px; border: 1px solid var(--tinta); border-radius: 2px; background: var(--papel); }
+  .cell-wrap { font-size: 14px; line-height: 1.3; }
+  .acts { display: flex; gap: 2px; justify-content: flex-end; }
+  .acts .btn { font-size: 14px; padding: 6px 8px; }
+
+  /* Vigencia en un eje común (ene a may 2027) con la aguja en "hoy" */
+  .axis { position: relative; height: 32px; }
+  .axis span { position: absolute; bottom: 0; font-size: 12px; }
+  .axis__hoy { position: absolute; top: 0; transform: translateX(-50%); font: 600 12px/1 var(--cond); color: var(--tinta); background: var(--etiqueta); padding: 3px 4px; border-radius: 2px; }
+  .vig__fechas { display: flex; justify-content: space-between; gap: 8px; font: 500 14px/1.3 var(--cond); white-space: nowrap; }
+  .vig__fechas small { font-size: 13px; color: var(--tinta-suave); }
+  .vig__fechas small.ate { background: var(--etiqueta); color: var(--mascara-profunda); padding: 0 4px; border-radius: 2px; }
+  .vig__bar { position: relative; height: 12px; margin-top: 5px; background: var(--antiestatica); }
+  .vig__mes { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--borde); }
+  .vig__span { position: absolute; top: 2px; bottom: 2px; }
+  .vig__el { position: absolute; left: 0; top: 0; bottom: 0; }
+  .vig__hoy { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--tinta); }
+  .vig--ACTIVA .vig__span { background: var(--mascara-suave); } .vig--ACTIVA .vig__el { background: var(--mascara); }
+  .vig--fin .vig__span { background: var(--etiqueta-suave); } .vig--fin .vig__el { background: var(--etiqueta); }
+  .vig--PAUSADA .vig__span { background: var(--cobalto-suave); } .vig--PAUSADA .vig__el { background: var(--cobalto); }
+  .vig--BORRADOR .vig__span { box-shadow: inset 0 0 0 1.5px var(--tinta-suave); background: var(--papel); }
+  .vig--CERRADA .vig__span, .vig--CERRADA .vig__el { background: var(--tinta-suave); opacity: .45; }
+
+  .foot { padding: 12px 36px; font-size: 14px; color: var(--tinta-suave); border-top: 1px solid var(--borde); background: var(--papel); }
+
+  .vacio { padding: 40px 36px; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+  .vacio h2 { font: 600 20px/1.2 var(--cond); }
+  .vacio p { max-width: 560px; color: var(--tinta-suave); }
+  .vacio--error h2 { color: var(--falla); }
+  .primera { flex: 1; display: flex; align-items: flex-start; gap: 56px; padding: 96px 36px 0; }
+  .primera__txt { max-width: 460px; display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
+  .primera__txt h2 { font: 700 28px/1.15 var(--cond); }
+  .primera__txt p { font-size: 17px; color: var(--tinta-suave); }
+  .muestra { width: 420px; display: flex; flex-direction: column; gap: 12px; }
+  .muestra__code { align-self: flex-start; font: 700 44px/1 var(--cond); padding: 10px 16px; border: 2px dashed var(--tinta-suave); border-radius: 2px; color: var(--tinta-suave); }
+  .muestra p { font-size: 14px; color: var(--tinta-suave); }
+
+  /* ---------- Formulario ---------- */
+  .fbody { flex: 1; display: flex; min-height: 0; }
+  .fmain { flex: 1; display: flex; flex-direction: column; padding: 4px 36px 0; min-width: 0; }
+  .fgrid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; row-gap: 14px; }
+  .fgrid .full { grid-column: 1 / -1; }
+  .campo { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .campo__label { font-size: 14px; font-weight: 500; color: var(--tinta-suave); }
+  .campo__label em { font-style: normal; font-weight: 400; }
+  .campo input[type="text"], .campo textarea, .campo .sel select { width: 100%; background: var(--papel); border: 1.5px solid var(--borde); border-radius: 8px; padding: 9px 12px; font-size: 16px; }
+  .campo .sel select { appearance: none; padding-right: 34px; }
+  .campo textarea { resize: none; line-height: 1.35; }
+  .campo input[readonly], .campo textarea[readonly] { background: var(--antiestatica); }
+  .campo .num { text-align: left; font-weight: 600; font-size: 17px; }
+  .monto { display: flex; align-items: center; background: var(--papel); border: 1.5px solid var(--borde); border-radius: 8px; padding-left: 12px; }
+  .monto span { font: 600 17px/1 var(--cond); color: var(--tinta-suave); }
+  .monto input[type="text"] { border: 0; background: none; }
+  .monto:focus-within { outline: 2px solid var(--tinta); outline-offset: 2px; }
+  .monto input:focus-visible { outline: none; }
+  .fechas { display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px; align-items: end; }
+  .fechas__dur { font: 600 15px/1 var(--cond); color: var(--tinta-suave); padding-bottom: 12px; white-space: nowrap; }
+  .campo__ayuda { font-size: 13px; color: var(--tinta-suave); }
+  .campo__error { font-size: 13px; font-weight: 600; color: var(--falla); }
+  .campo--error input[type="text"], .campo--error .monto, .campo--error .chips .chip { border-color: var(--falla); }
+  .campo--error .monto input { border: 0; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { position: relative; display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border: 1.5px solid var(--borde); border-radius: 8px; background: var(--papel); font-size: 15px; cursor: pointer; }
+  .chip input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .chip::before { content: ''; width: 14px; height: 14px; border: 1.5px solid var(--tinta-suave); border-radius: 2px; flex: none; }
+  .chip:has(input:checked) { background: var(--mascara-suave); border-color: var(--mascara); color: var(--mascara-profunda); font-weight: 600; }
+  .chip:has(input:checked)::before { background: var(--mascara); border-color: var(--mascara); box-shadow: inset 0 0 0 2px var(--mascara-suave); }
+  .chip:has(input:focus-visible) { outline: 2px solid var(--tinta); outline-offset: 2px; }
+  .chip:has(input:disabled) { cursor: not-allowed; color: var(--tinta-suave); background: var(--antiestatica); border-style: dashed; }
+  .chip:has(input:disabled)::before { display: none; }
+  .chip small { font: 600 12px/1 var(--cond); background: var(--etiqueta); color: var(--mascara-profunda); padding: 3px 4px; border-radius: 2px; }
+
+  .tokens { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; background: var(--papel); border: 1.5px solid var(--borde); border-radius: 8px; padding: 6px 8px; min-height: 44px; }
+  .token { display: inline-flex; align-items: center; gap: 6px; padding: 4px 4px 4px 8px; border-radius: 2px; background: var(--antiestatica); font-size: 14px; }
+  .token small { color: var(--tinta-suave); font-size: 13px; }
+  .token button { border: 0; background: none; width: 22px; height: 22px; border-radius: 2px; display: inline-flex; align-items: center; justify-content: center; }
+  .campo .tokens input[type="text"] { flex: 1; border: 0; border-radius: 0; min-width: 140px; border: 0; background: none; font-size: 15px; padding: 4px; }
+  .tokens input:focus { outline: none; }
+
+  .fpie { margin-top: auto; display: flex; align-items: center; gap: 12px; padding: 16px 0 22px; }
+  .fpie p { margin-left: auto; font-size: 13px; color: var(--tinta-suave); }
+
+  .fcode { width: 400px; flex: none; background: var(--papel); border-left: 1px solid var(--borde); border-top: 1px solid var(--borde); padding: 22px 28px; display: flex; flex-direction: column; gap: 12px; }
+  .fcode h2 { font-size: 14px; font-weight: 500; color: var(--tinta-suave); }
+  .codebox { display: flex; align-items: center; gap: 10px; border: 2px solid var(--tinta); border-radius: 2px; padding: 4px 12px; background: var(--papel); }
+  .codebox input { flex: 1; min-width: 0; border: 0; background: none; font: 700 44px/1.1 var(--cond); letter-spacing: .02em; padding: 4px 0; }
+  .codebox input:focus { outline: none; }
+  .codebox:focus-within { outline: 2px solid var(--tinta); outline-offset: 2px; }
+  .codebox--fijo { background: var(--antiestatica); border-color: var(--tinta-suave); }
+  .codebox--error { border-color: var(--falla); }
+  .propuesto { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+  .propuesto b { font: 600 15px/1 var(--cond); }
+  .link { border: 0; background: none; padding: 0; font-weight: 600; color: var(--mascara); text-decoration: underline; text-underline-offset: 3px; font-size: 14px; }
+  .sugerencia { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; padding: 12px 14px; background: var(--falla-suave); color: var(--falla); border-radius: 2px; font-size: 14px; }
+  .sugerencia b { font-family: var(--cond); }
+  .usos { margin-top: 6px; padding-top: 14px; border-top: 1px solid var(--borde); display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
+  .usos h3 { font-size: 14px; font-weight: 500; color: var(--tinta-suave); }
+  .usos q { quotes: '"' '"'; }
+  .usos code { font: 600 15px/1.3 var(--cond); }
+  mark { background: var(--etiqueta); color: var(--mascara-profunda); padding: 0 3px; border-radius: 2px; font-weight: 600; }
+
+  /* ---------- Detalle ---------- */
+  .ident { display: flex; gap: 40px; align-items: flex-start; padding: 2px 36px 20px; }
+  .codigo { width: 360px; flex: none; display: flex; flex-direction: column; gap: 8px; }
+  .codigo__fila { display: flex; align-items: center; gap: 12px; }
+  .codigo__label { font: 700 52px/1 var(--cond); letter-spacing: .02em; padding: 8px 14px 6px; border: 2px solid var(--tinta); border-radius: 2px; background: var(--papel); }
+  .codigo__nota { font-size: 14px; color: var(--tinta-suave); }
+  .datos { flex: 1; display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 14px 28px; }
+  .datos dt { font-size: 13px; color: var(--tinta-suave); }
+  .datos dd { font-size: 15px; font-weight: 500; }
+  .datos .soles { font: 600 17px/1.3 var(--cond); }
+  .datos .vig__bar { width: 250px; }
+  .vig__pie { width: 250px; display: flex; justify-content: space-between; margin-top: 4px; font: 500 13px/1.2 var(--cond); color: var(--tinta-suave); }
+  .inactiva { font: 600 13px/1 var(--cond); background: var(--etiqueta); color: var(--mascara-profunda); padding: 3px 5px; border-radius: 2px; white-space: nowrap; }
+
+  .dbody { flex: 1; display: grid; grid-template-columns: 1.08fr 1fr; background: var(--papel); border-top: 1px solid var(--borde); min-height: 0; }
+  .bloque { padding: 18px 28px 18px 36px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .bloque + .bloque { border-left: 1px solid var(--borde); padding-left: 28px; padding-right: 32px; }
+  .bloque h2 { font: 600 20px/1.2 var(--cond); }
+  .bloque__sub { font-size: 14px; color: var(--tinta-suave); margin-top: -8px; }
+  .bloque .banner { margin: 0; font-size: 14px; }
+  .wa-fila { display: grid; grid-template-columns: minmax(0, 1fr) 236px; gap: 18px; align-items: start; }
+
+  /* ui-copy-field: valor de solo lectura con botón copiar */
+  .copy { display: flex; align-items: center; gap: 10px; background: var(--antiestatica); border: 1.5px solid var(--borde); border-radius: 8px; padding: 6px 6px 6px 12px; }
+  .copy__val { flex: 1; min-width: 0; font: 500 15px/1.3 var(--cond); word-break: break-all; color: var(--tinta); }
+  .copy--error { border-color: var(--falla); }
+  .copy--error .copy__val { color: var(--tinta-suave); text-decoration: line-through; }
+
+  /* Vista previa del chat, como lo verá el cliente */
+  .chat { background: var(--antiestatica); border-radius: 2px; padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 8px; }
+  .chat__to { font-size: 12px; color: var(--tinta-suave); }
+  .chat__to b { font: 600 13px/1.2 var(--cond); color: var(--tinta); }
+  .chat__msg { align-self: flex-end; max-width: 100%; background: var(--mascara-suave); border-radius: 8px 8px 2px 8px; padding: 8px 10px; font-size: 14px; line-height: 1.35; word-break: break-word; }
+  .chat__msg mark { padding: 0 2px; }
+
+  .wa-pie { display: flex; align-items: center; gap: 12px; }
+  .wa-pie p { font-size: 13px; color: var(--tinta-suave); }
+
+  .utm { border-top: 1px solid var(--borde); }
+  .utm__row { display: grid; grid-template-columns: 112px 96px 104px 90px 1fr; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--borde); font: 500 15px/1.2 var(--cond); }
+  .utm__row--head { font: 500 13px/1.2 var(--sans); color: var(--tinta-suave); padding: 6px 0; }
+  .utm__row b { font: 600 15px/1.2 var(--sans); }
+  .utm__row .btn { justify-self: end; }
+  .gen { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: 12px; align-items: start; margin-top: 4px; }
+
+  /* Diálogo con motivo */
+  .scrim { position: absolute; inset: 0; background: rgba(26, 36, 33, .5); display: flex; align-items: center; justify-content: center; }
+  .dialog { width: 520px; background: var(--papel); border-radius: 2px; border-top: 6px solid var(--mascara); padding: 24px 28px; display: flex; flex-direction: column; gap: 14px; }
+  .dialog--falla { border-top-color: var(--falla); }
+  .dialog h2 { font: 700 28px/1.1 var(--cond); }
+  .dialog p { font-size: 15px; }
+  .dialog__acts { display: flex; gap: 10px; margin-top: 4px; }
+
+  /* Navegación del prototipo (fuera de la pantalla, no se captura) */
+  .proto { width: 1440px; padding: 16px 20px 28px; font-size: 14px; color: var(--mascara-profunda); }
+  .proto b { display: block; margin-bottom: 8px; }
+  .proto a { display: inline-block; margin: 0 14px 6px 0; }
+</style>
+<script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+</head>
+<body>
+<div class="screen screen--web" data-pane="lista">
+  <nav class="rail" aria-label="Módulos">
+    <div class="rail__brand"><b>TechStore</b><span id="rail-sede">Todas las sucursales</span></div>
+    <div class="rail__item">Inicio</div>
+    <div class="rail__item" data-solo-perfil="supervisor">Inventario</div>
+    <div class="rail__item" data-solo-perfil="supervisor">Ventas y caja</div>
+    <div class="rail__item" data-solo-perfil="supervisor">Garantías</div>
+    <div class="rail__item" data-solo-perfil="supervisor">Servicio técnico</div>
+    <div class="rail__group">Marketing</div>
+    <a class="rail__item rail__item--sub rail__item--on" href="?vista=lista" aria-current="page">Campañas</a>
+    <div class="rail__item">Reportes</div>
+    <div class="rail__who"><b id="rail-nombre">Carla Mendoza</b><span id="rail-perfil">Responsable de marketing</span></div>
+  </nav>
+
+  <main class="main">
+    <!-- ===================== Lista (MKT-01-E21, E22) ===================== -->
+    <section class="pane pane--lista" aria-label="Lista de campañas">
+      <header class="head">
+        <h1>Campañas</h1>
+        <label class="search">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--tinta)" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+          <span class="sr">Buscar por nombre o código</span>
+          <input id="f-q" type="search" placeholder="Busca por nombre o código, por ejemplo CLASES27" autocomplete="off">
+        </label>
+        <button class="btn btn--pri" type="button" data-perm="campaign:create" data-ir="nueva">Nueva campaña</button>
+      </header>
+
+      <section class="summary" data-con-datos>
+        <div class="lead"><b id="lead-n">3</b><p id="lead-txt"></p></div>
+        <div class="legend" id="legend"></div>
+      </section>
+
+      <div class="filters" data-con-datos role="search" aria-label="Filtros de campañas">
+        <label class="fil fil--estado">Estado
+          <span class="sel"><select id="f-estado">
+            <option value="">Todos</option><option value="BORRADOR">Borrador</option><option value="ACTIVA">Activa</option><option value="PAUSADA">Pausada</option><option value="CERRADA">Cerrada</option>
+          </select></span>
+        </label>
+        <label class="fil fil--canal">Canal
+          <span class="sel"><select id="f-canal"><option value="">Todos</option></select></span>
+        </label>
+        <label class="fil fil--suc">Sucursal
+          <span class="sel"><select id="f-suc"><option value="">Todas mis sucursales</option></select></span>
+        </label>
+        <div class="fil fil--rango">Vigente entre
+          <span class="rango">
+            <input id="f-desde" type="text" inputmode="numeric" placeholder="dd/mm/aaaa" aria-label="Vigente desde">
+            y
+            <input id="f-hasta" type="text" inputmode="numeric" placeholder="dd/mm/aaaa" aria-label="Vigente hasta">
+          </span>
+        </div>
+        <button class="btn btn--sut btn--sm" type="button" id="f-limpiar">Limpiar filtros</button>
+      </div>
+
+      <section class="table lista" id="tabla" data-con-datos aria-label="Campañas">
+        <div class="table__row table__row--head" style="align-items:end">
+          <span>Campaña y código</span><span>Estado</span>
+          <div><div class="axis" id="axis"></div></div>
+          <span>Canales</span><span>Sucursales</span><span class="acts"></span>
+        </div>
+        <div id="filas"></div>
+        <div class="vacio" id="sin-resultados" hidden>
+          <h2>Ninguna campaña cumple estos filtros</h2>
+          <p id="sin-resultados-txt">Quita un filtro o límpialos todos para volver a ver la lista.</p>
+          <button class="btn btn--sec" type="button" data-limpiar>Limpiar filtros</button>
+        </div>
+        <div class="vacio vacio--error" id="error-carga" hidden role="alert">
+          <h2>No se pudo cargar la lista de campañas</h2>
+          <p>El servidor no respondió. Revisa la conexión de la oficina y vuelve a intentarlo; los filtros se mantienen.</p>
+          <button class="btn btn--pri" type="button" data-ir="lista">Reintentar</button>
+        </div>
+      </section>
+      <footer class="foot" id="conteo" data-con-datos></footer>
+
+      <section class="primera" id="sin-campanas" hidden>
+        <div class="primera__txt">
+          <h2>Todavía no hay campañas</h2>
+          <p>Crea la primera para obtener su código y los enlaces de WhatsApp y con UTM que vas a pegar en los anuncios. Así cada lead llega con su campaña.</p>
+          <button class="btn btn--pri" type="button" data-perm="campaign:create" data-ir="nueva">Nueva campaña</button>
+        </div>
+        <div class="muestra" aria-hidden="true">
+          <div class="muestra__code">CLASES27</div>
+          <p>Por ejemplo, el cliente escribirá: "Hola, vi su anuncio CLASES27 y quiero más información".</p>
+        </div>
+      </section>
+    </section>
+
+    <!-- ===================== Formulario (MKT-01-E1..E5, E14, E19, E20) ===================== -->
+    <section class="pane pane--form" aria-labelledby="form-titulo">
+      <nav class="crumb" aria-label="Ruta"><a href="?vista=lista">Campañas</a><span aria-hidden="true">/</span><span id="form-crumb">Nueva campaña</span></nav>
+      <header class="head">
+        <h1 id="form-titulo">Nueva campaña</h1>
+        <span class="estado" id="form-estado" hidden></span>
+      </header>
+      <div class="banner banner--ate" id="form-conflicto" role="alert" hidden>
+        <p><b>Lucía Vargas guardó cambios en esta campaña a las 10:42, mientras la editabas.</b> Recarga para ver su versión y vuelve a aplicar tu cambio: presupuesto S/ 4 000.00 y canal Messenger.</p>
+        <button class="btn btn--sec btn--sm" type="button" data-ir="editar">Recargar campaña</button>
+      </div>
+      <div class="banner banner--falla" id="form-resumen" role="alert" hidden><p id="form-resumen-txt"></p></div>
+
+      <form class="fbody" id="form" novalidate>
+        <div class="fmain">
+          <div class="fgrid">
+            <label class="campo full" data-campo="nombre"><span class="campo__label">Nombre</span>
+              <input type="text" id="c-nombre" maxlength="120" autocomplete="off">
+              <span class="campo__error" hidden></span>
+            </label>
+            <label class="campo" data-campo="objetivo"><span class="campo__label">Objetivo</span>
+              <span class="sel"><select id="c-objetivo">
+                <option value="GENERAR_LEADS">Generar leads</option>
+                <option value="VENDER_PRODUCTO">Vender un producto o categoría</option>
+                <option value="SEPARACIONES">Separaciones</option>
+                <option value="REMARKETING">Remarketing</option>
+                <option value="MARCA">Marca</option>
+              </select></span>
+            </label>
+            <label class="campo" data-campo="presupuesto"><span class="campo__label">Presupuesto <em>(opcional, en soles)</em></span>
+              <span class="monto"><span>S/</span><input type="text" class="num" id="c-presupuesto" inputmode="decimal" autocomplete="off"></span>
+              <span class="campo__ayuda" id="c-presupuesto-ayuda">Informativo. La inversión real por canal se registra aparte.</span>
+              <span class="campo__error" hidden></span>
+            </label>
+            <div class="campo full" data-campo="fechas">
+              <div class="fechas">
+                <label class="campo"><span class="campo__label">Inicio</span><input type="text" class="num" id="c-inicio" placeholder="dd/mm/aaaa" inputmode="numeric"></label>
+                <label class="campo"><span class="campo__label">Fin</span><input type="text" class="num" id="c-fin" placeholder="dd/mm/aaaa" inputmode="numeric"></label>
+                <span class="fechas__dur" id="c-dur"></span>
+              </div>
+              <span class="campo__error" hidden></span>
+            </div>
+            <fieldset class="campo full" data-campo="canales" style="border:0">
+              <legend class="campo__label">Canales</legend>
+              <div class="chips" id="c-canales"></div>
+              <span class="campo__ayuda" id="c-canales-ayuda" hidden></span>
+              <span class="campo__error" hidden></span>
+            </fieldset>
+            <fieldset class="campo full" data-campo="sucursales" style="border:0">
+              <legend class="campo__label">Sucursales</legend>
+              <div class="chips" id="c-sucursales"></div>
+              <span class="campo__error" hidden></span>
+            </fieldset>
+            <div class="campo" data-campo="items"><span class="campo__label" id="c-items-l">Productos o categorías <em>(opcional)</em></span>
+              <div class="tokens" id="c-items" aria-labelledby="c-items-l"></div>
+              <span class="campo__ayuda">Sin productos ni categorías, es una campaña general de la tienda.</span>
+            </div>
+            <label class="campo" data-campo="url"><span class="campo__label">URL de destino de los anuncios <em>(opcional)</em></span>
+              <input type="text" id="c-url" inputmode="url" autocomplete="off" placeholder="https://">
+              <span class="campo__ayuda">Se usa por defecto al armar los enlaces con UTM.</span>
+              <span class="campo__error" hidden></span>
+            </label>
+          </div>
+          <div class="fpie">
+            <button class="btn btn--pri" type="submit" id="form-guardar">Guardar borrador</button>
+            <button class="btn btn--sec" type="button" data-ir="lista" id="form-cancelar">Cancelar</button>
+            <p id="form-pie">El borrador no recibe leads hasta que lo actives.</p>
+          </div>
+        </div>
+
+        <aside class="fcode" aria-labelledby="code-t">
+          <h2 id="code-t">Código de la campaña</h2>
+          <div class="codebox" id="codebox">
+            <label class="sr" for="c-codigo">Código de la campaña</label>
+            <input type="text" id="c-codigo" maxlength="20" autocomplete="off" spellcheck="false">
+            <svg id="code-candado" hidden width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--tinta-suave)" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="1"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          </div>
+          <div class="propuesto" id="code-propuesto">Propuesto: <b id="code-prop">VUELTACLASES27</b><button class="link" type="button" id="code-usar-prop">Usar este</button></div>
+          <p class="campo__ayuda" id="code-ayuda">De 4 a 20 caracteres: letras sin tilde ni ñ, números y guion. Lo puedes cambiar hasta activar la campaña.</p>
+          <div class="sugerencia" id="code-repetido" role="alert" hidden>
+            <span id="code-repetido-txt"></span>
+            <button class="btn btn--sec btn--sm" type="button" id="code-usar-sug"></button>
+          </div>
+          <div class="usos">
+            <h3>Con este código se arman</h3>
+            <div>El mensaje de WhatsApp: <q id="uso-msg"></q></div>
+            <div>El parámetro <code id="uso-utm"></code> de cada canal</div>
+          </div>
+        </aside>
+      </form>
+    </section>
+
+    <!-- ===================== Detalle (MKT-01-E7..E18, E22, E24) ===================== -->
+    <section class="pane pane--detalle" aria-labelledby="det-titulo" data-campana="CLASES27">
+      <nav class="crumb" aria-label="Ruta"><a href="?vista=lista">Campañas</a><span aria-hidden="true">/</span><span>Vuelta a clases 2027</span></nav>
+      <header class="head">
+        <h1 id="det-titulo">Vuelta a clases 2027</h1>
+        <span class="estado" id="det-estado"></span>
+        <div class="head__acts" id="det-acciones">
+          <button class="btn btn--pri" type="button" data-accion="ACTIVATE" data-ir="detalle">Activar campaña</button>
+          <button class="btn btn--pri" type="button" data-accion="RESUME" data-ir="detalle">Reactivar</button>
+          <button class="btn btn--sec" type="button" data-accion="EDIT" data-ir="editar">Editar</button>
+          <button class="btn btn--sec" type="button" data-accion="PAUSE" data-ir="detalle-pausar">Pausar</button>
+          <button class="btn btn--sut" type="button" data-accion="CLOSE" data-ir="detalle-cerrar">Cerrar campaña</button>
+          <button class="btn btn--sut btn--falla-texto" type="button" data-accion="DELETE" data-ir="detalle-eliminar">Eliminar borrador</button>
+        </div>
+      </header>
+      <div class="banner" id="det-banner" hidden><p id="det-banner-txt"></p></div>
+
+      <section class="ident">
+        <div class="codigo">
+          <div class="codigo__fila">
+            <span class="codigo__label" id="det-codigo">CLASES27</span>
+            <button class="btn btn--sec btn--sm" type="button" data-copiar="#det-codigo">Copiar código</button>
+          </div>
+          <p class="codigo__nota" id="det-codigo-nota"></p>
+        </div>
+        <dl class="datos">
+          <div><dt>Vigencia</dt><dd><span class="num">01/03/2027 al 31/03/2027</span>
+            <div class="vig__bar vig--ACTIVA" id="det-vig"></div>
+            <div class="vig__pie"><span id="det-dia"></span><span id="det-quedan"></span></div></dd></div>
+          <div><dt>Objetivo</dt><dd>Generar leads</dd></div>
+          <div><dt>Presupuesto</dt><dd class="soles">S/ 3 000.00</dd></div>
+          <div><dt>Sucursales</dt><dd>Miraflores, San Isidro <span class="inactiva" data-aviso hidden>San Isidro inactiva</span></dd></div>
+          <div><dt>Canales</dt><dd>WhatsApp, Instagram, TikTok</dd></div>
+          <div><dt>Promociona</dt><dd>Laptops <span class="muted">(categoría)</span></dd></div>
+        </dl>
+      </section>
+
+      <div class="dbody">
+        <section class="bloque" aria-labelledby="wa-t">
+          <h2 id="wa-t">Enlace de WhatsApp</h2>
+          <p class="bloque__sub">Para el botón de los anuncios: abre el chat con la tienda y el mensaje ya escrito.</p>
+          <div class="banner banner--ate" data-aviso hidden role="alert">
+            <p><b>Este enlace apunta a +51 999 000 222, que ya no está activo.</b> Los anuncios publicados siguen llevando a ese número: elige otro, guarda y reemplaza el enlace en los anuncios.</p>
+          </div>
+          <label class="campo"><span class="campo__label">Número de la tienda</span>
+            <span class="sel"><select id="wa-numero">
+              <option value="51999000111">Tienda principal, +51 999 000 111</option>
+              <option value="51999000333">Ventas Miraflores, +51 999 000 333</option>
+              <option value="51999000222" data-inactivo hidden>Ventas San Isidro, +51 999 000 222 (inactivo)</option>
+            </select></span>
+          </label>
+          <div class="wa-fila">
+            <label class="campo"><span class="campo__label">Mensaje prellenado</span>
+              <textarea id="wa-msg" rows="3" maxlength="500">Hola, vi su anuncio CLASES27 y quiero más información</textarea>
+              <span class="campo__ayuda" id="wa-msg-ayuda"></span>
+              <span class="campo__error" id="wa-msg-error" hidden></span>
+            </label>
+            <div class="chat" aria-label="Vista previa del mensaje">
+              <span class="chat__to">El cliente le escribe a <b id="wa-dest">Tienda principal</b></span>
+              <div class="chat__msg" id="wa-prev"></div>
+            </div>
+          </div>
+          <div class="campo"><span class="campo__label" id="wa-link-l">Enlace para el anuncio</span>
+            <div class="copy" id="wa-copy">
+              <span class="copy__val" id="wa-link" aria-labelledby="wa-link-l"></span>
+              <button class="btn btn--sec btn--sm" type="button" data-copiar="#wa-link" id="wa-copiar">Copiar enlace</button>
+            </div>
+          </div>
+          <div class="wa-pie">
+            <button class="btn btn--sec btn--sm" type="button" data-accion="EDIT" id="wa-guardar" disabled>Guardar número y mensaje</button>
+            <p id="wa-pie-txt">Sin cambios por guardar.</p>
+          </div>
+        </section>
+
+        <section class="bloque" aria-labelledby="utm-t">
+          <h2 id="utm-t">Parámetros UTM por canal</h2>
+          <p class="bloque__sub">Pégalos en la configuración de seguimiento del anuncio en Meta o TikTok.</p>
+          <div class="utm" id="utm"></div>
+          <h2 style="margin-top:8px">Enlace con UTM</h2>
+          <div class="gen">
+            <label class="campo"><span class="campo__label">URL de destino</span>
+              <input type="text" id="gen-url" inputmode="url" autocomplete="off">
+              <span class="campo__ayuda" id="gen-ayuda">La guardada en la campaña. Puedes probar otra sin cambiarla.</span>
+              <span class="campo__error" id="gen-error" hidden></span>
+            </label>
+            <label class="campo"><span class="campo__label">Canal</span>
+              <span class="sel"><select id="gen-canal"></select></span>
+            </label>
+          </div>
+          <div class="copy" id="gen-copy">
+            <span class="copy__val" id="gen-link" aria-label="Enlace con UTM"></span>
+            <button class="btn btn--sec btn--sm" type="button" data-copiar="#gen-link" id="gen-copiar">Copiar enlace</button>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <!-- Diálogos con motivo (MKT-01-E15, E16, E18) -->
+  <div class="scrim" id="scrim" hidden>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-pausar-t" data-dialogo="pausar" hidden>
+      <h2 id="dlg-pausar-t">Pausar CLASES27</h2>
+      <p>La campaña deja de figurar como activa hasta que la reactives. Los enlaces publicados siguen abriendo el chat.</p>
+      <label class="campo"><span class="campo__label">Motivo</span>
+        <textarea rows="3" maxlength="300" data-motivo>Sin stock de laptops Lenovo hasta el 12/03.</textarea>
+        <span class="campo__ayuda">Obligatorio. Queda en la auditoría con tu nombre y la hora.</span>
+      </label>
+      <div class="dialog__acts">
+        <button class="btn btn--pri" type="button" data-confirmar data-ir="detalle-pausada">Pausar campaña</button>
+        <button class="btn btn--sec" type="button" data-ir="detalle">Cancelar</button>
+      </div>
+    </div>
+    <div class="dialog dialog--falla" role="dialog" aria-modal="true" aria-labelledby="dlg-cerrar-t" data-dialogo="cerrar" hidden>
+      <h2 id="dlg-cerrar-t">Cerrar CLASES27</h2>
+      <p>Una campaña cerrada ya no se puede editar, activar ni pausar. El código CLASES27 queda reservado y no se usará en otra campaña.</p>
+      <label class="campo"><span class="campo__label">Motivo</span>
+        <textarea rows="3" maxlength="300" data-motivo placeholder="Por ejemplo, se agotó el presupuesto"></textarea>
+        <span class="campo__ayuda">Obligatorio. Queda en la auditoría con tu nombre y la hora.</span>
+      </label>
+      <div class="dialog__acts">
+        <button class="btn btn--falla" type="button" data-confirmar data-ir="detalle-cerrada" disabled>Cerrar campaña</button>
+        <button class="btn btn--sec" type="button" data-ir="detalle">Cancelar</button>
+      </div>
+    </div>
+    <div class="dialog dialog--falla" role="dialog" aria-modal="true" aria-labelledby="dlg-eliminar-t" data-dialogo="eliminar" hidden>
+      <h2 id="dlg-eliminar-t">Eliminar el borrador CLASES27</h2>
+      <p>La campaña desaparece de la lista. El código CLASES27 queda reservado: no se podrá usar en otra campaña.</p>
+      <div class="dialog__acts">
+        <button class="btn btn--falla" type="button" data-confirmar data-ir="lista">Eliminar borrador</button>
+        <button class="btn btn--sec" type="button" data-ir="detalle-borrador">Cancelar</button>
+      </div>
+    </div>
+  </div>
+  <div class="sr" aria-live="polite" id="vivo"></div>
+</div>
+
+<nav class="proto" aria-label="Vistas del prototipo">
+  <b>Vistas del prototipo (MKT-01)</b>
+  <div id="proto-links"></div>
+</nav>
+
+<script>
+// ---------- Datos de ejemplo (spec MKT-01; hoy = 08/03/2027, America/Lima) ----------
+const HOY = '2027-03-08';
+const SUCURSALES = { CEN: 'Centro', MIR: 'Miraflores', SIS: 'San Isidro' };
+const CANALES = { WHATSAPP: 'WhatsApp', MESSENGER: 'Messenger', INSTAGRAM: 'Instagram', META_LEAD_ADS: 'Meta Lead Ads', TIKTOK: 'TikTok' };
+// research R8 / FR-007
+const UTM_SOURCE = { WHATSAPP: ['whatsapp'], MESSENGER: ['facebook'], INSTAGRAM: ['instagram'], META_LEAD_ADS: ['facebook', 'lead_ads'], TIKTOK: ['tiktok'] };
+const ESTADOS = { BORRADOR: 'Borrador', ACTIVA: 'Activa', PAUSADA: 'Pausada', CERRADA: 'Cerrada' };
+const CAMPANAS = [
+  { codigo: 'DIAMADRE27', nombre: 'Día de la Madre 2027', estado: 'BORRADOR', inicio: '2027-04-26', fin: '2027-05-09', canales: ['WHATSAPP', 'INSTAGRAM', 'MESSENGER'], sucursales: ['CEN', 'MIR', 'SIS'] },
+  { codigo: 'SEPARA-LAPTOP', nombre: 'Separa tu laptop', estado: 'BORRADOR', inicio: '2027-03-15', fin: '2027-04-15', canales: ['WHATSAPP', 'META_LEAD_ADS'], sucursales: ['SIS'] },
+  { codigo: 'GAMER-MAR27', nombre: 'Mes gamer', estado: 'PAUSADA', inicio: '2027-03-05', fin: '2027-04-04', canales: ['TIKTOK', 'INSTAGRAM'], sucursales: ['CEN'] },
+  { codigo: 'CLASES27', nombre: 'Vuelta a clases 2027', estado: 'ACTIVA', inicio: '2027-03-01', fin: '2027-03-31', canales: ['WHATSAPP', 'INSTAGRAM', 'TIKTOK'], sucursales: ['MIR', 'SIS'] },
+  { codigo: 'IPHONE16-CUOTAS', nombre: 'iPhone 16 en cuotas', estado: 'ACTIVA', inicio: '2027-02-01', fin: '2027-04-30', canales: ['META_LEAD_ADS', 'WHATSAPP'], sucursales: ['MIR'] },
+  { codigo: 'SANVALENTIN27', nombre: 'San Valentín 2027', estado: 'CERRADA', inicio: '2027-02-01', fin: '2027-02-14', canales: ['INSTAGRAM', 'WHATSAPP'], sucursales: ['MIR', 'SIS'], motivo: 'cerrada por fin de vigencia' },
+  { codigo: 'VERANO27', nombre: 'Liquidación de verano', estado: 'ACTIVA', inicio: '2027-01-15', fin: '2027-03-15', canales: ['WHATSAPP', 'MESSENGER', 'INSTAGRAM'], sucursales: ['CEN', 'MIR', 'SIS'] },
+];
+
+// ---------- Permisos (ADR-014) y transiciones (data-model.md) ----------
+const PERFILES = {
+  marketing: { nombre: 'Carla Mendoza', perfil: 'Responsable de marketing', sede: 'Todas las sucursales',
+    permisos: ['campaign:view', 'campaign:create', 'campaign:edit', 'campaign:pause', 'campaign:close', 'campaign:delete'], sucursales: ['CEN', 'MIR', 'SIS'] },
+  supervisor: { nombre: 'Ana Torres', perfil: 'Supervisora, Miraflores', sede: 'Sucursal Miraflores',
+    permisos: ['campaign:view'], sucursales: ['MIR'] },
+};
+const ACCIONES = {
+  ACTIVATE: { permiso: 'campaign:edit', desde: ['BORRADOR'], texto: 'Activar' },
+  RESUME: { permiso: 'campaign:pause', desde: ['PAUSADA'], texto: 'Reactivar' },
+  PAUSE: { permiso: 'campaign:pause', desde: ['ACTIVA'], texto: 'Pausar' },
+  EDIT: { permiso: 'campaign:edit', desde: ['BORRADOR', 'ACTIVA', 'PAUSADA'], texto: 'Editar' },
+  CLOSE: { permiso: 'campaign:close', desde: ['ACTIVA', 'PAUSADA'], texto: 'Cerrar' },
+  DELETE: { permiso: 'campaign:delete', desde: ['BORRADOR'], texto: 'Eliminar' },
+};
+// Equivale a allowedActions del contrato: lo calcula el servidor; la interfaz solo muestra.
+const permitidas = (estado, perfil) => Object.keys(ACCIONES)
+  .filter((a) => ACCIONES[a].desde.includes(estado) && PERFILES[perfil].permisos.includes(ACCIONES[a].permiso));
+
+// ---------- Vistas del prototipo ----------
+const VISTAS = {
+  'lista': { pane: 'lista', titulo: 'Lista' },
+  'lista-supervisor': { pane: 'lista', perfil: 'supervisor', titulo: 'Lista, supervisora de Miraflores' },
+  'lista-sin-resultados': { pane: 'lista', filtros: { estado: 'PAUSADA', suc: 'SIS' }, titulo: 'Lista sin resultados' },
+  'lista-vacia': { pane: 'lista', vacia: true, titulo: 'Lista vacía' },
+  'lista-error': { pane: 'lista', error: true, titulo: 'Lista con error de carga' },
+  'nueva': { pane: 'form', form: 'nueva', titulo: 'Nueva campaña' },
+  'nueva-errores': { pane: 'form', form: 'errores', titulo: 'Nueva campaña con errores' },
+  'editar': { pane: 'form', form: 'editar', titulo: 'Editar campaña activa' },
+  'editar-conflicto': { pane: 'form', form: 'editar', conflicto: true, titulo: 'Editar con conflicto' },
+  'detalle': { pane: 'detalle', estado: 'ACTIVA', titulo: 'Detalle' },
+  'detalle-supervisor': { pane: 'detalle', estado: 'ACTIVA', perfil: 'supervisor', titulo: 'Detalle, supervisora' },
+  'detalle-borrador': { pane: 'detalle', estado: 'BORRADOR', titulo: 'Detalle, borrador' },
+  'detalle-pausada': { pane: 'detalle', estado: 'PAUSADA', titulo: 'Detalle, pausada' },
+  'detalle-cerrada': { pane: 'detalle', estado: 'CERRADA', titulo: 'Detalle, cerrada' },
+  'detalle-avisos': { pane: 'detalle', estado: 'ACTIVA', avisos: true, titulo: 'Detalle con número y sucursal inactivos' },
+  'detalle-pausar': { pane: 'detalle', estado: 'ACTIVA', dialogo: 'pausar', titulo: 'Diálogo pausar' },
+  'detalle-cerrar': { pane: 'detalle', estado: 'ACTIVA', dialogo: 'cerrar', titulo: 'Diálogo cerrar' },
+  'detalle-eliminar': { pane: 'detalle', estado: 'BORRADOR', dialogo: 'eliminar', titulo: 'Diálogo eliminar borrador' },
+};
+const pedida = new URLSearchParams(location.search).get('vista');
+const VISTA = VISTAS[pedida] ? pedida : 'lista';
+const cfg = VISTAS[VISTA];
+const PERFIL = cfg.perfil || 'marketing';
+const yo = PERFILES[PERFIL];
+const screen = document.querySelector('.screen');
+screen.dataset.pane = cfg.pane;
+screen.dataset.vista = VISTA;
+screen.dataset.perfil = PERFIL;
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const ir = (v) => { location.search = `?vista=${v}`; };
+
+// ---------- Utilidades de fecha, texto y dinero ----------
+const dia = (iso) => { const [y, m, d] = iso.split('-').map(Number); return Date.UTC(y, m - 1, d) / 864e5; };
+const dmy = (iso) => iso.split('-').reverse().join('/');
+const isoDe = (s) => { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec((s || '').trim()); return m ? `${m[3]}-${m[2]}-${m[1]}` : null; };
+const sinTildes = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '');
+const norm = (s) => sinTildes(s).toLowerCase();
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const lista = (xs) => xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} y ${xs[xs.length - 1]}`;
+const soles = (n) => `S/ ${n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')}`;
+const dias = (n) => `${n} ${n === 1 ? 'día' : 'días'}`;
+
+// ---------- Permisos y perfil en la interfaz ----------
+$('#rail-nombre').textContent = yo.nombre;
+$('#rail-perfil').textContent = yo.perfil;
+$('#rail-sede').textContent = yo.sede;
+$$('[data-solo-perfil]').forEach((el) => { el.hidden = el.dataset.soloPerfil !== PERFIL; });
+$$('[data-perm]').forEach((el) => { el.hidden = !yo.permisos.includes(el.dataset.perm); });
+
+// =====================================================================
+// Lista
+// =====================================================================
+const EJE = { desde: '2027-01-01', hasta: '2027-06-01', meses: [['2027-01-01', 'ene'], ['2027-02-01', 'feb'], ['2027-03-01', 'mar'], ['2027-04-01', 'abr'], ['2027-05-01', 'may']] };
+const pos = (iso) => Math.max(0, Math.min(100, (dia(iso) - dia(EJE.desde)) / (dia(EJE.hasta) - dia(EJE.desde)) * 100));
+const diaSig = (iso) => new Date((dia(iso) + 1) * 864e5).toISOString().slice(0, 10);
+const visibles = CAMPANAS.filter((c) => c.sucursales.some((s) => yo.sucursales.includes(s)));
+
+function barra(c) {
+  const ini = pos(c.inicio), fin = pos(diaSig(c.fin)), hoy = pos(HOY);
+  const transcurrido = c.estado === 'BORRADOR' ? 0 : Math.max(0, Math.min(fin, hoy) - ini);
+  const ancho = fin - ini;
+  const meses = EJE.meses.slice(1).map(([m]) => `<i class="vig__mes" style="left:${pos(m).toFixed(2)}%"></i>`).join('');
+  return `${meses}<span class="vig__span" style="left:${ini.toFixed(2)}%;width:${ancho.toFixed(2)}%">`
+    + `<span class="vig__el" style="width:${(transcurrido / ancho * 100).toFixed(1)}%"></span></span>`
+    + `<i class="vig__hoy" style="left:${hoy.toFixed(2)}%"></i>`;
+}
+// Detalle: la vigencia en su propia escala, con una marca por semana y la aguja en hoy
+function barraPropia(c) {
+  const total = dia(diaSig(c.fin)) - dia(c.inicio);
+  const p = (iso) => Math.max(0, Math.min(100, (dia(iso) - dia(c.inicio)) / total * 100));
+  let marcas = '';
+  for (let d = 7; d < total; d += 7) marcas += `<i class="vig__mes" style="left:${(d / total * 100).toFixed(2)}%"></i>`;
+  const el = c.estado === 'BORRADOR' ? 0 : p(diaSig(HOY));
+  const dentro = dia(HOY) >= dia(c.inicio) && dia(HOY) <= dia(c.fin);
+  return `${marcas}<span class="vig__span" style="left:0;width:100%"><span class="vig__el" style="width:${el.toFixed(1)}%"></span></span>`
+    + (dentro ? `<i class="vig__hoy" style="left:${p(diaSig(HOY)).toFixed(1)}%"></i>` : '');
+}
+function notaVigencia(c) {
+  const resta = dia(c.fin) - dia(HOY);
+  if (c.estado === 'CERRADA') return { txt: c.motivo || 'cerrada' };
+  if (c.estado === 'BORRADOR') return dia(c.inicio) > dia(HOY) ? { txt: `empieza en ${dias(dia(c.inicio) - dia(HOY))}` } : { txt: 'sin activar' };
+  return { txt: `termina en ${dias(resta)}`, ate: c.estado === 'ACTIVA' && resta <= 7 };
+}
+function claseVig(c) {
+  const n = notaVigencia(c);
+  return `vig__bar vig--${c.estado}${n.ate ? ' vig--fin' : ''}`;
+}
+
+function fila(c) {
+  const acts = permitidas(c.estado, PERFIL);
+  const orden = ['ACTIVATE', 'RESUME', 'PAUSE', 'EDIT', 'CLOSE', 'DELETE'].filter((a) => acts.includes(a));
+  const destino = { EDIT: 'editar', PAUSE: 'detalle-pausar', CLOSE: 'detalle-cerrar' };
+  const botones = orden.map((a) => {
+    const ir = c.codigo === 'CLASES27' && destino[a] ? ` data-ir="${destino[a]}"` : '';
+    const cls = a === 'DELETE' ? 'btn btn--sut btn--falla-texto' : 'btn btn--sut';
+    return `<button class="${cls}" type="button" data-accion="${a}"${ir} aria-label="${ACCIONES[a].texto} ${esc(c.nombre)}">${ACCIONES[a].texto}</button>`;
+  }).join('');
+  const n = notaVigencia(c);
+  const abre = c.codigo === 'CLASES27';
+  return `<div class="table__row${abre ? ' fila--abre' : ''}"${abre ? ' data-ir="detalle"' : ''} data-codigo="${c.codigo}">
+    <div><div class="cell-main">${esc(c.nombre)}</div><span class="code-chip">${c.codigo}</span></div>
+    <div><span class="estado estado--${c.estado.toLowerCase()}">${ESTADOS[c.estado]}</span></div>
+    <div class="vig"><div class="vig__fechas"><span>${dmy(c.inicio).slice(0, 5)} al ${dmy(c.fin)}</span><small${n.ate ? ' class="ate"' : ''}>${n.txt}</small></div>
+      <div class="${claseVig(c)}">${barra(c)}</div></div>
+    <div class="cell-wrap">${c.canales.map((k) => CANALES[k]).join(', ')}</div>
+    <div class="cell-wrap">${c.sucursales.map((k) => SUCURSALES[k]).join(', ')}</div>
+    <div class="acts">${botones}</div>
+  </div>`;
+}
+
+function filtrar() {
+  const est = $('#f-estado').value, can = $('#f-canal').value, suc = $('#f-suc').value, q = norm($('#f-q').value.trim());
+  const desde = isoDe($('#f-desde').value), hasta = isoDe($('#f-hasta').value);
+  return visibles.filter((c) => (!est || c.estado === est) && (!can || c.canales.includes(can))
+    && (!suc || c.sucursales.includes(suc)) && (!q || norm(c.nombre).includes(q) || norm(c.codigo).includes(q))
+    && (!desde || c.fin >= desde) && (!hasta || c.inicio <= hasta));
+}
+function pintarLista() {
+  const filas = filtrar();
+  $('#filas').innerHTML = filas.map(fila).join('');
+  $('#sin-resultados').hidden = filas.length > 0;
+  $('#conteo').textContent = filas.length === visibles.length
+    ? `${visibles.length} campañas${PERFIL === 'supervisor' ? ' que incluyen Miraflores' : ''}`
+    : `${filas.length} de ${visibles.length} campañas cumplen los filtros`;
+}
+function iniciarLista() {
+  if (!permitidas('ACTIVA', PERFIL).length && !permitidas('BORRADOR', PERFIL).length) $('#tabla').classList.add('lista--sin-acciones');
+  $('#axis').innerHTML = EJE.meses.map(([m, t]) => `<span style="left:${pos(m).toFixed(2)}%">${t}</span>`).join('')
+    + `<i class="axis__hoy" style="left:${pos(HOY).toFixed(2)}%">hoy ${dmy(HOY).slice(0, 5)}</i>`;
+  Object.entries(CANALES).forEach(([k, v]) => $('#f-canal').insertAdjacentHTML('beforeend', `<option value="${k}">${v}</option>`));
+  yo.sucursales.forEach((k) => $('#f-suc').insertAdjacentHTML('beforeend', `<option value="${k}">${SUCURSALES[k]}</option>`));
+
+  const cuenta = (e) => visibles.filter((c) => c.estado === e).length;
+  const activas = visibles.filter((c) => c.estado === 'ACTIVA');
+  const pronto = activas.filter((c) => dia(c.fin) - dia(HOY) <= 7);
+  $('#lead-n').textContent = activas.length;
+  $('#lead-txt').textContent = `${activas.length === 1 ? 'campaña activa' : 'campañas activas'} con su código en anuncios.`
+    + pronto.map((c) => ` ${c.nombre} termina en ${dias(dia(c.fin) - dia(HOY))} y se cerrará sola al fin de su vigencia.`).join('');
+  const colores = { ACTIVA: 'background:var(--mascara)', PAUSADA: 'background:var(--cobalto)', BORRADOR: 'background:var(--papel);box-shadow:inset 0 0 0 1.5px var(--tinta-suave)', CERRADA: 'background:var(--tinta-suave);opacity:.45' };
+  const nombres = { ACTIVA: ['activa', 'activas'], PAUSADA: ['pausada', 'pausadas'], BORRADOR: ['borrador', 'borradores'], CERRADA: ['cerrada', 'cerradas'] };
+  $('#legend').innerHTML = Object.keys(colores).filter((e) => cuenta(e)).map((e) =>
+    `<span><i style="${colores[e]}"></i><b>${cuenta(e)}</b>${nombres[e][cuenta(e) === 1 ? 0 : 1]}</span>`).join('');
+
+  if (cfg.filtros) { $('#f-estado').value = cfg.filtros.estado; $('#f-suc').value = cfg.filtros.suc; }
+  ['#f-estado', '#f-canal', '#f-suc'].forEach((s) => $(s).addEventListener('change', pintarLista));
+  ['#f-q', '#f-desde', '#f-hasta'].forEach((s) => $(s).addEventListener('input', pintarLista));
+  const limpiar = () => { $$('.filters select, .filters input').forEach((el) => { el.value = ''; }); $('#f-q').value = ''; pintarLista(); };
+  $('#f-limpiar').addEventListener('click', limpiar);
+  $$('[data-limpiar]').forEach((b) => b.addEventListener('click', limpiar));
+
+  if (cfg.vacia) {
+    $$('[data-con-datos]').forEach((el) => { el.hidden = true; });
+    $('#sin-campanas').hidden = false;
+    $('#f-q').disabled = true;
+    return;
+  }
+  if (cfg.error) {
+    $('.summary').hidden = true;
+    $('#conteo').hidden = true;
+    $('#error-carga').hidden = false;
+    return;
+  }
+  pintarLista();
+  if (cfg.filtros) {
+    $('#sin-resultados-txt').textContent = `No hay campañas pausadas en San Isidro. Quita un filtro o límpialos todos para volver a ver las ${visibles.length} campañas.`;
+  }
+}
+
+// =====================================================================
+// Formulario
+// =====================================================================
+const VACIAS = new Set(['A', 'DE', 'DEL', 'LA', 'EL', 'LOS', 'LAS', 'Y', 'PARA', 'EN']);
+// research R2: sin tildes, mayúsculas, sin palabras vacías ni el año, 18 caracteres y los dos dígitos del año
+function proponer(nombre, inicioDmy) {
+  const iso = isoDe(inicioDmy);
+  const anio = iso ? iso.slice(0, 4) : '';
+  const palabras = sinTildes(nombre).toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim().split(' ')
+    .filter((w) => w && !VACIAS.has(w) && w !== anio);
+  return palabras.join('').slice(0, 18) + (iso ? iso.slice(2, 4) : '');
+}
+const FORMS = {
+  nueva: { titulo: 'Nueva campaña', nombre: 'Vuelta a clases 2027', objetivo: 'GENERAR_LEADS', presupuesto: '3 000.00',
+    inicio: '01/03/2027', fin: '31/03/2027', canales: ['WHATSAPP', 'INSTAGRAM'], sucursales: ['MIR', 'SIS'],
+    items: [['Laptops', 'categoría']], url: 'https://www.facebook.com/techstore.pe', codigo: 'CLASES27',
+    tomados: CAMPANAS.map((c) => c.codigo).filter((c) => c !== 'CLASES27').concat('NAVIDAD26') },
+  errores: { titulo: 'Nueva campaña', nombre: 'Vuelta a clases 2027, tablets', objetivo: 'VENDER_PRODUCTO', presupuesto: '-500.00',
+    inicio: '01/03/2027', fin: '28/02/2027', canales: ['INSTAGRAM'], sucursales: [],
+    items: [['Tablets', 'categoría']], url: 'www.facebook.com/techstore.pe', codigo: 'clases27',
+    tomados: CAMPANAS.map((c) => c.codigo).concat('NAVIDAD26'), validarAlAbrir: true },
+  editar: { titulo: 'Editar campaña', nombre: 'Vuelta a clases 2027', objetivo: 'GENERAR_LEADS', presupuesto: '4 000.00', antes: 'Antes S/ 3 000.00.',
+    inicio: '01/03/2027', fin: '31/03/2027', canales: ['WHATSAPP', 'INSTAGRAM', 'TIKTOK', 'MESSENGER'], nuevos: ['MESSENGER'], sucursales: ['MIR', 'SIS'],
+    items: [['Laptops', 'categoría']], url: 'https://www.facebook.com/techstore.pe?ref=bio#top', codigo: 'CLASES27', fijo: true, estado: 'ACTIVA', tomados: [] },
+};
+
+function iniciarForm() {
+  const f = FORMS[cfg.form];
+  $('#form-titulo').textContent = f.titulo;
+  $('#form-crumb').textContent = f.fijo ? f.nombre : f.titulo;
+  if (f.estado) { const e = $('#form-estado'); e.hidden = false; e.textContent = ESTADOS[f.estado]; e.className = `estado estado--${f.estado.toLowerCase()}`; }
+  $('#form-conflicto').hidden = !cfg.conflicto;
+  $('#form-guardar').disabled = !!cfg.conflicto;
+  $('#c-nombre').value = f.nombre;
+  $('#c-objetivo').value = f.objetivo;
+  $('#c-presupuesto').value = f.presupuesto;
+  if (f.antes) $('#c-presupuesto-ayuda').textContent = f.antes;
+  $('#c-inicio').value = f.inicio;
+  $('#c-fin').value = f.fin;
+  $('#c-url').value = f.url;
+  $('#c-canales').innerHTML = Object.entries(CANALES).map(([k, v]) =>
+    `<label class="chip"><input type="checkbox" value="${k}"${f.canales.includes(k) ? ' checked' : ''}>${v}${(f.nuevos || []).includes(k) ? ' <small>nuevo</small>' : ''}</label>`).join('');
+  if (f.nuevos) { const a = $('#c-canales-ayuda'); a.hidden = false; a.textContent = `Al guardar se generan los parámetros UTM de ${lista(f.nuevos.map((k) => CANALES[k]))}.`; }
+  $('#c-sucursales').innerHTML = Object.entries(SUCURSALES).map(([k, v]) =>
+    `<label class="chip"><input type="checkbox" value="${k}"${f.sucursales.includes(k) ? ' checked' : ''}>${v}</label>`).join('')
+    + '<label class="chip"><input type="checkbox" value="SUR" disabled>Surco, inactiva</label>';
+  $('#c-items').innerHTML = f.items.map(([n, t]) =>
+    `<span class="token">${n} <small>${t}</small><button type="button" aria-label="Quitar ${n}"><svg width="12" height="12" viewBox="0 0 12 12" stroke="var(--tinta)" stroke-width="1.8" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg></button></span>`).join('')
+    + '<input type="text" placeholder="Busca un producto o categoría" aria-label="Agregar producto o categoría">';
+  $$('#c-items .token button').forEach((b) => b.addEventListener('click', () => b.parentElement.remove()));
+
+  const cod = $('#c-codigo');
+  cod.value = f.codigo.toUpperCase();
+  if (f.fijo) {
+    cod.readOnly = true;
+    $('#codebox').classList.add('codebox--fijo');
+    $('#code-candado').hidden = false;
+    $('#code-propuesto').hidden = true;
+    $('#code-ayuda').textContent = 'Fijo desde que activaste la campaña el 26/02/2027: puede estar publicado en anuncios.';
+    $('#form-guardar').textContent = 'Guardar cambios';
+    $('#form-cancelar').dataset.ir = 'detalle';
+    $('#form-pie').textContent = 'La edición queda en la auditoría con el antes y el después.';
+  }
+
+  const actualizarProp = () => { $('#code-prop').textContent = proponer($('#c-nombre').value, $('#c-inicio').value); };
+  const actualizarUsos = () => {
+    const c = cod.value || 'CODIGO';
+    $('#uso-msg').innerHTML = `Hola, vi su anuncio <mark>${esc(c)}</mark> y quiero más información`;
+    $('#uso-utm').textContent = `utm_campaign=${c.toLowerCase()}`;
+  };
+  const actualizarDur = () => {
+    const a = isoDe($('#c-inicio').value), b = isoDe($('#c-fin').value);
+    $('#c-dur').textContent = a && b && b >= a ? dias(dia(b) - dia(a) + 1) : '';
+  };
+  cod.addEventListener('input', () => { const p = cod.selectionStart; cod.value = cod.value.toUpperCase(); cod.setSelectionRange(p, p); actualizarUsos(); });
+  $('#c-nombre').addEventListener('input', actualizarProp);
+  $('#c-inicio').addEventListener('input', () => { actualizarProp(); actualizarDur(); });
+  $('#c-fin').addEventListener('input', actualizarDur);
+  $('#code-usar-prop').addEventListener('click', () => { cod.value = $('#code-prop').textContent; actualizarUsos(); });
+  $('#code-usar-sug').addEventListener('click', () => { cod.value = $('#code-usar-sug').dataset.codigo; $('#code-repetido').hidden = true; $('#codebox').classList.remove('codebox--error'); actualizarUsos(); });
+  actualizarProp(); actualizarUsos(); actualizarDur();
+
+  $('#form').addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    if (cfg.conflicto) return; // el servidor respondió CAMPAIGN_VERSION_CONFLICT: primero recargar
+    if (validar(f)) ir(f.fijo ? 'detalle' : 'detalle-borrador');
+  });
+  if (f.validarAlAbrir) validar(f);
+}
+
+// MKT-01-E3, E4: cada campo muestra su motivo; el código repetido trae una sugerencia libre
+function validar(f) {
+  const errores = {};
+  const pon = (campo, msg) => { errores[campo] = msg; };
+  if (!$('#c-nombre').value.trim()) pon('nombre', 'Escribe el nombre de la campaña.');
+  const a = isoDe($('#c-inicio').value), b = isoDe($('#c-fin').value);
+  if (!a || !b) pon('fechas', 'Usa el formato dd/mm/aaaa en las dos fechas.');
+  else if (b < a) pon('fechas', `La fecha de fin no puede ser anterior a la de inicio (${$('#c-inicio').value}).`);
+  if (!$$('#c-canales input:checked').length) pon('canales', 'Elige al menos un canal.');
+  if (!$$('#c-sucursales input:checked').length) pon('sucursales', 'Elige al menos una sucursal.');
+  const p = $('#c-presupuesto').value.replace(/\s/g, '');
+  if (p && !/^-?\d+(\.\d{1,2})?$/.test(p)) pon('presupuesto', 'Escribe un monto en soles, por ejemplo 3 000.00.');
+  else if (p && Number(p) < 0) pon('presupuesto', 'El presupuesto no puede ser negativo. Déjalo vacío si la campaña no tiene presupuesto.');
+  const url = $('#c-url').value.trim();
+  if (url && !/^https:\/\/[^\s/]+\.[^\s]+$/.test(url)) pon('url', 'La URL debe empezar con https://, por ejemplo https://www.facebook.com/techstore.pe');
+
+  $$('#form [data-campo]').forEach((el) => {
+    const msg = errores[el.dataset.campo];
+    el.classList.toggle('campo--error', !!msg);
+    const span = $(':scope > .campo__error', el);
+    if (span) { span.hidden = !msg; span.textContent = msg || ''; }
+  });
+
+  const cod = $('#c-codigo').value;
+  let codigoMal = false;
+  const rep = $('#code-repetido');
+  rep.hidden = true;
+  if (!f.fijo) {
+    if (!/^[A-Z0-9-]{4,20}$/.test(cod)) {
+      codigoMal = true; rep.hidden = false;
+      $('#code-repetido-txt').textContent = 'Usa de 4 a 20 caracteres: letras sin tilde ni ñ, números o guion.';
+      $('#code-usar-sug').hidden = true;
+    } else if (f.tomados.includes(cod)) {
+      codigoMal = true;
+      let n = 2; while (f.tomados.includes(`${cod}-${n}`)) n += 1;
+      const sug = `${cod}-${n}`;
+      const duenio = CAMPANAS.find((c) => c.codigo === cod);
+      rep.hidden = false;
+      $('#code-repetido-txt').innerHTML = `<b>${cod}</b> ya es el código de "${esc(duenio ? duenio.nombre : 'otra campaña')}". Los códigos no se repiten, aunque la campaña esté cerrada o eliminada.`;
+      const usar = $('#code-usar-sug');
+      usar.hidden = false; usar.dataset.codigo = sug; usar.textContent = `Usar ${sug}`;
+    }
+  }
+  $('#codebox').classList.toggle('codebox--error', codigoMal);
+  const total = Object.keys(errores).length + (codigoMal ? 1 : 0);
+  $('#form-resumen').hidden = total === 0;
+  $('#form-resumen-txt').textContent = `Revisa ${total} ${total === 1 ? 'campo' : 'campos'} antes de guardar. No se guardó nada.`;
+  return total === 0;
+}
+
+// =====================================================================
+// Detalle
+// =====================================================================
+const DET = { codigo: 'CLASES27', canales: ['WHATSAPP', 'INSTAGRAM', 'TIKTOK'], inicio: '2027-03-01', fin: '2027-03-31',
+  url: 'https://www.facebook.com/techstore.pe?ref=bio#top', mensaje: 'Hola, vi su anuncio CLASES27 y quiero más información' };
+const BANNER = {
+  PAUSADA: ['banner--info', 'Pausada el 07/03/2027 por Carla Mendoza. Motivo: sin stock de laptops Lenovo hasta el 12/03. Reactívala antes del 31/03/2027, su fecha de fin.'],
+  CERRADA: ['banner--fin', 'Cerrada el 08/03/2027 por Carla Mendoza. Motivo: se agotó el presupuesto. Ya no se puede editar, activar ni pausar; los enlaces quedan para consulta.'],
+};
+const NOTA_CODIGO = {
+  BORRADOR: 'Puedes cambiar el código hasta activar la campaña. Al activarla queda fijo.',
+  ACTIVA: 'Fijo desde que la activaste el 26/02/2027: puede estar publicado en anuncios.',
+  PAUSADA: 'Fijo desde que la activaste el 26/02/2027: puede estar publicado en anuncios.',
+  CERRADA: 'Reservado: ninguna otra campaña podrá usar este código.',
+};
+
+function iniciarDetalle() {
+  const estado = cfg.estado;
+  screen.dataset.estado = estado;
+  const acts = permitidas(estado, PERFIL);
+  const badge = $('#det-estado');
+  badge.textContent = ESTADOS[estado];
+  badge.className = `estado estado--${estado.toLowerCase()}`;
+  $$('#det-acciones [data-accion]').forEach((b) => { b.hidden = !acts.includes(b.dataset.accion); });
+  if (BANNER[estado]) { const bn = $('#det-banner'); bn.hidden = false; bn.classList.add(BANNER[estado][0]); $('#det-banner-txt').textContent = BANNER[estado][1]; }
+  $('#det-codigo-nota').textContent = NOTA_CODIGO[estado];
+  const resta = dia(DET.fin) - dia(HOY);
+  $('#det-quedan').textContent = estado === 'CERRADA' ? 'cerrada hoy' : estado === 'BORRADOR' ? 'sin activar' : `termina en ${dias(resta)}`;
+  $('#det-dia').textContent = `hoy, día ${dia(HOY) - dia(DET.inicio) + 1} de ${dia(DET.fin) - dia(DET.inicio) + 1}`;
+  const c = { ...DET, estado };
+  $('#det-vig').className = claseVig(c);
+  $('#det-vig').innerHTML = barraPropia(c);
+
+  // Editar número y mensaje: solo con campaign:edit y si la campaña no está cerrada (E8, E11, E16)
+  const puedeEditar = acts.includes('EDIT');
+  const msg = $('#wa-msg'), num = $('#wa-numero');
+  msg.readOnly = !puedeEditar;
+  num.disabled = !puedeEditar;
+  $('#wa-guardar').hidden = !puedeEditar;
+  $('#wa-pie-txt').hidden = !puedeEditar;
+  if (cfg.avisos) {
+    $$('[data-aviso]').forEach((el) => { el.hidden = false; });
+    const inactivo = $('option[data-inactivo]', num);
+    inactivo.hidden = false;
+    num.value = inactivo.value;
+  }
+  let inicial = `${num.value}|${msg.value}`;
+
+  const pintarWa = () => {
+    const texto = msg.value;
+    const ok = new RegExp(`(^|[^A-Za-z0-9-])${DET.codigo}($|[^A-Za-z0-9-])`, 'i').test(texto) && texto.length <= 500;
+    $('#wa-msg-ayuda').textContent = `${texto.length} de 500 caracteres. Debe incluir ${DET.codigo}.`;
+    const err = $('#wa-msg-error');
+    err.hidden = ok;
+    err.textContent = ok ? '' : `El mensaje debe incluir el código ${DET.codigo} como palabra completa. El enlace no cambia hasta corregirlo.`;
+    msg.closest('.campo').classList.toggle('campo--error', !ok);
+    $('#wa-copy').classList.toggle('copy--error', !ok);
+    $('#wa-copiar').disabled = !ok;
+    if (ok) $('#wa-link').textContent = `https://wa.me/${num.value}?text=${encodeURIComponent(texto)}`;
+    const opt = num.selectedOptions[0];
+    $('#wa-dest').textContent = opt.textContent.replace(' (inactivo)', '');
+    const partes = texto.split(new RegExp(`(${DET.codigo})`, 'i'));
+    $('#wa-prev').innerHTML = partes.map((p, i) => (i % 2 ? `<mark>${esc(p)}</mark>` : esc(p))).join('');
+    const cambio = `${num.value}|${texto}` !== inicial;
+    const numeroMal = 'inactivo' in opt.dataset;
+    $('#wa-guardar').disabled = !cambio || !ok || numeroMal;
+    $('#wa-pie-txt').textContent = numeroMal ? 'Elige un número activo para guardar.' : cambio ? 'Al guardar, copia el enlace nuevo en tus anuncios.' : 'Sin cambios por guardar.';
+  };
+  msg.addEventListener('input', pintarWa);
+  num.addEventListener('change', pintarWa);
+  $('#wa-guardar').addEventListener('click', () => { inicial = `${num.value}|${msg.value}`; pintarWa(); $('#wa-pie-txt').textContent = 'Guardado. Copia el enlace nuevo en tus anuncios.'; });
+  pintarWa();
+
+  // UTM por canal (E9) y enlace con destino (E10)
+  const utm = (k) => {
+    const [source, content] = UTM_SOURCE[k];
+    const p = [['utm_source', source], ['utm_medium', 'paid_social'], ['utm_campaign', DET.codigo.toLowerCase()]];
+    if (content) p.push(['utm_content', content]);
+    return p;
+  };
+  $('#utm').innerHTML = '<div class="utm__row utm__row--head"><span>Canal</span><span>utm_source</span><span>utm_medium</span><span>utm_campaign</span><span></span></div>'
+    + DET.canales.map((k) => {
+      const p = utm(k);
+      const q = p.map(([a, v]) => `${a}=${v}`).join('&');
+      return `<div class="utm__row"><b>${CANALES[k]}</b><span>${p[0][1]}</span><span>${p[1][1]}</span><span data-utm-campaign>${p[2][1]}</span>`
+        + `<span class="sr" id="utm-${k}">${q}</span><button class="btn btn--sut btn--sm" type="button" data-copiar="#utm-${k}" aria-label="Copiar parámetros de ${CANALES[k]}">Copiar</button></div>`;
+    }).join('');
+  DET.canales.forEach((k) => $('#gen-canal').insertAdjacentHTML('beforeend', `<option value="${k}">${CANALES[k]}</option>`));
+  $('#gen-canal').value = 'INSTAGRAM';
+  $('#gen-url').value = DET.url;
+  const pintarGen = () => {
+    // Sin URL en el campo se usa la guardada en la campaña (getCampaignUtmLink sin destinationUrl)
+    const escrita = $('#gen-url').value.trim();
+    const bruto = escrita || DET.url;
+    const err = $('#gen-error');
+    let u = null;
+    try { u = new URL(bruto); } catch (e) { u = null; }
+    const msgErr = !bruto ? 'Escribe una URL de destino: la campaña no tiene una guardada.'
+      : !u || u.protocol !== 'https:' ? 'La URL debe empezar con https://.' : '';
+    err.hidden = !msgErr; err.textContent = msgErr;
+    $('#gen-url').closest('.campo').classList.toggle('campo--error', !!msgErr);
+    $('#gen-ayuda').textContent = !escrita ? 'Vacía: se usa la URL guardada en la campaña.'
+      : escrita === DET.url ? 'La guardada en la campaña. Puedes probar otra sin cambiarla.'
+        : 'Solo para este enlace; la URL guardada en la campaña no cambia.';
+    $('#gen-copy').classList.toggle('copy--error', !!msgErr);
+    $('#gen-copiar').disabled = !!msgErr;
+    if (msgErr) return;
+    // Conserva los parámetros y el fragmento existentes; reemplaza solo los utm_* repetidos (R8)
+    utm($('#gen-canal').value).forEach(([a, v]) => u.searchParams.set(a, v));
+    $('#gen-link').textContent = u.toString();
+  };
+  $('#gen-url').addEventListener('input', pintarGen);
+  $('#gen-canal').addEventListener('change', pintarGen);
+  pintarGen();
+
+  // Diálogos con motivo obligatorio
+  if (cfg.dialogo) {
+    $('#scrim').hidden = false;
+    const d = $(`[data-dialogo="${cfg.dialogo}"]`);
+    d.hidden = false;
+    const motivo = $('[data-motivo]', d), ok = $('[data-confirmar]', d);
+    if (motivo) {
+      const revisar = () => { ok.disabled = !motivo.value.trim(); };
+      motivo.addEventListener('input', revisar); revisar();
+    }
+    (motivo || ok).focus();
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') ir(cfg.estado === 'BORRADOR' ? 'detalle-borrador' : 'detalle'); });
+  }
+}
+
+// ---------- Copiar (ui-copy-field) ----------
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-copiar]');
+  if (!b) return;
+  e.stopPropagation();
+  const texto = $(b.dataset.copiar).textContent;
+  let ok = true;
+  try { await navigator.clipboard.writeText(texto); } catch (err) { ok = false; }
+  const original = b.dataset.original || b.textContent;
+  b.dataset.original = original;
+  b.textContent = ok ? 'Copiado' : 'Selecciona y copia';
+  $('#vivo').textContent = ok ? 'Copiado al portapapeles' : 'No se pudo copiar; selecciona el texto';
+  setTimeout(() => { b.textContent = original; }, 1800);
+});
+// ---------- Navegación del prototipo ----------
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-ir]');
+  if (!el || el.disabled || e.target.closest('[data-copiar]')) return;
+  ir(el.dataset.ir);
+});
+$('#proto-links').innerHTML = Object.entries(VISTAS)
+  .map(([k, v]) => `<a href="?vista=${k}"${k === VISTA ? ' aria-current="page"' : ''}>${v.titulo}</a>`).join('');
+
+({ lista: iniciarLista, form: iniciarForm, detalle: iniciarDetalle })[cfg.pane]();
+</script>
+</body>
+</html>
