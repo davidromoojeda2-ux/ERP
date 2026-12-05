@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.5 (añade el motor de remuneraciones, la autenticación del vendedor en cada venta y la comisión ganada individual; en 1.3, perfiles configurables en `identity` (ADR-014), componentes reutilizables, buenas prácticas y el bloqueo del vendedor por caja; en 1.4, el módulo `marketing` con leads por canal y bots de IA (§13, ADR-016); en 1.5, despliegue en la nube con Dokploy, Traefik con réplicas, base gestionada, MongoDB e imágenes construidas en GitHub (ADR-015)) |
+| Versión | 1.6 (añade el motor de remuneraciones, la autenticación del vendedor en cada venta y la comisión ganada individual; en 1.3, perfiles configurables en `identity` (ADR-014), componentes reutilizables, buenas prácticas y el bloqueo del vendedor por caja; en 1.4, el módulo `marketing` con leads por canal y bots de IA (§13, ADR-016); en 1.5, despliegue en la nube con Dokploy, Traefik con réplicas, base gestionada, MongoDB e imágenes construidas en GitHub (ADR-015); en 1.6, el evento `CampaignChanged` y el SLA de prioridad en `marketing.assignment_rule`) |
 | Fecha | 4 de diciembre de 2026 |
 | Requisitos | `01-especificacion-tecnica.md` |
 | Diagramas | `uml/` (PlantUML) |
@@ -109,6 +109,7 @@ inventory/
 | `SellerVerified` / `SellerVerificationFailed` | identity | audit (sin PIN, hash ni firma) |
 | `SellerLocked` | identity | audit, notifications (push a los supervisores de la sucursal) |
 | `SellerUnlocked` | identity | audit |
+| `CampaignChanged` | marketing | audit (antes, después y motivo), notifications (solo el cierre automático por fin de vigencia, al creador de la campaña) |
 | `LeadCaptured` | marketing | reports, audit (sin el contenido de la conversación) |
 | `LeadQualified` / `LeadAssigned` | marketing | notifications (push o correo al vendedor asignado), reports |
 | `LeadSlaBreached` | marketing | notifications (aviso al supervisor), reports |
@@ -167,7 +168,7 @@ Modelo de datos principal (extracto; diagrama de clases en `uml/04-clases-domini
 | `marketing.lead` | id, contact_key (E.164 o id del canal), phone?, display_name?, origin_channel, campaign_id?, attribution_signal (`AD_REFERRAL/FORM/CODE/UTM/ORGANIC`), status, score (`PRIORITARIO/CALIENTE/TIBIO/FRIO`)?, contact_id, separation_id?, qualification (jsonb), branch_id?, assigned_to?, first_human_reply_at?, sla_due_at?, customer_id?, sale_id?, lost_reason?, marketing_consent_at?, consent_revoked_at?, last_message_at, version |
 | `marketing.lead_channel_identity` | lead_id, channel, external_id (PSID, IGSID, wa_id, id de TikTok) (único por canal) |
 | `marketing.conversation_message` | id, lead_id, channel, direction (`IN/OUT`), author (`LEAD/BOT/USER`), user_id?, provider_message_id (único, idempotencia), body, tool_calls (jsonb)?, created_at (retención según RNF-27) |
-| `marketing.assignment_rule` | id, branch_id, strategy (`ROTACION/CATEGORIA/CARGA`), params (jsonb), sla_minutes, business_hours (jsonb), active |
+| `marketing.assignment_rule` | id, branch_id, strategy (`ROTACION/CATEGORIA/CARGA`), params (jsonb), sla_minutes, priority_sla_minutes (por defecto 5, RF-MKT-20), business_hours (jsonb), active |
 | `marketing.bot_config` | id, version, status (`BORRADOR/PUBLICADA`), tone, welcome_text, privacy_notice, faq (jsonb), allowed_topics[], handoff_threshold, monthly_budget, published_by, published_at |
 | `marketing.contact` | id, phone? (E.164), email?, doc_number?, display_name?, customer_id?, recurrence (`NUEVO/RECURRENTE/CLIENTE/CLIENTE_FRECUENTE/INACTIVO`), stage, leads_count, purchases_12m, amount_12m, last_interaction_at, last_purchase_at?, remarketing_consent_at?, audience_transfer_consent_at?, consent_revoked_at?, classified_at, anonymized_at? |
 | `marketing.contact_interest` | contact_id, kind (`CATEGORIA/MARCA/PRODUCTO`), ref_id, weight, source (`BOT/FORMULARIO/COMPRA`), last_seen_at |
@@ -671,7 +672,7 @@ Ambos canales entran como un `origin_channel` nuevo, sin cambiar el modelo del l
 - **Verificación:** bandeja "Adelantos por verificar" en la web y en la app del cajero, con la evidencia, el monto esperado y el titular; acciones "Confirmar" y "Rechazar con motivo" (RN-37). Con pasarela, el webhook firmado de la pasarela confirma sin intervención.
 - **Comprobante del adelanto:** `invoicing` emite boleta o factura por el anticipo al confirmar; la venta final lo descuenta según la norma de SUNAT para anticipos. Devoluciones por vencimiento o cancelación con nota de crédito (RN-07).
 - **POS:** "Cobrar separación" busca por código, DNI o teléfono, trae el producto y la unidad reservada, cobra el saldo y completa la separación. En contingencia, la separación se cobra con los datos replicados en Room y el servidor revalida al sincronizar.
-- **Prioridad:** `marketing` sube el lead a `PRIORITARIO`, aplica `sla_minutes` de prioridad de la regla de la sucursal (por defecto 5) y programa recordatorios 24 h y 3 h antes del vencimiento (mensaje de servicio dentro de la ventana de 24 h o plantilla de utilidad).
+- **Prioridad:** `marketing` sube el lead a `PRIORITARIO`, aplica `priority_sla_minutes` de la regla de la sucursal (por defecto 5) y programa recordatorios 24 h y 3 h antes del vencimiento (mensaje de servicio dentro de la ventana de 24 h o plantilla de utilidad).
 
 ### 13.10 Contactos, clasificación y remarketing (CU-24)
 - **Contacto único:** cada lead apunta a un `marketing.contact`. Se fusionan por teléfono E.164, correo o documento; la fusión conserva el historial y queda auditada. Al convertirse en cliente, el contacto guarda `customer_id` (la ficha del cliente sigue siendo de `customers`).
