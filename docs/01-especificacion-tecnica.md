@@ -152,7 +152,7 @@ Prioridad **MoSCoW**: **M** = debe (MVP), **S** = debería, **C** = podría, **W
 | RF-INV-05 | Kárdex valorizado por producto y almacén (costo promedio ponderado; costo específico para serializados). | M | 5 |
 | RF-INV-06 | Transferencias entre almacenes con estados (`SOLICITADA, EN_TRÁNSITO, RECIBIDA`). | M | 6 |
 | RF-INV-07 | Conteos cíclicos y totales con app (escaneo), diferencias y ajuste aprobado. | M | 6 |
-| RF-INV-08 | Reservas con vencimiento automático: una reserva para una venta en curso vence a los 15 min (parámetro) y libera la unidad o la cantidad. Las separaciones tienen su propia vigencia (RN-38). | M | 6 |
+| RF-INV-08 | Reservas con vencimiento automático: una reserva para una venta en curso vence a los 15 min (parámetro) y libera la unidad o la cantidad. Las separaciones tienen su propia vigencia (RF-POS-06). | M | 6 |
 | RF-INV-09 | Alertas de stock mínimo y de unidades sin movimiento (> N días). | S | 6 |
 | RF-INV-10 | Consultar historial completo de una unidad por serie/IMEI (compra, venta, servicio, garantía). | M | 6 |
 

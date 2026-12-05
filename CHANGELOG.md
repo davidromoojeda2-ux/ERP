@@ -18,6 +18,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 
 ### Cambiado
 - Diseño del sistema v1.6: evento `CampaignChanged` en §2.3 y `priority_sla_minutes` en `marketing.assignment_rule` (RF-MKT-20); especificación v1.7: RF-MKT-17 vuelve a su orden numérico. Hallazgos de `/revisar-consistencia`.
+- Estructura del monorepo: carpetas `contracts/` (openapi, events, examples), `infra/`, `tools/scaffold/`, `tools/mocks/` y `tests/e2e/` con su README, y guías `CLAUDE.md` en `backend/`, `web/` y `mobile/`, sin código ni versiones fijadas; plan de orquestación v1.1.1 con el árbol al día.
 - La reserva de una unidad o cantidad para una venta en curso vence a los 15 min (parámetro): especificación v1.5.1 (RF-INV-08 y glosario), diseño v1.5.1 y skill `dominio-techstore`.
 - Dirección visual v2 con tabla de versión y fecha, como `docs/01` a `docs/03` (hallazgo de `/revisar-consistencia`).
 - Regla de ramas: toda rama integrada en `main` se borra en local y en el remoto, junto con su worktree (`CLAUDE.md`, `docs/03` §5.3.1, `/historia`, `/revisar-consistencia`, `devops-agent`).

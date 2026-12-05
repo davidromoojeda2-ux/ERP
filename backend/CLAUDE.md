@@ -1,0 +1,33 @@
+# backend/, reglas para agentes
+
+Monolito modular con Spring Boot y Spring Modulith (ADR-001), Java 21, Gradle, PostgreSQL con un esquema por módulo (ADR-009), Flyway y Testcontainers. Lo hace el agente `backend-implementer` con las skills `/nuevo-modulo`, `/nuevo-caso-uso` y `/endpoint`. Las reglas de la raíz (`CLAUDE.md`) también aplican.
+
+## Módulos
+La lista que manda es `docs/02` §2.1 (búscala en `docs/indice-spec.md`). Paquete base `com.techstore`; `shared` guarda `Money`, ids UUIDv7, errores y eventos base, y `channels` guarda los adaptadores de entrada (BFF web, API móvil, webhooks). Las fases 2 a 4 agregan `documents`, `ai`, `forecasting` y `ecommerce`.
+
+## Forma de cada módulo (`docs/02` §2.2)
+```text
+<modulo>/
+├── api/                  fachada pública (<Modulo>Api), DTOs y eventos publicados
+├── domain/               agregados, entidades, objetos de valor y reglas; sin Spring ni JPA
+├── application/          casos de uso
+│   └── port/             in: interfaces de casos de uso · out: repositorios, Clock, gateways
+└── infrastructure/
+    ├── persistence/      entidades JPA, repositorios, mapeadores
+    └── web/              controladores REST, si el módulo expone API propia
+```
+
+## Reglas
+- Un módulo usa solo la API pública de otro o reacciona a sus eventos (outbox de Spring Modulith). `channels` depende de los módulos; ningún módulo depende de `channels`.
+- Contrato primero: controladores generados o escritos desde `contracts/openapi/`; eventos según `contracts/events/`.
+- Cada caso de uso declara su permiso `recurso:acción` del catálogo de su módulo, lo verifica en la capa de aplicación, filtra por sucursal, audita lo sensible y es idempotente si se puede reintentar. Nunca se comparan nombres de perfil.
+- Dinero con `Money`/`BigDecimal`, IGV 18 % incluido en el precio; instantes en UTC y fechas de negocio en `America/Lima`.
+- Errores de negocio con código estable traducidos a `ProblemDetail`. Logs estructurados sin datos personales, PIN ni sueldos.
+- Migraciones Flyway nuevas; nunca se edita una ya aplicada.
+- TDD: cada escenario Gherkin y cada RN tiene su prueba, nombrada con su ID.
+
+## Calidad (`docs/02` §11.1, RNF-24)
+Spotless, Checkstyle, SpotBugs, ArchUnit y `ApplicationModules.verify()`. Complejidad ≤ 10, duplicación ≤ 3 %, cobertura ≥ 80 % en dominio y aplicación.
+
+## Antes de terminar
+`./gradlew test` (o `gradlew.bat test` en Windows) con la verificación de módulos en verde.
