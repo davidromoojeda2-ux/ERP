@@ -75,7 +75,7 @@ No leas este índice completo ni los documentos completos:
 | 663–667 |   7.4 Definición de terminado |
 | 668–687 | 8. Matriz de trazabilidad (extracto) |
 
-### `docs/02-diseno-sistema.md` (688 líneas)
+### `docs/02-diseno-sistema.md` (689 líneas)
 
 | Líneas | Sección |
 |---|---|
@@ -117,18 +117,18 @@ No leas este índice completo ni los documentos completos:
 | 523–541 | 10. Integraciones |
 | 542–570 | 11. Despliegue, operación y calidad |
 | 559–570 |   11.1 Buenas prácticas de código (RNF-23, RNF-24) |
-| 571–593 | 12. Registro de decisiones (ADRs en docs/adr/) |
-| 594–688 | 13. Marketing y leads con bots de IA (stream H, ADR-016) |
-| 598–620 |   13.1 Piezas |
-| 621–627 |   13.2 Flujo de un mensaje |
-| 628–635 |   13.3 Bot: salvaguardas y evaluación |
-| 636–640 |   13.4 Asignación y SLA |
-| 641–646 |   13.5 Atribución |
-| 647–654 |   13.6 Pantallas |
-| 655–662 |   13.7 Proyección: canal web y tienda física (fuera del MVP) |
-| 663–671 |   13.8 Seguridad, privacidad y costos |
-| 672–680 |   13.9 Separaciones con adelanto (CU-23) |
-| 681–688 |   13.10 Contactos, clasificación y remarketing (CU-24) |
+| 571–594 | 12. Registro de decisiones (ADRs en docs/adr/) |
+| 595–689 | 13. Marketing y leads con bots de IA (stream H, ADR-016) |
+| 599–621 |   13.1 Piezas |
+| 622–628 |   13.2 Flujo de un mensaje |
+| 629–636 |   13.3 Bot: salvaguardas y evaluación |
+| 637–641 |   13.4 Asignación y SLA |
+| 642–647 |   13.5 Atribución |
+| 648–655 |   13.6 Pantallas |
+| 656–663 |   13.7 Proyección: canal web y tienda física (fuera del MVP) |
+| 664–672 |   13.8 Seguridad, privacidad y costos |
+| 673–681 |   13.9 Separaciones con adelanto (CU-23) |
+| 682–689 |   13.10 Contactos, clasificación y remarketing (CU-24) |
 
 ### `docs/03-plan-orquestacion.md` (342 líneas)
 
@@ -509,3 +509,4 @@ Para leer la definición: `Read` en la línea indicada (una fila de tabla o el t
 | `docs/adr/ADR-015-despliegue-nube-dokploy.md` | ADR-015 Despliegue en la nube con Dokploy y balanceo; la ti… |
 | `docs/adr/ADR-016-marketing-leads-bots-ia.md` | ADR-016 Módulo marketing: campañas, leads por canal con bot… |
 | `docs/adr/ADR-017-identificacion-cliente-sin-consulta-externa.md` | ADR-017 Identificación del cliente sin consulta externa: va… |
+| `docs/adr/ADR-018-waf-coraza-traefik.md` | ADR-018 WAF gratuito en Traefik: plugin Coraza con el OWASP… |
