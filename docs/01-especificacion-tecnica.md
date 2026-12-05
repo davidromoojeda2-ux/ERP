@@ -697,6 +697,6 @@ Criterios de aceptación cumplidos · pruebas automatizadas (unitarias + integra
 | CU-22 | RF-MKT-01, RF-MKT-02, RF-MKT-06, RF-MKT-15, RF-MKT-16 | `02-componentes` | Prototipo HTML `web-campanas.html` (MKT-01; aprobado el 2026-12-04; captura a Figma pendiente) |
 | CU-23 | RF-MKT-18..20, RN-36..38, RNF-28 | `17-estado-separacion`, `16-estado-lead` | Pendiente (`web-leads.html`, `pos-cobro-separacion.html`) |
 | CU-24 | RF-MKT-21..24, RN-39, RN-40 | `02-componentes` | Pendiente (`web-contactos-segmentos.html`) |
-| CU-25 | RF-INV-09, RF-INV-11, RF-REP-03, RN-41, RN-42 | `18-secuencia-stock-bajo`, `01-casos-de-uso` | Pendiente (`web-stock-minimo.html` por crear) |
+| CU-25 | RF-INV-09, RF-INV-11, RF-REP-03, RN-41, RN-42 | `18-secuencia-stock-bajo`, `01-casos-de-uso` | Prototipo HTML `web-stock-minimo.html` (CU-25, Sprint 6; pendiente de aprobación; captura a Figma pendiente) |
 
 Prototipos **v2** (vigentes): archivo de Figma "TechStore – Prototipos Fase 1" (https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4). Fuente HTML/CSS en `prototipos-v2/`; dirección visual en [04-direccion-visual-v2.md](04-direccion-visual-v2.md). Las páginas **Sistema de diseño** y **Prototipos** conservan la v1 como antecedente.

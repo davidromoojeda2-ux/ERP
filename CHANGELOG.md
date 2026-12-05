@@ -4,6 +4,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 
 ## [Sin publicar]
 ### Agregado
+- Especificación de Spec Kit de CU-25 para el Sprint 6 (`specs/003-cu-25-stock-minimo`, pendiente de aprobación) y prototipo `web-stock-minimo.html` con 13 vistas: Stock mínimo con la regla de nivel frente al mínimo, Stock bajo y Sin movimiento. La prueba de prototipos verifica el disponible, los avisos, el orden por faltante, el plazo y los permisos.
 - Stock mínimo y avisos de stock bajo (especificación v1.7.5): mínimo por producto y sucursal; push una vez por caída a quienes tengan `stock_alert:receive` y resumen diario por correo a las 08:00; listados de solo lectura de stock bajo y de unidades sin movimiento por más de 90 días (RF-INV-09, Sprint 6). Sugerencias de mínimo, reposición y descarte según las ventas, que siempre decide una persona (RF-INV-11, Sprint 14). CU-25, RN-41 y RN-42. Diseño v1.7.5 (§14 de `docs/02`, eventos `StockBelowMinimum` y `StockMinimumChanged`, tablas `inventory.stock_minimum`, `inventory.low_stock_alert` y `reports.stock_suggestion`, permisos `stock_minimum:*` y `stock_alert:*`) y diagramas 01, 04 y 18.
 - Desarrollo guiado por especificaciones con GitHub Spec Kit v1.4.7 (ADR-013): constitución del proyecto, carpetas `specs/` por historia y skills `/speckit-*`.
 - Resumen de cierre de sprint en Slack: `tools/notify/resumen-sprint.ps1` y tarea programada cada dos viernes a las 17:00.
