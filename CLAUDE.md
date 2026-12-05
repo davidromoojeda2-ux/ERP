@@ -47,7 +47,13 @@ Una historia de punta a punta: `/historia <id>`.
 - Secretos fuera del repo; no leas ni copies archivos `.env` reales.
 
 ## Versionado, CI/CD y avisos
-- **Todo va versionado en git.** Ramas `feat/<historia>`, `fix/<id>`, `chore/<tema>` desde `main`; `main` protegida y solo recibe PR aprobados por una persona. Versiones con SemVer y etiquetas `vX.Y.Z`; cada versión agrega su entrada en `CHANGELOG.md`.
+- **Todo va versionado en git.** Ramas `feat/<historia>`, `fix/<id>`, `chore/<tema>` desde `main`; `main` protegida y solo recibe PR aprobados por una persona.
+- **Rama integrada en `main`, rama eliminada.** En cuanto una rama entra en `main`:
+  - Borra la rama local y la remota (`git push origin --delete <rama>`, o el borrado automático de GitHub).
+  - Borra también su worktree, si tiene uno.
+  - Antes de borrar, comprueba que está en `main` con `git merge-base --is-ancestor <rama> main`. Si su trabajo vive en otra rama, primero fusiónala ahí.
+  - No borres nunca una rama con commits que no estén en `main` ni en otra rama sin preguntarle a una persona.
+- Versiones con SemVer y etiquetas `vX.Y.Z`; cada versión agrega su entrada en `CHANGELOG.md`.
 - **Commits atómicos.** Un commit = un cambio lógico que compila y pasa sus pruebas; no mezcles refactor, formato y funcionalidad. Mensajes con Conventional Commits (`feat(sales): ...`, `fix(sync): ...`, `docs: ...`, `test: ...`, `chore: ...`) e id de historia cuando exista. Un PR por historia; si crece, divídelo.
 - **CI/CD: máximo dos intentos.** Si un pipeline falla, haz como mucho dos intentos en total (el original y una corrección o reintento justificado). Si el segundo también falla: detente, no reintentes en bucle, deja el diagnóstico en el PR y avisa en Slack para que decida una persona. Nunca desactives pruebas ni verificaciones para que pase.
 - **Avisos siempre por Slack**, estés o no conectado, al canal privado `#techstore-avisos` (ID `C0CP39JN1CM`): fin de una tarea o historia, bloqueo o pregunta pendiente, PR listo para revisar, CI fallido tras el segundo intento, despliegue hecho o fallido. Los hooks `Notification` y `Stop` de `.claude/settings.json` ya avisan con `tools/notify/slack-notify.ps1`; para un aviso propio: `powershell -NoProfile -File tools/notify/slack-notify.ps1 -Text "..."` (o `slack_send_message` al canal). Mensajes cortos, sin secretos, tokens ni datos personales.

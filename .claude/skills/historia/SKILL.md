@@ -46,6 +46,10 @@ Ejecuta las tareas con `/speckit-implement` en el orden de `tasks.md`, marcando 
 - `gh pr create --draft` (si aún no hay remoto, deja la rama lista y avisa) con: carpeta de la historia, issue si existe, RF/CU/RN, qué cambió, cómo se probó (comandos y resultados), capturas, riesgos y lo que queda fuera.
 - Si el CI falla: un solo intento más (corrección o reintento justificado). Si vuelve a fallar, detente, deja el diagnóstico en el PR y avisa en Slack. Nada de reintentos en bucle ni de desactivar pruebas.
 - No fusiones: la aprobación es humana.
+- Cuando el PR ya esté en `main`, limpia:
+  - Confirma con `git merge-base --is-ancestor feat/<id>-<slug> main`.
+  - Quita el worktree de la historia (`git worktree remove`).
+  - Borra la rama en local (`git branch -d`) y en el remoto (`git push origin --delete feat/<id>-<slug>`), si GitHub no la borró solo.
 
 ## 7. Avisar
 - Al terminar, al quedar bloqueado o tras el segundo fallo de CI, publica en `#techstore-avisos` (`C0CP39JN1CM`): `powershell -NoProfile -File tools/notify/slack-notify.ps1 -Text "Historia <id>: <estado> - <enlace al PR o rama>"` o `slack_send_message` al canal. Sin secretos ni datos personales.
