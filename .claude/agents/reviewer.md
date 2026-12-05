@@ -16,7 +16,7 @@ Eres el revisor técnico de TechStore. Revisas el diff (`git diff main...HEAD`) 
 4. **Robustez:** idempotencia en operaciones reintentables, concurrencia (bloqueos al reservar), transacciones y eventos dentro del outbox, migraciones Flyway nuevas (no editadas).
 5. **Contrato:** respuestas y errores (`ProblemDetail` + `code`) iguales al YAML; clientes regenerados.
 6. **Pruebas:** cada criterio tiene prueba; sin pruebas ignoradas; nombres que dicen qué regla validan.
-7. **UI:** tokens v2, textos en español claro, estados vacío/error/cargando, accesibilidad. Pantallas armadas con `ui` (web) o `:core:designsystem` (app); un componente duplicado o PrimeNG usado directo en una pantalla es hallazgo **importante** (RNF-23).
+7. **UI:** tokens v2, textos en español claro, estados vacío/error/cargando, accesibilidad. Pantallas armadas con `ui` (web) o `:core:designsystem` (app); un componente duplicado o Angular Material o CDK usados directo en una pantalla es hallazgo **importante** (RNF-23).
 7.1 **Buenas prácticas (RNF-24):** SOLID, nombres del glosario, complejidad ≤ 10, sin duplicación ni código muerto; análisis estático sin advertencias nuevas.
 8. **Historia de git:** commits atómicos con Conventional Commits (`git log main..HEAD --oneline`); un commit que mezcla cambios sin relación o que no compila es hallazgo **importante**. CI sin reintentos en bucle ni pruebas desactivadas.
 

@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.2 (agrega Spec Kit, versionado, avisos, pruebas de navegador y la alineación con perfiles y componentes; en 1.1.1, el árbol del repositorio incluye `tools/docs/`, `.agents/` y las carpetas de `tests/`; en 1.2, el stream H de marketing y leads con bots de IA, ADR-016) |
-| Fecha | 4 de diciembre de 2026 |
+| Versión | 1.2.1 (agrega Spec Kit, versionado, avisos, pruebas de navegador y la alineación con perfiles y componentes; en 1.1.1, el árbol del repositorio incluye `tools/docs/`, `.agents/` y las carpetas de `tests/`; en 1.2, el stream H de marketing y leads con bots de IA, ADR-016; en 1.2.1, Angular Material en la librería `ui`, ADR-008) |
+| Fecha | 5 de diciembre de 2026 |
 | Objetivo | Reducir el tiempo de la Fase 1 trabajando en paralelo (personas + agentes de IA) sin perder calidad ni coherencia arquitectónica. |
 
 ---
@@ -189,7 +189,7 @@ Definiciones en `.claude/agents/*.md` (creadas el 3 de diciembre de 2026). Los r
 | `/nuevo-modulo <nombre>` | Paquete Modulith con `api/domain/application/infrastructure`, `package-info`, esquema Flyway, prueba de módulo |
 | `/nuevo-caso-uso <módulo> <nombre>` | Puerto de entrada, servicio, comando, prueba unitaria y de integración, permiso y auditoría |
 | `/endpoint <operationId>` | Controlador desde el contrato, mapeo de errores, prueba de contrato |
-| `/pantalla-crud <entidad>` | Lista + filtros + formulario Angular con los componentes `ts-` de la librería `ui` (PrimeNG envuelto), permisos y estados vacíos/error |
+| `/pantalla-crud <entidad>` | Lista + filtros + formulario Angular con los componentes `ts-` de la librería `ui` (Angular Material envuelto), permisos y estados vacíos/error |
 | `/feature-android <nombre>` | Módulo Gradle con pantalla Compose, ViewModel, repositorio offline-first y pruebas |
 | `/historia <id>` | Lee la historia (`specs/<NNN>-<id>-<slug>/` y, si existe, el issue), sigue el flujo de Spec Kit, crea rama/worktree, implementa, ejecuta pruebas y abre PR (solo la invoca una persona) |
 | `/adr <número o título>` | Registro de decisión en `docs/adr/` y fila en la tabla de ADRs del diseño |
@@ -294,7 +294,7 @@ En CI se ejecuta en el job de frontend; una falla bloquea la fusión. Nota para 
 | Testcontainers + datos semilla realistas (catálogo de 500 productos, 2 000 unidades) | Pruebas de integración fiables desde el día 1 |
 | Spring Modulith (eventos, verificación, documentación de módulos) | Menos infraestructura propia |
 | Keycloak (en vez de construir login/MFA) | ~1 sprint |
-| Librerías de componentes `ui` (PrimeNG envuelto) y `:core:designsystem` + plantillas de pantalla (RNF-23) | Pantallas CRUD en horas y sin divergencias visuales |
+| Librerías de componentes `ui` (Angular Material envuelto) y `:core:designsystem` + plantillas de pantalla (RNF-23) | Pantallas CRUD en horas y sin divergencias visuales |
 | Sistema de diseño en Figma con tokens exportados | UI consistente sin rediseñar cada pantalla |
 | Feature flags (p. ej. Togglz/Unleash) | Se integra temprano y se activa cuando está lista |
 | Entorno efímero por PR (opcional, Docker en staging) | Revisión funcional más rápida |
