@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.6.1 (añade el motor de remuneraciones, la autenticación del vendedor en cada venta y la comisión ganada individual; en 1.3, perfiles configurables en `identity` (ADR-014), componentes reutilizables, buenas prácticas y el bloqueo del vendedor por caja; en 1.4, el módulo `marketing` con leads por canal y bots de IA (§13, ADR-016); en 1.5, despliegue en la nube con Dokploy, Traefik con réplicas, base gestionada, MongoDB e imágenes construidas en GitHub (ADR-015); en 1.5.1, vencimiento de la reserva en §2.4; en 1.6, el evento `CampaignChanged` y el SLA de prioridad en `marketing.assignment_rule`; en 1.6.1, §12 enlaza los ADR 001 a 012 ya redactados) |
-| Fecha | 4 de diciembre de 2026 |
+| Versión | 1.6.1 (añade el motor de remuneraciones, la autenticación del vendedor en cada venta y la comisión ganada individual; en 1.3, perfiles configurables en `identity` (ADR-014), componentes reutilizables, buenas prácticas y el bloqueo del vendedor por caja; en 1.4, el módulo `marketing` con leads por canal y bots de IA (§13, ADR-016); en 1.5, despliegue en la nube con Dokploy, Traefik con réplicas, base gestionada, MongoDB e imágenes construidas en GitHub (ADR-015); en 1.5.1, vencimiento de la reserva en §2.4; en 1.6, el evento `CampaignChanged` y el SLA de prioridad en `marketing.assignment_rule`; en 1.6.1, §12 enlaza los ADR 001 a 012 ya redactados; en 1.6.2, identificación del cliente sin consulta externa: validación local e ingreso manual más lectura del DNI con la cámara (§10, ADR-017)) |
+| Fecha | 5 de diciembre de 2026 |
 | Requisitos | `01-especificacion-tecnica.md` |
 | Diagramas | `uml/` (PlantUML) |
 
@@ -530,7 +530,7 @@ Botón "pulsar para hablar"
 | Meta Marketing API (audiencias personalizadas) y TikTok Audiences | Adaptador `AudienceGateway` en `marketing`; carga diaria de altas y bajas con teléfono y correo cifrados con SHA-256 | Solo contactos con consentimiento de transferencia (RN-39); mínimo de tamaño de audiencia de cada plataforma |
 | Yape / Plin / transferencias (adelantos) | Instrucciones de pago (QR y cuenta) por sucursal; evidencia enviada por el chat y verificación humana | Si el banco ofrece API de confirmación, se agrega como adaptador de `payments`; enlace de pago de la pasarela cuando esté contratada (ADR-016) |
 | Proveedor de LLM (bot de leads) | Puerto `LeadAssistant` con adaptador; herramientas de solo lectura sobre el ERP más `requestSeparation`; reintentos y corte por presupuesto | Recomendado: Claude (API de Anthropic); se confirma en el Sprint 1. Sin datos de pago en el contexto |
-| Consulta DNI/RUC | Adapter opcional con caché | Proveedor por definir |
+| Identificación del cliente (DNI/RUC/CE) | Sin servicio externo de padrón. Validación local del formato en web y app (dígito verificador del RUC) e ingreso manual; en la app, lectura del DNI con la cámara: OCR de la zona de lectura mecánica en el dispositivo, sin conexión | ADR-017. El documento del cliente no se envía a terceros; la imagen no se guarda y el PDF417 del reverso (huella) no se decodifica |
 | Software contable | Exportación por archivo (CSV/Excel) en fase 1 | |
 | Software de planillas | Exportación de la liquidación por archivo (CSV/Excel) en fase 1 | La planilla legal (aportes, CTS, gratificaciones, PLAME) no se calcula en el ERP |
 
@@ -584,6 +584,7 @@ Rige ADR-015 (aceptado el 2026-12-04); diagrama `uml/14-despliegue-nube.puml`.
 | 014 | [Perfiles configurables con permisos por módulo y acción en `identity`; Keycloak solo autentica](adr/ADR-014-perfiles-configurables.md) | Aceptada |
 | 015 | [Despliegue en la nube con Dokploy y balanceo; la tienda opera sin internet solo con la app (nodo local diferido)](adr/ADR-015-despliegue-nube-dokploy.md) | Aceptada |
 | 016 | [Módulo `marketing`: campañas y leads por canal con bots de IA que califican, derivan y solicitan separaciones con adelanto, más contactos clasificados para remarketing, adelantado a la Fase 1 en el stream H](adr/ADR-016-marketing-leads-bots-ia.md) | Aceptada |
+| 017 | [Identificación del cliente sin consulta externa: validación local e ingreso manual, más lectura del DNI físico con la cámara de la tablet](adr/ADR-017-identificacion-cliente-sin-consulta-externa.md) | Aceptada |
 
 ---
 

@@ -75,7 +75,7 @@ No leas este índice completo ni los documentos completos:
 | 663–667 |   7.4 Definición de terminado |
 | 668–687 | 8. Matriz de trazabilidad (extracto) |
 
-### `docs/02-diseno-sistema.md` (684 líneas)
+### `docs/02-diseno-sistema.md` (685 líneas)
 
 | Líneas | Sección |
 |---|---|
@@ -117,18 +117,18 @@ No leas este índice completo ni los documentos completos:
 | 520–538 | 10. Integraciones |
 | 539–567 | 11. Despliegue, operación y calidad |
 | 556–567 |   11.1 Buenas prácticas de código (RNF-23, RNF-24) |
-| 568–589 | 12. Registro de decisiones (ADRs en docs/adr/) |
-| 590–684 | 13. Marketing y leads con bots de IA (stream H, ADR-016) |
-| 594–616 |   13.1 Piezas |
-| 617–623 |   13.2 Flujo de un mensaje |
-| 624–631 |   13.3 Bot: salvaguardas y evaluación |
-| 632–636 |   13.4 Asignación y SLA |
-| 637–642 |   13.5 Atribución |
-| 643–650 |   13.6 Pantallas |
-| 651–658 |   13.7 Proyección: canal web y tienda física (fuera del MVP) |
-| 659–667 |   13.8 Seguridad, privacidad y costos |
-| 668–676 |   13.9 Separaciones con adelanto (CU-23) |
-| 677–684 |   13.10 Contactos, clasificación y remarketing (CU-24) |
+| 568–590 | 12. Registro de decisiones (ADRs en docs/adr/) |
+| 591–685 | 13. Marketing y leads con bots de IA (stream H, ADR-016) |
+| 595–617 |   13.1 Piezas |
+| 618–624 |   13.2 Flujo de un mensaje |
+| 625–632 |   13.3 Bot: salvaguardas y evaluación |
+| 633–637 |   13.4 Asignación y SLA |
+| 638–643 |   13.5 Atribución |
+| 644–651 |   13.6 Pantallas |
+| 652–659 |   13.7 Proyección: canal web y tienda física (fuera del MVP) |
+| 660–668 |   13.8 Seguridad, privacidad y costos |
+| 669–677 |   13.9 Separaciones con adelanto (CU-23) |
+| 678–685 |   13.10 Contactos, clasificación y remarketing (CU-24) |
 
 ### `docs/03-plan-orquestacion.md` (342 líneas)
 
@@ -508,3 +508,4 @@ Para leer la definición: `Read` en la línea indicada (una fila de tabla o el t
 | `docs/adr/ADR-014-perfiles-configurables.md` | ADR-014 Perfiles configurables con permisos por módulo y ac… |
 | `docs/adr/ADR-015-despliegue-nube-dokploy.md` | ADR-015 Despliegue en la nube con Dokploy y balanceo; la ti… |
 | `docs/adr/ADR-016-marketing-leads-bots-ia.md` | ADR-016 Módulo marketing: campañas, leads por canal con bot… |
+| `docs/adr/ADR-017-identificacion-cliente-sin-consulta-externa.md` | ADR-017 Identificación del cliente sin consulta externa: va… |
