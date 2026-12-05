@@ -15,6 +15,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - Índice generado de la especificación (`docs/indice-spec.md`, `tools/docs/generar_indice.py` con `--check`): los agentes buscan el ID o la sección y leen solo ese rango de líneas en lugar de los documentos completos, para ahorrar tokens.
 - Marketing y leads por canal con bots de IA en la Fase 1, stream H (ADR-016): especificación v1.6 (§3.12, RF-MKT-01..24, CU-20..24 y sus RN), módulo `marketing` en el diseño v1.4 (§13), stream H en el plan de orquestación v1.2, diagramas de marketing y prototipo `web-campanas`.
 - Historia MKT-01 (campañas con código único y enlaces de clic): `specs/002-mkt-01-campanas` con spec, plan, tareas, modelo de datos y contratos propuestos.
+- ADR-001 a ADR-012 redactados en `docs/adr/` y enlazados en `docs/02` §12 (diseño v1.6.1): 001 a 003 registran decisiones ya fijadas por el negocio; 004, 005, 006, 008, 009, 010 y 012 quedan en "Propuesta"; 011 espera la validación del contador; 007 (OSE/PSE) queda "Pendiente" hasta el Sprint 7, con los criterios para elegir.
 
 ### Cambiado
 - Diseño del sistema v1.6: evento `CampaignChanged` en §2.3 y `priority_sla_minutes` en `marketing.assignment_rule` (RF-MKT-20); especificación v1.7: RF-MKT-17 vuelve a su orden numérico. Hallazgos de `/revisar-consistencia`.
