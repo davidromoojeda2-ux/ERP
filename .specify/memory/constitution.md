@@ -20,7 +20,7 @@ TDD: cada escenario Gherkin tiene al menos una prueba que falla antes de impleme
 Dinero con `BigDecimal`/`Money`; IGV 18 % incluido en el precio; zona horaria `America/Lima`. Cada venta exige la autenticación de cada vendedor atribuido (RF-SEC-13) y el reparto entre vendedores suma 100 %. Comprobantes electrónicos según SUNAT/OSE. Datos personales según la Ley 29733.
 
 ### VI. Seguridad y auditoría
-Cada perfil accede solo a los módulos y acciones que el Administrador le asigna (RF-SEC-15; denegación por defecto, RN-23). Todo caso de uso declara su permiso `recurso:acción` del catálogo de su módulo; la interfaz muestra solo lo permitido, pero decide el servidor. Permiso en la capa de aplicación y filtro por sucursal; auditoría encadenada en acciones sensibles; idempotencia en toda operación reintentable. El PIN nunca se dicta por voz, ni viaja ni se guarda en claro. Sin secretos ni datos personales en código, logs, especificaciones o avisos.
+Cada perfil accede solo a los módulos y acciones que el Administrador le asigna (RF-SEC-15; denegación por defecto, RN-23). Todo caso de uso declara su permiso `recurso:acción` del catálogo de su módulo; la interfaz muestra solo lo permitido, pero decide el servidor. Lo mismo con los datos: el cliente los valida para avisar al instante y el servidor los revalida todos, en línea o por sincronización, con las reglas del contrato; ninguna regla existe solo en el cliente (RNF-29). Permiso en la capa de aplicación y filtro por sucursal; auditoría encadenada en acciones sensibles; idempotencia en toda operación reintentable. El PIN nunca se dicta por voz, ni viaja ni se guarda en claro. Sin secretos ni datos personales en código, logs, especificaciones o avisos.
 
 ### VII. Offline primero en la app
 La app lee de Room y escribe operaciones sincronizables; el servidor revalida todo lo que llega por sincronización. Toda especificación de la app define su comportamiento sin conexión y la resolución de conflictos.
@@ -51,6 +51,6 @@ Las vistas se arman con componentes compartidos: librería `ui` en la web y `:co
 
 Esta constitución prevalece sobre cualquier otra práctica en el flujo de Spec Kit. Cambiarla exige un PR con justificación, aprobación humana, nueva versión (SemVer: MAJOR si elimina o redefine un principio, MINOR si agrega uno, PATCH si aclara) y, si afecta la arquitectura, un ADR. Todo plan incluye una verificación explícita contra estos principios y todo PR la revisa.
 
-**Versión**: 1.1.1 | **Ratificada**: 2026-12-03 | **Última modificación**: 2026-12-03
+**Versión**: 1.1.2 | **Ratificada**: 2026-12-03 | **Última modificación**: 2026-12-05
 
-Historial: 1.1.1 aclara el flujo con los agentes `analista-requisitos` y `disenador-sistema` y la revisión de coherencia al cerrar cada sprint. 1.1.0 agrega el principio IX (componentes reutilizables y buenas prácticas) y precisa el VI con perfiles configurables por módulo y acción (ADR-014).
+Historial: 1.1.2 aclara en el VI que los datos se validan en el cliente y otra vez en el servidor (RNF-29). 1.1.1 aclara el flujo con los agentes `analista-requisitos` y `disenador-sistema` y la revisión de coherencia al cerrar cada sprint. 1.1.0 agrega el principio IX (componentes reutilizables y buenas prácticas) y precisa el VI con perfiles configurables por módulo y acción (ADR-014).
