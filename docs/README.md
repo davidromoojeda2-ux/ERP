@@ -31,7 +31,7 @@
 | `11-actividad-contingencia.puml` | Actividad | Plan de resiliencia ante caída de internet |
 | `12-secuencia-autenticacion.puml` | Secuencia | Autenticación (BFF web, AppAuth móvil) y autorización |
 | `13-actividad-liquidacion.puml` | Actividad | Comisiones por venta y liquidación del periodo (sueldo fijo, por porcentaje o mixto) |
-| `14-despliegue-nube.puml` | Despliegue | Vigente (ADR-015): Dokploy, Traefik con réplicas, segundo nodo, base gestionada y MongoDB para sesiones y caché; la tienda sin servidor local (nodo local diferido) |
+| `14-despliegue-nube.puml` | Despliegue | Vigente (ADR-015): Dokploy, Traefik con réplicas, segundo servidor con la réplica de PostgreSQL desde el Sprint 14 y MongoDB para sesiones y caché; la tienda sin servidor local (nodo local diferido) |
 | `15-secuencia-lead-bot.puml` | Secuencia | Lead por WhatsApp atendido por el bot de IA, derivado a un vendedor y atribuido a una venta (stream H) |
 | `16-estado-lead.puml` | Estados | Ciclo de vida del lead (RN-35) |
 | `17-estado-separacion.puml` | Estados | Separación con adelanto: pago, confirmación, vencimiento y paso a venta (CU-23) |
