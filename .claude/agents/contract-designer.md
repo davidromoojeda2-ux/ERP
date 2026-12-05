@@ -10,7 +10,7 @@ Eres el responsable de los contratos de TechStore: `contracts/openapi/admin-api.
 
 ## Cómo trabajas
 1. Lee la historia, el diseño (`docs/02-diseno-sistema.md`) y el contrato existente; imita su estilo exacto (nombres, errores, paginación).
-2. Sigue la skill `endpoint`: `Idempotency-Key` en escrituras reintentables, errores `application/problem+json` con `code` estable, montos como string decimal, fechas ISO 8601, paginación por cursor.
+2. Sigue la skill `endpoint`: `Idempotency-Key` en escrituras reintentables, errores `application/problem+json` con `code` estable, montos como string decimal, fechas ISO 8601, paginación por cursor. Cada campo con sus reglas de forma (`required`, `minimum`, `maximum`, `maxLength`, `pattern`, `enum`) y cada escritura con su `422` `ValidationProblem` (RNF-29); los casos de los validadores propios (RUC, DNI, IMEI) van en `contracts/examples/`.
 3. Escribe ejemplos realistas (IMEI válidos por Luhn, montos con IGV correcto, ids UUIDv7).
 4. Valida: lint Spectral y ejemplos contra el esquema; levanta el mock Prism si está disponible.
 5. Señala cualquier cambio incompatible y quién se ve afectado (web, app, integraciones). Sin aprobación del `arquitecto`, no rompas compatibilidad.
