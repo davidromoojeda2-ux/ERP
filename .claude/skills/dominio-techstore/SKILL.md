@@ -5,7 +5,7 @@ description: Reglas de negocio, glosario y convenciones del ERP TechStore (Perú
 
 # Dominio TechStore
 
-Fuente de verdad: `docs/01-especificacion-tecnica.md` (RF, RNF, CU, RN) y `docs/02-diseno-sistema.md`. Si esta skill y los documentos difieren, ganan los documentos: léelos y avisa de la diferencia.
+Fuente de verdad: `docs/01-especificacion-tecnica.md` (RF, RNF, CU, RN) y `docs/02-diseno-sistema.md`. Si esta skill y los documentos difieren, ganan los documentos: léelos y avisa de la diferencia. Léelos por índice: Grep del ID en `docs/indice-spec.md` y `Read` solo del rango de líneas que indica.
 
 ## Antes de escribir código
 1. Ubica la historia en la especificación: requisito (`RF-XXX-nn`), caso de uso (`CU-nn`) y reglas (`RN-nn`) que aplican.

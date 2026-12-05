@@ -25,7 +25,7 @@ Decisiones en [research.md](research.md).
 
 **Testing**: JUnit 5, AssertJ, Testcontainers (PostgreSQL), Spring Modulith `ApplicationModuleTest` y `verify()`, ArchUnit (permiso declarado en cada puerto de entrada), pruebas de contrato contra el OpenAPI. Web: pruebas unitarias de componentes y servicios. Navegador: Playwright para Python (`tests/e2e`). Cada prueba lleva su ID `MKT-01-E<n>` en el nombre.
 
-**Target Platform**: servidor Linux con Docker (nube, ADR-015; `marketing` no corre en el nodo local de la tienda); navegadores de RNF-14.
+**Target Platform**: servidor Linux con Docker (nube, ADR-015; la tienda no tiene servidor local); navegadores de RNF-14.
 
 **Project Type**: aplicación web + API (monolito modular), más el contrato. Sin cambios en la app Kotlin.
 

@@ -5,7 +5,7 @@
 | Estado | Aceptada |
 | Fecha | 2026-12-04 |
 | Requisitos | RF-MKT-01..24, CU-20..24, RN-29..40, RNF-25..28 |
-| Relacionados | ADR-001 (monolito modular), ADR-009 (esquema por módulo), ADR-014 (perfiles), ADR-006 (LLM como respaldo, fase 2), ADR-015 (despliegue: `marketing` corre solo en la nube, no en el nodo local de la tienda, porque depende de internet) |
+| Relacionados | ADR-001 (monolito modular), ADR-009 (esquema por módulo), ADR-014 (perfiles), ADR-006 (LLM como respaldo, fase 2), ADR-015 (despliegue en la nube: `marketing` corre en la nube, como todo el backend; la tienda no tiene servidor local) |
 
 ## Contexto
 El negocio pide que el seguimiento de leads de campañas, captados por canales digitales y atendidos por bots de IA, sea **prioridad desde los primeros sprints**. Hasta ahora marketing estaba en la Fase 4 (Sprints 28–33, 2028) y el calendario de la Fase 1 (Sprints 1–14) está lleno con el camino crítico del POS.

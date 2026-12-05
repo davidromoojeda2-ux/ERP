@@ -8,6 +8,7 @@ ERP omnicanal para una tienda de tecnología en Perú. Fase 1: sistema interno (
 - `docs/03-plan-orquestacion.md`: streams, agentes, skills, definición de historia lista para agente.
 - `docs/04-direccion-visual-v2.md` y `prototipos-v2/`: diseño visual y prototipos (enlaces Figma en `docs/README.md`).
 - `docs/uml/`: diagramas PlantUML; regenera el SVG al editar uno.
+- **Lectura por índice:** no leas `docs/01` a `04` completos. Busca el ID con Grep en `docs/indice-spec.md` (o usa su mapa de secciones) y lee solo ese rango de líneas. Leer un documento entero solo vale para auditar su coherencia. Si cambias `docs/01` a `04` o `docs/adr/`, regenera el índice con `python tools/docs/generar_indice.py` en el mismo commit.
 
 ## Agentes (`.claude/agents/`) y skills (`.claude/skills/`)
 | Necesidad | Agente | Skills |
@@ -57,7 +58,7 @@ Una historia de punta a punta: `/historia <id>`.
 - Criterios Gherkin cubiertos por pruebas que pasan; comandos ejecutados y su salida en el PR.
 - Backend: `./gradlew test` con verificación de módulos. Web: `npm run lint`, `npm test`. App: `./gradlew testDebugUnitTest ktlintCheck detekt`.
 - Si se tocaron pantallas: `python tests/prototipos/verificar_prototipos.py` o la prueba de navegador equivalente.
-- Documentación y diagramas actualizados cuando cambia el comportamiento o el diseño.
+- Documentación y diagramas actualizados cuando cambia el comportamiento o el diseño; `python tools/docs/generar_indice.py --check` en verde.
 - Historia en commits atómicos con Conventional Commits, CI en verde (máximo dos intentos) y aviso enviado a `#techstore-avisos`.
 
 ## Entorno local
