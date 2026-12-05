@@ -112,7 +112,7 @@ No leas este índice completo ni los documentos completos:
 | 521–532 |   11.1 Buenas prácticas de código (RNF-23, RNF-24) |
 | 533–550 | 12. Registro de decisiones (ADRs a redactar en docs/adr/) |
 
-### `docs/03-plan-orquestacion.md` (323 líneas)
+### `docs/03-plan-orquestacion.md` (327 líneas)
 
 | Líneas | Sección |
 |---|---|
@@ -123,19 +123,19 @@ No leas este índice completo ni los documentos completos:
 | 83–102 |   3.2 Camino crítico de la Fase 1 |
 | 103–151 | 4. Definición de "historia lista para agente" |
 | 135–151 |   4.1 Especificación en el repositorio con Spec Kit (ADR-013) |
-| 152–270 | 5. Agentes y herramientas |
+| 152–274 | 5. Agentes y herramientas |
 | 154–172 |   5.1 Subagentes especializados (.claude/agents/) |
 | 173–190 |   5.2 Comandos/skills de andamiaje |
 | 191–199 |   5.3 Hooks y guardas automáticas (.claude/settings.json + CI) |
-| 200–206 |   5.3.1 Versionado y commits |
-| 207–211 |   5.3.2 Avisos |
-| 212–219 |   5.4 Servidores MCP útiles para el desarrollo |
-| 220–244 |   5.5 Orquestación de sesiones paralelas |
-| 245–270 |   5.6 Pruebas de navegador con Playwright (Python) |
-| 271–286 | 6. Aceleradores técnicos |
-| 287–299 | 7. Plan de arranque (Sprints 1–2) |
-| 300–313 | 8. Métricas de la orquestación |
-| 314–323 | 9. Riesgos de acelerar con agentes y cómo controlarlos |
+| 200–210 |   5.3.1 Versionado y commits |
+| 211–215 |   5.3.2 Avisos |
+| 216–223 |   5.4 Servidores MCP útiles para el desarrollo |
+| 224–248 |   5.5 Orquestación de sesiones paralelas |
+| 249–274 |   5.6 Pruebas de navegador con Playwright (Python) |
+| 275–290 | 6. Aceleradores técnicos |
+| 291–303 | 7. Plan de arranque (Sprints 1–2) |
+| 304–317 | 8. Métricas de la orquestación |
+| 318–327 | 9. Riesgos de acelerar con agentes y cómo controlarlos |
 
 ### `docs/04-direccion-visual-v2.md` (72 líneas)
 

@@ -15,6 +15,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - Índice generado de la especificación (`docs/indice-spec.md`, `tools/docs/generar_indice.py` con `--check`): los agentes buscan el ID o la sección y leen solo ese rango de líneas en lugar de los documentos completos, para ahorrar tokens.
 
 ### Cambiado
+- Regla de ramas: toda rama integrada en `main` se borra en local y en el remoto, junto con su worktree (`CLAUDE.md`, `docs/03` §5.3.1, `/historia`, `/revisar-consistencia`, `devops-agent`).
 - Diseño del sistema v1.5: Traefik reemplaza a Nginx; Dokploy gestiona staging y producción, con 2 réplicas del backend, segundo nodo antes del Sprint 33 y PostgreSQL gestionado (ADR-015).
 - MongoDB alojado en el VPS reemplaza a Redis para las sesiones del BFF y la caché de autorización (ADR-015); la vida máxima de 60 s se comprueba al leer, no con el índice TTL.
 - Las imágenes de contenedor se construyen solo en GitHub Actions y se publican en `ghcr.io`; Dokploy y el VPS solo las descargan por digest (ADR-015, `docs/02` §11).
