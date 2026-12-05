@@ -499,7 +499,7 @@ Para leer la definición: `Read` en la línea indicada (una fila de tabla o el t
 | `docs/adr/ADR-005-offline-first-operaciones-idempotentes.md` | ADR-005 App offline-first con sincronización por operacione… |
 | `docs/adr/ADR-006-voz-gramatica-local.md` | ADR-006 Comandos de voz con reconocimiento en el dispositiv… |
 | `docs/adr/ADR-007-ose-pse-contingencia.md` | ADR-007 Proveedor de comprobantes electrónicos (OSE/PSE) y… |
-| `docs/adr/ADR-008-primeng-libreria-ui.md` | ADR-008 PrimeNG como kit de componentes de la web, envuelto… |
+| `docs/adr/ADR-008-angular-material-libreria-ui.md` | ADR-008 Angular Material y Angular CDK como kit de componen… |
 | `docs/adr/ADR-009-esquema-por-modulo-postgresql.md` | ADR-009 Un esquema de PostgreSQL por módulo |
 | `docs/adr/ADR-010-estado-garantia-calculado-materializado.md` | ADR-010 Estado de la garantía calculado al leer y materiali… |
 | `docs/adr/ADR-011-remuneraciones-esquemas-politicas.md` | ADR-011 Remuneraciones: esquemas fijo, porcentaje o mixto… |
