@@ -1,5 +1,5 @@
 @startuml 14-despliegue-nube
-title TechStore - Despliegue en la nube propuesto (ADR-015, propuesta; sin servidor local en la tienda)
+title TechStore - Despliegue en la nube (ADR-015, aceptado; sin servidor local en la tienda)
 
 node "Sucursal (n)" as SUC {
   node "Tablet / handheld Android\n(offline-first: opera sin internet)" as DEV <<device>> {

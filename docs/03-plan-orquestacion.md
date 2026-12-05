@@ -37,7 +37,7 @@ techstore/
 │   └── CLAUDE.md
 ├── specs/                        una carpeta por historia: spec.md, plan.md, tasks.md (Spec Kit, §4.1)
 ├── prototipos-v2/                prototipos HTML/CSS v2 capturados a Figma
-├── infra/                        docker-compose, Keycloak realm export, Nginx, observabilidad
+├── infra/                        docker-compose, Keycloak realm export, Dokploy/Traefik, observabilidad
 ├── tests/                        pruebas de navegador con Playwright (Python): humo, E2E y capturas
 ├── tools/
 │   ├── notify/                   avisos a Slack y resumen de sprint

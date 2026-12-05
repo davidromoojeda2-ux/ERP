@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.3 (añade el motor de remuneraciones, la autenticación del vendedor en cada venta y la comisión ganada individual; en 1.3, perfiles configurables en `identity` (ADR-014), componentes reutilizables, buenas prácticas y el bloqueo del vendedor por caja) |
-| Fecha | 3 de diciembre de 2026 |
+| Versión | 1.5 (añade el motor de remuneraciones, la autenticación del vendedor en cada venta y la comisión ganada individual; en 1.3, perfiles configurables en `identity` (ADR-014), componentes reutilizables, buenas prácticas y el bloqueo del vendedor por caja; en 1.5, despliegue en la nube con Dokploy, Traefik con réplicas, base gestionada, MongoDB e imágenes construidas en GitHub (ADR-015)) |
+| Fecha | 4 de diciembre de 2026 |
 | Requisitos | `01-especificacion-tecnica.md` |
 | Diagramas | `uml/` (PlantUML) |
 
@@ -21,20 +21,21 @@
                                    │ HTTPS (OIDC tokens, mTLS opcional)
  Navegador (Angular ERP) ──HTTPS──▶│
                                    ▼
-             ┌───────────────── Nube (VPS Linux + Docker) ────────────────┐
-             │ Nginx (TLS, WAF, rate limit)                               │
+             ┌──────────── Nube (Dokploy + Docker; ADR-015) ──────────────┐
+             │ Traefik (TLS, balanceo, rate limit, WAF)                   │
              │   ├─ Keycloak (identidad, MFA)                             │
-             │   └─ techstore-backend (Spring Boot + Modulith)            │
+             │   ├─ ERP web (estáticos Angular)                           │
+             │   └─ techstore-backend × 2 réplicas (Spring Boot + Modulith)│
              │        ├─ BFF web (sesión) · API móvil · API sincronización │
              │        ├─ Módulos de dominio (hexagonal)                   │
-             │        └─ Jobs (garantías, outbox, OSE)                    │
-             │ PostgreSQL · MongoDB · MinIO · Prometheus/Grafana/Loki     │
+             │        └─ Jobs (garantías, outbox, OSE), bloqueo distrib.  │
+             │ PostgreSQL gestionado · MongoDB · MinIO · Prometheus/Grafana│
              └───────────────┬────────────────────────────────────────────┘
                              ▼
                  OSE/PSE (SUNAT) · pasarela · correo/WhatsApp · LLM (fase 2)
 ```
 
-Diagramas: contexto y componentes en `uml/02-componentes.puml`, despliegue en `uml/03-despliegue.puml`.
+Diagramas: contexto y componentes en `uml/02-componentes.puml`, despliegue en `uml/14-despliegue-nube.puml` (ADR-015; `uml/03-despliegue.puml` queda como antecedente). La tienda no tiene servidor: sin internet opera solo con la app.
 
 ### 1.1 Principios
 1. **Un solo backend con reglas de negocio**; web y app son clientes. La app replica solo lo necesario para operar sin conexión, y el servidor siempre revalida.
@@ -224,7 +225,7 @@ Diagrama: `uml/05-secuencia-venta-pos.puml`.
 - Cambiar la atribución de una venta confirmada requiere `sale_seller:change` (gerencia), motivo y aviso a los vendedores afectados; mueve la comisión con entradas negativas y positivas en el periodo actual.
 
 ### 3.4 Protección de datos y plataforma
-- TLS en todo; HSTS; cabeceras de seguridad en Nginx; rate limiting por IP y por usuario.
+- TLS en todo; HSTS; cabeceras de seguridad y rate limiting por IP y por usuario con middlewares de Traefik (ADR-015). El WAF va como plugin de Traefik o como servicio del proveedor; se elige en el Sprint 2.
 - Cifrado en reposo: disco del servidor, base local de la app con SQLCipher, backups cifrados.
 - Datos personales mínimos; consentimiento registrado (Ley 29733); enmascarado de DNI/teléfono en reportes para perfiles que no lo necesitan.
 - Sueldos y comisiones: columnas de montos cifradas a nivel de aplicación, acceso solo con permisos de `payroll:*` y auditoría de cada lectura de la liquidación.
@@ -243,7 +244,7 @@ Diagrama: `uml/05-secuencia-venta-pos.puml`.
 | 2. Tolerar | App Kotlin **offline-first**: lee siempre de la base local y sincroniza en segundo plano. | Cortes totales hasta 72 h. |
 | 3. Cumplir | Comprobantes de contingencia con numeración reservada y envío diferido a la OSE. | Obligación tributaria durante el corte (validar plazos y formato vigentes con el contador). |
 | 4. Recuperar | Sincronización idempotente, bandeja de conflictos, conciliación de caja. | Consistencia posterior. |
-| 5. Servidor central caído | Igual que nivel 2 para todas las sucursales; backend con health checks, reinicio automático, PITR y runbook de restauración (RTO 4 h). | Falla del VPS o del proveedor. |
+| 5. Servidor central caído | Igual que nivel 2 para todas las sucursales. En la nube: 2 réplicas del backend tras Traefik con rollback por health check y, antes del Sprint 33, un segundo nodo y PostgreSQL gestionado con alta disponibilidad (ADR-015). Se mantienen PITR y el runbook de restauración (RTO 4 h). | Falla de una réplica, de un nodo o del proveedor. |
 
 ### 4.2 Qué funciona sin conexión
 | Función | Sin conexión | Condición |
@@ -501,9 +502,11 @@ Botón "pulsar para hablar"
 ---
 
 ## 11. Despliegue, operación y calidad
-> Propuesta en revisión: ADR-015 cambia este apartado (Dokploy, Traefik con réplicas, segundo nodo, base gestionada y MongoDB en el VPS en lugar de Redis; diagrama `uml/14-despliegue-nube.puml`). Lo que sigue rige hasta que se acepte, salvo tres puntos que ya rigen por decisión del negocio: el reemplazo de Redis por MongoDB, la construcción de imágenes en GitHub y que la tienda no tiene servidor local (sin internet opera solo con la app; el nodo local queda diferido).
+Rige ADR-015 (aceptado el 2026-12-04); diagrama `uml/14-despliegue-nube.puml`.
 
-- **Entornos:** `dev` (Docker Compose local con Testcontainers), `staging` (VPS), `prod` (VPS). Base de datos de producción con réplica en caliente o servicio gestionado si el presupuesto lo permite.
+- **Entornos:** `dev` (Docker Compose local con Testcontainers y MongoDB), `staging` y `prod` como servidores remotos de Dokploy, cuyo panel corre en un VPS pequeño aparte.
+- **Producción:** Traefik como entrada (TLS, balanceo, rate limit) con 2 réplicas del backend desde el Sprint 2 y un segundo nodo en Docker Swarm antes del Sprint 33. PostgreSQL gestionado con alta disponibilidad o, si el presupuesto no alcanza, primario más réplica en caliente. MongoDB solo para sesiones del BFF y caché de autorización.
+- **Tienda:** sin servidor local. Sin internet opera solo con la app (§4.2). El nodo local de tienda es una opción diferida de ADR-015.
 - **CI/CD (GitHub Actions):** build + pruebas + verificación de módulos + análisis estático (SpotBugs/Detekt/ESLint) + escaneo de dependencias → imagen Docker → despliegue a staging automático → producción con aprobación manual.
   - Las imágenes se construyen solo en GitHub Actions y se publican en GitHub Container Registry (`ghcr.io`, privado). Ningún servidor construye imágenes: ni el VPS ni Dokploy.
   - Etiquetas: el SHA del commit, más `vX.Y.Z` en las versiones; nunca `latest`.
@@ -544,4 +547,4 @@ Botón "pulsar para hablar"
 | 012 | Autenticación del vendedor en cada venta con PIN propio (o biometría en su teléfono), verificación de un solo uso ligada al carrito y constancia firmada en contingencia | Propuesta |
 | 013 | [Desarrollo guiado por especificaciones con GitHub Spec Kit](adr/ADR-013-spec-driven-development-spec-kit.md) | Aceptada |
 | 014 | [Perfiles configurables con permisos por módulo y acción en `identity`; Keycloak solo autentica](adr/ADR-014-perfiles-configurables.md) | Aceptada |
-| 015 | [Despliegue en la nube con Dokploy y balanceo; la tienda opera sin internet solo con la app (nodo local diferido)](adr/ADR-015-despliegue-nube-dokploy.md) | Propuesta (gerencia) |
+| 015 | [Despliegue en la nube con Dokploy y balanceo; la tienda opera sin internet solo con la app (nodo local diferido)](adr/ADR-015-despliegue-nube-dokploy.md) | Aceptada |

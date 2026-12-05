@@ -10,10 +10,11 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - El Administrador puede designar a otros usuarios para administrar perfiles, por sucursal y sin escalada de privilegios (RF-SEC-20, RN-28).
 - Componentes reutilizables (`ui` en web, `:core:designsystem` en la app) y buenas prácticas de código con puertas de calidad en CI (RNF-23, RNF-24).
 - Agente `analista-requisitos` con las skills `/levantar-requisitos` (plan, mapa de interesados, cuestionario, guía de entrevista, taller, observación y acta de validación) y `/revisar-consistencia` (auditoría y normalización entre documentos).
-- ADR-015 (propuesta): despliegue en la nube con Dokploy, balanceo con Traefik y réplicas y base gestionada; diagrama `uml/14-despliegue-nube.puml`. Por decisión del negocio, la tienda no tiene servidor local: sin internet opera solo con la app, y el nodo local queda como opción diferida.
+- ADR-015 (aceptada el 2026-12-04): despliegue en la nube con Dokploy, balanceo con Traefik y réplicas y base gestionada; diagrama `uml/14-despliegue-nube.puml`, que reemplaza a `uml/03-despliegue.puml`. La tienda no tiene servidor local: sin internet opera solo con la app, y el nodo local queda como opción diferida. El ADR y el diagrama se renombraron de "despliegue-hibrido" a "despliegue-nube".
 - Agente `disenador-sistema` con la skill `/modelar-sistema` (dominio, datos, eventos, estados, secuencias y UML) y skill `/disenar-arquitectura` para el `arquitecto` (atributos de calidad, ADD, C4, riesgos y funciones de aptitud).
 
 ### Cambiado
+- Diseño del sistema v1.5: Traefik reemplaza a Nginx; Dokploy gestiona staging y producción, con 2 réplicas del backend, segundo nodo antes del Sprint 33 y PostgreSQL gestionado (ADR-015).
 - MongoDB alojado en el VPS reemplaza a Redis para las sesiones del BFF y la caché de autorización (ADR-015); la vida máxima de 60 s se comprueba al leer, no con el índice TTL.
 - Las imágenes de contenedor se construyen solo en GitHub Actions y se publican en `ghcr.io`; Dokploy y el VPS solo las descargan por digest (ADR-015, `docs/02` §11).
 - Documentación uniformizada: especificación v1.5, diseño v1.3 y plan de orquestación v1.1. "Perfil" reemplaza a "rol"; la autenticación del vendedor y la autorización de supervisor sin conexión pasan al Sprint 12 con la contingencia; el bloqueo del vendedor es por caja con sus eventos; mismos comandos de verificación (con detekt) en `CLAUDE.md`, agentes y plan; `/historia` trabaja desde `specs/`.

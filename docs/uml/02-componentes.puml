@@ -7,7 +7,7 @@ package "Clientes" {
   [App POS / inventario /\nproyecciones (Kotlin)] as APP
 }
 
-node "Nginx" as NGX
+node "Traefik\n(TLS, balanceo, rate limit; ADR-015)" as NGX
 
 component "Keycloak\n(OIDC, MFA)" as KC
 

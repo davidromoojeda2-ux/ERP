@@ -2,8 +2,9 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | Propuesta (validar con gerencia: licencia de Dokploy y presupuesto de alta disponibilidad). Ya están decididos por el negocio: el reemplazo de Redis por MongoDB en el VPS (2026-12-03), la construcción de las imágenes en GitHub (2026-12-04) y, por ahora, ningún servidor local en la tienda: sin internet, la tienda opera solo con la app (2026-12-04) |
-| Fecha | 2026-12-03 · actualizada 2026-12-04 |
+| Estado | **Aceptada** por el negocio el 2026-12-04 (opción E), con las condiciones de "Preguntas abiertas". Incluye las decisiones previas del negocio: MongoDB en lugar de Redis en el VPS (2026-12-03), imágenes construidas en GitHub (2026-12-04) y ningún servidor local en la tienda por ahora (2026-12-04) |
+| Fecha | Propuesta: 2026-12-03 · Aceptada: 2026-12-04 |
+| Archivo | Se llamaba `ADR-015-despliegue-hibrido-dokploy.md`; se renombró al dejar de ser híbrido. El diagrama `uml/14-despliegue-hibrido.puml` pasó a `uml/14-despliegue-nube.puml` |
 | Requisitos | RNF-04, RNF-05, RNF-07, RNF-08, RNF-10, RNF-11, RNF-22, RF-SEC-17, RF-OFF-01..10, ADR-005, ADR-009 |
 
 ## Contexto
@@ -69,7 +70,7 @@ Si no se decide, una falla del VPS detiene a todas las sucursales hasta 4 h (RTO
 | **E. Nube con alta disponibilidad (Dokploy, réplicas tras Traefik, base gestionada) + sin ERP web sin conexión: durante un corte, la tienda opera solo con la app** | Quita el punto único de falla y agrega balanceo; nada nuevo que comprar ni mantener en la tienda; usa la app offline-first ya diseñada (RF-OFF, ADR-005); sin sesión web sin conexión ni versiones distintas entre tiendas | Durante un corte no hay ERP web en la tienda: lo que solo existe en la web espera a que vuelva internet; el pedido del 3 de diciembre queda pendiente | Costo bajo a medio (segundo nodo en la nube y base gestionada); riesgo bajo |
 
 ## Decisión
-Se propone la **opción E**. La opción D queda diferida: su diseño de referencia está en "Opción diferida: nodo local de tienda", para retomarla sin rehacer el análisis.
+Se adopta la **opción E**. La opción D queda diferida: su diseño de referencia está en "Opción diferida: nodo local de tienda", para retomarla sin rehacer el análisis.
 
 ### Nube
 - **Dokploy** instalado en un VPS pequeño propio, solo como panel. Producción y staging son "servidores remotos" separados, como recomienda la documentación. Si el panel cae, las aplicaciones siguen corriendo y solo se detienen los despliegues; el panel se respalda a S3 con su respaldo programado.
@@ -149,10 +150,11 @@ Es el diseño de referencia para retomar la opción D. No rige.
 - **Requisitos y documentos que cambian** (primero la especificación, después el código; constitución I):
   - `docs/01`: ninguno. Se mantiene el supuesto §2.2 "Backend centralizado en la nube" y no se agrega RF-OFF-11.
   - `docs/02`: §1 y §3.4 (Traefik en lugar de Nginx) y §11 (Dokploy, réplicas, segundo nodo, base gestionada, MongoDB e imágenes en GitHub). §4 no cambia.
-  - `uml/03-despliegue.puml`: la propuesta está en `uml/14-despliegue-hibrido.puml` y lo reemplaza si se acepta.
+  - `uml/14-despliegue-nube.puml` reemplaza a `uml/03-despliegue.puml`, que queda como antecedente.
+  - `uml/02-componentes.puml`, el agente `devops-agent`, la skill `disenar-arquitectura` y el árbol de `docs/03` §2: Traefik y Dokploy en lugar de Nginx.
   - El calendario no cambia.
 - **Vigilar:**
-  - Qué funciones de Dokploy caen bajo la licencia DSAL: antes de aceptar, revisar la carpeta `/proprietary` y no depender de ellas sin acuerdo comercial.
+  - Qué funciones de Dokploy caen bajo la licencia DSAL: revisar la carpeta `/proprietary` antes de instalar Dokploy en el Sprint 2, y no depender de esas funciones sin acuerdo comercial.
   - Que MongoDB nunca quede expuesto fuera de la red interna y que nadie guarde en él datos de negocio.
   - Que ninguna regla dependa del índice TTL para la vida máxima de 60 s.
   - Cuánto duran los cortes reales por sucursal y qué tareas de la web quedan frenadas: es el dato para reabrir la opción D.
@@ -162,6 +164,10 @@ Es el diseño de referencia para retomar la opción D. No rige.
   - Los simulacros de corte de internet del POS de `docs/02` §4.6 se mantienen.
 - **Revisar:** al cierre del Sprint 2 (Dokploy, Traefik y réplicas), al cierre del Sprint 12 (si se retoma la opción D con los datos de la contingencia) y antes del Sprint 33 (segundo nodo y base con alta disponibilidad).
 
-## Preguntas abiertas
-1. ¿Presupuesto mensual para base gestionada con alta disponibilidad y un segundo nodo? Hay que cotizar con el proveedor del VPS.
-2. ¿Se usará alguna función de Dokploy bajo la licencia DSAL o Dokploy Cloud?
+## Preguntas abiertas (condiciones de la aceptación)
+No cambian la arquitectura, pero deben resolverse en el plazo indicado:
+
+| # | Pregunta | Quién | Plazo |
+|---|---|---|---|
+| 1 | ¿Presupuesto mensual para base gestionada con alta disponibilidad y un segundo nodo? Hay que cotizar con el proveedor del VPS | Gerencia | Antes del Sprint 33 |
+| 2 | ¿Se usará alguna función de Dokploy bajo la licencia DSAL o Dokploy Cloud? | `devops-agent` y gerencia | Antes de instalar Dokploy (Sprint 2) |
