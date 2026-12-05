@@ -22,20 +22,21 @@ cloud "Nube" as NUBE {
     node "erp-web (estáticos Angular)" as FE <<container>>
     node "backend réplica 1..n" as BE1 <<container>>
     node "keycloak" as KC <<container>>
-    node "mongodb\n(sesiones BFF y caché;\nreplica set de 3 antes del Sprint 33)" as RD <<container>>
+    database "PostgreSQL primario" as PG
+    node "mongodb\n(sesiones BFF y caché;\nreplica set de 3 antes del Sprint 14)" as RD <<container>>
   }
-  node "Producción - nodo 2 (Swarm, antes del Sprint 33)" as P2 {
+  node "Producción - nodo 2 (Swarm, antes del Sprint 14)" as P2 {
     node "traefik (balanceo)" as TR2 <<container>>
     node "backend réplica 1..n" as BE2 <<container>>
+    database "PostgreSQL réplica en caliente\n(se promueve por runbook)" as PGR
   }
   node "VPS staging" as STG
-  database "PostgreSQL gestionado HA\n(o primario + réplica)" as PG
   node "GitHub Container Registry\n(ghcr.io, privado)" as REG
   node "Observabilidad\n(Prometheus, Grafana, Loki, Tempo)" as OBS
 }
 
 cloud "IP flotante / balanceador del proveedor / DNS con failover" as LB
-cloud "S3 externo\n(respaldos BD y Dokploy)" as S3
+cloud "S3 externo (Backblaze B2)\n(respaldos BD y Dokploy)" as S3
 cloud "OSE · FCM · WhatsApp · correo · Slack" as EXT
 
 DEV -- PRN : Bluetooth / LAN
@@ -53,6 +54,7 @@ BE1 -- RD
 BE2 -- RD
 KC -- PG
 BE1 -- EXT
+PG -- PGR : replicación en streaming
 PG -- S3 : WAL / PITR
 DKP -- P1 : despliegue (SSH)
 DKP -- P2 : despliegue (SSH)

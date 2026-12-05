@@ -5,10 +5,10 @@
 | Estado | **Aceptada** por la persona responsable del proyecto el 2026-12-05, con dos agregados: un esquema propio para las tablas técnicas y el uso de índices, procedimientos almacenados y vistas para optimizar las consultas |
 | Fecha | Propuesta: 2026-12-04 · Aceptada: 2026-12-05 |
 | Requisitos | RNF-01, RNF-06, RNF-07, RNF-15, RNF-17; `docs/02` §2.4 |
-| Relacionados | ADR-001 (monolito modular), ADR-010 (estado de garantía materializado), ADR-015 (PostgreSQL gestionado, PITR), ADR-016 (esquema `marketing`) |
+| Relacionados | ADR-001 (monolito modular), ADR-010 (estado de garantía materializado), ADR-015 (PostgreSQL con réplica en caliente, PITR), ADR-016 (esquema `marketing`) |
 
 ## Contexto
-ADR-001 separa el backend en módulos que solo se comunican por su API pública o por eventos. `ApplicationModules.verify()` controla las dependencias en el código, pero no impide que un módulo lea o escriba las tablas de otro con SQL o con una entidad JPA mal ubicada. El negocio fijó PostgreSQL como base de datos (`docs/01` §1.3), y en la Fase 2 se agrega pgvector. Hay una sola base gestionada con PITR (RNF-07, ADR-015).
+ADR-001 separa el backend en módulos que solo se comunican por su API pública o por eventos. `ApplicationModules.verify()` controla las dependencias en el código, pero no impide que un módulo lea o escriba las tablas de otro con SQL o con una entidad JPA mal ubicada. El negocio fijó PostgreSQL como base de datos (`docs/01` §1.3), y en la Fase 2 se agrega pgvector. Hay una sola base, con réplica en caliente y PITR (RNF-07, ADR-015).
 
 Las consultas tienen metas de rendimiento: p95 < 300 ms en catálogo, stock y garantía con 50 usuarios (RNF-01), y crecen hasta 200 000 unidades serializadas (RNF-17). Kárdex valorizado, reportes y paneles agregan muchos datos.
 

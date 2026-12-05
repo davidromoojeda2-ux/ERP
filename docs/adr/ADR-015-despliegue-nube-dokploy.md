@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | **Aceptada** por el negocio el 2026-12-04 (opción E), con las condiciones de "Preguntas abiertas". Incluye las decisiones previas del negocio: MongoDB en lugar de Redis en el VPS (2026-12-03), imágenes construidas en GitHub (2026-12-04) y ningún servidor local en la tienda por ahora (2026-12-04) |
-| Fecha | Propuesta: 2026-12-03 · Aceptada: 2026-12-04 |
+| Estado | **Aceptada** por el negocio el 2026-12-04 (opción E), con las condiciones de "Preguntas abiertas". Incluye las decisiones previas del negocio: MongoDB en lugar de Redis en el VPS (2026-12-03), imágenes construidas en GitHub (2026-12-04) y ningún servidor local en la tienda por ahora (2026-12-04). La pregunta 1 se resolvió el 2026-12-05: alta disponibilidad propia desde la salida a producción del Sprint 14 (ver "Alta disponibilidad desde el Sprint 14") |
+| Fecha | Propuesta: 2026-12-03 · Aceptada: 2026-12-04 · Alta disponibilidad decidida: 2026-12-05 |
 | Archivo | Se llamaba `ADR-015-despliegue-hibrido-dokploy.md`; se renombró al dejar de ser híbrido. El diagrama `uml/14-despliegue-hibrido.puml` pasó a `uml/14-despliegue-nube.puml` |
 | Requisitos | RNF-04, RNF-05, RNF-07, RNF-08, RNF-10, RNF-11, RNF-22, RF-SEC-17, RF-OFF-01..10, ADR-005, ADR-009 |
 
@@ -67,7 +67,7 @@ Si no se decide, una falla del VPS detiene a todas las sucursales hasta 4 h (RTO
 | B. Nube con alta disponibilidad + ERP web como PWA sin conexión (IndexedDB en el navegador) | Sin hardware nuevo en la tienda | El navegador puede borrar su almacenamiento; datos personales en un perfil de navegador; cada PC con su propia copia; no arbitra entre la PC y las tablets | Bajo costo; riesgo medio de pérdida o fuga de datos |
 | C. Servidor completo por tienda como fuente de verdad, con la nube como consolidador | Cada tienda es autónoma | Replicación multimaestro de todos los módulos; conflictos en catálogo, precios, perfiles y comprobantes; N bases que respaldar y actualizar; choca con ADR-005 y ADR-009 | Costo y riesgo altos para un equipo pequeño |
 | D. Híbrido: nube con alta disponibilidad + nodo local por tienda que guarda los datos de la sucursal, sirve el ERP web y sincroniza con el protocolo de ADR-005 (**diferida**) | Cumple el pedido del 3 de diciembre; reutiliza el protocolo idempotente; el nodo arbitra entre las tablets con LAN sin internet | Un equipo más por tienda que mantener; sesión sin conexión en la web por diseñar; desfase de versiones entre nube y tiendas | Costo medio (mini PC con UPS por tienda); riesgo medio, acotado con un piloto |
-| **E. Nube con alta disponibilidad (Dokploy, réplicas tras Traefik, base gestionada) + sin ERP web sin conexión: durante un corte, la tienda opera solo con la app** | Quita el punto único de falla y agrega balanceo; nada nuevo que comprar ni mantener en la tienda; usa la app offline-first ya diseñada (RF-OFF, ADR-005); sin sesión web sin conexión ni versiones distintas entre tiendas | Durante un corte no hay ERP web en la tienda: lo que solo existe en la web espera a que vuelva internet; el pedido del 3 de diciembre queda pendiente | Costo bajo a medio (segundo nodo en la nube y base gestionada); riesgo bajo |
+| **E. Nube con alta disponibilidad (Dokploy, réplicas tras Traefik, base con alta disponibilidad) + sin ERP web sin conexión: durante un corte, la tienda opera solo con la app** | Quita el punto único de falla y agrega balanceo; nada nuevo que comprar ni mantener en la tienda; usa la app offline-first ya diseñada (RF-OFF, ADR-005); sin sesión web sin conexión ni versiones distintas entre tiendas | Durante un corte no hay ERP web en la tienda: lo que solo existe en la web espera a que vuelva internet; el pedido del 3 de diciembre queda pendiente | Costo bajo a medio (segundo nodo en la nube y réplica de la base); riesgo bajo |
 
 ## Decisión
 Se adopta la **opción E**. La opción D queda diferida: su diseño de referencia está en "Opción diferida: nodo local de tienda", para retomarla sin rehacer el análisis.
@@ -77,14 +77,46 @@ Se adopta la **opción E**. La opción D queda diferida: su diseño de referenci
 - **Traefik**, integrado en Dokploy, reemplaza a Nginx como proxy de entrada: TLS, enrutamiento y **balanceo de carga**. El límite de peticiones usa el middleware de Traefik. El filtro de ataques (WAF), que Nginx tenía previsto, se cubre con el plugin Coraza de Traefik y el OWASP Core Rule Set, gratuitos (ADR-018, decidido el 2026-12-05).
 - **Balanceo en dos pasos:**
   1. Desde el Sprint 2: el backend corre con **2 réplicas** tras Traefik en el nodo de producción. Cubre caídas y reinicios del proceso y permite desplegar sin cortar el servicio.
-  2. Antes de la salida a producción (Sprint 33): un **segundo nodo de producción** en clúster Docker Swarm. Los nodos se comunican por una red privada cifrada (WireGuard o Tailscale) y descargan las imágenes del registro externo GHCR (ver "Imágenes construidas en GitHub"). El tráfico entra por la IP flotante o el balanceador del proveedor, o en su defecto por un DNS con conmutación por error.
-- **PostgreSQL gestionado con alta disponibilidad** como opción por defecto, fuera de Swarm. Si el presupuesto no alcanza: un primario y una réplica en caliente con pgBackRest/WAL-G a S3. Se mantienen RPO ≤ 15 min y RTO ≤ 4 h (RNF-07).
+  2. Antes de la salida a producción del ERP 1.0 (Sprint 14): un **segundo nodo de producción** en clúster Docker Swarm. Los nodos se comunican por una red privada cifrada (WireGuard o Tailscale) y descargan las imágenes del registro externo GHCR (ver "Imágenes construidas en GitHub"). El tráfico entra por la IP flotante o el balanceador del proveedor, o en su defecto por un DNS con conmutación por error.
+- **PostgreSQL con alta disponibilidad propia:** un primario en un nodo y una réplica en caliente en el otro, con respaldos continuos a S3 (Backblaze B2). Reemplaza a la base gestionada que este ADR proponía por defecto; detalle en "Alta disponibilidad desde el Sprint 14". Se mantienen RPO ≤ 15 min y RTO ≤ 4 h (RNF-07).
 - **Requisitos para tener réplicas:**
   - El backend debe ser sin estado: sesión del BFF en MongoDB con Spring Session (ver "Sesiones y caché").
   - Las tareas programadas y el reenvío del outbox de Spring Modulith deben tener bloqueo distribuido (ShedLock o equivalente).
   - Cada réplica expone `/health` para el rollback automático.
   - Keycloak queda en 1 réplica en la Fase 1; pasa a 2 con su clúster cuando lo pida la disponibilidad medida.
 - **Observabilidad propia** (Prometheus, Grafana, Loki y Tempo), como ya prevé `docs/02` §11, porque el monitoreo de servidores remotos de Dokploy solo existe en su versión Cloud. Los avisos de despliegue de Dokploy van a Slack `#techstore-avisos`.
+
+### Alta disponibilidad desde el Sprint 14 (decidido el 2026-12-05)
+Resuelve la pregunta 1. La versión anterior ponía el segundo nodo y la base con alta disponibilidad "antes de la salida a producción (Sprint 33)", pero el ERP 1.0 sale a producción en el **Sprint 14** (05/07–16/07/2027, `docs/01` §7.2); el Sprint 33 es la integración de la versión 4.0. Con un solo servidor, una caída del ERP web de hasta 4 h (el RTO) bastaría para incumplir RNF-04: el 99,5 % del horario comercial (9:00–21:00) admite menos de 2 h sin servicio al mes. Las tablets seguirían vendiendo sin conexión (RNF-05), pero la web y los usuarios centrales no.
+
+**Qué se arma**, con el proveedor del VPS actual (Hostinger):
+- Dos servidores de producción de 16 GB de RAM (plan KVM 4) en clúster Docker Swarm, unidos por la red privada cifrada.
+- El backend repartido entre los dos, con Traefik en cada uno.
+- PostgreSQL primario en un servidor y réplica en caliente en el otro, por replicación en streaming. pgBackRest o WAL-G envían el WAL a Backblaze B2 (compatible con S3), y la restauración se prueba cada mes (RNF-07).
+- MongoDB como replica set de 3 miembros (ver "Sesiones y caché").
+
+**Si cae un servidor:**
+- Las réplicas del backend en el otro servidor siguen atendiendo y Traefik deja de enviar tráfico al caído.
+- PostgreSQL no conmuta solo. Con dos servidores, una promoción automática puede dejar dos primarios a la vez (*split brain*), y PostgreSQL no trae el mecanismo para detectar la caída del primario. La réplica se promueve con un procedimiento del runbook, con aviso a Slack `#techstore-avisos`. Meta: base de vuelta en 15 min o menos.
+- Swarm, y una conmutación automática de PostgreSQL si se agrega después (por ejemplo con Patroni), necesitan un tercer voto: con dos managers, la caída de uno deja al clúster sin quórum. El candidato es el servidor del panel, donde ya va el árbitro de MongoDB. Lo define `devops-agent` en el Sprint 12.
+
+**Costo cotizado el 2026-12-05** (USD al mes, sin impuestos, a precio de renovación; pagando 24 meses por adelantado, los dos primeros años cuestan menos):
+
+| Opción | Qué hay en producción | Costo al mes | Si cae el servidor |
+|---|---|---|---|
+| 1. Un servidor en el Sprint 14 y alta disponibilidad en el Sprint 33 | Un KVM 4 y respaldos en B2 con restauración probada | ~US$ 30 (~US$ 14 en promoción) | El ERP web cae hasta 4 h; una sola caída así incumple RNF-04 |
+| **2. Alta disponibilidad propia desde el Sprint 14 (elegida)** | Dos KVM 4, PostgreSQL primario y réplica en caliente, respaldos en B2 | ~US$ 59 (~US$ 27 en promoción) | El otro servidor sigue atendiendo; la base vuelve al promover la réplica |
+| 3. Base gestionada con alta disponibilidad | La opción 1 más PostgreSQL gestionado en otro proveedor | Desde ~US$ 130 (AWS, São Paulo) o ~US$ 290 (DigitalOcean) | Conmutación automática, pero la base queda en otro proveedor, lejos de los servidores |
+
+**Por qué ya no es la base gestionada:**
+- Hostinger no ofrece PostgreSQL gestionado; solo permite instalarlo en el propio VPS.
+- DigitalOcean: desde el 30/11/2026, los nodos de réplica solo están en la edición Advanced (US$ 130 al mes por nodo), y no tiene centros de datos en Sudamérica.
+- AWS RDS en São Paulo con réplica en otra zona ronda US$ 100 al mes sin almacenamiento. El dato sale de una tabla de terceros; hay que confirmarlo en la calculadora de AWS.
+- En los dos casos la base quedaría en otro proveedor: cada consulta sale a internet y suma latencia.
+
+**Compra:** la compra de los dos servidores se aprueba antes del Sprint 12 (07/06/2027), para armarlos y probarlos en los Sprints 12 y 13. Si no llega a tiempo, la salida del Sprint 14 queda en riesgo y se revisa con gerencia.
+
+Fuentes (consultadas el 2026-12-05): hostinger.com/pricing/vps-hosting; hostinger.com/vps/docker/postgresql; docs.digitalocean.com/products/databases/postgresql/details/pricing y …/how-to/add-standby-nodes; bytebase.com/dbcost/rds/instance/db.t4g.small; aws.amazon.com/rds/postgresql/pricing; backblaze.com/cloud-storage/pricing; docs.docker.com/engine/swarm/admin_guide (quórum de managers); postgresql.org/docs/current/warm-standby-failover.html.
 
 ### Imágenes construidas en GitHub (decidido el 2026-12-04)
 - **Dónde se construyen:** solo en GitHub Actions, tanto el backend como el ERP web. Ningún servidor construye imágenes: ni el panel Dokploy ni los nodos de producción o staging. Los servidores solo descargan y ejecutan.
@@ -108,7 +140,7 @@ Por decisión del negocio del 3 de diciembre de 2026, **MongoDB alojado en el VP
 - **Despliegue:** contenedor MongoDB gestionado por Dokploy en el VPS de producción y otro en staging. Escucha solo en la red interna de Docker, sin puerto publicado. Tiene autenticación SCRAM, un usuario por aplicación con el mínimo privilegio y TLS cuando cruce nodos. Los respaldos programados de Dokploy van a S3.
 - **Alta disponibilidad:**
   - Fase 1: una sola instancia.
-  - Antes del Sprint 33, con el segundo nodo: replica set de 3 miembros, como recomienda MongoDB, con keyfile entre miembros. Si solo hay dos nodos con datos, se agrega un único árbitro en el panel de Dokploy.
+  - Antes del Sprint 14, con el segundo nodo: replica set de 3 miembros, como recomienda MongoDB, con keyfile entre miembros. Si solo hay dos nodos con datos, se agrega un único árbitro en el panel de Dokploy.
   - Mientras haya una sola instancia, su caída cierra las sesiones web: los usuarios vuelven a iniciar sesión y la caché se reconstruye desde PostgreSQL. La app Android no usa MongoDB.
 - **Desarrollo:** el docker-compose local incluye MongoDB en lugar de Redis (`docs/03` §7, S1 d4–7).
 
@@ -139,35 +171,37 @@ Es el diseño de referencia para retomar la opción D. No rige.
 ## Consecuencias
 - **Más fácil:**
   - Desplegar sin cortar el servicio, con rollback por health check.
-  - Repartir la carga entre réplicas y sobrevivir a la caída de una réplica o, desde el Sprint 33, de un nodo.
+  - Repartir la carga entre réplicas y sobrevivir a la caída de una réplica o, desde el Sprint 14, de un servidor.
   - Gestionar despliegues, respaldos y avisos desde un solo panel.
   - Operar la tienda sin equipos nuevos: la contingencia queda en la app, como ya estaba diseñada.
 - **Más difícil:**
   - Durante un corte, la tienda no tiene ERP web.
   - Hacer el backend sin estado y con bloqueo distribuido.
+  - Operar la réplica de PostgreSQL por cuenta propia: replicación, respaldos a B2 y una promoción por runbook que exige a alguien disponible en horario comercial.
   - Operar un segundo motor de base de datos (MongoDB) junto a PostgreSQL: respaldos, actualizaciones, usuarios y, más adelante, su replica set.
   - Sostener las sesiones con una extensión de la comunidad (`mongo-spring-session`) en lugar de un módulo propio de Spring Session; hay que confirmar en el Sprint 2 que es compatible con la versión de Spring Boot elegida.
 - **Requisitos y documentos que cambian** (primero la especificación, después el código; constitución I):
   - `docs/01`: ninguno. Se mantiene el supuesto §2.2 "Backend centralizado en la nube" y no se agrega RF-OFF-11.
-  - `docs/02`: §1 y §3.4 (Traefik en lugar de Nginx) y §11 (Dokploy, réplicas, segundo nodo, base gestionada, MongoDB e imágenes en GitHub). §4 no cambia.
+  - `docs/02`: §1 y §3.4 (Traefik en lugar de Nginx) y §11 (Dokploy, réplicas, segundo nodo, base con alta disponibilidad, MongoDB e imágenes en GitHub). §4 no cambia.
   - `uml/14-despliegue-nube.puml` reemplaza a `uml/03-despliegue.puml`, que queda como antecedente.
   - `uml/02-componentes.puml`, el agente `devops-agent`, la skill `disenar-arquitectura` y el árbol de `docs/03` §2: Traefik y Dokploy en lugar de Nginx.
-  - El calendario no cambia.
+  - El calendario no cambia; desde el 2026-12-05, la salida del Sprint 14 requiere los dos servidores de producción (`docs/01` §7.2).
 - **Vigilar:**
   - Qué funciones de Dokploy caen bajo la licencia DSAL: revisar la carpeta `/proprietary` antes de instalar Dokploy en el Sprint 2, y no depender de esas funciones sin acuerdo comercial.
   - Que MongoDB nunca quede expuesto fuera de la red interna y que nadie guarde en él datos de negocio.
   - Que ninguna regla dependa del índice TTL para la vida máxima de 60 s.
   - Cuánto duran los cortes reales por sucursal y qué tareas de la web quedan frenadas: es el dato para reabrir la opción D.
 - **Plan de prueba:**
-  - Simulacro de caída de una réplica y de un nodo de producción.
+  - Simulacro de caída de una réplica y de un servidor de producción, con la promoción de la réplica de PostgreSQL, antes de la salida del Sprint 14.
+  - Restauración de PostgreSQL desde B2 a un punto en el tiempo, antes del Sprint 14 y después cada mes (RNF-07).
   - Prueba de carga con 2 réplicas (RNF-01).
   - Los simulacros de corte de internet del POS de `docs/02` §4.6 se mantienen.
-- **Revisar:** al cierre del Sprint 2 (Dokploy, Traefik y réplicas), al cierre del Sprint 12 (si se retoma la opción D con los datos de la contingencia) y antes del Sprint 33 (segundo nodo y base con alta disponibilidad).
+- **Revisar:** al cierre del Sprint 2 (Dokploy, Traefik y réplicas), al cierre del Sprint 12 (si se retoma la opción D con los datos de la contingencia) y al cierre del Sprint 13 (segundo servidor, réplica de PostgreSQL y simulacros, antes de la salida del Sprint 14).
 
 ## Preguntas abiertas (condiciones de la aceptación)
 No cambian la arquitectura, pero deben resolverse en el plazo indicado:
 
 | # | Pregunta | Quién | Plazo |
 |---|---|---|---|
-| 1 | ¿Presupuesto mensual para base gestionada con alta disponibilidad y un segundo nodo? Hay que cotizar con el proveedor del VPS | Gerencia | Antes del Sprint 33 |
+| 1 | ¿Presupuesto mensual para base gestionada con alta disponibilidad y un segundo nodo? **Resuelta el 2026-12-05:** alta disponibilidad propia desde el Sprint 14, unos US$ 59 al mes (ver "Alta disponibilidad desde el Sprint 14"). Falta aprobar la compra de los dos servidores | Gerencia | Compra aprobada antes del Sprint 12 |
 | 2 | ¿Se usará alguna función de Dokploy bajo la licencia DSAL o Dokploy Cloud? | `devops-agent` y gerencia | Antes de instalar Dokploy (Sprint 2) |
