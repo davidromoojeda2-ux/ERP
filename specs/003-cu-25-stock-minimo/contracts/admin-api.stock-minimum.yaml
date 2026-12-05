@@ -1,0 +1,404 @@
+# Propuesta de contrato para CU-25 (fragmento de contracts/openapi/admin-api.yaml).
+# contract-designer la incorpora al contrato del repositorio antes de implementar (constitución II).
+# Todas las operaciones van por el BFF web (sesión OIDC, CSRF) y verifican permiso y sucursal en la capa de aplicación.
+# Sucursal sin el permiso de lectura del recurso: 404 (se trata como inexistente, RN-23, CU-25-E7).
+# Con el permiso de lectura pero sin el de edición: 403 (CU-25-E2).
+# Escrituras: si el estado pedido ya es el vigente, responden 200 con el estado actual y sin evento; ese chequeo va
+# antes del de If-Match, así un reintento no da conflicto (research R5).
+openapi: 3.1.0
+info:
+  title: TechStore admin API - stock mínimo y avisos de stock bajo (CU-25)
+  version: 0.1.0-propuesta
+paths:
+  /inventory/branches/{branchId}/stock-minimums:
+    parameters:
+      - $ref: '#/components/parameters/BranchId'
+    get:
+      operationId: listStockMinimums
+      summary: Productos de la sucursal con disponible, mínimo, reposición y aviso abierto (FR-002, CU-25-E1, E2, E7).
+      description: >
+        Lista los productos activos con stock en algún almacén de la sucursal o con mínimo en ella (research R6).
+        Con q también encuentra productos activos del catálogo sin stock en la sucursal, para fijarles el mínimo.
+        Orden por defecto: primero los que tienen aviso abierto, luego por nombre.
+      x-permission: stock_minimum:view
+      parameters:
+        - { name: q, in: query, description: Busca en nombre o SKU, schema: { type: string, maxLength: 120 } }
+        - { name: categoryId, in: query, schema: { type: array, items: { type: string, format: uuid } } }
+        - { name: brandId, in: query, schema: { type: array, items: { type: string, format: uuid } } }
+        - name: filter
+          in: query
+          description: Filtros rápidos del prototipo; se combinan con Y.
+          schema: { type: array, items: { type: string, enum: [OPEN_ALERT, NO_MINIMUM, NOT_REPLENISHED] } }
+        - { name: page, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+        - { name: size, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
+      responses:
+        '200':
+          description: Página de productos con su mínimo.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StockMinimumPage' }
+        '404':
+          $ref: '#/components/responses/BranchNotFound'
+  /inventory/branches/{branchId}/stock-minimums/{productId}:
+    parameters:
+      - $ref: '#/components/parameters/BranchId'
+      - $ref: '#/components/parameters/ProductId'
+    get:
+      operationId: getStockMinimum
+      summary: Detalle del panel lateral con el desglose del disponible para el aviso (FR-003, CU-25-E13).
+      x-permission: stock_minimum:view
+      responses:
+        '200':
+          description: Mínimo, desglose y último cambio. Devuelve ETag con la versión (0 si el producto no tiene mínimo).
+          headers:
+            ETag: { schema: { type: string }, description: 'Versión, por ejemplo "3"' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StockMinimumDetail' }
+        '404':
+          description: code=BRANCH_NOT_FOUND o PRODUCT_NOT_FOUND (producto inexistente o inactivo).
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+    put:
+      operationId: setStockMinimum
+      summary: Fija o cambia el mínimo del producto en la sucursal y evalúa el aviso (FR-001, CU-25-E1, E3..E6).
+      x-permission: stock_minimum:edit
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StockMinimumInput' }
+      responses:
+        '200':
+          description: Mínimo guardado. alertChange indica si el aviso se abrió, se cerró o no cambió.
+          headers:
+            ETag: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StockMinimumChangeResult' }
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: code=BRANCH_NOT_FOUND o PRODUCT_NOT_FOUND.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: code=STOCK_MINIMUM_VERSION_CONFLICT con el valor vigente para mostrarlo (CU-25-E3).
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/VersionConflictProblem' }
+        '422':
+          description: code=STOCK_MINIMUM_INVALID (no es un entero mayor o igual que 0, CU-25-E4).
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/ValidationProblem' }
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+  /inventory/branches/{branchId}/stock-minimums/{productId}/stop-replenishment:
+    parameters:
+      - $ref: '#/components/parameters/BranchId'
+      - $ref: '#/components/parameters/ProductId'
+    post:
+      operationId: stopReplenishment
+      summary: Deja de reponer el producto en la sucursal y cierra su aviso abierto (FR-011, RN-42, CU-25-E26, E27, E29).
+      x-permission: stock_minimum:edit
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReasonInput' }
+      responses:
+        '200':
+          description: Reposición detenida (o ya lo estaba).
+          headers:
+            ETag: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StockMinimumChangeResult' }
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: code=BRANCH_NOT_FOUND o PRODUCT_NOT_FOUND.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: code=STOCK_MINIMUM_VERSION_CONFLICT.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/VersionConflictProblem' }
+        '422':
+          description: code=REASON_REQUIRED (sin motivo o con menos de 3 caracteres, CU-25-E29).
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/ValidationProblem' }
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+  /inventory/branches/{branchId}/stock-minimums/{productId}/resume-replenishment:
+    parameters:
+      - $ref: '#/components/parameters/BranchId'
+      - $ref: '#/components/parameters/ProductId'
+    post:
+      operationId: resumeReplenishment
+      summary: Reanuda la reposición y evalúa el aviso en ese momento (FR-011, CU-25-E28).
+      x-permission: stock_minimum:edit
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: Reposición reanudada (o ya lo estaba).
+          headers:
+            ETag: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StockMinimumChangeResult' }
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: code=BRANCH_NOT_FOUND o PRODUCT_NOT_FOUND.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: code=STOCK_MINIMUM_VERSION_CONFLICT.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/VersionConflictProblem' }
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+  /inventory/low-stock-alerts:
+    get:
+      operationId: listLowStockAlerts
+      summary: Avisos abiertos de las sucursales del usuario, de mayor a menor faltante (FR-010, CU-25-E23..E25).
+      description: >
+        Solo sucursales con stock_alert:view del usuario; un branchId ajeno se ignora como inexistente.
+        shortfall = minimum − available + 1 (unidades que faltan para superar el mínimo).
+        Orden: shortfall descendente, luego openedAt ascendente.
+      x-permission: stock_alert:view
+      parameters:
+        - { name: branchId, in: query, schema: { type: array, items: { type: string, format: uuid } } }
+        - { name: categoryId, in: query, schema: { type: array, items: { type: string, format: uuid } } }
+        - { name: brandId, in: query, schema: { type: array, items: { type: string, format: uuid } } }
+        - { name: q, in: query, description: Busca en nombre o SKU, schema: { type: string, maxLength: 120 } }
+        - { name: page, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+        - { name: size, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
+      responses:
+        '200':
+          description: Página de avisos abiertos.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LowStockAlertPage' }
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /inventory/branches/{branchId}/stale-stock:
+    parameters:
+      - $ref: '#/components/parameters/BranchId'
+    get:
+      operationId: listStaleStock
+      summary: Unidades y cantidades sin movimiento por más días que el plazo; solo consulta, sin avisos (FR-012, CU-25-E30..E33).
+      x-permission: stock_alert:view
+      parameters:
+        - { name: minDays, in: query, description: Plazo en días; por defecto el parámetro de la empresa (90), schema: { type: integer, minimum: 1, maximum: 3650 } }
+        - { name: warehouseId, in: query, schema: { type: string, format: uuid } }
+        - { name: q, in: query, description: Busca en nombre, SKU, serie o IMEI, schema: { type: string, maxLength: 120 } }
+        - { name: page, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+        - { name: size, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
+      responses:
+        '200':
+          description: Filas ordenadas de más a menos días sin movimiento.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StaleStockPage' }
+        '404':
+          $ref: '#/components/responses/BranchNotFound'
+components:
+  parameters:
+    BranchId:
+      { name: branchId, in: path, required: true, schema: { type: string, format: uuid } }
+    ProductId:
+      { name: productId, in: path, required: true, schema: { type: string, format: uuid } }
+    IfMatch:
+      name: If-Match
+      in: header
+      required: true
+      description: Versión del mínimo (ETag) para el control de edición concurrente; "0" si el producto no tenía mínimo.
+      schema: { type: string }
+  responses:
+    BranchNotFound:
+      description: code=BRANCH_NOT_FOUND (sucursal inexistente o sin el permiso de lectura del usuario).
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Forbidden:
+      description: code=FORBIDDEN (falta el permiso de la operación en la sucursal).
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    PreconditionRequired:
+      description: code=IF_MATCH_REQUIRED.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+  schemas:
+    ProductRef:
+      type: object
+      required: [productId, sku, name, trackingMode]
+      properties:
+        productId: { type: string, format: uuid }
+        sku: { type: string, example: SM-A556-256 }
+        name: { type: string, example: Samsung Galaxy A55 5G 256 GB }
+        brandName: { type: [string, 'null'], example: Samsung }
+        categoryName: { type: [string, 'null'], example: Celulares }
+        trackingMode: { type: string, enum: [NONE, SERIAL, IMEI] }
+    UserRef:
+      type: object
+      required: [userId, displayName]
+      properties:
+        userId: { type: string, format: uuid }
+        displayName: { type: string, example: Rosa Díaz }
+    StockMinimumItem:
+      type: object
+      required: [product, available, replenish, hasOpenAlert, version]
+      properties:
+        product: { $ref: '#/components/schemas/ProductRef' }
+        available: { type: integer, description: Disponible para el aviso (RN-41) }
+        minQty: { type: [integer, 'null'], minimum: 0, description: Nulo si no tiene mínimo }
+        replenish: { type: boolean }
+        hasOpenAlert: { type: boolean }
+        openAlertSince: { type: [string, 'null'], format: date-time }
+        version: { type: integer, minimum: 0 }
+    StockMinimumPage:
+      type: object
+      required: [items, page, size, totalItems]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/StockMinimumItem' } }
+        page: { type: integer }
+        size: { type: integer }
+        totalItems: { type: integer }
+    AvailableBreakdown:
+      type: object
+      description: Desglose del disponible para el aviso (FR-003); lo excluido se muestra aparte y no suma.
+      required: [storeQty, depositQty, separatedQty, available, excludedServiceQty, excludedShrinkageQty, reservedQty]
+      properties:
+        storeQty: { type: integer }
+        depositQty: { type: integer }
+        separatedQty: { type: integer }
+        available: { type: integer }
+        excludedServiceQty: { type: integer }
+        excludedShrinkageQty: { type: integer }
+        reservedQty: { type: integer }
+    StockMinimumDetail:
+      allOf:
+        - $ref: '#/components/schemas/StockMinimumItem'
+        - type: object
+          required: [breakdown, allowedActions]
+          properties:
+            breakdown: { $ref: '#/components/schemas/AvailableBreakdown' }
+            updatedBy: { oneOf: [ { $ref: '#/components/schemas/UserRef' }, { type: 'null' } ] }
+            updatedAt: { type: [string, 'null'], format: date-time }
+            allowedActions:
+              type: array
+              description: Acciones que el usuario puede hacer según sus permisos y el estado (la interfaz oculta las demás).
+              items: { type: string, enum: [SET_MINIMUM, STOP_REPLENISHMENT, RESUME_REPLENISHMENT] }
+    StockMinimumInput:
+      type: object
+      required: [minQty]
+      properties:
+        minQty: { type: integer, minimum: 0, maximum: 100000 }
+    ReasonInput:
+      type: object
+      required: [reason]
+      properties:
+        reason: { type: string, minLength: 3, maxLength: 300, example: Modelo descontinuado }
+    StockMinimumChangeResult:
+      type: object
+      required: [detail, alertChange]
+      properties:
+        detail: { $ref: '#/components/schemas/StockMinimumDetail' }
+        alertChange:
+          type: string
+          enum: [OPENED, CLOSED, UNCHANGED]
+          description: OPENED dispara el push según el horario (CU-25-E5, E28); CLOSED en E6 y E26.
+    LowStockAlert:
+      type: object
+      required: [alertId, branchId, branchName, product, available, minimum, shortfall, openedAt]
+      properties:
+        alertId: { type: string, format: uuid }
+        branchId: { type: string, format: uuid }
+        branchName: { type: string, example: Miraflores }
+        product: { $ref: '#/components/schemas/ProductRef' }
+        available: { type: integer, description: Disponible para el aviso actual }
+        minimum: { type: integer, description: Mínimo vigente }
+        shortfall: { type: integer, minimum: 1, description: Unidades que faltan para superar el mínimo }
+        openedAt: { type: string, format: date-time }
+    LowStockAlertPage:
+      type: object
+      required: [items, page, size, totalItems]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/LowStockAlert' } }
+        page: { type: integer }
+        size: { type: integer }
+        totalItems: { type: integer }
+    StaleStockRow:
+      type: object
+      required: [product, warehouseId, warehouseName, qty, lastMovementAt, idleDays]
+      properties:
+        product: { $ref: '#/components/schemas/ProductRef' }
+        unitId: { type: [string, 'null'], format: uuid, description: Solo en productos con serie o IMEI (una fila por unidad) }
+        serial: { type: [string, 'null'] }
+        imei: { type: [string, 'null'], example: '356789104523411' }
+        warehouseId: { type: string, format: uuid }
+        warehouseName: { type: string, example: Tienda Miraflores }
+        qty: { type: integer, minimum: 1, description: 1 por unidad serializada; la cantidad del almacén en productos sin serie }
+        lastMovementAt: { type: string, format: date-time }
+        lastMovementType: { type: [string, 'null'], example: Entrada por compra }
+        idleDays: { type: integer, example: 100 }
+    StaleStockPage:
+      type: object
+      required: [items, page, size, totalItems, minDays]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/StaleStockRow' } }
+        page: { type: integer }
+        size: { type: integer }
+        totalItems: { type: integer }
+        minDays: { type: integer, description: Plazo aplicado }
+        serializedUnits: { type: integer, description: Total de unidades con serie o IMEI en el resultado }
+        nonSerializedQty: { type: integer, description: Total de cantidades de productos sin serie en el resultado }
+    Problem:
+      type: object
+      description: RFC 9457 ProblemDetail con code estable.
+      required: [type, title, status, code]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        code: { type: string }
+    VersionConflictProblem:
+      allOf:
+        - $ref: '#/components/schemas/Problem'
+        - type: object
+          required: [current]
+          properties:
+            current: { $ref: '#/components/schemas/StockMinimumDetail' }
+    ValidationProblem:
+      allOf:
+        - $ref: '#/components/schemas/Problem'
+        - type: object
+          required: [errors]
+          properties:
+            errors:
+              type: array
+              items:
+                type: object
+                required: [field, code, message]
+                properties:
+                  field: { type: string, example: minQty }
+                  code: { type: string, example: NOT_A_NON_NEGATIVE_INTEGER }
+                  message: { type: string }
