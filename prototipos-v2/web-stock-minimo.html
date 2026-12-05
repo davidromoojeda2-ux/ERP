@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>Web, Stock mínimo y avisos de stock bajo (v2)</title>
+<link rel="stylesheet" href="styles.css">
+<!--
+  Prototipo de CU-25, Sprint 6 (specs/003-cu-25-stock-minimo). Una sola pantalla de 1440 × 900 con varias
+  vistas, elegidas con ?vista=<nombre> (lista al final de la página): Inventario › Stock mínimo, Stock bajo
+  y Sin movimiento. La interfaz oculta lo no permitido (data-perm) y el servidor decide.
+  Elemento propio: la regla de nivel de cada fila. La marca vertical es el mínimo (siempre al centro);
+  el relleno es el disponible para el aviso (tienda + depósito − separadas, RN-41). Amarillo = en el
+  mínimo o por debajo; rojo = sin stock.
+  Fuera de esta historia: la columna de sugerencia (RF-INV-11, Sprint 14) y el botón de borrador de OC
+  desde Stock bajo (RF-PUR-03, Sprint 7).
+-->
+<style>
+  [hidden] { display: none !important; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn--sm { font-size: 14px; padding: 7px 12px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* Riel: grupo de módulo con sus pantallas */
+  .rail__group { padding: 14px 20px 4px 16px; font-size: 13px; color: var(--rail-texto); }
+  a.rail__item { text-decoration: none; }
+  .rail__item--sub { gap: 26px; }
+  .rail__count { margin-left: auto; font: 600 13px/1 var(--cond); background: var(--etiqueta); color: var(--mascara-profunda); padding: 3px 6px; border-radius: 2px; }
+
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .pane { display: none; flex: 1; flex-direction: column; min-height: 0; }
+  .screen[data-pane="minimos"] .pane--minimos,
+  .screen[data-pane="bajo"] .pane--bajo,
+  .screen[data-pane="quietos"] .pane--quietos { display: flex; }
+
+  .head { display: flex; align-items: center; gap: 16px; padding: 26px 36px 16px; }
+  .head h1 { font: 700 34px/1 var(--cond); white-space: nowrap; }
+  .search { flex: 1; display: flex; align-items: center; gap: 10px; background: var(--papel); border: 2px solid var(--tinta); border-radius: 8px; padding: 0 14px; }
+  .search input { flex: 1; border: 0; background: none; padding: 10px 0; font-size: 17px; min-width: 0; }
+  .search input:focus { outline: none; }
+  .search:focus-within { outline: 2px solid var(--tinta); outline-offset: 2px; }
+
+  .summary { display: flex; align-items: baseline; gap: 32px; padding: 0 36px 14px; }
+  .lead { display: flex; align-items: baseline; gap: 14px; flex: none; }
+  .lead b { font: 700 56px/1 var(--cond); }
+  .lead p { width: 430px; font-size: 17px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 14px; color: var(--tinta-suave); }
+  .legend span { display: inline-flex; align-items: center; gap: 8px; }
+  .legend i { width: 10px; height: 10px; display: inline-block; }
+  .legend b { font: 600 16px/1 var(--cond); color: var(--tinta); }
+  .aside-note { font-size: 14px; color: var(--tinta-suave); max-width: 420px; }
+
+  .filters { display: flex; align-items: flex-end; gap: 14px; padding: 0 36px 14px; }
+  .fil { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 500; color: var(--tinta-suave); }
+  .sel { position: relative; display: block; }
+  .sel select { appearance: none; width: 100%; background: var(--papel); border: 1.5px solid var(--borde); border-radius: 8px; padding: 8px 34px 8px 12px; font-size: 15px; color: var(--tinta); }
+  .sel select:disabled { background: var(--antiestatica); }
+  .sel::after { content: ''; position: absolute; right: 14px; top: 50%; width: 7px; height: 7px; border-right: 2px solid var(--tinta); border-bottom: 2px solid var(--tinta); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+  .fil--suc { width: 190px; } .fil--cat { width: 180px; } .fil--marca { width: 160px; } .fil--ver { width: 220px; } .fil--plazo { width: 150px; } .fil--alm { width: 230px; }
+
+  /* Tablas */
+  .body { flex: 1; display: flex; min-height: 0; }
+  .table { flex: 1; border-top: 1px solid var(--borde); min-height: 0; overflow: hidden; }
+  .body .table { border-right: 1px solid var(--borde); }
+  .table__row { padding: 8px 24px 8px 36px; column-gap: 16px; }
+  .t-min .table__row { grid-template-columns: minmax(0, 1fr) 150px 84px 70px 150px; }
+  .t-bajo .table__row { grid-template-columns: minmax(0, 1fr) 230px 100px 90px 110px 210px; }
+  .t-quietos .table__row { grid-template-columns: minmax(0, 1fr) 110px 220px 230px 150px; }
+  .num-r { text-align: right; font: 600 17px/1.2 var(--cond); font-variant-numeric: tabular-nums; }
+  .table__row--head .num-r { font: 500 13px/1.2 var(--sans); }
+  .fila { cursor: pointer; }
+  .fila:hover { background: var(--antiestatica); }
+  .fila.table__row--sel:hover { background: var(--etiqueta-suave); }
+  .faltan { font: 600 17px/1.2 var(--cond); }
+
+  .estado--sobre { background: var(--mascara-suave); color: var(--mascara); }
+  .estado--aviso { background: var(--etiqueta); color: var(--mascara-profunda); }
+  .estado--sinmin { background: var(--papel); color: var(--tinta-suave); box-shadow: inset 0 0 0 1px var(--tinta-suave); }
+  .estado--off { background: var(--anulada); color: var(--tinta-suave); }
+
+  /* Regla de nivel: la marca es el mínimo, el relleno es el disponible */
+  .nivel { position: relative; height: 18px; }
+  .nivel__track { position: absolute; left: 0; right: 0; bottom: 3px; height: 8px; background: var(--antiestatica); }
+  .nivel__fill { position: absolute; left: 0; bottom: 3px; height: 8px; background: var(--mascara); }
+  .nivel__tick { position: absolute; bottom: 3px; width: 1px; height: 8px; background: var(--papel); }
+  .nivel__min { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1px; background: var(--tinta); }
+  .nivel--bajo .nivel__fill { background: var(--etiqueta); }
+  .nivel--cero .nivel__track { background: var(--falla-suave); }
+  .nivel--cero .nivel__min { background: var(--falla); }
+  .nivel--off .nivel__fill { background: var(--borde); }
+  .nivel--off .nivel__min { background: var(--tinta-suave); }
+  .nivel--grande { height: 26px; }
+  .nivel--grande .nivel__track, .nivel--grande .nivel__fill, .nivel--grande .nivel__tick { height: 12px; }
+  .nivel__pie { display: flex; justify-content: space-between; font: 500 12px/1.2 var(--cond); color: var(--tinta-suave); margin-top: 4px; }
+
+  /* Panel del producto seleccionado */
+  .side { width: 384px; flex: none; padding: 14px 28px 14px 24px; display: flex; flex-direction: column; gap: 10px; background: var(--papel); border-top: 1px solid var(--borde); }
+  .side h2 { font: 600 20px/1.2 var(--cond); }
+  .side__sku { font: 500 14px/1.2 var(--cond); color: var(--tinta-suave); margin-top: -8px; }
+  .calc { border-top: 1px solid var(--borde); }
+  .calc__row { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; font-size: 14px; }
+  .calc__row b { font: 600 16px/1.2 var(--cond); font-variant-numeric: tabular-nums; }
+  .calc__row--total { border-top: 1.5px solid var(--tinta); margin-top: 2px; padding-top: 6px; font-weight: 600; }
+  .calc__row--total b { font-size: 20px; }
+  .calc__fuera { font-size: 13px; color: var(--tinta-suave); padding-top: 4px; }
+  .campo { display: flex; flex-direction: column; gap: 5px; }
+  .campo__label { font-size: 14px; font-weight: 500; color: var(--tinta-suave); }
+  .campo__ayuda { font-size: 13px; color: var(--tinta-suave); }
+  .campo__error { font-size: 13px; color: var(--falla); font-weight: 500; }
+  .min-fila { display: flex; gap: 10px; align-items: stretch; }
+  .min-fila input { width: 110px; background: var(--papel); border: 1.5px solid var(--borde); border-radius: 8px; padding: 8px 12px; font: 600 20px/1.2 var(--cond); }
+  .min-fila input[aria-invalid="true"] { border-color: var(--falla); }
+  .min-ro { font: 700 28px/1 var(--cond); }
+  .nota { font-size: 13px; color: var(--tinta-suave); }
+  .aviso-box { font-size: 14px; padding: 8px 10px; background: var(--etiqueta-suave); box-shadow: inset 4px 0 0 var(--etiqueta); border-radius: 2px; }
+  .off-box { font-size: 14px; padding: 8px 10px; background: var(--antiestatica); box-shadow: inset 4px 0 0 var(--tinta-suave); border-radius: 2px; }
+  .side__acts { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
+
+  .banner { display: flex; align-items: flex-start; gap: 12px; padding: 8px 10px 8px 12px; border-radius: 2px; font-size: 14px; }
+  .banner--falla { background: var(--falla-suave); color: var(--falla); }
+
+  .foot { padding: 10px 36px; font-size: 14px; color: var(--tinta-suave); border-top: 1px solid var(--borde); background: var(--papel); }
+
+  .vacio { padding: 40px 36px; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; background: var(--papel); flex: 1; border-top: 1px solid var(--borde); }
+  .vacio h2 { font: 600 20px/1.2 var(--cond); }
+  .vacio p { max-width: 560px; color: var(--tinta-suave); }
+  .vacio--error h2 { color: var(--falla); }
+
+  /* Diálogo con motivo */
+  .scrim { position: absolute; inset: 0; background: rgba(26, 36, 33, .5); display: flex; align-items: center; justify-content: center; }
+  .dialog { width: 520px; background: var(--papel); border-radius: 2px; border-top: 6px solid var(--mascara); padding: 24px 28px; display: flex; flex-direction: column; gap: 14px; }
+  .dialog h2 { font: 700 28px/1.1 var(--cond); }
+  .dialog p { font-size: 15px; }
+  .dialog textarea { width: 100%; resize: none; background: var(--papel); border: 1.5px solid var(--borde); border-radius: 8px; padding: 9px 12px; font-size: 16px; line-height: 1.35; }
+  .dialog__acts { display: flex; gap: 10px; margin-top: 4px; }
+
+  /* Navegación del prototipo (fuera de la pantalla, no se captura) */
+  .proto { width: 1440px; padding: 16px 20px 28px; font-size: 14px; color: var(--mascara-profunda); }
+  .proto b { display: block; margin-bottom: 8px; }
+  .proto a { display: inline-block; margin: 0 14px 6px 0; }
+</style>
+<script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+</head>
+<body>
+<div class="screen screen--web" data-pane="minimos">
+  <nav class="rail" aria-label="Módulos">
+    <div class="rail__brand"><b>TechStore</b><span id="rail-sede">Sucursal Miraflores</span></div>
+    <div class="rail__item">Inicio</div>
+    <div class="rail__item">Catálogo</div>
+    <div class="rail__group">Inventario</div>
+    <div class="rail__item rail__item--sub">Existencias</div>
+    <a class="rail__item rail__item--sub" href="?vista=minimos" data-perm="stock_minimum:view" data-menu="minimos">Stock mínimo</a>
+    <a class="rail__item rail__item--sub" href="?vista=stock-bajo" data-perm="stock_alert:view" data-menu="bajo">Stock bajo <span class="rail__count" id="rail-count"></span></a>
+    <a class="rail__item rail__item--sub" href="?vista=sin-movimiento" data-perm="stock_alert:view" data-menu="quietos">Sin movimiento</a>
+    <div class="rail__item">Compras</div>
+    <div class="rail__item">Reportes</div>
+    <div class="rail__who"><b id="rail-nombre"></b><span id="rail-perfil"></span></div>
+  </nav>
+
+  <main class="main">
+    <!-- ===================== Stock mínimo (CU-25-E1..E7, E26..E29) ===================== -->
+    <section class="pane pane--minimos" aria-label="Stock mínimo">
+      <header class="head">
+        <h1>Stock mínimo</h1>
+        <label class="search">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--tinta)" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+          <span class="sr">Buscar por nombre o SKU</span>
+          <input id="m-q" type="search" placeholder="Busca por nombre o SKU" autocomplete="off">
+        </label>
+        <label class="fil fil--suc"><span class="sr">Sucursal</span>
+          <span class="sel"><select id="m-suc" aria-label="Sucursal"></select></span>
+        </label>
+      </header>
+
+      <div data-con-datos-min>
+        <section class="summary">
+          <div class="lead"><b id="m-lead-n"></b><p id="m-lead-txt"></p></div>
+          <div class="legend" id="m-legend"></div>
+        </section>
+        <div class="filters" role="search" aria-label="Filtros de stock mínimo">
+          <label class="fil fil--cat">Categoría
+            <span class="sel"><select id="m-cat"><option value="">Todas</option></select></span>
+          </label>
+          <label class="fil fil--marca">Marca
+            <span class="sel"><select id="m-marca"><option value="">Todas</option></select></span>
+          </label>
+          <label class="fil fil--ver">Mostrar
+            <span class="sel"><select id="m-ver">
+              <option value="">Todos los productos</option>
+              <option value="aviso">Solo con aviso abierto</option>
+              <option value="sinmin">Sin mínimo</option>
+              <option value="off">Sin reposición</option>
+            </select></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="body" data-con-datos-min>
+        <section class="table t-min" aria-label="Productos de la sucursal">
+          <div class="table__row table__row--head"><span>Producto</span><span>Nivel frente al mínimo</span><span class="num-r">Disponible</span><span class="num-r">Mínimo</span><span>Estado</span></div>
+          <div id="m-filas"></div>
+        </section>
+
+        <aside class="side" aria-label="Producto seleccionado" id="m-side">
+          <h2 id="s-nombre"></h2>
+          <div class="side__sku" id="s-sku"></div>
+          <div>
+            <div class="nivel nivel--grande" id="s-nivel"></div>
+            <div class="nivel__pie"><span>0</span><span id="s-pie-min"></span><span id="s-pie-tope"></span></div>
+          </div>
+          <div class="calc" aria-label="Cómo se calcula el disponible para el aviso" id="s-calc"></div>
+          <div class="banner banner--falla" id="s-conflicto" role="alert" hidden><p>Rosa Díaz guardó 8 a las 10:42, mientras editabas. Revisa el valor antes de guardar.</p></div>
+          <form class="campo" id="s-form" novalidate data-perm="stock_minimum:edit">
+            <label class="campo__label" for="s-min">Mínimo en <span class="s-suc"></span></label>
+            <div class="min-fila">
+              <input id="s-min" type="text" inputmode="numeric" autocomplete="off" aria-describedby="s-min-ayuda s-min-error">
+              <button class="btn btn--pri" type="submit">Guardar mínimo</button>
+            </div>
+            <span class="campo__error" id="s-min-error" hidden>Escribe un número entero de 0 o más.</span>
+            <span class="campo__ayuda" id="s-min-ayuda">Con 0, el producto no avisa en esta sucursal.</span>
+          </form>
+          <div class="campo" id="s-ro" data-sin-perm="stock_minimum:edit">
+            <span class="campo__label">Mínimo en <span class="s-suc"></span></span>
+            <span class="min-ro" id="s-min-ro"></span>
+          </div>
+          <div id="s-estado"></div>
+          <p class="nota" id="s-ultimo"></p>
+          <div class="side__acts" data-perm="stock_minimum:edit">
+            <button class="btn btn--sec btn--block" type="button" id="s-reponer"></button>
+          </div>
+        </aside>
+      </div>
+
+      <div class="vacio vacio--error" data-error-min hidden>
+        <h2>No se pudo cargar el stock de Miraflores</h2>
+        <p>El servidor no respondió a tiempo. Tus mínimos no cambiaron. Revisa tu conexión y vuelve a intentarlo.</p>
+        <button class="btn btn--pri" type="button" data-ir="minimos">Reintentar</button>
+      </div>
+      <footer class="foot" id="m-foot" data-con-datos-min></footer>
+    </section>
+
+    <!-- ===================== Stock bajo (CU-25-E23..E25) ===================== -->
+    <section class="pane pane--bajo" aria-label="Stock bajo">
+      <header class="head">
+        <h1>Stock bajo</h1>
+        <label class="search">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--tinta)" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+          <span class="sr">Buscar por nombre o SKU</span>
+          <input id="b-q" type="search" placeholder="Busca por nombre o SKU" autocomplete="off">
+        </label>
+        <label class="fil fil--suc"><span class="sr">Sucursal</span>
+          <span class="sel"><select id="b-suc" aria-label="Sucursal"></select></span>
+        </label>
+      </header>
+      <section class="summary">
+        <div class="lead"><b id="b-lead-n"></b><p id="b-lead-txt"></p></div>
+        <p class="aside-note" id="b-nota">El aviso se cierra solo cuando el disponible supera el mínimo. Recibes un push cuando se abre (de 08:00 a 21:00) y un resumen por correo a las 08:00.</p>
+      </section>
+      <div class="filters" role="search" aria-label="Filtros de stock bajo" data-con-datos-bajo>
+        <label class="fil fil--cat">Categoría
+          <span class="sel"><select id="b-cat"><option value="">Todas</option></select></span>
+        </label>
+        <label class="fil fil--marca">Marca
+          <span class="sel"><select id="b-marca"><option value="">Todas</option></select></span>
+        </label>
+      </div>
+      <section class="table t-bajo" aria-label="Productos con aviso abierto" data-con-datos-bajo>
+        <div class="table__row table__row--head"><span>Producto</span><span>Nivel frente al mínimo</span><span class="num-r">Disponible</span><span class="num-r">Mínimo</span><span class="num-r">Faltan para superarlo</span><span>Aviso abierto</span></div>
+        <div id="b-filas"></div>
+      </section>
+      <div class="vacio" data-vacio-bajo hidden>
+        <h2 id="b-vacio-t"></h2>
+        <p>Cuando un producto llegue a su mínimo, aparecerá aquí y quienes reciben los avisos de la sucursal tendrán un push.</p>
+      </div>
+      <footer class="foot" id="b-foot" data-con-datos-bajo></footer>
+    </section>
+
+    <!-- ===================== Sin movimiento (CU-25-E30..E33) ===================== -->
+    <section class="pane pane--quietos" aria-label="Sin movimiento">
+      <header class="head">
+        <h1>Sin movimiento</h1>
+        <label class="search">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--tinta)" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+          <span class="sr">Buscar por nombre, serie o IMEI</span>
+          <input id="q-q" type="search" placeholder="Busca por nombre, serie o IMEI" autocomplete="off">
+        </label>
+        <label class="fil fil--suc"><span class="sr">Sucursal</span>
+          <span class="sel"><select id="q-suc" aria-label="Sucursal"></select></span>
+        </label>
+      </header>
+      <section class="summary">
+        <div class="lead"><b id="q-lead-n"></b><p id="q-lead-txt"></p></div>
+        <p class="aside-note">Es una consulta: este listado no envía avisos.</p>
+      </section>
+      <div class="filters" role="search" aria-label="Filtros de sin movimiento">
+        <label class="fil fil--plazo">Sin moverse hace más de
+          <span class="sel"><select id="q-plazo">
+            <option value="30">30 días</option><option value="60">60 días</option><option value="90">90 días</option><option value="180">180 días</option>
+          </select></span>
+        </label>
+        <label class="fil fil--alm">Almacén
+          <span class="sel"><select id="q-alm"><option value="">Todos los de la sucursal</option></select></span>
+        </label>
+      </div>
+      <section class="table t-quietos" aria-label="Unidades y productos sin movimiento" data-con-datos-q>
+        <div class="table__row table__row--head"><span>Producto</span><span class="num-r">Cantidad</span><span>Almacén</span><span>Último movimiento</span><span class="num-r">Días sin moverse</span></div>
+        <div id="q-filas"></div>
+      </section>
+      <div class="vacio" data-vacio-q hidden>
+        <h2 id="q-vacio-t"></h2>
+        <p>Prueba con un plazo más corto o con otro almacén.</p>
+      </div>
+      <footer class="foot" id="q-foot" data-con-datos-q></footer>
+    </section>
+  </main>
+
+  <div class="scrim" id="dlg" hidden>
+    <form class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-t" id="dlg-form" novalidate>
+      <h2 id="dlg-t"></h2>
+      <p id="dlg-txt"></p>
+      <label class="campo"><span class="campo__label">Motivo</span>
+        <textarea rows="3" maxlength="300" id="dlg-motivo" placeholder="Por ejemplo, modelo descontinuado por la marca"></textarea>
+        <span class="campo__ayuda">Obligatorio. Queda en la auditoría con tu nombre y la hora.</span>
+      </label>
+      <div class="dialog__acts">
+        <button class="btn btn--pri" type="submit" id="dlg-ok" disabled>Dejar de reponer</button>
+        <button class="btn btn--sec" type="button" id="dlg-cancel">Cancelar</button>
+      </div>
+    </form>
+  </div>
+  <div class="sr" aria-live="polite" id="vivo"></div>
+</div>
+
+<nav class="proto" aria-label="Vistas del prototipo">
+  <b>Vistas del prototipo (CU-25, Sprint 6)</b>
+  <div id="proto-links"></div>
+</nav>
+
+<script>
+// ---------- Datos de ejemplo (spec 003; hoy = 20/03/2027 11:20, America/Lima) ----------
+const HOY = '2027-03-20';
+const SUCURSALES = { MIR: 'Miraflores', SIS: 'San Isidro' };
+// disp = disponible para el aviso (tienda + depósito − separadas). El desglose explica FR-003.
+const STOCK = {
+  MIR: [
+    { sku: 'SM-A556-256', nombre: 'Samsung Galaxy A55 5G 256 GB', cat: 'Celulares', marca: 'Samsung', tienda: 3, deposito: 2, separadas: 1, servicio: 3, carrito: 1, min: 5, repone: true, aviso: '2027-03-16 10:15', ultimo: 'Jorge Ramos, 02/03/2027 09:12' },
+    { sku: 'EP-TA800', nombre: 'Cargador Samsung 25 W USB-C', cat: 'Accesorios', marca: 'Samsung', tienda: 4, deposito: 3, separadas: 0, servicio: 0, carrito: 0, min: 10, repone: true, aviso: '2027-03-15 18:40', ultimo: 'Jorge Ramos, 02/03/2027 09:14' },
+    { sku: 'IP15-128-NG', nombre: 'iPhone 15 128 GB negro', cat: 'Celulares', marca: 'Apple', tienda: 2, deposito: 0, separadas: 0, servicio: 1, carrito: 0, min: 3, repone: true, aviso: '2027-03-14 09:05', ultimo: 'Rosa Díaz, 28/02/2027 17:30' },
+    { sku: 'JBL-T520BT', nombre: 'Audífonos JBL Tune 520BT', cat: 'Audio', marca: 'JBL', tienda: 0, deposito: 0, separadas: 0, servicio: 0, carrito: 0, min: 4, repone: true, aviso: '2027-03-12 16:30', ultimo: 'Jorge Ramos, 01/03/2027 10:02' },
+    { sku: 'MOTO-G84-256', nombre: 'Motorola G84 256 GB', cat: 'Celulares', marca: 'Motorola', tienda: 3, deposito: 2, separadas: 0, servicio: 0, carrito: 2, min: 5, repone: true, aviso: '2027-03-18 22:10', agrupado: '19/03 08:00', ultimo: 'Jorge Ramos, 02/03/2027 09:20' },
+    { sku: 'MBA-M3-13', nombre: 'MacBook Air M3 13"', cat: 'Laptops', marca: 'Apple', tienda: 1, deposito: 0, separadas: 0, servicio: 0, carrito: 0, min: 1, repone: true, aviso: '2027-03-19 11:02', ultimo: 'Rosa Díaz, 28/02/2027 17:41' },
+    { sku: 'RN13P-256', nombre: 'Xiaomi Redmi Note 13 Pro', cat: 'Celulares', marca: 'Xiaomi', tienda: 5, deposito: 4, separadas: 0, servicio: 0, carrito: 1, min: 6, repone: true, ultimo: 'Jorge Ramos, 02/03/2027 09:25' },
+    { sku: 'LNV-SLIM5-I5', nombre: 'Lenovo IdeaPad Slim 5 i5', cat: 'Laptops', marca: 'Lenovo', tienda: 1, deposito: 2, separadas: 0, servicio: 1, carrito: 0, min: 2, repone: true, ultimo: 'Rosa Díaz, 28/02/2027 17:44' },
+    { sku: 'FND-S21-SIL', nombre: 'Funda Galaxy S21 silicona', cat: 'Accesorios', marca: 'Samsung', tienda: 0, deposito: 0, separadas: 0, servicio: 0, carrito: 0, min: 2, repone: false, motivoOff: 'Modelo descontinuado', ultimo: 'Jorge Ramos, 10/03/2027 15:05' },
+    { sku: 'LOG-M185', nombre: 'Mouse Logitech M185', cat: 'Accesorios', marca: 'Logitech', tienda: 8, deposito: 6, separadas: 0, servicio: 0, carrito: 0, min: null, repone: true, ultimo: 'Sin cambios' },
+  ],
+  SIS: [
+    { sku: 'SM-A556-256', nombre: 'Samsung Galaxy A55 5G 256 GB', cat: 'Celulares', marca: 'Samsung', tienda: 6, deposito: 4, separadas: 0, servicio: 0, carrito: 0, min: 5, repone: true, ultimo: 'Jorge Ramos, 02/03/2027 09:30' },
+    { sku: 'EP-TA800', nombre: 'Cargador Samsung 25 W USB-C', cat: 'Accesorios', marca: 'Samsung', tienda: 9, deposito: 10, separadas: 0, servicio: 0, carrito: 0, min: 10, repone: true, ultimo: 'Jorge Ramos, 02/03/2027 09:31' },
+    { sku: 'FND-S21-SIL', nombre: 'Funda Galaxy S21 silicona', cat: 'Accesorios', marca: 'Samsung', tienda: 3, deposito: 2, separadas: 0, servicio: 0, carrito: 0, min: 2, repone: true, ultimo: 'Jorge Ramos, 02/03/2027 09:33' },
+    { sku: 'LOG-M185', nombre: 'Mouse Logitech M185', cat: 'Accesorios', marca: 'Logitech', tienda: 5, deposito: 0, separadas: 0, servicio: 0, carrito: 0, min: null, repone: true, ultimo: 'Sin cambios' },
+  ],
+};
+const ALMACENES = { MIR: ['Tienda Miraflores', 'Depósito Miraflores', 'Servicio técnico Miraflores'], SIS: ['Tienda San Isidro', 'Depósito San Isidro'] };
+// Sin movimiento: unidades con serie (una fila por unidad) y productos sin serie (cantidad por almacén)
+const QUIETOS = {
+  MIR: [
+    { nombre: 'Samsung Galaxy A55 5G 256 GB', id: 'IMEI 356789104523411', cant: 1, alm: 'Tienda Miraflores', ultimo: '2026-12-10', tipo: 'Entrada por compra' },
+    { nombre: 'Samsung Galaxy A55 5G 256 GB', id: 'IMEI 356789104523429', cant: 1, alm: 'Tienda Miraflores', ultimo: '2027-02-15', tipo: 'Transferencia recibida' },
+    { nombre: 'Cargador Samsung 25 W USB-C', id: 'Sin serie', cant: 30, alm: 'Depósito Miraflores', ultimo: '2026-11-20', tipo: 'Entrada por compra' },
+    { nombre: 'iPhone 13 128 GB azul', id: 'IMEI 353912110987654', cant: 1, alm: 'Tienda Miraflores', ultimo: '2026-10-02', tipo: 'Devolución de cliente' },
+    { nombre: 'Funda Galaxy S21 silicona', id: 'Sin serie', cant: 12, alm: 'Depósito Miraflores', ultimo: '2026-08-15', tipo: 'Ajuste de conteo' },
+    { nombre: 'Lenovo IdeaPad Slim 5 i5', id: 'Serie PF4X8K2M', cant: 1, alm: 'Depósito Miraflores', ultimo: '2026-11-28', tipo: 'Transferencia recibida' },
+    { nombre: 'Huawei Watch Fit 3', id: 'Serie 2KR8X91QAB', cant: 1, alm: 'Tienda Miraflores', ultimo: '2027-01-05', tipo: 'Entrada por compra' },
+    { nombre: 'Teclado Logitech K380', id: 'Sin serie', cant: 6, alm: 'Tienda Miraflores', ultimo: '2027-01-10', tipo: 'Entrada por compra' },
+  ],
+  SIS: [],
+};
+
+// ---------- Permisos (ADR-014; docs/02 §3.2) ----------
+const PERFILES = {
+  comprador: { nombre: 'Jorge Ramos', perfil: 'Comprador', sede: 'Miraflores y San Isidro', sucursales: ['MIR', 'SIS'],
+    permisos: ['stock_minimum:view', 'stock_minimum:edit', 'stock_alert:view', 'stock_alert:receive'] },
+  almacenero: { nombre: 'Pedro Huamán', perfil: 'Almacenero, Miraflores', sede: 'Sucursal Miraflores', sucursales: ['MIR'],
+    permisos: ['stock_minimum:view', 'stock_alert:view'] },
+  supervisora: { nombre: 'Lucía Torres', perfil: 'Supervisora, Miraflores', sede: 'Sucursal Miraflores', sucursales: ['MIR'],
+    permisos: ['stock_alert:view', 'stock_alert:receive'] },
+};
+
+// ---------- Vistas del prototipo ----------
+const VISTAS = {
+  'minimos': { pane: 'minimos', sel: 'SM-A556-256', titulo: 'Stock mínimo' },
+  'minimos-almacenero': { pane: 'minimos', perfil: 'almacenero', sel: 'SM-A556-256', titulo: 'Stock mínimo, almacenero (solo consulta)' },
+  'minimos-conflicto': { pane: 'minimos', sel: 'SM-A556-256', conflicto: true, titulo: 'Mínimo con conflicto de edición' },
+  'minimos-valor-invalido': { pane: 'minimos', sel: 'SM-A556-256', invalido: '2.5', titulo: 'Mínimo con valor no válido' },
+  'minimos-sin-reposicion': { pane: 'minimos', sel: 'FND-S21-SIL', titulo: 'Producto sin reposición' },
+  'minimos-dejar-de-reponer': { pane: 'minimos', sel: 'JBL-T520BT', dialogo: true, titulo: 'Diálogo dejar de reponer' },
+  'minimos-error': { pane: 'minimos', error: true, titulo: 'Stock mínimo con error de carga' },
+  'stock-bajo': { pane: 'bajo', perfil: 'supervisora', titulo: 'Stock bajo, supervisora' },
+  'stock-bajo-comprador': { pane: 'bajo', titulo: 'Stock bajo, comprador' },
+  'stock-bajo-vacio': { pane: 'bajo', suc: 'SIS', titulo: 'Stock bajo sin avisos (San Isidro)' },
+  'sin-movimiento': { pane: 'quietos', titulo: 'Sin movimiento, 90 días' },
+  'sin-movimiento-60': { pane: 'quietos', plazo: 60, titulo: 'Sin movimiento, 60 días' },
+  'sin-movimiento-vacio': { pane: 'quietos', suc: 'SIS', titulo: 'Sin movimiento vacío (San Isidro)' },
+};
+const pedida = new URLSearchParams(location.search).get('vista');
+const VISTA = VISTAS[pedida] ? pedida : 'minimos';
+const cfg = VISTAS[VISTA];
+const PERFIL = cfg.perfil || 'comprador';
+const yo = PERFILES[PERFIL];
+const screen = document.querySelector('.screen');
+Object.assign(screen.dataset, { pane: cfg.pane, vistaStock: VISTA, perfil: PERFIL, hoy: HOY });
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const ir = (v) => { location.search = `?vista=${v}`; };
+const vivo = (t) => { $('#vivo').textContent = t; };
+
+// ---------- Utilidades ----------
+const dia = (iso) => { const [y, m, d] = iso.slice(0, 10).split('-').map(Number); return Date.UTC(y, m - 1, d) / 864e5; };
+const dmy = (iso) => iso.slice(0, 10).split('-').reverse().join('/');
+const dm = (iso) => dmy(iso).slice(0, 5);
+const hora = (iso) => iso.slice(11, 16);
+const sinTildes = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '');
+const norm = (s) => sinTildes(s).toLowerCase();
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+const disp = (p) => p.tienda + p.deposito - p.separadas;          // FR-003, RN-41
+const conMin = (p) => p.min !== null && p.min > 0;
+const debeAvisar = (p) => conMin(p) && p.repone && disp(p) <= p.min; // FR-004
+const faltan = (p) => p.min - disp(p) + 1;                           // unidades para superar el mínimo
+const estadoDe = (p) => !p.repone ? 'off' : !conMin(p) ? 'sinmin' : p.aviso ? 'aviso' : 'sobre';
+
+// ---------- Perfil y permisos en la interfaz ----------
+$('#rail-nombre').textContent = yo.nombre;
+$('#rail-perfil').textContent = yo.perfil;
+$('#rail-sede').textContent = yo.sede;
+const puede = (perm) => yo.permisos.includes(perm);
+$$('[data-perm]').forEach((el) => { el.hidden = !puede(el.dataset.perm); });
+$$('[data-sin-perm]').forEach((el) => { el.hidden = puede(el.dataset.sinPerm); });
+$$('[data-menu]').forEach((el) => {
+  const on = el.dataset.menu === cfg.pane;
+  el.classList.toggle('rail__item--on', on);
+  if (on) el.setAttribute('aria-current', 'page');
+});
+let SUC = cfg.suc || yo.sucursales[0];
+['#m-suc', '#b-suc', '#q-suc'].forEach((id) => {
+  const s = $(id);
+  s.innerHTML = yo.sucursales.map((k) => `<option value="${k}">${SUCURSALES[k]}</option>`).join('');
+  s.value = SUC;
+  s.disabled = yo.sucursales.length < 2;
+  s.addEventListener('change', () => { SUC = s.value; pintar(); });
+});
+$('#rail-count').textContent = STOCK.MIR.filter((p) => p.aviso).length;
+const opciones = (id, campo) => {
+  const valores = [...new Set(Object.values(STOCK).flat().map((p) => p[campo]))].sort();
+  $(id).insertAdjacentHTML('beforeend', valores.map((v) => `<option>${esc(v)}</option>`).join(''));
+};
+['#m-cat', '#b-cat'].forEach((id) => opciones(id, 'cat'));
+['#m-marca', '#b-marca'].forEach((id) => opciones(id, 'marca'));
+
+// ---------- Regla de nivel: marca del mínimo al centro, relleno = disponible ----------
+function nivel(p, grande = false) {
+  if (!conMin(p)) return '<span class="cell-sub">sin mínimo</span>';
+  const tope = p.min * 2;
+  const lleno = Math.min(disp(p), tope) / tope * 100;
+  const clase = !p.repone ? 'nivel--off' : disp(p) === 0 ? 'nivel--cero' : disp(p) <= p.min ? 'nivel--bajo' : 'nivel--ok';
+  const ticks = tope <= 24 ? Array.from({ length: tope - 1 }, (_, i) => `<span class="nivel__tick" style="left:${(i + 1) / tope * 100}%"></span>`).join('') : '';
+  return `<div class="nivel ${clase}${grande ? ' nivel--grande' : ''}" role="img" aria-label="Disponible ${disp(p)} de un mínimo de ${p.min}">`
+    + `<span class="nivel__track"></span><span class="nivel__fill" style="width:${lleno}%"></span>${ticks}`
+    + `<span class="nivel__min" style="left:50%"></span></div>`;
+}
+function insignia(p) {
+  const e = estadoDe(p);
+  if (e === 'aviso') return `<div><span class="estado estado--aviso">Aviso abierto</span><div class="cell-sub">desde ${dm(p.aviso)} ${hora(p.aviso)}</div></div>`;
+  if (e === 'off') return '<div><span class="estado estado--off">Sin reposición</span></div>';
+  if (e === 'sinmin') return '<div><span class="estado estado--sinmin">Sin mínimo</span></div>';
+  return '<div><span class="estado estado--sobre">Sobre el mínimo</span></div>';
+}
+
+// =====================================================================
+// Stock mínimo
+// =====================================================================
+let SEL = cfg.sel;
+const prod = () => STOCK[SUC].find((p) => p.sku === SEL) || STOCK[SUC][0];
+
+function filasMin() {
+  const q = norm($('#m-q').value), cat = $('#m-cat').value, marca = $('#m-marca').value, ver = $('#m-ver').value;
+  return STOCK[SUC].filter((p) => (!q || norm(`${p.nombre} ${p.sku}`).includes(q)) && (!cat || p.cat === cat)
+    && (!marca || p.marca === marca) && (!ver || estadoDe(p) === ver));
+}
+function pintarMin() {
+  const todos = STOCK[SUC], n = (e) => todos.filter((p) => estadoDe(p) === e).length;
+  $('#m-lead-n').textContent = n('aviso');
+  $('#m-lead-txt').textContent = `${n('aviso') === 1 ? 'producto está' : 'productos están'} en su mínimo o por debajo en ${SUCURSALES[SUC]}.`;
+  $('#m-legend').innerHTML = [
+    ['var(--mascara)', n('sobre'), 'sobre el mínimo'], ['var(--etiqueta)', n('aviso'), 'con aviso abierto'],
+    ['var(--anulada)', n('off'), 'sin reposición'], ['var(--papel)', n('sinmin'), 'sin mínimo'],
+  ].map(([c, v, t]) => `<span><i style="background:${c};box-shadow:inset 0 0 0 1px var(--borde)"></i><b>${v}</b>${t}</span>`).join('');
+  const filas = filasMin();
+  $('#m-filas').innerHTML = filas.map((p) => `
+    <div class="table__row fila${p.sku === SEL ? ' table__row--sel' : ''}" data-sku="${p.sku}" data-disp="${disp(p)}" data-min="${p.min ?? ''}" data-estado="${estadoDe(p)}" tabindex="0" role="button" aria-pressed="${p.sku === SEL}">
+      <div><div class="cell-main">${esc(p.nombre)}</div><div class="cell-sub">${p.sku}</div></div>
+      ${nivel(p)}
+      <div class="num-r">${disp(p)}</div>
+      <div class="num-r">${conMin(p) ? p.min : (p.min === 0 ? 0 : '')}</div>
+      ${insignia(p)}
+    </div>`).join('');
+  $('#m-foot').textContent = `${plural(filas.length, 'producto', 'productos')} de ${todos.length} en ${SUCURSALES[SUC]}. El disponible cuenta la tienda y el depósito, menos las unidades separadas.`;
+  pintarSide();
+}
+function pintarSide() {
+  const p = prod();
+  $('#s-nombre').textContent = p.nombre;
+  $('#s-sku').textContent = `${p.sku}, ${p.marca}`;
+  $('#s-nivel').outerHTML = conMin(p) ? nivel(p, true).replace('<div class="nivel', '<div id="s-nivel" class="nivel') : '<div id="s-nivel" class="cell-sub">Sin mínimo: este producto no avisa en la sucursal.</div>';
+  $('#s-pie-min').textContent = conMin(p) ? `mínimo ${p.min}` : '';
+  $('#s-pie-tope').textContent = conMin(p) ? `${p.min * 2}` : '';
+  $('#s-pie-min').parentElement.hidden = !conMin(p);
+  $('#s-calc').innerHTML = `
+    <div class="calc__row"><span>${ALMACENES[SUC][0]}</span><b data-suma>${p.tienda}</b></div>
+    <div class="calc__row"><span>${ALMACENES[SUC][1]}</span><b data-suma>${p.deposito}</b></div>
+    <div class="calc__row"><span>Separadas por clientes</span><b data-suma>${p.separadas ? `−${p.separadas}` : '0'}</b></div>
+    <div class="calc__row calc__row--total"><span>Disponible para el aviso</span><b data-total>${disp(p)}</b></div>
+    <p class="calc__fuera">No cuentan: servicio técnico (${p.servicio}) ni reservas de carrito (${p.carrito}).</p>`;
+  $$('.s-suc').forEach((el) => { el.textContent = SUCURSALES[SUC]; });
+  const input = $('#s-min');
+  input.value = cfg.conflicto ? '8' : cfg.invalido ?? (p.min ?? '');
+  $('#s-min-ro').textContent = p.min ?? 'sin mínimo';
+  $('#s-conflicto').hidden = !cfg.conflicto;
+  const e = estadoDe(p);
+  $('#s-estado').innerHTML = e === 'aviso'
+    ? `<div class="aviso-box">Aviso abierto desde el ${dmy(p.aviso)} a las ${hora(p.aviso)}${p.agrupado ? `; el push salió agrupado el ${p.agrupado}` : ''}. Se cierra solo cuando el disponible supere ${p.min}.</div>`
+    : e === 'off' ? `<div class="off-box">Sin reposición en ${SUCURSALES[SUC]}: no avisa aunque baje del mínimo. Motivo: ${esc(p.motivoOff || 'sin motivo')}.</div>` : '';
+  $('#s-ultimo').textContent = `Último cambio: ${p.ultimo}.`;
+  $('#s-reponer').textContent = p.repone ? `Dejar de reponer en ${SUCURSALES[SUC]}` : `Reanudar reposición en ${SUCURSALES[SUC]}`;
+  validarMin(Boolean(cfg.invalido));
+}
+function validarMin(mostrar) {
+  const ok = /^\d+$/.test($('#s-min').value.trim());
+  $('#s-min').setAttribute('aria-invalid', String(mostrar && !ok));
+  $('#s-min-error').hidden = !(mostrar && !ok);
+  return ok;
+}
+function evaluar(p) { // FR-004, FR-005: abre o cierra el aviso
+  if (debeAvisar(p) && !p.aviso) { p.aviso = `${HOY} 11:20`; return 'abierto'; }
+  if (!debeAvisar(p) && p.aviso) { delete p.aviso; delete p.agrupado; return 'cerrado'; }
+  return '';
+}
+function iniciarMin() {
+  if (cfg.conflicto) Object.assign(prod(), { min: 8, ultimo: 'Rosa Díaz, 20/03/2027 10:42' });
+  if (cfg.error) {
+    $$('[data-con-datos-min]').forEach((el) => { el.hidden = true; });
+    $('[data-error-min]').hidden = false;
+    return;
+  }
+  ['#m-q', '#m-cat', '#m-marca', '#m-ver'].forEach((id) => $(id).addEventListener('input', pintarMin));
+  $('#m-filas').addEventListener('click', (ev) => {
+    const f = ev.target.closest('[data-sku]'); if (!f) return;
+    SEL = f.dataset.sku; cfg.conflicto = false; cfg.invalido = undefined; pintarMin();
+  });
+  $('#m-filas').addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.target.click(); } });
+  $('#s-min').addEventListener('input', () => validarMin(true));
+  $('#s-form').addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    if (!validarMin(true)) { $('#s-min').focus(); return; }
+    const p = prod(), antes = p.min;
+    p.min = Number($('#s-min').value.trim());
+    p.ultimo = `${yo.nombre}, ${dmy(HOY)} 11:20`;
+    cfg.conflicto = false;
+    const r = evaluar(p);
+    pintarMin();
+    vivo(`Mínimo guardado: ${antes ?? 'sin mínimo'} a ${p.min}.${r === 'abierto' ? ' Se abrió un aviso y se envió el push.' : r === 'cerrado' ? ' El aviso se cerró.' : ''}`);
+  });
+  $('#s-reponer').addEventListener('click', () => {
+    const p = prod();
+    if (p.repone) { abrirDialogo(p); return; }
+    p.repone = true; delete p.motivoOff;
+    p.ultimo = `${yo.nombre}, ${dmy(HOY)} 11:20 (reanudó la reposición)`;
+    const r = evaluar(p);
+    pintarMin();
+    vivo(`Reposición reanudada.${r === 'abierto' ? ' Se abrió un aviso y se envió el push.' : ''}`);
+  });
+  pintarMin();
+  if (cfg.dialogo) abrirDialogo(prod());
+}
+
+// ---------- Diálogo dejar de reponer (CU-25-E26, E29) ----------
+function abrirDialogo(p) {
+  $('#dlg-t').textContent = `Dejar de reponer ${p.nombre} en ${SUCURSALES[SUC]}`;
+  $('#dlg-txt').textContent = `${p.aviso ? 'El aviso abierto se cierra y el' : 'El'} producto deja de avisar en ${SUCURSALES[SUC]} hasta que lo reanudes. En las demás sucursales no cambia nada.`;
+  $('#dlg-motivo').value = '';
+  $('#dlg-ok').disabled = true;
+  $('#dlg').hidden = false;
+  $('#dlg-motivo').focus();
+}
+const cerrarDialogo = () => { $('#dlg').hidden = true; $('#s-reponer').focus(); };
+$('#dlg-motivo').addEventListener('input', () => { $('#dlg-ok').disabled = !$('#dlg-motivo').value.trim(); });
+$('#dlg-cancel').addEventListener('click', cerrarDialogo);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#dlg').hidden) cerrarDialogo(); });
+$('#dlg-form').addEventListener('submit', (ev) => {
+  ev.preventDefault();
+  const motivo = $('#dlg-motivo').value.trim(); if (!motivo) return;
+  const p = prod();
+  p.repone = false; p.motivoOff = motivo;
+  p.ultimo = `${yo.nombre}, ${dmy(HOY)} 11:20 (dejó de reponer)`;
+  const r = evaluar(p);
+  cerrarDialogo(); pintarMin();
+  vivo(`${p.nombre} sin reposición en ${SUCURSALES[SUC]}.${r === 'cerrado' ? ' El aviso se cerró.' : ''}`);
+});
+
+// =====================================================================
+// Stock bajo (FR-010: de mayor a menor faltante; a igual faltante, el aviso más antiguo primero)
+// =====================================================================
+function pintarBajo() {
+  const q = norm($('#b-q').value), cat = $('#b-cat').value, marca = $('#b-marca').value;
+  const abiertos = STOCK[SUC].filter((p) => p.aviso);
+  const filas = abiertos.filter((p) => (!q || norm(`${p.nombre} ${p.sku}`).includes(q)) && (!cat || p.cat === cat) && (!marca || p.marca === marca))
+    .sort((a, b) => faltan(b) - faltan(a) || a.aviso.localeCompare(b.aviso));
+  $('#b-lead-n').textContent = abiertos.length;
+  $('#b-lead-txt').textContent = `${abiertos.length === 1 ? 'producto está' : 'productos están'} en su mínimo o por debajo en ${SUCURSALES[SUC]}.`;
+  $('#b-nota').hidden = !puede('stock_alert:receive');
+  const vacio = abiertos.length === 0;
+  $$('[data-con-datos-bajo]').forEach((el) => { el.hidden = vacio; });
+  $('[data-vacio-bajo]').hidden = !vacio;
+  $('#b-vacio-t').textContent = `Ningún producto está en su mínimo en ${SUCURSALES[SUC]}`;
+  $('#b-filas').innerHTML = filas.map((p) => `
+    <div class="table__row" data-sku="${p.sku}" data-disp="${disp(p)}" data-min="${p.min}" data-faltan="${faltan(p)}">
+      <div><div class="cell-main">${esc(p.nombre)}</div><div class="cell-sub">${p.sku}, ${esc(p.cat)}</div></div>
+      ${nivel(p)}
+      <div class="num-r">${disp(p)}</div>
+      <div class="num-r">${p.min}</div>
+      <div class="num-r faltan">${faltan(p)}</div>
+      <div><div class="cell">${dmy(p.aviso)} ${hora(p.aviso)}</div><div class="cell-sub">${p.agrupado ? `push agrupado el ${p.agrupado}` : `hace ${plural(dia(HOY) - dia(p.aviso), 'día', 'días')}`}</div></div>
+    </div>`).join('');
+  $('#b-foot').textContent = `${plural(filas.length, 'aviso abierto', 'avisos abiertos')} de ${abiertos.length}. Ordenados por las unidades que faltan para superar el mínimo.`;
+}
+function iniciarBajo() {
+  ['#b-q', '#b-cat', '#b-marca'].forEach((id) => $(id).addEventListener('input', pintarBajo));
+  pintarBajo();
+}
+
+// =====================================================================
+// Sin movimiento (FR-012: solo consulta)
+// =====================================================================
+function pintarQuietos() {
+  const plazo = Number($('#q-plazo').value), q = norm($('#q-q').value), alm = $('#q-alm').value;
+  const conDias = QUIETOS[SUC].map((u) => ({ ...u, dias: dia(HOY) - dia(u.ultimo) }));
+  const filas = conDias.filter((u) => u.dias > plazo && (!alm || u.alm === alm) && (!q || norm(`${u.nombre} ${u.id}`).includes(q)))
+    .sort((a, b) => b.dias - a.dias);
+  const serie = filas.filter((u) => u.id !== 'Sin serie').length;
+  const sinSerie = filas.filter((u) => u.id === 'Sin serie').reduce((s, u) => s + u.cant, 0);
+  $('#q-lead-n').textContent = filas.reduce((s, u) => s + u.cant, 0);
+  $('#q-lead-txt').textContent = `unidades llevan más de ${plazo} días sin moverse en ${SUCURSALES[SUC]}: ${plural(serie, 'con serie o IMEI', 'con serie o IMEI')} y ${sinSerie} de productos sin serie.`;
+  screen.dataset.plazo = plazo;
+  const vacio = filas.length === 0;
+  $$('[data-con-datos-q]').forEach((el) => { el.hidden = vacio; });
+  $('[data-vacio-q]').hidden = !vacio;
+  $('#q-vacio-t').textContent = `Nada lleva más de ${plazo} días sin moverse en ${SUCURSALES[SUC]}`;
+  $('#q-filas').innerHTML = filas.map((u) => `
+    <div class="table__row" data-ultimo="${u.ultimo}" data-dias="${u.dias}">
+      <div><div class="cell-main">${esc(u.nombre)}</div><div class="cell-sub">${u.id}</div></div>
+      <div class="num-r">${u.cant}</div>
+      <div class="cell">${u.alm}</div>
+      <div><div class="cell">${dmy(u.ultimo)}</div><div class="cell-sub">${u.tipo}</div></div>
+      <div class="num-r">${u.dias}</div>
+    </div>`).join('');
+  $('#q-foot').textContent = `${plural(filas.length, 'fila', 'filas')}. Las unidades con serie o IMEI van una por fila; los productos sin serie, por almacén.`;
+}
+function iniciarQuietos() {
+  $('#q-plazo').value = String(cfg.plazo || 90);
+  $('#q-alm').insertAdjacentHTML('beforeend', ALMACENES[SUC].map((a) => `<option>${a}</option>`).join(''));
+  ['#q-plazo', '#q-q', '#q-alm'].forEach((id) => $(id).addEventListener('input', pintarQuietos));
+  pintarQuietos();
+}
+
+function pintar() { ({ minimos: pintarMin, bajo: pintarBajo, quietos: pintarQuietos })[cfg.pane](); }
+
+// ---------- Navegación del prototipo ----------
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-ir]');
+  if (el && !el.disabled) ir(el.dataset.ir);
+});
+$('#proto-links').innerHTML = Object.entries(VISTAS)
+  .map(([k, v]) => `<a href="?vista=${k}"${k === VISTA ? ' aria-current="page"' : ''}>${v.titulo}</a>`).join('');
+
+({ minimos: iniciarMin, bajo: iniciarBajo, quietos: iniciarQuietos })[cfg.pane]();
+</script>
+</body>
+</html>

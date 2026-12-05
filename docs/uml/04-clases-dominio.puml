@@ -94,9 +94,9 @@ package inventory {
     minQty: int
     replenish: boolean
     +setMinimum(qty, by)
-    +stopReplenishment(by)
+    +stopReplenishment(reason, by)
     +resumeReplenishment(by)
-    +shouldAlert(available): boolean
+    +shouldAlert(available, productActive): boolean
   }
   class LowStockAlert <<AggregateRoot>> {
     id: AlertId
@@ -105,8 +105,9 @@ package inventory {
     availableAtOpen: int
     minAtOpen: int
     openedAt: Instant
-    closedAt: Instant
-    +close(at)
+    closedAt: Instant [0..1]
+    closeReason: AlertCloseReason [0..1]
+    +close(at, reason)
   }
   note bottom of LowStockAlert
     RN-41: se abre con disponible <= mínimo

@@ -60,6 +60,14 @@ VISTAS_CAMPANAS = (
 )
 PANTALLAS.update({f"web-campanas.html?vista={v}": (1440, 900) for v in VISTAS_CAMPANAS})
 
+# web-stock-minimo.html (CU-25, Sprint 6): Stock mínimo, Stock bajo y Sin movimiento con ?vista=
+VISTAS_STOCK = (
+    "minimos", "minimos-almacenero", "minimos-conflicto", "minimos-valor-invalido", "minimos-sin-reposicion",
+    "minimos-dejar-de-reponer", "minimos-error", "stock-bajo", "stock-bajo-comprador", "stock-bajo-vacio",
+    "sin-movimiento", "sin-movimiento-60", "sin-movimiento-vacio",
+)
+PANTALLAS.update({f"web-stock-minimo.html?vista={v}": (1440, 900) for v in VISTAS_STOCK})
+
 # Acciones de campaña por estado para un perfil con todos los permisos campaign:* (data-model.md, transiciones)
 ACCIONES_CAMPANA = {
     "BORRADOR": {"ACTIVATE", "EDIT", "DELETE"},
@@ -154,7 +162,7 @@ def verificar_comision(page, fallas):
 def verificar_campanas(page, fallas):
     """Campañas (MKT-01): código en el enlace de WhatsApp, utm_campaign en minúsculas y acciones según estado y permiso."""
     pantalla = page.locator(".screen")
-    if pantalla.get_attribute("data-vista") is None:
+    if "web-campanas.html" not in page.url or pantalla.get_attribute("data-vista") is None:
         return
     perfil = pantalla.get_attribute("data-perfil")
     visibles = {b.get_attribute("data-accion") for b in page.locator(".screen [data-accion]:visible").all()}
@@ -188,6 +196,53 @@ def verificar_campanas(page, fallas):
     for monto in page.locator(".soles").all_inner_texts():
         if not re.fullmatch(r"S/ \d{1,3}( \d{3})*\.\d{2}", monto):
             fallas.append(f"monto con formato distinto de «S/ 3 000.00»: «{monto}»")
+
+
+def verificar_stock(page, fallas):
+    """Stock mínimo (CU-25): disponible, avisos, orden de Stock bajo, plazo de Sin movimiento y permisos."""
+    if "web-stock-minimo.html" not in page.url:
+        return
+    pantalla = page.locator(".screen")
+    perfil, pane = pantalla.get_attribute("data-perfil"), pantalla.get_attribute("data-pane")
+    editar = page.locator('.screen [data-perm="stock_minimum:edit"]:visible').count()
+    if perfil != "comprador" and editar:
+        fallas.append(f"el perfil {perfil} sin stock_minimum:edit ve controles para editar (CU-25-E2)")
+    if perfil == "supervisora" and page.locator('.screen [data-perm="stock_minimum:view"]:visible').count():
+        fallas.append("la supervisora sin stock_minimum:view ve Stock mínimo en el menú")
+    cortados = page.evaluate("""() => [...document.querySelectorAll('.screen .side, .screen .table')]
+        .filter((el) => el.offsetParent && el.scrollHeight > el.clientHeight + 1)
+        .map((el) => `${el.className} (${el.scrollHeight - el.clientHeight}px)`)""")
+    fallas += [f"contenido cortado en {c}" for c in cortados]
+    if pane == "minimos":
+        for fila in page.locator("#m-filas [data-sku]").all():
+            disp, minimo, estado = fila.get_attribute("data-disp"), fila.get_attribute("data-min"), fila.get_attribute("data-estado")
+            bajo = minimo not in ("", "0") and int(disp) <= int(minimo)
+            if estado == "aviso" and not bajo:
+                fallas.append(f"{fila.get_attribute('data-sku')}: aviso abierto con disponible {disp} sobre el mínimo {minimo} (RN-41)")
+            if estado == "sobre" and bajo:
+                fallas.append(f"{fila.get_attribute('data-sku')}: disponible {disp} en el mínimo {minimo} sin aviso abierto (RN-41)")
+        if page.locator("#s-calc").count() and page.locator("#s-calc").is_visible():
+            partes = [int(t.replace("−", "-")) for t in page.locator("#s-calc [data-suma]").all_inner_texts()]
+            total = int(page.locator("#s-calc [data-total]").inner_text())
+            if sum(partes) != total:
+                fallas.append(f"desglose del disponible suma {sum(partes)}, se muestra {total} (FR-003)")
+    if pane == "bajo":
+        faltantes = []
+        for fila in page.locator("#b-filas [data-sku]").all():
+            disp, minimo, falta = (int(fila.get_attribute(a)) for a in ("data-disp", "data-min", "data-faltan"))
+            if disp > minimo or falta != minimo - disp + 1:
+                fallas.append(f"{fila.get_attribute('data-sku')}: disponible {disp}, mínimo {minimo}, faltan {falta} (CU-25-E23)")
+            faltantes.append(falta)
+        if faltantes != sorted(faltantes, reverse=True):
+            fallas.append(f"Stock bajo no está ordenado de mayor a menor faltante: {faltantes} (FR-010)")
+    if pane == "quietos":
+        from datetime import date
+        hoy = date.fromisoformat(pantalla.get_attribute("data-hoy"))
+        plazo = int(pantalla.get_attribute("data-plazo"))
+        for fila in page.locator("#q-filas [data-ultimo]").all():
+            dias = (hoy - date.fromisoformat(fila.get_attribute("data-ultimo"))).days
+            if dias != int(fila.get_attribute("data-dias")) or dias <= plazo:
+                fallas.append(f"fila con último movimiento {fila.get_attribute('data-ultimo')}: {fila.get_attribute('data-dias')} días, plazo {plazo} (FR-012)")
 
 
 def nombre_captura(archivo: str) -> str:
@@ -250,6 +305,7 @@ def main() -> int:
             verificar_reparto(page, fallas)
             verificar_comision(page, fallas)
             verificar_campanas(page, fallas)
+            verificar_stock(page, fallas)
 
             page.locator(".screen").screenshot(path=str(CAPTURAS / nombre_captura(archivo)))
             page.close()

@@ -1,0 +1,62 @@
+# Propuesta de contrato para CU-25 (fragmento de contracts/openapi/mobile-api.yaml).
+# Solo si el registro de dispositivos del Sprint 3 no guarda ya el token de FCM (research R10).
+# Permiso push_token:register (catálogo de notifications; base de todo colaborador con usuario, docs/02 §3.2).
+# Actúan solo sobre el usuario y el dispositivo de la propia sesión (token de AppAuth y dispositivo registrado).
+openapi: 3.1.0
+info:
+  title: TechStore mobile API - token de push (CU-25)
+  version: 0.1.0-propuesta
+paths:
+  /mobile/devices/current/push-token:
+    put:
+      operationId: registerPushToken
+      summary: Registra o renueva el token de FCM del dispositivo para el usuario de la sesión (FR-007).
+      description: >
+        Idempotente: repetir con el mismo token no cambia nada. Si otro usuario tenía el dispositivo, el token pasa
+        al usuario de la sesión y el anterior deja de recibir push en este equipo.
+      x-permission: push_token:register
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, platform]
+              properties:
+                token: { type: string, minLength: 20, maxLength: 4096 }
+                platform: { type: string, enum: [ANDROID] }
+      responses:
+        '204':
+          description: Token registrado.
+        '401':
+          description: Sin sesión válida.
+        '403':
+          description: code=FORBIDDEN (sin push_token:register).
+        '404':
+          description: code=DEVICE_NOT_REGISTERED (el dispositivo de la sesión no está registrado o fue revocado).
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+    delete:
+      operationId: deletePushToken
+      summary: Da de baja el token al cerrar sesión; desde ahí el dispositivo no recibe push (edge case de la spec).
+      x-permission: push_token:register
+      responses:
+        '204':
+          description: Token dado de baja (o no había token).
+        '401':
+          description: Sin sesión válida.
+        '403':
+          description: code=FORBIDDEN (sin push_token:register).
+components:
+  schemas:
+    Problem:
+      type: object
+      description: RFC 9457 ProblemDetail con code estable.
+      required: [type, title, status, code]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        code: { type: string }

@@ -29,13 +29,13 @@ end
 == Caída bajo el mínimo (RN-41) ==
 SAL -> INV : SaleConfirmed (outbox)
 INV -> INV : movimiento de salida;\nStockChanged (evento interno)
-INV -> INV : EvaluateLowStock(producto, sucursal):\ndisponible = Σ (on_hand − separated)\nde almacenes de tienda y depósito
+INV -> INV : EvaluateLowStock(producto, sucursal):\nSELECT … FOR UPDATE del mínimo;\ndisponible = Σ (on_hand − separated)\nde almacenes de tienda y depósito
 alt disponible <= mínimo, reposición activa y sin aviso abierto
   INV -> INV : INSERT low_stock_alert\nON CONFLICT DO NOTHING\n(índice único parcial)
   INV -> NOT : StockBelowMinimum(alertId, producto,\nsucursal, disponible, mínimo)
   NOT -> IDN : usuarios con stock_alert:receive\nen la sucursal
   IDN --> NOT : usuarios y dispositivos
-  alt de 08:00 a 21:00 (parámetro)
+  alt aviso abierto de 08:00 a 21:00 (parámetro)
     NOT -> GW : push (idempotente por alertId)
     GW -> SUP : "Stock bajo: Galaxy A55,\nquedan 4 (mínimo 5)"
   else fuera del horario
@@ -44,7 +44,7 @@ alt disponible <= mínimo, reposición activa y sin aviso abierto
 else ya hay un aviso abierto
   INV -> INV : sin push (uno por caída)
 else disponible > mínimo con aviso abierto
-  INV -> INV : cerrar el aviso (closed_at)
+  INV -> INV : cerrar el aviso\n(closed_at, close_reason)
 end
 
 == 06:00 Sugerencias (RF-INV-11, Sprint 14) ==
@@ -52,11 +52,12 @@ REP -> REP : job (ShedLock): REFRESH CONCURRENTLY\nmv_sales_velocity (ventas net
 REP -> REP : StockSuggestionPolicy (Java):\nmínimo sugerido, reponer o dejar de reponer
 REP -> REP : upsert stock_suggestion\n(first_suggested_on)
 
-== 08:00 Resumen diario por correo ==
+== 08:00 Push agrupado y resumen diario por correo (ShedLock) ==
 NOT -> INV : avisos abiertos por sucursal
 NOT -> REP : sugerencias nuevas del día
 NOT -> IDN : destinatarios por permiso
-NOT -> GW : un correo por usuario y sucursal\n(no se envía si está vacío)
+NOT -> GW : un push agrupado por usuario y sucursal\ncon los avisos abiertos entre las 21:00\ny las 08:00 que siguen abiertos
+NOT -> GW : un correo por usuario, sucursal y día\n(no se envía si está vacío; registro de envíos)
 
 == Atender el aviso (RN-42) ==
 COM -> WEB : Stock bajo › crear borrador de OC\ncon la cantidad sugerida
