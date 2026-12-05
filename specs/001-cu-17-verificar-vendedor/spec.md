@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-03
 
-**Status**: Aprobada por la persona responsable del proyecto el 2026-12-03; con plan y tareas. Cambio aprobado el 2026-12-03 tras `/speckit-analyze` (F3): la revalidación sin conexión también exige `sale:attribute` (FR-010, E22).
+**Status**: Aprobada por la persona responsable del proyecto el 2026-12-03; con plan y tareas. Cambio aprobado el 2026-12-03 tras `/speckit-analyze` (F3): la revalidación sin conexión también exige `sale:attribute` (FR-010, E22). Cambio aprobado el 2026-12-05 por la persona responsable del proyecto (ADR-012): límite global de 8 PIN fallidos en 24 horas entre todas las cajas, que solo levanta el propio vendedor con un inicio de sesión completo (FR-015, E35 a E37; ajustes en E9, FR-010 y el supuesto del bloqueo).
 
 **Input**: User description: "Autenticar al vendedor en cada venta (CU-17)": antes de confirmar el cobro, cada vendedor al que se atribuye la venta se identifica y confirma con su PIN propio (o biometría en su propio teléfono), también sin conexión.
 
@@ -36,20 +36,22 @@ Al pulsar Cobrar, el POS muestra "¿Quién vendió?". El vendedor toca su nombre
 
 ---
 
-### User Story 2 - El PIN incorrecto se reintenta y bloquea al quinto fallo (Priority: P1)
+### User Story 2 - El PIN incorrecto se reintenta y bloquea al quinto fallo en la caja o al octavo entre todas (Priority: P1)
 
-Un PIN equivocado permite reintentar, avisando que al quinto fallo seguido el vendedor queda bloqueado en esa caja. Un supervisor o el propio vendedor con un inicio de sesión completo lo desbloquea.
+Un PIN equivocado permite reintentar, avisando que al quinto fallo seguido el vendedor queda bloqueado en esa caja. Un supervisor o el propio vendedor con un inicio de sesión completo lo desbloquea. Además, 8 fallos en 24 horas sumando todas las cajas lo bloquean en todas; ese bloqueo solo lo levanta el propio vendedor con un inicio de sesión completo.
 
-**Why this priority**: sin límite de intentos, cualquiera podría adivinar el PIN de un compañero y apropiarse de sus ventas (RF-SEC-14).
+**Why this priority**: sin límite de intentos, cualquiera podría adivinar el PIN de un compañero y apropiarse de sus ventas (RF-SEC-14). Con solo el límite por caja, en una tienda con varias cajas se podrían probar 5 PIN en cada una.
 
-**Independent Test**: ingresar 4 PIN incorrectos y uno correcto (se verifica y el contador vuelve a cero); luego 5 incorrectos seguidos (queda bloqueado en esa caja, cada intento auditado); desbloquear como supervisor.
+**Independent Test**: ingresar 2 PIN incorrectos y uno correcto (se verifica y el contador de la caja vuelve a cero); luego 5 incorrectos seguidos (queda bloqueado en esa caja, cada intento auditado); desbloquear como supervisor. Con otro vendedor, 4 incorrectos en la caja 1 y 4 en la caja 2 en menos de 24 horas (queda bloqueado en todas; el supervisor no puede desbloquearlo y su inicio de sesión completo sí).
 
 **Acceptance Scenarios**:
 
 1. **CU-17-E8** **Dado** que Lucía ingresa un PIN incorrecto, **Entonces** se muestra "PIN incorrecto" con los intentos que le quedan, sin revelar ningún dato del PIN correcto, y puede reintentar.
-2. **CU-17-E9** **Dado** que Lucía falló 4 veces seguidas, **Cuando** ingresa el PIN correcto, **Entonces** queda verificada y su contador de fallos vuelve a cero.
+2. **CU-17-E9** **Dado** que Lucía falló 4 veces seguidas, **Cuando** ingresa el PIN correcto, **Entonces** queda verificada y su contador de fallos en esa caja vuelve a cero; esos 4 fallos siguen contando para el límite de 24 horas entre todas las cajas (FR-015).
 3. **CU-17-E10** **Dado** que Lucía falló 4 veces seguidas, **Cuando** falla la quinta, **Entonces** queda bloqueada como vendedora en esa caja, no puede autenticarse en ella y cada intento queda auditado; se notifica al supervisor de la sucursal.
 4. **CU-17-E11** **Dado** que Lucía está bloqueada en una caja, **Cuando** un supervisor autoriza el desbloqueo (CU-09) o Lucía completa un inicio de sesión completo, **Entonces** puede volver a autenticarse y el desbloqueo queda auditado.
+5. **CU-17-E35** **Dado** que Lucía acumula 7 PIN fallidos en las últimas 24 horas entre las cajas 1 y 2, sin llegar a 5 seguidos en ninguna, **Cuando** falla el octavo en cualquiera de ellas, **Entonces** queda bloqueada como vendedora en todas las cajas, cada intento queda auditado y se notifica al supervisor de la sucursal.
+6. **CU-17-E36** **Dado** que Lucía está bloqueada en todas las cajas, **Cuando** un supervisor intenta desbloquearla, **Entonces** el sistema lo rechaza indicando que solo ella puede hacerlo con un inicio de sesión completo; **Cuando** Lucía completa un inicio de sesión completo, **Entonces** el bloqueo se levanta en todas las cajas, queda auditado y los fallos anteriores ya no cuentan para el límite.
 
 ---
 
@@ -102,6 +104,7 @@ Durante una caída de internet, la caja verifica el PIN con la información que 
 3. **CU-17-E22** **Dado** una venta hecha sin conexión cuya constancia no es válida (firma alterada, constancia ya usada, o vendedor inactivo, de otra sucursal o sin la acción "recibir la atribución de ventas" a esa hora), **Cuando** la caja sincroniza, **Entonces** la venta se registra (el cliente ya pagó), pero la atribución va a la bandeja de conflictos para gerencia y no genera comisión hasta resolverse.
 4. **CU-17-E23** **Dado** un vendedor cesado mientras la caja estaba sin conexión, **Cuando** la caja sincroniza, **Entonces** su información de PIN se elimina de esa caja y ya no puede autenticarse en ella.
 5. **CU-17-E24** **Dado** la caja sin conexión, **Cuando** un vendedor falla el PIN 5 veces seguidas, **Entonces** queda bloqueado en esa caja igual que en línea y los intentos se auditan al sincronizar.
+6. **CU-17-E37** **Dado** que Lucía quedó bloqueada en todas las cajas mientras la caja 3 estaba sin conexión, **Cuando** la caja 3 sincroniza, **Entonces** aplica el bloqueo y ya no la deja autenticarse; los fallos que la caja 3 registró sin conexión cuentan para el límite con la hora en que ocurrieron, y una venta que la caja 3 le atribuyó después de la hora del bloqueo se registra, pero su atribución va a la bandeja de conflictos y no genera comisión hasta resolverse.
 
 ---
 
@@ -144,15 +147,16 @@ Cuando la venta se hace en el teléfono del propio vendedor, este puede confirma
 - **FR-007**: El sistema MUST auditar cada intento (exitoso o fallido), bloqueo y desbloqueo con quién, método, hora, caja, sucursal y venta, sin el PIN.
 - **FR-008**: El sistema MUST permitir varios vendedores autenticados por venta con reparto en porcentajes, por defecto en partes iguales, que debe sumar exactamente 100 % (RF-REM-03).
 - **FR-009**: Cada venta confirmada MUST guardar, por vendedor, una constancia con quién, método, hora, caja y venta.
-- **FR-010**: Sin conexión, la caja MUST verificar el PIN localmente y emitir una constancia firmada por la caja que viaja con la venta; al sincronizar, el servidor MUST revalidar firma, uso único y que el vendedor estuviera activo, asignado a la sucursal y con la acción "recibir la atribución de ventas" en su perfil a esa hora.
+- **FR-010**: Sin conexión, la caja MUST verificar el PIN localmente y emitir una constancia firmada por la caja que viaja con la venta; al sincronizar, el servidor MUST revalidar firma, uso único y que el vendedor estuviera activo, asignado a la sucursal, con la acción "recibir la atribución de ventas" en su perfil y sin bloqueo en todas las cajas a esa hora (E37).
 - **FR-011**: Si la revalidación de una venta sin conexión falla, el sistema MUST registrar la venta, enviar su atribución a la bandeja de conflictos y no generar comisión hasta que gerencia la resuelva.
 - **FR-012**: Al sincronizar, la caja MUST actualizar la información de PIN de los vendedores de su sucursal y eliminar la de los vendedores cesados o reasignados.
 - **FR-013**: El sistema MUST rechazar a vendedores inactivos, cesados, de otra sucursal o cuyo perfil no incluye "recibir la atribución de ventas", con un mensaje claro y sin revelar si el PIN era correcto.
 - **FR-014**: El sistema MUST avisar al supervisor de la sucursal cuando un vendedor queda bloqueado.
+- **FR-015**: Además del bloqueo por caja, 8 PIN incorrectos en 24 horas sumando todas las cajas (los hechos sin conexión cuentan al sincronizarse, con la hora del intento) MUST bloquear al vendedor en todas las cajas. Un acierto reinicia el contador de la caja, pero no borra esos fallos. Este bloqueo solo lo levanta el propio vendedor con un inicio de sesión completo, y desde ese momento cuentan solo los fallos nuevos; un supervisor MUST NOT poder levantarlo. Los intentos que quedan (E8) son los menores entre los de la caja y los del límite global. Las cajas reciben el bloqueo en su siguiente sincronización o por aviso push (E35 a E37; ADR-012).
 
 ### Key Entities *(include if feature involves data)*
 
-- **Credencial de vendedor**: el PIN protegido (nunca en claro), el fotocheck asociado, los fallos seguidos por caja y el bloqueo vigente. Pertenece a un colaborador.
+- **Credencial de vendedor**: el PIN protegido (nunca en claro), el fotocheck asociado, los fallos seguidos por caja, los fallos de las últimas 24 horas entre todas las cajas y los bloqueos vigentes (por caja y en todas). Pertenece a un colaborador.
 - **Autenticación de vendedor**: una prueba de un solo uso de que un vendedor confirmó una venta concreta; tiene vendedor, sucursal, caja, carrito, método (PIN o biometría), hora, caducidad, si fue sin conexión y la venta en que se usó.
 - **Constancia de la venta**: lo que la venta confirmada guarda de cada vendedor atribuido (quién, método, hora, caja; firmada por la caja si fue sin conexión) y su porcentaje de reparto.
 - **Conflicto de atribución**: una venta sin conexión cuya constancia no pasó la revalidación, pendiente de decisión de gerencia.
@@ -173,7 +177,7 @@ Cuando la venta se hace en el teléfono del propio vendedor, este puede confirma
 - El PIN es de 6 dígitos, como en el prototipo "¿Quién vendió?" (nodo Figma 18-2).
 - El registro, cambio y reinicio del PIN y la asociación del fotocheck son otra historia (alta de colaboradores, Sprint 9); esta historia supone que ya existen.
 - La lista de "¿Quién vendió?" muestra a todos los vendedores activos asignados a la sucursal, con los de turno abierto primero.
-- El bloqueo es por vendedor y por caja: bloqueado en una caja, puede autenticarse en otra (RF-SEC-14 dice "en el dispositivo").
+- Hay dos bloqueos. Por vendedor y caja (5 fallos seguidos; RF-SEC-14 dice "en el dispositivo"): bloqueado en una caja, puede autenticarse en otra. Y en todas las cajas (8 fallos en 24 horas entre todas, FR-015), decidido por la persona responsable del proyecto el 2026-12-05 (ADR-012).
 - La biometría solo se ofrece en el teléfono asignado al propio vendedor, usando la biometría del sistema del teléfono; el sistema nunca recibe ni guarda la huella o el rostro.
 - El aviso de comisión ganada por venta (RF-REM-14, CU-18) y la corrección de la atribución de una venta confirmada (RF-REM-03, gerencia) quedan fuera de esta historia.
 - El flujo de autorización de supervisor (CU-09) ya existe o se implementa en su propia historia; aquí solo se usa para desbloquear.
