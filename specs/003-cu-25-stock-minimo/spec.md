@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-05
 
-**Status**: Borrador, pendiente de aprobación por la persona responsable del proyecto.
+**Status**: Aprobada por la persona responsable del proyecto el 2026-12-05, junto con el prototipo `web-stock-minimo.html`, incluidos los supuestos de borrador de OC en el Sprint 7, ventas y separaciones probadas cuando existan sus módulos, parámetros de horario y plazo para toda la empresa y envío de push construido en esta historia si aún no existe.
 
 **Input**: User description: "Historia CU-25 parte del Sprint 6 (RF-INV-09, RN-41): el responsable de reposición de cada sucursal (permiso stock_minimum:edit) fija el stock mínimo por producto y sucursal; cuando el disponible de la sucursal (almacenes de tienda y depósito menos unidades separadas; sin reservas de carrito) llega al mínimo o baja de él, se abre un aviso de stock bajo y se envía un push en la app a quienes tengan stock_alert:receive en esa sucursal, una sola vez por caída (horario de push 08:00 a 21:00; fuera de él, un push agrupado a las 08:00); a las 08:00 se envía un resumen diario por correo (no se envía si está vacío); el aviso se cierra solo cuando el disponible supera el mínimo; el responsable puede dejar de reponer o reanudar un producto en la sucursal; listados de solo lectura "Stock bajo" (con borrador de orden de compra) y "Sin movimiento" (más de 90 días, parámetro, sin avisos). Las sugerencias según las ventas (RF-INV-11) quedan para el Sprint 14 en otra spec."
 

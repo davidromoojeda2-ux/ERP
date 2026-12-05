@@ -34,4 +34,4 @@
 - Validación en una iteración. Push, correo y permisos `recurso:acción` se nombran porque son lo que el negocio decidió (canales y catálogo de permisos de ADR-014), no detalles de implementación.
 - Las decisiones de fondo ya las tomó la persona responsable del proyecto el 2026-12-05 (mínimo por producto y sucursal, push y resumen diario, un aviso por caída, "Sin movimiento" solo de consulta con 90 días) y están en `docs/01` v1.7.5.
 - Supuestos a confirmar al aprobar: el borrador de OC desde "Stock bajo" pasa al Sprint 7 con las órdenes de compra; ventas y separaciones se prueban cuando existan sus módulos; horario de push, hora del resumen y plazo de "Sin movimiento" son de toda la empresa; esta historia construye el envío de push si aún no existe.
-- Pendiente antes de `/speckit-plan`: aprobación humana de `spec.md` (constitución, principio I).
+- Aprobada el 2026-12-05, con el prototipo `web-stock-minimo.html`; lista para `/speckit-plan`.
