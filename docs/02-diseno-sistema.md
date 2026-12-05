@@ -568,7 +568,7 @@ Rige ADR-015 (aceptado el 2026-12-04); diagrama `uml/14-despliegue-nube.puml`.
 ## 12. Registro de decisiones (ADRs a redactar en `docs/adr/`)
 | ADR | Decisión | Estado |
 |---|---|---|
-| 001 | Monolito modular con Spring Modulith y hexagonal | Aceptada |
+| 001 | [Monolito modular con Spring Modulith y hexagonal](adr/ADR-001-monolito-modular-spring-modulith.md) | Aceptada |
 | 002 | Angular para web (ERP y futura tienda con SSR) | Aceptada (negocio) |
 | 003 | Kotlin nativo + Compose para la app | Aceptada (negocio) |
 | 004 | Keycloak como proveedor de identidad; BFF para web | Propuesta |
