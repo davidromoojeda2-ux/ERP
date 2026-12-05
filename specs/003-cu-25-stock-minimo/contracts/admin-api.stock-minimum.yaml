@@ -284,10 +284,11 @@ components:
     AvailableBreakdown:
       type: object
       description: Desglose del disponible para el aviso (FR-003); lo excluido se muestra aparte y no suma.
-      required: [storeQty, depositQty, separatedQty, available, excludedServiceQty, excludedShrinkageQty, reservedQty]
+      required: [storeQty, depositQty, inTransitQty, separatedQty, available, excludedServiceQty, excludedShrinkageQty, reservedQty]
       properties:
         storeQty: { type: integer }
         depositQty: { type: integer }
+        inTransitQty: { type: integer, description: En tránsito entre la tienda y el depósito de la misma sucursal; suma al disponible }
         separatedQty: { type: integer }
         available: { type: integer }
         excludedServiceQty: { type: integer }

@@ -34,7 +34,7 @@ Resultado esperado: cada escenario `CU-25-E1` a `CU-25-E33` tiene al menos una p
 | Ajuste de salida deja el Galaxy A55 en 5 a las 10:15 | E8, E14, E18 | Aviso abierto; Lucía y Jorge reciben el push en la app; Pedro y el de San Isidro no; Lucía toca el push y se abre la consulta de stock del Galaxy A55 en Miraflores |
 | Otra salida lo deja en 4; luego una entrada de 8 lo sube a 12; luego vuelve a 5 | E9, E10 | Sin push en la segunda salida; el aviso se cierra con la entrada; se abre otro con su push |
 | Reserva de carrito de 2 unidades con disponible 6 | E11 | Sin aviso; el panel muestra las 2 en "No cuentan" |
-| Transferencias de la tienda al depósito y de la tienda a servicio técnico | E13 | Sin cambio en la primera; aviso en la segunda |
+| Transferencias de la tienda al depósito y de la tienda a servicio técnico | E13 | Sin cambio en la primera, tampoco mientras está en tránsito; aviso en la segunda |
 | 100 salidas simultáneas del cargador (prueba `ConcurrentLowStockIT`) | E15, SC-002 | Un solo aviso y un push por destinatario |
 | Con el reloj a las 22:30, el cargador llega a su mínimo; ejecutar el job de las 08:00 | E16 | Sin push a las 22:30; a las 08:00 un push agrupado "1 producto bajo el mínimo" por destinatario |
 | Caja sin conexión registra salidas; reconectar a las 11:40 | E17 | El aviso se abre al sincronizar y sale el push |

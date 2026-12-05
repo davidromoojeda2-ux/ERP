@@ -11,6 +11,7 @@ Esquemas `inventory` y `notifications` (PostgreSQL, Flyway), más una vista publ
 | `inventory.movement` | product_id, unit_id?, warehouse_id, type, occurred_at | Se agregan los índices de R15 |
 | `inventory.inventory_unit` | id, product_id, serial, imei1, warehouse_id, status | — |
 | `catalog.product` | id, sku, name, brand_id, category_id, tracking_mode, status (`ACTIVO/INACTIVO`) | Se publica la vista `catalog.v_product_ref` (R6) |
+| `inventory.transfer` (RF-INV-06, Sprint 6) | origen, destino, estado (`SOLICITADA/EN_TRÁNSITO/RECIBIDA`) y cantidades por producto | Se coordina con la historia de transferencias; si mueve el stock en un solo paso dentro de la sucursal, `internal_transit_qty` vale 0 |
 | `platform.shedlock` | name, lock_until, locked_at, locked_by | Se crea con el esquema estándar de ShedLock |
 
 ## StockMinimum (agregado raíz, `inventory.stock_minimum`)
@@ -70,7 +71,8 @@ Sin conexión: la app no evalúa avisos; las operaciones de contingencia mueven 
 | store_qty | Σ `on_hand` de almacenes `TIENDA` |
 | deposit_qty | Σ `on_hand` de almacenes `DEPOSITO` |
 | separated_qty | Σ `separated` de almacenes `TIENDA` y `DEPOSITO` |
-| available | `store_qty + deposit_qty − separated_qty` (RN-41, FR-003) |
+| internal_transit_qty | Σ cantidades de transferencias `EN_TRÁNSITO` con origen y destino en almacenes `TIENDA` o `DEPOSITO` de la sucursal (research R2, CU-25-E13) |
+| available | `store_qty + deposit_qty + internal_transit_qty − separated_qty` (RN-41, FR-003) |
 | excluded_service_qty | Σ `on_hand` de almacenes `SERVICIO_TECNICO` (solo para el panel) |
 | excluded_shrinkage_qty | Σ `on_hand` de almacenes `MERMAS` (solo para el panel) |
 | reserved_qty | Σ `reserved` de almacenes `TIENDA` y `DEPOSITO` (solo para el panel; no cuenta, CU-25-E11) |
