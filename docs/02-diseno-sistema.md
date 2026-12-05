@@ -571,7 +571,7 @@ Rige ADR-015 (aceptado el 2026-12-04); diagrama `uml/14-despliegue-nube.puml`.
 | 001 | [Monolito modular con Spring Modulith y hexagonal](adr/ADR-001-monolito-modular-spring-modulith.md) | Aceptada |
 | 002 | [Angular para web (ERP y futura tienda con SSR)](adr/ADR-002-angular-web.md) | Aceptada (negocio) |
 | 003 | [Kotlin nativo + Compose para la app](adr/ADR-003-kotlin-compose-app.md) | Aceptada (negocio) |
-| 004 | Keycloak como proveedor de identidad; BFF para web | Propuesta |
+| 004 | [Keycloak como proveedor de identidad; BFF para web](adr/ADR-004-keycloak-bff.md) | Propuesta |
 | 005 | Offline-first en la app con sincronización por operaciones idempotentes | Propuesta |
 | 006 | Gramática local para comandos de voz; LLM solo como respaldo en línea (fase 2) | Propuesta |
 | 007 | Proveedor OSE/PSE y estrategia de contingencia | Pendiente (Sprint 7) |
