@@ -129,7 +129,7 @@ web/
 
 mobile/
 ├── feature/inventory/               # consulta de stock del producto (si falta) y destino del enlace interno
-└── core/sync/ o core/notifications/ # PushMessagingService, registro del token, enrutado del push
+└── core/sync/                       # PushMessagingService, registro del token, enrutado del push (junto al push de "cambios importantes", docs/02 §4)
 
 tests/e2e/test_cu_25_stock_minimo.py # Playwright (Python)
 infra/                               # Mailpit en docker-compose de desarrollo; variables de FCM y SMTP por entorno (sin secretos)
