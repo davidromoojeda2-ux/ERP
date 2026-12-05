@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.6 (añade el motor de remuneraciones, la autenticación del vendedor en cada venta y la comisión ganada individual; en 1.3, perfiles configurables en `identity` (ADR-014), componentes reutilizables, buenas prácticas y el bloqueo del vendedor por caja; en 1.4, el módulo `marketing` con leads por canal y bots de IA (§13, ADR-016); en 1.5, despliegue en la nube con Dokploy, Traefik con réplicas, base gestionada, MongoDB e imágenes construidas en GitHub (ADR-015); en 1.6, el evento `CampaignChanged` y el SLA de prioridad en `marketing.assignment_rule`) |
+| Versión | 1.6 (añade el motor de remuneraciones, la autenticación del vendedor en cada venta y la comisión ganada individual; en 1.3, perfiles configurables en `identity` (ADR-014), componentes reutilizables, buenas prácticas y el bloqueo del vendedor por caja; en 1.4, el módulo `marketing` con leads por canal y bots de IA (§13, ADR-016); en 1.5, despliegue en la nube con Dokploy, Traefik con réplicas, base gestionada, MongoDB e imágenes construidas en GitHub (ADR-015); en 1.5.1, vencimiento de la reserva en §2.4; en 1.6, el evento `CampaignChanged` y el SLA de prioridad en `marketing.assignment_rule`) |
 | Fecha | 4 de diciembre de 2026 |
 | Requisitos | `01-especificacion-tecnica.md` |
 | Diagramas | `uml/` (PlantUML) |
@@ -126,7 +126,7 @@ Se publican con **Spring Modulith Events** (registro persistente = outbox transa
 ### 2.4 Persistencia
 - PostgreSQL con migraciones Flyway; un esquema por módulo (`inventory.*`, `sales.*`…) para reforzar límites.
 - Claves UUIDv7; códigos legibles aparte (`OC-2027-000123`, `OS-2027-000045`).
-- Bloqueo optimista (`@Version`) en agregados; `SELECT … FOR UPDATE` al reservar unidades serializadas.
+- Bloqueo optimista (`@Version`) en agregados; `SELECT … FOR UPDATE` al reservar unidades serializadas; la reserva vence a los 15 min (parámetro, RF-INV-08).
 - Columna `row_version` (bigint secuencial global) en tablas replicadas a dispositivos para sincronización incremental.
 
 Modelo de datos principal (extracto; diagrama de clases en `uml/04-clases-dominio.puml`):

@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.7 (reemplaza el plan v1.1 e incorpora `analisis-mejoras-plan-v1.1.md`; añade personal y remuneraciones, autenticación del vendedor en cada venta, comisión individual visible, perfiles configurables con delegación (CU-19), componentes reutilizables y buenas prácticas (RNF-22..24) y, en 1.6, marketing y leads por canal con bots de IA adelantado a la Fase 1 en el stream H, con separaciones con adelanto y remarketing por segmentos (§3.12, CU-20..24, ADR-016); en 1.7, RF-MKT-17 vuelve a su orden numérico en §3.12) |
+| Versión | 1.7 (reemplaza el plan v1.1 e incorpora `analisis-mejoras-plan-v1.1.md`; añade personal y remuneraciones, autenticación del vendedor en cada venta, comisión individual visible, perfiles configurables con delegación (CU-19), componentes reutilizables y buenas prácticas (RNF-22..24); en 1.5.1, vencimiento de la reserva de 15 min en RF-INV-08; en 1.6, marketing y leads por canal con bots de IA adelantado a la Fase 1 en el stream H, con separaciones con adelanto y remarketing por segmentos (§3.12, CU-20..24, ADR-016); en 1.7, RF-MKT-17 vuelve a su orden numérico en §3.12) |
 | Fecha | 4 de diciembre de 2026 |
 | Estado | Borrador para validación con el negocio |
 | Documentos relacionados | `02-diseno-sistema.md`, `03-plan-orquestacion.md`, `uml/` |
@@ -36,7 +36,7 @@ Plataforma para una tienda de celulares, computadoras, componentes y accesorios 
 | SKU | Código único de un producto o variante vendible. |
 | Unidad serializada | Ejemplar físico identificado por número de serie y/o IMEI. |
 | Existencia | Cantidad de un SKU en un almacén. |
-| Reserva | Bloqueo temporal de unidades o cantidad para una venta en curso. |
+| Reserva | Bloqueo temporal de unidades o cantidad para una venta en curso; vence a los 15 min (parámetro, RF-INV-08). |
 | Kárdex | Registro valorizado y cronológico de entradas y salidas por producto. |
 | Garantía de venta | Cobertura que la tienda otorga al cliente sobre una unidad vendida. |
 | Garantía de proveedor | Cobertura que el proveedor/fabricante otorga a la tienda sobre una unidad comprada. |
@@ -152,7 +152,7 @@ Prioridad **MoSCoW**: **M** = debe (MVP), **S** = debería, **C** = podría, **W
 | RF-INV-05 | Kárdex valorizado por producto y almacén (costo promedio ponderado; costo específico para serializados). | M | 5 |
 | RF-INV-06 | Transferencias entre almacenes con estados (`SOLICITADA, EN_TRÁNSITO, RECIBIDA`). | M | 6 |
 | RF-INV-07 | Conteos cíclicos y totales con app (escaneo), diferencias y ajuste aprobado. | M | 6 |
-| RF-INV-08 | Reservas con vencimiento automático. | M | 6 |
+| RF-INV-08 | Reservas con vencimiento automático: una reserva para una venta en curso vence a los 15 min (parámetro) y libera la unidad o la cantidad. Las separaciones tienen su propia vigencia (RN-38). | M | 6 |
 | RF-INV-09 | Alertas de stock mínimo y de unidades sin movimiento (> N días). | S | 6 |
 | RF-INV-10 | Consultar historial completo de una unidad por serie/IMEI (compra, venta, servicio, garantía). | M | 6 |
 

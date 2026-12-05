@@ -130,7 +130,7 @@ No leas este índice completo ni los documentos completos:
 | 668–676 |   13.9 Separaciones con adelanto (CU-23) |
 | 677–684 |   13.10 Contactos, clasificación y remarketing (CU-24) |
 
-### `docs/03-plan-orquestacion.md` (334 líneas)
+### `docs/03-plan-orquestacion.md` (338 líneas)
 
 | Líneas | Sección |
 |---|---|
@@ -141,31 +141,31 @@ No leas este índice completo ni los documentos completos:
 | 84–111 |   3.2 Camino crítico de la Fase 1 |
 | 112–160 | 4. Definición de "historia lista para agente" |
 | 144–160 |   4.1 Especificación en el repositorio con Spec Kit (ADR-013) |
-| 161–279 | 5. Agentes y herramientas |
+| 161–283 | 5. Agentes y herramientas |
 | 163–181 |   5.1 Subagentes especializados (.claude/agents/) |
 | 182–199 |   5.2 Comandos/skills de andamiaje |
 | 200–208 |   5.3 Hooks y guardas automáticas (.claude/settings.json + CI) |
-| 209–215 |   5.3.1 Versionado y commits |
-| 216–220 |   5.3.2 Avisos |
-| 221–228 |   5.4 Servidores MCP útiles para el desarrollo |
-| 229–253 |   5.5 Orquestación de sesiones paralelas |
-| 254–279 |   5.6 Pruebas de navegador con Playwright (Python) |
-| 280–295 | 6. Aceleradores técnicos |
-| 296–308 | 7. Plan de arranque (Sprints 1–2) |
-| 309–322 | 8. Métricas de la orquestación |
-| 323–334 | 9. Riesgos de acelerar con agentes y cómo controlarlos |
+| 209–219 |   5.3.1 Versionado y commits |
+| 220–224 |   5.3.2 Avisos |
+| 225–232 |   5.4 Servidores MCP útiles para el desarrollo |
+| 233–257 |   5.5 Orquestación de sesiones paralelas |
+| 258–283 |   5.6 Pruebas de navegador con Playwright (Python) |
+| 284–299 | 6. Aceleradores técnicos |
+| 300–312 | 7. Plan de arranque (Sprints 1–2) |
+| 313–326 | 8. Métricas de la orquestación |
+| 327–338 | 9. Riesgos de acelerar con agentes y cómo controlarlos |
 
-### `docs/04-direccion-visual-v2.md` (72 líneas)
+### `docs/04-direccion-visual-v2.md` (79 líneas)
 
 | Líneas | Sección |
 |---|---|
-| 3–7 | Brief |
-| 8–10 | Por qué cambiar la v1 |
-| 11–13 | Concepto: el mundo de la etiqueta técnica |
-| 14–32 | Tokens |
-| 33–59 | Layout |
-| 60–66 | Principios |
-| 67–72 | Revisión frente al brief (antes de construir) |
+| 10–14 | Brief |
+| 15–17 | Por qué cambiar la v1 |
+| 18–20 | Concepto: el mundo de la etiqueta técnica |
+| 21–39 | Tokens |
+| 40–66 | Layout |
+| 67–73 | Principios |
+| 74–79 | Revisión frente al brief (antes de construir) |
 
 ## IDs definidos en `docs/01-especificacion-tecnica.md` (236)
 
@@ -222,7 +222,7 @@ Para leer la definición: `Read` en la línea indicada (una fila de tabla o el t
 | RF-INV-05 | 152 | Kárdex valorizado por producto y almacén (costo promedio po… |
 | RF-INV-06 | 153 | Transferencias entre almacenes con estados (SOLICITADA, EN_… |
 | RF-INV-07 | 154 | Conteos cíclicos y totales con app (escaneo), diferencias y… |
-| RF-INV-08 | 155 | Reservas con vencimiento automático. |
+| RF-INV-08 | 155 | Reservas con vencimiento automático: una reserva para una v… |
 | RF-INV-09 | 156 | Alertas de stock mínimo y de unidades sin movimiento (> N d… |
 | RF-INV-10 | 157 | Consultar historial completo de una unidad por serie/IMEI (… |
 

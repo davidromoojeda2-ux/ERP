@@ -209,6 +209,10 @@ Están en `.claude/skills/<nombre>/SKILL.md`, junto con las `speckit-*` de Spec 
 ### 5.3.1 Versionado y commits
 - Repositorio git desde el 3 de diciembre de 2026, rama principal `main` protegida; solo se fusiona por PR con aprobación humana y CI en verde.
 - Ramas: `feat/<historia>`, `fix/<id>`, `chore/<tema>` (los cambios solo de documentación van en `chore/<tema>` con commits `docs: ...`).
+- **Rama integrada, rama eliminada** (regla del 4 de diciembre de 2026). Al entrar en `main`, la rama se borra en local y en el remoto, junto con su worktree.
+  - Antes se comprueba con `git merge-base --is-ancestor <rama> main`.
+  - Una rama con trabajo propio que no está en `main` no se borra sin que lo decida una persona.
+  - Al pasar el repositorio a GitHub, se activa "Automatically delete head branches".
 - **Commits atómicos** con Conventional Commits: un cambio lógico por commit, que compila y pasa sus pruebas; sin mezclar refactor, formato y funcionalidad. Ejemplo: `feat(sales): exigir verificación del vendedor al confirmar (CU-17)`.
 - Versiones con SemVer y etiqueta `vX.Y.Z`: `MINOR` por cada incremento de sprint con funcionalidad, `PATCH` por correcciones, `MAJOR` cuando cambie un contrato público de forma incompatible. Cada versión agrega su entrada en `CHANGELOG.md`.
 - Los contratos (`contracts/`) llevan su propia versión en el YAML; un cambio incompatible exige nueva versión del endpoint, no editar la existente.
