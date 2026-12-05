@@ -18,6 +18,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - ADR-001 a ADR-012 redactados en `docs/adr/` y enlazados en `docs/02` §12 (diseño v1.6.1): 001 a 003 registran decisiones ya fijadas por el negocio; 004, 005, 006, 008, 009, 010 y 012 quedan en "Propuesta"; 011 espera la validación del contador; 007 (OSE/PSE) queda "Pendiente" hasta el Sprint 7, con los criterios para elegir.
 
 ### Cambiado
+- ADR-017 (aceptada el 2026-12-05): el cliente se identifica sin consulta a servicios externos de padrón, con validación local del formato e ingreso manual, más lectura del DNI con la cámara de la tablet sin conexión. Especificación v1.7.1 (RF-POS-01) y diseño v1.6.2 (§10 y §12).
 - Diseño del sistema v1.6: evento `CampaignChanged` en §2.3 y `priority_sla_minutes` en `marketing.assignment_rule` (RF-MKT-20); especificación v1.7: RF-MKT-17 vuelve a su orden numérico. Hallazgos de `/revisar-consistencia`.
 - Estructura del monorepo: carpetas `contracts/` (openapi, events, examples), `infra/`, `tools/scaffold/`, `tools/mocks/` y `tests/e2e/` con su README, y guías `CLAUDE.md` en `backend/`, `web/` y `mobile/`, sin código ni versiones fijadas; plan de orquestación v1.1.1 con el árbol al día.
 - La reserva de una unidad o cantidad para una venta en curso vence a los 15 min (parámetro): especificación v1.5.1 (RF-INV-08 y glosario), diseño v1.5.1 y skill `dominio-techstore`.
