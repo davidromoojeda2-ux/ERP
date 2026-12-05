@@ -13,14 +13,16 @@ Argumento: `operationId` (`$ARGUMENTS`).
 - OpenAPI 3.1, nombres en inglés `camelCase`, rutas en plural y kebab-case (`/seller-verifications`).
 - Escrituras que la app pueda reintentar exigen cabecera `Idempotency-Key` (UUID).
 - Errores con `application/problem+json` y el esquema compartido `Problem` (`type`, `title`, `status`, `detail`, `code`). Documenta cada `code` posible por respuesta.
+- Validación (RNF-29, `docs/02` §11.2): cada campo lleva sus reglas de forma en el esquema (`required`, `minimum`, `maximum`, `minLength`, `maxLength`, `pattern`, `enum`, `format`); son la fuente única del servidor y de los clientes generados. Toda escritura documenta `422` con el esquema `ValidationProblem` (`errors[]` con `field`, `code`, `message`); `400` solo si el cuerpo no se puede leer. Los casos de los validadores propios (RUC, DNI, IMEI) van en `contracts/examples/`.
 - Montos como `string` decimal (`"3846.00"`) con `currency`; fechas ISO 8601 con zona.
 - Paginación por cursor en listados (`?cursor=&limit=`), máximo 100.
 - Agrega ejemplos en `contracts/examples/` (los usan los mocks Prism y las pruebas).
 - Un cambio incompatible (quitar o renombrar campos, nuevos obligatorios) necesita versión nueva o aprobación del arquitecto.
 
 ## 2. Backend
-- Controlador en el adaptador de entrada del canal (`channels/webbff`, `channels/mobileapi`, `sync`) o en `infrastructure/web` del módulo, sin lógica: valida, arma el comando y llama al puerto de entrada.
+- Controlador en el adaptador de entrada del canal (`channels/webbff`, `channels/mobileapi`, `sync`) o en `infrastructure/web` del módulo, sin lógica: valida el DTO generado con `@Valid`, arma el comando y llama al puerto de entrada.
 - `@ControllerAdvice` común traduce excepciones de dominio a `ProblemDetail` con el `code` del contrato.
+- Prueba de integración con datos inválidos enviados directo a la API, sin pasar por un cliente: espera `422` con el `field` correcto (RNF-29).
 - Prueba de contrato: el controlador responde según el esquema (por ejemplo con `springdoc` + validación del YAML, o RestAssured con el validador OpenAPI).
 
 ## 3. Clientes

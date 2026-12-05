@@ -22,7 +22,7 @@ Argumento: entidad o pantalla (`$ARGUMENTS`).
 └── pages/<feature>-list.page.ts, <feature>-detail.page.ts
 ```
 - Componentes `standalone`, `ChangeDetectionStrategy.OnPush`, control de flujo `@if/@for`, `inject()`.
-- Formularios: Reactive Forms tipados; validadores compartidos (RUC, DNI, IMEI) de `libs/ui`.
+- Formularios (RNF-29, `docs/02` §11.2): Reactive Forms tipados con las reglas de forma del contrato (obligatorios, rangos, longitudes, patrones) y los validadores compartidos (RUC, DNI, IMEI) de `libs/ui`. El error aparece junto al campo al salir de él y un formulario inválido no se envía. Es ayuda al usuario: el servidor revalida todo, así que no omitas ninguna regla del servidor ni inventes una que el servidor no tenga.
 - Tokens y componentes de `libs/ui` (colores `--mascara`, `--etiqueta`…, Barlow / Barlow Semi Condensed). No colores ni fuentes sueltas.
 
 ## Componentes reutilizables (RNF-23, constitución IX)
@@ -39,10 +39,10 @@ Argumento: entidad o pantalla (`$ARGUMENTS`).
 
 ## Estados obligatorios
 - Cargando (esqueleto), vacío con la acción siguiente, error con qué pasó y cómo seguir, sin permiso.
-- Errores `ProblemDetail`: muestra el mensaje según `code`, no el texto crudo del servidor.
+- Errores `ProblemDetail`: muestra el mensaje según `code`, no el texto crudo del servidor. Un `422` con `errors[]` marca cada `field` con el texto de su `code`; los errores sin campo van arriba del formulario.
 
 ## Pruebas
-- Unitarias (Vitest/Jest) del store y de los componentes con lógica.
+- Unitarias (Vitest/Jest) del store y de los componentes con lógica, incluidos los validadores del formulario y un `422` del servidor que se muestra en el campo correcto.
 - Navegador con Playwright para Python (skill `webapp-testing`): humo de la pantalla, sin errores de consola, captura en `tests/` para el PR.
 - Accesibilidad: foco visible, etiquetas en campos, contraste AA.
 

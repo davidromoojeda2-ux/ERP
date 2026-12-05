@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.2.1 (agrega Spec Kit, versionado, avisos, pruebas de navegador y la alineación con perfiles y componentes; en 1.1.1, el árbol del repositorio incluye `tools/docs/`, `.agents/` y las carpetas de `tests/`; en 1.2, el stream H de marketing y leads con bots de IA, ADR-016; en 1.2.1, Angular Material en la librería `ui`, ADR-008; en 1.2.2, WAF Coraza en solo detección en el S2, ADR-018, y Claude como proveedor del LLM del stream H, ADR-016) |
+| Versión | 1.2.3 (agrega Spec Kit, versionado, avisos, pruebas de navegador y la alineación con perfiles y componentes; en 1.1.1, el árbol del repositorio incluye `tools/docs/`, `.agents/` y las carpetas de `tests/`; en 1.2, el stream H de marketing y leads con bots de IA, ADR-016; en 1.2.1, Angular Material en la librería `ui`, ADR-008; en 1.2.2, WAF Coraza en solo detección en el S2, ADR-018, y Claude como proveedor del LLM del stream H, ADR-016; en 1.2.3, el checklist técnico de la historia incluye la validación en dos capas, RNF-29) |
 | Fecha | 5 de diciembre de 2026 |
 | Objetivo | Reducir el tiempo de la Fase 1 trabajando en paralelo (personas + agentes de IA) sin perder calidad ni coherencia arquitectónica. |
 
@@ -138,7 +138,8 @@ Recepción en destino (historia INV-061)
 - [ ] Caso de uso + puerto + adaptador JPA + migración Flyway
 - [ ] Permiso `transfer:create` y filtro por sucursal
 - [ ] Auditoría
-- [ ] Pruebas: unitaria de dominio, integración con Testcontainers, contrato
+- [ ] Validación en el formulario y en el servidor con las reglas del contrato; `422` con errores por campo (RNF-29)
+- [ ] Pruebas: unitaria de dominio, integración con Testcontainers (incluye datos inválidos enviados directo a la API), contrato
 ```
 
 **Etiquetas:** `agent-ready` (agente puede tomarla), `human-only` (diseño de dominio nuevo, seguridad, decisiones de UX, integraciones con normativa), `pair` (agente propone, humano completa).

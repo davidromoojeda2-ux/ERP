@@ -29,6 +29,7 @@ Datos en `:core:data` (repositorios), `:core:database` (Room + SQLCipher), `:cor
 - La UI lee siempre de Room (`Flow`); la red solo actualiza Room.
 - Cada escritura de negocio se guarda como `pending_operation` con `idempotencyKey` UUIDv7, `occurredAt`, `baseRowVersion` y payload; `SyncWorker` la envía en orden por dispositivo.
 - Estados de operación `PENDING/SENDING/APPLIED/CONFLICT`; los conflictos se muestran, no se descartan.
+- Validación (RNF-29, `docs/02` §11.2): antes de guardar una `pending_operation`, el ViewModel valida con las reglas de forma del cliente generado y los validadores compartidos de `:core:data` (RUC, DNI, IMEI, montos); si no pasan, el error va junto al campo y la operación no entra a la cola. El servidor revalida al sincronizar; si rechaza la carga, la operación queda en `CONFLICT` con sus errores por campo.
 - Nada que el diseño marque ❌ sin conexión (anulaciones, alta de usuarios) se ofrece offline: muestra por qué.
 - PIN (turno o vendedor): verificación contra hash Argon2id local, nunca en logs, teclado sin eco; 5 fallos seguidos bloquean en esa caja y 8 en 24 h entre todas bloquean en todas (llega en el pull `branch_sellers` o por push). Constancias firmadas con la clave del dispositivo (Keystore).
 - Montos con `BigDecimal` o céntimos `Long`; formato `es-PE`.
@@ -40,7 +41,8 @@ Datos en `:core:data` (repositorios), `:core:database` (Room + SQLCipher), `:cor
 - Acciones sensibles (cobrar, descuento, vaciar) piden toque aunque vengan por voz.
 
 ## Pruebas
-- Unitarias de ViewModel con Turbine y repositorios falsos.
+- Unitarias de ViewModel con Turbine y repositorios falsos, incluida una entrada inválida que no llega a la cola.
+- Unitarias de los validadores con los casos compartidos de `contracts/examples/`.
 - Room: pruebas de DAO y migraciones.
 - Sincronización: servidor simulado (MockWebServer) con cortes, reintentos y respuesta `CONFLICT`.
 - Compose UI tests para el flujo principal.

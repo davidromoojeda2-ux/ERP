@@ -23,12 +23,13 @@ Argumentos: `<modulo> <NombreCasoUso>` (`$ARGUMENTS`).
    - Registra auditoría para acciones sensibles.
    - Idempotencia: si el comando trae `idempotencyKey`, devuelve el resultado anterior en vez de repetir.
 4. **Puerto de salida y adaptador JPA** en `infrastructure/persistence/` con su migración Flyway si cambia el esquema, incluidos los índices de sus consultas (ADR-009).
-5. **Prueba de integración** con Testcontainers (PostgreSQL real), cubriendo el camino feliz, el error de permiso y la idempotencia.
+5. **Prueba de integración** con Testcontainers (PostgreSQL real), cubriendo el camino feliz, el error de permiso, la idempotencia y un comando inválido (`422` con errores por campo).
 6. **Prueba de módulo** (`@ApplicationModuleTest` + `Scenario`) cuando el caso de uso publica o escucha eventos.
 
 ## Errores
 - Errores de negocio como excepciones de dominio con código estable; el adaptador web las convierte a `ProblemDetail` (RFC 9457) con `type`, `title`, `status`, `code` (p. ej. `SELLER_VERIFICATION_REQUIRED`, `REQUIRES_SUPERVISOR`, `UNIT_NOT_AVAILABLE`).
 - Nunca devuelvas trazas, SQL ni datos de otra sucursal en el mensaje.
+- Validación en dos capas (RNF-29, `docs/02` §11.2): el servidor no confía en el cliente. Forma del dato en el adaptador (Bean Validation), invariantes y RN en el dominio, permiso y sucursal en la aplicación, restricciones en la base (`CHECK`, `UNIQUE`) para las RN críticas. Una operación sincronizada pasa por las mismas validaciones.
 
 ## Criterios de terminado
 - Todos los escenarios Gherkin tienen una prueba que pasa.
