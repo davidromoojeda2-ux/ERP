@@ -139,30 +139,30 @@ No leas este índice completo ni los documentos completos:
 | 763–765 |   14.5 Sin movimiento |
 | 766–768 |   14.6 Pantallas y contratos |
 
-### `docs/03-plan-orquestacion.md` (343 líneas)
+### `docs/03-plan-orquestacion.md` (344 líneas)
 
 | Líneas | Sección |
 |---|---|
 | 11–22 | 1. Idea central |
 | 23–62 | 2. Estructura del repositorio (monorepo) |
-| 63–115 | 3. Flujos de trabajo paralelos (workstreams) |
+| 63–116 | 3. Flujos de trabajo paralelos (workstreams) |
 | 76–87 |   3.1 Ritmo dentro de un sprint |
-| 88–115 |   3.2 Camino crítico de la Fase 1 |
-| 116–165 | 4. Definición de "historia lista para agente" |
-| 149–165 |   4.1 Especificación en el repositorio con Spec Kit (ADR-013) |
-| 166–288 | 5. Agentes y herramientas |
-| 168–186 |   5.1 Subagentes especializados (.claude/agents/) |
-| 187–204 |   5.2 Comandos/skills de andamiaje |
-| 205–213 |   5.3 Hooks y guardas automáticas (.claude/settings.json + CI) |
-| 214–224 |   5.3.1 Versionado y commits |
-| 225–229 |   5.3.2 Avisos |
-| 230–237 |   5.4 Servidores MCP útiles para el desarrollo |
-| 238–262 |   5.5 Orquestación de sesiones paralelas |
-| 263–288 |   5.6 Pruebas de navegador con Playwright (Python) |
-| 289–304 | 6. Aceleradores técnicos |
-| 305–317 | 7. Plan de arranque (Sprints 1–2) |
-| 318–331 | 8. Métricas de la orquestación |
-| 332–343 | 9. Riesgos de acelerar con agentes y cómo controlarlos |
+| 88–116 |   3.2 Camino crítico de la Fase 1 |
+| 117–166 | 4. Definición de "historia lista para agente" |
+| 150–166 |   4.1 Especificación en el repositorio con Spec Kit (ADR-013) |
+| 167–289 | 5. Agentes y herramientas |
+| 169–187 |   5.1 Subagentes especializados (.claude/agents/) |
+| 188–205 |   5.2 Comandos/skills de andamiaje |
+| 206–214 |   5.3 Hooks y guardas automáticas (.claude/settings.json + CI) |
+| 215–225 |   5.3.1 Versionado y commits |
+| 226–230 |   5.3.2 Avisos |
+| 231–238 |   5.4 Servidores MCP útiles para el desarrollo |
+| 239–263 |   5.5 Orquestación de sesiones paralelas |
+| 264–289 |   5.6 Pruebas de navegador con Playwright (Python) |
+| 290–305 | 6. Aceleradores técnicos |
+| 306–318 | 7. Plan de arranque (Sprints 1–2) |
+| 319–332 | 8. Métricas de la orquestación |
+| 333–344 | 9. Riesgos de acelerar con agentes y cómo controlarlos |
 
 ### `docs/04-direccion-visual-v2.md` (79 líneas)
 

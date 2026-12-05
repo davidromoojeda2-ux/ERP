@@ -57,7 +57,7 @@ Se elige la **opción 1**. La opción 2 queda como plan B si la prueba de rendim
 - **Vigilar:**
   - Las versiones del plugin y del CRS: se revisan en cada sprint de plataforma.
   - Detecciones y bloqueos por ruta, y el consumo de Traefik.
-  - Que con el segundo nodo de producción (antes del Sprint 33) cada nodo cargue la misma configuración del WAF.
+  - Que con el segundo nodo de producción (antes del Sprint 14) cada nodo cargue la misma configuración del WAF.
 - **Revisar** al cierre del Sprint 2, con el resultado de la prueba, y antes del segundo nodo de producción.
 
 ## Fuentes (consultadas el 2026-12-05)
