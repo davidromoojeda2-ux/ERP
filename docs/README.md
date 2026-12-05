@@ -34,6 +34,7 @@
 | `15-secuencia-lead-bot.puml` | Secuencia | Lead por WhatsApp atendido por el bot de IA, derivado a un vendedor y atribuido a una venta (stream H) |
 | `16-estado-lead.puml` | Estados | Ciclo de vida del lead (RN-35) |
 | `17-estado-separacion.puml` | Estados | Separación con adelanto: pago, confirmación, vencimiento y paso a venta (CU-23) |
+| `18-secuencia-stock-bajo.puml` | Secuencia | Stock mínimo, aviso de stock bajo una vez por caída, resumen diario y sugerencias de mínimo, reposición y descarte (CU-25) |
 
 **SVG generados:** [uml/svg/](uml/svg/) (se abren en el navegador). Para regenerarlos tras editar un `.puml` (PlantUML 1.2026.10 en `tools/plantuml/`, motor de diseño Smetana, no requiere Graphviz):
 

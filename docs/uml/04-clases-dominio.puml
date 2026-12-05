@@ -75,6 +75,7 @@ package inventory {
   class Stock <<AggregateRoot>> {
     onHand: int
     reserved: int
+    separated: int
     avgCost: Money
     +available(): int
     +decrease(qty)
@@ -87,6 +88,32 @@ package inventory {
     occurredAt: Instant
     deviceId: DeviceId
   }
+  class StockMinimum <<AggregateRoot>> {
+    productId: ProductId
+    branchId: BranchId
+    minQty: int
+    replenish: boolean
+    +setMinimum(qty, by)
+    +stopReplenishment(by)
+    +resumeReplenishment(by)
+    +shouldAlert(available): boolean
+  }
+  class LowStockAlert <<AggregateRoot>> {
+    id: AlertId
+    productId: ProductId
+    branchId: BranchId
+    availableAtOpen: int
+    minAtOpen: int
+    openedAt: Instant
+    closedAt: Instant
+    +close(at)
+  }
+  note bottom of LowStockAlert
+    RN-41: se abre con disponible <= mínimo
+    (tienda + depósito - separadas; sin reservas de carrito)
+    y se cierra al superarlo; un solo aviso abierto
+    por producto y sucursal (índice único parcial)
+  end note
   enum UnitStatus {
     DISPONIBLE
     RESERVADO
@@ -361,6 +388,8 @@ Stock --> Product
 Stock --> Warehouse
 Movement --> Warehouse
 Movement ..> InventoryUnit
+StockMinimum --> Product
+LowStockAlert ..> StockMinimum : evalúa
 PurchaseOrder "*" --> "1" Supplier
 PurchaseOrder "1" *-- "1..*" POLine
 GoodsReceipt "*" --> "1" PurchaseOrder

@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.7.4 (reemplaza el plan v1.1 e incorpora `analisis-mejoras-plan-v1.1.md`; añade personal y remuneraciones, autenticación del vendedor en cada venta, comisión individual visible, perfiles configurables con delegación (CU-19), componentes reutilizables y buenas prácticas (RNF-22..24); en 1.5.1, vencimiento de la reserva de 15 min en RF-INV-08; en 1.6, marketing y leads por canal con bots de IA adelantado a la Fase 1 en el stream H, con separaciones con adelanto y remarketing por segmentos (§3.12, CU-20..24, ADR-016); en 1.7, RF-MKT-17 vuelve a su orden numérico en §3.12; en 1.7.1, RF-POS-01 sin consulta a padrón externo y con lectura del DNI con la cámara (ADR-017); en 1.7.2, el Sprint 1 del stream H fija el presupuesto del LLM, con Claude como proveedor, y tramita un solo número de WhatsApp Business para el bot y los avisos transaccionales (ADR-016); en 1.7.3, Java 25 (LTS) en el backend (§1.3); en 1.7.4, garantías de solo lectura, sin avisos al cliente ni alertas internas (RF-WAR-08, RF-WAR-10, CU-07, ADR-010) y límite global de 8 PIN de vendedor fallidos en 24 h (RF-SEC-14, CU-01, CU-17, ADR-012)) |
+| Versión | 1.7.5 (reemplaza el plan v1.1 e incorpora `analisis-mejoras-plan-v1.1.md`; añade personal y remuneraciones, autenticación del vendedor en cada venta, comisión individual visible, perfiles configurables con delegación (CU-19), componentes reutilizables y buenas prácticas (RNF-22..24); en 1.5.1, vencimiento de la reserva de 15 min en RF-INV-08; en 1.6, marketing y leads por canal con bots de IA adelantado a la Fase 1 en el stream H, con separaciones con adelanto y remarketing por segmentos (§3.12, CU-20..24, ADR-016); en 1.7, RF-MKT-17 vuelve a su orden numérico en §3.12; en 1.7.1, RF-POS-01 sin consulta a padrón externo y con lectura del DNI con la cámara (ADR-017); en 1.7.2, el Sprint 1 del stream H fija el presupuesto del LLM, con Claude como proveedor, y tramita un solo número de WhatsApp Business para el bot y los avisos transaccionales (ADR-016); en 1.7.3, Java 25 (LTS) en el backend (§1.3); en 1.7.4, garantías de solo lectura, sin avisos al cliente ni alertas internas (RF-WAR-08, RF-WAR-10, CU-07, ADR-010) y límite global de 8 PIN de vendedor fallidos en 24 h (RF-SEC-14, CU-01, CU-17, ADR-012); en 1.7.5, stock mínimo por producto y sucursal con avisos de stock bajo (push y resumen diario por correo) y sugerencias de mínimo, reposición y descarte según las ventas (RF-INV-09, RF-INV-11, CU-25, RN-41, RN-42)) |
 | Fecha | 5 de diciembre de 2026 |
 | Estado | Borrador para validación con el negocio |
 | Documentos relacionados | `02-diseno-sistema.md`, `03-plan-orquestacion.md`, `uml/` |
@@ -37,6 +37,7 @@ Plataforma para una tienda de celulares, computadoras, componentes y accesorios 
 | Unidad serializada | Ejemplar físico identificado por número de serie y/o IMEI. |
 | Existencia | Cantidad de un SKU en un almacén. |
 | Reserva | Bloqueo temporal de unidades o cantidad para una venta en curso; vence a los 15 min (parámetro, RF-INV-08). |
+| Stock mínimo | Cantidad fijada por producto y sucursal; cuando el disponible de la sucursal la alcanza, se avisa de stock bajo (RF-INV-09, RN-41). La fija una persona; el sistema puede sugerirla según las ventas (RF-INV-11). |
 | Kárdex | Registro valorizado y cronológico de entradas y salidas por producto. |
 | Garantía de venta | Cobertura que la tienda otorga al cliente sobre una unidad vendida. |
 | Garantía de proveedor | Cobertura que el proveedor/fabricante otorga a la tienda sobre una unidad comprada. |
@@ -153,8 +154,9 @@ Prioridad **MoSCoW**: **M** = debe (MVP), **S** = debería, **C** = podría, **W
 | RF-INV-06 | Transferencias entre almacenes con estados (`SOLICITADA, EN_TRÁNSITO, RECIBIDA`). | M | 6 |
 | RF-INV-07 | Conteos cíclicos y totales con app (escaneo), diferencias y ajuste aprobado. | M | 6 |
 | RF-INV-08 | Reservas con vencimiento automático: una reserva para una venta en curso vence a los 15 min (parámetro) y libera la unidad o la cantidad. Las separaciones tienen su propia vigencia (RF-POS-06). | M | 6 |
-| RF-INV-09 | Alertas de stock mínimo y de unidades sin movimiento (> N días). | S | 6 |
+| RF-INV-09 | **Stock mínimo y avisos de stock bajo:** stock mínimo por producto y sucursal, que fija quien tenga `stock_minimum:edit`. Cuando el disponible de la sucursal llega al mínimo, push en la app a quienes tengan `stock_alert:receive` en esa sucursal, una vez por caída (RN-41), y resumen diario por correo a las 08:00. Listados de solo lectura de stock bajo y de unidades sin movimiento por más de 90 días (parámetro), estos últimos sin avisos. | S | 6 |
 | RF-INV-10 | Consultar historial completo de una unidad por serie/IMEI (compra, venta, servicio, garantía). | M | 6 |
+| RF-INV-11 | **Sugerencias según las ventas:** con la venta promedio de los últimos 90 días (parámetro), el sistema sugiere al responsable de cada sucursal el mínimo de cada producto, la cantidad a reponer y los productos sin ventas que conviene dejar de reponer (descarte). Decide una persona: aplicar el mínimo, crear un borrador de orden de compra o dejar de reponer el producto en esa sucursal (RN-42). Usa el mismo cálculo que las proyecciones de RF-REP-03. | S | 14 |
 
 ### 3.4 Compras y recepción (PUR)
 | ID | Requisito | Prio | Sprint |
@@ -248,7 +250,7 @@ Prioridad **MoSCoW**: **M** = debe (MVP), **S** = debería, **C** = podría, **W
 | RF-FIN-03 | Exportar asientos/ventas/compras en formato para el software contable. | M | 13 |
 | RF-REP-01 | Reportes de ventas, márgenes, inventario valorizado, rotación y kárdex. | M | 14 |
 | RF-REP-02 | Panel gerencial web y móvil (ventas del día, ticket promedio, top productos). | M | 14 |
-| RF-REP-03 | **Proyecciones básicas en la app**: ventas proyectadas del mes, días de cobertura de stock y sugerencia de reposición (promedio móvil / estacionalidad simple). | M | 14 |
+| RF-REP-03 | **Proyecciones básicas en la app**: ventas proyectadas del mes, días de cobertura de stock y sugerencia de reposición (promedio móvil / estacionalidad simple; el mismo cálculo de RF-INV-11). | M | 14 |
 | RF-REP-04 | Predicción de demanda con modelos estadísticos/ML y explicación asistida por IA. | S | 20 |
 
 ### 3.11 Personal y remuneraciones (REM)
@@ -523,6 +525,16 @@ Actor: Técnico. Ver estados en RF-SRV-02 y `uml/09-estado-orden-servicio.puml`.
 | Postcondición | Envío o audiencia registrados como campaña, auditados y medibles hasta las ventas. |
 | Requisitos | RF-MKT-21..24, RN-39, RN-40, RNF-27 |
 
+### CU-25 Gestionar el stock mínimo y atender los avisos de stock bajo
+| Campo | Detalle |
+|---|---|
+| Actor | Responsable de reposición de la sucursal (quien tenga `stock_minimum:edit`, por ejemplo el comprador); secundarios: quienes reciben los avisos (`stock_alert:receive`, por ejemplo el supervisor) y el Sistema (planificador) |
+| Precondición | Sesión web con `stock_minimum:edit` en la sucursal. Para el push, la app con sesión en un dispositivo registrado. |
+| Flujo principal | 1. El responsable abre Inventario › Stock mínimo de su sucursal y ve, por producto, el disponible, el mínimo vigente, la venta promedio diaria y la sugerencia del sistema (RF-INV-11). 2. Fija o ajusta el mínimo, o aplica el sugerido; el cambio queda auditado. 3. Una venta, transferencia, ajuste o separación deja el disponible de un producto en el mínimo o por debajo: el sistema abre un aviso de stock bajo y envía un push a quienes tengan `stock_alert:receive` en la sucursal (RN-41). 4. A las 08:00, el sistema envía por correo el resumen diario con los productos bajo el mínimo y, al responsable, las sugerencias pendientes. 5. El responsable abre el listado "Stock bajo", ve la cantidad sugerida a reponer y crea un borrador de orden de compra (`po:create`). 6. Al recibir la mercadería, el disponible supera el mínimo y el aviso se cierra solo. 7. En el listado "Sin movimiento" consulta las unidades y productos que llevan más de 90 días sin moverse (solo lectura). |
+| Alternos | 3a. El producto ya tiene un aviso abierto: no se repite el push (RN-41). 3b. El aviso se abre fuera del horario de push (08:00 a 21:00, parámetro): el push sale a las 08:00. 3c. El movimiento llega desde una caja sin conexión: el aviso se evalúa al sincronizar. 5a. El producto no tuvo ventas en 90 días: la sugerencia es "dejar de reponer"; si el responsable la acepta, el producto deja de generar avisos y sugerencias de reposición en esa sucursal (RN-42). 5b. El responsable no está de acuerdo con una sugerencia: la ignora y nada cambia. |
+| Postcondición | Mínimos vigentes y auditados; cada caída bajo el mínimo avisada una sola vez; cada decisión sobre una sugerencia tomada por una persona. |
+| Requisitos | RF-INV-09, RF-INV-11, RF-REP-03, RN-41, RN-42 |
+
 ---
 
 ## 6. Reglas de negocio
@@ -569,6 +581,8 @@ Actor: Técnico. Ver estados en RF-SRV-02 y `uml/09-estado-orden-servicio.puml`.
 | RN-38 | Mientras la separación está vigente, el precio queda congelado y la unidad reservada no se vende a otro cliente; la separación caduca a las 23:59 (America/Lima) del último día de vigencia. |
 | RN-39 | Remarketing solo a contactos con consentimiento de remarketing vigente. Tope de frecuencia: 2 mensajes de remarketing por contacto por semana (parámetro), sumando todas las campañas. Las audiencias de Meta y TikTok se envían solo con datos cifrados con SHA-256 y se actualizan a diario, quitando a quien revocó. |
 | RN-40 | Recurrencia del contacto: `NUEVO` (un solo lead, sin compras); `RECURRENTE` (2 o más leads o conversaciones en 90 días, sin compras); `CLIENTE` (1 compra en 12 meses); `CLIENTE_FRECUENTE` (2 o más compras en 12 meses); `INACTIVO` (sin interacción ni compra en 180 días). Los umbrales son parámetros; la clasificación se recalcula a diario y ante cada lead o venta. |
+| RN-41 | Aviso de stock bajo: se abre cuando el disponible de un producto en la sucursal (existencia de los almacenes de tienda y depósito menos las unidades separadas; las reservas de carrito de 15 min no cuentan) llega al mínimo o baja de él, y se cierra cuando lo supera. Cada aviso envía un solo push; no se repite hasta cerrarse y volver a abrirse. Solo generan avisos los productos con mínimo mayor que 0 y con reposición activa en la sucursal. |
+| RN-42 | Las sugerencias de mínimo, reposición y descarte (RF-INV-11) nunca cambian datos por sí solas: aplicar el mínimo, crear el borrador de orden de compra o dejar de reponer lo decide una persona con permiso, y la decisión queda auditada. No se sugiere dejar de reponer un producto que lleva menos de 90 días en la sucursal. |
 
 ---
 
@@ -593,7 +607,7 @@ Sprints de 2 semanas (lunes a viernes de la semana siguiente). Total: 33 sprints
 | 3 | 01/02 – 12/02 | Seguridad | Keycloak, BFF web, AppAuth en app, perfiles configurables por módulo y acción + sucursal (Administración › Perfiles y permisos), menú y acciones según permisos, MFA, registro de dispositivos, auditoría con hash | M |
 | 4 | 15/02 – 26/02 | Catálogo y precios | Categorías, atributos, productos, variantes, seguimiento serie/IMEI, políticas de garantía, listas de precios, impuestos | M |
 | 5 | 01/03 – 12/03 | Inventario I | Almacenes, unidades serializadas, movimientos, kárdex valorizado | M |
-| 6 | 15/03 – 26/03 | Inventario II + app | Transferencias, conteos con escáner (Kotlin), reservas, alertas, historial de unidad *(Semana Santa: capacidad −20 %)* | M |
+| 6 | 15/03 – 26/03 | Inventario II + app | Transferencias, conteos con escáner (Kotlin), reservas, stock mínimo y avisos de stock bajo (RF-INV-09), historial de unidad *(Semana Santa: capacidad −20 %)* | M |
 | 7 | 29/03 – 09/04 | Compras | Proveedores, cotizaciones, OC con aprobación | M |
 | 8 | 12/04 – 23/04 | Recepción | Recepción con escaneo en lote, diferencias, garantía de proveedor, CxP | M |
 | 9 | 26/04 – 07/05 | POS en línea | Clientes, caja, venta en app Kotlin, descuentos con límites, autorización de supervisor, pagos mixtos; colaboradores, esquema de sueldo (fijo, porcentaje o mixto), autenticación del vendedor en cada venta (en línea) | M |
@@ -601,7 +615,7 @@ Sprints de 2 semanas (lunes a viernes de la semana siguiente). Total: 33 sprints
 | 11 | 24/05 – 04/06 | Garantías y servicio técnico | Garantías automáticas con plazos y estados, actualización diaria de estados, reclamos, órdenes de servicio, garantía de proveedor y de reparación | M |
 | 12 | 07/06 – 18/06 | Resiliencia offline | Caché local, cola de sincronización, numeración de contingencia, autenticación del vendedor y autorización de supervisor sin conexión, bandeja de conflictos, pruebas de corte de red | M |
 | 13 | 21/06 – 02/07 | Voz + finanzas + comisiones | Comandos de voz en POS, CxC/CxP, caja, exportación contable, políticas de comisión, cálculo por venta y comisión ganada individual (app "Mis comisiones" y tabla web por vendedor) | M |
-| 14 | 05/07 – 16/07 | Reportes y salida a producción | Reportes, panel gerencial, proyecciones en app, liquidación de remuneraciones y exportación para planillas, migración de datos, capacitación, go-live → **ERP 1.0** | M |
+| 14 | 05/07 – 16/07 | Reportes y salida a producción | Reportes, panel gerencial, proyecciones en app con sugerencias de mínimo, reposición y descarte (RF-INV-11), liquidación de remuneraciones y exportación para planillas, migración de datos, capacitación, go-live → **ERP 1.0** | M |
 | 15 | 19/07 – 30/07 | Estabilización + documentos | Soporte post-salida (hypercare) y gestión documental; leads de tienda física (proyección del stream H, §7.2.1) *(Fiestas Patrias: capacidad −20 %)* | S |
 | 16 | 02/08 – 13/08 | Escáner documental | Captura con cámara en Kotlin, corrección de imagen, OCR | S |
 | 17 | 16/08 – 27/08 | Extracción | Extracción de campos, comparación con OC, validación humana | S |
@@ -683,5 +697,6 @@ Criterios de aceptación cumplidos · pruebas automatizadas (unitarias + integra
 | CU-22 | RF-MKT-01, RF-MKT-02, RF-MKT-06, RF-MKT-15, RF-MKT-16 | `02-componentes` | Prototipo HTML `web-campanas.html` (MKT-01; aprobado el 2026-12-04; captura a Figma pendiente) |
 | CU-23 | RF-MKT-18..20, RN-36..38, RNF-28 | `17-estado-separacion`, `16-estado-lead` | Pendiente (`web-leads.html`, `pos-cobro-separacion.html`) |
 | CU-24 | RF-MKT-21..24, RN-39, RN-40 | `02-componentes` | Pendiente (`web-contactos-segmentos.html`) |
+| CU-25 | RF-INV-09, RF-INV-11, RF-REP-03, RN-41, RN-42 | `18-secuencia-stock-bajo`, `01-casos-de-uso` | Pendiente (`web-stock-minimo.html` por crear) |
 
 Prototipos **v2** (vigentes): archivo de Figma "TechStore – Prototipos Fase 1" (https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4). Fuente HTML/CSS en `prototipos-v2/`; dirección visual en [04-direccion-visual-v2.md](04-direccion-visual-v2.md). Las páginas **Sistema de diseño** y **Prototipos** conservan la v1 como antecedente.

@@ -1,0 +1,72 @@
+@startuml 18-secuencia-stock-bajo
+title Secuencia - Stock mínimo, aviso de stock bajo, resumen diario y sugerencias (CU-25; RF-INV-09, RF-INV-11)
+autonumber
+
+actor "Comprador\n(stock_minimum:edit)" as COM
+participant "Web ERP\n(webbff)" as WEB
+participant "inventory\n(casos de uso)" as INV
+participant "sales" as SAL
+participant "notifications" as NOT
+participant "identity\n(API pública)" as IDN
+participant "FCM / correo" as GW
+actor "Supervisor\n(stock_alert:receive)" as SUP
+participant "reports" as REP
+participant "purchasing" as PUR
+
+== Fijar el mínimo (RF-INV-09) ==
+COM -> WEB : Inventario › Stock mínimo:\nproducto, sucursal, mínimo 5
+WEB -> INV : SetStockMinimum (If-Match: versión)
+alt sin stock_minimum:edit en la sucursal
+  INV --> WEB : 403
+else la versión cambió
+  INV --> WEB : 409 (recargar)
+else válido
+  INV -> INV : StockMinimum.setMinimum(5)\nStockMinimumChanged (audit, reports)
+  INV -> INV : EvaluateLowStock (RN-41)
+  INV --> WEB : 200
+end
+
+== Caída bajo el mínimo (RN-41) ==
+SAL -> INV : SaleConfirmed (outbox)
+INV -> INV : movimiento de salida;\nStockChanged (evento interno)
+INV -> INV : EvaluateLowStock(producto, sucursal):\ndisponible = Σ (on_hand − separated)\nde almacenes de tienda y depósito
+alt disponible <= mínimo, reposición activa y sin aviso abierto
+  INV -> INV : INSERT low_stock_alert\nON CONFLICT DO NOTHING\n(índice único parcial)
+  INV -> NOT : StockBelowMinimum(alertId, producto,\nsucursal, disponible, mínimo)
+  NOT -> IDN : usuarios con stock_alert:receive\nen la sucursal
+  IDN --> NOT : usuarios y dispositivos
+  alt de 08:00 a 21:00 (parámetro)
+    NOT -> GW : push (idempotente por alertId)
+    GW -> SUP : "Stock bajo: Galaxy A55,\nquedan 4 (mínimo 5)"
+  else fuera del horario
+    NOT -> NOT : diferir al push agrupado\nde las 08:00
+  end
+else ya hay un aviso abierto
+  INV -> INV : sin push (uno por caída)
+else disponible > mínimo con aviso abierto
+  INV -> INV : cerrar el aviso (closed_at)
+end
+
+== 06:00 Sugerencias (RF-INV-11, Sprint 14) ==
+REP -> REP : job (ShedLock): REFRESH CONCURRENTLY\nmv_sales_velocity (ventas netas de 90 días)
+REP -> REP : StockSuggestionPolicy (Java):\nmínimo sugerido, reponer o dejar de reponer
+REP -> REP : upsert stock_suggestion\n(first_suggested_on)
+
+== 08:00 Resumen diario por correo ==
+NOT -> INV : avisos abiertos por sucursal
+NOT -> REP : sugerencias nuevas del día
+NOT -> IDN : destinatarios por permiso
+NOT -> GW : un correo por usuario y sucursal\n(no se envía si está vacío)
+
+== Atender el aviso (RN-42) ==
+COM -> WEB : Stock bajo › crear borrador de OC\ncon la cantidad sugerida
+WEB -> PUR : crear OC en borrador (po:create)
+PUR --> WEB : OC en BORRADOR
+... aprobación, envío y recepción de la mercadería ...
+PUR -> INV : GoodsReceived
+INV -> INV : disponible > mínimo: cerrar el aviso
+COM -> WEB : aceptar "dejar de reponer"\n(producto sin ventas en 90 días)
+WEB -> INV : StopReplenishment (stock_minimum:edit)
+INV -> INV : replenish = false; cerrar el aviso abierto;\nStockMinimumChanged (auditado)
+INV --> WEB : 200
+@enduml
