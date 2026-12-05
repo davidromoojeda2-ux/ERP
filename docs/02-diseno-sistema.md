@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.7.7 (añade el motor de remuneraciones, la autenticación del vendedor en cada venta y la comisión ganada individual; en 1.3, perfiles configurables en `identity` (ADR-014), componentes reutilizables, buenas prácticas y el bloqueo del vendedor por caja; en 1.4, el módulo `marketing` con leads por canal y bots de IA (§13, ADR-016); en 1.5, despliegue en la nube con Dokploy, Traefik con réplicas, base gestionada, MongoDB e imágenes construidas en GitHub (ADR-015); en 1.5.1, vencimiento de la reserva en §2.4; en 1.6, el evento `CampaignChanged` y el SLA de prioridad en `marketing.assignment_rule`; en 1.6.1, §12 enlaza los ADR 001 a 012 ya redactados; en 1.7, Angular Material y CDK en la librería `ui` (ADR-008) y, en §2.4, esquema `platform`, índices obligatorios y procedimientos almacenados para consultas (ADR-009); en 1.7.1, identificación del cliente sin consulta externa: validación local e ingreso manual más lectura del DNI con la cámara (§10, ADR-017); en 1.7.2, WAF con el plugin Coraza de Traefik y el OWASP CRS (§3.4, ADR-018) y, en §10, Claude como proveedor del LLM del bot de leads y un solo número de WhatsApp para el bot y los avisos transaccionales (ADR-016); en 1.7.3, ADR-004 y ADR-005 aceptados: base propia de Keycloak, sesión del POS de 12 h y sincronización autenticada por el dispositivo (§3.1), sin sincronización local entre dispositivos (§4.3), versión de esquema por operación y hora del dispositivo (§4.4); en 1.7.4, ADR-006, ADR-010 y ADR-012 aceptados: voz solo con reconocimiento en el dispositivo (§7.1, §7.3); job de garantías en Java sobre fechas guardadas e indexadas, garantías de solo lectura sin avisos ni alertas (§2.3, §2.4, §5.2, §5.3, §10); límite global de 8 PIN de vendedor fallidos en 24 h entre todas las cajas (§2.3, §2.4, §3.3); en 1.7.5, stock mínimo por producto y sucursal, aviso de stock bajo con un push por caída y resumen diario por correo, y sugerencias de mínimo, reposición y descarte calculadas en Java (§2.1, §2.3, §2.4, §3.2, §8, §9, §11, §14); en 1.7.6, diseño detallado de CU-25 del plan de Spec Kit: vistas publicadas del disponible y del producto, evaluación serializada por producto y sucursal, motivo de cierre del aviso, almacenes con su tipo, estado del producto con `ProductStatusChanged`, token de push con el permiso base `push_token:register` y registro de envíos en `notifications`, y transferencias en tránsito dentro de la sucursal en el disponible para el aviso (§2.3, §2.4, §3.2, §14); en 1.7.7, validación de datos en dos capas, cliente y servidor, con el contrato como fuente única de las reglas de forma (§1.1, §4.4, §8, §9, §11.2, RNF-29)) |
+| Versión | 1.7.8 (añade el motor de remuneraciones, la autenticación del vendedor en cada venta y la comisión ganada individual; en 1.3, perfiles configurables en `identity` (ADR-014), componentes reutilizables, buenas prácticas y el bloqueo del vendedor por caja; en 1.4, el módulo `marketing` con leads por canal y bots de IA (§13, ADR-016); en 1.5, despliegue en la nube con Dokploy, Traefik con réplicas, base gestionada, MongoDB e imágenes construidas en GitHub (ADR-015); en 1.5.1, vencimiento de la reserva en §2.4; en 1.6, el evento `CampaignChanged` y el SLA de prioridad en `marketing.assignment_rule`; en 1.6.1, §12 enlaza los ADR 001 a 012 ya redactados; en 1.7, Angular Material y CDK en la librería `ui` (ADR-008) y, en §2.4, esquema `platform`, índices obligatorios y procedimientos almacenados para consultas (ADR-009); en 1.7.1, identificación del cliente sin consulta externa: validación local e ingreso manual más lectura del DNI con la cámara (§10, ADR-017); en 1.7.2, WAF con el plugin Coraza de Traefik y el OWASP CRS (§3.4, ADR-018) y, en §10, Claude como proveedor del LLM del bot de leads y un solo número de WhatsApp para el bot y los avisos transaccionales (ADR-016); en 1.7.3, ADR-004 y ADR-005 aceptados: base propia de Keycloak, sesión del POS de 12 h y sincronización autenticada por el dispositivo (§3.1), sin sincronización local entre dispositivos (§4.3), versión de esquema por operación y hora del dispositivo (§4.4); en 1.7.4, ADR-006, ADR-010 y ADR-012 aceptados: voz solo con reconocimiento en el dispositivo (§7.1, §7.3); job de garantías en Java sobre fechas guardadas e indexadas, garantías de solo lectura sin avisos ni alertas (§2.3, §2.4, §5.2, §5.3, §10); límite global de 8 PIN de vendedor fallidos en 24 h entre todas las cajas (§2.3, §2.4, §3.3); en 1.7.5, stock mínimo por producto y sucursal, aviso de stock bajo con un push por caída y resumen diario por correo, y sugerencias de mínimo, reposición y descarte calculadas en Java (§2.1, §2.3, §2.4, §3.2, §8, §9, §11, §14); en 1.7.6, diseño detallado de CU-25 del plan de Spec Kit: vistas publicadas del disponible y del producto, evaluación serializada por producto y sucursal, motivo de cierre del aviso, almacenes con su tipo, estado del producto con `ProductStatusChanged`, token de push con el permiso base `push_token:register` y registro de envíos en `notifications`, y transferencias en tránsito dentro de la sucursal en el disponible para el aviso (§2.3, §2.4, §3.2, §14); en 1.7.7, validación de datos en dos capas, cliente y servidor, con el contrato como fuente única de las reglas de forma (§1.1, §4.4, §8, §9, §11.2, RNF-29); en 1.7.8, comprobantes firmados en el backend con el certificado de TechStore y enviados a una OSE, con un modelo genérico hasta elegirla, y contingencia que la tablet no firma (§3.4, §4.5, §10, §12, ADR-007)) |
 | Fecha | 5 de diciembre de 2026 |
 | Requisitos | `01-especificacion-tecnica.md` |
 | Diagramas | `uml/` (PlantUML) |
@@ -32,7 +32,7 @@
              │ PostgreSQL gestionado · MongoDB · MinIO · Prometheus/Grafana│
              └───────────────┬────────────────────────────────────────────┘
                              ▼
-                 OSE/PSE (SUNAT) · pasarela · correo/WhatsApp · Meta y TikTok (webhooks de leads) · LLM (bot de leads desde la fase 1, ADR-016)
+                 OSE (SUNAT) · pasarela · correo/WhatsApp · Meta y TikTok (webhooks de leads) · LLM (bot de leads desde la fase 1, ADR-016)
 ```
 
 Diagramas: contexto y componentes en `uml/02-componentes.puml`, despliegue en `uml/14-despliegue-nube.puml` (ADR-015; `uml/03-despliegue.puml` queda como antecedente). La tienda no tiene servidor: sin internet opera solo con la app.
@@ -61,7 +61,7 @@ com.techstore
 ├── customers       clientes y consentimientos
 ├── sales           ventas, devoluciones, cotizaciones
 ├── pos             cajas, turnos, arqueos, autorizaciones de supervisor
-├── invoicing       comprobantes, series y correlativos, bloques de contingencia, adaptadores OSE
+├── invoicing       comprobantes, series y correlativos, bloques de contingencia, firma XML y adaptadores OSE
 ├── payments        medios de pago, conciliación
 ├── warranty        garantías (venta, proveedor, reparación), reclamos, RMA, motor de plazos
 ├── service         órdenes de servicio técnico
@@ -275,7 +275,7 @@ Diagrama: `uml/05-secuencia-venta-pos.puml`.
 - Cifrado en reposo: disco del servidor, base local de la app con SQLCipher, backups cifrados.
 - Datos personales mínimos; consentimiento registrado (Ley 29733); enmascarado de DNI/teléfono en reportes para perfiles que no lo necesitan.
 - Sueldos y comisiones: columnas de montos cifradas a nivel de aplicación, acceso solo con permisos de `payroll:*` y auditoría de cada lectura de la liquidación.
-- Secretos en variables de entorno cifradas (sops/age) o Vault; rotación de credenciales de OSE y pasarela.
+- Secretos en variables de entorno cifradas (sops/age) o Vault; rotación de credenciales de OSE y pasarela. El certificado digital que firma los comprobantes vive solo aquí, nunca en tablets, imágenes ni registros, con una alerta 30 días antes de su vencimiento (ADR-007).
 - Auditoría encadenada por hash (cada registro incluye el hash del anterior), exportada diariamente a almacenamiento inmutable (MinIO con object lock).
 - Pruebas: OWASP ZAP en CI contra staging, dependencias con Dependabot/OWASP Dependency-Check, revisión de seguridad por cada entrega.
 
@@ -339,7 +339,7 @@ Por cada operación el servidor: verifica firma y dispositivo → busca `idempot
 ### 4.5 Numeración de contingencia
 - El servidor asigna a cada dispositivo bloques de, p. ej., 200 números de una serie de contingencia exclusiva (`RF-OFF-04`, `RN-08`).
 - Cuando quedan < 25 % de números, el dispositivo pide un bloque nuevo mientras tenga conexión.
-- El comprobante offline se genera y firma según lo que admita la OSE elegida (algunas permiten firma en el cliente; si no, se emite un comprobante de contingencia y se envía después). **Decisión a cerrar en el ADR-007 con la OSE seleccionada.**
+- La tablet no firma: emite el comprobante de contingencia con la numeración de su bloque e imprime la representación que valide el contador. Al reconectar, `invoicing` lo firma con el certificado de TechStore y lo envía a la OSE dentro del plazo legal (ADR-007). El formato y los plazos los valida el contador con la norma vigente.
 
 ### 4.6 Pruebas de resiliencia
 - Prueba de corte simulado (modo avión) de 4 h en el piloto (H3) y de 72 h en staging con datos sintéticos.
@@ -545,7 +545,7 @@ Botón "pulsar para hablar"
 ## 10. Integraciones
 | Integración | Patrón | Notas |
 |---|---|---|
-| OSE/PSE | Adapter + Strategy por proveedor; envío asíncrono con outbox y reintentos (Resilience4j) | Seleccionar proveedor en Sprint 7 (ADR-007) |
+| OSE | Modelo de comprobante genérico; XML UBL 2.1 firmado en `invoicing` con el certificado de TechStore; puerto `OseGateway` con un adaptador por OSE; envío asíncrono con outbox y reintentos (Resilience4j) | OSE por elegir. Los Sprints 10 y 12 usan un certificado de prueba y el simulador de `tools/mocks/`; la integración real espera la OSE, el certificado y la validación del contador, y debe quedar probada antes del Sprint 14 (ADR-007) |
 | Terminal de tarjetas | Independiente (autónomo con SIM); registro manual del voucher | Integración directa en fase posterior si el proveedor ofrece SDK |
 | Billeteras QR | Registro con verificación manual o por API del banco si existe | |
 | Correo / WhatsApp | Adapter; WhatsApp Business API para comprobantes y avisos de servicio técnico (sin avisos de garantía, ADR-010), con el mismo número que el bot de leads (ADR-016) | Consentimiento del cliente; fuera de la ventana de 24 h, solo plantillas de utilidad aprobadas |
@@ -617,7 +617,7 @@ El cliente valida para avisar al instante; el servidor valida para decidir. Ning
 | 004 | [Keycloak como proveedor de identidad; BFF para web](adr/ADR-004-keycloak-bff.md) | Aceptada (2026-12-05) |
 | 005 | [Offline-first en la app con sincronización por operaciones idempotentes](adr/ADR-005-offline-first-operaciones-idempotentes.md) | Aceptada (2026-12-05) |
 | 006 | [Reconocimiento de voz solo en el dispositivo y gramática local; el intérprete con LLM de RF-VOZ-11 recibe solo texto](adr/ADR-006-voz-gramatica-local.md) | Aceptada (2026-12-05) |
-| 007 | [Proveedor OSE/PSE y estrategia de contingencia](adr/ADR-007-ose-pse-contingencia.md) | Pendiente (Sprint 7) |
+| 007 | [Comprobantes firmados en el backend con certificado propio y enviados a una OSE; modelo genérico hasta elegirla](adr/ADR-007-ose-pse-contingencia.md) | Aceptada (2026-12-05) |
 | 008 | [Angular Material y Angular CDK como kit de componentes, envueltos en la librería compartida `ui`](adr/ADR-008-angular-material-libreria-ui.md) | Aceptada (2026-12-05) |
 | 009 | [Esquema por módulo en PostgreSQL, con índices obligatorios y procedimientos almacenados para optimizar consultas](adr/ADR-009-esquema-por-modulo-postgresql.md) | Aceptada (2026-12-05) |
 | 010 | [Estado de garantía calculado al leer y materializado a diario por un job en Java sobre PostgreSQL; garantías de solo lectura, sin avisos ni alertas](adr/ADR-010-estado-garantia-calculado-materializado.md) | Aceptada (2026-12-05) |

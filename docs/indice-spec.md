@@ -260,7 +260,7 @@ Para leer la definición: `Read` en la línea indicada (una fila de tabla o el t
 | RF-POS-05 | 180 | Pagos mixtos: efectivo, tarjeta (terminal externo), transfe… |
 | RF-POS-06 | 181 | Cotizaciones y separación de productos (reserva). |
 | RF-POS-07 | 182 | Imprimir ticket en impresora térmica Bluetooth/red y enviar… |
-| RF-POS-08 | 183 | Emitir boleta y factura electrónica vía OSE/PSE. |
+| RF-POS-08 | 183 | Emitir boleta y factura electrónica firmadas con el certifi… |
 | RF-POS-09 | 184 | Devoluciones y cambios con nota de crédito; la unidad vuelv… |
 | RF-POS-10 | 185 | Anular venta dentro de los plazos permitidos con autorizaci… |
 | RF-POS-11 | 186 | Operar en modo contingencia sin internet (ver §3.8). |
@@ -512,7 +512,7 @@ Para leer la definición: `Read` en la línea indicada (una fila de tabla o el t
 | `docs/adr/ADR-004-keycloak-bff.md` | ADR-004 Keycloak como proveedor de identidad; patrón BFF pa… |
 | `docs/adr/ADR-005-offline-first-operaciones-idempotentes.md` | ADR-005 App offline-first con sincronización por operacione… |
 | `docs/adr/ADR-006-voz-gramatica-local.md` | ADR-006 Comandos de voz con reconocimiento solo en el dispo… |
-| `docs/adr/ADR-007-ose-pse-contingencia.md` | ADR-007 Proveedor de comprobantes electrónicos (OSE/PSE) y… |
+| `docs/adr/ADR-007-ose-pse-contingencia.md` | ADR-007 Comprobantes electrónicos firmados en el backend co… |
 | `docs/adr/ADR-008-angular-material-libreria-ui.md` | ADR-008 Angular Material y Angular CDK como kit de componen… |
 | `docs/adr/ADR-009-esquema-por-modulo-postgresql.md` | ADR-009 Un esquema de PostgreSQL por módulo, con índices ob… |
 | `docs/adr/ADR-010-estado-garantia-calculado-materializado.md` | ADR-010 Estado de la garantía calculado al leer y materiali… |

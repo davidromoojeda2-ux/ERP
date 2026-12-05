@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.7.6 (reemplaza el plan v1.1 e incorpora `analisis-mejoras-plan-v1.1.md`; añade personal y remuneraciones, autenticación del vendedor en cada venta, comisión individual visible, perfiles configurables con delegación (CU-19), componentes reutilizables y buenas prácticas (RNF-22..24); en 1.5.1, vencimiento de la reserva de 15 min en RF-INV-08; en 1.6, marketing y leads por canal con bots de IA adelantado a la Fase 1 en el stream H, con separaciones con adelanto y remarketing por segmentos (§3.12, CU-20..24, ADR-016); en 1.7, RF-MKT-17 vuelve a su orden numérico en §3.12; en 1.7.1, RF-POS-01 sin consulta a padrón externo y con lectura del DNI con la cámara (ADR-017); en 1.7.2, el Sprint 1 del stream H fija el presupuesto del LLM, con Claude como proveedor, y tramita un solo número de WhatsApp Business para el bot y los avisos transaccionales (ADR-016); en 1.7.3, Java 25 (LTS) en el backend (§1.3); en 1.7.4, garantías de solo lectura, sin avisos al cliente ni alertas internas (RF-WAR-08, RF-WAR-10, CU-07, ADR-010) y límite global de 8 PIN de vendedor fallidos en 24 h (RF-SEC-14, CU-01, CU-17, ADR-012); en 1.7.5, stock mínimo por producto y sucursal con avisos de stock bajo (push y resumen diario por correo) y sugerencias de mínimo, reposición y descarte según las ventas (RF-INV-09, RF-INV-11, CU-25, RN-41, RN-42); en 1.7.6, validación de datos en dos capas: la web y la app validan para responder al instante y el servidor revalida todo (RNF-29)) |
+| Versión | 1.7.7 (reemplaza el plan v1.1 e incorpora `analisis-mejoras-plan-v1.1.md`; añade personal y remuneraciones, autenticación del vendedor en cada venta, comisión individual visible, perfiles configurables con delegación (CU-19), componentes reutilizables y buenas prácticas (RNF-22..24); en 1.5.1, vencimiento de la reserva de 15 min en RF-INV-08; en 1.6, marketing y leads por canal con bots de IA adelantado a la Fase 1 en el stream H, con separaciones con adelanto y remarketing por segmentos (§3.12, CU-20..24, ADR-016); en 1.7, RF-MKT-17 vuelve a su orden numérico en §3.12; en 1.7.1, RF-POS-01 sin consulta a padrón externo y con lectura del DNI con la cámara (ADR-017); en 1.7.2, el Sprint 1 del stream H fija el presupuesto del LLM, con Claude como proveedor, y tramita un solo número de WhatsApp Business para el bot y los avisos transaccionales (ADR-016); en 1.7.3, Java 25 (LTS) en el backend (§1.3); en 1.7.4, garantías de solo lectura, sin avisos al cliente ni alertas internas (RF-WAR-08, RF-WAR-10, CU-07, ADR-010) y límite global de 8 PIN de vendedor fallidos en 24 h (RF-SEC-14, CU-01, CU-17, ADR-012); en 1.7.5, stock mínimo por producto y sucursal con avisos de stock bajo (push y resumen diario por correo) y sugerencias de mínimo, reposición y descarte según las ventas (RF-INV-09, RF-INV-11, CU-25, RN-41, RN-42); en 1.7.6, validación de datos en dos capas: la web y la app validan para responder al instante y el servidor revalida todo (RNF-29); en 1.7.7, comprobantes firmados con el certificado de TechStore y enviados a una OSE, construidos con un modelo genérico hasta elegirla (RF-POS-08, §2.1, §2.2, §7.2, ADR-007)) |
 | Fecha | 5 de diciembre de 2026 |
 | Estado | Borrador para validación con el negocio |
 | Documentos relacionados | `02-diseno-sistema.md`, `03-plan-orquestacion.md`, `uml/` |
@@ -92,10 +92,10 @@ Plataforma para una tienda de celulares, computadoras, componentes y accesorios 
 | Responsable de marketing | Web | Crea campañas, registra la inversión, configura el bot, reparte leads entre sucursales y mide resultados por canal y campaña. |
 | Cliente | Presencial (fase 1), web (fase 3) | Compra, consulta garantías y estado de reparaciones. |
 | Lead (cliente potencial) | WhatsApp, Messenger, Instagram, TikTok (fase 1); web y tienda física (proyección) | Pregunta por productos, precios y stock; conversa con el bot y luego con un vendedor. |
-| Sistemas externos | API | OSE/PSE (comprobantes), pasarela de pago, proveedor LLM/OCR, Meta (WhatsApp Cloud API, Messenger, Instagram, Lead Ads), TikTok for Business. |
+| Sistemas externos | API | OSE (comprobantes), pasarela de pago, proveedor LLM/OCR, Meta (WhatsApp Cloud API, Messenger, Instagram, Lead Ads), TikTok for Business. |
 
 ### 2.2 Supuestos y restricciones
-- Operación en Perú (comprobantes electrónicos SUNAT vía OSE/PSE, moneda PEN y USD, IGV). **Validar todas las reglas tributarias con un contador antes del Sprint 10.**
+- Operación en Perú (comprobantes electrónicos SUNAT vía OSE, moneda PEN y USD, IGV). **Validar las reglas tributarias con un contador antes del Sprint 10; las de comprobantes (plazos, resúmenes, bajas y contingencia) pueden llegar después, antes de integrar la OSE real (ADR-007).**
 - Equipo de referencia: 1 PO, 2 backend, 1 frontend Angular, 1 Android Kotlin, 1 QA/DevOps compartido; aceleración con agentes de IA (ver `03-plan-orquestacion.md`). El calendario debe recalcularse con la velocidad real medida en los Sprints 2–4.
 - Los dispositivos POS son Android 10+; el reconocimiento de voz sin conexión requiere Android 13+ con el paquete de idioma español descargado.
 - Backend centralizado en la nube (VPS/Linux + Docker); las sucursales pueden perder internet.
@@ -180,7 +180,7 @@ Prioridad **MoSCoW**: **M** = debe (MVP), **S** = debería, **C** = podría, **W
 | RF-POS-05 | Pagos mixtos: efectivo, tarjeta (terminal externo), transferencia y billeteras QR. | M | 9 |
 | RF-POS-06 | Cotizaciones y separación de productos (reserva). | S | 9 |
 | RF-POS-07 | Imprimir ticket en impresora térmica Bluetooth/red y enviar comprobante por correo/WhatsApp. | M | 10 |
-| RF-POS-08 | Emitir boleta y factura electrónica vía OSE/PSE. | M | 10 |
+| RF-POS-08 | Emitir boleta y factura electrónica firmadas con el certificado de TechStore y enviadas a una OSE (ADR-007). | M | 10 |
 | RF-POS-09 | Devoluciones y cambios con nota de crédito; la unidad vuelve a inventario con estado según inspección. | M | 10 |
 | RF-POS-10 | Anular venta dentro de los plazos permitidos con autorización. | M | 10 |
 | RF-POS-11 | Operar en **modo contingencia** sin internet (ver §3.8). | M | 12 |
@@ -612,11 +612,11 @@ Sprints de 2 semanas (lunes a viernes de la semana siguiente). Total: 33 sprints
 | 7 | 29/03 – 09/04 | Compras | Proveedores, cotizaciones, OC con aprobación | M |
 | 8 | 12/04 – 23/04 | Recepción | Recepción con escaneo en lote, diferencias, garantía de proveedor, CxP | M |
 | 9 | 26/04 – 07/05 | POS en línea | Clientes, caja, venta en app Kotlin, descuentos con límites, autorización de supervisor, pagos mixtos; colaboradores, esquema de sueldo (fijo, porcentaje o mixto), autenticación del vendedor en cada venta (en línea) | M |
-| 10 | 10/05 – 21/05 | Comprobantes | Integración OSE/PSE, boleta/factura, impresión térmica, devoluciones y notas de crédito | M |
+| 10 | 10/05 – 21/05 | Comprobantes | Boleta y factura con el modelo genérico (XML firmado en el backend con certificado de prueba y OSE simulada), impresión térmica, devoluciones y notas de crédito | M |
 | 11 | 24/05 – 04/06 | Garantías y servicio técnico | Garantías automáticas con plazos y estados, actualización diaria de estados, reclamos, órdenes de servicio, garantía de proveedor y de reparación | M |
 | 12 | 07/06 – 18/06 | Resiliencia offline | Caché local, cola de sincronización, numeración de contingencia, autenticación del vendedor y autorización de supervisor sin conexión, bandeja de conflictos, pruebas de corte de red | M |
 | 13 | 21/06 – 02/07 | Voz + finanzas + comisiones | Comandos de voz en POS, CxC/CxP, caja, exportación contable, políticas de comisión, cálculo por venta y comisión ganada individual (app "Mis comisiones" y tabla web por vendedor) | M |
-| 14 | 05/07 – 16/07 | Reportes y salida a producción | Reportes, panel gerencial, proyecciones en app con sugerencias de mínimo, reposición y descarte (RF-INV-11), liquidación de remuneraciones y exportación para planillas, migración de datos, capacitación, go-live → **ERP 1.0** | M |
+| 14 | 05/07 – 16/07 | Reportes y salida a producción | Reportes, panel gerencial, proyecciones en app con sugerencias de mínimo, reposición y descarte (RF-INV-11), liquidación de remuneraciones y exportación para planillas, migración de datos, capacitación, go-live → **ERP 1.0**; requiere la OSE real integrada y probada (ADR-007) | M |
 | 15 | 19/07 – 30/07 | Estabilización + documentos | Soporte post-salida (hypercare) y gestión documental; leads de tienda física (proyección del stream H, §7.2.1) *(Fiestas Patrias: capacidad −20 %)* | S |
 | 16 | 02/08 – 13/08 | Escáner documental | Captura con cámara en Kotlin, corrección de imagen, OCR | S |
 | 17 | 16/08 – 27/08 | Extracción | Extracción de campos, comparación con OC, validación humana | S |

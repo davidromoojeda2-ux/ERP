@@ -25,7 +25,7 @@ Se decide **offline-first con sincronización por operaciones idempotentes**:
 - **Pull:** `GET /sync/changes?since={row_version}&scope=branch:{id}`, paginado, cada 15 min con conexión y al recibir un push de cambios importantes. Las tablas replicadas llevan `row_version` (bigint secuencial global).
 - **Push:** `POST /sync/operations` con un lote firmado por la clave del dispositivo. Cada operación lleva su `idempotencyKey` (RN-10). El servidor verifica firma y dispositivo, devuelve el resultado anterior si la clave ya existe, revalida permisos y aplica el caso de uso normal. Responde `APPLIED`, `APPLIED_WITH_WARNINGS` o `CONFLICT`. Procesa en orden por dispositivo.
 - **Conflictos** a una bandeja que resuelve un supervisor (CU-12). Una venta ya cobrada nunca se rechaza: se aplica y lo dudoso va a revisión.
-- **Numeración de contingencia** por bloques exclusivos por dispositivo (RN-08); el formato del comprobante lo cierra ADR-007.
+- **Numeración de contingencia** por bloques exclusivos por dispositivo (RN-08); la tablet no firma: el backend firma y envía a la OSE al reconectar (ADR-007), y el formato lo valida el contador.
 - Los contratos del protocolo viven en `contracts/openapi/sync-api.yaml`.
 
 **Precisiones (2026-12-05)**
