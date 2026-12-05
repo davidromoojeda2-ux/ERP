@@ -11,7 +11,7 @@ participant "PosViewModel" as VM
 
 Cajero -> UI : mantiene pulsado el micrófono
 UI -> VC : startListening()
-VC -> SR : startListening(es-PE, preferOffline)
+VC -> SR : startListening(es-PE, solo en el dispositivo)
 SR --> UI : resultados parciales (transcripción en vivo)
 Cajero -> UI : suelta el botón
 SR --> VC : n-best ["agrega dos cargadores tipo c", ...]

@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.7.3 (añade el motor de remuneraciones, la autenticación del vendedor en cada venta y la comisión ganada individual; en 1.3, perfiles configurables en `identity` (ADR-014), componentes reutilizables, buenas prácticas y el bloqueo del vendedor por caja; en 1.4, el módulo `marketing` con leads por canal y bots de IA (§13, ADR-016); en 1.5, despliegue en la nube con Dokploy, Traefik con réplicas, base gestionada, MongoDB e imágenes construidas en GitHub (ADR-015); en 1.5.1, vencimiento de la reserva en §2.4; en 1.6, el evento `CampaignChanged` y el SLA de prioridad en `marketing.assignment_rule`; en 1.6.1, §12 enlaza los ADR 001 a 012 ya redactados; en 1.7, Angular Material y CDK en la librería `ui` (ADR-008) y, en §2.4, esquema `platform`, índices obligatorios y procedimientos almacenados para consultas (ADR-009); en 1.7.1, identificación del cliente sin consulta externa: validación local e ingreso manual más lectura del DNI con la cámara (§10, ADR-017); en 1.7.2, WAF con el plugin Coraza de Traefik y el OWASP CRS (§3.4, ADR-018) y, en §10, Claude como proveedor del LLM del bot de leads y un solo número de WhatsApp para el bot y los avisos transaccionales (ADR-016); en 1.7.3, ADR-004 y ADR-005 aceptados: base propia de Keycloak, sesión del POS de 12 h y sincronización autenticada por el dispositivo (§3.1), sin sincronización local entre dispositivos (§4.3), versión de esquema por operación y hora del dispositivo (§4.4)) |
+| Versión | 1.7.4 (añade el motor de remuneraciones, la autenticación del vendedor en cada venta y la comisión ganada individual; en 1.3, perfiles configurables en `identity` (ADR-014), componentes reutilizables, buenas prácticas y el bloqueo del vendedor por caja; en 1.4, el módulo `marketing` con leads por canal y bots de IA (§13, ADR-016); en 1.5, despliegue en la nube con Dokploy, Traefik con réplicas, base gestionada, MongoDB e imágenes construidas en GitHub (ADR-015); en 1.5.1, vencimiento de la reserva en §2.4; en 1.6, el evento `CampaignChanged` y el SLA de prioridad en `marketing.assignment_rule`; en 1.6.1, §12 enlaza los ADR 001 a 012 ya redactados; en 1.7, Angular Material y CDK en la librería `ui` (ADR-008) y, en §2.4, esquema `platform`, índices obligatorios y procedimientos almacenados para consultas (ADR-009); en 1.7.1, identificación del cliente sin consulta externa: validación local e ingreso manual más lectura del DNI con la cámara (§10, ADR-017); en 1.7.2, WAF con el plugin Coraza de Traefik y el OWASP CRS (§3.4, ADR-018) y, en §10, Claude como proveedor del LLM del bot de leads y un solo número de WhatsApp para el bot y los avisos transaccionales (ADR-016); en 1.7.3, ADR-004 y ADR-005 aceptados: base propia de Keycloak, sesión del POS de 12 h y sincronización autenticada por el dispositivo (§3.1), sin sincronización local entre dispositivos (§4.3), versión de esquema por operación y hora del dispositivo (§4.4); en 1.7.4, ADR-006 aceptado: voz solo con reconocimiento en el dispositivo (§7.1, §7.3)) |
 | Fecha | 5 de diciembre de 2026 |
 | Requisitos | `01-especificacion-tecnica.md` |
 | Diagramas | `uml/` (PlantUML) |
@@ -447,7 +447,7 @@ Diagrama: `uml/07-secuencia-comando-voz.puml`.
 ### 7.1 Arquitectura en la app
 ```text
 Botón "pulsar para hablar"
-   └─▶ SpeechRecognizer (Android, idioma es-PE/es-419, preferir reconocimiento en el dispositivo)
+   └─▶ SpeechRecognizer (Android, idioma es-PE/es-419, solo reconocimiento en el dispositivo)
          └─▶ texto + alternativas (n-best)
                └─▶ VoiceCommandParser (gramática local, determinista)
                      ├─ normaliza números ("dos" → 2, "ciento veintiocho" → 128)
@@ -456,9 +456,9 @@ Botón "pulsar para hablar"
                            └─▶ ProductMatcher (búsqueda difusa local: FTS4 + sinónimos + trigramas)
                                  └─▶ CommandExecutor → ViewModel del POS (mismas acciones que la UI táctil)
 ```
-- **Sin LLM en la ruta crítica**: la gramática es rápida, funciona sin conexión y es predecible. En la fase 2 se añade un intérprete con LLM solo para frases que la gramática no entienda, y solo en línea.
+- **Sin LLM en la ruta crítica**: la gramática es rápida, funciona sin conexión y es predecible. En el Sprint 19 (RF-VOZ-11) se añade un intérprete con Claude (ADR-016) solo para las frases que la gramática no entienda y solo con conexión: recibe el texto transcrito, nunca el audio, devuelve una intención del catálogo de §7.2 y nada se ejecuta sin el "Entendí: …" ni sin las confirmaciones táctiles de RN-09.
 - Diccionario de sinónimos editable desde el ERP ("tipo c" = "USB-C", "cel" = "celular", nombres comerciales de modelos).
-- Si el reconocimiento en el dispositivo no está disponible, se usa el reconocedor estándar (en línea) y se informa.
+- **Solo en el dispositivo (ADR-006):** nunca se usa el reconocedor en línea. Si el equipo no tiene el paquete de voz en español sin conexión, o tiene Android 12 o anterior, el micrófono no aparece, la caja se usa con la pantalla táctil y la pantalla de Inicio lo indica.
 
 ### 7.2 Gramática inicial
 | Intención | Ejemplos | Acción | Confirmación |
@@ -477,7 +477,7 @@ Botón "pulsar para hablar"
 
 ### 7.3 UX y privacidad
 - Indicador visual de escucha, transcripción en vivo y "Entendí: Agregar 2 × Cargador USB-C 25W" antes de ejecutar.
-- Audio no se graba ni se envía al servidor; solo se registra la intención ejecutada en la auditoría.
+- El audio no se graba ni sale de la tablet, ni hacia el servidor ni hacia un reconocedor en línea; solo se registra la intención ejecutada en la auditoría.
 - Ruido de tienda: recomendar auriculares con micrófono para cajas de alto tráfico; umbral de confianza configurable.
 - Conjunto de evaluación de 200 frases reales grabadas en el piloto para medir RNF-03.
 
@@ -581,7 +581,7 @@ Rige ADR-015 (aceptado el 2026-12-04); diagrama `uml/14-despliegue-nube.puml`.
 | 003 | [Kotlin nativo + Compose para la app](adr/ADR-003-kotlin-compose-app.md) | Aceptada (negocio) |
 | 004 | [Keycloak como proveedor de identidad; BFF para web](adr/ADR-004-keycloak-bff.md) | Aceptada (2026-12-05) |
 | 005 | [Offline-first en la app con sincronización por operaciones idempotentes](adr/ADR-005-offline-first-operaciones-idempotentes.md) | Aceptada (2026-12-05) |
-| 006 | [Gramática local para comandos de voz; LLM solo como respaldo en línea (fase 2)](adr/ADR-006-voz-gramatica-local.md) | Propuesta |
+| 006 | [Reconocimiento de voz solo en el dispositivo y gramática local; el intérprete con LLM de RF-VOZ-11 recibe solo texto](adr/ADR-006-voz-gramatica-local.md) | Aceptada (2026-12-05) |
 | 007 | [Proveedor OSE/PSE y estrategia de contingencia](adr/ADR-007-ose-pse-contingencia.md) | Pendiente (Sprint 7) |
 | 008 | [Angular Material y Angular CDK como kit de componentes, envueltos en la librería compartida `ui`](adr/ADR-008-angular-material-libreria-ui.md) | Aceptada (2026-12-05) |
 | 009 | [Esquema por módulo en PostgreSQL, con índices obligatorios y procedimientos almacenados para optimizar consultas](adr/ADR-009-esquema-por-modulo-postgresql.md) | Aceptada (2026-12-05) |
