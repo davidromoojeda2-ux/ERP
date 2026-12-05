@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.7.4 (añade el motor de remuneraciones, la autenticación del vendedor en cada venta y la comisión ganada individual; en 1.3, perfiles configurables en `identity` (ADR-014), componentes reutilizables, buenas prácticas y el bloqueo del vendedor por caja; en 1.4, el módulo `marketing` con leads por canal y bots de IA (§13, ADR-016); en 1.5, despliegue en la nube con Dokploy, Traefik con réplicas, base gestionada, MongoDB e imágenes construidas en GitHub (ADR-015); en 1.5.1, vencimiento de la reserva en §2.4; en 1.6, el evento `CampaignChanged` y el SLA de prioridad en `marketing.assignment_rule`; en 1.6.1, §12 enlaza los ADR 001 a 012 ya redactados; en 1.7, Angular Material y CDK en la librería `ui` (ADR-008) y, en §2.4, esquema `platform`, índices obligatorios y procedimientos almacenados para consultas (ADR-009); en 1.7.1, identificación del cliente sin consulta externa: validación local e ingreso manual más lectura del DNI con la cámara (§10, ADR-017); en 1.7.2, WAF con el plugin Coraza de Traefik y el OWASP CRS (§3.4, ADR-018) y, en §10, Claude como proveedor del LLM del bot de leads y un solo número de WhatsApp para el bot y los avisos transaccionales (ADR-016); en 1.7.3, ADR-004 y ADR-005 aceptados: base propia de Keycloak, sesión del POS de 12 h y sincronización autenticada por el dispositivo (§3.1), sin sincronización local entre dispositivos (§4.3), versión de esquema por operación y hora del dispositivo (§4.4); en 1.7.4, ADR-006, ADR-010 y ADR-012 aceptados: voz solo con reconocimiento en el dispositivo (§7.1, §7.3); job de garantías en Java sobre fechas guardadas e indexadas, garantías de solo lectura sin avisos ni alertas (§2.3, §2.4, §5.2, §5.3, §10); límite global de 8 PIN de vendedor fallidos en 24 h entre todas las cajas (§2.3, §2.4, §3.3)) |
+| Versión | 1.7.5 (añade el motor de remuneraciones, la autenticación del vendedor en cada venta y la comisión ganada individual; en 1.3, perfiles configurables en `identity` (ADR-014), componentes reutilizables, buenas prácticas y el bloqueo del vendedor por caja; en 1.4, el módulo `marketing` con leads por canal y bots de IA (§13, ADR-016); en 1.5, despliegue en la nube con Dokploy, Traefik con réplicas, base gestionada, MongoDB e imágenes construidas en GitHub (ADR-015); en 1.5.1, vencimiento de la reserva en §2.4; en 1.6, el evento `CampaignChanged` y el SLA de prioridad en `marketing.assignment_rule`; en 1.6.1, §12 enlaza los ADR 001 a 012 ya redactados; en 1.7, Angular Material y CDK en la librería `ui` (ADR-008) y, en §2.4, esquema `platform`, índices obligatorios y procedimientos almacenados para consultas (ADR-009); en 1.7.1, identificación del cliente sin consulta externa: validación local e ingreso manual más lectura del DNI con la cámara (§10, ADR-017); en 1.7.2, WAF con el plugin Coraza de Traefik y el OWASP CRS (§3.4, ADR-018) y, en §10, Claude como proveedor del LLM del bot de leads y un solo número de WhatsApp para el bot y los avisos transaccionales (ADR-016); en 1.7.3, ADR-004 y ADR-005 aceptados: base propia de Keycloak, sesión del POS de 12 h y sincronización autenticada por el dispositivo (§3.1), sin sincronización local entre dispositivos (§4.3), versión de esquema por operación y hora del dispositivo (§4.4); en 1.7.4, ADR-006, ADR-010 y ADR-012 aceptados: voz solo con reconocimiento en el dispositivo (§7.1, §7.3); job de garantías en Java sobre fechas guardadas e indexadas, garantías de solo lectura sin avisos ni alertas (§2.3, §2.4, §5.2, §5.3, §10); límite global de 8 PIN de vendedor fallidos en 24 h entre todas las cajas (§2.3, §2.4, §3.3); en 1.7.5, stock mínimo por producto y sucursal, aviso de stock bajo con un push por caída y resumen diario por correo, y sugerencias de mínimo, reposición y descarte calculadas en Java (§2.1, §2.3, §2.4, §3.2, §8, §9, §11, §14)) |
 | Fecha | 5 de diciembre de 2026 |
 | Requisitos | `01-especificacion-tecnica.md` |
 | Diagramas | `uml/` (PlantUML) |
@@ -56,7 +56,7 @@ com.techstore
 ├── audit           registro inmutable encadenado por hash
 ├── catalog         categorías, marcas, atributos, productos, variantes, políticas de garantía
 ├── pricing         listas de precios, impuestos, tipo de cambio
-├── inventory       almacenes, existencias, unidades serializadas, movimientos, kárdex, reservas
+├── inventory       almacenes, existencias, unidades serializadas, movimientos, kárdex, reservas, stock mínimo y avisos de stock bajo
 ├── purchasing      proveedores, cotizaciones, órdenes de compra, recepciones
 ├── customers       clientes y consentimientos
 ├── sales           ventas, devoluciones, cotizaciones
@@ -67,7 +67,7 @@ com.techstore
 ├── service         órdenes de servicio técnico
 ├── finance         CxC, CxP, caja, exportación contable
 ├── compensation    colaboradores, esquemas de sueldo (fijo, porcentaje, mixto), políticas de comisión, devengos y liquidaciones
-├── reports         consultas de lectura y proyecciones básicas
+├── reports         consultas de lectura y proyecciones básicas (incluidas las sugerencias de mínimo, reposición y descarte)
 ├── sync            protocolo de sincronización con dispositivos (pull de cambios, push de operaciones)
 ├── notifications   correo, WhatsApp, push (FCM): avisos transaccionales
 ├── marketing       campañas, leads, contactos y segmentos, conversaciones, bot de IA (calificar, derivar y solicitar separaciones), asignación, atribución, remarketing (stream H, §13)
@@ -81,6 +81,7 @@ Fases 2–4 añaden `documents`, `ai`, `forecasting`, `ecommerce`.
 - `warranty` escucha `SaleConfirmed`, `UnitReplaced`, `ServiceOrderClosed`; no llama a `sales` directamente.
 - `compensation` escucha `SaleConfirmed`, `SaleReturned`, `SaleVoided` y `ServiceOrderClosed`; `sales` solo guarda quién vendió y en qué proporción, sin saber nada de comisiones.
 - `marketing` escucha `SaleConfirmed`, `SaleReturned` y `SaleVoided` para la atribución y consulta `catalog`, `pricing` e `inventory` solo por su API pública (herramientas de solo lectura del bot). La única escritura del bot es `SalesApi.requestSeparation`. `sales` guarda el `lead_id` opcional en la venta y en la separación, sin saber nada de campañas; `marketing` escucha `SeparationConfirmed`, `SeparationExpired`, `SeparationCancelled` y `SeparationCompleted` para priorizar el lead.
+- `inventory` detecta el stock bajo y publica `StockBelowMinimum` sin saber a quién avisar: `notifications` resuelve los destinatarios por permiso con la API pública de `identity` y arma el resumen diario con las APIs públicas de `inventory` (avisos abiertos) y `reports` (sugerencias nuevas). `reports` calcula las sugerencias, pero aplicarlas pasa por las APIs de `inventory` y `purchasing` (§14).
 - `sales` es dueño de la separación (dinero, precio congelado y paso a venta); `inventory` reserva la unidad al escuchar `SeparationConfirmed` y la libera al vencer o cancelar; `invoicing` emite el comprobante del adelanto y lo descuenta en el de la venta; `payments` registra el adelanto y su verificación.
 
 ### 2.2 Estructura interna de un módulo
@@ -118,6 +119,8 @@ inventory/
 | `SeparationExpired` / `SeparationCancelled` | sales | inventory (libera), finance y invoicing (devolución o saldo a favor según la condición aceptada), marketing (lead vuelve a `EN_ATENCION`; segmento "separación vencida") |
 | `SeparationCompleted` | sales | marketing (atribución), reports |
 | `ContactClassified` | marketing | reports (recurrencia, intereses y valor del contacto) |
+| `StockBelowMinimum` | inventory | notifications (push a quienes tengan `stock_alert:receive` en la sucursal; idempotente por `alertId`, RN-41) |
+| `StockMinimumChanged` | inventory | audit (antes, después y si vino de una sugerencia), reports (actualiza la sugerencia de ese producto y sucursal) |
 | `ProfileChanged` / `UserProfilesChanged` | identity | audit (antes y después), sync (envía la autorización nueva a los dispositivos), webbff (invalida el contexto de autorización en caché) |
 
 Se publican con **Spring Modulith Events** (registro persistente = outbox transaccional); se reintentan si un consumidor falla.
@@ -138,7 +141,9 @@ Modelo de datos principal (extracto; diagrama de clases en `uml/04-clases-domini
 | `catalog.product` | id, sku, name, brand_id, category_id, tracking_mode (`NONE/SERIAL/IMEI`), warranty_policy_id, tax_affectation |
 | `catalog.warranty_policy` | id, scope (`PRODUCT/BRAND/CATEGORY`), store_months, manufacturer_months, extend_on_repair, expiring_threshold_days |
 | `inventory.inventory_unit` | id, product_id, serial, imei1, imei2, warehouse_id, status, unit_cost, received_at, row_version |
-| `inventory.stock` | product_id, warehouse_id, on_hand, reserved, avg_cost, version |
+| `inventory.stock` | product_id, warehouse_id, on_hand, reserved (reservas de carrito de 15 min), separated (unidades retenidas por separaciones confirmadas, CU-23), avg_cost, version |
+| `inventory.stock_minimum` | product_id + branch_id (PK), min_qty (≥ 0), replenish (bool; `false` al dejar de reponer), updated_by, updated_at, version (RF-INV-09) |
+| `inventory.low_stock_alert` | id, product_id, branch_id, available_at_open, min_at_open, opened_at, closed_at?; índice único parcial (product_id, branch_id) `WHERE closed_at IS NULL`: un solo aviso abierto por producto y sucursal (RN-41) |
 | `inventory.movement` | id, type, product_id, unit_id?, qty, cost, warehouse_id, source_doc, occurred_at, user_id, device_id |
 | `sales.sale` | id, number, branch_id, customer_id, status, totals, currency, fx_rate, idempotency_key, device_id, offline (bool), lead_id? (referencia opaca que elige el vendedor; viaja en `SaleConfirmed`), separation_id? |
 | `sales.separation` | id, code (`SEP-2027-000123`), branch_id, product_id, unit_id?, customer_doc, customer_name, contact_phone, list_price (congelado), deposit_amount, deposit_policy_snapshot (jsonb: mínimo, vigencia, condición de devolución aceptada), status (`PENDIENTE_PAGO/EXPIRADA_SIN_PAGO/CONFIRMADA/COMPLETADA/VENCIDA/CANCELADA`), payment_hold_until, expires_at, payment_method (`YAPE/PLIN/TRANSFERENCIA/PASARELA`), payment_evidence_uri?, verified_by?, verified_at?, deposit_invoice_id?, sale_id?, lead_id?, requested_by (`BOT/USER`), idempotency_key, version |
@@ -156,6 +161,7 @@ Modelo de datos principal (extracto; diagrama de clases en `uml/04-clases-domini
 | `identity.seller_biometric_key` | user_id + device_id (PK), public_key (EC P-256), registered_at, revoked_at? (solo en el teléfono asignado al vendedor) |
 | `warranty.warranty` | id, type (`SALE/SUPPLIER/REPAIR`), unit_id, sale_id?, policy_snapshot (jsonb), starts_on, ends_on, expiring_on (= ends_on − umbral de la política; ambas fechas las calcula el dominio Java), extension_days, status (materializado; índices parciales sobre `ends_on` y `expiring_on` para `VIGENTE` y `POR_VENCER`, ADR-010) |
 | `warranty.claim` | id, warranty_id, service_order_id, opened_at, closed_at, resolution |
+| `reports.stock_suggestion` | product_id + branch_id (PK), avg_daily_units, suggested_min, current_min, available, pending_po_qty, kind (`AJUSTAR_MINIMO/REPONER/DEJAR_DE_REPONER`), suggested_qty, first_suggested_on, computed_at (la escribe el job de las 06:00; RF-INV-11, §14) |
 | `invoicing.contingency_block` | id, device_id, series, from_number, to_number, next_number, status |
 | `sync.inbound_operation` | idempotency_key (PK), device_id, type, payload_hash, status, result, received_at |
 | `audit.audit_entry` | id, at, user_id, device_id, action, entity, before, after, prev_hash, hash |
@@ -212,13 +218,13 @@ Perfiles iniciales (plantillas del sistema; el Administrador los duplica y ajust
 | Perfil | Permisos representativos |
 |---|---|
 | ADMIN | `user:*`, `profile:*` (incluido `profile:delegate`, exclusivo), `device:*`, `config:*` (sin operar ventas) |
-| GERENTE | `report:read`, `forecast:read`, `discount:approve≤30%`, `adjustment:approve`, `payroll:approve`, `sale_seller:change` |
-| SUPERVISOR | `cash:open/close`, `sale:void`, `discount:approve≤15%`, `conflict:resolve`, `seller_lockout:unlock`, `lead:view` y `lead:assign` en su sucursal, `separation:refund`, `campaign:view` |
+| GERENTE | `report:read`, `forecast:read`, `stock_minimum:view`, `stock_alert:view`, `discount:approve≤30%`, `adjustment:approve`, `payroll:approve`, `sale_seller:change` |
+| SUPERVISOR | `cash:open/close`, `sale:void`, `discount:approve≤15%`, `conflict:resolve`, `seller_lockout:unlock`, `lead:view` y `lead:assign` en su sucursal, `separation:refund`, `campaign:view`, `stock_alert:view`, `stock_alert:receive` |
 | CAJERO | `sale:create`, `discount:apply≤5%`, `warranty:read`, `customer:create`, `separation:view`, `separation:confirm_payment`, `separation:complete` |
 | VENDEDOR | `sale:attribute` (puede recibir la atribución de una venta tras autenticarse), `commission:read:self`, `lead:view:self`, `lead:attend`, `separation:view` |
-| ALMACENERO | `receipt:create`, `transfer:*`, `count:*`, `unit:read` |
+| ALMACENERO | `receipt:create`, `transfer:*`, `count:*`, `unit:read`, `stock_minimum:view`, `stock_alert:view`, `stock_alert:receive` |
 | TECNICO | `service:*`, `warranty:claim`, `rma:create` |
-| COMPRADOR | `supplier:*`, `po:create`, `po:approve≤límite` |
+| COMPRADOR | `supplier:*`, `po:create`, `po:approve≤límite`, `stock_minimum:view`, `stock_minimum:edit` (fijar el mínimo, aplicar la sugerencia, dejar de reponer), `stock_alert:view`, `stock_alert:receive` |
 | CONTADOR | `finance:*`, `export:accounting`, `report:read`, `payroll:read`, `payroll:export` |
 | AUDITOR | `audit:read`, `report:read` |
 | MARKETING | `campaign:*`, `lead:view`, `lead:assign`, `lead:export` (sensible), `bot_config:edit` (sensible), `marketing_report:read`, `contact:view`, `segment:*`, `remarketing:send` (sensible), `audience:sync` (sensible) |
@@ -508,7 +514,7 @@ Botón "pulsar para hablar"
 | Distribución | Google Play privado (Managed Google Play) o MDM; actualizaciones forzadas por versión mínima |
 | Pruebas | JUnit, Turbine, Compose UI tests, pruebas de sincronización con servidor simulado |
 
-**Pantallas principales:** Login → PIN de turno → Inicio (caja, sincronización) → POS (catálogo/carrito/voz) → Cobro → ¿Quién vendió? (PIN del vendedor) → Comprobante con aviso de comisión · Inventario (recepción, conteo, transferencia, consulta de unidad) · Garantías (consulta, reclamo) · Proyecciones (ventas vs meta, cobertura de stock, reposición) · Mis comisiones (vendedores con esquema por porcentaje o mixto) · Sincronización y conflictos (supervisor).
+**Pantallas principales:** Login → PIN de turno → Inicio (caja, sincronización) → POS (catálogo/carrito/voz) → Cobro → ¿Quién vendió? (PIN del vendedor) → Comprobante con aviso de comisión · Inventario (recepción, conteo, transferencia, consulta de unidad; el push de stock bajo abre la consulta de stock del producto) · Garantías (consulta, reclamo) · Proyecciones (ventas vs meta, cobertura de stock, sugerencias de reposición de RF-INV-11, solo lectura) · Mis comisiones (vendedores con esquema por porcentaje o mixto) · Sincronización y conflictos (supervisor).
 
 ---
 
@@ -527,7 +533,7 @@ Botón "pulsar para hablar"
 | Pruebas | Vitest/Jest para unidades; Playwright para Python con Chromium para E2E, humo y capturas (ver §5.6 de 03-plan-orquestacion) |
 | i18n | es-PE; formatos de moneda y fecha con `Intl` |
 
-**Pantallas fase 1:** panel, catálogo, inventario (stock, unidades, kárdex, transferencias, conteos), compras, recepciones, ventas, clientes, garantías (tablero con semáforo y días restantes), servicio técnico (kanban por estado), cajas, finanzas, personal y remuneraciones (colaboradores, esquemas, políticas de comisión, liquidación), reportes, configuración (usuarios, perfiles y permisos con matriz de módulos × acciones, sucursales, dispositivos, políticas, bloques de contingencia), auditoría.
+**Pantallas fase 1:** panel, catálogo, inventario (stock, unidades, kárdex, transferencias, conteos, stock mínimo con sugerencias, stock bajo y sin movimiento), compras, recepciones, ventas, clientes, garantías (tablero con semáforo y días restantes), servicio técnico (kanban por estado), cajas, finanzas, personal y remuneraciones (colaboradores, esquemas, políticas de comisión, liquidación), reportes, configuración (usuarios, perfiles y permisos con matriz de módulos × acciones, sucursales, dispositivos, políticas, bloques de contingencia), auditoría.
 
 ---
 
@@ -565,7 +571,7 @@ Rige ADR-015 (aceptado el 2026-12-04); diagrama `uml/14-despliegue-nube.puml`.
   - App Android: build firmado y publicación en canal interno de pruebas.
 - **Backups:** pgBackRest/WAL-G a almacenamiento S3 externo, PITR, restauración probada cada mes.
 - **Observabilidad:** OpenTelemetry → Prometheus, Grafana, Loki, Tempo. Paneles: latencia, errores, cola de sincronización por dispositivo, comprobantes pendientes, garantías por vencer.
-- **Alertas:** comprobantes rechazados, dispositivos sin sincronizar > 2 h con conexión, backups fallidos, errores 5xx.
+- **Alertas:** comprobantes rechazados, dispositivos sin sincronizar > 2 h con conexión, backups fallidos, errores 5xx, jobs diarios que no corrieron (garantías, sugerencias de stock, resumen de stock bajo).
 
 ### 11.1 Buenas prácticas de código (RNF-23, RNF-24)
 | Tema | Práctica |
@@ -698,3 +704,41 @@ Ambos canales entran como un `origin_channel` nuevo, sin cambiar el modelo del l
 - **Activación:** `RemarketingSend` crea la campaña de remarketing con código, filtra por consentimiento y tope de frecuencia (RN-39) y envía por `ConversationGateway` (plantillas) o sincroniza por `AudienceGateway` (Meta y TikTok, con audiencia de exclusión de compradores recientes). Las respuestas crean leads nuevos con esa campaña de origen.
 - **Pantallas:** Marketing › Contactos (lista con recurrencia, intereses, etapa y valor; ficha con línea de tiempo de leads, separaciones y compras) y Marketing › Segmentos (editor de reglas, vista previa, activaciones y resultados). Prototipo `web-contactos-segmentos.html`.
 - **Privacidad:** el consentimiento de remarketing y el de transferencia a Meta y TikTok se piden aparte y con texto propio; el banco de datos se inscribe ante la Autoridad Nacional de Protección de Datos Personales; ARCO desde la ficha del contacto (anula, exporta o corrige en todos sus leads); los contactos sin interacción ni compra en 24 meses se anonimizan.
+
+---
+
+## 14. Stock mínimo, avisos de stock bajo y sugerencias (RF-INV-09, RF-INV-11, CU-25)
+Diagrama `uml/18-secuencia-stock-bajo.puml`. El mínimo y los avisos van en el Sprint 6; las sugerencias, en el Sprint 14, porque necesitan historial de ventas.
+
+### 14.1 Mínimo y disponible
+- **Mínimo por producto y sucursal** (`inventory.stock_minimum`). Lo fija quien tenga `stock_minimum:edit` en la sucursal: a mano o aplicando la sugerencia. Cada cambio publica `StockMinimumChanged` y queda auditado. Sin fila, o con `min_qty = 0`, el producto no genera avisos.
+- **Disponible para el aviso** (RN-41) = Σ (`on_hand` − `separated`) de los almacenes de tipo tienda y depósito de la sucursal. No cuentan los almacenes de servicio técnico ni de mermas, ni las reservas de carrito de 15 min (`reserved`), que se liberan solas y abrirían avisos falsos. `Stock.available()` para vender sigue siendo `on_hand − reserved − separated`.
+- **Dejar de reponer:** `replenish = false` cierra el aviso abierto y saca el producto de los avisos y de las sugerencias de reposición en esa sucursal; se puede reanudar (`stock_minimum:edit`).
+
+### 14.2 Detección y aviso
+- Cada movimiento que cambia `on_hand` o `separated` (venta, devolución, transferencia, ajuste, conteo, recepción, separación confirmada, vencida o completada) publica el evento interno `StockChanged` (producto, sucursal). Un listener de `inventory` (`@ApplicationModuleListener`, en su propia transacción y con reintento por el outbox) ejecuta `EvaluateLowStock`. Cambiar el mínimo o reanudar la reposición también evalúa.
+- **Abre** el aviso si el disponible ≤ mínimo, la reposición está activa y no hay aviso abierto: `INSERT … ON CONFLICT DO NOTHING` contra el índice único parcial, de modo que dos movimientos simultáneos abren uno solo. Solo quien insertó publica `StockBelowMinimum` (alertId, producto, sucursal, disponible, mínimo).
+- **Cierra** el aviso cuando el disponible supera el mínimo (`closed_at`); no publica evento. Una nueva caída abre otro aviso y otro push.
+- **Sin conexión:** una venta de contingencia mueve el stock al sincronizar y se evalúa en ese momento (CU-25 3c).
+
+### 14.3 Push y resumen diario (`notifications`)
+- **Push:** al recibir `StockBelowMinimum`, pide a `identity` los usuarios con `stock_alert:receive` en la sucursal y envía un push por FCM a sus dispositivos, idempotente por `alertId`. Fuera del horario de push (08:00 a 21:00 America/Lima, parámetro) lo difiere: a las 08:00 sale un solo push agrupado por sucursal ("3 productos bajo el mínimo"). El texto lleva producto, disponible y mínimo; ningún dato de clientes.
+- **Resumen diario por correo** (job a las 08:00 America/Lima con ShedLock): por usuario y sucursal, los avisos abiertos (API de `inventory`) y, a quien tenga `stock_minimum:edit`, las sugerencias nuevas del día (`first_suggested_on` = hoy, API de `reports`) más el total pendiente. Si no hay nada, no se envía.
+
+### 14.4 Sugerencias (`reports`, RF-INV-11)
+- **Cálculo con PostgreSQL y regla en Java** (como ADR-010): a las 06:00 (America/Lima, ShedLock) un job refresca con `REFRESH … CONCURRENTLY` la vista materializada `reports.mv_sales_velocity`, que solo agrega datos: unidades vendidas netas de devoluciones en los últimos 90 días por producto y sucursal, desde la vista publicada por `sales`. Lee también las vistas publicadas por `inventory` (disponible, mínimo, reposición y fecha de primer ingreso a la sucursal) y por `purchasing` (pendiente en OC aprobadas). La política `StockSuggestionPolicy`, en Java, decide y el job guarda el resultado en `reports.stock_suggestion`.
+- **Fórmulas** (parámetros con su valor por defecto):
+  - venta diaria = unidades netas de 90 días / 90;
+  - mínimo sugerido = ⌈venta diaria × días de cobertura del mínimo (14)⌉;
+  - cantidad a reponer = ⌈venta diaria × días objetivo de stock (30)⌉ − disponible − pendiente en OC aprobadas, si es mayor que 0;
+  - `AJUSTAR_MINIMO` si no hay mínimo o si el sugerido difiere del vigente en más del 30 %;
+  - `REPONER` si el disponible está en el mínimo o por debajo y la cantidad a reponer es mayor que 0;
+  - `DEJAR_DE_REPONER` si hubo 0 ventas en 90 días y el producto lleva más de 90 días en la sucursal (RN-42).
+- **Decide una persona** (RN-42): "Aplicar mínimo" llama a `SetStockMinimum` de `inventory`; "Crear borrador de OC" llama a la API de `purchasing` con la cantidad sugerida (`po:create`); "Dejar de reponer" llama a `StopReplenishment` de `inventory`. Ninguna sugerencia cambia datos por sí sola. La app muestra las mismas sugerencias en Proyecciones, solo lectura (RF-REP-03).
+
+### 14.5 Sin movimiento
+- Función `inventory.fn_stale_stock(branch_id, min_days)` (90 días por defecto): unidades serializadas cuyo último movimiento tiene más de `min_days` días y, para productos sin serie, la cantidad por almacén sin movimientos en ese plazo. Índices sobre `movement (unit_id, occurred_at)` y `movement (product_id, warehouse_id, occurred_at)`. Solo lectura y sin avisos (`stock_alert:view`).
+
+### 14.6 Pantallas y contratos
+- **Web:** Inventario › Stock mínimo (por sucursal: disponible, mínimo, venta diaria, sugerencia y acciones), Inventario › Stock bajo (avisos abiertos con la cantidad a reponer y el botón de borrador de OC) e Inventario › Sin movimiento. Prototipo `web-stock-minimo.html` por crear.
+- **Contratos (propuesta para `contract-designer`):** operaciones `listStockMinimums`, `setStockMinimum`, `stopReplenishment`, `resumeReplenishment`, `listLowStockAlerts` y `listStaleStock` (Sprint 6); `listStockSuggestions` (Sprint 14); eventos `StockBelowMinimum` y `StockMinimumChanged`. `setStockMinimum` usa `If-Match` con la versión (409 si cambió) y responde 403 sin `stock_minimum:edit` en la sucursal.

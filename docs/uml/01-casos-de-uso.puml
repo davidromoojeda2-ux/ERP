@@ -47,6 +47,7 @@ rectangle "Plataforma TechStore" {
     usecase "Crear orden de compra" as UCPO
     usecase "CU-04 Recibir mercadería\ncon series" as UC04
     usecase "CU-11 Transferir y\ncontar inventario" as UC11
+    usecase "CU-25 Gestionar stock mínimo\ny avisos de stock bajo" as UC25
   }
   package "Garantías y servicio" {
     usecase "CU-05 Consultar garantía\n(días restantes)" as UC05
@@ -84,6 +85,8 @@ SUP --> UC12
 ALM --> UC04
 ALM --> UC11
 COM --> UCPO
+COM --> UC25
+SUP --> UC25 : recibe avisos
 COM --> UCCAT
 TEC --> UC06
 TEC --> UC14
@@ -100,6 +103,8 @@ GER --> UC19 : si fue designado\n(sin escalar permisos)
 UCUSR ..> UC19 : <<include>>\n(elige perfiles existentes)
 UC08 ..> UC19 : usa los permisos\nconfigurados
 SYS --> UC07
+SYS --> UC25 : avisos, resumen\ny sugerencias
+UC25 <.. UCPO : <<extend>>\n(borrador de OC\ndesde la sugerencia)
 RRHH --> UCEMP
 RRHH --> UC15
 RRHH --> UCPOL
