@@ -372,14 +372,14 @@ Para leer la definición: `Read` en la línea indicada (una fila de tabla o el t
 | RF-MKT-14 | 300 | Seguimiento: enviar mensajes de seguimiento con plantillas… |
 | RF-MKT-15 | 301 | Panel de marketing: leads por canal y campaña, embudo por e… |
 | RF-MKT-16 | 302 | Configuración del bot sin programar: tono, mensaje de bienv… |
-| RF-MKT-18 | 303 | Separación por el bot: a pedido del lead, el bot solicita u… |
-| RF-MKT-19 | 304 | Confirmación del adelanto: el pago se verifica por la pasar… |
-| RF-MKT-20 | 305 | Prioridad por separación: un lead con separación confirmada… |
-| RF-MKT-21 | 306 | Perfil de contacto: guardar a toda persona que escribe, dej… |
-| RF-MKT-22 | 307 | Clasificación de contactos: clasificar de forma automática… |
-| RF-MKT-23 | 308 | Segmentos: crear segmentos dinámicos por reglas combinables… |
-| RF-MKT-24 | 309 | Activación de remarketing: enviar campañas de WhatsApp con… |
-| RF-MKT-17 | 310 | Proyección, canal web y tienda física (fuera del MVP): form… |
+| RF-MKT-17 | 303 | Proyección, canal web y tienda física (fuera del MVP): form… |
+| RF-MKT-18 | 304 | Separación por el bot: a pedido del lead, el bot solicita u… |
+| RF-MKT-19 | 305 | Confirmación del adelanto: el pago se verifica por la pasar… |
+| RF-MKT-20 | 306 | Prioridad por separación: un lead con separación confirmada… |
+| RF-MKT-21 | 307 | Perfil de contacto: guardar a toda persona que escribe, dej… |
+| RF-MKT-22 | 308 | Clasificación de contactos: clasificar de forma automática… |
+| RF-MKT-23 | 309 | Segmentos: crear segmentos dinámicos por reglas combinables… |
+| RF-MKT-24 | 310 | Activación de remarketing: enviar campañas de WhatsApp con… |
 
 ### RNF
 
