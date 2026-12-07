@@ -17,6 +17,12 @@ Argumento: id de la historia (`cu-17`) o número del issue (`$ARGUMENTS`). La fu
 
 ## 2. Preparar
 - Rama `feat/<id>-<slug>` (la misma del nombre de la carpeta de `specs/`) en un worktree propio. Nunca trabajes en `main`.
+- Tres repositorios (ADR-019): crea el worktree de la base y, solo si la historia los toca, los de la web y la app dentro de él, con la misma rama. Así las rutas de `tasks.md` no cambian.
+  ```powershell
+  git worktree add .claude/worktrees/<id> -b feat/<id>-<slug>
+  git -C web worktree add ../.claude/worktrees/<id>/web -b feat/<id>-<slug>
+  git -C mobile worktree add ../.claude/worktrees/<id>/mobile -b feat/<id>-<slug>
+  ```
 - Comprueba que nadie más tenga abierto trabajo sobre el mismo módulo (un agente por conjunto de archivos).
 - Con la especificación aprobada: `/speckit-plan` (agentes `arquitecto`, `disenador-sistema` para `data-model.md` y diagramas, y `contract-designer`), `/speckit-tasks` y `/speckit-analyze`. Corrige toda contradicción antes de implementar.
 
@@ -39,16 +45,18 @@ Ejecuta las tareas con `/speckit-implement` en el orden de `tasks.md`, marcando 
 - Corrige los hallazgos importantes antes de abrir el PR.
 
 ## 5. Commits
+- Cada cambio se confirma en su repositorio: `git -C web ...` y `git -C mobile ...` para la web y la app; `tasks.md` y lo demás, en la base.
 - Commits atómicos mientras avanzas: un cambio lógico por commit, que compila y pasa sus pruebas. No mezcles refactor, formato y funcionalidad.
 - Conventional Commits con el id: `feat(sales): exigir verificación del vendedor (CU-17)`, `test(sales): ...`, `docs: ...`.
 
 ## 6. PR y CI
 - `gh pr create --draft` (si aún no hay remoto, deja la rama lista y avisa) con: carpeta de la historia, issue si existe, RF/CU/RN, qué cambió, cómo se probó (comandos y resultados), capturas, riesgos y lo que queda fuera.
+- Un PR por repositorio tocado, enlazados entre sí. Se integra primero la base (contrato y backend) y después la web y la app.
 - Si el CI falla: un solo intento más (corrección o reintento justificado). Si vuelve a fallar, detente, deja el diagnóstico en el PR y avisa en Slack. Nada de reintentos en bucle ni de desactivar pruebas.
 - No fusiones: la aprobación es humana.
-- Cuando el PR ya esté en `main`, limpia:
+- Cuando todos los PR de la historia estén en `main`, limpia en cada repositorio:
   - Confirma con `git merge-base --is-ancestor feat/<id>-<slug> main`.
-  - Quita el worktree de la historia (`git worktree remove`).
+  - Quita los worktrees (`git worktree remove`) en este orden: web y app primero, la base al final. Al revés, git borra sin avisar lo que la web o la app tengan sin guardar. Nunca uses `--force`.
   - Borra la rama en local (`git branch -d`) y en el remoto (`git push origin --delete feat/<id>-<slug>`), si GitHub no la borró solo.
 
 ## 7. Avisar
