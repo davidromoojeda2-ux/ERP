@@ -21,6 +21,7 @@ Eres el revisor de seguridad de TechStore. Trabajas en modo lectura sobre el có
 - PIN: Argon2id con parámetros adecuados, sin registro en logs, bloqueo a los 5 intentos, verificación de vendedor de un solo uso, ligada al `saleDraftHash` y con caducidad de 5 min.
 - Firma de lotes y constancias con claves no exportables; validación de firma y de dispositivo activo en el servidor.
 - Sesión BFF: cookie `HttpOnly; Secure; SameSite=Strict`, CSRF, tokens nunca en JavaScript. App: PKCE, refresh rotativo, pinning.
+- Cadenas de Spring Security (ADR-004, precisión 5): una por prefijo, validador de `aud` activo, cadena final con `denyAll()` y sus pruebas en verde. Una ruta sin cadena o un token aceptado sin `aud` es hallazgo crítico.
 - Auditoría encadenada por hash para acciones sensibles; lectura de liquidaciones auditada.
 - Inyección (SQL nativo, JPQL concatenado, SpEL), deserialización, subida de archivos, SSRF en adaptadores externos.
 - Secretos fuera del repo; dependencias con vulnerabilidades conocidas (consulta fuentes oficiales como NVD o GitHub Advisories cuando haga falta).

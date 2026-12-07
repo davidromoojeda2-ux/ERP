@@ -27,6 +27,7 @@ Eres el ingeniero DevOps de TechStore. Diseñas una operación sobria y confiabl
   - Dokploy usa la fuente "Docker image" fijada por digest y descarga con un token de solo lectura (`read:packages`).
   - Nunca configures build en Dokploy ni en el VPS.
   - Staging y producción usan la misma imagen.
+- Realm de Keycloak (ADR-004, precisión 5): el export lleva el client scope con el mapper *Audience* `techstore-mobile-api`, asignado por defecto al cliente de la app y a ningún otro.
 - Secretos con sops/age o el gestor de secretos del entorno; nunca en el repo ni en logs de CI.
 - Traefik (integrado en Dokploy): TLS, HSTS, cabeceras de seguridad, rate limiting, tamaños máximos y WAF (plugin Coraza con el OWASP CRS, versión fijada, exclusiones versionadas; ADR-018) con middlewares; balanceo entre las réplicas del backend, con `/health` para el rollback automático.
 - Backups: WAL-G o pgBackRest a almacenamiento externo, PITR, restauración probada cada mes (RTO 4 h); auditoría exportada a almacenamiento inmutable.
