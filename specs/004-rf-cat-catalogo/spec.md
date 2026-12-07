@@ -4,11 +4,11 @@
 
 **Created**: 2026-12-07
 
-**Status**: Aprobada por la persona responsable del proyecto el 2026-12-07, con el prototipo `web-catalogo.html` y los cinco puntos de Assumptions. El mismo día pidió corregir FR-006 para que agregar un dato no apague variantes con stock; FR-006, RF-CAT-E59 y RF-CAT-E60 esperan su visto bueno.
+**Status**: Aprobada por la persona responsable del proyecto el 2026-12-07, con el prototipo `web-catalogo.html` y los cinco puntos de Assumptions. El mismo día pidió corregir FR-006 para que agregar un dato no apague variantes con stock, y aprobó FR-006, RF-CAT-E59 y RF-CAT-E60.
 
 **Input**: User description: "Catálogo y precios (RF-CAT-01 a 12, Sprint 4; costo, ganancia y stock en la ficha desde el Sprint 5), según el prototipo aprobado prototipos-v2/web-catalogo.html."
 
-**Cubre**: RF-CAT-01 a RF-CAT-12; RN-05 (días para «por vencer»), RN-11 (costo), RN-12 (tipo de cambio), RN-23, RN-24 y RN-27; RF-WAR-02 en lo que toca a la política; RF-SEC-15 y RF-SEC-16 (permisos del módulo Catálogo); RNF-22, RNF-23 y RNF-29; diseño en `docs/02` §2.1, §2.4 y §3.2. Prototipo: `prototipos-v2/web-catalogo.html` (40 vistas, marcos de Figma en `docs/README.md`).
+**Cubre**: RF-CAT-01 a RF-CAT-12; RN-05 (días para «por vencer»), RN-11 (costo), RN-12 (tipo de cambio), RN-23, RN-24 y RN-27; RF-WAR-02 en lo que toca a la política; RF-SEC-15 y RF-SEC-16 (permisos del módulo Catálogo); RNF-22, RNF-23 y RNF-29; diseño en `docs/02` §2.1, §2.4 y §3.2. Prototipo: `prototipos-v2/web-catalogo.html` (46 vistas, marcos de Figma en `docs/README.md`).
 
 **Por qué**: todo lo demás (inventario, compras, ventas, garantías) trabaja sobre los productos. Con un solo catálogo, la tienda sabe qué vende, a cuánto y con qué garantía, y nadie cambia un precio sin tener permiso.
 
@@ -307,8 +307,8 @@ Elena le da a Jorge, con interruptores en Perfiles, permiso para cambiar precios
 Confirmado al aprobar esta especificación (2026-12-07):
 
 - **Orden de garantías y lista Mayorista**: quedan como en el prototipo aprobado (primero el producto, luego la marca y al final la categoría; Mayorista en dólares sin IGV).
-- **Importar sin permiso de precios** (FR-022): el prototipo no lo muestra. Sin esta regla, el Comprador podría cambiar precios con un Excel.
-- **Agregar valores y atributos** (FR-003, RF-CAT-E13): el prototipo muestra valores fijos y solo los dos primeros atributos. Antes de construir la pantalla se agrega al prototipo.
+- **Importar sin permiso de precios** (FR-022): está en el prototipo desde el 2026-12-07 (tarea T005). Sin esta regla, el Comprador podría cambiar precios con un Excel.
+- **Agregar valores y atributos** (FR-003, RF-CAT-E13): está en el prototipo desde el 2026-12-07 (tarea T005).
 - **Costo que se muestra** (FR-025): promedio de lo que costaron las unidades en stock de todas las sucursales; si no quedan, el último costo conocido.
 - **Control de cada unidad bloqueado** (FR-008) cuando el producto ya tiene movimientos: cambiarlo dejaría unidades sin serie o sin IMEI.
 
