@@ -33,5 +33,5 @@
 
 - Los permisos `recurso:acción` y los módulos `catalog` y `pricing` se nombran porque son decisiones del proyecto (ADR-014, `docs/02` §2.1), no detalles de implementación.
 - El prototipo `web-catalogo.html` se aprobó el 2026-12-07. Al escribir la especificación se encontraron tres vacíos: importar precios sin permiso, agregar valores de atributos y exportar. Los dos primeros entran (FR-022, FR-003); el tercero queda fuera.
-- Cinco supuestos por confirmar al aprobar: están al inicio de la sección Assumptions.
-- Pendiente de aprobación humana antes de `/speckit-plan`.
+- Los cinco supuestos del inicio de la sección Assumptions quedaron confirmados al aprobar.
+- Aprobada por la persona responsable del proyecto el 2026-12-07; sigue `/speckit-plan`.

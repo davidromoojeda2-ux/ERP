@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-07
 
-**Status**: Pendiente de aprobación. El prototipo `web-catalogo.html` lo aprobó la persona responsable del proyecto el 2026-12-07.
+**Status**: Aprobada por la persona responsable del proyecto el 2026-12-07, con el prototipo `web-catalogo.html` y los cinco puntos de Assumptions.
 
 **Input**: User description: "Catálogo y precios (RF-CAT-01 a 12, Sprint 4; costo, ganancia y stock en la ficha desde el Sprint 5), según el prototipo aprobado prototipos-v2/web-catalogo.html."
 
@@ -301,7 +301,7 @@ Elena le da a Jorge, con interruptores en Perfiles, permiso para cambiar precios
 
 ## Assumptions
 
-Para confirmar al aprobar esta especificación:
+Confirmado al aprobar esta especificación (2026-12-07):
 
 - **Orden de garantías y lista Mayorista**: quedan como en el prototipo aprobado (primero el producto, luego la marca y al final la categoría; Mayorista en dólares sin IGV).
 - **Importar sin permiso de precios** (FR-022): el prototipo no lo muestra. Sin esta regla, el Comprador podría cambiar precios con un Excel.
