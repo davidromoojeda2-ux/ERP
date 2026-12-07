@@ -25,7 +25,8 @@ note right of CONFIRMADA
   - invoicing: comprobante del adelanto
   - finance: anticipo de cliente
   - marketing: lead SEPARADO y PRIORITARIO,
-    recordatorios 24 h y 3 h antes del vencimiento
+    recordatorio a las 10:00 del día anterior
+    al vencimiento
 end note
 
 note right of VENCIDA

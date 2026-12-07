@@ -7,7 +7,7 @@ NUEVO --> CALIFICADO : formulario Lead Ads / TikTok\ncon datos completos
 EN_CONVERSACION --> CALIFICADO : derivación\n(pide persona, CALIENTE,\nconfianza baja, tema fuera de alcance\no lo pasa quien tiene lead:assign)\n/ LeadQualified
 CALIFICADO --> ASIGNADO : regla de la sucursal\n/ LeadAssigned
 ASIGNADO --> ASIGNADO : vence SLA → reasignar\n/ LeadSlaBreached
-ASIGNADO --> EN_ATENCION : el vendedor toma la conversación\n(el bot calla, RN-32)
+ASIGNADO --> EN_ATENCION : el vendedor responde, envía una foto,\nllama o, en la web, toma la conversación\n(el bot calla, RN-32)
 EN_ATENCION --> EN_CONVERSACION : el vendedor la devuelve al bot
 EN_ATENCION --> GANADO : SaleConfirmed vinculada\n(explícita o por coincidencia, RN-34)\n/ LeadConverted
 ASIGNADO --> GANADO : SaleConfirmed vinculada
