@@ -117,6 +117,16 @@ VISTAS_APP_LEADS = (
     "cobro", "cobro-saldo", "cobro-reconocido", "cobro-duda", "cobro-listo")
 PANTALLAS.update({f"app-mis-leads.html?vista={v}": (412, 915) for v in VISTAS_APP_LEADS})
 
+# pos-venta.html (CU-01, CU-03 y CU-17): la venta completa en la caja, con ?vista=
+VISTAS_VENTA = (
+    "inicio", "categoria", "buscar", "sin-resultados", "pide-imei", "imei-otra-tienda", "producto", "producto-cantidad", "descuento",
+    "descuento-supervisor", "descuento-listo", "voz", "voz-opciones", "voz-no-entendio", "reserva-vencida", "borrar-venta", "cliente",
+    "cliente-nuevo", "cliente-sin-dni", "factura", "factura-ruc-mal", "factura-nueva", "pago", "pago-efectivo", "pago-tarjeta", "pago-no-paso",
+    "pago-yape", "pago-transferencia", "pago-dos-medios", "pago-ya-cobrado", "vendedor", "vendedor-pin", "vendedor-pin-mal",
+    "vendedor-bloqueado", "vendedor-desbloquear", "vendedor-listo", "vendedor-dos", "vendedor-cambio-venta", "vendedor-lead", "listo",
+    "listo-tarjeta", "listo-enviar", "listo-sin-papel", "listo-sunat")
+PANTALLAS.update({f"pos-venta.html?vista={v}": (1280, 800) for v in VISTAS_VENTA})
+
 # Acciones de campaña por estado para un perfil con todos los permisos campaign:* (data-model.md, transiciones)
 ACCIONES_CAMPANA = {
     "BORRADOR": {"ACTIVATE", "EDIT", "DELETE"},
@@ -992,6 +1002,207 @@ def verificar_flujo_lead(page, vista, fallas):
     page.wait_for_load_state("networkidle")
 
 
+def verificar_venta(page, fallas):
+    """Venta completa en la caja (CU-01, CU-03, CU-17): montos, cliente, pago, PIN de cada vendedor y 5 toques o menos (RNF-12)."""
+    if "pos-venta.html" not in page.url:
+        return
+    vista = parse_qs(urlsplit(page.url).query)["vista"][0]
+    cortes = ".screen .bol__t, .screen .fila-b, .screen .opc, .screen .btn, .screen .uni__c, .screen .medios button, .screen .cuad button, .screen .gente button, .screen .esc2, .screen .dialog, .screen .cta, .screen .tecla-z, .screen h1, .screen b"
+    fallas += [f"contenido cortado en {c}" for c in page.evaluate(
+        """(s) => [...document.querySelectorAll(s)].filter((el) => el.offsetParent && (el.scrollHeight > el.clientHeight + 4 && !['B', 'H1'].includes(el.tagName) || el.scrollWidth > el.clientWidth + 1 && el.clientWidth))
+        .map((el) => `${el.tagName} ${el.className}: ${el.textContent.trim().slice(0, 40)}`)""", cortes)]
+    chicos = page.evaluate("""() => [...document.querySelectorAll('.screen *')].filter((el) => el.getClientRects().length && !el.closest('.sr, svg')
+        && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(el).fontSize) < 16).map((el) => el.textContent.trim())""")
+    fallas += [f"texto de menos de 16 px: «{t}»" for t in chicos[:5]]
+    toques = page.evaluate("""() => [...document.querySelectorAll('.screen button')].filter((el) => el.offsetParent && (el.getBoundingClientRect().height < 44 || el.getBoundingClientRect().width < 44)).map((el) => el.textContent.trim() || el.ariaLabel)""")
+    fallas += [f"botón de menos de 44 px: «{t}»" for t in toques]
+    textos = page.locator(".screen").inner_text()
+    if TECNICAS.search(textos) or re.search(r"\b(OSE|padrón|reserva|undefined|NaN|null)\b", textos):
+        fallas.append("usa palabras técnicas o un dato sin valor")
+
+    def cuadra(donde):
+        total = round(soles(page.locator("[data-total]").inner_text()) * 100)
+        lineas = sum(round(soles(x) * 100) for x in page.locator("[data-linea]").all_inner_texts())
+        igv = round(soles(page.locator("[data-igv]").inner_text()) * 100)
+        if total != lineas or igv != total - int(total / 1.18 + 0.5):
+            fallas.append(f"{donde}: las líneas suman {lineas}, el total es {total} y el IGV {igv} (céntimos)")
+        return total
+
+    acc = lambda a: page.click(f'.screen [data-acc="{a}"]')
+    h1 = lambda: page.locator(".esc2 h1").inner_text().replace("\u00a0", " ")
+    paso = lambda: page.evaluate("[V.paso, V.sub].join()")
+    confirma = lambda: page.locator('[data-acc="confirmar"]:enabled').count()
+
+    def teclas(n):
+        for d in str(n):
+            page.click(f'[data-tecla="{d}"]')
+
+    cuadra(vista)
+    if vista == "inicio":                                    # venta típica: dos lecturas, DNI por cámara y 5 toques sin contar el PIN
+        acc("lee")
+        acc("lee-imei")
+        page.evaluate("agregar('magsafe')")
+        if cuadra("venta típica") != 368800:
+            fallas.append("el iPhone con su funda no suma S/ 3 688.00")
+        acc("cobrar")                                        # toque 1
+        if paso() != "cliente,":
+            fallas.append("una boleta de más de S/ 700 no pide el cliente (CU-01)")
+        acc("lee-dni")
+        page.click("[data-medio=efe]")                       # toque 2
+        page.locator("[data-da]").nth(2).click()             # toque 3
+        if confirma():
+            fallas.append("deja confirmar la venta sin vendedor (RN-20)")
+        page.click("[data-quien=dramos]")                    # toque 4
+        teclas(123456)
+        acc("confirmar")                                     # toque 5
+        if h1() != "Entrega el vuelto" or soles(page.locator("[data-vuelto]").inner_text()) != 12:
+            fallas.append("la venta típica no termina con su vuelto en 5 toques (RNF-12)")
+        if "Diego ganó" not in page.locator(".gano").inner_text():
+            fallas.append("no avisa al vendedor lo que ganó (RF-REM-14)")
+        page.wait_for_function("!document.querySelector('.gano').textContent", timeout=10000)
+        acc("nueva")
+        page.evaluate("agregar('magsafe')")
+        acc("cobrar")
+        if paso() != "pago,":
+            fallas.append("una boleta de hasta S/ 700 pide el cliente")
+    if vista == "imei-otra-tienda" and page.locator("[data-linea]").count():
+        fallas.append("agrega un equipo que es de otra tienda")
+    if vista == "buscar":
+        page.fill("#q", "iphone")
+        page.locator("[data-elige]:enabled").first.click()
+        if not paso().endswith("imei"):
+            fallas.append("un celular entra a la venta sin escanear su IMEI (CU-01)")
+    if vista == "producto-cantidad":
+        acc("mas")
+        if page.locator("[data-cant]").inner_text() != "2" or cuadra("cantidad") != 377700:
+            fallas.append("cambiar la cantidad no cambia el total")
+    if vista == "descuento":
+        page.click('[data-pct="5"]')
+        if cuadra("descuento") != 341905 + 8900:
+            fallas.append("el 5 % no se aplica al momento con el permiso de la cajera")
+        acc("cobrar")
+        acc("lee-dni")
+        page.click("[data-medio=efe]")
+        page.locator("[data-da]").first.click()
+        if page.evaluate("[recibido(), V.redondeo, vuelto()].join()") != "350800,5,0":
+            fallas.append("en efectivo no redondea los 5 céntimos a favor del cliente (RNF-18)")
+    if vista == "descuento-supervisor":
+        teclas("000000")
+        if not paso().endswith("supervisor") or "PIN incorrecto" not in page.locator(".pide").inner_text():
+            fallas.append("un PIN incorrecto aprueba el descuento")
+        teclas(123456)
+        if cuadra("descuento aprobado") != 323910 + 8900:
+            fallas.append("el supervisor no puede aprobar el 10 %")
+        acc("descuento")
+        page.click('[data-pct="15"]')
+        page.click('[data-jefe="1"]')
+        acc("volver")
+        acc("descuento")
+        teclas(31)
+        if page.locator('[data-acc="dar-pct"]').count() or "Hasta 30 %" not in page.locator(".monto").inner_text():
+            fallas.append("deja dar más descuento que el máximo del gerente")
+        page.click('[data-tecla="b"]')
+        page.click('[data-tecla="b"]')
+        teclas(20)
+        acc("dar-pct")
+        if page.locator('[data-jefe="0"]').is_enabled() or page.evaluate("V.jefe") != 1:
+            fallas.append("la jefa de tienda puede aprobar más de su 15 %")
+    if vista == "voz":
+        acc("deshacer")
+        if cuadra("voz") != 368800:
+            fallas.append("«Deshacer» no quita lo que se agregó hablando")
+    if vista == "borrar-venta":
+        page.click("#dlg [data-ok]")
+        if cuadra("venta borrada") or h1() != "Escanea el primer producto":
+            fallas.append("borrar la venta no la deja vacía")
+    if vista == "cliente":
+        if page.locator(".sigue").is_enabled():
+            fallas.append("deja seguir sin cliente en una boleta de más de S/ 700")
+        teclas(45871236)
+        if paso() != "pago," or "María Huamán Rojas" not in page.locator(".bol").inner_text():
+            fallas.append("escribir el DNI de un cliente conocido no lo reconoce")
+    if vista in ("cliente-nuevo", "factura-nueva"):
+        if page.locator(".sigue").is_enabled():
+            fallas.append("guarda un cliente sin nombre")
+        page.fill("[data-campo=n]", "Ana <b>Ríos</b>")
+        if vista == "factura-nueva":
+            page.fill("[data-campo=dir]", "Jr. Lampa 100, Lima")
+        page.click(".sigue")
+        if paso() != "pago," or "Ana <b>Ríos</b>" not in page.locator(".bol__c").inner_text():
+            fallas.append("el cliente nuevo no queda en el comprobante")
+    if vista == "factura-ruc-mal":
+        if "mal escrito" not in page.locator(".pide").inner_text() or page.locator(".sigue").is_enabled():
+            fallas.append("acepta un RUC mal escrito (ADR-017)")
+        page.click('[data-tecla="b"]')
+        teclas(7)
+        if paso() != "pago," or "Factura" not in page.locator(".bol__h").inner_text():
+            fallas.append("un RUC bien escrito no sigue a la factura")
+    if vista == "pago-dos-medios":
+        page.click("[data-medio=tar]")
+        if soles(page.locator(".fuera strong").inner_text()) != 2688:
+            fallas.append("el segundo pago no cobra justo lo que falta")
+        acc("entro")
+        if paso() != "vendedor," or page.evaluate("recibido()") != 368800:
+            fallas.append("dos pagos no completan la venta (RF-POS-05)")
+        page.click("[data-paso=productos]")
+        if page.locator("#dlg").is_hidden():
+            fallas.append("deja cambiar una venta con la tarjeta ya cobrada")
+    if vista == "pago-tarjeta":
+        acc("parte")
+        teclas(4000)
+        if page.locator(".sigue").is_enabled():
+            fallas.append("deja pagar una parte mayor que el total")
+        page.click('[data-tecla="b"]')
+        acc("parte-ok")
+        acc("entro")
+        if h1() != "Faltan S/ 3 288.00":
+            fallas.append("pagar una parte con tarjeta no pide el resto")
+    if vista == "vendedor-pin-mal":
+        for _ in range(4):
+            teclas("000000")
+        if h1() != "Diego está bloqueado" or confirma():
+            fallas.append("cinco PIN fallidos no bloquean al vendedor (RF-SEC-14)")
+    if vista == "vendedor-desbloquear":
+        teclas("000000")
+        if not paso().endswith("soltar"):
+            fallas.append("un PIN incorrecto desbloquea al vendedor")
+        teclas(123456)
+        if h1() != "Marco, pon tu PIN" or confirma():
+            fallas.append("el supervisor no desbloquea al vendedor, o su PIN vale por el del vendedor (RF-SEC-14)")
+    if vista == "vendedor-listo":
+        acc("otro")
+        if page.locator("[data-quien=dramos]").count():
+            fallas.append("ofrece dos veces al mismo vendedor")
+        page.click("[data-quien=aquispe]")
+        if confirma():
+            fallas.append("deja confirmar mientras falta el PIN del segundo vendedor (RF-SEC-13)")
+        teclas(123456)
+        if page.locator("[data-parte]").all_inner_texts() != ["50 %", "50 %"]:
+            fallas.append("dos vendedores no empiezan a medias")
+        page.click('[data-foco="1"]')
+        acc("cobrar")
+        if paso() != "vendedor," or page.evaluate("V.vend.length") or confirma():
+            fallas.append("volver a los productos no pide el PIN otra vez (CU-17)")
+    if vista == "vendedor-dos":
+        page.locator("#parte").fill("70")
+        if page.locator("[data-parte]").all_inner_texts() != ["70 %", "30 %"]:
+            fallas.append("el reparto de la comisión no suma 100 %")
+    if vista == "vendedor-lead":
+        acc("lead-si")
+        if not confirma() or page.evaluate("V.lead") != "julia":
+            fallas.append("responder por el lead no deja confirmar (RN-34)")
+    if vista == "listo":
+        acc("correo")
+        if page.locator("#dlg [data-ok]").is_enabled():
+            fallas.append("deja enviar sin correo")
+        page.fill("#destino", "maria@ejemplo.pe")
+        page.click("#dlg [data-ok]")
+        if "maria@ejemplo.pe" not in page.locator(".esc2").inner_text():
+            fallas.append("no dice a dónde se envió el comprobante")
+    page.goto(page.url)
+    page.wait_for_load_state("networkidle")
+
+
 def nombre_captura(archivo: str) -> str:
     """web-campanas.html?vista=detalle → web-campanas--detalle.png"""
     base, _, consulta = archivo.partition("?")
@@ -1057,6 +1268,7 @@ def main() -> int:
             verificar_catalogo(page, fallas)
             verificar_leads(page, fallas)
             verificar_app_leads(page, fallas)
+            verificar_venta(page, fallas)
 
             page.locator(".screen").screenshot(path=str(CAPTURAS / nombre_captura(archivo)))
             page.close()

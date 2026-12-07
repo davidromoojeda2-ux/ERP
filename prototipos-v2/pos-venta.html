@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<title>POS, Venta completa (v2)</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="admin.css">
+<link rel="stylesheet" href="catalogo.css">
+<link rel="stylesheet" href="leads.css">
+<link rel="stylesheet" href="pos-venta.css">
+<!--
+  Prototipo de CU-01, CU-03 y CU-17 en la tablet de la caja (RF-POS-01, 03 a 05, 07, 08 y 12; RF-SEC-05, 06, 13 y 14; Sprints 9, 10 y 13).
+  Un producto a la vez en grande: el último que se escaneó o el que se toca en la boleta. El teclado sale siempre en el mismo lugar y el botón que sigue, siempre bajo la boleta.
+  La pista de arriba muestra en qué parte va la venta: productos, cliente, pago y vendedor. Se vuelve a una parte hecha tocándola.
+  Un celular o una laptop pide su IMEI o su serie; escanear el IMEI de frente lo agrega sin preguntar. La unidad queda guardada 15 minutos (RF-INV-08).
+  Cliente: hasta S/ 700.00 la boleta va sin nombre. Si pasa, lleva nombre y documento; la factura lleva RUC (ADR-017). La cámara lee el DNI sin tocar nada. No se consulta ningún padrón.
+  Pago con dos medios: se recibe una parte y la pantalla pide el resto. Si un pago que no es efectivo ya entró, la venta no cambia hasta devolverlo. En efectivo, los céntimos sueltos se redondean a favor del cliente (RNF-18).
+  Vendedor: cada uno con su PIN, aunque atienda la caja. Vale 5 minutos y se pierde si cambia la venta (RN-20). La pregunta por un lead sale una sola vez (RN-34).
+  Meta de RNF-12: 5 toques o menos sin contar el PIN.
+-->
+<script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+</head>
+<body>
+<div class="screen screen--tablet"></div>
+
+<nav class="proto" aria-label="Vistas del prototipo"><b>Para probar: toca el dibujo del lector o de la cámara para simular una lectura. Cualquier PIN de 6 números funciona, menos 000000.</b><div id="proto-links"></div></nav>
+
+<script src="admin.js"></script>
+<script src="catalogo-datos.js"></script>
+<script src="catalogo-dibujos.js"></script>
+<script src="leads-datos.js"></script>
+<script src="leads-piezas.js"></script>
+<script src="pos-venta.js"></script>
+</body>
+</html>
