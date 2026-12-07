@@ -60,6 +60,7 @@ Concepto «etiqueta técnica»: máscara verde de circuito, etiqueta amarilla so
 | Web, garantías | 1440 × 900 | [11-2](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=11-2) | `web-garantias.html` |
 | Web, servicio técnico | 1440 × 900 | [12-2](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=12-2) | `web-servicio.html` |
 | POS, venta con voz | 1280 × 800 | [13-2](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=13-2) | `pos-venta-voz.html` |
+| POS, venta completa (CU-01, CU-03 y CU-17, Sprints 9, 10 y 13): productos, cliente, pago, vendedor y entrega | 1280 × 800 | Pendiente de aprobar | `pos-venta.html` (44 vistas con `?vista=`); al aprobarse reemplaza a `pos-venta-voz.html` y `pos-quien-vendio.html` |
 | POS, contingencia sin internet | 1280 × 800 | [14-2](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=14-2) | `pos-contingencia.html` |
 | POS, ¿Quién vendió? (PIN del vendedor) | 1280 × 800 | [18-2](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=18-2) | `pos-quien-vendio.html` |
 | App, PIN de turno | 412 × 915 | [15-2](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=15-2) (versión anterior, con fondo verde) | `app-pin.html`, con fondo claro por aprobar |
