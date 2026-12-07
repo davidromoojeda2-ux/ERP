@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=412">
+<title>App, Mis leads (v2)</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="admin.css">
+<link rel="stylesheet" href="catalogo.css">
+<link rel="stylesheet" href="leads.css">
+<link rel="stylesheet" href="phone.css">
+<link rel="stylesheet" href="app-ingreso.css">
+<link rel="stylesheet" href="app-leads.css">
+<!--
+  Prototipo de RF-MKT-12 (Sprint 9) con lo que muestra de RF-MKT-10, 13 y 20. CU-21 y RN-32 a 35.
+  El vendedor ve solo sus leads abiertos (lead:view:self). Primero va quien ya separó y luego a quien le queda menos tiempo; cerrados y filtros quedan en la web.
+  Elemento propio: la regla de tiempo, que aquí mide los minutos que quedan para responder.
+  El aviso en la pantalla bloqueada lleva solo el nombre de pila y el producto: sin teléfono, apellido ni mensaje del cliente.
+  El aviso de recojo sale a las 10:00 del día anterior (propuesta): 24 h antes del vencimiento, que es a las 23:59, llegaría a medianoche.
+  Sin internet se lee lo último que llegó, pero no se toma ni se responde: un mensaje en cola podría salir cuando el lead ya es de otro vendedor. El texto escrito no se pierde.
+  «¿Viene de un lead?» sale en el cobro, con los leads del vendedor ya verificado con su PIN (RF-SEC-13). Van primero quienes pidieron lo que se vende.
+  Quien ya separó no sale ahí: su venta se cobra con «Cobrar separación» (CU-23), que ya trae el lead. Sin elegir, se vincula por teléfono o documento (RN-34).
+  El vínculo viaja con la venta, también sin internet.
+-->
+<script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+</head>
+<body>
+<div class="screen screen--phone"></div>
+
+<nav class="proto" aria-label="Vistas del prototipo"><b>Vistas del prototipo (RF-MKT-12, CU-21)</b><div id="proto-links"></div></nav>
+
+<script src="admin.js"></script>
+<script src="catalogo-datos.js"></script>
+<script src="catalogo-dibujos.js"></script>
+<script src="leads-datos.js"></script>
+<script src="leads-piezas.js"></script>
+<script src="app-leads.js"></script>
+</body>
+</html>
