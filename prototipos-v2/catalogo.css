@@ -106,7 +106,7 @@ a.btn { text-decoration: none; }
 .grid > div { display: grid; align-items: start; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--antiestatica); font-size: 17px; }
 .grid > div > b { font-weight: 600; padding-top: 10px; }
 .grid .grid__h { font-size: 15px; color: var(--tinta-suave); padding: 6px 0; }
-.grid--var > div { grid-template-columns: 124px 150px minmax(0, 1fr) 50px; }
+.grid--var > div { grid-template-columns: 150px 150px minmax(0, 1fr) 50px; }
 .pasos:not([hidden]) + .body .grid--var > div { grid-template-columns: 190px 190px minmax(0, 1fr) 50px; }
 .grid--pre > div { grid-template-columns: minmax(0, 1fr) repeat(3, 132px); }
 .grid .tog { margin-top: 8px; }

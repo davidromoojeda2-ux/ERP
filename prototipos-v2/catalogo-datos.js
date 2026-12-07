@@ -58,7 +58,7 @@ const PRODUCTOS = [
   producto('x33', 'Cargador Xiaomi 33 W USB-C', 'Xiaomi', 'car', 'no', [['', 'MDY-11-EZ', 6900, 1280, [2, 2, 2]]]),
   producto('nano', 'Cargador Anker Nano 30 W USB-C', 'Anker', 'car', 'no', [['', 'A2147', 9900, 1850, [1, 1, 0]]]),
   producto('cable', 'Cable USB-C a USB-C 1 m trenzado', 'TechStore', 'car', 'no', [['', 'CBL-CC-1M', 3900, 680, [9, 12, 10]]]),
-  producto('magsafe', 'Funda MagSafe transparente', 'Apple', 'fun', 'no', [['', 'FND-MGS-TR', 8900, 1600, [4, 5, 3]]], { ejes: { modelo: ['iPhone 15'] } }),
+  producto('magsafe', 'Funda MagSafe transparente', 'Apple', 'fun', 'no', [['', 'FND-MGS-TR', 8900, 1600, [4, 5, 3]]]),
   producto('fs21', 'Funda Galaxy S21 silicona', 'Samsung', 'fun', 'no', [['', 'FND-S21-SIL', 3900, 650, [0, 0, 5]]]),
   producto('mica', 'Mica de vidrio templado iPhone 15', 'TechStore', 'fun', 'no', [['', 'MIC-IP15', 3500, 550, [8, 8, 6]]]),
   producto('m185', 'Mouse Logitech M185', 'Logitech', 'mou', 'no', [['', 'LOG-M185', 4900, 990, [0, 14, 5]]]),

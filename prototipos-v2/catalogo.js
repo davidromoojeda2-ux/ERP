@@ -19,6 +19,7 @@ const VISTAS = {
   'nuevo-sin-precio': { pane: 'listo', yo: 'jramos', titulo: 'Creado por el Comprador' },
   'editar': { ...IP15, parte: 'datos', titulo: 'Producto, datos' },
   'editar-variantes': { ...IP15, parte: 'variantes', mas: ['color', 'Rosado'], titulo: 'Producto, variantes' },
+  'editar-dato-nuevo': { ...IP15, parte: 'variantes', mas: ['ram', '8 GB'], titulo: 'Agregar un dato con stock' },
   'editar-errores': { ...IP15, parte: 'variantes', mal: true, titulo: 'Códigos con error' },
   'editar-precios': { ...IP15, parte: 'precios', sube: 349900, titulo: 'Producto, precios' },
   'editar-ganancia': { ...IP15, parte: 'precios', sube: 309900, gana: true, titulo: 'Producto, costo y ganancia' },
@@ -75,7 +76,7 @@ const elegir = (t, ops, v, dato) => `<div class="campo"><span class="campo__labe
 const elegido = (dato) => $(`#dlg [data-${dato}][aria-checked="true"]`).dataset[dato];
 const enFiltro = (p, c, m) => (!c || p.cat === c || CAT[p.cat].padre === c) && (!m || p.marca === m);
 const desde = (p) => { const xs = p.v.filter((v) => v.activa).map((v) => v.pub || 0), m = Math.min(...xs); return { m, varios: xs.some((x) => x !== m) }; };
-const etiqueta = (p, v, g) => { const [e, d] = cifra(v.pub || 0).split('.'); return `<div class="etq" data-etiqueta><div class="etq__n">${esc(nombreV(p, v)) || 'Producto nuevo'}</div><div class="etq__p">${v.pub ? `<small>S/</small>${e}.${d}` : 'Sin precio'}</div><div class="etq__g">${g.tienda ? `${meses(g.tienda)} de garantía` : 'Sin garantía de tienda'}</div>
+const etiqueta = (p, v, g) => { const [e, d] = cifra(v.pub || 0).split('.'); return `<div class="etq" data-etiqueta><div class="etq__n">${esc(nombreV(p, v)).replace(/(\d) (GB|TB)/g, '$1&nbsp;$2') || 'Producto nuevo'}</div><div class="etq__p">${v.pub ? `<small>S/</small>${e}.${d}` : 'Sin precio'}</div><div class="etq__g">${g.tienda ? `${meses(g.tienda)} de garantía` : 'Sin garantía de tienda'}</div>
   ${eanValido(v.ean) ? barras(v.ean) : '<div class="etq__falta">Falta el código de barras</div>'}<div class="etq__c"><span>${esc(v.sku)}</span><span>${eanValido(v.ean) ? v.ean : ''}</span></div></div>`; };
 // Línea bajo cada precio: lo que paga el cliente en soles, o la ganancia si se pidió verla
 function pintarSub(el, v, k, p, pct) {
@@ -112,17 +113,20 @@ function pintarLista() {
 }
 
 // ---------- Ficha del producto y creación paso a paso ----------
-const vacio = () => ({ id: 'nuevo', n: '', marca: '', cat: 'cel', serie: 'imei2', imp: 'gravado', activo: true, fotos: 0, ejes: {}, v: [{ k: '', sku: '', ean: '', pub: 0, may: 0, web: 0, activa: true, costo: 0, st: [0, 0, 0] }] });
+const vacio = () => ({ id: 'nuevo', n: '', marca: '', cat: 'cel', serie: 'imei2', imp: 'gravado', activo: true, fotos: 0, ejes: {}, v: [{ id: 'n ', val: {}, k: '', sku: '', ean: '', pub: 0, may: 0, web: 0, activa: true, costo: 0, st: [0, 0, 0] }] });
 const ORIG = cfg.nuevo ? vacio() : PRODUCTOS.find((p) => p.id === (cfg.id || 'ip15'));
+// Cada variante guardada lleva su id y sus valores, leídos del nombre
+const decir = (a, x) => a === 'color' ? x.toLowerCase() : x;
+if (!cfg.nuevo) ORIG.v.forEach((v, i) => { v.id = i; v.val = {}; CAT[ORIG.cat].at.forEach((a) => { const x = (ORIG.ejes[a] || []).find((y) => ` ${v.k} `.includes(` ${decir(a, y)} `)); if (x) v.val[a] = x; }); });
 let D = structuredClone(ORIG), PARTE = cfg.paso || cfg.parte || 'datos', VER = 0, PROPIA = null, INTENTO = false;       // PROPIA = garantía solo de este producto
 const ORIG_G = cfg.nuevo ? null : busca('Producto', ORIG.id) || null;
 if (ORIG_G) PROPIA = { ...ORIG_G };
 const garantiaD = () => PROPIA || garantiaGeneral(D);
 const distintos = (a, b) => Object.keys(b).filter((k) => JSON.stringify(a?.[k]) !== JSON.stringify(b[k])).length;
-const origV = (v) => ORIG.v.find((x) => x.k === v.k);
+const origV = (v) => ORIG.v.find((x) => x.id === v.id);
 const cambiaGarantia = () => JSON.stringify(PROPIA) !== JSON.stringify(ORIG_G);
 const cambiaPrecio = () => D.v.some((v) => origV(v) && Object.keys(LISTAS).some((k) => origV(v)[k] !== v[k]));
-const cambios = () => distintos({ ...ORIG, v: 0, ejes: 0 }, { ...D, v: 0, ejes: 0 }) + D.v.reduce((s, v) => s + (origV(v) ? distintos(origV(v), v) : 1), 0) + (cambiaGarantia() ? 1 : 0);
+const cambios = () => distintos({ ...ORIG, v: 0, ejes: 0 }, { ...D, v: 0, ejes: 0 }) + D.v.reduce((s, v) => s + (origV(v) ? distintos({ ...origV(v), val: 0 }, { ...v, val: 0 }) : 1), 0) + (cambiaGarantia() ? 1 : 0);
 
 function errores() {                                       // una frase por campo; el servidor revisa lo mismo (RNF-29)
   const e = {}, otros = PRODUCTOS.filter((p) => p.id !== D.id).flatMap((p) => p.v.map((v) => ({ ...v, n: nombreV(p, v) })));
@@ -155,7 +159,7 @@ const CUERPO = {
   datos: () => `${campo('Nombre', `<input type="text" data-f="n" value="${esc(D.n)}" maxlength="120">`, 'n')}<div class="dos">${campo('Marca', selector(`<select data-f="marca">${D.marca ? '' : '<option value="">Elige</option>'}${opciones(MARS, D.marca)}</select>`), 'marca')}${campo('Categoría', selector(`<select data-f="cat">${opciones(CATS, D.cat)}</select>`))}</div>
     ${elegir('Cómo se controla cada unidad', SERIE, D.serie, 'serie')}${elegir('Impuesto', IMPUESTO, D.imp, 'imp')}`,
   variantes: () => `<div class="ejes">${CAT[D.cat].at.map((a) => `<div>${conAgregar(a, ATRIBUTOS[a][0], `Por ejemplo, ${ATRIBUTOS[a][2] || 'grande'}`)}<div class="valores">${ATRIBUTOS[a][1].map((x) => tog(esc(x), (D.ejes[a] || []).includes(x), `data-eje="${a}" data-val="${esc(x)}"`)).join('')}</div></div>`).join('')}</div>
-    <div class="grid grid--var"><div class="grid__h"><span>Variante</span><span>Código</span><span>Código de barras</span><span>Activa</span></div>${D.v.map((v, i) => `<div class="${!cfg.nuevo && !origV(v) ? 'nueva' : ''}" data-var><b>${esc(v.k) || 'Única'}</b><span><input class="in" type="text" data-v="${i}.sku" value="${esc(v.sku)}" aria-label="Código de ${esc(v.k) || 'el producto'}"><span class="error" data-e="sku${i}"></span></span><span><input class="in" type="text" inputmode="numeric" data-v="${i}.ean" value="${v.ean}" placeholder="Escanea la caja" aria-label="Código de barras de ${esc(v.k) || 'el producto'}"><span class="error" data-e="ean${i}"></span></span><input class="tog" type="checkbox" role="switch" data-va="${i}" aria-label="${esc(v.k) || 'Variante'} activa"${v.activa ? ' checked' : ''}></div>`).join('')}</div>`,
+    ${avisoDato()}<div class="grid grid--var"><div class="grid__h"><span>Variante</span><span>Código</span><span>Código de barras</span><span>Activa</span></div>${D.v.map((v, i) => `<div class="${!cfg.nuevo && !origV(v) ? 'nueva' : ''}" data-var><b>${esc(v.k) || 'Única'}</b><span><input class="in" type="text" data-v="${i}.sku" value="${esc(v.sku)}" aria-label="Código de ${esc(v.k) || 'el producto'}"><span class="error" data-e="sku${i}"></span></span><span><input class="in" type="text" inputmode="numeric" data-v="${i}.ean" value="${v.ean}" placeholder="Escanea la caja" aria-label="Código de barras de ${esc(v.k) || 'el producto'}"><span class="error" data-e="ean${i}"></span></span><input class="tog" type="checkbox" role="switch" data-va="${i}" aria-label="${esc(v.k) || 'Variante'} activa"${v.activa ? ' checked' : ''}></div>`).join('')}</div>`,
   precios: () => `${cfg.nuevo ? '' : togGana()}<div class="grid grid--pre"><div class="grid__h"><span>Variante</span>${Object.values(LISTAS).map((l) => `<span class="num-in">${l.n}, ${l.mon === 'USD' ? 'US$' : 'S/'}</span>`).join('')}</div>${D.v.map((v, i) => `<div><b>${esc(v.k) || 'Única'}${GANA && v.costo ? `<small>Costo S/ ${cifra(v.costo)}</small>` : ''}</b>${Object.entries(LISTAS).map(([k, l]) => `<span>${puede('precios') ? `<input class="in num-in" type="text" inputmode="decimal" data-v="${i}.${k}" value="${cifra(v[k] || 0)}" aria-label="${l.n}, ${esc(v.k) || 'producto'}">` : `<span class="fijo num-in">${cifra(v[k] || 0)}</span>`}<span class="eq" data-eq="${i}.${k}"></span><span class="error" data-e="${k}${i}"></span></span>`).join('')}</div>`).join('')}</div>${puede('precios') ? '' : '<p class="campo__ayuda">Los precios los cambia el Administrador.</p>'}`,
   stock: () => `<div class="grid grid--st" style="--n:${MIS_SUC.length + 1}"><div class="grid__h"><span>Variante</span>${MIS_SUC.map((s) => `<span class="num-in">${SUCURSALES[s]}</span>`).join('')}<span class="num-in">Total</span></div>${D.v.filter((v) => v.activa).map((v) => `<div data-st><b>${esc(v.k) || 'Única'}</b>${MIS_SUC.map((s) => { const n = v.st[Object.keys(SUCURSALES).indexOf(s)]; return `<span class="uni${n ? '' : ' uni--0'}">${n}</span>`; }).join('')}<span class="uni uni--t">${unidades({ v: [v] }, MIS_SUC)}</span></div>`).join('')}</div>`,
   garantia: () => { const g = garantiaGeneral(D); return !puede('garantias') ? `<p class="dato">${textoG(garantiaD())}</p>` : `${tog(`Usar la garantía de ${nombreG(g)}`, !PROPIA, 'data-hereda', textoG(g))}${PROPIA ? `<div class="dos">${campo('Meses de tienda', `<input type="text" inputmode="numeric" data-g="tienda" value="${PROPIA.tienda}">`)}${campo('Meses del fabricante', `<input type="text" inputmode="numeric" data-g="fab" value="${PROPIA.fab}">`)}</div>${tog('Se alarga si se repara', PROPIA.alarga, 'data-g="alarga"')}` : ''}${cfg.nuevo ? '' : '<p class="campo__ayuda">El cambio vale solo para ventas nuevas.</p>'}`; },
@@ -202,16 +206,44 @@ function mover(n) {                                        // no deja avanzar co
 }
 const FUERA = new Set(), COLOR = { Negro: 'NG', Azul: 'AZ', Rosado: 'RS', Verde: 'VD' };
 const corto = (x) => COLOR[x] || x.replace(/ GB$/, '').replace(/[^\p{L}\d ]/gu, '').split(' ').map((w) => /\d/.test(w) ? w : norm(w).slice(0, 3)).join('').toUpperCase();      // «256 GB» da 256 y «1 TB» da 1TB
-function eje(a, val, on) {                                 // combina los valores encendidos; lo que ya existía conserva sus códigos
+// Una variante guardada solo se apaga si se apaga uno de sus valores (RF-CAT-E15). Si el producto empieza a usar un dato, toma el
+// primer valor encendido, y si deja de usarlo lo pierde: cambia su nombre y conserva códigos, precios y stock (RF-CAT-E59 y E60).
+const primeros = () => Object.fromEntries(Object.entries(ORIG.ejes).map(([a, xs]) => [a, xs[0]]));
+let TOMA = primeros();                                     // valor que toma una variante guardada a la que le falta el dato
+const nombrar = (c) => [...new Set([...CAT[D.cat].at, ...Object.keys(c)])].filter((a) => c[a]).map((a) => decir(a, c[a])).join(' ');
+function destino(s) {                                      // valores con los que queda una variante guardada
+  const c = { ...s.val };
+  CAT[D.cat].at.forEach((a) => {
+    const usados = new Set(ORIG.v.filter((v) => v.activa && v.val[a]).map((v) => v.val[a]));
+    if ((D.ejes[a] || []).length) c[a] = c[a] || TOMA[a]; else if (usados.size === 1 && usados.has(c[a])) delete c[a];
+  });
+  return { s, k: nombrar(c), fuera: CAT[D.cat].at.some((a) => c[a] && !(D.ejes[a] || []).includes(c[a])) };
+}
+function eje(a, val, on) {                                 // combina los valores encendidos
   const xs = new Set(D.ejes[a] || []); if (on) xs.add(val); else xs.delete(val);
   D.ejes[a] = ATRIBUTOS[a][1].filter((x) => xs.has(x));
-  const at = CAT[D.cat].at.filter((x) => (D.ejes[x] || []).length);
-  const cod = {}, ks = at.reduce((ac, x) => ac.flatMap((p) => D.ejes[x].map((y) => { const k = `${p} ${x === 'color' ? y.toLowerCase() : y}`.trim(); cod[k] = [...(cod[p] || []), corto(y)]; return k; })), ['']);
-  const antes = D.v, raiz = cfg.nuevo ? codigo() : (ORIG.v[0].sku || 'COD').split('-')[0];
-  const nueva = (k) => { const par = antes.find((v) => v.k && k.startsWith(v.k.split(' ').slice(0, 2).join(' '))) || antes[0]; return { k, sku: [raiz, ...(cod[k] || [])].join('-'), ean: '', pub: par.pub, may: par.may, web: par.web, activa: true, costo: 0, st: [0, 0, 0] }; };
-  D.v = ks.map((k) => (!FUERA.has(k) && antes.find((v) => v.k === k)) || (!cfg.nuevo && structuredClone(ORIG.v.find((v) => v.k === k))) || nueva(k));
-  FUERA.clear(); if (!cfg.nuevo) ORIG.v.forEach((o) => { if (!D.v.some((v) => v.k === o.k)) { FUERA.add(o.k); D.v.push({ ...o, activa: false }); } });      // lo ya usado se apaga, no se borra (RN-27)
+  if (!xs.has(TOMA[a])) TOMA[a] = on ? val : D.ejes[a][0];
+  const antes = D.v, raiz = cfg.nuevo ? codigo() : (ORIG.v[0].sku || 'COD').split('-')[0], puestas = new Set();
+  const guardadas = cfg.nuevo ? [] : ORIG.v.map(destino), previa = (s) => (!FUERA.has(s.id) && antes.find((v) => v.id === s.id)) || structuredClone(s);
+  const cs = CAT[D.cat].at.filter((x) => (D.ejes[x] || []).length).reduce((ac, x) => ac.flatMap((c) => D.ejes[x].map((y) => ({ ...c, [x]: y }))), [{}]);
+  const sin = (c) => nombrar({ ...c, [a]: '' }), entero = cfg.nuevo && D.ejes[a].length === (on ? 1 : 0);       // al crear, el código de barras ya escaneado tampoco se pierde
+  const nueva = (c, k) => { const par = antes.find((v) => v.k && k.startsWith(v.k.split(' ').slice(0, 2).join(' '))) || antes[0], misma = entero && antes.find((v) => sin(v.val) === sin(c)); return { id: `n ${k}`, val: c, k, sku: [raiz, ...Object.values(c).map(corto)].join('-'), ean: misma ? misma.ean : '', pub: par.pub, may: par.may, web: par.web, activa: true, costo: 0, st: [0, 0, 0] }; };
+  D.v = cs.map((c) => {
+    const k = nombrar(c), mias = guardadas.filter((g) => !g.fuera && g.k === k), g = mias.find(({ s }) => s.k === k) || mias[0];
+    if (!g) return antes.find((v) => v.id === `n ${k}`) || nueva(c, k);
+    puestas.add(g.s.id); return { ...previa(g.s), k, val: c };
+  });
+  const quedan = guardadas.filter(({ s }) => !puestas.has(s.id)).map(({ s, fuera }) => fuera ? { ...s, activa: false } : previa(s));
+  FUERA.clear(); guardadas.forEach(({ s, fuera }) => { if (fuera) FUERA.add(s.id); }); D.v.push(...quedan);      // lo ya usado se apaga, no se borra (RN-27)
   VER = 0;
+}
+function avisoDato() {                                     // qué pasa con las variantes que ya existen
+  if (cfg.nuevo) return '';
+  const vs = D.v.filter((v) => origV(v) && v.activa), uno = vs.length === 1;
+  const dif = (x, y) => [...new Set(vs.flatMap((v) => Object.keys(x(v)).filter((a) => !y(v)[a]).map((a) => decir(a, x(v)[a]))))];
+  const gana = dif((v) => v.val, (v) => origV(v).val), pierde = dif((v) => origV(v).val, (v) => v.val);
+  const que = [gana.length ? `${uno ? 'pasa' : 'pasan'} a ser ${lista(gana)}` : '', pierde.length ? `${uno ? 'deja' : 'dejan'} de ser ${lista(pierde)}` : ''].filter(Boolean);
+  return que.length ? `<div class="banner banner--info" role="status" data-aviso-dato><p>${esc(`${uno ? 'Tu variante' : 'Tus variantes'} ${que.join(', ')} y ${uno ? 'conserva' : 'conservan'} su stock.`)}</p></div>` : '';
 }
 
 // ---------- Precios: primero los productos que esperan su precio ----------
@@ -333,7 +365,7 @@ document.addEventListener('click', (e) => {
   else if (d.serie || d.imp) { if (d.serie) D.serie = d.serie; else D.imp = d.imp; pintarAviso(); }
   else if (d.para) cuales(d.para);
   else if (d.foto) { D.fotos += Number(d.foto); pintarFicha(); }
-  else if (b.id === 'descartar' || b.id === 'recargar') { D = structuredClone(ORIG); PROPIA = ORIG_G && { ...ORIG_G }; FUERA.clear(); VER = 0; cfg.conflicto = false; pintarFicha(); }
+  else if (b.id === 'descartar' || b.id === 'recargar') { D = structuredClone(ORIG); PROPIA = ORIG_G && { ...ORIG_G }; FUERA.clear(); TOMA = primeros(); VER = 0; cfg.conflicto = false; pintarFicha(); }
   else if (b.id === 'guardar') location.search = '?vista=lista';
   else if (b.id === 'p-guardar') { TODAS.forEach((t) => { t.o = { ...t.v }; }); $('#p-porque input').value = ''; pintarPrecios(); }
   else if (d.cat) { CSEL = d.cat; PIDE = new Set(CAT[CSEL].at); AGREGA = ''; pintarCategorias(); }

@@ -92,7 +92,7 @@ PANTALLAS.update({f"{a}?vista={v}": tam for a, (tam, vistas) in VISTAS_ACCESO.it
 VISTAS_CATALOGO = (
     "lista", "lista-sin-resultados", "lista-vacia", "lista-comprador", "lista-consulta", "lista-eliminados", "desactivar",
     "nuevo", "nuevo-datos", "nuevo-variantes", "nuevo-valor", "nuevo-precios", "nuevo-fotos", "nuevo-listo", "nuevo-sin-precio",
-    "editar", "editar-variantes", "editar-errores", "editar-precios", "editar-ganancia", "editar-stock", "editar-garantia",
+    "editar", "editar-variantes", "editar-dato-nuevo", "editar-errores", "editar-precios", "editar-ganancia", "editar-stock", "editar-garantia",
     "editar-fotos", "editar-cambios", "editar-comprador", "editar-conflicto", "eliminar",
     "precios", "precios-ganancia", "precios-porcentaje", "precios-aplicado", "precios-cambio", "precios-sin-cambio", "precios-lista",
     "categorias", "categoria-nueva", "categoria-dato", "marcas", "garantias", "garantia-editar",
@@ -474,6 +474,8 @@ def verificar_catalogo(page, fallas):
         verificar_eliminados(page, fallas)
     if vista == "nuevo-valor":
         verificar_valor_nuevo(page, fallas)
+    if vista == "editar-dato-nuevo":
+        verificar_dato_con_stock(page, fallas)
     if vista == "categoria-dato":
         verificar_dato_nuevo(page, fallas)
     if vista == "editar-comprador":
@@ -604,6 +606,32 @@ def verificar_valor_nuevo(page, fallas):
     page.keyboard.press("Enter")
     if page.locator('[data-eje="color"]').count() != 4 or not page.locator('[data-eje="color"][data-val="Azul"]').is_checked():
         fallas.append("agregar un valor que ya existe lo repite en lugar de encenderlo")
+    page.goto(inicio)
+    page.wait_for_load_state("networkidle")
+
+
+def verificar_dato_con_stock(page, fallas):
+    """Agregar o quitar un dato completo cambia el nombre de las variantes y no las apaga (RF-CAT-E59 y E60)."""
+    inicio = page.url
+    leer = lambda: page.evaluate("() => D.v.map((v) => [v.k, v.activa, v.sku, v.ean, v.pub, ...v.st])")
+    antes = page.evaluate("() => ORIG.v.map((v) => [`${v.k} 8 GB`, true, v.sku, v.ean, v.pub, ...v.st])")
+    memoria = lambda x: page.locator(f'[data-eje="ram"][data-val="{x}"]')
+    aviso = page.locator("[data-aviso-dato]")
+    if leer() != antes or aviso.inner_text() != "Tus variantes pasan a ser 8 GB y conservan su stock.":
+        fallas.append(f"agregar «8 GB» no conserva las variantes y su stock: {leer()} (RF-CAT-E59)")
+    memoria("12 GB").check()
+    if len(leer()) != 8 or [v for v in leer() if v[0].endswith(" 8 GB")] != antes:
+        fallas.append("un segundo valor debe agregar variantes sin tocar las que ya existen (RF-CAT-E59)")
+    memoria("12 GB").uncheck()
+    memoria("8 GB").uncheck()
+    if page.locator("#cambios").inner_text() != "Sin cambios" or aviso.count():
+        fallas.append("apagar el dato recién agregado no vuelve al inicio")
+    page.goto(inicio.replace("editar-dato-nuevo", "editar&producto=a55"))
+    page.locator('[data-parte="variantes"]').click()
+    guardada = leer()[0]
+    page.locator('[data-eje="alm"][data-val="256 GB"]').uncheck()
+    if leer() != [["", *guardada[1:]]]:
+        fallas.append(f"quitar el único valor apaga la variante con su stock: {leer()} (RF-CAT-E60)")
     page.goto(inicio)
     page.wait_for_load_state("networkidle")
 
