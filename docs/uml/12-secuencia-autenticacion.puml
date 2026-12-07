@@ -33,14 +33,15 @@ KC --> APP : código
 APP -> KC : token (code_verifier)
 KC --> APP : access (5 min) + refresh rotativo
 APP -> APP : cifrar tokens con Android Keystore
-APP -> BE : POST /devices/session (firmado con clave del dispositivo)
+APP -> BE : POST /mobile/devices/session (Bearer, firmado con clave del dispositivo)
 BE -> IDN : dispositivo activo y asignado a la sucursal
 BE --> APP : contexto + hash del PIN de turno (para contingencia)
 Usuario -> APP : define/ingresa PIN de turno (12 h)
 
 == Autorización de cada operación ==
-APP -> BE : POST /sales (Bearer, Idempotency-Key, X-Device-Signature)
-BE -> BE : validar JWT (firma JWKS, exp, aud)
+APP -> BE : POST /mobile/sales (Bearer, Idempotency-Key, X-Device-Signature)
+BE -> BE : validar JWT (firma JWKS, iss, exp, nbf,\naud = techstore-mobile-api)\ny la firma del dispositivo
+note right of BE : OAuth2 Resource Server en /mobile/**.\nDel token solo se usa sub;\nlos permisos salen de identity (ADR-004)
 BE -> IDN : hasPermission(branch, "sale:create")
 alt sin permiso o sucursal no asignada
   IDN --> BE : denegado

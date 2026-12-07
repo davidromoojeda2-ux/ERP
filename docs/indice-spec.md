@@ -76,7 +76,7 @@ No leas este índice completo ni los documentos completos:
 | 682–686 |   7.4 Definición de terminado |
 | 687–708 | 8. Matriz de trazabilidad (extracto) |
 
-### `docs/02-diseno-sistema.md` (781 líneas)
+### `docs/02-diseno-sistema.md` (784 líneas)
 
 | Líneas | Sección |
 |---|---|
@@ -87,57 +87,57 @@ No leas este índice completo ni los documentos completos:
 | 88–99 |   2.2 Estructura interna de un módulo |
 | 100–132 |   2.3 Eventos de dominio principales |
 | 133–204 |   2.4 Persistencia |
-| 205–296 | 3. Capa de seguridad: autenticación y autorización |
-| 209–223 |   3.1 Autenticación |
-| 224–261 |   3.2 Autorización |
-| 262–285 |   3.3 Autenticación del vendedor en cada venta |
-| 286–296 |   3.4 Protección de datos y plataforma |
-| 297–363 | 4. Plan de resiliencia ante desconexión de internet |
-| 299–307 |   4.1 Niveles de defensa |
-| 308–325 |   4.2 Qué funciona sin conexión |
-| 326–328 |   4.3 Por qué el riesgo de doble venta es bajo |
-| 329–351 |   4.4 Protocolo de sincronización |
-| 352–356 |   4.5 Numeración de contingencia |
-| 357–363 |   4.6 Pruebas de resiliencia |
-| 364–399 | 5. Motor de garantías |
-| 368–374 |   5.1 Tipos |
-| 375–392 |   5.2 Cálculo |
-| 393–399 |   5.3 Consulta, listados y panel (solo lectura) |
-| 400–471 | 6. Motor de remuneraciones (sueldo fijo, por porcentaje o m… |
-| 404–412 |   6.1 Esquemas |
-| 413–432 |   6.2 Políticas de comisión |
-| 433–452 |   6.3 Devengo (al confirmar la venta) |
-| 453–462 |   6.4 Liquidación del periodo |
-| 463–471 |   6.5 Pantallas |
-| 472–514 | 7. Comandos de voz en el POS |
-| 476–491 |   7.1 Arquitectura en la app |
-| 492–506 |   7.2 Gramática inicial |
-| 507–514 |   7.3 UX y privacidad |
-| 515–538 | 8. App Kotlin (POS, inventario, proyecciones) |
-| 539–557 | 9. Web Angular (ERP / back-office) |
-| 558–576 | 10. Integraciones |
-| 577–623 | 11. Despliegue, operación y calidad |
-| 594–603 |   11.1 Buenas prácticas de código (RNF-23, RNF-24) |
-| 604–623 |   11.2 Validación en dos capas (RNF-29) |
-| 624–647 | 12. Registro de decisiones (ADRs en docs/adr/) |
-| 648–745 | 13. Marketing y leads con bots de IA (stream H, ADR-016) |
-| 652–674 |   13.1 Piezas |
-| 675–681 |   13.2 Flujo de un mensaje |
-| 682–689 |   13.3 Bot: salvaguardas y evaluación |
-| 690–694 |   13.4 Asignación y SLA |
-| 695–700 |   13.5 Atribución |
-| 701–708 |   13.6 Pantallas |
-| 709–716 |   13.7 Proyección: canal web y tienda física (fuera del MVP) |
-| 717–725 |   13.8 Seguridad, privacidad y costos |
-| 726–734 |   13.9 Separaciones con adelanto (CU-23) |
-| 735–745 |   13.10 Contactos, clasificación y remarketing (CU-24) |
-| 746–781 | 14. Stock mínimo, avisos de stock bajo y sugerencias (RF-IN… |
-| 749–753 |   14.1 Mínimo y disponible |
-| 754–760 |   14.2 Detección y aviso |
-| 761–764 |   14.3 Push y resumen diario (notifications) |
-| 765–775 |   14.4 Sugerencias (reports, RF-INV-11) |
-| 776–778 |   14.5 Sin movimiento |
-| 779–781 |   14.6 Pantallas y contratos |
+| 205–299 | 3. Capa de seguridad: autenticación y autorización |
+| 209–225 |   3.1 Autenticación |
+| 226–263 |   3.2 Autorización |
+| 264–287 |   3.3 Autenticación del vendedor en cada venta |
+| 288–299 |   3.4 Protección de datos y plataforma |
+| 300–366 | 4. Plan de resiliencia ante desconexión de internet |
+| 302–310 |   4.1 Niveles de defensa |
+| 311–328 |   4.2 Qué funciona sin conexión |
+| 329–331 |   4.3 Por qué el riesgo de doble venta es bajo |
+| 332–354 |   4.4 Protocolo de sincronización |
+| 355–359 |   4.5 Numeración de contingencia |
+| 360–366 |   4.6 Pruebas de resiliencia |
+| 367–402 | 5. Motor de garantías |
+| 371–377 |   5.1 Tipos |
+| 378–395 |   5.2 Cálculo |
+| 396–402 |   5.3 Consulta, listados y panel (solo lectura) |
+| 403–474 | 6. Motor de remuneraciones (sueldo fijo, por porcentaje o m… |
+| 407–415 |   6.1 Esquemas |
+| 416–435 |   6.2 Políticas de comisión |
+| 436–455 |   6.3 Devengo (al confirmar la venta) |
+| 456–465 |   6.4 Liquidación del periodo |
+| 466–474 |   6.5 Pantallas |
+| 475–517 | 7. Comandos de voz en el POS |
+| 479–494 |   7.1 Arquitectura en la app |
+| 495–509 |   7.2 Gramática inicial |
+| 510–517 |   7.3 UX y privacidad |
+| 518–541 | 8. App Kotlin (POS, inventario, proyecciones) |
+| 542–560 | 9. Web Angular (ERP / back-office) |
+| 561–579 | 10. Integraciones |
+| 580–626 | 11. Despliegue, operación y calidad |
+| 597–606 |   11.1 Buenas prácticas de código (RNF-23, RNF-24) |
+| 607–626 |   11.2 Validación en dos capas (RNF-29) |
+| 627–650 | 12. Registro de decisiones (ADRs en docs/adr/) |
+| 651–748 | 13. Marketing y leads con bots de IA (stream H, ADR-016) |
+| 655–677 |   13.1 Piezas |
+| 678–684 |   13.2 Flujo de un mensaje |
+| 685–692 |   13.3 Bot: salvaguardas y evaluación |
+| 693–697 |   13.4 Asignación y SLA |
+| 698–703 |   13.5 Atribución |
+| 704–711 |   13.6 Pantallas |
+| 712–719 |   13.7 Proyección: canal web y tienda física (fuera del MVP) |
+| 720–728 |   13.8 Seguridad, privacidad y costos |
+| 729–737 |   13.9 Separaciones con adelanto (CU-23) |
+| 738–748 |   13.10 Contactos, clasificación y remarketing (CU-24) |
+| 749–784 | 14. Stock mínimo, avisos de stock bajo y sugerencias (RF-IN… |
+| 752–756 |   14.1 Mínimo y disponible |
+| 757–763 |   14.2 Detección y aviso |
+| 764–767 |   14.3 Push y resumen diario (notifications) |
+| 768–778 |   14.4 Sugerencias (reports, RF-INV-11) |
+| 779–781 |   14.5 Sin movimiento |
+| 782–784 |   14.6 Pantallas y contratos |
 
 ### `docs/03-plan-orquestacion.md` (344 líneas)
 

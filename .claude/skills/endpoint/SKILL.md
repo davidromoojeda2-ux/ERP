@@ -9,7 +9,7 @@ argument-hint: <operationId>
 Argumento: `operationId` (`$ARGUMENTS`).
 
 ## 1. Contrato (`contracts/openapi/`)
-- Archivo según el canal: `admin-api.yaml` (web BFF), `mobile-api.yaml` (app), `sync-api.yaml` (sincronización).
+- Archivo según el canal: `admin-api.yaml` (web BFF, rutas `/api/**`), `mobile-api.yaml` (app, `/mobile/**`), `sync-api.yaml` (sincronización, `/sync/**`). El prefijo decide la cadena de seguridad (ADR-004, precisión 5).
 - OpenAPI 3.1, nombres en inglés `camelCase`, rutas en plural y kebab-case (`/seller-verifications`).
 - Escrituras que la app pueda reintentar exigen cabecera `Idempotency-Key` (UUID).
 - Errores con `application/problem+json` y el esquema compartido `Problem` (`type`, `title`, `status`, `detail`, `code`). Documenta cada `code` posible por respuesta.
