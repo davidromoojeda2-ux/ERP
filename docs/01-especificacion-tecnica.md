@@ -687,11 +687,11 @@ Criterios de aceptación cumplidos · pruebas automatizadas (unitarias + integra
 | CU-02 | RF-OFF-* | `06-secuencia-sincronizacion-offline`, `11-actividad-contingencia` | [POS, contingencia](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=14-2) (`pos-contingencia.html`) |
 | CU-03 | RF-VOZ-* | `07-secuencia-comando-voz` | [POS, venta con voz](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=13-2) |
 | CU-05/06/07 | RF-WAR-* | `08-estado-garantia` | [Web, garantías](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=11-2), [App, consulta de garantía](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=16-2) |
-| CU-08/09 | RF-SEC-* | `12-secuencia-autenticacion` | [App, PIN de turno](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=15-2) |
+| CU-08/09 | RF-SEC-* | `12-secuencia-autenticacion` | [App, PIN de turno](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=15-2); por aprobar y capturar: `web-acceso.html`, `web-usuarios.html`, `app-acceso.html`, `pos-autorizacion.html` |
 | CU-13 | RF-REP-03 | — | [App, proyecciones](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=17-2) |
 | CU-14 | RF-SRV-* | `09-estado-orden-servicio` | [Web, servicio técnico](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=12-2) (`web-servicio.html`) |
 | CU-17/18 | RF-SEC-13, RF-SEC-14, RF-REM-03, RF-REM-11, RF-REM-14 | `05-secuencia-venta-pos`, `06-secuencia-sincronizacion-offline` | [POS, ¿Quién vendió?](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=18-2), [App, mis comisiones](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=19-2) |
-| CU-19 | RF-SEC-02..05, RF-SEC-15..20, RN-23..28, RNF-22 | `01-casos-de-uso` | Pendiente (prototipo `web-perfiles.html` por crear) |
+| CU-19 | RF-SEC-02..05, RF-SEC-15..20, RN-23..28, RNF-22 | `01-casos-de-uso` | Por aprobar y capturar: `web-perfiles.html` (13 vistas) y `web-usuarios.html` |
 | CU-15/16 | RF-REM-* | `04-clases-dominio`, `13-actividad-liquidacion` | Pendiente (sin cuota de Figma este mes) |
 | CU-20 | RF-MKT-03..09, RN-29..32, RNF-25..27 | `15-secuencia-lead-bot`, `16-estado-lead` | Pendiente (prototipo `web-leads.html` por crear en el Sprint 2) |
 | CU-21 | RF-MKT-09..13, RN-32..35 | `15-secuencia-lead-bot`, `16-estado-lead` | Pendiente (`web-leads.html`, `app-mis-leads.html`) |
