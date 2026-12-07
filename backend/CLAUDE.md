@@ -33,4 +33,6 @@ La lista que manda es `docs/02` §2.1 (búscala en `docs/indice-spec.md`). Paque
 Spotless, Checkstyle, SpotBugs, ArchUnit y `ApplicationModules.verify()`. Complejidad ≤ 10, duplicación ≤ 3 %, cobertura ≥ 80 % en dominio y aplicación.
 
 ## Antes de terminar
+Las pruebas con Testcontainers usan Docker en WSL2: antes ejecuta `tools/docker-wsl/docker-wsl.ps1 iniciar` y sigue `D:\claude-kit\ORQUESTACION.md`, sección "Docker 6. Reglas para los agentes".
+
 `./gradlew test` (o `gradlew.bat test` en Windows) con la verificación de módulos en verde.
