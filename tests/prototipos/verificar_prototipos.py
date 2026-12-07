@@ -99,6 +99,15 @@ VISTAS_CATALOGO = (
     "importar", "importar-revision", "importar-listo", "importar-comprador", "importar-comprador-listo")
 PANTALLAS.update({f"web-catalogo.html?vista={v}": (1440, 900) for v in VISTAS_CATALOGO})
 
+# web-leads.html (RF-MKT-11, CU-20, CU-21 y CU-23): bandeja, conversación y adelantos con ?vista=
+VISTAS_LEADS = (
+    "lista", "lista-vendedor", "lista-supervisora", "lista-bot", "lista-atencion", "lista-separados", "lista-cerrados", "lista-filtros",
+    "lista-sin-resultados", "lista-al-dia", "lista-error", "exportar",
+    "lead", "lead-prioritario", "lead-atencion", "lead-24h", "lead-24h-sin-permiso", "lead-devolver", "lead-no-compro", "lead-reasignado",
+    "lead-supervisora", "lead-repartir", "lead-bot", "lead-historial", "lead-consulta", "lead-compro",
+    "adelantos", "adelanto-no-coincide", "adelanto-propio", "adelantos-al-dia")
+PANTALLAS.update({f"web-leads.html?vista={v}": (1440, 900) for v in VISTAS_LEADS})
+
 # Acciones de campaña por estado para un perfil con todos los permisos campaign:* (data-model.md, transiciones)
 ACCIONES_CAMPANA = {
     "BORRADOR": {"ACTIVATE", "EDIT", "DELETE"},
@@ -685,6 +694,114 @@ def verificar_pasos(page, fallas):
     page.wait_for_load_state("networkidle")
 
 
+def verificar_leads(page, fallas):
+    """Bandeja de leads (RF-MKT-08 a 11 y 18 a 20): orden, permisos, ventana de 24 horas y adelantos."""
+    if "web-leads.html" not in page.url:
+        return
+    vista = page.locator(".screen").get_attribute("data-vista")
+    if vista != parse_qs(urlsplit(page.url).query)["vista"][0]:
+        fallas.append(f"se abrió la vista {vista}")
+    fallas += [f"contenido cortado en {c}" for c in page.evaluate(
+        """() => [...document.querySelectorAll('.screen .side, .screen .table, .screen .charla, .screen .nada, .screen .sub, .screen .canal, .screen h1')]
+        .filter((el) => el.offsetParent && (el.scrollHeight > el.clientHeight + 2 || el.scrollWidth > el.clientWidth + 1)).map((el) => `${el.className}: ${el.textContent.trim().slice(0, 40)}`)""")]
+    chicos = page.evaluate("""() => [...document.querySelectorAll('.main *, #dlg *')].filter((el) => el.offsetParent && !el.closest('.sr')
+        && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(el).fontSize) < 15)
+        .map((el) => el.textContent.trim())""")
+    fallas += [f"texto de menos de 15 px: «{t}»" for t in chicos[:5]]
+    textos = page.locator(".screen").inner_text()
+    if TECNICAS.search(textos) or re.search(r"\b(SLA|webhook|plantilla|undefined|NaN|null)\b", textos):
+        fallas.append("usa palabras técnicas o un dato sin valor")
+    ids = lambda: page.locator("#filas [data-lead]:visible").evaluate_all("(xs) => xs.map((x) => x.dataset.lead)")
+    de = lambda campo: page.evaluate("([xs, c]) => xs.map((x) => LEAD[x][c])", [ids(), campo])
+    if vista == "lista":
+        orden = page.evaluate("(xs) => xs.map((x) => [LEAD[x].int === 'pri' ? 0 : 1, faltan(LEAD[x])])", ids())
+        if orden != sorted(orden) or orden[0][0]:
+            fallas.append("no va primero quien separó y luego a quien le queda menos tiempo (RF-MKT-20)")
+        for texto, esperado in (("macbook", ["sofia"]), ("943 160", ["julia"]), ("tello", ["omar"])):
+            page.fill("#q", texto)
+            if ids() != esperado:
+                fallas.append(f"buscar «{texto}» da {ids()}, se espera {esperado}")
+        page.fill("#q", "")
+        page.select_option("#f-suc", "MIR")
+        if set(de("suc")) != {"MIR"}:
+            fallas.append("el filtro de sucursal no filtra")
+        page.select_option("#f-suc", "")
+        for tipo, valor in (("canal", "msg"), ("camp", "CLASES27"), ("int", "tib"), ("vend", "Valeria Soto")):
+            page.click("#filtrar")
+            page.select_option(f'[data-filtro="{tipo}"]', valor)
+            page.click("#dlg [data-ok]")
+            if set(de(tipo)) != {valor}:
+                fallas.append(f"el filtro {tipo} no filtra (RF-MKT-11)")
+            page.click("#filtrar")
+            page.click("#sin-filtros")
+        page.mouse.move(0, 0)
+        page.reload()
+        page.wait_for_load_state("networkidle")
+    if vista == "lista-vendedor" and (set(de("vend")) != {"Diego Ramos"} or page.locator("[data-abre=repartir]:visible, #exportar:visible").count()):
+        fallas.append("el vendedor ve leads de otros o acciones que no tiene (lead:view:self)")
+    if vista == "lista-supervisora" and (set(de("suc")) != {"MIR"} or page.locator("#exportar").is_visible()):
+        fallas.append("la supervisora ve otra sucursal o puede exportar (RN-23)")
+    if vista == "lead-reasignado" and "luis" in ids():
+        fallas.append("el lead reasignado sigue en la lista del vendedor (CU-21 3a)")
+    if vista == "exportar" and page.locator("#dlg [data-ok]").is_enabled():
+        fallas.append("se exportan datos de clientes sin motivo")
+    if page.locator(".screen").get_attribute("data-pane") == "lead":
+        puede_escribir = page.locator("#texto, #enviar, #tomar").count() > 0
+        if puede_escribir != (vista in ("lead", "lead-prioritario", "lead-atencion", "lead-24h", "lead-devolver", "lead-no-compro")):
+            fallas.append("puede responder quien no atiende el lead, o no puede quien sí (RN-32, RN-33)")
+        if vista == "lead-24h" and page.locator("#texto").count():
+            fallas.append("deja escribir un texto libre después de 24 horas (RN-33)")
+    if vista == "lead-prioritario":
+        precio, adelanto, saldo = (soles(page.locator(s).inner_text().replace("S/", "")) for s in (".pide__p", "[data-adelanto]", "[data-saldo]"))
+        if abs(adelanto - precio * 0.2) > 0.01 or abs(adelanto + saldo - precio) > 0.01:
+            fallas.append(f"adelanto {adelanto} y saldo {saldo} no salen de {precio} (RN-36)")
+    if vista == "lead-no-compro" and page.locator("#dlg [data-ok]").is_enabled():
+        fallas.append("se cierra el lead sin motivo (RF-MKT-13)")
+    if vista in ("lead", "lead-prioritario", "lead-supervisora"):
+        verificar_flujo_lead(page, vista, fallas)
+    if vista == "adelantos":
+        interruptores = page.locator("[data-ok-pago]")
+        for i in range(interruptores.count()):
+            if page.locator("#confirmar").is_enabled():
+                fallas.append("se confirma un adelanto sin revisar todo")
+            interruptores.nth(i).check()
+        if not page.locator("#confirmar").is_enabled():
+            fallas.append("no se puede confirmar un adelanto revisado")
+        for i in range(interruptores.count()):
+            interruptores.nth(i).uncheck()
+    if vista == "adelanto-propio" and (page.locator("#confirmar").is_enabled() or page.locator("[data-ok-pago], [data-abre=rechazar]").count()):
+        fallas.append("se puede confirmar o rechazar el adelanto del propio lead (RN-37)")
+
+
+def verificar_flujo_lead(page, vista, fallas):
+    """Tomar, responder, devolver al bot y pasar a otro vendedor. Vuelve a la vista inicial."""
+    inicio = page.url
+    estado = lambda: page.locator("#c-est").inner_text()
+    if vista == "lead":
+        page.click("#tomar")
+        if estado() != "En atención" or page.locator("#enviar").is_enabled():
+            fallas.append("al tomar el lead no queda en atención, o deja enviar un mensaje vacío (RN-35)")
+        page.fill("#texto", "Hola <b>Luis</b>, te espero hoy")
+        page.click("#enviar")
+        if "Hola <b>Luis</b>, te espero hoy" not in page.locator(".m--v").last.inner_text():
+            fallas.append("el mensaje enviado no aparece tal cual en la conversación")
+        page.click("[data-abre=devolver]")
+        page.click("#dlg [data-ok]")
+        if estado() != "Con el bot" or page.locator("#texto").count():
+            fallas.append("al devolver el lead, el bot no retoma la conversación (RN-32)")
+    elif vista == "lead-prioritario":
+        page.click("#tomar")
+        if estado() != "Separó" or not page.locator("#texto").count():
+            fallas.append("al tomar un lead que separó, pierde su estado o no deja responder (RN-35)")
+    else:
+        page.click("[data-abre=repartir]")
+        page.click("#dlg [data-ok]")
+        if "Mateo Cruz debe responder" not in page.locator("#turno").inner_text():
+            fallas.append("pasar el lead a otro vendedor no cambia quién responde (RF-MKT-10)")
+    page.goto(inicio)
+    page.wait_for_load_state("networkidle")
+
+
 def nombre_captura(archivo: str) -> str:
     """web-campanas.html?vista=detalle → web-campanas--detalle.png"""
     base, _, consulta = archivo.partition("?")
@@ -748,6 +865,7 @@ def main() -> int:
             verificar_stock(page, fallas)
             verificar_acceso(page, fallas)
             verificar_catalogo(page, fallas)
+            verificar_leads(page, fallas)
 
             page.locator(".screen").screenshot(path=str(CAPTURAS / nombre_captura(archivo)))
             page.close()
