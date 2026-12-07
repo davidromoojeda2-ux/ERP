@@ -2,8 +2,8 @@
 title Máquina de estados - Separación con adelanto (CU-23, RN-36..38)
 
 [*] --> PENDIENTE_PAGO : requestSeparation (bot o usuario)\nprecio congelado, adelanto mínimo,\nbloqueo corto de la unidad\n/ SeparationRequested
-PENDIENTE_PAGO --> EXPIRADA_SIN_PAGO : vence el bloqueo para pagar\n(por defecto 2 h)\nlibera la unidad
-PENDIENTE_PAGO --> PENDIENTE_PAGO : pago rechazado con motivo\n(monto, titular o fecha no coinciden)
+PENDIENTE_PAGO --> EXPIRADA_SIN_PAGO : vence el bloqueo para pagar\n(por defecto 2 h) sin comprobante,\no se rechaza el pago con el\nbloqueo vencido; libera la unidad
+PENDIENTE_PAGO --> PENDIENTE_PAGO : pago rechazado con motivo\n(monto, titular o fecha no coinciden)\ndentro del bloqueo
 PENDIENTE_PAGO --> CONFIRMADA : pago verificado por la pasarela\no por separation:confirm_payment\n(no el vendedor del lead, RN-37)\n/ SeparationConfirmed
 CONFIRMADA --> COMPLETADA : cobro del saldo en el POS\n(la venta descuenta el adelanto)\n/ SeparationCompleted
 CONFIRMADA --> VENCIDA : 23:59 America/Lima del último día\nde vigencia sin recoger\n/ SeparationExpired
@@ -12,6 +12,13 @@ EXPIRADA_SIN_PAGO --> [*]
 COMPLETADA --> [*]
 VENCIDA --> [*]
 CANCELADA --> [*]
+
+note left of PENDIENTE_PAGO
+  Si el comprobante llegó a tiempo y nadie
+  lo verificó al vencer el bloqueo, la unidad
+  sigue guardada y se avisa al supervisor
+  / SeparationPaymentOverdue (RN-36)
+end note
 
 note right of CONFIRMADA
   - inventory: unidad reservada hasta el vencimiento
