@@ -76,7 +76,7 @@ No leas este índice completo ni los documentos completos:
 | 682–686 |   7.4 Definición de terminado |
 | 687–708 | 8. Matriz de trazabilidad (extracto) |
 
-### `docs/02-diseno-sistema.md` (784 líneas)
+### `docs/02-diseno-sistema.md` (786 líneas)
 
 | Líneas | Sección |
 |---|---|
@@ -116,53 +116,53 @@ No leas este índice completo ni los documentos completos:
 | 518–541 | 8. App Kotlin (POS, inventario, proyecciones) |
 | 542–560 | 9. Web Angular (ERP / back-office) |
 | 561–579 | 10. Integraciones |
-| 580–626 | 11. Despliegue, operación y calidad |
-| 597–606 |   11.1 Buenas prácticas de código (RNF-23, RNF-24) |
-| 607–626 |   11.2 Validación en dos capas (RNF-29) |
-| 627–650 | 12. Registro de decisiones (ADRs en docs/adr/) |
-| 651–748 | 13. Marketing y leads con bots de IA (stream H, ADR-016) |
-| 655–677 |   13.1 Piezas |
-| 678–684 |   13.2 Flujo de un mensaje |
-| 685–692 |   13.3 Bot: salvaguardas y evaluación |
-| 693–697 |   13.4 Asignación y SLA |
-| 698–703 |   13.5 Atribución |
-| 704–711 |   13.6 Pantallas |
-| 712–719 |   13.7 Proyección: canal web y tienda física (fuera del MVP) |
-| 720–728 |   13.8 Seguridad, privacidad y costos |
-| 729–737 |   13.9 Separaciones con adelanto (CU-23) |
-| 738–748 |   13.10 Contactos, clasificación y remarketing (CU-24) |
-| 749–784 | 14. Stock mínimo, avisos de stock bajo y sugerencias (RF-IN… |
-| 752–756 |   14.1 Mínimo y disponible |
-| 757–763 |   14.2 Detección y aviso |
-| 764–767 |   14.3 Push y resumen diario (notifications) |
-| 768–778 |   14.4 Sugerencias (reports, RF-INV-11) |
-| 779–781 |   14.5 Sin movimiento |
-| 782–784 |   14.6 Pantallas y contratos |
+| 580–627 | 11. Despliegue, operación y calidad |
+| 598–607 |   11.1 Buenas prácticas de código (RNF-23, RNF-24) |
+| 608–627 |   11.2 Validación en dos capas (RNF-29) |
+| 628–652 | 12. Registro de decisiones (ADRs en docs/adr/) |
+| 653–750 | 13. Marketing y leads con bots de IA (stream H, ADR-016) |
+| 657–679 |   13.1 Piezas |
+| 680–686 |   13.2 Flujo de un mensaje |
+| 687–694 |   13.3 Bot: salvaguardas y evaluación |
+| 695–699 |   13.4 Asignación y SLA |
+| 700–705 |   13.5 Atribución |
+| 706–713 |   13.6 Pantallas |
+| 714–721 |   13.7 Proyección: canal web y tienda física (fuera del MVP) |
+| 722–730 |   13.8 Seguridad, privacidad y costos |
+| 731–739 |   13.9 Separaciones con adelanto (CU-23) |
+| 740–750 |   13.10 Contactos, clasificación y remarketing (CU-24) |
+| 751–786 | 14. Stock mínimo, avisos de stock bajo y sugerencias (RF-IN… |
+| 754–758 |   14.1 Mínimo y disponible |
+| 759–765 |   14.2 Detección y aviso |
+| 766–769 |   14.3 Push y resumen diario (notifications) |
+| 770–780 |   14.4 Sugerencias (reports, RF-INV-11) |
+| 781–783 |   14.5 Sin movimiento |
+| 784–786 |   14.6 Pantallas y contratos |
 
-### `docs/03-plan-orquestacion.md` (344 líneas)
+### `docs/03-plan-orquestacion.md` (348 líneas)
 
 | Líneas | Sección |
 |---|---|
 | 11–22 | 1. Idea central |
-| 23–62 | 2. Estructura del repositorio (monorepo) |
-| 63–116 | 3. Flujos de trabajo paralelos (workstreams) |
-| 76–87 |   3.1 Ritmo dentro de un sprint |
-| 88–116 |   3.2 Camino crítico de la Fase 1 |
-| 117–166 | 4. Definición de "historia lista para agente" |
-| 150–166 |   4.1 Especificación en el repositorio con Spec Kit (ADR-013) |
-| 167–289 | 5. Agentes y herramientas |
-| 169–187 |   5.1 Subagentes especializados (.claude/agents/) |
-| 188–205 |   5.2 Comandos/skills de andamiaje |
-| 206–214 |   5.3 Hooks y guardas automáticas (.claude/settings.json + CI) |
-| 215–225 |   5.3.1 Versionado y commits |
-| 226–230 |   5.3.2 Avisos |
-| 231–238 |   5.4 Servidores MCP útiles para el desarrollo |
-| 239–263 |   5.5 Orquestación de sesiones paralelas |
-| 264–289 |   5.6 Pruebas de navegador con Playwright (Python) |
-| 290–305 | 6. Aceleradores técnicos |
-| 306–318 | 7. Plan de arranque (Sprints 1–2) |
-| 319–332 | 8. Métricas de la orquestación |
-| 333–344 | 9. Riesgos de acelerar con agentes y cómo controlarlos |
+| 23–66 | 2. Estructura de los repositorios |
+| 67–120 | 3. Flujos de trabajo paralelos (workstreams) |
+| 80–91 |   3.1 Ritmo dentro de un sprint |
+| 92–120 |   3.2 Camino crítico de la Fase 1 |
+| 121–170 | 4. Definición de "historia lista para agente" |
+| 154–170 |   4.1 Especificación en el repositorio con Spec Kit (ADR-013) |
+| 171–293 | 5. Agentes y herramientas |
+| 173–191 |   5.1 Subagentes especializados (.claude/agents/) |
+| 192–209 |   5.2 Comandos/skills de andamiaje |
+| 210–218 |   5.3 Hooks y guardas automáticas (.claude/settings.json + CI) |
+| 219–229 |   5.3.1 Versionado y commits |
+| 230–234 |   5.3.2 Avisos |
+| 235–242 |   5.4 Servidores MCP útiles para el desarrollo |
+| 243–267 |   5.5 Orquestación de sesiones paralelas |
+| 268–293 |   5.6 Pruebas de navegador con Playwright (Python) |
+| 294–309 | 6. Aceleradores técnicos |
+| 310–322 | 7. Plan de arranque (Sprints 1–2) |
+| 323–336 | 8. Métricas de la orquestación |
+| 337–348 | 9. Riesgos de acelerar con agentes y cómo controlarlos |
 
 ### `docs/04-direccion-visual-v2.md` (86 líneas)
 
@@ -528,3 +528,4 @@ Para leer la definición: `Read` en la línea indicada (una fila de tabla o el t
 | `docs/adr/ADR-016-marketing-leads-bots-ia.md` | ADR-016 Módulo marketing: campañas, leads por canal con bot… |
 | `docs/adr/ADR-017-identificacion-cliente-sin-consulta-externa.md` | ADR-017 Identificación del cliente sin consulta externa: va… |
 | `docs/adr/ADR-018-waf-coraza-traefik.md` | ADR-018 WAF gratuito en Traefik: plugin Coraza con el OWASP… |
+| `docs/adr/ADR-019-tres-repositorios.md` | ADR-019 Tres repositorios en una misma carpeta de trabajo… |
