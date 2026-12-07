@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.2.6 (agrega Spec Kit, versionado, avisos, pruebas de navegador y la alineación con perfiles y componentes; en 1.1.1, el árbol del repositorio incluye `tools/docs/`, `.agents/` y las carpetas de `tests/`; en 1.2, el stream H de marketing y leads con bots de IA, ADR-016; en 1.2.1, Angular Material en la librería `ui`, ADR-008; en 1.2.2, WAF Coraza en solo detección en el S2, ADR-018, y Claude como proveedor del LLM del stream H, ADR-016; en 1.2.3, el checklist técnico de la historia incluye la validación en dos capas, RNF-29; en 1.2.4, comprobantes con el modelo genérico y la OSE simulada en S10 y S12, e integración con la OSE real antes de la salida a producción, ADR-007; en 1.2.5, producción con dos servidores y réplica de PostgreSQL armada en S12 y S13 para la salida del S14, ADR-015; en 1.2.6, panel y staging en el VPS existente y primer servidor de producción en S5 para el piloto de marketing del S6, ADR-015) |
+| Versión | 1.2.7 (agrega Spec Kit, versionado, avisos, pruebas de navegador y la alineación con perfiles y componentes; en 1.1.1, el árbol del repositorio incluye `tools/docs/`, `.agents/` y las carpetas de `tests/`; en 1.2, el stream H de marketing y leads con bots de IA, ADR-016; en 1.2.1, Angular Material en la librería `ui`, ADR-008; en 1.2.2, WAF Coraza en solo detección en el S2, ADR-018, y Claude como proveedor del LLM del stream H, ADR-016; en 1.2.3, el checklist técnico de la historia incluye la validación en dos capas, RNF-29; en 1.2.4, comprobantes con el modelo genérico y la OSE simulada en S10 y S12, e integración con la OSE real antes de la salida a producción, ADR-007; en 1.2.5, producción con dos servidores y réplica de PostgreSQL armada en S12 y S13 para la salida del S14, ADR-015; en 1.2.6, panel y staging en el VPS existente y primer servidor de producción en S5 para el piloto de marketing del S6, ADR-015; en 1.2.7, tres repositorios, ADR-019) |
 | Fecha | 5 de diciembre de 2026 |
 | Objetivo | Reducir el tiempo de la Fase 1 trabajando en paralelo (personas + agentes de IA) sin perder calidad ni coherencia arquitectónica. |
 
@@ -20,10 +20,12 @@ Meta: **lead time de historia ≤ 3 días**, **≥ 60 % de las historias de CRUD
 
 ---
 
-## 2. Estructura del repositorio (monorepo)
+## 2. Estructura de los repositorios
+
+Tres repositorios en una misma carpeta de trabajo (ADR-019): `techstore` es la base, y `web/` y `mobile/` son clones de `techstore-web` y `techstore-app` que la base ignora.
 
 ```text
-techstore/
+techstore/                        repositorio base
 ├── CLAUDE.md                     reglas globales para agentes (arquitectura, convenciones, DoD)
 ├── contracts/
 │   ├── openapi/                  admin-api.yaml, mobile-api.yaml, sync-api.yaml
@@ -31,10 +33,12 @@ techstore/
 │   └── examples/                 ejemplos y vectores de prueba usados por mocks y pruebas de contrato
 ├── backend/                      Spring Boot + Modulith (Gradle)
 │   └── CLAUDE.md                 reglas hexagonales, pruebas, migraciones
-├── web/                          workspace Angular (erp-admin, libs/ui, libs/api-client, libs/auth)
-│   └── CLAUDE.md
-├── mobile/                       Android Kotlin multi-módulo (:core:designsystem, :core:*, :feature:*)
-│   └── CLAUDE.md
+├── web/                          REPOSITORIO APARTE techstore-web: workspace Angular (erp-admin, libs/ui, libs/api-client, libs/auth)
+│   ├── CLAUDE.md
+│   └── contrato/                 copia de admin-api.yaml, sin editar
+├── mobile/                       REPOSITORIO APARTE techstore-app: Android Kotlin multi-módulo (:core:designsystem, :core:*, :feature:*)
+│   ├── CLAUDE.md
+│   └── contrato/                 copia de mobile-api.yaml y sync-api.yaml, sin editar
 ├── specs/                        una carpeta por historia: spec.md, plan.md, tasks.md (Spec Kit, §4.1)
 ├── prototipos-v2/                prototipos HTML/CSS v2 capturados a Figma
 ├── infra/                        docker-compose, Keycloak realm export, Dokploy/Traefik, observabilidad
@@ -56,7 +60,7 @@ techstore/
 
 Cada carpeta de primer nivel tiene su README o su `CLAUDE.md` con lo que contiene y quién la edita. `backend/`, `web/` y `mobile/` arrancan solo con su `CLAUDE.md`; sus esqueletos de compilación se crean en el Sprint 2 (§7).
 
-Un monorepo permite que un solo cambio de contrato actualice backend, cliente Angular y cliente Kotlin en el mismo PR, y que los agentes vean todo el contexto.
+Claude se abre siempre en la carpeta de la base, para que los agentes vean las tres partes. Una historia se integra primero en la base (contrato y backend) y después en la web y la app, con un PR por repositorio enlazados entre sí.
 
 ---
 
@@ -213,15 +217,15 @@ Están en `.claude/skills/<nombre>/SKILL.md`, junto con las `speckit-*` de Spec 
 - **CI con tope de dos intentos:** los workflows no usan reintentos automáticos en bucle. Si un job falla, se permite un segundo intento (corrección o reintento manual justificado); si vuelve a fallar, el último paso del workflow (`if: failure()`) publica en Slack con el secreto `SLACK_WEBHOOK_URL` del repositorio y el trabajo se escala a una persona.
 
 ### 5.3.1 Versionado y commits
-- Repositorio git desde el 3 de diciembre de 2026, rama principal `main` protegida; solo se fusiona por PR con aprobación humana y CI en verde.
+- Git desde el 3 de diciembre de 2026 y tres repositorios desde el 7 (ADR-019), cada uno con `main` protegida; solo se fusiona por PR con aprobación humana y CI en verde.
 - Ramas: `feat/<historia>`, `fix/<id>`, `chore/<tema>` (los cambios solo de documentación van en `chore/<tema>` con commits `docs: ...`).
-- **Rama integrada, rama eliminada** (regla del 4 de diciembre de 2026). Al entrar en `main`, la rama se borra en local y en el remoto, junto con su worktree.
+- **Rama integrada, rama eliminada** (regla del 4 de diciembre de 2026). Al entrar en `main`, la rama se borra en local y en el remoto, junto con su worktree. Si la historia tiene worktrees de la web o la app, esos se borran antes que el de la base (ADR-019).
   - Antes se comprueba con `git merge-base --is-ancestor <rama> main`.
   - Una rama con trabajo propio que no está en `main` no se borra sin que lo decida una persona.
-  - Al pasar el repositorio a GitHub, se activa "Automatically delete head branches".
+  - Al pasar cada repositorio a GitHub, se activa "Automatically delete head branches".
 - **Commits atómicos** con Conventional Commits: un cambio lógico por commit, que compila y pasa sus pruebas; sin mezclar refactor, formato y funcionalidad. Ejemplo: `feat(sales): exigir verificación del vendedor al confirmar (CU-17)`.
 - Versiones con SemVer y etiqueta `vX.Y.Z`: `MINOR` por cada incremento de sprint con funcionalidad, `PATCH` por correcciones, `MAJOR` cuando cambie un contrato público de forma incompatible. Cada versión agrega su entrada en `CHANGELOG.md`.
-- Los contratos (`contracts/`) llevan su propia versión en el YAML; un cambio incompatible exige nueva versión del endpoint, no editar la existente.
+- Los contratos (`contracts/`) llevan su propia versión en el YAML (`info.version`), que sube con cada cambio; un cambio incompatible exige nueva versión del endpoint, no editar la existente.
 
 ### 5.3.2 Avisos
 Todo aviso va a Slack `#techstore-avisos`, esté o no conectado el responsable; no hay otro canal de avisos. Se avisa al terminar una tarea o historia, al quedar bloqueado o con una pregunta pendiente, con un PR listo para revisar, tras el segundo fallo de CI y en cada despliegue (hecho o fallido). Los mensajes son cortos y nunca llevan secretos, tokens ni datos personales.
@@ -257,7 +261,7 @@ Todo aviso va a Slack `#techstore-avisos`, esté o no conectado el responsable; 
 ```
 Reglas:
 - **Un agente por conjunto de archivos**: nunca dos agentes en el mismo módulo a la vez (evita conflictos).
-- Cada agente trabaja en su propio **git worktree** y rama `feat/<historia>`.
+- Cada agente trabaja en su propio **git worktree** y rama `feat/<historia>`; si la historia toca la web o la app, sus worktrees van dentro del de la base (ADR-019).
 - Límite de trabajo en curso: máx. 2 PR de agente abiertos por humano revisor.
 - El agente no fusiona; un humano aprueba.
 
@@ -283,7 +287,7 @@ Qué verifica hoy el script de prototipos (y sirve de base para las pruebas de l
 - Regla de garantía con 13 marcas (12 meses).
 - Ticket del POS: suma de líneas = total, base gravada + IGV 18 % = total y el botón Cobrar muestra el mismo importe.
 
-En CI se ejecuta en el job de frontend; una falla bloquea la fusión. Nota para Windows: el ayudante `with_server.py` de la skill deja procesos de servidor huérfanos, por eso el script levanta su propio servidor en un hilo.
+En CI se ejecuta en la base; una falla bloquea la fusión. Nota para Windows: el ayudante `with_server.py` de la skill deja procesos de servidor huérfanos, por eso el script levanta su propio servidor en un hilo.
 
 ---
 
@@ -307,7 +311,7 @@ En CI se ejecuta en el job de frontend; una falla bloquea la fusión. Nota para 
 
 | Día | Producto / diseño | Plataforma | Backend | Web | Móvil |
 |---|---|---|---|---|---|
-| S1 d1–3 | Talleres de procesos en tienda, personas | Monorepo, CLAUDE.md, CI vacío | ADRs 001–006 | Estructura de workspace | Estructura multi-módulo |
+| S1 d1–3 | Talleres de procesos en tienda, personas | Repositorios base, web y app, CLAUDE.md, CI vacío | ADRs 001–006 | Estructura de workspace | Estructura multi-módulo |
 | S1 d4–7 | Validar prototipos Figma con usuarios | docker-compose (Postgres, Keycloak, MongoDB, MinIO) | Plantilla de módulo + `/nuevo-caso-uso` | Librería `ui` con tokens v2 y layout | `:core:designsystem` con tema Compose desde tokens v2, navegación |
 | S1 d8–10 | Backlog Fase 1 con etiquetas `agent-ready`; **stream H: trámites de Meta y TikTok enviados, ADR-016 aceptado, presupuesto del LLM (Claude) fijado** | Staging en el VPS del panel de Dokploy, con doble factor y acceso por Tailscale (ADR-015) | Contratos v0 (catálogo, auth) | Shell con login BFF simulado | Login AppAuth contra Keycloak local |
 | S2 | Historias de S3–S4 refinadas | Observabilidad, backups, secretos, WAF Coraza en solo detección en staging (ADR-018) | Modulith + seguridad base + auditoría | Shell real + primera pantalla con componentes `ui` | Room + esqueleto de sincronización (el motor completo avanza desde S5, §3) |

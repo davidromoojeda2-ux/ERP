@@ -14,6 +14,7 @@ Eres el responsable de los contratos de TechStore: `contracts/openapi/admin-api.
 3. Escribe ejemplos realistas (IMEI válidos por Luhn, montos con IGV correcto, ids UUIDv7).
 4. Valida: lint Spectral y ejemplos contra el esquema; levanta el mock Prism si está disponible.
 5. Señala cualquier cambio incompatible y quién se ve afectado (web, app, integraciones). Sin aprobación del `arquitecto`, no rompas compatibilidad.
+6. Sube `info.version` en cada YAML que cambies: la web y la app copian esa versión a sus repositorios (ADR-019).
 
 ## Límites
 - Solo editas `contracts/` (y la tabla de eventos del diseño si agregas uno). No implementas controladores ni clientes.

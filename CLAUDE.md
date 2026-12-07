@@ -10,6 +10,12 @@ ERP omnicanal para una tienda de tecnología en Perú. Fase 1: sistema interno (
 - `docs/uml/`: diagramas PlantUML; regenera el SVG al editar uno.
 - **Lectura por índice:** no leas `docs/01` a `04` completos. Busca el ID con Grep en `docs/indice-spec.md` (o usa su mapa de secciones) y lee solo ese rango de líneas. Leer un documento entero solo vale para auditar su coherencia. Si cambias `docs/01` a `04` o `docs/adr/`, regenera el índice con `python tools/docs/generar_indice.py` en el mismo commit.
 
+## Tres repositorios en una carpeta (ADR-019)
+- Base `techstore` (esta carpeta): documentos, specs, contratos, backend, infraestructura, prototipos y agentes. `web/` es el repositorio `techstore-web` y `mobile/` es `techstore-app`; la base los ignora.
+- Abre Claude siempre en la carpeta de la base. Los commits de la web y la app se hacen con `git -C web ...` y `git -C mobile ...`.
+- Orden: primero se integra la base (contrato y backend); después la web y la app. Misma rama `feat/<historia>` y un PR por repositorio.
+- La web y la app generan su cliente desde su copia `contrato/`, que nunca se edita a mano.
+
 ## Agentes (`.claude/agents/`) y skills (`.claude/skills/`)
 | Necesidad | Agente | Skills |
 |---|---|---|
@@ -48,10 +54,10 @@ Una historia de punta a punta: `/historia <id>`.
 - Secretos fuera del repo; no leas ni copies archivos `.env` reales.
 
 ## Versionado, CI/CD y avisos
-- **Todo va versionado en git.** Ramas `feat/<historia>`, `fix/<id>`, `chore/<tema>` desde `main`; `main` protegida y solo recibe PR aprobados por una persona.
+- **Todo va versionado en git.** Estas reglas valen en los tres repositorios. Ramas `feat/<historia>`, `fix/<id>`, `chore/<tema>` desde `main`; `main` protegida y solo recibe PR aprobados por una persona.
 - **Rama integrada en `main`, rama eliminada.** En cuanto una rama entra en `main`:
   - Borra la rama local y la remota (`git push origin --delete <rama>`, o el borrado automático de GitHub).
-  - Borra también su worktree, si tiene uno.
+  - Borra también su worktree, si tiene uno. Si dentro hay worktrees de `web/` o `mobile/`, bórralos antes: al quitar el de la base, git elimina sin avisar lo que tengan sin guardar.
   - Antes de borrar, comprueba que está en `main` con `git merge-base --is-ancestor <rama> main`. Si su trabajo vive en otra rama, primero fusiónala ahí.
   - No borres nunca una rama con commits que no estén en `main` ni en otra rama sin preguntarle a una persona.
 - Versiones con SemVer y etiquetas `vX.Y.Z`; cada versión agrega su entrada en `CHANGELOG.md`.

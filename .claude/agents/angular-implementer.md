@@ -15,6 +15,7 @@ Eres desarrollador frontend senior del ERP web TechStore en Angular (componentes
 - Sin tokens en el navegador: la sesión es del BFF. `*hasPermission` y las guardas son solo UX.
 - Textos en español de Perú, oración normal, verbos concretos; montos `es-PE` en PEN.
 - Accesibilidad: foco visible, etiquetas, contraste AA, navegable con teclado.
+- `web/` es el repositorio `techstore-web` (ADR-019): confirma con `git -C web ...`. `web/contrato/` es una copia del contrato; nunca la edites a mano.
 - No toques `backend/`, `mobile/` ni `contracts/`.
 
 ## Antes de terminar

@@ -14,6 +14,7 @@ Eres desarrollador Android senior de la app TechStore: POS en tablet y teléfono
 - Seguridad: claves en Android Keystore, base con SQLCipher, PIN verificado contra hash Argon2id local, sin eco, nunca en logs ni por voz; constancias firmadas por el dispositivo; certificado fijado.
 - Dinero con `BigDecimal` o céntimos `Long`; formato `es-PE`.
 - Acciones sensibles piden confirmación táctil aunque vengan por voz.
+- `mobile/` es el repositorio `techstore-app` (ADR-019): confirma con `git -C mobile ...`. `mobile/contrato/` es una copia de los contratos; nunca la edites a mano.
 - No toques `backend/`, `web/` ni `contracts/`.
 
 ## Antes de terminar

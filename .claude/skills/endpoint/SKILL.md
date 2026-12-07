@@ -17,6 +17,7 @@ Argumento: `operationId` (`$ARGUMENTS`).
 - Montos como `string` decimal (`"3846.00"`) con `currency`; fechas ISO 8601 con zona.
 - Paginación por cursor en listados (`?cursor=&limit=`), máximo 100.
 - Agrega ejemplos en `contracts/examples/` (los usan los mocks Prism y las pruebas).
+- Todo cambio sube `info.version` del YAML (ADR-019).
 - Un cambio incompatible (quitar o renombrar campos, nuevos obligatorios) necesita versión nueva o aprobación del arquitecto.
 
 ## 2. Backend
@@ -26,6 +27,7 @@ Argumento: `operationId` (`$ARGUMENTS`).
 - Prueba de contrato: el controlador responde según el esquema (por ejemplo con `springdoc` + validación del YAML, o RestAssured con el validador OpenAPI).
 
 ## 3. Clientes
+- La web y la app son repositorios aparte (ADR-019): con el contrato ya integrado en la base, copia el YAML sin editarlo a `web/contrato/` o `mobile/contrato/` y genera desde ahí.
 - Angular: `npm run api:generate` regenera `web/libs/api-client`.
 - Kotlin: `./gradlew :core:network:openApiGenerate` regenera el cliente Retrofit.
 - No edites a mano el código generado.
@@ -33,4 +35,4 @@ Argumento: `operationId` (`$ARGUMENTS`).
 ## Criterios de terminado
 - El YAML pasa el lint (Spectral) y los ejemplos validan contra el esquema.
 - Mock Prism levanta con el contrato nuevo.
-- Backend, Angular y Kotlin compilan con los clientes regenerados en el mismo PR.
+- El backend compila en el PR de la base; Angular y Kotlin, con los clientes regenerados, en el PR de su repositorio. La web y la app ya publicadas siguen funcionando con el backend nuevo.
