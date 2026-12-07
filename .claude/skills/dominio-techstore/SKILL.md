@@ -21,7 +21,8 @@ Fuente de verdad: `docs/01-especificacion-tecnica.md` (RF, RNF, CU, RN) y `docs/
 - Zona horaria `America/Lima`; guarda instantes en UTC (`timestamptz`) y muestra en hora local.
 
 ## Productos, unidades y stock
-- `tracking_mode`: `NONE`, `SERIAL` o `IMEI`. Una unidad serializada es un registro de `inventory_unit` con estado (`DISPONIBLE`, `RESERVADO`, `VENDIDO`, `EN_TRANSITO`, `EN_SERVICIO`…).
+- La variante (`catalog.variant`, «iPhone 15 128 GB negro») es lo que se vende y se cuenta: tiene código, precio y stock; los demás módulos guardan `variant_id`.
+- `tracking_mode`: `NONE`, `SERIAL`, `IMEI` (uno) o `DUAL_IMEI` (dos). Una unidad serializada es un registro de `inventory_unit` con estado (`DISPONIBLE`, `RESERVADO`, `VENDIDO`, `EN_TRANSITO`, `EN_SERVICIO`…).
 - Valida el IMEI con Luhn; reserva con `SELECT … FOR UPDATE` y vencimiento de 15 min (parámetro, RF-INV-08).
 - Todo cambio de stock deja un `movement` (kárdex) con documento de origen, usuario y dispositivo.
 

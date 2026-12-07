@@ -103,7 +103,9 @@ SAL --> INV : reservar / consumir unidad
 SAL --> PRC
 SAL --> CUS
 SAL --> PAY
-CAT --> PRC
+CAT --> PRC : guardar y mostrar precios
+INV --> CAT : datos de la variante
+SAL --> CAT : qué se vende y a cuánto
 PUR --> INV
 SRV --> INV : repuestos
 

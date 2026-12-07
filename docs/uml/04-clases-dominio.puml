@@ -6,25 +6,42 @@ hide empty methods
 package catalog {
   class Product <<AggregateRoot>> {
     id: ProductId
-    sku: String
     name: String
-    barcode: String
     trackingMode: TrackingMode
     taxAffectation: TaxAffectation
     active: boolean
+    usedAt: Instant [0..1]
+    +changeTrackingMode(mode)
+    +delete(by)
   }
   class Variant {
-    sku: String
-    attributes: Map<String,String>
+    id: VariantId
+    label: String
+    sku: Sku
+    barcode: Barcode [0..1]
+    active: boolean
   }
-  class Category {
+  note bottom of Variant
+    Lo que se vende y se cuenta.
+    Un producto sin variantes tiene una sola
+  end note
+  class Category <<AggregateRoot>> {
+    name: String
+    defaultTrackingMode: TrackingMode
+  }
+  class Attribute <<AggregateRoot>> {
     name: String
   }
-  class Brand {
+  class AttributeValue {
     name: String
   }
-  class WarrantyPolicy {
+  class Brand <<AggregateRoot>> {
+    name: String
+    active: boolean
+  }
+  class WarrantyPolicy <<AggregateRoot>> {
     scope: PolicyScope
+    targetId: UUID
     storeMonths: int
     manufacturerMonths: int
     extendOnRepair: boolean
@@ -35,22 +52,24 @@ package catalog {
     NONE
     SERIAL
     IMEI
+    DUAL_IMEI
   }
 }
 
 package pricing {
-  class PriceList {
-    name: String
+  class PriceList <<AggregateRoot>> {
+    code: ListCode
     currency: Currency
     taxIncluded: boolean
+    revision: long
   }
   class PriceListItem {
     price: Money
+    revision: long
   }
   class ExchangeRate {
-    date: LocalDate
-    buy: BigDecimal
-    sell: BigDecimal
+    day: LocalDate
+    rate: BigDecimal
   }
 }
 
@@ -89,18 +108,18 @@ package inventory {
     deviceId: DeviceId
   }
   class StockMinimum <<AggregateRoot>> {
-    productId: ProductId
+    variantId: VariantId
     branchId: BranchId
     minQty: int
     replenish: boolean
     +setMinimum(qty, by)
     +stopReplenishment(reason, by)
     +resumeReplenishment(by)
-    +shouldAlert(available, productActive): boolean
+    +shouldAlert(available, active): boolean
   }
   class LowStockAlert <<AggregateRoot>> {
     id: AlertId
-    productId: ProductId
+    variantId: VariantId
     branchId: BranchId
     availableAtOpen: int
     minAtOpen: int
@@ -113,7 +132,7 @@ package inventory {
     RN-41: se abre con disponible <= mínimo
     (tienda + depósito - separadas; sin reservas de carrito)
     y se cierra al superarlo; un solo aviso abierto
-    por producto y sucursal (índice único parcial)
+    por variante y sucursal (índice único parcial)
   end note
   enum UnitStatus {
     DISPONIBLE
@@ -377,19 +396,25 @@ package compensation {
   }
 }
 
-Product "1" *-- "0..*" Variant
+Product "1" *-- "1..*" Variant
 Product "*" --> "1" Category
 Product "*" --> "1" Brand
-Product "*" --> "0..1" WarrantyPolicy
+Category "0..*" --> "0..1" Category : está en
+Category "*" --> "0..3" Attribute : pide
+Attribute "1" *-- "*" AttributeValue
+Variant "*" --> "0..3" AttributeValue
+WarrantyPolicy ..> Product : PRODUCT
+WarrantyPolicy ..> Brand : BRAND
+WarrantyPolicy ..> Category : CATEGORY
 PriceList "1" *-- "*" PriceListItem
-PriceListItem --> Product
-InventoryUnit "*" --> "1" Product
+PriceListItem ..> Variant : variantId
+InventoryUnit "*" --> "1" Variant
 InventoryUnit "*" --> "1" Warehouse
-Stock --> Product
+Stock --> Variant
 Stock --> Warehouse
 Movement --> Warehouse
 Movement ..> InventoryUnit
-StockMinimum --> Product
+StockMinimum --> Variant
 LowStockAlert ..> StockMinimum : evalúa
 PurchaseOrder "*" --> "1" Supplier
 PurchaseOrder "1" *-- "1..*" POLine
