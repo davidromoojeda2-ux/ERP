@@ -80,7 +80,7 @@ Reglas: no se crea ni se mueve una categoría dentro de otra que tiene productos
 |---|---|---|
 | id | uuid | PK; es el `variant_id` de los demás módulos |
 | product_id | uuid | FK |
-| combination_key | text | Ids de sus valores, ordenados; vacío en «Única». Único por producto |
+| combination_key | text | Ids de sus valores, ordenados; vacío en «Única». Único por producto. En una variante guardada se agrega o se quita un valor, nunca se cambia por otro (FR-006, research R3) |
 | label | varchar(130) | «128 GB negro»; vacío en «Única» |
 | sku | varchar(40) | `^[A-Za-z0-9._/-]{1,40}$`; índice único `upper(sku)` en todo el catálogo (FR-007) |
 | barcode | char(13) nullable | EAN-13 con dígito de control; único si tiene valor |

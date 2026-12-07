@@ -139,15 +139,15 @@ description: "Tareas del catálogo, precios y garantías (RF-CAT, Sprints 4 y 5)
 
 ### Tests for User Story 3 ⚠️
 
-- [ ] T056 [P] [US3] Prueba unitaria `ProductEditTest`: agregar un color conserva lo anterior (`RF-CAT-E14`); quitarlo lo deja inactivo y volver a encenderlo recupera sus códigos (`RF-CAT-E15`); control bloqueado si ya se usó (`RF-CAT-E19`), en `test/catalog/domain/product/ProductEditTest.java`
-- [ ] T057 [P] [US3] Prueba de integración `UpdateProductIT`: código ocupado (`RF-CAT-E16`), código de barras mal escrito (`RF-CAT-E17`), conflicto con persona y hora (`RF-CAT-E18`), reintento del mismo guardado con 200 y sin eventos, 428 sin `If-Match`, 403 por parte sin permiso aunque lo haya perdido mientras editaba, y cambio de impuesto o categoría sin tocar variantes, en `test/catalog/application/UpdateProductIT.java`
+- [ ] T056 [P] [US3] Prueba unitaria `ProductEditTest`: agregar un color conserva lo anterior (`RF-CAT-E14`); quitarlo lo deja inactivo y volver a encenderlo recupera sus códigos (`RF-CAT-E15`); control bloqueado si ya se usó (`RF-CAT-E19`); agregar el primer valor de un atributo (`RF-CAT-E59`) o quitar el único (`RF-CAT-E60`) conserva id, códigos y estado; cambiar un valor por otro se rechaza (research R3), en `test/catalog/domain/product/ProductEditTest.java`
+- [ ] T057 [P] [US3] Prueba de integración `UpdateProductIT`: código ocupado (`RF-CAT-E16`), código de barras mal escrito (`RF-CAT-E17`), conflicto con persona y hora (`RF-CAT-E18`), reintento del mismo guardado con 200 y sin eventos, 428 sin `If-Match`, 403 por parte sin permiso aunque lo haya perdido mientras editaba, cambio de impuesto o categoría sin tocar variantes, y variante con un valor más o uno menos, con el mismo id y precios, sin eventos (`RF-CAT-E59`, `RF-CAT-E60`), en `test/catalog/application/UpdateProductIT.java`
 - [ ] T058 [P] [US3] Prueba de integración `MarkUsedIT`: escribe una sola vez, en la transacción de quien llama, y no se cruza con cambiar el control ni con eliminar (`RF-CAT-E19`), en `test/catalog/api/MarkUsedIT.java`
 - [ ] T059 [P] [US3] Prueba de contrato de `updateProduct` en `test/catalog/infrastructure/web/UpdateProductContractTest.java`
-- [ ] T060 [P] [US3] Pruebas de la ficha: partes, nada se aplica hasta guardar, «Ya es de iPhone 15 128 GB negro.» (`RF-CAT-E16`), «Revisa los números.» (`RF-CAT-E17`), aviso de conflicto y cargar esa versión (`RF-CAT-E18`), control bloqueado con su motivo (`RF-CAT-E19`), en `web/…/catalog/product-editor/product-editor.component.spec.ts`
+- [ ] T060 [P] [US3] Pruebas de la ficha: partes, nada se aplica hasta guardar, «Ya es de iPhone 15 128 GB negro.» (`RF-CAT-E16`), «Revisa los números.» (`RF-CAT-E17`), aviso de conflicto y cargar esa versión (`RF-CAT-E18`), control bloqueado con su motivo (`RF-CAT-E19`), «Tus variantes pasan a ser 8 GB y conservan su stock.» (`RF-CAT-E59`) y quitar el único valor (`RF-CAT-E60`), en `web/…/catalog/product-editor/product-editor.component.spec.ts`
 
 ### Implementation for User Story 3
 
-- [ ] T061 [US3] Edición en el agregado (variantes, fotos, control) según `data-model.md` `Variant.active`, `Product.tracking_mode` y `Product.used_at` en `catalog/domain/product/Product.java`
+- [ ] T061 [US3] Edición en el agregado (variantes, fotos, control) según `data-model.md` `Variant.active`, `Variant.combination_key`, `Product.tracking_mode` y `Product.used_at` en `catalog/domain/product/Product.java`
 - [ ] T062 [US3] `UpdateProduct` con `data-model.md` `Product.version`; historial por parte, `fn_refresh_search` y `ProductStatusChanged` con las variantes que cambiaron de estado, en `catalog/application/UpdateProduct.java`
 - [ ] T063 [P] [US3] `CatalogApi.markUsed` (research R13) en `catalog/api/CatalogApi.java` y `catalog/application/MarkUsed.java`
 - [ ] T064 [US3] Controlador de `updateProduct` en `catalog/infrastructure/web/ProductController.java` y su ruta del BFF
@@ -263,7 +263,7 @@ description: "Tareas del catálogo, precios y garantías (RF-CAT, Sprints 4 y 5)
 
 - [ ] T098 [P] [US8] Prueba unitaria `ImportRowCheckerTest`: un caso por cada código de error de `data-model.md` `ProductImportRow.error_code`, filas que forman un producto, celdas vacías y Web vacío, en `test/catalog/domain/importing/ImportRowCheckerTest.java`
 - [ ] T099 [P] [US8] Prueba `SpreadsheetReaderTest`: Excel y CSV con coma, punto y coma, UTF-8 y Windows-1252; fórmulas, ZIP que se expande demasiado, vacío, otras columnas y 5 001 filas; y celdas peligrosas escritas como texto, en `test/catalog/infrastructure/spreadsheet/SpreadsheetReaderTest.java`
-- [ ] T100 [P] [US8] Prueba de integración `ProductImportIT`: 242 listos y 6 por corregir sin guardar nada (`RF-CAT-E40`); importa 242 y descarga 6 (`RF-CAT-E41`); segunda vez con y sin actualizar, que además exige `product:edit` (`RF-CAT-E42`); sin `price:edit` no toca precios (`RF-CAT-E43`); confirmar dos veces; otra persona recibe 404; limpieza a los 7 días, en `test/catalog/application/ProductImportIT.java`
+- [ ] T100 [P] [US8] Prueba de integración `ProductImportIT`: 242 listos y 6 por corregir sin guardar nada (`RF-CAT-E40`); importa 242 y descarga 6 (`RF-CAT-E41`); segunda vez con y sin actualizar, que además exige `product:edit` (`RF-CAT-E42`), sin cambiar un valor por otro (research R3); sin `price:edit` no toca precios (`RF-CAT-E43`); confirmar dos veces; otra persona recibe 404; limpieza a los 7 días, en `test/catalog/application/ProductImportIT.java`
 - [ ] T101 [P] [US8] Prueba de contrato de `getProductImportTemplate`, `createProductImport`, `confirmProductImport` y `downloadRejectedRows` en `test/catalog/infrastructure/web/ProductImportContractTest.java`
 - [ ] T102 [P] [US8] Pruebas de la pantalla con los textos de `RF-CAT-E40` a `RF-CAT-E43`, en `web/…/catalog/product-import/product-import.component.spec.ts`
 
@@ -419,7 +419,7 @@ Agente angular-implementer: T072 → T078 → T079
 
 ## Notes
 
-- Los 58 escenarios tienen prueba: E1–E6 en T032–T035 y T130; E7–E13 en T041–T047; E14–E19 en T056–T060; E20–E26 en T066–T072; E27–E31 en T024 y T080–T083; E32–E35 en T087–T089; E36–E39 en T093–T095 (las unidades de E36 en T123 y T125); E40–E43 en T098–T102; E44–E49 en T109–T112; E50–E55 en T123–T125; E56–E58 en T116–T119.
+- Los 60 escenarios tienen prueba: E1–E6 en T032–T035 y T130; E7–E13 en T041–T047; E14–E19, E59 y E60 en T056–T060; E20–E26 en T066–T072; E27–E31 en T024 y T080–T083; E32–E35 en T087–T089; E36–E39 en T093–T095 (las unidades de E36 en T123 y T125); E40–E43 en T098–T102; E44–E49 en T109–T112; E50–E55 en T123–T125; E56–E58 en T116–T119.
 - Criterios de éxito: SC-001 y SC-008 en T134; SC-002 y SC-004 en T129; SC-003 en T021 y T023; SC-005 en T068; SC-006 en T029 y T130; SC-007 en T117.
 - `contracts/` solo lo edita `contract-designer` (T001–T003).
 - `product:export` se declara (T018), pero no tiene pantalla ni operación en esta historia (spec, Out of Scope).

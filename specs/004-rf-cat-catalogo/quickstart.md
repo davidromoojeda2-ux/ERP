@@ -19,7 +19,7 @@ cd web; npm run lint; npm test -- --include="**/catalog/**"
 ```powershell
 python tests/e2e/test_rf_cat_catalogo.py
 ```
-Resultado esperado: cada escenario `RF-CAT-E1` a `RF-CAT-E58` tiene al menos una prueba con su ID en el nombre y todas pasan, salvo la venta real de E21 (`@Disabled("Sprint 9")`) y la copia de garantía de E30 (`@Disabled("Sprint 11")`); `ApplicationModules.verify()`, la prueba de ADR-009 (sin consultas entre esquemas salvo vistas publicadas) y la de permisos declarados (RNF-22) en verde. E50 a E55 llegan en el Sprint 5.
+Resultado esperado: cada escenario `RF-CAT-E1` a `RF-CAT-E60` tiene al menos una prueba con su ID en el nombre y todas pasan, salvo la venta real de E21 (`@Disabled("Sprint 9")`) y la copia de garantía de E30 (`@Disabled("Sprint 11")`); `ApplicationModules.verify()`, la prueba de ADR-009 (sin consultas entre esquemas salvo vistas publicadas) y la de permisos declarados (RNF-22) en verde. E50 a E55 llegan en el Sprint 5.
 
 ## Recorrido manual en staging
 | Paso | Escenarios | Resultado esperado |
@@ -30,6 +30,7 @@ Resultado esperado: cada escenario `RF-CAT-E1` a `RF-CAT-E58` tiene al menos una
 | Jorge crea otro celular y agrega el valor «1 TB» | E11, E13 | Cuatro pasos, sin precios; queda «Sin precio»; «1 TB» sirve en ese momento y en otros productos |
 | Se corta la respuesta al crear y se reintenta | E12 | Un solo producto |
 | Jorge agrega Rosado al iPhone 15, lo apaga, lo enciende, repite un código y escribe mal un código de barras | E14..E17 | Variantes nuevas sin tocar las demás; recupera sus códigos; «Ya es de iPhone 15 128 GB negro.»; «Revisa los números.» |
+| Jorge enciende «8 GB» en el iPhone 15, guarda, lo apaga y vuelve a guardar | E59, E60 | Cambia el nombre de sus variantes; siguen activas con los mismos códigos, precios y unidades |
 | Jorge y Elena guardan el mismo producto | E18 | Elena ve quién lo cambió y a qué hora, y carga esa versión |
 | Con un producto marcado como usado, Jorge cambia el control de cada unidad | E19 | No se permite |
 | Elena abre Precios sin tipo de cambio, lo registra y pone precio al Motorola Edge 50 | E20..E24 | Sale primero; el aviso desaparece; US$ 760.00 muestra S/ 3 355.83; 0 y letras se rechazan |

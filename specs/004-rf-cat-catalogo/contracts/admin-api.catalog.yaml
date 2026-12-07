@@ -62,9 +62,10 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
     put:
       operationId: updateProduct
-      summary: Guarda la ficha completa, todo o nada (FR-006..FR-008, FR-029, RF-CAT-E14..E19, E26).
+      summary: Guarda la ficha completa, todo o nada (FR-006..FR-008, FR-029, RF-CAT-E14..E19, E26, E59, E60).
       description: >
-        Una variante guardada que no llega queda inactiva. prices lleva solo los montos que cambian y exige price:edit;
+        Una variante guardada que no llega queda inactiva. Con variantId se le puede agregar o quitar un valor y conserva
+        códigos, precios y stock; cambiar un valor por otro responde 422 code=VARIANT_VALUE_CHANGED. prices lleva solo los montos que cambian y exige price:edit;
         warranty exige warranty_policy:edit. 409 code=TRACKING_MODE_LOCKED si el producto ya tiene unidades registradas.
       x-permission: product:edit
       parameters:
@@ -675,6 +676,7 @@ components:
       type: object
       required: [valueIds, sku]
       properties:
+        variantId: { type: [string, 'null'], format: uuid, description: 'Solo al editar: la variante guardada que es. Sin él se reconoce por sus valores o es nueva' }
         valueIds: { type: array, maxItems: 3, uniqueItems: true, description: 'Vacío en «Única»', items: { type: string, format: uuid } }
         sku: { type: string, pattern: '^[A-Za-z0-9._/-]{1,40}$', example: IP15-128-NG }
         barcode: { type: [string, 'null'], pattern: '^\d{12,13}$', description: Con 12 dígitos se antepone un cero }

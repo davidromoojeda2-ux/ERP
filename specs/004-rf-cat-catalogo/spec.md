@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-07
 
-**Status**: Aprobada por la persona responsable del proyecto el 2026-12-07, con el prototipo `web-catalogo.html` y los cinco puntos de Assumptions.
+**Status**: Aprobada por la persona responsable del proyecto el 2026-12-07, con el prototipo `web-catalogo.html` y los cinco puntos de Assumptions. El mismo día pidió corregir FR-006 para que agregar un dato no apague variantes con stock; FR-006, RF-CAT-E59 y RF-CAT-E60 esperan su visto bueno.
 
 **Input**: User description: "Catálogo y precios (RF-CAT-01 a 12, Sprint 4; costo, ganancia y stock en la ficha desde el Sprint 5), según el prototipo aprobado prototipos-v2/web-catalogo.html."
 
@@ -77,6 +77,8 @@ Elena o Jorge abren un producto y cambian una parte a la vez: datos, variantes, 
 4. **RF-CAT-E17** **Dado** un código de barras con el último dígito mal, **Cuando** Jorge lo escribe, **Entonces** ve «Revisa los números.» y no puede guardar.
 5. **RF-CAT-E18** **Dado** que Jorge y Elena abrieron el mismo producto, **Cuando** Jorge guarda primero y después guarda Elena, **Entonces** el cambio de Elena no se aplica, ve quién lo cambió y a qué hora, y puede cargar esa versión.
 6. **RF-CAT-E19** **Dado** que el producto ya tuvo movimientos de inventario, **Cuando** Jorge intenta cambiar cómo se controla cada unidad, **Entonces** el sistema no lo permite y le dice que el producto ya tiene unidades registradas.
+7. **RF-CAT-E59** **Dado** que el iPhone 15 no usa Memoria y tiene 9 unidades, **Cuando** Jorge enciende «8 GB», **Entonces** ve «Tus variantes pasan a ser 8 GB y conservan su stock.»; al guardar, siguen activas con su nombre nuevo, como «128 GB negro 8 GB», y con los mismos códigos, precios y unidades. Si también enciende «12 GB», se agregan variantes nuevas para ese valor.
+8. **RF-CAT-E60** **Dado** que «8 GB» es el único valor de Memoria que usa el iPhone 15, **Cuando** Jorge lo apaga y guarda, **Entonces** sus variantes pierden ese dato del nombre y siguen activas, con los mismos códigos, precios y unidades.
 
 ---
 
@@ -227,6 +229,7 @@ Elena le da a Jorge, con interruptores en Perfiles, permiso para cambiar precios
 
 - Dos variantes nuevas con el mismo código en un solo guardado: se marca la segunda y no se guarda ninguna.
 - Código de un producto inactivo o eliminado: sigue ocupado, para que una búsqueda antigua no lleve a otro producto.
+- Cambio de nombre de una variante (RF-CAT-E59 y E60): vale desde que se guarda; los comprobantes emitidos no cambian.
 - Variante sin código de barras: se permite; la etiqueta dice «Falta el código de barras» y se busca por su código.
 - Producto exonerado o inafecto: su precio no lleva IGV y la ganancia se calcula sobre el precio completo.
 - Cambio de impuesto: vale para ventas nuevas; los comprobantes emitidos no cambian.
@@ -247,7 +250,7 @@ Elena le da a Jorge, con interruptores en Perfiles, permiso para cambiar precios
 - **FR-003**: Cada categoría DEBE indicar hasta tres atributos que se piden al crear un producto (por ejemplo almacenamiento, color y memoria). Quien tiene `product:edit` DEBE poder agregar atributos y valores sin ayuda técnica.
 - **FR-004**: El sistema DEBE permitir crear, renombrar, desactivar y reactivar marcas, con nombre único sin distinguir mayúsculas. Una marca inactiva no se ofrece en productos nuevos.
 - **FR-005**: Un producto DEBE tener nombre (hasta 120 caracteres), marca, categoría, control de cada unidad (sin serie, serie, un IMEI o dos IMEI), impuesto (con IGV, exonerado o inafecto) y al menos una variante.
-- **FR-006**: Las variantes DEBEN formarse al combinar los valores elegidos de los atributos de la categoría. Una variante guardada nunca se borra al quitar un valor: queda inactiva con sus códigos.
+- **FR-006**: Las variantes DEBEN formarse al combinar los valores elegidos de los atributos de la categoría. Una variante guardada nunca se borra: al quitar uno de sus valores queda inactiva con sus códigos. Encender el primer valor de un atributo que el producto no usaba, o apagar el único que usaba, NO DEBE apagar variantes: solo cambia su nombre. El valor de una variante guardada NO DEBE cambiarse por otro, porque su stock pasaría a ser de otro producto.
 - **FR-007**: Cada variante DEBE tener un código único en todo el catálogo, sin distinguir mayúsculas, y puede tener un código de barras, también único, de 13 dígitos con su dígito de control correcto. Un código de 12 dígitos se completa con un cero delante.
 - **FR-008**: El control de cada unidad NO DEBE cambiar cuando el producto ya tiene movimientos de inventario.
 - **FR-009**: La creación DEBE ser paso a paso, sin avanzar con errores en el paso actual, y sin el paso de precios para quien no tiene `price:edit`. Reintentar la creación NO DEBE duplicar el producto.
