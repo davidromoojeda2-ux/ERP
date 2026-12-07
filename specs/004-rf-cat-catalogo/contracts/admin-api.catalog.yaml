@@ -1,0 +1,1121 @@
+# Propuesta de contrato para el catálogo (fragmento de contracts/openapi/admin-api.yaml).
+# contract-designer la incorpora al contrato del repositorio antes de implementar (constitución II).
+# Todas las operaciones van por el BFF web (sesión OIDC, CSRF) y verifican el permiso en la capa de aplicación.
+# El catálogo es de toda la empresa: basta tener el permiso en alguna sucursal (research R20). Solo el stock se filtra por sucursal.
+# Sin sesión: 401. Sin el permiso: 403 con code=FORBIDDEN y sin cambios. Dato con mala forma: 422 con errors[] por campo (RNF-29).
+# Montos y tipo de cambio como texto decimal. Motivo siempre opcional (FR-028).
+openapi: 3.1.0
+info:
+  title: TechStore admin API - catálogo, precios y garantías (RF-CAT)
+  version: 0.1.0-propuesta
+paths:
+  /catalog/products:
+    get:
+      operationId: listProducts
+      summary: Busca y filtra productos; una fila por producto con la variante que coincide (FR-001, RF-CAT-E1..E6).
+      x-permission: product:view
+      parameters:
+        - { name: q, in: query, description: 'Palabras de nombre, marca, categoría, variante, código o código de barras; todas deben coincidir', schema: { type: string, maxLength: 120 } }
+        - { name: categoryId, in: query, description: Incluye las categorías que están dentro, schema: { type: string, format: uuid } }
+        - { name: brandId, in: query, schema: { type: string, format: uuid } }
+        - { name: includeInactive, in: query, description: 'Con product:delete, agrega al final los eliminados (research R14)', schema: { type: boolean, default: false } }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: Página de productos.
+          content: { application/json: { schema: { $ref: '#/components/schemas/ProductPage' } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      operationId: createProduct
+      summary: Crea el producto con sus variantes, fotos y, con su permiso, precios y garantía, todo o nada (FR-005..FR-009, RF-CAT-E7..E13).
+      description: >
+        Con price:edit, prices es obligatoria y cada variante lleva su precio Público. Sin price:edit, prices no se envía
+        y el producto queda sin precio. La misma Idempotency-Key con el mismo contenido devuelve el producto ya creado.
+      x-permission: product:create
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/ProductCreate' } } }
+      responses:
+        '201':
+          description: Producto creado (o ya creado por el mismo intento).
+          headers: { ETag: { $ref: '#/components/headers/ETag' } }
+          content: { application/json: { schema: { $ref: '#/components/schemas/ProductDetail' } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Invalid' }
+  /catalog/products/{productId}:
+    parameters:
+      - $ref: '#/components/parameters/ProductId'
+    get:
+      operationId: getProduct
+      summary: Ficha con variantes, precios, garantía que vale y acciones permitidas. No incluye costos.
+      x-permission: product:view
+      responses:
+        '200':
+          description: Producto.
+          headers: { ETag: { $ref: '#/components/headers/ETag' } }
+          content: { application/json: { schema: { $ref: '#/components/schemas/ProductDetail' } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      operationId: updateProduct
+      summary: Guarda la ficha completa, todo o nada (FR-006..FR-008, FR-029, RF-CAT-E14..E19, E26, E59, E60).
+      description: >
+        Una variante guardada que no llega queda inactiva. Con variantId se le puede agregar o quitar un valor y conserva
+        códigos, precios y stock; cambiar un valor por otro responde 422 code=VARIANT_VALUE_CHANGED. prices lleva solo los montos que cambian y exige price:edit;
+        warranty exige warranty_policy:edit. 409 code=TRACKING_MODE_LOCKED si el producto ya tiene unidades registradas.
+      x-permission: product:edit
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/ProductUpdate' } } }
+      responses:
+        '200': { $ref: '#/components/responses/Product' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '428': { $ref: '#/components/responses/PreconditionRequired' }
+  /catalog/products/{productId}/deactivate:
+    parameters:
+      - $ref: '#/components/parameters/ProductId'
+    post:
+      operationId: deactivateProduct
+      summary: Desactiva el producto y cierra sus avisos de stock bajo (FR-019, RF-CAT-E36). Si ya está inactivo, responde 200 sin cambios.
+      x-permission: product:edit
+      requestBody: { $ref: '#/components/requestBodies/Reason' }
+      responses:
+        '200': { $ref: '#/components/responses/Product' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /catalog/products/{productId}/activate:
+    parameters:
+      - $ref: '#/components/parameters/ProductId'
+    post:
+      operationId: activateProduct
+      summary: Vuelve a activar el producto con los mismos precios y códigos (RF-CAT-E37). Si ya está activo, responde 200 sin cambios.
+      x-permission: product:edit
+      responses:
+        '200': { $ref: '#/components/responses/Product' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /catalog/products/{productId}/delete:
+    parameters:
+      - $ref: '#/components/parameters/ProductId'
+    post:
+      operationId: deleteProduct
+      summary: Elimina (borrado lógico) un producto inactivo y sin uso (FR-020, RN-27, RF-CAT-E38, E39).
+      description: 409 code=PRODUCT_ACTIVE o PRODUCT_IN_USE.
+      x-permission: product:delete
+      requestBody: { $ref: '#/components/requestBodies/Reason' }
+      responses:
+        '204': { description: Eliminado (o ya lo estaba). }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /catalog/products/{productId}/restore:
+    parameters:
+      - $ref: '#/components/parameters/ProductId'
+    post:
+      operationId: restoreProduct
+      summary: Recupera un producto eliminado; vuelve inactivo (RF-CAT-E38).
+      x-permission: product:delete
+      responses:
+        '200': { $ref: '#/components/responses/Product' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /catalog/products/{productId}/history:
+    parameters:
+      - $ref: '#/components/parameters/ProductId'
+    get:
+      operationId: getProductHistory
+      summary: Cambios del producto, de sus precios y de la garantía que le toca, del más nuevo al más antiguo (FR-028, RF-CAT-E57, E58).
+      x-permission: product:view
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: Página del historial.
+          content: { application/json: { schema: { $ref: '#/components/schemas/HistoryPage' } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /catalog/variant-codes:
+    get:
+      operationId: findTakenCodes
+      summary: De los códigos consultados, devuelve los ocupados y de quién son (RF-CAT-E8, E16).
+      x-permission: product:view
+      parameters:
+        - { name: code, in: query, required: true, description: Códigos o códigos de barras, schema: { type: array, minItems: 1, maxItems: 100, items: { type: string, maxLength: 40 } } }
+      responses:
+        '200':
+          description: Códigos ocupados, también por productos inactivos o eliminados.
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/TakenCode' } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /catalog/product-photos:
+    post:
+      operationId: uploadProductPhoto
+      summary: Sube una foto; queda enlazada al guardar el producto (FR-023).
+      description: Basta product:create o product:edit. 422 code=PHOTO_TOO_LARGE o PHOTO_TYPE_INVALID.
+      x-permission: product:create | product:edit
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, contentMediaType: application/octet-stream, description: 'JPG, PNG o WebP de hasta 5 MB' }
+      responses:
+        '201':
+          description: Foto subida.
+          content: { application/json: { schema: { $ref: '#/components/schemas/Photo' } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Invalid' }
+  /catalog/product-photos/{photoId}:
+    get:
+      operationId: getProductPhoto
+      summary: Archivo de la foto, con caché privada y nosniff (FR-023).
+      x-permission: product:view
+      parameters:
+        - { name: photoId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Imagen.
+          content:
+            image/jpeg: { schema: { type: string, contentMediaType: image/jpeg } }
+            image/png: { schema: { type: string, contentMediaType: image/png } }
+            image/webp: { schema: { type: string, contentMediaType: image/webp } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /catalog/categories:
+    get:
+      operationId: listCategories
+      summary: Categorías con su padre, atributos y cantidad de productos (FR-002, FR-003).
+      x-permission: product:view
+      responses:
+        '200':
+          description: Todas las categorías.
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Category' } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      operationId: createCategory
+      summary: Crea una categoría (FR-002, FR-003, RF-CAT-E32, E35).
+      description: 409 code=CATEGORY_NAME_EXISTS, CATEGORY_HAS_PRODUCTS o CATEGORY_TOO_DEEP.
+      x-permission: product:edit
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/CategoryInput' } } }
+      responses:
+        '201':
+          description: Categoría creada.
+          headers: { ETag: { $ref: '#/components/headers/ETag' } }
+          content: { application/json: { schema: { $ref: '#/components/schemas/Category' } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Invalid' }
+  /catalog/categories/{categoryId}:
+    put:
+      operationId: updateCategory
+      summary: Cambia el nombre, la categoría donde está y los atributos que se piden.
+      description: 409 además con code=CATEGORY_HAS_CHILDREN al moverla, o CATEGORY_VERSION_CONFLICT.
+      x-permission: product:edit
+      parameters:
+        - { name: categoryId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/CategoryInput' } } }
+      responses:
+        '200':
+          description: Categoría guardada.
+          headers: { ETag: { $ref: '#/components/headers/ETag' } }
+          content: { application/json: { schema: { $ref: '#/components/schemas/Category' } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '428': { $ref: '#/components/responses/PreconditionRequired' }
+  /catalog/attributes:
+    get:
+      operationId: listAttributes
+      summary: Atributos con sus valores (FR-003).
+      x-permission: product:view
+      responses:
+        '200':
+          description: Todos los atributos.
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Attribute' } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      operationId: createAttribute
+      summary: Agrega un atributo (FR-003). 409 code=ATTRIBUTE_NAME_EXISTS.
+      x-permission: product:edit
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/NameInput' } } }
+      responses:
+        '201':
+          description: Atributo creado.
+          content: { application/json: { schema: { $ref: '#/components/schemas/Attribute' } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Invalid' }
+  /catalog/attributes/{attributeId}/values:
+    post:
+      operationId: addAttributeValue
+      summary: Agrega un valor; si ya existe, lo devuelve (FR-003, RF-CAT-E13).
+      x-permission: product:edit
+      parameters:
+        - { name: attributeId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/NameInput' } } }
+      responses:
+        '200':
+          description: Valor disponible para todos los productos.
+          content: { application/json: { schema: { $ref: '#/components/schemas/AttributeValue' } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
+  /catalog/brands:
+    get:
+      operationId: listBrands
+      summary: Marcas con su garantía de tienda y cantidad de productos (FR-004).
+      x-permission: product:view
+      responses:
+        '200':
+          description: Todas las marcas, también las inactivas.
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Brand' } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      operationId: createBrand
+      summary: Crea una marca (FR-004, RF-CAT-E33). 409 code=BRAND_NAME_EXISTS.
+      x-permission: product:edit
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/BrandInput' } } }
+      responses:
+        '201':
+          description: Marca creada.
+          headers: { ETag: { $ref: '#/components/headers/ETag' } }
+          content: { application/json: { schema: { $ref: '#/components/schemas/Brand' } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Invalid' }
+  /catalog/brands/{brandId}:
+    put:
+      operationId: updateBrand
+      summary: Renombra, desactiva o reactiva la marca (FR-004, RF-CAT-E34).
+      x-permission: product:edit
+      parameters:
+        - { name: brandId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/BrandInput' } } }
+      responses:
+        '200':
+          description: Marca guardada.
+          headers: { ETag: { $ref: '#/components/headers/ETag' } }
+          content: { application/json: { schema: { $ref: '#/components/schemas/Brand' } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '428': { $ref: '#/components/responses/PreconditionRequired' }
+  /catalog/warranty-policies:
+    get:
+      operationId: listWarrantyPolicies
+      summary: Garantías por producto, marca y categoría (FR-017).
+      x-permission: warranty_policy:edit
+      responses:
+        '200':
+          description: Todas las garantías.
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/WarrantyPolicy' } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      operationId: createWarrantyPolicy
+      summary: Crea la garantía de un producto, una marca o una categoría (RF-CAT-E27..E29, E31). 409 code=WARRANTY_POLICY_EXISTS.
+      x-permission: warranty_policy:edit
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/WarrantyPolicyCreate' } } }
+      responses:
+        '201':
+          description: Garantía creada; vale solo para ventas nuevas.
+          headers: { ETag: { $ref: '#/components/headers/ETag' } }
+          content: { application/json: { schema: { $ref: '#/components/schemas/WarrantyPolicy' } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Invalid' }
+  /catalog/warranty-policies/{policyId}:
+    put:
+      operationId: updateWarrantyPolicy
+      summary: Cambia una garantía; vale solo para ventas nuevas (FR-018, RF-CAT-E30).
+      x-permission: warranty_policy:edit
+      parameters:
+        - { name: policyId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/WarrantyPolicyUpdate' } } }
+      responses:
+        '200':
+          description: Garantía guardada.
+          headers: { ETag: { $ref: '#/components/headers/ETag' } }
+          content: { application/json: { schema: { $ref: '#/components/schemas/WarrantyPolicy' } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '428': { $ref: '#/components/responses/PreconditionRequired' }
+  /catalog/prices:
+    get:
+      operationId: listVariantPrices
+      summary: Tabla de precios por variante; primero las que no tienen precio Público (FR-012, RF-CAT-E20).
+      x-permission: price:edit
+      parameters:
+        - { name: categoryId, in: query, description: Incluye las categorías que están dentro, schema: { type: string, format: uuid } }
+        - { name: brandId, in: query, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: Página de variantes activas de productos activos con sus precios.
+          content: { application/json: { schema: { $ref: '#/components/schemas/VariantPricePage' } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      operationId: savePrices
+      summary: Guarda los montos escritos y los porcentajes revisados, todo o nada (FR-015, FR-016, RF-CAT-E20, E24, E44..E49).
+      description: >
+        Vuelve a calcular los porcentajes sobre lo guardado. 409 code=PRICES_CHANGED con los que cambió otra persona,
+        o PRICE_LIST_CHANGED si la lista cambió de moneda o de IGV. Reintentar con la misma Idempotency-Key devuelve el resultado guardado.
+      x-permission: price:edit
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/PriceSave' } } }
+      responses:
+        '200':
+          description: Precios guardados.
+          content: { application/json: { schema: { $ref: '#/components/schemas/PriceSaveResult' } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409':
+          description: code=PRICES_CHANGED, PRICE_LIST_CHANGED o IDEMPOTENCY_KEY_REUSED; no se guardó ninguno.
+          content: { application/problem+json: { schema: { $ref: '#/components/schemas/PricesChangedProblem' } } }
+        '422': { $ref: '#/components/responses/Invalid' }
+  /catalog/prices/preview:
+    post:
+      operationId: previewPriceChanges
+      summary: Calcula los porcentajes sin guardar nada (FR-015, RF-CAT-E44..E48).
+      x-permission: price:edit
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/PriceChangeRequest' } } }
+      responses:
+        '200':
+          description: Cuántos cambian, un ejemplo y los montos resultantes.
+          content: { application/json: { schema: { $ref: '#/components/schemas/PricePreview' } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Invalid' }
+  /catalog/product-imports/template:
+    get:
+      operationId: getProductImportTemplate
+      summary: Plantilla de Excel con una columna por atributo (FR-021).
+      x-permission: product:create
+      responses:
+        '200': { $ref: '#/components/responses/Workbook' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /catalog/product-imports:
+    post:
+      operationId: createProductImport
+      summary: Sube el archivo y revisa todas las filas sin guardar productos (FR-021, FR-022, RF-CAT-E40, E42, E43).
+      description: 422 code=IMPORT_EMPTY, IMPORT_COLUMNS_INVALID, IMPORT_TOO_LARGE, IMPORT_TOO_MANY_ROWS o IMPORT_UNREADABLE; se rechaza completo.
+      x-permission: product:create
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, contentMediaType: application/octet-stream, description: '.xlsx o .csv de hasta 5 MB y 5 000 filas' }
+      responses:
+        '201':
+          description: Resultado de la revisión.
+          content: { application/json: { schema: { $ref: '#/components/schemas/ProductImport' } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Invalid' }
+  /catalog/product-imports/{importId}/confirm:
+    post:
+      operationId: confirmProductImport
+      summary: Importa las filas correctas en una sola transacción (RF-CAT-E41..E43). Repetirla devuelve el mismo resultado.
+      description: updateExisting exige además product:edit (403 sin él). Solo la confirma quien subió el archivo (404 para los demás).
+      x-permission: product:create
+      parameters:
+        - $ref: '#/components/parameters/ImportId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [updateExisting]
+              properties:
+                updateExisting: { type: boolean }
+      responses:
+        '200':
+          description: Importación terminada.
+          content: { application/json: { schema: { $ref: '#/components/schemas/ProductImport' } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /catalog/product-imports/{importId}/rejected-rows:
+    get:
+      operationId: downloadRejectedRows
+      summary: Excel con las filas por corregir y una columna que dice qué corregir (RF-CAT-E41).
+      x-permission: product:create
+      parameters:
+        - $ref: '#/components/parameters/ImportId'
+      responses:
+        '200': { $ref: '#/components/responses/Workbook' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /pricing/settings:
+    get:
+      operationId: getPricingSettings
+      summary: Listas de precios, tipo de cambio de hoy si existe y los dos anteriores (FR-010, FR-013, FR-014, RF-CAT-E22, E23).
+      x-permission: product:view
+      responses:
+        '200':
+          description: Datos para mostrar precios en soles.
+          content: { application/json: { schema: { $ref: '#/components/schemas/PricingSettings' } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /pricing/lists/{listCode}:
+    put:
+      operationId: updatePriceList
+      summary: Cambia la moneda o el IGV de la lista sin convertir los montos (FR-010, RF-CAT-E25).
+      x-permission: price:edit
+      parameters:
+        - { name: listCode, in: path, required: true, schema: { $ref: '#/components/schemas/ListCode' } }
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/PriceListInput' } } }
+      responses:
+        '200':
+          description: Lista guardada.
+          headers: { ETag: { $ref: '#/components/headers/ETag' } }
+          content: { application/json: { schema: { $ref: '#/components/schemas/PriceList' } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '428': { $ref: '#/components/responses/PreconditionRequired' }
+  /pricing/exchange-rates/{day}:
+    put:
+      operationId: setExchangeRate
+      summary: Registra o corrige el tipo de cambio de hoy (FR-013, RF-CAT-E23). 422 code=EXCHANGE_RATE_ONLY_TODAY con otra fecha.
+      x-permission: price:edit
+      parameters:
+        - { name: day, in: path, required: true, description: Hoy en America/Lima, schema: { type: string, format: date } }
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [rate]
+              properties:
+                rate: { $ref: '#/components/schemas/Rate' }
+      responses:
+        '200':
+          description: Tipo de cambio guardado.
+          headers: { ETag: { $ref: '#/components/headers/ETag' } }
+          content: { application/json: { schema: { $ref: '#/components/schemas/ExchangeRate' } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '428': { $ref: '#/components/responses/PreconditionRequired' }
+  /inventory/products/{productId}/stock:
+    parameters:
+      - $ref: '#/components/parameters/ProductId'
+    get:
+      operationId: getProductStock
+      summary: Sprint 5. Unidades por variante en las sucursales de la persona (FR-024, RF-CAT-E36, E55).
+      x-permission: product:view
+      responses:
+        '200':
+          description: Stock de solo lectura.
+          content: { application/json: { schema: { $ref: '#/components/schemas/ProductStock' } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /inventory/variant-costs:
+    get:
+      operationId: listVariantCosts
+      summary: Sprint 5. Costo sin IGV por variante (FR-025, RF-CAT-E50..E54).
+      x-permission: product_cost:view
+      parameters:
+        - { name: productId, in: query, schema: { type: string, format: uuid } }
+        - { name: categoryId, in: query, schema: { type: string, format: uuid } }
+        - { name: brandId, in: query, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Costos; una variante que nunca se compró no aparece.
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/VariantCost' } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+components:
+  headers:
+    ETag: { description: 'Versión, por ejemplo "3"', schema: { type: string } }
+  parameters:
+    ProductId: { name: productId, in: path, required: true, schema: { type: string, format: uuid } }
+    ImportId: { name: importId, in: path, required: true, schema: { type: string, format: uuid } }
+    Page: { name: page, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+    Size: { name: size, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 10 } }
+    IfMatch: { name: If-Match, in: header, required: true, description: 'Versión que vio la persona (ETag); "0" si el registro no existía', schema: { type: string } }
+    IdempotencyKey: { name: Idempotency-Key, in: header, required: true, description: Nueva en cada acción de la persona y la misma en los reintentos, schema: { type: string, format: uuid } }
+  requestBodies:
+    Reason:
+      required: false
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              reason: { $ref: '#/components/schemas/Reason' }
+  responses:
+    Product:
+      description: Producto con su estado nuevo.
+      headers: { ETag: { $ref: '#/components/headers/ETag' } }
+      content: { application/json: { schema: { $ref: '#/components/schemas/ProductDetail' } } }
+    Workbook:
+      description: Archivo .xlsx.
+      content:
+        application/vnd.openxmlformats-officedocument.spreadsheetml.sheet: { schema: { type: string, contentMediaType: application/octet-stream } }
+    Forbidden:
+      description: code=FORBIDDEN; nada cambió.
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+    NotFound:
+      description: code=<RECURSO>_NOT_FOUND.
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+    Conflict:
+      description: code=<RECURSO>_VERSION_CONFLICT con quién lo cambió y cuándo (FR-029), IDEMPOTENCY_KEY_REUSED, PRICES_CHANGED u otro código de la operación.
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/ConflictProblem' } } }
+    Invalid:
+      description: code=VALIDATION_FAILED u otro código de la operación, con errors[] por campo.
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/ValidationProblem' } } }
+    PreconditionRequired:
+      description: code=IF_MATCH_REQUIRED.
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+  schemas:
+    Money: { type: string, pattern: '^\d{1,10}\.\d{2}$', example: '3599.00' }
+    PositiveMoney: { type: string, pattern: '^(?!0+\.00$)\d{1,10}\.\d{2}$', example: '3599.00' }
+    Rate: { type: string, pattern: '^[1-9](\.\d{1,3})?$', example: '3.742' }
+    Reason: { type: [string, 'null'], maxLength: 300, example: Igualamos a la competencia }
+    ListCode: { type: string, enum: [PUBLICO, MAYORISTA, WEB] }
+    TrackingMode: { type: string, enum: [NONE, SERIAL, IMEI, DUAL_IMEI], description: 'Sin serie, serie, un IMEI o dos IMEI' }
+    TaxAffectation: { type: string, enum: [GRAVADO, EXONERADO, INAFECTO] }
+    UserRef:
+      type: object
+      required: [userId, displayName]
+      properties:
+        userId: { type: string, format: uuid }
+        displayName: { type: string, example: Elena Paredes }
+    NamedRef:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string, example: Celulares }
+    NameInput:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 40, example: 1 TB }
+    ProductRow:
+      type: object
+      required: [productId, name, category, brand, status, deleted, matchedVariant]
+      properties:
+        productId: { type: string, format: uuid }
+        name: { type: string, example: iPhone 15 }
+        category: { $ref: '#/components/schemas/NamedRef' }
+        brand: { $ref: '#/components/schemas/NamedRef' }
+        status: { type: string, enum: [ACTIVO, INACTIVO] }
+        deleted: { type: boolean }
+        matchedVariant: { $ref: '#/components/schemas/Variant' }
+        publicPrice: { type: [string, 'null'], description: Precio Público de esa variante; nulo si está sin precio, example: '3599.00' }
+    ProductPage:
+      type: object
+      required: [items, page, size, totalItems]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/ProductRow' } }
+        page: { type: integer }
+        size: { type: integer }
+        totalItems: { type: integer }
+    AttributeValue:
+      type: object
+      required: [valueId, name]
+      properties:
+        valueId: { type: string, format: uuid }
+        name: { type: string, example: 128 GB }
+    Attribute:
+      type: object
+      required: [attributeId, name, values]
+      properties:
+        attributeId: { type: string, format: uuid }
+        name: { type: string, example: Almacenamiento }
+        values: { type: array, items: { $ref: '#/components/schemas/AttributeValue' } }
+    VariantInput:
+      type: object
+      required: [valueIds, sku]
+      properties:
+        variantId: { type: [string, 'null'], format: uuid, description: 'Solo al editar: la variante guardada que es. Sin él se reconoce por sus valores o es nueva' }
+        valueIds: { type: array, maxItems: 3, uniqueItems: true, description: 'Vacío en «Única»', items: { type: string, format: uuid } }
+        sku: { type: string, pattern: '^[A-Za-z0-9._/-]{1,40}$', example: IP15-128-NG }
+        barcode: { type: [string, 'null'], pattern: '^\d{12,13}$', description: Con 12 dígitos se antepone un cero }
+    Variant:
+      type: object
+      required: [variantId, label, valueIds, sku, active]
+      properties:
+        variantId: { type: string, format: uuid }
+        label: { type: string, description: 'Vacío en «Única»', example: 128 GB negro }
+        valueIds: { type: array, items: { type: string, format: uuid } }
+        sku: { type: string }
+        barcode: { type: [string, 'null'] }
+        active: { type: boolean }
+    ListVersion:
+      type: object
+      description: Versión de la lista que vio la persona; si cambió de moneda o de IGV no se guarda.
+      required: [listCode, listVersion]
+      properties:
+        listCode: { $ref: '#/components/schemas/ListCode' }
+        listVersion: { type: integer }
+    VariantPriceInput:
+      type: object
+      description: La variante se identifica por su código, porque al guardar la ficha puede ser nueva.
+      required: [sku, listCode, amount, revision]
+      properties:
+        sku: { type: string }
+        listCode: { $ref: '#/components/schemas/ListCode' }
+        amount: { $ref: '#/components/schemas/PositiveMoney' }
+        revision: { type: integer, minimum: 0, description: La que vio la persona; 0 si no había precio }
+    PriceSection:
+      type: object
+      required: [lists, items]
+      properties:
+        lists: { type: array, minItems: 1, maxItems: 3, items: { $ref: '#/components/schemas/ListVersion' } }
+        items: { type: array, minItems: 1, maxItems: 300, items: { $ref: '#/components/schemas/VariantPriceInput' } }
+    WarrantyTerms:
+      type: object
+      required: [storeMonths, manufacturerMonths, extendOnRepair]
+      properties:
+        storeMonths: { type: integer, minimum: 0, maximum: 24 }
+        manufacturerMonths: { type: integer, minimum: 0, maximum: 60 }
+        extendOnRepair: { type: boolean }
+    WarrantySection:
+      type: object
+      description: inherit=true usa la garantía de la marca o la categoría y quita la propia.
+      required: [inherit]
+      properties:
+        inherit: { type: boolean }
+        own: { oneOf: [ { $ref: '#/components/schemas/WarrantyTerms' }, { type: 'null' } ] }
+    ProductInput:
+      type: object
+      required: [name, brandId, categoryId, trackingMode, taxAffectation, variants, photoIds]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 120, example: iPhone 15 }
+        brandId: { type: string, format: uuid }
+        categoryId: { type: string, format: uuid }
+        trackingMode: { $ref: '#/components/schemas/TrackingMode' }
+        taxAffectation: { $ref: '#/components/schemas/TaxAffectation' }
+        variants: { type: array, maxItems: 100, description: Las que quedan activas, items: { $ref: '#/components/schemas/VariantInput' } }
+        photoIds: { type: array, maxItems: 8, uniqueItems: true, description: En orden; la primera es la principal, items: { type: string, format: uuid } }
+        prices: { oneOf: [ { $ref: '#/components/schemas/PriceSection' }, { type: 'null' } ] }
+        warranty: { oneOf: [ { $ref: '#/components/schemas/WarrantySection' }, { type: 'null' } ] }
+    ProductCreate:
+      allOf:
+        - $ref: '#/components/schemas/ProductInput'
+        - type: object
+          properties:
+            variants: { type: array, minItems: 1 }
+    ProductUpdate:
+      allOf:
+        - $ref: '#/components/schemas/ProductInput'
+        - type: object
+          properties:
+            reason: { $ref: '#/components/schemas/Reason' }
+    PriceCell:
+      type: object
+      required: [listCode, amount, revision]
+      properties:
+        listCode: { $ref: '#/components/schemas/ListCode' }
+        amount: { type: [string, 'null'], description: Nulo si falta el precio, example: '3599.00' }
+        revision: { type: integer, minimum: 0 }
+    Photo:
+      type: object
+      required: [photoId, contentType]
+      properties:
+        photoId: { type: string, format: uuid }
+        contentType: { type: string, enum: [image/jpeg, image/png, image/webp] }
+    EffectiveWarranty:
+      allOf:
+        - $ref: '#/components/schemas/WarrantyTerms'
+        - type: object
+          required: [source, sourceName, expiringThresholdDays]
+          properties:
+            source: { type: string, enum: [PRODUCT, BRAND, CATEGORY] }
+            sourceName: { type: string, example: Apple }
+            expiringThresholdDays: { type: integer }
+    ProductDetail:
+      type: object
+      required: [productId, name, brand, category, trackingMode, taxAffectation, status, deleted, trackingLocked, variants, prices, photos, version, updatedBy, updatedAt, allowedActions]
+      properties:
+        productId: { type: string, format: uuid }
+        name: { type: string }
+        brand: { $ref: '#/components/schemas/NamedRef' }
+        category: { $ref: '#/components/schemas/NamedRef' }
+        trackingMode: { $ref: '#/components/schemas/TrackingMode' }
+        taxAffectation: { $ref: '#/components/schemas/TaxAffectation' }
+        status: { type: string, enum: [ACTIVO, INACTIVO] }
+        deleted: { type: boolean }
+        trackingLocked: { type: boolean, description: El producto ya tiene unidades registradas (RF-CAT-E19) }
+        variants: { type: array, items: { $ref: '#/components/schemas/Variant' } }
+        prices:
+          type: array
+          items:
+            type: object
+            required: [variantId, cells]
+            properties:
+              variantId: { type: string, format: uuid }
+              cells: { type: array, items: { $ref: '#/components/schemas/PriceCell' } }
+        photos: { type: array, items: { $ref: '#/components/schemas/Photo' } }
+        warranty: { oneOf: [ { $ref: '#/components/schemas/EffectiveWarranty' }, { type: 'null' } ], description: 'La que vale; nulo es «Sin garantía de tienda»' }
+        inheritedWarranty: { oneOf: [ { $ref: '#/components/schemas/EffectiveWarranty' }, { type: 'null' } ], description: La de su marca o categoría }
+        version: { type: integer }
+        updatedBy: { $ref: '#/components/schemas/UserRef' }
+        updatedAt: { type: string, format: date-time }
+        allowedActions: { type: array, items: { type: string, enum: [EDIT, EDIT_PRICES, EDIT_WARRANTY, DEACTIVATE, ACTIVATE, DELETE, RESTORE] } }
+    TakenCode:
+      type: object
+      required: [code, kind, variantId, owner, deleted]
+      properties:
+        code: { type: string }
+        kind: { type: string, enum: [SKU, BARCODE] }
+        variantId: { type: string, format: uuid }
+        owner: { type: string, example: iPhone 15 128 GB negro }
+        deleted: { type: boolean }
+    HistoryEntry:
+      type: object
+      required: [at, user, area, changes]
+      properties:
+        at: { type: string, format: date-time }
+        user: { $ref: '#/components/schemas/UserRef' }
+        area: { type: string, enum: [CREATED, DATA, VARIANTS, PHOTOS, STATUS, WARRANTY, DELETED, RESTORED, PRICES, LIST] }
+        changes:
+          type: array
+          items:
+            type: object
+            required: [field]
+            properties:
+              field: { type: string, example: PUBLICO }
+              subject: { type: [string, 'null'], description: 'Variante, marca o categoría a la que se refiere', example: 128 GB negro }
+              before: { type: [string, 'null'], example: '3699.00' }
+              after: { type: [string, 'null'], example: '3599.00' }
+              currency: { type: [string, 'null'], enum: [PEN, USD, null] }
+        reason: { $ref: '#/components/schemas/Reason' }
+    HistoryPage:
+      type: object
+      required: [items, page, size, totalItems]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/HistoryEntry' } }
+        page: { type: integer }
+        size: { type: integer }
+        totalItems: { type: integer }
+    CategoryInput:
+      type: object
+      required: [name, attributeIds]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 60, example: Relojes }
+        parentId: { type: [string, 'null'], format: uuid }
+        attributeIds: { type: array, maxItems: 3, uniqueItems: true, items: { type: string, format: uuid } }
+    Category:
+      allOf:
+        - $ref: '#/components/schemas/CategoryInput'
+        - type: object
+          required: [categoryId, defaultTrackingMode, iconKey, hasChildren, productCount, version]
+          properties:
+            categoryId: { type: string, format: uuid }
+            defaultTrackingMode: { $ref: '#/components/schemas/TrackingMode' }
+            iconKey: { type: string, example: PHONE }
+            hasChildren: { type: boolean }
+            productCount: { type: integer }
+            warranty: { oneOf: [ { $ref: '#/components/schemas/EffectiveWarranty' }, { type: 'null' } ] }
+            version: { type: integer }
+    BrandInput:
+      type: object
+      required: [name, active]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 60, example: Samsung }
+        active: { type: boolean }
+    Brand:
+      allOf:
+        - $ref: '#/components/schemas/BrandInput'
+        - type: object
+          required: [brandId, productCount, version]
+          properties:
+            brandId: { type: string, format: uuid }
+            storeMonths: { type: [integer, 'null'], description: Nulo si la marca no tiene garantía propia }
+            productCount: { type: integer }
+            version: { type: integer }
+    WarrantyPolicyUpdate:
+      allOf:
+        - $ref: '#/components/schemas/WarrantyTerms'
+        - type: object
+          required: [expiringThresholdDays]
+          properties:
+            expiringThresholdDays: { type: integer, minimum: 1, maximum: 90, default: 30 }
+            reason: { $ref: '#/components/schemas/Reason' }
+    WarrantyPolicyCreate:
+      allOf:
+        - $ref: '#/components/schemas/WarrantyPolicyUpdate'
+        - type: object
+          required: [scope, targetId]
+          properties:
+            scope: { type: string, enum: [PRODUCT, BRAND, CATEGORY] }
+            targetId: { type: string, format: uuid }
+    WarrantyPolicy:
+      allOf:
+        - $ref: '#/components/schemas/WarrantyTerms'
+        - type: object
+          required: [policyId, scope, targetId, targetName, expiringThresholdDays, version]
+          properties:
+            policyId: { type: string, format: uuid }
+            scope: { type: string, enum: [PRODUCT, BRAND, CATEGORY] }
+            targetId: { type: string, format: uuid }
+            targetName: { type: string, example: Apple }
+            expiringThresholdDays: { type: integer }
+            version: { type: integer }
+    VariantPriceRow:
+      type: object
+      required: [variantId, productId, name, sku, categoryId, taxAffectation, cells]
+      properties:
+        variantId: { type: string, format: uuid }
+        productId: { type: string, format: uuid }
+        name: { type: string, example: iPhone 15 128 GB negro }
+        sku: { type: string }
+        categoryId: { type: string, format: uuid }
+        taxAffectation: { $ref: '#/components/schemas/TaxAffectation' }
+        cells: { type: array, items: { $ref: '#/components/schemas/PriceCell' } }
+    VariantPricePage:
+      type: object
+      required: [items, page, size, totalItems, withoutPrice, basis]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/VariantPriceRow' } }
+        page: { type: integer }
+        size: { type: integer }
+        totalItems: { type: integer }
+        withoutPrice: { type: integer, description: Variantes sin precio Público en el filtro }
+        basis: { type: array, description: Se devuelve tal cual al guardar, items: { $ref: '#/components/schemas/PriceBasis' } }
+    PriceAdjustment:
+      type: object
+      required: [direction, percent, toWhole]
+      properties:
+        direction: { type: string, enum: [UP, DOWN] }
+        percent: { type: string, pattern: '^([1-9]|[1-4]\d)(\.\d)?$|^50(\.0)?$', description: De 1 a 50 con un decimal, example: '7.5' }
+        toWhole: { type: boolean, description: A enteros }
+        listCode: { oneOf: [ { $ref: '#/components/schemas/ListCode' }, { type: 'null' } ], description: Nulo son todas }
+        categoryId: { type: [string, 'null'], format: uuid }
+        brandId: { type: [string, 'null'], format: uuid }
+    PriceItem:
+      type: object
+      required: [variantId, listCode, amount, revision]
+      properties:
+        variantId: { type: string, format: uuid }
+        listCode: { $ref: '#/components/schemas/ListCode' }
+        amount: { $ref: '#/components/schemas/PositiveMoney' }
+        revision: { type: integer, minimum: 0, description: La que vio la persona; 0 si no había precio }
+    PriceChangeRequest:
+      type: object
+      required: [adjustments, changes]
+      properties:
+        adjustments: { type: array, maxItems: 10, description: En orden; cada uno parte del resultado del anterior, items: { $ref: '#/components/schemas/PriceAdjustment' } }
+        changes: { type: array, maxItems: 500, description: Montos escritos a mano; valen sobre los porcentajes, items: { $ref: '#/components/schemas/PriceItem' } }
+    PriceBasis:
+      type: object
+      required: [listCode, listVersion, revision]
+      properties:
+        listCode: { $ref: '#/components/schemas/ListCode' }
+        listVersion: { type: integer }
+        revision: { type: integer, description: Contador de la lista al mirar los precios }
+    PriceSave:
+      allOf:
+        - $ref: '#/components/schemas/PriceChangeRequest'
+        - type: object
+          required: [basis, expectedCount]
+          properties:
+            basis: { type: array, minItems: 1, maxItems: 3, items: { $ref: '#/components/schemas/PriceBasis' } }
+            expectedCount: { type: integer, minimum: 1, description: Precios que la persona vio cambiar }
+            reason: { $ref: '#/components/schemas/Reason' }
+    PricePreview:
+      type: object
+      required: [changedCount, invalidCount, basis, items]
+      properties:
+        changedCount: { type: integer, example: 7 }
+        invalidCount: { type: integer, description: 'Resultados en 0, que no se pueden guardar' }
+        basis: { type: array, items: { $ref: '#/components/schemas/PriceBasis' } }
+        example:
+          type: [object, 'null']
+          required: [name, listCode, before, after]
+          properties:
+            name: { type: string }
+            listCode: { $ref: '#/components/schemas/ListCode' }
+            before: { $ref: '#/components/schemas/Money' }
+            after: { $ref: '#/components/schemas/Money' }
+        items:
+          type: array
+          items:
+            type: object
+            required: [variantId, listCode, after]
+            properties:
+              variantId: { type: string, format: uuid }
+              listCode: { $ref: '#/components/schemas/ListCode' }
+              after: { $ref: '#/components/schemas/Money' }
+    PriceSaveResult:
+      type: object
+      required: [changeSetId, changedCount]
+      properties:
+        changeSetId: { type: string, format: uuid }
+        changedCount: { type: integer }
+    ProductImport:
+      type: object
+      required: [importId, fileName, status, totalRows, newRows, updateRows, rejectedRows, pricesLoaded, rows]
+      properties:
+        importId: { type: string, format: uuid }
+        fileName: { type: string }
+        status: { type: string, enum: [REVISADA, IMPORTADA] }
+        totalRows: { type: integer, example: 248 }
+        newRows: { type: integer }
+        updateRows: { type: integer, description: 'Con «Actualizar» apagado salen como «El código ya existe»' }
+        rejectedRows: { type: integer, example: 6 }
+        importedRows: { type: [integer, 'null'], example: 242 }
+        pricesLoaded: { type: boolean, description: 'false si la persona no tiene price:edit (RF-CAT-E43)' }
+        rows:
+          type: array
+          description: Filas rechazadas y filas que actualizan.
+          items:
+            type: object
+            required: [rowNumber, productLabel, kind]
+            properties:
+              rowNumber: { type: integer }
+              productLabel: { type: string }
+              kind: { type: string, enum: [ACTUALIZA, RECHAZADA] }
+              errorCode: { type: [string, 'null'] }
+              errorText: { type: [string, 'null'], example: La categoría «Relojes» no existe }
+    PriceListInput:
+      type: object
+      required: [currency, taxIncluded]
+      properties:
+        currency: { type: string, enum: [PEN, USD] }
+        taxIncluded: { type: boolean }
+        reason: { $ref: '#/components/schemas/Reason' }
+    PriceList:
+      type: object
+      required: [listCode, currency, taxIncluded, version]
+      properties:
+        listCode: { $ref: '#/components/schemas/ListCode' }
+        currency: { type: string, enum: [PEN, USD] }
+        taxIncluded: { type: boolean }
+        version: { type: integer }
+    ExchangeRate:
+      type: object
+      required: [day, rate, version]
+      properties:
+        day: { type: string, format: date }
+        rate: { $ref: '#/components/schemas/Rate' }
+        version: { type: integer }
+    PricingSettings:
+      type: object
+      required: [today, lists, recentRates]
+      properties:
+        today: { type: string, format: date, description: Hoy en America/Lima }
+        lists: { type: array, items: { $ref: '#/components/schemas/PriceList' } }
+        todayRate: { oneOf: [ { $ref: '#/components/schemas/ExchangeRate' }, { type: 'null' } ] }
+        recentRates: { type: array, maxItems: 2, items: { $ref: '#/components/schemas/ExchangeRate' } }
+    ProductStock:
+      type: object
+      required: [branches, variants, totalUnits]
+      properties:
+        branches: { type: array, description: Solo las de la persona, items: { $ref: '#/components/schemas/NamedRef' } }
+        variants:
+          type: array
+          items:
+            type: object
+            required: [variantId, units]
+            properties:
+              variantId: { type: string, format: uuid }
+              units: { type: array, description: En el orden de branches, items: { type: integer, minimum: 0 } }
+        totalUnits: { type: integer }
+        companyUnits: { type: [integer, 'null'], description: 'Total de la empresa para confirmar la desactivación; solo con product:edit' }
+    VariantCost:
+      type: object
+      required: [variantId, unitCost]
+      properties:
+        variantId: { type: string, format: uuid }
+        unitCost: { $ref: '#/components/schemas/Money' }
+    Problem:
+      type: object
+      description: RFC 9457 ProblemDetail con code estable.
+      required: [type, title, status, code]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        code: { type: string }
+    ConflictProblem:
+      allOf:
+        - $ref: '#/components/schemas/Problem'
+        - type: object
+          properties:
+            changedBy: { $ref: '#/components/schemas/UserRef' }
+            changedAt: { type: string, format: date-time }
+    PricesChangedProblem:
+      allOf:
+        - $ref: '#/components/schemas/Problem'
+        - type: object
+          properties:
+            changed:
+              type: array
+              maxItems: 50
+              items:
+                type: object
+                required: [variantId, name, listCode]
+                properties:
+                  variantId: { type: string, format: uuid }
+                  name: { type: string }
+                  listCode: { $ref: '#/components/schemas/ListCode' }
+                  amount: { $ref: '#/components/schemas/Money' }
+                  changedBy: { $ref: '#/components/schemas/UserRef' }
+                  changedAt: { type: string, format: date-time }
+    ValidationProblem:
+      allOf:
+        - $ref: '#/components/schemas/Problem'
+        - type: object
+          required: [errors]
+          properties:
+            errors:
+              type: array
+              items:
+                type: object
+                required: [field, code, message]
+                properties:
+                  field: { type: string, example: 'variants[1].sku' }
+                  code: { type: string, example: SKU_TAKEN }
+                  message: { type: string, example: Ya es de iPhone 15 128 GB negro. }

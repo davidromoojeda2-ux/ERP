@@ -18,6 +18,10 @@
   --cobalto: #2D5BA6;
   --cobalto-suave: #DFE7F4;
   --anulada: #DDE2DF;
+  /* Colores de placa: identifican la categoría principal, nunca un estado */
+  --placa-petroleo: #146C78;
+  --placa-cobre: #8A5A33;
+  --placa-violeta: #68478D;
 
   --sans: 'Barlow', system-ui, sans-serif;
   --cond: 'Barlow Semi Condensed', 'Barlow', sans-serif;

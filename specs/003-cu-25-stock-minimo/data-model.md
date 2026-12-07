@@ -2,15 +2,17 @@
 
 Esquemas `inventory` y `notifications` (PostgreSQL, Flyway), más una vista publicada por `catalog` y la tabla de ShedLock en `platform`. Coincide con `docs/02` §2.4 y §14, que se ajusta en esta rama con lo nuevo de esta historia (`close_reason`, `inventory.warehouse`, `notifications.push_token`, `notifications.notification_delivery`, `catalog.product.status`). Las referencias a otros módulos son ids opacos sin clave foránea entre esquemas (ADR-009).
 
+> **Ajuste del 2026-12-07 (spec 004, R2):** el stock se cuenta por variante, así que los datos usan `variant_id` en lugar de `product_id`. Lo aprobado en `spec.md` no cambia: el «producto» que se ve en pantalla, como «Samsung Galaxy A55 5G 256 GB», es una variante.
+
 ## Requisitos previos (Sprint 3 a 5)
 
 | Tabla | Campos que usa esta historia | Si falta |
 |---|---|---|
 | `inventory.warehouse` | id, branch_id, name, kind (`TIENDA/DEPOSITO/SERVICIO_TECNICO/MERMAS`), active | Es del Sprint 5 (RF-INV-01); sin `kind` no hay RN-41: se coordina con esa historia |
-| `inventory.stock` | product_id, warehouse_id, on_hand, reserved, separated | Se agrega `separated integer NOT NULL DEFAULT 0 CHECK (separated >= 0)` |
-| `inventory.movement` | product_id, unit_id?, warehouse_id, type, occurred_at | Se agregan los índices de R15 |
-| `inventory.inventory_unit` | id, product_id, serial, imei1, warehouse_id, status | — |
-| `catalog.product` | id, sku, name, brand_id, category_id, tracking_mode, status (`ACTIVO/INACTIVO`) | Se publica la vista `catalog.v_product_ref` (R6) |
+| `inventory.stock` | variant_id, warehouse_id, on_hand, reserved, separated | Se agrega `separated integer NOT NULL DEFAULT 0 CHECK (separated >= 0)` |
+| `inventory.movement` | variant_id, unit_id?, warehouse_id, type, occurred_at | Se agregan los índices de R15 |
+| `inventory.inventory_unit` | id, variant_id, serial, imei1, warehouse_id, status | — |
+| `catalog.product` y `catalog.variant` | nombre, marca, categoría, tracking_mode y status del producto; id, sku y active de la variante | Se leen por la vista `catalog.v_variant_ref`, que publica la spec 004 (R6) |
 | `inventory.transfer` (RF-INV-06, Sprint 6) | origen, destino, estado (`SOLICITADA/EN_TRÁNSITO/RECIBIDA`) y cantidades por producto | Se coordina con la historia de transferencias; si mueve el stock en un solo paso dentro de la sucursal, `internal_transit_qty` vale 0 |
 | `platform.shedlock` | name, lock_until, locked_at, locked_by | Se crea con el esquema estándar de ShedLock |
 
@@ -18,7 +20,7 @@ Esquemas `inventory` y `notifications` (PostgreSQL, Flyway), más una vista publ
 
 | Campo | Tipo | Reglas |
 |---|---|---|
-| product_id | uuid | PK compuesta; producto activo al fijar el mínimo |
+| variant_id | uuid | PK compuesta; producto activo al fijar el mínimo |
 | branch_id | uuid | PK compuesta; sucursal con `stock_minimum:edit` del usuario |
 | min_qty | integer | `CHECK (min_qty >= 0)`; entero (CU-25-E4); 0 = sin avisos |
 | replenish | boolean | `true` por defecto; `false` al dejar de reponer (RN-42) |
@@ -39,7 +41,7 @@ Sin fila = "sin mínimo". No se borra: bajar a 0 conserva la fila y su historial
 | Campo | Tipo | Reglas |
 |---|---|---|
 | id | uuid (v7) | PK; `alertId` del evento y de la idempotencia del push |
-| product_id | uuid | |
+| variant_id | uuid | |
 | branch_id | uuid | |
 | available_at_open | integer | Disponible para el aviso al abrirse |
 | min_at_open | integer | Mínimo vigente al abrirse |
@@ -47,7 +49,7 @@ Sin fila = "sin mínimo". No se borra: bajar a 0 conserva la fila y su historial
 | closed_at | timestamptz nullable | `NULL` mientras está abierto |
 | close_reason | varchar(20) nullable | `ABOVE_MINIMUM`, `MINIMUM_ZERO`, `REPLENISHMENT_STOPPED`, `PRODUCT_INACTIVE`; obligatorio si `closed_at` no es nulo |
 
-Índices: único parcial `(product_id, branch_id) WHERE closed_at IS NULL` (un aviso abierto por producto y sucursal, RN-41); `(branch_id, opened_at) WHERE closed_at IS NULL` para el listado "Stock bajo" y el resumen. `CHECK ((closed_at IS NULL) = (close_reason IS NULL))`. Se conserva todo el historial (FR-015). Sin `version`: solo lo cambian `EvaluateLowStock` y los casos de uso que cierran avisos, siempre bajo el bloqueo de la fila del mínimo (research R4) y con `UPDATE … WHERE closed_at IS NULL`.
+Índices: único parcial `(variant_id, branch_id) WHERE closed_at IS NULL` (un aviso abierto por producto y sucursal, RN-41); `(branch_id, opened_at) WHERE closed_at IS NULL` para el listado "Stock bajo" y el resumen. `CHECK ((closed_at IS NULL) = (close_reason IS NULL))`. Se conserva todo el historial (FR-015). Sin `version`: solo lo cambian `EvaluateLowStock` y los casos de uso que cierran avisos, siempre bajo el bloqueo de la fila del mínimo (research R4) y con `UPDATE … WHERE closed_at IS NULL`.
 
 ### Transiciones
 
@@ -67,7 +69,7 @@ Sin conexión: la app no evalúa avisos; las operaciones de contingencia mueven 
 
 | Columna | Cálculo |
 |---|---|
-| product_id, branch_id | Agrupado por producto y sucursal del almacén |
+| variant_id, branch_id | Agrupado por producto y sucursal del almacén |
 | store_qty | Σ `on_hand` de almacenes `TIENDA` |
 | deposit_qty | Σ `on_hand` de almacenes `DEPOSITO` |
 | separated_qty | Σ `separated` de almacenes `TIENDA` y `DEPOSITO` |
@@ -77,19 +79,19 @@ Sin conexión: la app no evalúa avisos; las operaciones de contingencia mueven 
 | excluded_shrinkage_qty | Σ `on_hand` de almacenes `MERMAS` (solo para el panel) |
 | reserved_qty | Σ `reserved` de almacenes `TIENDA` y `DEPOSITO` (solo para el panel; no cuenta, CU-25-E11) |
 
-No se guarda. Solo almacenes activos. Un producto sin filas de stock en la sucursal tiene disponible 0. Se apoya en el índice de `inventory.stock (warehouse_id, product_id)`.
+No se guarda. Solo almacenes activos. Un producto sin filas de stock en la sucursal tiene disponible 0. Se apoya en el índice de `inventory.stock (warehouse_id, variant_id)`.
 
-## Vista publicada `catalog.v_product_ref`
+## Vista publicada `catalog.v_variant_ref`
 
-id, sku, name, brand_id, brand_name, category_id, category_name, tracking_mode, active. La usan los listados de `inventory` para filtrar, buscar (trigramas sobre `name` y `sku`, ADR-009) y ordenar.
+variant_id, sku, name, brand_id, brand_name, category_id, category_name, tracking_mode, active (columnas completas en la spec 004). La usan los listados de `inventory` para filtrar, buscar (trigramas sobre `name` y `sku`, ADR-009) y ordenar.
 
 ## Función `inventory.fn_stale_stock(branch_id, min_days, warehouse_id?, q?)`
 
-Devuelve filas `product_id, unit_id?, serial?, imei?, warehouse_id, qty, last_movement_at, last_movement_type, idle_days`:
+Devuelve filas `variant_id, unit_id?, serial?, imei?, warehouse_id, qty, last_movement_at, last_movement_type, idle_days`:
 - unidades serializadas en almacenes de la sucursal (estado distinto de `VENDIDO` y `BAJA`) cuyo último movimiento es anterior a hoy − `min_days` (America/Lima); una fila por unidad;
 - productos sin serie: `on_hand` por almacén cuando el último movimiento de ese producto en ese almacén es anterior al plazo; una fila por producto y almacén.
 
-`q` busca por nombre, SKU, serie o IMEI. Índices nuevos: `movement (unit_id, occurred_at DESC) WHERE unit_id IS NOT NULL` y `movement (product_id, warehouse_id, occurred_at DESC)`.
+`q` busca por nombre, SKU, serie o IMEI. Índices nuevos: `movement (unit_id, occurred_at DESC) WHERE unit_id IS NOT NULL` y `movement (variant_id, warehouse_id, occurred_at DESC)`.
 
 ## PushToken (`notifications.push_token`)
 

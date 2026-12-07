@@ -39,10 +39,10 @@ paths:
               schema: { $ref: '#/components/schemas/StockMinimumPage' }
         '404':
           $ref: '#/components/responses/BranchNotFound'
-  /inventory/branches/{branchId}/stock-minimums/{productId}:
+  /inventory/branches/{branchId}/stock-minimums/{variantId}:
     parameters:
       - $ref: '#/components/parameters/BranchId'
-      - $ref: '#/components/parameters/ProductId'
+      - $ref: '#/components/parameters/VariantId'
     get:
       operationId: getStockMinimum
       summary: Detalle del panel lateral con el desglose del disponible para el aviso (FR-003, CU-25-E13).
@@ -98,10 +98,10 @@ paths:
               schema: { $ref: '#/components/schemas/ValidationProblem' }
         '428':
           $ref: '#/components/responses/PreconditionRequired'
-  /inventory/branches/{branchId}/stock-minimums/{productId}/stop-replenishment:
+  /inventory/branches/{branchId}/stock-minimums/{variantId}/stop-replenishment:
     parameters:
       - $ref: '#/components/parameters/BranchId'
-      - $ref: '#/components/parameters/ProductId'
+      - $ref: '#/components/parameters/VariantId'
     post:
       operationId: stopReplenishment
       summary: Deja de reponer el producto en la sucursal y cierra su aviso abierto (FR-011, RN-42, CU-25-E26, E27, E29).
@@ -140,10 +140,10 @@ paths:
               schema: { $ref: '#/components/schemas/ValidationProblem' }
         '428':
           $ref: '#/components/responses/PreconditionRequired'
-  /inventory/branches/{branchId}/stock-minimums/{productId}/resume-replenishment:
+  /inventory/branches/{branchId}/stock-minimums/{variantId}/resume-replenishment:
     parameters:
       - $ref: '#/components/parameters/BranchId'
-      - $ref: '#/components/parameters/ProductId'
+      - $ref: '#/components/parameters/VariantId'
     post:
       operationId: resumeReplenishment
       summary: Reanuda la reposición y evalúa el aviso en ese momento (FR-011, CU-25-E28).
@@ -221,8 +221,8 @@ components:
   parameters:
     BranchId:
       { name: branchId, in: path, required: true, schema: { type: string, format: uuid } }
-    ProductId:
-      { name: productId, in: path, required: true, schema: { type: string, format: uuid } }
+    VariantId:
+      { name: variantId, in: path, required: true, schema: { type: string, format: uuid } }
     IfMatch:
       name: If-Match
       in: header
@@ -248,14 +248,14 @@ components:
   schemas:
     ProductRef:
       type: object
-      required: [productId, sku, name, trackingMode]
+      required: [variantId, sku, name, trackingMode]
       properties:
-        productId: { type: string, format: uuid }
+        variantId: { type: string, format: uuid }
         sku: { type: string, example: SM-A556-256 }
         name: { type: string, example: Samsung Galaxy A55 5G 256 GB }
         brandName: { type: [string, 'null'], example: Samsung }
         categoryName: { type: [string, 'null'], example: Celulares }
-        trackingMode: { type: string, enum: [NONE, SERIAL, IMEI] }
+        trackingMode: { type: string, enum: [NONE, SERIAL, IMEI, DUAL_IMEI] }
     UserRef:
       type: object
       required: [userId, displayName]

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>Web, Perfiles y permisos (v2)</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="admin.css">
+<link rel="stylesheet" href="perfiles.css">
+<!--
+  Prototipo de CU-19 (RF-SEC-03, 05, 15 a 20; RN-23 a RN-28; ADR-014), Sprint 3. Administración › Perfiles y permisos.
+  Se edita un módulo por vez: primero el nivel (sin acceso, solo ver, todo) y, si hace falta, cada acción con su
+  interruptor. Los límites por monto aparecen en el módulo donde se usan.
+  Amarillo = cambio sin guardar que se gana; rojo = cambio sin guardar que se pierde.
+  Las salvaguardas se muestran aquí, pero las decide el servidor (RNF-29).
+-->
+<script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+</head>
+<body>
+<div class="screen screen--web">
+  <nav class="rail" id="riel" aria-label="Módulos"></nav>
+
+  <main class="main">
+    <section class="pane pane--lista" aria-label="Perfiles">
+      <header class="head"><h1>Perfiles y permisos</h1>
+        <label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--tinta)" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="sr">Buscar perfil</span><input id="q" type="search" placeholder="Busca un perfil o un módulo" autocomplete="off"></label>
+        <button class="btn btn--pri" type="button" data-abrir="nuevo">Crear perfil</button>
+      </header>
+      <nav class="tabs" aria-label="Secciones"></nav>
+      <section class="table t-perf" aria-label="Lista de perfiles">
+        <div class="table__row table__row--head"><span>Perfil</span><span>Entra a</span><span class="num-r">Usuarios</span><span>Activo</span></div>
+        <div id="filas"></div>
+      </section>
+      <footer class="foot" id="pie"></footer>
+    </section>
+
+    <section class="pane pane--editar" aria-label="Editar perfil">
+      <div class="crumb"><a href="?vista=lista">Perfiles y permisos</a><span>/</span><span id="miga"></span></div>
+      <header class="head"><h1 id="ed-n"></h1><span id="ed-act"></span>
+        <div class="head__acts"><button class="btn btn--sec btn--sm" type="button" id="vercomo">Ver como este perfil</button><button class="btn btn--sec btn--sm" type="button" id="ed-hist">Historial</button><button class="btn btn--sec btn--sm" type="button" data-abrir="nuevo">Duplicar</button></div>
+      </header>
+      <div class="avisos" id="avisos"></div>
+      <div class="body">
+        <nav class="mods" id="mods" aria-label="Módulos del perfil"></nav>
+        <section class="det" id="det" aria-label="Permisos del módulo"></section>
+      </div>
+      <footer class="barra"><p id="cambios" aria-live="polite"></p><button class="btn btn--sec" type="button" id="descartar">Descartar</button><button class="btn btn--pri" type="button" id="revisar">Revisar cambios</button></footer>
+    </section>
+
+    <section class="pane pane--comparar" aria-label="Comparar perfiles">
+      <header class="head"><h1>Perfiles y permisos</h1></header>
+      <nav class="tabs" aria-label="Secciones"></nav>
+      <div class="comp">
+        <label class="campo"><span class="campo__label">Perfil</span><span class="sel"><select id="c-a"></select></span></label>
+        <label class="campo"><span class="campo__label">Comparar con</span><span class="sel"><select id="c-b"></select></span></label>
+        <label class="perm"><span>Solo diferencias</span><input class="tog" type="checkbox" role="switch" id="c-dif" checked></label>
+      </div>
+      <section class="table t-comp" aria-label="Comparación"><div class="table__row table__row--head"><span>Módulo</span><span>Acción o límite</span><span id="c-ha"></span><span id="c-hb"></span></div><div id="c-filas"></div></section>
+      <footer class="foot" id="c-res"></footer>
+    </section>
+
+    <section class="pane pane--designados" aria-label="Designados">
+      <header class="head"><h1>Perfiles y permisos</h1><div class="head__acts"><button class="btn btn--pri" type="button" data-abrir="designar">Designar a alguien</button></div></header>
+      <nav class="tabs" aria-label="Secciones"></nav>
+      <section class="table t-des" aria-label="Usuarios designados">
+        <div class="table__row table__row--head"><span>Usuario</span><span>Sucursal</span><span>Puede</span><span>Desde</span><span>Activo</span></div>
+        <div class="table__row"><div class="cell-main">Ana Torres</div><div class="cell">Miraflores</div><div class="cell">Crear, editar y asignar perfiles</div><div class="cell">16/02/2027</div><input class="tog" type="checkbox" role="switch" aria-label="Designación de Ana Torres" data-designada checked></div>
+      </section>
+      <footer class="foot">Solo pueden dar los permisos que ya tienen.</footer>
+    </section>
+
+    <section class="pane pane--historial" aria-label="Historial">
+      <header class="head"><h1>Perfiles y permisos</h1><div class="head__acts"><label class="sel" style="width:290px"><span class="sr">Perfil</span><select id="h-perfil"></select></label></div></header>
+      <nav class="tabs" aria-label="Secciones"></nav>
+      <section class="table t-hist" aria-label="Cambios de perfiles"><div class="table__row table__row--head"><span>Cuándo</span><span>Quién</span><span>Perfil o usuario</span><span>Qué cambió</span><span>Motivo</span></div><div id="h-filas"></div></section>
+      <footer class="foot" id="h-pie"></footer>
+    </section>
+
+    <section class="pane pane--vercomo" aria-label="Ver como este perfil">
+      <div class="tira"><span id="vc-t"></span><button class="btn btn--sec btn--sm" type="button" id="vc-salir">Salir</button></div>
+      <div class="vista" id="vc"></div>
+    </section>
+  </main>
+
+  <div class="scrim" id="dlg" hidden></div>
+</div>
+
+<nav class="proto" aria-label="Vistas del prototipo"><b>Vistas del prototipo (CU-19, Sprint 3)</b><div id="proto-links"></div></nav>
+
+<script src="admin.js"></script>
+<script src="perfiles.js"></script>
+</body>
+</html>

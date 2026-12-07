@@ -19,7 +19,7 @@ Fase 0 de `/speckit-plan`. Cada punto: decisión, por qué y alternativas. Base:
 - **Límite global entre cajas:** decidido el 2026-12-05 por la persona responsable del proyecto (ADR-012) y agregado primero a la spec (FR-015). Ver R7.
 
 ## R4. Huella del carrito (`saleDraftHash`)
-- **Decisión:** SHA-256 en base64url sobre JSON canónico RFC 8785 (JCS) con: `cartId`, `deviceId`, moneda, y por línea `productId`, `unitId` (si es serializado), cantidad, precio unitario, descuento; más el total. App y servidor calculan la huella con la misma librería JVM de JCS y un vector de prueba compartido en `contracts/`.
+- **Decisión:** SHA-256 en base64url sobre JSON canónico RFC 8785 (JCS) con: `cartId`, `deviceId`, moneda, y por línea `variantId`, `unitId` (si es serializado), cantidad, precio unitario, descuento; más el total. App y servidor calculan la huella con la misma librería JVM de JCS y un vector de prueba compartido en `contracts/`.
 - **Por qué:** cualquier cambio de ítem, cantidad, precio o descuento cambia la huella (CU-17-E12); el servidor la recalcula desde `POST /sales` y no confía en la que envía la app.
 - **Alternativas:** hash de una serialización propia (frágil entre Kotlin y Java); comparar el carrito campo por campo en el servidor (más código y más errores).
 

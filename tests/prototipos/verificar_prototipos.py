@@ -17,6 +17,7 @@ import os
 import re
 import sys
 import threading
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
@@ -68,6 +69,36 @@ VISTAS_STOCK = (
 )
 PANTALLAS.update({f"web-stock-minimo.html?vista={v}": (1440, 900) for v in VISTAS_STOCK})
 
+# Acceso, usuarios, perfiles y autorizaciones (CU-08, CU-09 y CU-19), con ?vista=
+VISTAS_ACCESO = {
+    "web-acceso.html": ((1440, 900), (
+        "login", "login-error", "login-bloqueado", "recuperar", "recuperar-enviado", "contrasena-nueva",
+        "mfa-configurar", "mfa-codigo", "mfa-error", "sesion-vencida", "sin-acceso", "sin-perfil")),
+    "web-perfiles.html": ((1440, 900), (
+        "lista", "nuevo", "editar", "editar-separacion", "editar-sensible", "editar-conflicto", "editar-rechazo",
+        "editar-designada", "resumen", "ver-como", "desactivar", "comparar", "designados", "designar", "historial")),
+    "web-usuarios.html": ((1440, 900), (
+        "usuarios", "usuario-bloqueado", "usuario-nuevo", "usuario-creado", "usuario-asignar", "usuario-celular",
+        "usuario-historial", "usuario-baja", "dispositivos", "dispositivo-nuevo", "dispositivo-codigo", "dispositivo-quitar")),
+    "web-mi-cuenta.html": ((1440, 900), ("cuenta", "contrasena", "pin", "celular")),
+    "app-acceso.html": ((412, 915), (
+        "registrar", "registrar-error", "por-aprobar", "inicio", "login", "crear-pin", "crear-pin-error",
+        "pin-bloqueado", "mi-cuenta", "sin-acceso")),
+    "pos-autorizacion.html": ((1280, 800), (
+        "autorizar", "pin-incorrecto", "limite-insuficiente", "autorizado", "contingencia")),
+}
+PANTALLAS.update({f"{a}?vista={v}": tam for a, (tam, vistas) in VISTAS_ACCESO.items() for v in vistas})
+
+VISTAS_CATALOGO = (
+    "lista", "lista-sin-resultados", "lista-vacia", "lista-comprador", "lista-consulta", "lista-eliminados", "desactivar",
+    "nuevo", "nuevo-datos", "nuevo-variantes", "nuevo-valor", "nuevo-precios", "nuevo-fotos", "nuevo-listo", "nuevo-sin-precio",
+    "editar", "editar-variantes", "editar-dato-nuevo", "editar-errores", "editar-precios", "editar-ganancia", "editar-stock", "editar-garantia",
+    "editar-fotos", "editar-cambios", "editar-comprador", "editar-conflicto", "eliminar",
+    "precios", "precios-ganancia", "precios-porcentaje", "precios-aplicado", "precios-cambio", "precios-sin-cambio", "precios-lista",
+    "categorias", "categoria-nueva", "categoria-dato", "marcas", "garantias", "garantia-editar",
+    "importar", "importar-revision", "importar-listo", "importar-comprador", "importar-comprador-listo")
+PANTALLAS.update({f"web-catalogo.html?vista={v}": (1440, 900) for v in VISTAS_CATALOGO})
+
 # Acciones de campaña por estado para un perfil con todos los permisos campaign:* (data-model.md, transiciones)
 ACCIONES_CAMPANA = {
     "BORRADOR": {"ACTIVATE", "EDIT", "DELETE"},
@@ -78,6 +109,9 @@ ACCIONES_CAMPANA = {
 
 # Reglas de texto de la dirección visual v2 (docs/04-direccion-visual-v2.md, principio 5)
 PROHIBIDOS = {"·": "punto medio para unir metadatos", "→": "flecha", "←": "flecha", "↗": "flecha", "⟶": "flecha"}
+
+# En acceso y permisos se usan palabras de la tienda, no técnicas
+TECNICAS = re.compile(r"\b(MFA|TOTP|revoc\w*|huella del equipo|sincroniz\w*|contingencia)\b", re.I)
 
 # Hosts externos que se ignoran si fallan (las pruebas pueden correr sin internet)
 EXTERNOS_TOLERADOS = ("fonts.googleapis.com", "fonts.gstatic.com", "mcp.figma.com")
@@ -245,6 +279,412 @@ def verificar_stock(page, fallas):
                 fallas.append(f"fila con último movimiento {fila.get_attribute('data-ultimo')}: {fila.get_attribute('data-dias')} días, plazo {plazo} (FR-012)")
 
 
+def verificar_acceso(page, fallas):
+    """Acceso y permisos: ingreso (CU-08), autorización de supervisor (CU-09) y perfiles (CU-19)."""
+    archivo = urlsplit(page.url).path.rsplit("/", 1)[-1]
+    if archivo not in VISTAS_ACCESO:
+        return
+    pedida = parse_qs(urlsplit(page.url).query)["vista"][0]
+    vista = page.locator(".screen").get_attribute("data-vista")
+    if vista != pedida:
+        fallas.append(f"se abrió la vista {vista}, se pidió {pedida}")
+    cortados = page.evaluate("""() => [...document.querySelectorAll('.screen .side, .screen .table, .screen .mods, .screen .det, .screen .cuenta__izq')]
+        .filter((el) => el.offsetParent && el.scrollHeight > el.clientHeight + 1)
+        .map((el) => `${el.className} (${el.scrollHeight - el.clientHeight}px)`)""")
+    fallas += [f"contenido cortado en {c}" for c in cortados]
+    tecnicas = TECNICAS.findall(page.locator(".screen").inner_text())
+    if tecnicas:
+        fallas.append(f"usa palabras técnicas: {sorted(set(tecnicas))}")
+    if archivo == "web-acceso.html":
+        marcas = [r.get_attribute("data-marcas") for r in page.locator(".tiempo:visible").all()]
+        esperado = ["30"] if vista in ("mfa-codigo", "mfa-error", "sesion-vencida") else []
+        if marcas != esperado:
+            fallas.append(f"regla de tiempo con marcas {marcas}, se espera {esperado} (30 s del código, 30 min de sesión)")
+        if vista == "contrasena-nueva":
+            for clave, vale in (("gato-27", False), ("gatos-27", True)):
+                page.fill("#n1", clave)
+                page.fill("#n2", clave)
+                if page.locator("#n-ok").is_enabled() != vale:
+                    fallas.append(f"contraseña de {len(clave)} caracteres: se espera {'aceptarla' if vale else 'rechazarla'} (mínimo 8, RF-SEC-09)")
+            page.fill("#n2", "")
+        if vista in ("sin-acceso", "sin-perfil"):
+            if page.locator(".screen .table:visible").count():
+                fallas.append("la pantalla sin acceso muestra datos (RF-SEC-16)")
+            menu = page.locator("#riel .rail__item").all_inner_texts()
+            esperado = ["Inicio", "Inventario", "Compras"] if vista == "sin-acceso" else []
+            if menu != esperado:
+                fallas.append(f"menú {menu}, se espera {esperado} (RN-23)")
+    if archivo == "web-perfiles.html" and page.locator(".screen").get_attribute("data-pane") == "editar":
+        verificar_editor_perfil(page, vista, fallas)
+    if vista == "ver-como":
+        verificar_ver_como(page, fallas)
+    for pagina, selector in (("lista", '[data-activo="cajero"]'), ("usuarios", "[data-cuenta]"), ("dispositivo-quitar", "[data-equipo]")):
+        if vista == pagina:
+            verificar_apagado(page, selector, fallas)
+    if vista in ("contrasena", "pin"):
+        verificar_mi_cuenta(page, vista, fallas)
+    if vista == "cuenta" and page.locator("#codigo").is_enabled():
+        fallas.append("se puede apagar el código del celular que el perfil exige (RF-SEC-02)")
+    if archivo == "pos-autorizacion.html":
+        pct, limite = (int(page.locator(".screen").get_attribute(a)) for a in ("data-pct", "data-limite"))
+        if page.locator(".pinpad .key").count() and pct > limite:
+            fallas.append(f"pide PIN a quien solo autoriza {limite} % para un descuento de {pct} % (RF-SEC-05)")
+        if page.locator(".pay__go").is_enabled() != (vista == "autorizado"):
+            fallas.append("Cobrar debe habilitarse solo con el descuento autorizado (CU-09)")
+
+
+def verificar_editor_perfil(page, vista, fallas):
+    """Editor por módulo: separación de funciones, delegación, resumen, niveles y regla de Ver. Deja la página como estaba."""
+    marcado = lambda k: page.evaluate("(k) => P.has(k)", k)
+    choca = any(marcado(a) and marcado(b) for a, b in (
+        ("compras.crear", "compras.aprobar"), ("inventario.crear", "inventario.aprobar"), ("personal.preparar", "personal.aprobar")))
+    if bool(page.locator("[data-choque]").count()) != choca:
+        fallas.append("el aviso de separación de funciones no corresponde a los permisos marcados (RN-26)")
+    if vista == "editar-designada":
+        demas = []
+        for modulo in page.locator("[data-sel]").evaluate_all("(xs) => xs.map((x) => x.dataset.sel)"):
+            page.locator(f'[data-sel="{modulo}"]').click()
+            demas += page.evaluate("""() => [...document.querySelectorAll('.tog[data-k]:enabled')].map((e) => e.dataset.k)
+                .filter((k) => !MIOS.has(k) || k.startsWith('perfiles.'))""")
+            for nivel in page.locator("[data-nivel]:enabled").evaluate_all("(xs) => xs.map((x) => x.dataset.nivel)"):
+                antes = page.evaluate("() => [...P]")
+                page.locator(f'[data-nivel="{nivel}"]').click()
+                demas += page.evaluate("(antes) => [...P].filter((k) => !antes.includes(k) && !MIOS.has(k))", antes)
+                page.evaluate("(antes) => { P = new Set(antes); pintarEditor(); }", antes)
+        page.locator('[data-sel="ventas"]').click()
+        if demas:
+            fallas.append(f"la persona designada puede dar permisos que no tiene o designar: {demas} (RN-28)")
+        if page.locator(".screen [data-activo]").is_enabled():
+            fallas.append("la persona designada puede desactivar un perfil sin ese permiso (RN-28)")
+    if vista == "resumen":
+        cambios = page.evaluate("() => ganados().length + perdidos().length + limCambiados().length")
+        if page.locator("[data-cambio]").count() != cambios:
+            fallas.append(f"el resumen lista {page.locator('[data-cambio]').count()} cambios, hay {cambios} (RF-SEC-17)")
+    if vista == "editar":
+        page.locator('[data-sel="servicio"]').click()
+        page.locator('[data-k="servicio.crear"]').check()
+        if not page.locator('[data-k="servicio.ver"]').is_checked():
+            fallas.append("marcar Crear no marca Ver (RN-24)")
+        page.locator('[data-k="servicio.ver"]').uncheck()
+        if marcado("servicio.crear"):
+            fallas.append("quitar Ver deja otras acciones marcadas (RN-24)")
+        for nivel, cuantos in (("todo", page.locator(".tog[data-k]").count()), ("ver", 1), ("nada", 0)):
+            page.locator(f'[data-nivel="{nivel}"]').click()
+            if page.locator(".tog[data-k]:checked").count() != cuantos:
+                fallas.append(f"el nivel {nivel} no deja {cuantos} acciones marcadas (RF-SEC-19)")
+        page.locator('[data-sel="ventas"]').click()
+
+
+def verificar_ver_como(page, fallas):
+    """El menú y los botones de la vista previa son los del perfil, con los cambios sin guardar (RF-SEC-19)."""
+    menu = page.locator("#riel [data-mod]").evaluate_all("(xs) => xs.map((x) => x.dataset.mod)")
+    if menu != page.evaluate("() => modulosDe(P).map((m) => m.id)"):
+        fallas.append(f"ver como este perfil muestra un menú distinto al del perfil: {menu}")
+    for modulo in menu:
+        page.locator(f'#riel [data-mod="{modulo}"]').click()
+        botones = page.locator("[data-boton]").all_inner_texts()
+        esperado = page.evaluate("(id) => todas(MOD[id]).filter((a) => a !== 'ver' && P.has(`${id}.${a}`)).map((a) => textoAccion(MOD[id], a))", modulo)
+        if botones != esperado:
+            fallas.append(f"ver como este perfil, {modulo}: botones {botones}, se esperan {esperado}")
+    page.locator('#riel [data-mod="clientes"]').click()
+
+
+def verificar_apagado(page, selector, fallas):
+    """Apagar un perfil, un usuario o un equipo pide motivo: el interruptor sigue encendido y no se puede confirmar sin él."""
+    if page.locator("#dlg").is_visible():
+        page.locator("#dlg [data-cerrar]").click()
+        abierto = True
+    else:
+        abierto = False
+    page.locator(selector).click()
+    if not page.locator(selector).is_checked() or page.locator("#dlg [data-ok]").is_enabled():
+        fallas.append(f"{selector} se apaga sin motivo (RF-SEC-17)")
+    if not abierto:
+        page.locator("#dlg [data-cerrar]").click()
+
+
+def verificar_mi_cuenta(page, vista, fallas):
+    """Mi cuenta: contraseña de 8 o más y PIN de 6 números que no sean seguidos ni repetidos (RF-SEC-09, RF-SEC-21)."""
+    casos = {"contrasena": (("gato-27", False), ("gatos-27", True), ("atorres-27", False)),
+             "pin": (("123456", False), ("777777", False), ("40817", False), ("408172", True))}[vista]
+    page.fill("#c0", "actual")
+    for valor, vale in casos:
+        page.fill("#c1", valor)
+        page.fill("#c2", valor)
+        if page.locator("#dlg [data-ok]").is_enabled() != vale:
+            fallas.append(f"{vista} «{valor}»: se espera {'aceptar' if vale else 'rechazar'}")
+    for campo in ("#c0", "#c1", "#c2"):
+        page.fill(campo, "")
+
+
+def verificar_catalogo(page, fallas):
+    """Catálogo (RF-CAT-01 a 12): etiqueta, códigos de barras, precios, ganancia, garantías, importación y permisos."""
+    if "web-catalogo.html" not in page.url:
+        return
+    vista = page.locator(".screen").get_attribute("data-vista")
+    if vista != parse_qs(urlsplit(page.url).query)["vista"][0]:
+        fallas.append(f"se abrió la vista {vista}")
+    fallas += [f"contenido cortado en {c}" for c in page.evaluate(
+        """() => [...document.querySelectorAll('.screen .side, .screen .table, .screen .det, .screen .arbol, .screen .lado, .screen .nada')]
+        .filter((el) => el.offsetParent && (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1)).map((el) => el.className)""")]
+    chicos = page.evaluate("""() => [...document.querySelectorAll('.main *, #dlg *')].filter((el) => el.offsetParent && !el.closest('.sr')
+        && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(el).fontSize) < 15)
+        .map((el) => el.textContent.trim())""")
+    fallas += [f"texto de menos de 15 px: «{t}»" for t in chicos[:5]]
+    textos = page.locator(".screen").inner_text()
+    if TECNICAS.search(textos) or re.search(r"\b(SKU|EAN|undefined|NaN|null)\b", textos):
+        fallas.append("usa palabras técnicas o un dato sin valor")
+    for etiqueta in page.locator("[data-etiqueta]:visible").all():
+        codigo = etiqueta.locator(".etq__c span").first.inner_text()
+        publico = page.evaluate("(c) => [...(cfg.pane === 'editar' ? D.v : []), ...PRODUCTOS.flatMap((p) => p.v)].find((v) => v.sku === c)?.pub", codigo)
+        if not publico:
+            if etiqueta.locator(".etq__p").inner_text() != "Sin precio":
+                fallas.append(f"la etiqueta de {codigo} sin precio no lo dice")
+        elif codigo and round(soles(etiqueta.locator(".etq__p").inner_text()) * 100) != publico:
+            fallas.append(f"la etiqueta de {codigo} no muestra el precio Público (RF-CAT-05)")
+    if vista == "lista":
+        malos = [e for e in page.evaluate("() => PRODUCTOS.flatMap((p) => p.v.map((v) => v.ean))")
+                 if len(e) != 13 or sum(int(d) * (3 if i % 2 else 1) for i, d in enumerate(e)) % 10]
+        if malos:
+            fallas.append(f"códigos de barras con dígito de control incorrecto: {malos}")
+        for texto, esperado in (("2001000316762", "IP15-256-AZ"), ("IP15-256-NG", "IP15-256-NG"), ("iphone azul", "IP15-128-AZ")):
+            page.fill("#q", texto)
+            if page.locator("#filas .fila").count() != 1 or esperado not in page.locator("#filas").inner_text():
+                fallas.append(f"buscar «{texto}» no encuentra solo {esperado} (RF-CAT-08)")
+        page.fill("#q", "")
+        for producto, meses in (("ta800", 6), ("magsafe", 12), ("a55", 12), ("cable", 3), ("go4", 6)):
+            tienda = page.evaluate("(id) => garantiaDe(PRODUCTOS.find((p) => p.id === id)).tienda", producto)
+            if tienda != meses:
+                fallas.append(f"garantía de {producto}: {tienda} meses, se esperan {meses} (producto, marca, categoría)")
+        page.locator('[data-activo="ip15"]').click()
+        if not page.locator('[data-activo="ip15"]').is_checked() or not page.locator("#dlg").is_visible():
+            fallas.append("un producto se desactiva sin confirmar")
+        else:
+            page.locator("#dlg [data-cerrar]").click()
+    if vista in ("desactivar", "garantia-editar", "precios-lista", "eliminar"):
+        if not page.locator("#dlg [data-porque]").is_visible() or not page.locator("#dlg [data-ok]").is_enabled():
+            fallas.append("el motivo debe ofrecerse y ser opcional (RF-CAT-12)")
+    if vista == "lista-comprador":
+        if page.locator(".pane--lista .tabs a").all_inner_texts() != ["Productos", "Categorías", "Marcas"] or page.get_by_text("Dar permisos").count():
+            fallas.append("el Comprador ve precios, garantías o permisos sin esa facultad (RN-23)")
+        page.locator("#f-ina").check()
+        if page.locator("[data-eliminado]").count() or page.locator('[data-activo="s24"]').count() != 1:
+            fallas.append("el Comprador ve los eliminados sin esa facultad, o no ve los inactivos (RF-CAT-E38)")
+    if vista == "lista-eliminados":
+        verificar_eliminados(page, fallas)
+    if vista == "nuevo-valor":
+        verificar_valor_nuevo(page, fallas)
+    if vista == "editar-dato-nuevo":
+        verificar_dato_con_stock(page, fallas)
+    if vista == "categoria-dato":
+        verificar_dato_nuevo(page, fallas)
+    if vista == "editar-comprador":
+        if page.locator("#det input").count() or re.search("costo|ganas", page.locator("#det").inner_text(), re.I):
+            fallas.append("el Comprador edita precios o ve costos sin esa facultad (RF-CAT-11)")
+    if vista == "editar-stock":
+        for fila in page.locator("[data-st]").all():
+            *tiendas, total = (int(n) for n in fila.locator(".uni").all_inner_texts())
+            if sum(tiendas) != total:
+                fallas.append(f"stock por tienda {tiendas} no suma {total}")
+    if vista == "nuevo":
+        verificar_pasos(page, fallas)
+    if vista == "garantias":
+        page.locator('[data-alarga="g2"]').click()
+        if not page.locator('[data-alarga="g2"]').is_checked() or not page.locator("#dlg [data-porque]").is_visible():
+            fallas.append("la garantía cambia desde la lista sin confirmar")
+        else:
+            page.locator("#dlg [data-cerrar]").click()
+    if vista == "lista-consulta":
+        editar = page.locator(".main .tog:visible:not(#f-ina), .main [data-pide]:visible, .main [data-ficha]:visible, .main .btn--pri:visible").count()
+        if editar or page.locator(".pane--lista .tabs a").all_inner_texts() != ["Productos"]:
+            fallas.append("quien solo consulta ve controles para editar (RN-23)")
+    if vista == "editar":
+        if page.locator("#guardar").is_enabled():
+            fallas.append("se puede guardar sin cambios")
+        page.locator('[data-parte="variantes"]').click()
+        azul = page.locator('[data-eje="color"][data-val="Azul"]')
+        azul.uncheck()
+        if page.locator("[data-var]").count() != 4 or page.locator("[data-va]:checked").count() != 2:
+            fallas.append("quitar un color debe apagar sus variantes, no borrarlas (RN-27)")
+        azul.check()
+        if page.locator("[data-va]:checked").count() != 4 or page.locator("#cambios").inner_text() != "Sin cambios":
+            fallas.append("volver a encender un color no devuelve sus variantes")
+        page.locator('[data-parte="precios"]').click()
+        page.fill('[data-v="0.pub"]', "3 450.50")
+        if soles(page.locator(".etq__p").inner_text()) != 3450.5:
+            fallas.append("la etiqueta no cambia al escribir el precio")
+        page.locator("#descartar").click()
+        page.locator('[data-parte="datos"]').click()
+    if vista == "editar-errores" and (page.locator("#det .error:visible").count() != 3 or page.locator("#guardar").is_enabled()):
+        fallas.append("los códigos repetidos o inválidos deben avisar junto al campo e impedir guardar (RNF-29)")
+    if vista == "precios":
+        cambio = Decimal(page.evaluate("() => CAMBIO")) / 1000
+        for campo in page.locator('[data-pre$=".may"]').all():
+            dolares = Decimal(re.sub(r"\s", "", campo.input_value()))
+            esperado = (dolares * cambio * Decimal("1.18")).quantize(Decimal("0.01"), ROUND_HALF_UP)
+            visto = campo.evaluate("(el) => el.nextElementSibling.textContent")
+            if not dolares:
+                continue
+            if Decimal(re.sub(r"[^\d.]", "", visto)) != esperado:
+                fallas.append(f"US$ {dolares} a {cambio} con IGV es S/ {esperado}, se muestra {visto} (RN-12)")
+        if page.locator("#p-filas .table__row").first.locator(".in--falta").count() != 1:
+            fallas.append("el producto que espera su precio no aparece primero")
+        campo = page.locator('[data-pre="1.pub"]')
+        for valor, vale in (("3 550.00", True), ("caro", False), ("0", False), ("3 599.00", False)):
+            campo.fill(valor)
+            if page.locator("#p-guardar").is_enabled() != vale:
+                fallas.append(f"precio «{valor}»: se espera {'poder' if vale else 'no poder'} guardar")
+    if vista in ("precios-ganancia", "precios-aplicado"):
+        cambio = Decimal(page.evaluate("() => CAMBIO")) / 1000
+        for campo in page.locator("[data-pre]").all():
+            i, lista = campo.get_attribute("data-pre").split(".")
+            costo = Decimal(page.evaluate("(i) => TODAS[i].v.costo", int(i))) / 100
+            precio = Decimal(re.sub(r"\s", "", campo.input_value()))
+            if not costo or not precio:
+                continue
+            neto = precio * cambio if lista == "may" else precio / Decimal("1.18")
+            gana = neto.quantize(Decimal("0.01"), ROUND_HALF_UP) - costo
+            esperado = f"{'Ganas' if gana >= 0 else 'Pierdes'} S/ {abs(gana):.2f}"
+            visto = campo.evaluate("(el) => el.nextElementSibling.textContent")
+            if visto.split(" (")[0].replace("\u00a0", " ") != esperado:
+                fallas.append(f"{precio} con costo {costo}: se espera «{esperado}», se muestra «{visto}» (RF-CAT-11)")
+    if vista == "precios-aplicado":
+        pares = page.evaluate("() => TODAS.filter((t) => t.v.pub !== t.o.pub).map((t) => [t.p.cat, t.o.pub, t.v.pub])")
+        if len(pares) != 7 or any(c != "cel" or Decimal(b) / 100 != (Decimal(a) * 85 / 10000).quantize(Decimal(1), ROUND_HALF_UP) for c, a, b in pares):
+            fallas.append(f"bajar 15 % los celulares da {pares} (RF-CAT-10)")
+        if not page.locator("#p-porque").is_visible() or not page.locator("#p-guardar").is_enabled():
+            fallas.append("el motivo debe ofrecerse al guardar precios y ser opcional (RF-CAT-12)")
+    if vista == "precios-porcentaje":
+        for valor, vale in (("0", False), ("51", False), ("diez", False), ("7.5", True), ("5", True)):
+            page.fill("#pc", valor)
+            if page.locator("#dlg [data-ok]").is_enabled() != vale:
+                fallas.append(f"porcentaje «{valor}»: se espera {'aceptar' if vale else 'rechazar'} (RF-CAT-10)")
+    if vista in ("importar-revision", "importar-comprador"):
+        listos, mal = (int(n) for n in re.findall(r"\d+", page.locator("#imp h2").inner_text()))
+        if listos + mal != page.evaluate("() => TOTAL") or page.locator("[data-mal]").count() != mal:
+            fallas.append(f"importar: {listos} listos y {mal} por corregir no suman el total o faltan filas (RF-CAT-09)")
+        aviso = page.get_by_text("Los precios del archivo no se cargarán").count()
+        precios = [f for f in page.locator("[data-mal]").all_inner_texts() if "precio" in f.lower()]
+        if (aviso, len(precios)) != ((1, 0) if vista == "importar-comprador" else (0, 2)):
+            fallas.append(f"importar: aviso de precios {aviso} y {len(precios)} filas con error de precio (RF-CAT-E43)")
+
+
+def verificar_eliminados(page, fallas):
+    """Un producto eliminado se ve al final con «Ver inactivos» y, al recuperarlo, vuelve inactivo (RF-CAT-E38)."""
+    inicio = page.url
+    if "Galaxy A35" not in page.locator("#filas > *").last.inner_text() or page.locator("[data-eliminado] .tog").count():
+        fallas.append("el producto eliminado no está al final o se puede activar sin recuperarlo")
+    page.fill("#q", "a35")
+    if page.locator("#pie").inner_text() != "1 eliminado" or page.locator("#ficha").is_visible():
+        fallas.append("buscar un producto eliminado muestra la ficha de otro")
+    page.fill("#q", "")
+    page.locator("#f-ina").uncheck()
+    if page.locator("[data-eliminado]").count():
+        fallas.append("los eliminados se ven con «Ver inactivos» apagado")
+    page.locator("#f-ina").check()
+    page.locator('[data-recupera="a35"]').click()
+    if page.locator("[data-eliminado]").count() or page.locator('[data-activo="a35"]').is_checked():
+        fallas.append("un producto recuperado debe volver inactivo")
+    page.goto(inicio)
+    page.wait_for_load_state("networkidle")
+
+
+def verificar_valor_nuevo(page, fallas):
+    """Agregar «1 TB» en el paso de variantes y usarlo al momento (RF-CAT-E13), con los tres datos de la categoría (FR-003)."""
+    inicio = page.url
+    if page.locator(".ejes h3").all_inner_texts() != ["Almacenamiento", "Color", "Memoria"]:
+        fallas.append("el paso de variantes no muestra los tres datos de Celulares (FR-003)")
+    page.locator("#mas-ok").click()
+    codigos = page.locator('[data-v$=".sku"]').evaluate_all("(xs) => xs.map((x) => x.value)")
+    if codigos != ["GA565G-128-NG", "GA565G-256-NG", "GA565G-1TB-NG"]:
+        fallas.append(f"agregar «1 TB» da los códigos {codigos} (RF-CAT-E13)")
+    page.locator('[data-mas="color"]').click()
+    page.locator("#mas-ok").click()
+    if not page.locator(".mas .error").is_visible():
+        fallas.append("se agrega un valor vacío (RNF-29)")
+    page.fill("#mas", " AZUL ")
+    page.keyboard.press("Enter")
+    if page.locator('[data-eje="color"]').count() != 4 or not page.locator('[data-eje="color"][data-val="Azul"]').is_checked():
+        fallas.append("agregar un valor que ya existe lo repite en lugar de encenderlo")
+    page.goto(inicio)
+    page.wait_for_load_state("networkidle")
+
+
+def verificar_dato_con_stock(page, fallas):
+    """Agregar o quitar un dato completo cambia el nombre de las variantes y no las apaga (RF-CAT-E59 y E60)."""
+    inicio = page.url
+    leer = lambda: page.evaluate("() => D.v.map((v) => [v.k, v.activa, v.sku, v.ean, v.pub, ...v.st])")
+    antes = page.evaluate("() => ORIG.v.map((v) => [`${v.k} 8 GB`, true, v.sku, v.ean, v.pub, ...v.st])")
+    memoria = lambda x: page.locator(f'[data-eje="ram"][data-val="{x}"]')
+    aviso = page.locator("[data-aviso-dato]")
+    if leer() != antes or aviso.inner_text() != "Tus variantes pasan a ser 8 GB y conservan su stock.":
+        fallas.append(f"agregar «8 GB» no conserva las variantes y su stock: {leer()} (RF-CAT-E59)")
+    memoria("12 GB").check()
+    if len(leer()) != 8 or [v for v in leer() if v[0].endswith(" 8 GB")] != antes:
+        fallas.append("un segundo valor debe agregar variantes sin tocar las que ya existen (RF-CAT-E59)")
+    memoria("12 GB").uncheck()
+    memoria("8 GB").uncheck()
+    if page.locator("#cambios").inner_text() != "Sin cambios" or aviso.count():
+        fallas.append("apagar el dato recién agregado no vuelve al inicio")
+    page.goto(inicio.replace("editar-dato-nuevo", "editar&producto=a55"))
+    page.locator('[data-parte="variantes"]').click()
+    guardada = leer()[0]
+    page.locator('[data-eje="alm"][data-val="256 GB"]').uncheck()
+    if leer() != [["", *guardada[1:]]]:
+        fallas.append(f"quitar el único valor apaga la variante con su stock: {leer()} (RF-CAT-E60)")
+    page.goto(inicio)
+    page.wait_for_load_state("networkidle")
+
+
+def verificar_dato_nuevo(page, fallas):
+    """Agregar un dato a la categoría; cada una pide hasta tres (FR-003)."""
+    inicio = page.url
+    page.locator("#mas-ok").click()
+    nuevo = page.locator("#c-pide .perm", has_text="Resolución").locator(".tog")
+    if not nuevo.is_checked() or not page.locator("#c-guardar").is_enabled():
+        fallas.append("el dato agregado no queda encendido y listo para guardar")
+    page.locator('[data-atr="color"]').check()
+    if page.locator("[data-atr]:not(:checked):enabled").count():
+        fallas.append("una categoría deja pedir más de tres datos (FR-003)")
+    page.locator('[data-mas="dato"]').click()
+    page.fill("#mas", "memoria")
+    page.locator("#mas-ok").click()
+    if not page.locator(".mas .error").is_visible():
+        fallas.append("se repite un dato que ya existe")
+    page.goto(inicio)
+    page.wait_for_load_state("networkidle")
+
+
+def verificar_pasos(page, fallas):
+    """Crear producto paso a paso: no avanza con errores y termina en la confirmación. Vuelve al primer paso."""
+    inicio = page.url
+    titulo = lambda: page.locator("#det h2").inner_text()
+    siguiente = page.locator('[data-paso="1"]')
+    page.locator('[data-hoja="dif"]').click()
+    if page.locator('[data-serie="serie"]').get_attribute("aria-checked") != "true":
+        fallas.append("al elegir Audífonos no se propone el control por serie")
+    siguiente.click()
+    if titulo() != "¿Cómo se llama?" or page.locator("#det .error:visible").count() != 2:
+        fallas.append("se avanza sin nombre ni marca (RNF-29)")
+    page.fill('[data-f="n"]', "JBL Tune 720BT")
+    page.select_option('[data-f="marca"]', "JBL")
+    siguiente.click()
+    if page.input_value('[data-v="0.sku"]') != "T720BT":
+        fallas.append("no se propone un código para el producto nuevo")
+    siguiente.click()
+    siguiente.click()
+    if titulo() != "¿A cuánto se vende?":
+        fallas.append("se avanza sin precio (RNF-29)")
+    page.fill('[data-v="0.pub"]', "299")
+    if page.input_value('[data-v="0.web"]') != "299.00":
+        fallas.append("el precio web no empieza igual al público")
+    siguiente.click()
+    siguiente.click()
+    page.wait_for_url("**vista=nuevo-listo")
+    page.goto(inicio)
+    page.wait_for_load_state("networkidle")
+
+
 def nombre_captura(archivo: str) -> str:
     """web-campanas.html?vista=detalle → web-campanas--detalle.png"""
     base, _, consulta = archivo.partition("?")
@@ -306,6 +746,8 @@ def main() -> int:
             verificar_comision(page, fallas)
             verificar_campanas(page, fallas)
             verificar_stock(page, fallas)
+            verificar_acceso(page, fallas)
+            verificar_catalogo(page, fallas)
 
             page.locator(".screen").screenshot(path=str(CAPTURAS / nombre_captura(archivo)))
             page.close()
