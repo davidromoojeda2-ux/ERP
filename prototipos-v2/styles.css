@@ -22,6 +22,16 @@
   --placa-petroleo: #146C78;
   --placa-cobre: #8A5A33;
   --placa-violeta: #68478D;
+  /* Interés del cliente: siempre con el termómetro y la palabra */
+  --calor: #B4471F;
+  --tibio: #94661A;
+  --frio: #2D5BA6;
+  /* Canales: su color conocido, siempre con el dibujo */
+  --canal-wsp: #1B7F45;
+  --canal-msg: #2563C9;
+  --canal-ig: #B32C77;
+  --canal-form: #55605B;
+  --canal-tik: #1A2421;
 
   --sans: 'Barlow', system-ui, sans-serif;
   --cond: 'Barlow Semi Condensed', 'Barlow', sans-serif;

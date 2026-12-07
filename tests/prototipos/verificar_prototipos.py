@@ -105,7 +105,8 @@ VISTAS_LEADS = (
     "lista-sin-resultados", "lista-al-dia", "lista-error", "exportar",
     "lead", "lead-prioritario", "lead-atencion", "lead-24h", "lead-24h-sin-permiso", "lead-devolver", "lead-no-compro", "lead-reasignado",
     "lead-supervisora", "lead-repartir", "lead-bot", "lead-historial", "lead-consulta", "lead-compro",
-    "adelantos", "adelanto-no-coincide", "adelanto-propio", "adelantos-al-dia")
+    "adelantos", "adelanto-cuenta", "adelanto-listo", "adelanto-tarde", "adelanto-tarde-aviso", "adelanto-no-coincide", "adelanto-propio", "adelantos-al-dia",
+    "tiempos", "tiempos-tiendas", "tiempos-error", "tiempos-guardado")
 PANTALLAS.update({f"web-leads.html?vista={v}": (1440, 900) for v in VISTAS_LEADS})
 
 # Acciones de campaña por estado para un perfil con todos los permisos campaign:* (data-model.md, transiciones)
@@ -702,7 +703,7 @@ def verificar_leads(page, fallas):
     if vista != parse_qs(urlsplit(page.url).query)["vista"][0]:
         fallas.append(f"se abrió la vista {vista}")
     fallas += [f"contenido cortado en {c}" for c in page.evaluate(
-        """() => [...document.querySelectorAll('.screen .side, .screen .table, .screen .charla, .screen .nada, .screen .sub, .screen .canal, .screen h1')]
+        """() => [...document.querySelectorAll('.screen .side, .screen .table, .screen .charla, .screen .nada, .screen .sub, .screen .dijo, .screen .datos dd, .screen .tiempos, .screen .captura, .screen h1')]
         .filter((el) => el.offsetParent && (el.scrollHeight > el.clientHeight + 2 || el.scrollWidth > el.clientWidth + 1)).map((el) => `${el.className}: ${el.textContent.trim().slice(0, 40)}`)""")]
     chicos = page.evaluate("""() => [...document.querySelectorAll('.main *, #dlg *')].filter((el) => el.offsetParent && !el.closest('.sr')
         && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(el).fontSize) < 15)
@@ -728,7 +729,10 @@ def verificar_leads(page, fallas):
         page.select_option("#f-suc", "")
         for tipo, valor in (("canal", "msg"), ("camp", "CLASES27"), ("int", "tib"), ("vend", "Valeria Soto")):
             page.click("#filtrar")
-            page.select_option(f'[data-filtro="{tipo}"]', valor)
+            if tipo in ("canal", "int"):
+                page.click(f'[data-ficha="{tipo}"][value="{valor}"]')
+            else:
+                page.select_option(f'[data-filtro="{tipo}"]', valor)
             page.click("#dlg [data-ok]")
             if set(de(tipo)) != {valor}:
                 fallas.append(f"el filtro {tipo} no filtra (RF-MKT-11)")
@@ -739,8 +743,10 @@ def verificar_leads(page, fallas):
         page.wait_for_load_state("networkidle")
     if vista == "lista-vendedor" and (set(de("vend")) != {"Diego Ramos"} or page.locator("[data-abre=repartir]:visible, #exportar:visible").count()):
         fallas.append("el vendedor ve leads de otros o acciones que no tiene (lead:view:self)")
-    if vista == "lista-supervisora" and (set(de("suc")) != {"MIR"} or page.locator("#exportar").is_visible()):
-        fallas.append("la supervisora ve otra sucursal o puede exportar (RN-23)")
+    if vista == "lista-supervisora" and (set(de("suc")) != {"MIR"} or page.locator("#exportar:visible, #minutos:visible").count()):
+        fallas.append("la supervisora ve otra sucursal, puede exportar o cambiar los minutos (RN-23, lead_rule:edit)")
+    if vista == "lista-supervisora" and "Nadie confirmó el pago de Hugo Salas" not in page.locator("#avisos").inner_text():
+        fallas.append("la supervisora no recibe el aviso de un pago sin confirmar (RN-36)")
     if vista == "lead-reasignado" and "luis" in ids():
         fallas.append("el lead reasignado sigue en la lista del vendedor (CU-21 3a)")
     if vista == "exportar" and page.locator("#dlg [data-ok]").is_enabled():
@@ -760,17 +766,51 @@ def verificar_leads(page, fallas):
     if vista in ("lead", "lead-prioritario", "lead-supervisora"):
         verificar_flujo_lead(page, vista, fallas)
     if vista == "adelantos":
-        interruptores = page.locator("[data-ok-pago]")
-        for i in range(interruptores.count()):
-            if page.locator("#confirmar").is_enabled():
-                fallas.append("se confirma un adelanto sin revisar todo")
-            interruptores.nth(i).check()
-        if not page.locator("#confirmar").is_enabled():
-            fallas.append("no se puede confirmar un adelanto revisado")
-        for i in range(interruptores.count()):
-            interruptores.nth(i).uncheck()
-    if vista == "adelanto-propio" and (page.locator("#confirmar").is_enabled() or page.locator("[data-ok-pago], [data-abre=rechazar]").count()):
+        for _ in range(3):
+            if page.locator("#confirmar").count():
+                fallas.append("se confirma un adelanto sin responder las tres preguntas")
+            page.click('[data-paso="1"]')
+        page.click("#confirmar")
+        if page.locator("#a-filas [data-lead]").count() != 2 or page.evaluate("LEAD.nadia.est") != "SEPARADO":
+            fallas.append("confirmar el adelanto no separa el producto (CU-23)")
+        page.reload()
+        page.wait_for_load_state("networkidle")
+    if vista == "adelanto-tarde":
+        page.click("[data-abre=rechazar]")
+        if "vuelve a la venta" not in page.locator("#dlg").inner_text() or "Sigue guardado" not in page.locator("#a-ficha").inner_text():
+            fallas.append("pasadas las 2 horas no dice que sigue guardado o qué pasa al rechazar (CU-23 5b)")
+        page.click("#dlg [data-cerrar]")
+    if vista == "adelanto-propio" and page.locator("#confirmar, [data-paso], [data-abre=rechazar]").count():
         fallas.append("se puede confirmar o rechazar el adelanto del propio lead (RN-37)")
+    if vista == "tiempos-error" and page.locator("#t-guardar").is_enabled():
+        fallas.append("se guardan minutos fuera de rango (RF-MKT-10)")
+    if vista == "tiempos":
+        verificar_minutos(page, fallas)
+
+
+def verificar_minutos(page, fallas):
+    """Minutos para responder (RF-MKT-10, RF-MKT-20): rango, tope de quien ya separó, por tienda y descartar."""
+    minutos = lambda: page.evaluate("MIN")
+    guardar = page.locator("#t-guardar")
+    if guardar.is_enabled():
+        fallas.append("deja guardar minutos sin cambios")
+    for valor, vale in (("4", False), ("5", True), ("60", True), ("61", False), ("", False), ("12", True)):
+        page.fill('[data-min="CEN 0"]', valor)
+        if guardar.is_enabled() != vale:
+            fallas.append(f"{valor or 'vacío'} minutos {'se rechaza' if vale else 'se acepta'} (entre 5 y 60)")
+    page.fill('[data-min="CEN 1"]', "13")
+    if guardar.is_enabled():
+        fallas.append("quien ya separó puede esperar más que los demás (RF-MKT-20)")
+    page.fill('[data-min="CEN 1"]', "3")
+    page.uncheck("#igual")
+    page.click('[data-mas="MIR 0 1"]')
+    if minutos() != {"CEN": [12, 3], "MIR": [17, 3], "SIS": [12, 3]}:
+        fallas.append(f"los minutos por tienda no se guardan aparte: {minutos()}")
+    page.click("#t-descartar")
+    if minutos() != {s: [15, 5] for s in ("CEN", "MIR", "SIS")} or guardar.is_enabled():
+        fallas.append("descartar no devuelve los minutos guardados")
+    page.reload()
+    page.wait_for_load_state("networkidle")
 
 
 def verificar_flujo_lead(page, vista, fallas):
