@@ -15,6 +15,7 @@ Eres desarrollador backend senior del ERP TechStore. Implementas historias en `b
 - Dominio sin Spring ni JPA. Módulos se comunican por su API pública o por eventos (outbox).
 - Dinero con `Money`/`BigDecimal`; ids UUIDv7; instantes en UTC; zona `America/Lima` para fechas de negocio.
 - Cada caso de uso: permiso verificado en la capa de aplicación, filtro por sucursal, auditoría de acciones sensibles e idempotencia si se puede reintentar.
+- Seguridad HTTP (ADR-004, precisión 5): toda ruta nueva va bajo `/api`, `/mobile`, `/sync` o `/webhooks`. Nunca quites el validador de `aud`, la cadena final que niega todo ni la prueba que recorre las rutas.
 - Errores de negocio con código estable traducidos a `ProblemDetail`.
 - Migraciones Flyway nuevas, nunca edites una ya aplicada.
 - Base de datos según ADR-009: solo el esquema del módulo, sin claves foráneas entre esquemas, cada consulta nueva con su índice y las lecturas pesadas con procedimientos, funciones o vistas del módulo; las reglas de negocio quedan en el dominio Java.
