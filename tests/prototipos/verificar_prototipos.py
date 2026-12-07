@@ -90,10 +90,12 @@ VISTAS_ACCESO = {
 PANTALLAS.update({f"{a}?vista={v}": tam for a, (tam, vistas) in VISTAS_ACCESO.items() for v in vistas})
 
 VISTAS_CATALOGO = (
-    "lista", "lista-sin-resultados", "lista-vacia", "lista-consulta", "desactivar", "nuevo", "editar", "editar-variantes",
-    "editar-errores", "editar-precios", "editar-garantia", "editar-fotos", "editar-conflicto", "eliminar", "precios",
-    "precios-cambio", "precios-sin-cambio", "precios-lista", "categorias", "categoria-nueva", "marcas", "garantias",
-    "garantia-editar", "importar", "importar-revision", "importar-listo")
+    "lista", "lista-sin-resultados", "lista-vacia", "lista-comprador", "lista-consulta", "desactivar",
+    "nuevo", "nuevo-datos", "nuevo-variantes", "nuevo-precios", "nuevo-fotos", "nuevo-listo", "nuevo-sin-precio",
+    "editar", "editar-variantes", "editar-errores", "editar-precios", "editar-ganancia", "editar-stock", "editar-garantia",
+    "editar-fotos", "editar-cambios", "editar-comprador", "editar-conflicto", "eliminar",
+    "precios", "precios-ganancia", "precios-porcentaje", "precios-aplicado", "precios-cambio", "precios-sin-cambio", "precios-lista",
+    "categorias", "categoria-nueva", "marcas", "garantias", "garantia-editar", "importar", "importar-revision", "importar-listo")
 PANTALLAS.update({f"web-catalogo.html?vista={v}": (1440, 900) for v in VISTAS_CATALOGO})
 
 # Acciones de campaña por estado para un perfil con todos los permisos campaign:* (data-model.md, transiciones)
@@ -415,7 +417,7 @@ def verificar_mi_cuenta(page, vista, fallas):
 
 
 def verificar_catalogo(page, fallas):
-    """Catálogo (RF-CAT-01 a 09): etiqueta, códigos de barras, precios en dólares, garantías, importación y solo consulta."""
+    """Catálogo (RF-CAT-01 a 12): etiqueta, códigos de barras, precios, ganancia, garantías, importación y permisos."""
     if "web-catalogo.html" not in page.url:
         return
     vista = page.locator(".screen").get_attribute("data-vista")
@@ -434,7 +436,10 @@ def verificar_catalogo(page, fallas):
     for etiqueta in page.locator("[data-etiqueta]:visible").all():
         codigo = etiqueta.locator(".etq__c span").first.inner_text()
         publico = page.evaluate("(c) => [...(cfg.pane === 'editar' ? D.v : []), ...PRODUCTOS.flatMap((p) => p.v)].find((v) => v.sku === c)?.pub", codigo)
-        if codigo and round(soles(etiqueta.locator(".etq__p").inner_text()) * 100) != publico:
+        if not publico:
+            if etiqueta.locator(".etq__p").inner_text() != "Sin precio":
+                fallas.append(f"la etiqueta de {codigo} sin precio no lo dice")
+        elif codigo and round(soles(etiqueta.locator(".etq__p").inner_text()) * 100) != publico:
             fallas.append(f"la etiqueta de {codigo} no muestra el precio Público (RF-CAT-05)")
     if vista == "lista":
         malos = [e for e in page.evaluate("() => PRODUCTOS.flatMap((p) => p.v.map((v) => v.ean))")
@@ -455,8 +460,30 @@ def verificar_catalogo(page, fallas):
             fallas.append("un producto se desactiva sin confirmar")
         else:
             page.locator("#dlg [data-cerrar]").click()
+    if vista in ("desactivar", "garantia-editar", "precios-lista", "eliminar"):
+        if not page.locator("#dlg [data-porque]").is_visible() or not page.locator("#dlg [data-ok]").is_enabled():
+            fallas.append("el motivo debe ofrecerse y ser opcional (RF-CAT-12)")
+    if vista == "lista-comprador":
+        if page.locator(".pane--lista .tabs a").all_inner_texts() != ["Productos", "Categorías", "Marcas"] or page.get_by_text("Dar permisos").count():
+            fallas.append("el Comprador ve precios, garantías o permisos sin esa facultad (RN-23)")
+    if vista == "editar-comprador":
+        if page.locator("#det input").count() or re.search("costo|ganas", page.locator("#det").inner_text(), re.I):
+            fallas.append("el Comprador edita precios o ve costos sin esa facultad (RF-CAT-11)")
+    if vista == "editar-stock":
+        for fila in page.locator("[data-st]").all():
+            *tiendas, total = (int(n) for n in fila.locator(".uni").all_inner_texts())
+            if sum(tiendas) != total:
+                fallas.append(f"stock por tienda {tiendas} no suma {total}")
+    if vista == "nuevo":
+        verificar_pasos(page, fallas)
+    if vista == "garantias":
+        page.locator('[data-alarga="g2"]').click()
+        if not page.locator('[data-alarga="g2"]').is_checked() or not page.locator("#dlg [data-porque]").is_visible():
+            fallas.append("la garantía cambia desde la lista sin confirmar")
+        else:
+            page.locator("#dlg [data-cerrar]").click()
     if vista == "lista-consulta":
-        editar = page.locator(".main .tog:visible:not(#f-ina), .main [data-editar]:visible, .main [data-ficha]:visible, .main .btn--pri:visible").count()
+        editar = page.locator(".main .tog:visible:not(#f-ina), .main [data-pide]:visible, .main [data-ficha]:visible, .main .btn--pri:visible").count()
         if editar or page.locator(".pane--lista .tabs a").all_inner_texts() != ["Productos"]:
             fallas.append("quien solo consulta ve controles para editar (RN-23)")
     if vista == "editar":
@@ -484,17 +511,76 @@ def verificar_catalogo(page, fallas):
             dolares = Decimal(re.sub(r"\s", "", campo.input_value()))
             esperado = (dolares * cambio * Decimal("1.18")).quantize(Decimal("0.01"), ROUND_HALF_UP)
             visto = campo.evaluate("(el) => el.nextElementSibling.textContent")
+            if not dolares:
+                continue
             if Decimal(re.sub(r"[^\d.]", "", visto)) != esperado:
                 fallas.append(f"US$ {dolares} a {cambio} con IGV es S/ {esperado}, se muestra {visto} (RN-12)")
-        campo = page.locator('[data-pre="0.pub"]')
+        if page.locator("#p-filas .table__row").first.locator(".in--falta").count() != 1:
+            fallas.append("el producto que espera su precio no aparece primero")
+        campo = page.locator('[data-pre="1.pub"]')
         for valor, vale in (("3 550.00", True), ("caro", False), ("0", False), ("3 599.00", False)):
             campo.fill(valor)
             if page.locator("#p-guardar").is_enabled() != vale:
                 fallas.append(f"precio «{valor}»: se espera {'poder' if vale else 'no poder'} guardar")
+    if vista in ("precios-ganancia", "precios-aplicado"):
+        cambio = Decimal(page.evaluate("() => CAMBIO")) / 1000
+        for campo in page.locator("[data-pre]").all():
+            i, lista = campo.get_attribute("data-pre").split(".")
+            costo = Decimal(page.evaluate("(i) => TODAS[i].v.costo", int(i))) / 100
+            precio = Decimal(re.sub(r"\s", "", campo.input_value()))
+            if not costo or not precio:
+                continue
+            neto = precio * cambio if lista == "may" else precio / Decimal("1.18")
+            gana = neto.quantize(Decimal("0.01"), ROUND_HALF_UP) - costo
+            esperado = f"{'Ganas' if gana >= 0 else 'Pierdes'} S/ {abs(gana):.2f}"
+            visto = campo.evaluate("(el) => el.nextElementSibling.textContent")
+            if visto.split(" (")[0].replace("\u00a0", " ") != esperado:
+                fallas.append(f"{precio} con costo {costo}: se espera «{esperado}», se muestra «{visto}» (RF-CAT-11)")
+    if vista == "precios-aplicado":
+        pares = page.evaluate("() => TODAS.filter((t) => t.v.pub !== t.o.pub).map((t) => [t.p.cat, t.o.pub, t.v.pub])")
+        if len(pares) != 7 or any(c != "cel" or Decimal(b) / 100 != (Decimal(a) * 85 / 10000).quantize(Decimal(1), ROUND_HALF_UP) for c, a, b in pares):
+            fallas.append(f"bajar 15 % los celulares da {pares} (RF-CAT-10)")
+        if not page.locator("#p-porque").is_visible() or not page.locator("#p-guardar").is_enabled():
+            fallas.append("el motivo debe ofrecerse al guardar precios y ser opcional (RF-CAT-12)")
+    if vista == "precios-porcentaje":
+        for valor, vale in (("0", False), ("51", False), ("diez", False), ("7.5", True), ("5", True)):
+            page.fill("#pc", valor)
+            if page.locator("#dlg [data-ok]").is_enabled() != vale:
+                fallas.append(f"porcentaje «{valor}»: se espera {'aceptar' if vale else 'rechazar'} (RF-CAT-10)")
     if vista == "importar-revision":
         listos, mal = (int(n) for n in re.findall(r"\d+", page.locator("#imp h2").inner_text()))
         if listos + mal != page.evaluate("() => TOTAL") or page.locator("[data-mal]").count() != mal:
             fallas.append(f"importar: {listos} listos y {mal} por corregir no suman el total o faltan filas (RF-CAT-09)")
+
+
+def verificar_pasos(page, fallas):
+    """Crear producto paso a paso: no avanza con errores y termina en la confirmación. Vuelve al primer paso."""
+    inicio = page.url
+    titulo = lambda: page.locator("#det h2").inner_text()
+    siguiente = page.locator('[data-paso="1"]')
+    page.locator('[data-hoja="dif"]').click()
+    if page.locator('[data-serie="serie"]').get_attribute("aria-checked") != "true":
+        fallas.append("al elegir Audífonos no se propone el control por serie")
+    siguiente.click()
+    if titulo() != "¿Cómo se llama?" or page.locator("#det .error:visible").count() != 2:
+        fallas.append("se avanza sin nombre ni marca (RNF-29)")
+    page.fill('[data-f="n"]', "JBL Tune 720BT")
+    page.select_option('[data-f="marca"]', "JBL")
+    siguiente.click()
+    if page.input_value('[data-v="0.sku"]') != "T720BT":
+        fallas.append("no se propone un código para el producto nuevo")
+    siguiente.click()
+    siguiente.click()
+    if titulo() != "¿A cuánto se vende?":
+        fallas.append("se avanza sin precio (RNF-29)")
+    page.fill('[data-v="0.pub"]', "299")
+    if page.input_value('[data-v="0.web"]') != "299.00":
+        fallas.append("el precio web no empieza igual al público")
+    siguiente.click()
+    siguiente.click()
+    page.wait_for_url("**vista=nuevo-listo")
+    page.goto(inicio)
+    page.wait_for_load_state("networkidle")
 
 
 def nombre_captura(archivo: str) -> str:

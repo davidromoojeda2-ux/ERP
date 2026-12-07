@@ -12,7 +12,7 @@ const ACCIONES = { ver: 'Ver', crear: 'Crear', editar: 'Editar', eliminar: 'Elim
 
 // a = acciones estándar que el módulo declara; p = acciones propias; mfa = 'todo' o la lista de acciones sensibles (RF-SEC-18)
 const MODULOS = [
-  { id: 'catalogo', n: 'Catálogo', a: 'ver crear editar eliminar exportar', p: {} },
+  { id: 'catalogo', n: 'Catálogo', a: 'ver crear editar eliminar exportar', p: { precios: 'Cambiar precios', costos: 'Ver costo y ganancia', garantias: 'Cambiar garantías' } },
   { id: 'inventario', n: 'Inventario', a: 'ver crear editar aprobar exportar imprimir', p: { transferir: 'Transferir entre almacenes', contar: 'Hacer conteos', minimo: 'Fijar el stock mínimo', avisos: 'Recibir avisos de stock bajo' } },
   { id: 'compras', n: 'Compras', a: 'ver crear editar anular aprobar exportar imprimir', p: { recibir: 'Recibir mercadería' } },
   { id: 'ventas', n: 'Ventas', a: 'ver crear anular exportar imprimir', p: { descuento: 'Dar descuentos', autorizar: 'Autorizar descuentos', atribucion: 'Figurar como vendedor', vendedor: 'Cambiar el vendedor de una venta', separar: 'Confirmar separaciones', desbloquear: 'Desbloquear el PIN de otros', conflictos: 'Revisar ventas sin internet', comisiones: 'Ver comisiones de la sucursal' } },
@@ -39,14 +39,14 @@ const sensible = (m, a) => m.mfa === 'todo' || (m.mfa || []).includes(a);
 const permisos = (def) => new Set(Object.entries(def).flatMap(([id, t]) => (t === '*' ? todas(MOD[id]) : t.split(' ')).map((a) => `${id}.${a}`)));
 const SUPERVISOR = { inventario: 'ver avisos', ventas: 'ver anular imprimir autorizar separar desbloquear conflictos comisiones', cajas: 'ver imprimir abrir cerrar', clientes: 'ver', garantias: 'ver', marketing: 'ver repartir' };
 const PERFILES = [
-  { id: 'admin', n: 'Administrador', d: 'Usuarios, perfiles, equipos y ajustes', def: { usuarios: '*', perfiles: '*', dispositivos: '*', configuracion: '*' } },
+  { id: 'admin', n: 'Administrador', d: 'Usuarios, perfiles, equipos, ajustes y catálogo', def: { catalogo: '*', usuarios: '*', perfiles: '*', dispositivos: '*', configuracion: '*' } },
   { id: 'gerente', n: 'Gerente', d: 'Aprueba y ve los números de la empresa', lim: [30, 20000, 20000, 50000], def: { inventario: 'ver aprobar', compras: 'ver aprobar', ventas: 'ver autorizar vendedor comisiones', reportes: '*', personal: 'ver aprobar' } },
   { id: 'supervisor', n: 'Supervisor', d: 'Abre y cierra cajas, anula y autoriza', lim: [15, 3000, 3000, 0], def: SUPERVISOR },
   { id: 'cajero', n: 'Cajero', d: 'Vende y cobra en el POS', lim: [5, 0, 0, 0], def: { ventas: 'ver crear imprimir descuento separar', clientes: 'ver crear', garantias: 'ver' } },
   { id: 'vendedor', n: 'Vendedor', d: 'Vende y atiende leads', def: { ventas: 'ver atribucion', marketing: 'ver atender' } },
   { id: 'almacenero', n: 'Almacenero', d: 'Recibe, cuenta y transfiere', def: { inventario: 'ver crear transferir contar avisos', compras: 'ver recibir' } },
   { id: 'tecnico', n: 'Técnico', d: 'Órdenes de servicio y reclamos', def: { servicio: '*', garantias: '*' } },
-  { id: 'comprador', n: 'Comprador', d: 'Proveedores, órdenes de compra y stock mínimo', lim: [0, 0, 0, 5000], def: { compras: 'ver crear editar aprobar', inventario: 'ver minimo avisos' } },
+  { id: 'comprador', n: 'Comprador', d: 'Proveedores, compras, productos y stock mínimo', lim: [0, 0, 0, 5000], def: { catalogo: 'ver crear editar exportar', compras: 'ver crear editar aprobar', inventario: 'ver minimo avisos' } },
   { id: 'contador', n: 'Contador', d: 'Finanzas y exportación contable', def: { finanzas: '*', reportes: 'ver exportar', personal: 'ver exportar' } },
   { id: 'rrhh', n: 'Recursos humanos', d: 'Colaboradores, esquemas y liquidación', def: { personal: 'ver crear editar exportar preparar' } },
   { id: 'auditor', n: 'Auditor', d: 'Consulta la auditoría y los reportes', def: { auditoria: '*', reportes: 'ver' } },
