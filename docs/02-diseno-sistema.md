@@ -681,7 +681,7 @@ marketing.application
 
 ### 13.3 Bot: salvaguardas y evaluación
 - **Solo herramientas para los hechos:** el prompt del sistema prohíbe inventar datos y el filtro de salida lo verifica. Sin herramienta para algo (reclamos, garantía de una unidad, descuentos), se deriva.
-- **Derivación** (RF-MKT-09): intención "hablar con persona", confianza baja (< umbral de `bot_config`), tema fuera de `allowed_topics`, puntaje `CALIENTE` o `PRIORITARIO` o tres turnos sin avance.
+- **Derivación** (RF-MKT-09): intención "hablar con persona", confianza baja (< umbral de `bot_config`), tema fuera de `allowed_topics`, puntaje `CALIENTE` o `PRIORITARIO`, tres turnos sin avance o una persona con `lead:assign` que pasa el lead a un vendedor.
 - **Única herramienta de escritura:** `requestSeparation(leadId, sku, branchId, customerDoc, customerName)`. El `leadId` lo pone el caso de uso, no el modelo; la clave de idempotencia es lead + sku + sucursal + día. Devuelve precio, adelanto, vigencia, condición de devolución e instrucciones de pago calculados por `sales`. El bot no tiene herramienta para confirmar pagos.
 - **Modelos:** uno rápido y barato para clasificar la intención y calificar; uno mayor para redactar respuestas con herramientas. Los dos van detrás del mismo puerto. Se registran tokens y costo en `marketing.bot_usage`.
 - **Evaluación (RNF-26):** conjunto de 200 conversaciones anotadas en `backend/src/test/resources/marketing/eval/` (preguntas de catálogo, precios, stock, garantía, intentos de descuento, inyección de instrucciones en el mensaje del cliente, spam). Corre en CI con el adaptador real en un trabajo nocturno y con respuestas grabadas en cada PR. Publicar una configuración nueva del bot exige pasar la evaluación.

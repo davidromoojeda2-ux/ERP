@@ -4,7 +4,7 @@ title Máquina de estados - Lead (RN-35)
 [*] --> NUEVO : primer mensaje o formulario\n/ LeadCaptured
 NUEVO --> EN_CONVERSACION : el bot responde
 NUEVO --> CALIFICADO : formulario Lead Ads / TikTok\ncon datos completos
-EN_CONVERSACION --> CALIFICADO : derivación\n(pide persona, CALIENTE,\nconfianza baja, tema fuera de alcance)\n/ LeadQualified
+EN_CONVERSACION --> CALIFICADO : derivación\n(pide persona, CALIENTE,\nconfianza baja, tema fuera de alcance\no lo pasa quien tiene lead:assign)\n/ LeadQualified
 CALIFICADO --> ASIGNADO : regla de la sucursal\n/ LeadAssigned
 ASIGNADO --> ASIGNADO : vence SLA → reasignar\n/ LeadSlaBreached
 ASIGNADO --> EN_ATENCION : el vendedor toma la conversación\n(el bot calla, RN-32)
