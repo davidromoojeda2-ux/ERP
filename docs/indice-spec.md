@@ -14,7 +14,7 @@ No leas este índice completo ni los documentos completos:
 
 ## Mapa de secciones
 
-### `docs/01-especificacion-tecnica.md` (703 líneas)
+### `docs/01-especificacion-tecnica.md` (704 líneas)
 
 | Líneas | Sección |
 |---|---|
@@ -26,57 +26,57 @@ No leas este índice completo ni los documentos completos:
 | 77–104 | 2. Descripción general |
 | 79–96 |   2.1 Actores |
 | 97–104 |   2.2 Supuestos y restricciones |
-| 105–327 | 3. Requisitos funcionales |
-| 109–132 |   3.1 Identidad, seguridad y auditoría (SEC) |
-| 133–145 |   3.2 Catálogo y precios (CAT) |
-| 146–160 |   3.3 Inventario (INV) |
-| 161–172 |   3.4 Compras y recepción (PUR) |
-| 173–188 |   3.5 Clientes, ventas y POS (POS) |
-| 189–204 |   3.6 Garantías (WAR) — seguimiento de plazos |
-| 205–215 |   3.7 Servicio técnico (SRV) |
-| 216–229 |   3.8 Resiliencia ante desconexión (OFF) |
-| 230–244 |   3.9 Comandos de voz en el POS (VOZ) |
-| 245–255 |   3.10 Finanzas, reportes y proyecciones (FIN/REP) |
-| 256–283 |   3.11 Personal y remuneraciones (REM) |
-| 284–315 |   3.12 Marketing y leads por canal con bots de IA (MKT) — str… |
-| 316–327 |   3.13 Fases posteriores (resumen) |
-| 328–363 | 4. Requisitos no funcionales |
-| 364–540 | 5. Casos de uso |
-| 368–377 |   CU-01 Vender en el POS (en línea) |
-| 378–387 |   CU-02 Vender en modo contingencia |
-| 388–395 |   CU-03 Venta por comandos de voz |
-| 396–398 |   CU-04 Recibir mercadería con series |
-| 399–401 |   CU-05 Consultar garantía |
-| 402–404 |   CU-06 Registrar reclamo de garantía |
-| 405–407 |   CU-07 Actualización diaria de estados de garantía |
-| 408–410 |   CU-08 Iniciar sesión y autorizar |
-| 411–413 |   CU-09 Autorización de supervisor |
-| 414–416 |   CU-10 Abrir y cerrar caja |
-| 417–419 |   CU-11 Transferir y contar inventario |
-| 420–422 |   CU-12 Resolver conflictos de sincronización |
-| 423–425 |   CU-13 Consultar proyecciones en la app |
-| 426–428 |   CU-14 Gestionar orden de servicio |
-| 429–438 |   CU-15 Configurar el esquema de remuneración |
-| 439–449 |   CU-16 Liquidar remuneraciones del periodo |
-| 450–459 |   CU-17 Autenticar al vendedor de la venta |
-| 460–468 |   CU-18 Consultar mis comisiones |
-| 469–478 |   CU-19 Administrar perfiles y permisos |
-| 479–488 |   CU-20 Atender un lead con el bot de IA |
-| 489–498 |   CU-21 Tomar, atender y convertir un lead |
-| 499–508 |   CU-22 Gestionar una campaña y medir sus resultados |
-| 509–518 |   CU-23 Separar un producto con adelanto desde el bot |
-| 519–528 |   CU-24 Segmentar contactos y hacer remarketing |
-| 529–540 |   CU-25 Gestionar el stock mínimo y atender los avisos de sto… |
-| 541–589 | 6. Reglas de negocio |
-| 590–682 | 7. Plan de entregas, prioridades y calendario |
-| 592–602 |   7.1 Fases (prioridad: sistema interno primero) |
-| 603–643 |   7.2 Calendario detallado |
-| 644–667 |   7.2.1 Stream H: marketing y leads con bots de IA (paralelo… |
-| 668–677 |   7.3 Hitos y criterios de aceptación de la Fase 1 |
-| 678–682 |   7.4 Definición de terminado |
-| 683–703 | 8. Matriz de trazabilidad (extracto) |
+| 105–328 | 3. Requisitos funcionales |
+| 109–133 |   3.1 Identidad, seguridad y auditoría (SEC) |
+| 134–146 |   3.2 Catálogo y precios (CAT) |
+| 147–161 |   3.3 Inventario (INV) |
+| 162–173 |   3.4 Compras y recepción (PUR) |
+| 174–189 |   3.5 Clientes, ventas y POS (POS) |
+| 190–205 |   3.6 Garantías (WAR) — seguimiento de plazos |
+| 206–216 |   3.7 Servicio técnico (SRV) |
+| 217–230 |   3.8 Resiliencia ante desconexión (OFF) |
+| 231–245 |   3.9 Comandos de voz en el POS (VOZ) |
+| 246–256 |   3.10 Finanzas, reportes y proyecciones (FIN/REP) |
+| 257–284 |   3.11 Personal y remuneraciones (REM) |
+| 285–316 |   3.12 Marketing y leads por canal con bots de IA (MKT) — str… |
+| 317–328 |   3.13 Fases posteriores (resumen) |
+| 329–364 | 4. Requisitos no funcionales |
+| 365–541 | 5. Casos de uso |
+| 369–378 |   CU-01 Vender en el POS (en línea) |
+| 379–388 |   CU-02 Vender en modo contingencia |
+| 389–396 |   CU-03 Venta por comandos de voz |
+| 397–399 |   CU-04 Recibir mercadería con series |
+| 400–402 |   CU-05 Consultar garantía |
+| 403–405 |   CU-06 Registrar reclamo de garantía |
+| 406–408 |   CU-07 Actualización diaria de estados de garantía |
+| 409–411 |   CU-08 Iniciar sesión y autorizar |
+| 412–414 |   CU-09 Autorización de supervisor |
+| 415–417 |   CU-10 Abrir y cerrar caja |
+| 418–420 |   CU-11 Transferir y contar inventario |
+| 421–423 |   CU-12 Resolver conflictos de sincronización |
+| 424–426 |   CU-13 Consultar proyecciones en la app |
+| 427–429 |   CU-14 Gestionar orden de servicio |
+| 430–439 |   CU-15 Configurar el esquema de remuneración |
+| 440–450 |   CU-16 Liquidar remuneraciones del periodo |
+| 451–460 |   CU-17 Autenticar al vendedor de la venta |
+| 461–469 |   CU-18 Consultar mis comisiones |
+| 470–479 |   CU-19 Administrar perfiles y permisos |
+| 480–489 |   CU-20 Atender un lead con el bot de IA |
+| 490–499 |   CU-21 Tomar, atender y convertir un lead |
+| 500–509 |   CU-22 Gestionar una campaña y medir sus resultados |
+| 510–519 |   CU-23 Separar un producto con adelanto desde el bot |
+| 520–529 |   CU-24 Segmentar contactos y hacer remarketing |
+| 530–541 |   CU-25 Gestionar el stock mínimo y atender los avisos de sto… |
+| 542–590 | 6. Reglas de negocio |
+| 591–683 | 7. Plan de entregas, prioridades y calendario |
+| 593–603 |   7.1 Fases (prioridad: sistema interno primero) |
+| 604–644 |   7.2 Calendario detallado |
+| 645–668 |   7.2.1 Stream H: marketing y leads con bots de IA (paralelo… |
+| 669–678 |   7.3 Hitos y criterios de aceptación de la Fase 1 |
+| 679–683 |   7.4 Definición de terminado |
+| 684–704 | 8. Matriz de trazabilidad (extracto) |
 
-### `docs/02-diseno-sistema.md` (768 líneas)
+### `docs/02-diseno-sistema.md` (769 líneas)
 
 | Líneas | Sección |
 |---|---|
@@ -87,57 +87,57 @@ No leas este índice completo ni los documentos completos:
 | 87–98 |   2.2 Estructura interna de un módulo |
 | 99–128 |   2.3 Eventos de dominio principales |
 | 129–194 |   2.4 Persistencia |
-| 195–283 | 3. Capa de seguridad: autenticación y autorización |
-| 199–212 |   3.1 Autenticación |
-| 213–248 |   3.2 Autorización |
-| 249–272 |   3.3 Autenticación del vendedor en cada venta |
-| 273–283 |   3.4 Protección de datos y plataforma |
-| 284–350 | 4. Plan de resiliencia ante desconexión de internet |
-| 286–294 |   4.1 Niveles de defensa |
-| 295–312 |   4.2 Qué funciona sin conexión |
-| 313–315 |   4.3 Por qué el riesgo de doble venta es bajo |
-| 316–338 |   4.4 Protocolo de sincronización |
-| 339–343 |   4.5 Numeración de contingencia |
-| 344–350 |   4.6 Pruebas de resiliencia |
-| 351–386 | 5. Motor de garantías |
-| 355–361 |   5.1 Tipos |
-| 362–379 |   5.2 Cálculo |
-| 380–386 |   5.3 Consulta, listados y panel (solo lectura) |
-| 387–458 | 6. Motor de remuneraciones (sueldo fijo, por porcentaje o m… |
-| 391–399 |   6.1 Esquemas |
-| 400–419 |   6.2 Políticas de comisión |
-| 420–439 |   6.3 Devengo (al confirmar la venta) |
-| 440–449 |   6.4 Liquidación del periodo |
-| 450–458 |   6.5 Pantallas |
-| 459–501 | 7. Comandos de voz en el POS |
-| 463–478 |   7.1 Arquitectura en la app |
-| 479–493 |   7.2 Gramática inicial |
-| 494–501 |   7.3 UX y privacidad |
-| 502–525 | 8. App Kotlin (POS, inventario, proyecciones) |
-| 526–544 | 9. Web Angular (ERP / back-office) |
-| 545–563 | 10. Integraciones |
-| 564–610 | 11. Despliegue, operación y calidad |
-| 581–590 |   11.1 Buenas prácticas de código (RNF-23, RNF-24) |
-| 591–610 |   11.2 Validación en dos capas (RNF-29) |
-| 611–634 | 12. Registro de decisiones (ADRs en docs/adr/) |
-| 635–732 | 13. Marketing y leads con bots de IA (stream H, ADR-016) |
-| 639–661 |   13.1 Piezas |
-| 662–668 |   13.2 Flujo de un mensaje |
-| 669–676 |   13.3 Bot: salvaguardas y evaluación |
-| 677–681 |   13.4 Asignación y SLA |
-| 682–687 |   13.5 Atribución |
-| 688–695 |   13.6 Pantallas |
-| 696–703 |   13.7 Proyección: canal web y tienda física (fuera del MVP) |
-| 704–712 |   13.8 Seguridad, privacidad y costos |
-| 713–721 |   13.9 Separaciones con adelanto (CU-23) |
-| 722–732 |   13.10 Contactos, clasificación y remarketing (CU-24) |
-| 733–768 | 14. Stock mínimo, avisos de stock bajo y sugerencias (RF-IN… |
-| 736–740 |   14.1 Mínimo y disponible |
-| 741–747 |   14.2 Detección y aviso |
-| 748–751 |   14.3 Push y resumen diario (notifications) |
-| 752–762 |   14.4 Sugerencias (reports, RF-INV-11) |
-| 763–765 |   14.5 Sin movimiento |
-| 766–768 |   14.6 Pantallas y contratos |
+| 195–284 | 3. Capa de seguridad: autenticación y autorización |
+| 199–213 |   3.1 Autenticación |
+| 214–249 |   3.2 Autorización |
+| 250–273 |   3.3 Autenticación del vendedor en cada venta |
+| 274–284 |   3.4 Protección de datos y plataforma |
+| 285–351 | 4. Plan de resiliencia ante desconexión de internet |
+| 287–295 |   4.1 Niveles de defensa |
+| 296–313 |   4.2 Qué funciona sin conexión |
+| 314–316 |   4.3 Por qué el riesgo de doble venta es bajo |
+| 317–339 |   4.4 Protocolo de sincronización |
+| 340–344 |   4.5 Numeración de contingencia |
+| 345–351 |   4.6 Pruebas de resiliencia |
+| 352–387 | 5. Motor de garantías |
+| 356–362 |   5.1 Tipos |
+| 363–380 |   5.2 Cálculo |
+| 381–387 |   5.3 Consulta, listados y panel (solo lectura) |
+| 388–459 | 6. Motor de remuneraciones (sueldo fijo, por porcentaje o m… |
+| 392–400 |   6.1 Esquemas |
+| 401–420 |   6.2 Políticas de comisión |
+| 421–440 |   6.3 Devengo (al confirmar la venta) |
+| 441–450 |   6.4 Liquidación del periodo |
+| 451–459 |   6.5 Pantallas |
+| 460–502 | 7. Comandos de voz en el POS |
+| 464–479 |   7.1 Arquitectura en la app |
+| 480–494 |   7.2 Gramática inicial |
+| 495–502 |   7.3 UX y privacidad |
+| 503–526 | 8. App Kotlin (POS, inventario, proyecciones) |
+| 527–545 | 9. Web Angular (ERP / back-office) |
+| 546–564 | 10. Integraciones |
+| 565–611 | 11. Despliegue, operación y calidad |
+| 582–591 |   11.1 Buenas prácticas de código (RNF-23, RNF-24) |
+| 592–611 |   11.2 Validación en dos capas (RNF-29) |
+| 612–635 | 12. Registro de decisiones (ADRs en docs/adr/) |
+| 636–733 | 13. Marketing y leads con bots de IA (stream H, ADR-016) |
+| 640–662 |   13.1 Piezas |
+| 663–669 |   13.2 Flujo de un mensaje |
+| 670–677 |   13.3 Bot: salvaguardas y evaluación |
+| 678–682 |   13.4 Asignación y SLA |
+| 683–688 |   13.5 Atribución |
+| 689–696 |   13.6 Pantallas |
+| 697–704 |   13.7 Proyección: canal web y tienda física (fuera del MVP) |
+| 705–713 |   13.8 Seguridad, privacidad y costos |
+| 714–722 |   13.9 Separaciones con adelanto (CU-23) |
+| 723–733 |   13.10 Contactos, clasificación y remarketing (CU-24) |
+| 734–769 | 14. Stock mínimo, avisos de stock bajo y sugerencias (RF-IN… |
+| 737–741 |   14.1 Mínimo y disponible |
+| 742–748 |   14.2 Detección y aviso |
+| 749–752 |   14.3 Push y resumen diario (notifications) |
+| 753–763 |   14.4 Sugerencias (reports, RF-INV-11) |
+| 764–766 |   14.5 Sin movimiento |
+| 767–769 |   14.6 Pantallas y contratos |
 
 ### `docs/03-plan-orquestacion.md` (344 líneas)
 
@@ -176,7 +176,7 @@ No leas este índice completo ni los documentos completos:
 | 67–73 | Principios |
 | 74–79 | Revisión frente al brief (antes de construir) |
 
-## IDs definidos en `docs/01-especificacion-tecnica.md` (241)
+## IDs definidos en `docs/01-especificacion-tecnica.md` (242)
 
 Para leer la definición: `Read` en la línea indicada (una fila de tabla o el título del CU).
 
@@ -203,304 +203,305 @@ Para leer la definición: `Read` en la línea indicada (una fila de tabla o el t
 | RF-SEC-16 | 127 | Interfaz según permisos: la web y la app muestran en el men… |
 | RF-SEC-17 | 128 | Cambios sin desplegar y auditados: crear, cambiar o asignar… |
 | RF-SEC-18 | 129 | Salvaguardas: siempre queda al menos un usuario activo con… |
-| RF-SEC-19 | 130 | Ayudas para el Administrador: matriz de módulos × acciones… |
+| RF-SEC-19 | 130 | Ayudas para el Administrador: edición de un módulo a la vez… |
 | RF-SEC-20 | 131 | Designar quién más administra perfiles: el Administrador pu… |
+| RF-SEC-21 | 132 | Mi cuenta: cada usuario, en la web y en la app, cambia su c… |
 
 ### RF-CAT
 
 | ID | Línea | Resumen |
 |---|---|---|
-| RF-CAT-01 | 136 | Gestionar categorías jerárquicas, marcas y atributos por ca… |
-| RF-CAT-02 | 137 | Gestionar productos con variantes, imágenes, código de barr… |
-| RF-CAT-03 | 138 | Indicar el modo de seguimiento del producto: sin serie, ser… |
-| RF-CAT-04 | 139 | Definir la política de garantía por producto, marca o categ… |
-| RF-CAT-05 | 140 | Listas de precios (público, mayorista, web) en PEN o USD, c… |
-| RF-CAT-06 | 141 | Tipo de cambio diario registrado y usado en ventas en USD. |
-| RF-CAT-07 | 142 | Afectación tributaria por producto (gravado, exonerado, ina… |
-| RF-CAT-08 | 143 | Búsqueda por texto, código de barras, SKU y atributos. |
-| RF-CAT-09 | 144 | Importación masiva de productos desde Excel/CSV con validac… |
+| RF-CAT-01 | 137 | Gestionar categorías jerárquicas, marcas y atributos por ca… |
+| RF-CAT-02 | 138 | Gestionar productos con variantes, imágenes, código de barr… |
+| RF-CAT-03 | 139 | Indicar el modo de seguimiento del producto: sin serie, ser… |
+| RF-CAT-04 | 140 | Definir la política de garantía por producto, marca o categ… |
+| RF-CAT-05 | 141 | Listas de precios (público, mayorista, web) en PEN o USD, c… |
+| RF-CAT-06 | 142 | Tipo de cambio diario registrado y usado en ventas en USD. |
+| RF-CAT-07 | 143 | Afectación tributaria por producto (gravado, exonerado, ina… |
+| RF-CAT-08 | 144 | Búsqueda por texto, código de barras, SKU y atributos. |
+| RF-CAT-09 | 145 | Importación masiva de productos desde Excel/CSV con validac… |
 
 ### RF-INV
 
 | ID | Línea | Resumen |
 |---|---|---|
-| RF-INV-01 | 149 | Gestionar sucursales y almacenes (tienda, depósito, servici… |
-| RF-INV-02 | 150 | Registrar unidades serializadas con estado (DISPONIBLE, RES… |
-| RF-INV-03 | 151 | Validar formato de IMEI (15 dígitos, Luhn) y unicidad de se… |
-| RF-INV-04 | 152 | Registrar movimientos (entrada, salida, ajuste, transferenc… |
-| RF-INV-05 | 153 | Kárdex valorizado por producto y almacén (costo promedio po… |
-| RF-INV-06 | 154 | Transferencias entre almacenes con estados (SOLICITADA, EN_… |
-| RF-INV-07 | 155 | Conteos cíclicos y totales con app (escaneo), diferencias y… |
-| RF-INV-08 | 156 | Reservas con vencimiento automático: una reserva para una v… |
-| RF-INV-09 | 157 | Stock mínimo y avisos de stock bajo: stock mínimo por produ… |
-| RF-INV-10 | 158 | Consultar historial completo de una unidad por serie/IMEI (… |
-| RF-INV-11 | 159 | Sugerencias según las ventas: con la venta promedio de los… |
+| RF-INV-01 | 150 | Gestionar sucursales y almacenes (tienda, depósito, servici… |
+| RF-INV-02 | 151 | Registrar unidades serializadas con estado (DISPONIBLE, RES… |
+| RF-INV-03 | 152 | Validar formato de IMEI (15 dígitos, Luhn) y unicidad de se… |
+| RF-INV-04 | 153 | Registrar movimientos (entrada, salida, ajuste, transferenc… |
+| RF-INV-05 | 154 | Kárdex valorizado por producto y almacén (costo promedio po… |
+| RF-INV-06 | 155 | Transferencias entre almacenes con estados (SOLICITADA, EN_… |
+| RF-INV-07 | 156 | Conteos cíclicos y totales con app (escaneo), diferencias y… |
+| RF-INV-08 | 157 | Reservas con vencimiento automático: una reserva para una v… |
+| RF-INV-09 | 158 | Stock mínimo y avisos de stock bajo: stock mínimo por produ… |
+| RF-INV-10 | 159 | Consultar historial completo de una unidad por serie/IMEI (… |
+| RF-INV-11 | 160 | Sugerencias según las ventas: con la venta promedio de los… |
 
 ### RF-PUR
 
 | ID | Línea | Resumen |
 |---|---|---|
-| RF-PUR-01 | 164 | Gestionar proveedores (RUC, contactos, condiciones de pago… |
-| RF-PUR-02 | 165 | Registrar cotizaciones y compararlas. |
-| RF-PUR-03 | 166 | Crear órdenes de compra con estados y aprobación por monto. |
-| RF-PUR-04 | 167 | Recibir mercadería total o parcial contra una OC. |
-| RF-PUR-05 | 168 | Capturar series/IMEI por escáner (app) durante la recepción… |
-| RF-PUR-06 | 169 | Registrar diferencias (faltantes, sobrantes, dañados). |
-| RF-PUR-07 | 170 | Iniciar la garantía de proveedor de cada unidad recibida. |
-| RF-PUR-08 | 171 | Registrar la factura del proveedor y generar la cuenta por… |
+| RF-PUR-01 | 165 | Gestionar proveedores (RUC, contactos, condiciones de pago… |
+| RF-PUR-02 | 166 | Registrar cotizaciones y compararlas. |
+| RF-PUR-03 | 167 | Crear órdenes de compra con estados y aprobación por monto. |
+| RF-PUR-04 | 168 | Recibir mercadería total o parcial contra una OC. |
+| RF-PUR-05 | 169 | Capturar series/IMEI por escáner (app) durante la recepción… |
+| RF-PUR-06 | 170 | Registrar diferencias (faltantes, sobrantes, dañados). |
+| RF-PUR-07 | 171 | Iniciar la garantía de proveedor de cada unidad recibida. |
+| RF-PUR-08 | 172 | Registrar la factura del proveedor y generar la cuenta por… |
 
 ### RF-POS
 
 | ID | Línea | Resumen |
 |---|---|---|
-| RF-POS-01 | 176 | Registrar clientes (DNI/RUC/CE) escribiendo los datos con v… |
-| RF-POS-02 | 177 | Abrir y cerrar caja con arqueo y diferencias. |
-| RF-POS-03 | 178 | Vender desde la app Kotlin: buscar o escanear, agregar, exi… |
-| RF-POS-04 | 179 | Aplicar descuentos según los límites del perfil (RF-SEC-05). |
-| RF-POS-05 | 180 | Pagos mixtos: efectivo, tarjeta (terminal externo), transfe… |
-| RF-POS-06 | 181 | Cotizaciones y separación de productos (reserva). |
-| RF-POS-07 | 182 | Imprimir ticket en impresora térmica Bluetooth/red y enviar… |
-| RF-POS-08 | 183 | Emitir boleta y factura electrónica firmadas con el certifi… |
-| RF-POS-09 | 184 | Devoluciones y cambios con nota de crédito; la unidad vuelv… |
-| RF-POS-10 | 185 | Anular venta dentro de los plazos permitidos con autorizaci… |
-| RF-POS-11 | 186 | Operar en modo contingencia sin internet (ver §3.8). |
-| RF-POS-12 | 187 | Comandos de voz en el POS (ver §3.9). |
+| RF-POS-01 | 177 | Registrar clientes (DNI/RUC/CE) escribiendo los datos con v… |
+| RF-POS-02 | 178 | Abrir y cerrar caja con arqueo y diferencias. |
+| RF-POS-03 | 179 | Vender desde la app Kotlin: buscar o escanear, agregar, exi… |
+| RF-POS-04 | 180 | Aplicar descuentos según los límites del perfil (RF-SEC-05). |
+| RF-POS-05 | 181 | Pagos mixtos: efectivo, tarjeta (terminal externo), transfe… |
+| RF-POS-06 | 182 | Cotizaciones y separación de productos (reserva). |
+| RF-POS-07 | 183 | Imprimir ticket en impresora térmica Bluetooth/red y enviar… |
+| RF-POS-08 | 184 | Emitir boleta y factura electrónica firmadas con el certifi… |
+| RF-POS-09 | 185 | Devoluciones y cambios con nota de crédito; la unidad vuelv… |
+| RF-POS-10 | 186 | Anular venta dentro de los plazos permitidos con autorizaci… |
+| RF-POS-11 | 187 | Operar en modo contingencia sin internet (ver §3.8). |
+| RF-POS-12 | 188 | Comandos de voz en el POS (ver §3.9). |
 
 ### RF-WAR
 
 | ID | Línea | Resumen |
 |---|---|---|
-| RF-WAR-01 | 192 | Al vender una unidad, crear automáticamente su garantía de… |
-| RF-WAR-02 | 193 | Guardar la política aplicada como copia (si la política cam… |
-| RF-WAR-03 | 194 | Calcular el estado: VIGENTE, POR_VENCER (≤ 30 días, configu… |
-| RF-WAR-04 | 195 | Consultar la garantía por serie, IMEI, número de comprobant… |
-| RF-WAR-05 | 196 | Registrar reclamos de garantía que generan una orden de ser… |
-| RF-WAR-06 | 197 | Extender el fin de la garantía por los días que el equipo e… |
-| RF-WAR-07 | 198 | Al reemplazar una unidad, transferir la garantía restante (… |
-| RF-WAR-08 | 199 | Seguimiento de la garantía del proveedor para gestionar el… |
-| RF-WAR-09 | 200 | Garantía de reparación (p. ej. 90 días) sobre el trabajo y… |
-| RF-WAR-10 | 201 | Proceso diario que recalcula estados para las consultas, li… |
-| RF-WAR-11 | 202 | Panel de garantías: por vencer, en reclamo, tiempo promedio… |
-| RF-WAR-12 | 203 | El cliente consulta su garantía en la web con su comprobant… |
+| RF-WAR-01 | 193 | Al vender una unidad, crear automáticamente su garantía de… |
+| RF-WAR-02 | 194 | Guardar la política aplicada como copia (si la política cam… |
+| RF-WAR-03 | 195 | Calcular el estado: VIGENTE, POR_VENCER (≤ 30 días, configu… |
+| RF-WAR-04 | 196 | Consultar la garantía por serie, IMEI, número de comprobant… |
+| RF-WAR-05 | 197 | Registrar reclamos de garantía que generan una orden de ser… |
+| RF-WAR-06 | 198 | Extender el fin de la garantía por los días que el equipo e… |
+| RF-WAR-07 | 199 | Al reemplazar una unidad, transferir la garantía restante (… |
+| RF-WAR-08 | 200 | Seguimiento de la garantía del proveedor para gestionar el… |
+| RF-WAR-09 | 201 | Garantía de reparación (p. ej. 90 días) sobre el trabajo y… |
+| RF-WAR-10 | 202 | Proceso diario que recalcula estados para las consultas, li… |
+| RF-WAR-11 | 203 | Panel de garantías: por vencer, en reclamo, tiempo promedio… |
+| RF-WAR-12 | 204 | El cliente consulta su garantía en la web con su comprobant… |
 
 ### RF-SRV
 
 | ID | Línea | Resumen |
 |---|---|---|
-| RF-SRV-01 | 208 | Crear orden de servicio con datos del equipo, falla reporta… |
-| RF-SRV-02 | 209 | Estados: RECIBIDO → DIAGNÓSTICO → PRESUPUESTO → APROBADO/RE… |
-| RF-SRV-03 | 210 | Determinar automáticamente si la orden está cubierta por ga… |
-| RF-SRV-04 | 211 | Presupuesto y aprobación del cliente (firma en pantalla o m… |
-| RF-SRV-05 | 212 | Consumir repuestos desde el almacén de servicio técnico. |
-| RF-SRV-06 | 213 | Notificar al cliente cambios de estado. |
-| RF-SRV-07 | 214 | Cobrar el servicio desde el POS. |
+| RF-SRV-01 | 209 | Crear orden de servicio con datos del equipo, falla reporta… |
+| RF-SRV-02 | 210 | Estados: RECIBIDO → DIAGNÓSTICO → PRESUPUESTO → APROBADO/RE… |
+| RF-SRV-03 | 211 | Determinar automáticamente si la orden está cubierta por ga… |
+| RF-SRV-04 | 212 | Presupuesto y aprobación del cliente (firma en pantalla o m… |
+| RF-SRV-05 | 213 | Consumir repuestos desde el almacén de servicio técnico. |
+| RF-SRV-06 | 214 | Notificar al cliente cambios de estado. |
+| RF-SRV-07 | 215 | Cobrar el servicio desde el POS. |
 
 ### RF-OFF
 
 | ID | Línea | Resumen |
 |---|---|---|
-| RF-OFF-01 | 219 | Detectar pérdida de conexión y pasar a modo contingencia, m… |
-| RF-OFF-02 | 220 | Mantener en el dispositivo catálogo, precios, clientes frec… |
-| RF-OFF-03 | 221 | Vender sin conexión: productos no serializados y unidades s… |
-| RF-OFF-04 | 222 | Emitir comprobantes de contingencia con numeración de un bl… |
-| RF-OFF-05 | 223 | Pagos sin conexión: efectivo y tarjeta con terminal autónom… |
-| RF-OFF-06 | 224 | Cola local persistente de operaciones con clave de idempote… |
-| RF-OFF-07 | 225 | Resolver conflictos (p. ej. unidad vendida dos veces) en un… |
-| RF-OFF-08 | 226 | Limitar el modo contingencia: duración máxima de sesión (12… |
-| RF-OFF-09 | 227 | Conteos de inventario y recepciones sin conexión, sincroniz… |
-| RF-OFF-10 | 228 | Consultar garantías desde la caché local de la sucursal. |
+| RF-OFF-01 | 220 | Detectar pérdida de conexión y pasar a modo contingencia, m… |
+| RF-OFF-02 | 221 | Mantener en el dispositivo catálogo, precios, clientes frec… |
+| RF-OFF-03 | 222 | Vender sin conexión: productos no serializados y unidades s… |
+| RF-OFF-04 | 223 | Emitir comprobantes de contingencia con numeración de un bl… |
+| RF-OFF-05 | 224 | Pagos sin conexión: efectivo y tarjeta con terminal autónom… |
+| RF-OFF-06 | 225 | Cola local persistente de operaciones con clave de idempote… |
+| RF-OFF-07 | 226 | Resolver conflictos (p. ej. unidad vendida dos veces) en un… |
+| RF-OFF-08 | 227 | Limitar el modo contingencia: duración máxima de sesión (12… |
+| RF-OFF-09 | 228 | Conteos de inventario y recepciones sin conexión, sincroniz… |
+| RF-OFF-10 | 229 | Consultar garantías desde la caché local de la sucursal. |
 
 ### RF-VOZ
 
 | ID | Línea | Resumen |
 |---|---|---|
-| RF-VOZ-01 | 233 | Activar la voz con botón de "pulsar para hablar" (nunca esc… |
-| RF-VOZ-02 | 234 | Buscar productos por voz ("buscar iPhone 15 de 128"). |
-| RF-VOZ-03 | 235 | Agregar al carrito por voz con cantidad ("agrega dos cargad… |
-| RF-VOZ-04 | 236 | Consultar stock y precio ("¿cuántos Galaxy A55 hay?"). |
-| RF-VOZ-05 | 237 | Consultar garantía ("garantía de la serie …" o "del IMEI …"… |
-| RF-VOZ-06 | 238 | Quitar ítems, cambiar cantidad, vaciar carrito. |
-| RF-VOZ-07 | 239 | Iniciar cobro y elegir medio de pago ("cobrar en efectivo")… |
-| RF-VOZ-08 | 240 | Descuentos por voz solo dentro del límite del perfil y con… |
-| RF-VOZ-09 | 241 | Mostrar la transcripción y la interpretación antes de ejecu… |
-| RF-VOZ-10 | 242 | Funcionar sin conexión con reconocimiento en el dispositivo… |
-| RF-VOZ-11 | 243 | Comandos conversacionales abiertos con asistente IA (requie… |
+| RF-VOZ-01 | 234 | Activar la voz con botón de "pulsar para hablar" (nunca esc… |
+| RF-VOZ-02 | 235 | Buscar productos por voz ("buscar iPhone 15 de 128"). |
+| RF-VOZ-03 | 236 | Agregar al carrito por voz con cantidad ("agrega dos cargad… |
+| RF-VOZ-04 | 237 | Consultar stock y precio ("¿cuántos Galaxy A55 hay?"). |
+| RF-VOZ-05 | 238 | Consultar garantía ("garantía de la serie …" o "del IMEI …"… |
+| RF-VOZ-06 | 239 | Quitar ítems, cambiar cantidad, vaciar carrito. |
+| RF-VOZ-07 | 240 | Iniciar cobro y elegir medio de pago ("cobrar en efectivo")… |
+| RF-VOZ-08 | 241 | Descuentos por voz solo dentro del límite del perfil y con… |
+| RF-VOZ-09 | 242 | Mostrar la transcripción y la interpretación antes de ejecu… |
+| RF-VOZ-10 | 243 | Funcionar sin conexión con reconocimiento en el dispositivo… |
+| RF-VOZ-11 | 244 | Comandos conversacionales abiertos con asistente IA (requie… |
 
 ### RF-FIN
 
 | ID | Línea | Resumen |
 |---|---|---|
-| RF-FIN-01 | 248 | Cuentas por cobrar y por pagar con vencimientos. |
-| RF-FIN-02 | 249 | Ingresos y egresos de caja; flujo de caja por sucursal. |
-| RF-FIN-03 | 250 | Exportar asientos/ventas/compras en formato para el softwar… |
+| RF-FIN-01 | 249 | Cuentas por cobrar y por pagar con vencimientos. |
+| RF-FIN-02 | 250 | Ingresos y egresos de caja; flujo de caja por sucursal. |
+| RF-FIN-03 | 251 | Exportar asientos/ventas/compras en formato para el softwar… |
 
 ### RF-REP
 
 | ID | Línea | Resumen |
 |---|---|---|
-| RF-REP-01 | 251 | Reportes de ventas, márgenes, inventario valorizado, rotaci… |
-| RF-REP-02 | 252 | Panel gerencial web y móvil (ventas del día, ticket promedi… |
-| RF-REP-03 | 253 | Proyecciones básicas en la app: ventas proyectadas del mes… |
-| RF-REP-04 | 254 | Predicción de demanda con modelos estadísticos/ML y explica… |
+| RF-REP-01 | 252 | Reportes de ventas, márgenes, inventario valorizado, rotaci… |
+| RF-REP-02 | 253 | Panel gerencial web y móvil (ventas del día, ticket promedi… |
+| RF-REP-03 | 254 | Proyecciones básicas en la app: ventas proyectadas del mes… |
+| RF-REP-04 | 255 | Predicción de demanda con modelos estadísticos/ML y explica… |
 
 ### RF-REM
 
 | ID | Línea | Resumen |
 |---|---|---|
-| RF-REM-01 | 267 | Registrar colaboradores: documento, nombre, sucursal, cargo… |
-| RF-REM-02 | 268 | Asignar a cada colaborador un esquema de remuneración (FIJO… |
-| RF-REM-03 | 269 | Atribuir cada venta a uno o más vendedores con porcentaje d… |
-| RF-REM-04 | 270 | Configurar políticas de comisión versionadas según las polí… |
-| RF-REM-05 | 271 | Calcular la comisión al confirmar cada venta (las de contin… |
-| RF-REM-06 | 272 | Comisión de técnicos sobre la mano de obra cobrada en órden… |
-| RF-REM-07 | 273 | Reglas de la política: productos o categorías sin comisión… |
-| RF-REM-08 | 274 | Liquidar por periodo (mensual por defecto; quincenal config… |
-| RF-REM-09 | 275 | Garantizar el mínimo legal: si un colaborador con esquema P… |
-| RF-REM-10 | 276 | Exportar la liquidación (CSV/Excel) con detalle por colabor… |
-| RF-REM-11 | 277 | Comisión ganada individual (app): tras autenticarse, cada v… |
-| RF-REM-12 | 278 | Comisión ganada individual (web): tabla por vendedor con ve… |
-| RF-REM-13 | 279 | Simular una política nueva sobre las ventas de un periodo a… |
-| RF-REM-14 | 280 | Comisión por venta: al confirmarse cada venta, el sistema i… |
+| RF-REM-01 | 268 | Registrar colaboradores: documento, nombre, sucursal, cargo… |
+| RF-REM-02 | 269 | Asignar a cada colaborador un esquema de remuneración (FIJO… |
+| RF-REM-03 | 270 | Atribuir cada venta a uno o más vendedores con porcentaje d… |
+| RF-REM-04 | 271 | Configurar políticas de comisión versionadas según las polí… |
+| RF-REM-05 | 272 | Calcular la comisión al confirmar cada venta (las de contin… |
+| RF-REM-06 | 273 | Comisión de técnicos sobre la mano de obra cobrada en órden… |
+| RF-REM-07 | 274 | Reglas de la política: productos o categorías sin comisión… |
+| RF-REM-08 | 275 | Liquidar por periodo (mensual por defecto; quincenal config… |
+| RF-REM-09 | 276 | Garantizar el mínimo legal: si un colaborador con esquema P… |
+| RF-REM-10 | 277 | Exportar la liquidación (CSV/Excel) con detalle por colabor… |
+| RF-REM-11 | 278 | Comisión ganada individual (app): tras autenticarse, cada v… |
+| RF-REM-12 | 279 | Comisión ganada individual (web): tabla por vendedor con ve… |
+| RF-REM-13 | 280 | Simular una política nueva sobre las ventas de un periodo a… |
+| RF-REM-14 | 281 | Comisión por venta: al confirmarse cada venta, el sistema i… |
 
 ### RF-MKT
 
 | ID | Línea | Resumen |
 |---|---|---|
-| RF-MKT-01 | 289 | Campañas: crear, editar, pausar y cerrar campañas con objet… |
-| RF-MKT-02 | 290 | Registrar la inversión de cada campaña por canal y periodo… |
-| RF-MKT-03 | 291 | WhatsApp Business (Cloud API): recibir los mensajes por un… |
-| RF-MKT-04 | 292 | Meta: recibir los mensajes de Facebook Messenger e Instagra… |
-| RF-MKT-05 | 293 | TikTok: recibir los leads de los formularios de TikTok Lead… |
-| RF-MKT-06 | 294 | Atribución del lead a canal y campaña: por la referencia de… |
-| RF-MKT-07 | 295 | Bot de IA, respuestas: responder en español (Perú), en el c… |
-| RF-MKT-08 | 296 | Bot de IA, calificación: obtener en la conversación el prod… |
-| RF-MKT-09 | 297 | Derivación a un vendedor: cuando el cliente lo pide, cuando… |
-| RF-MKT-10 | 298 | Asignación: repartir los leads entre los vendedores de la s… |
-| RF-MKT-11 | 299 | Bandeja de leads (web): lista con filtros por estado, canal… |
-| RF-MKT-12 | 300 | "Mis leads" en la app: el vendedor ve y atiende sus leads a… |
-| RF-MKT-13 | 301 | Conversión y atribución a la venta: al confirmarse una vent… |
-| RF-MKT-14 | 302 | Seguimiento: enviar mensajes de seguimiento con plantillas… |
-| RF-MKT-15 | 303 | Panel de marketing: leads por canal y campaña, embudo por e… |
-| RF-MKT-16 | 304 | Configuración del bot sin programar: tono, mensaje de bienv… |
-| RF-MKT-17 | 305 | Proyección, canal web y tienda física (fuera del MVP): form… |
-| RF-MKT-18 | 306 | Separación por el bot: a pedido del lead, el bot solicita u… |
-| RF-MKT-19 | 307 | Confirmación del adelanto: el pago se verifica por la pasar… |
-| RF-MKT-20 | 308 | Prioridad por separación: un lead con separación confirmada… |
-| RF-MKT-21 | 309 | Perfil de contacto: guardar a toda persona que escribe, dej… |
-| RF-MKT-22 | 310 | Clasificación de contactos: clasificar de forma automática… |
-| RF-MKT-23 | 311 | Segmentos: crear segmentos dinámicos por reglas combinables… |
-| RF-MKT-24 | 312 | Activación de remarketing: enviar campañas de WhatsApp con… |
+| RF-MKT-01 | 290 | Campañas: crear, editar, pausar y cerrar campañas con objet… |
+| RF-MKT-02 | 291 | Registrar la inversión de cada campaña por canal y periodo… |
+| RF-MKT-03 | 292 | WhatsApp Business (Cloud API): recibir los mensajes por un… |
+| RF-MKT-04 | 293 | Meta: recibir los mensajes de Facebook Messenger e Instagra… |
+| RF-MKT-05 | 294 | TikTok: recibir los leads de los formularios de TikTok Lead… |
+| RF-MKT-06 | 295 | Atribución del lead a canal y campaña: por la referencia de… |
+| RF-MKT-07 | 296 | Bot de IA, respuestas: responder en español (Perú), en el c… |
+| RF-MKT-08 | 297 | Bot de IA, calificación: obtener en la conversación el prod… |
+| RF-MKT-09 | 298 | Derivación a un vendedor: cuando el cliente lo pide, cuando… |
+| RF-MKT-10 | 299 | Asignación: repartir los leads entre los vendedores de la s… |
+| RF-MKT-11 | 300 | Bandeja de leads (web): lista con filtros por estado, canal… |
+| RF-MKT-12 | 301 | "Mis leads" en la app: el vendedor ve y atiende sus leads a… |
+| RF-MKT-13 | 302 | Conversión y atribución a la venta: al confirmarse una vent… |
+| RF-MKT-14 | 303 | Seguimiento: enviar mensajes de seguimiento con plantillas… |
+| RF-MKT-15 | 304 | Panel de marketing: leads por canal y campaña, embudo por e… |
+| RF-MKT-16 | 305 | Configuración del bot sin programar: tono, mensaje de bienv… |
+| RF-MKT-17 | 306 | Proyección, canal web y tienda física (fuera del MVP): form… |
+| RF-MKT-18 | 307 | Separación por el bot: a pedido del lead, el bot solicita u… |
+| RF-MKT-19 | 308 | Confirmación del adelanto: el pago se verifica por la pasar… |
+| RF-MKT-20 | 309 | Prioridad por separación: un lead con separación confirmada… |
+| RF-MKT-21 | 310 | Perfil de contacto: guardar a toda persona que escribe, dej… |
+| RF-MKT-22 | 311 | Clasificación de contactos: clasificar de forma automática… |
+| RF-MKT-23 | 312 | Segmentos: crear segmentos dinámicos por reglas combinables… |
+| RF-MKT-24 | 313 | Activación de remarketing: enviar campañas de WhatsApp con… |
 
 ### RNF
 
 | ID | Línea | Resumen |
 |---|---|---|
-| RNF-01 | 332 | Rendimiento API: p95 < 300 ms en consultas de catálogo, sto… |
-| RNF-02 | 333 | Rendimiento POS: Agregar ítem por escaneo < 300 ms; venta c… |
-| RNF-03 | 334 | Voz: Transcripción + interpretación < 1,5 s; precisión de i… |
-| RNF-04 | 335 | Disponibilidad: 99,5 % mensual del backend en horario comer… |
-| RNF-05 | 336 | Continuidad: Las sucursales venden hasta 72 h sin conexión… |
-| RNF-06 | 337 | Integridad: Cero ventas duplicadas por reintentos (idempote… |
-| RNF-07 | 338 | Respaldo: RPO ≤ 15 min (WAL/PITR), RTO ≤ 4 h; prueba de res… |
-| RNF-08 | 339 | Seguridad: Cumplir OWASP ASVS 4.x nivel 2; TLS 1.2+; datos… |
-| RNF-09 | 340 | Sesiones: Web: inactividad 30 min; POS: sesión de turno máx… |
-| RNF-10 | 341 | Auditoría: Registros de auditoría inalterables (encadenados… |
-| RNF-11 | 342 | Privacidad: Cumplir la Ley 29733 y su reglamento (consentim… |
-| RNF-12 | 343 | Usabilidad: Venta típica en ≤ 5 toques sin contar el PIN de… |
-| RNF-13 | 344 | Accesibilidad: Web WCAG 2.2 AA; app con tamaños táctiles ≥… |
-| RNF-14 | 345 | Compatibilidad: Web: últimas 2 versiones de Chrome, Edge y… |
-| RNF-15 | 346 | Mantenibilidad: Cobertura de pruebas ≥ 80 % en dominio/apli… |
-| RNF-16 | 347 | Observabilidad: Trazas, métricas y logs correlacionados (Op… |
-| RNF-17 | 348 | Escalabilidad: Soportar 10 sucursales, 50 dispositivos POS… |
-| RNF-18 | 349 | Localización: Español (Perú), zona horaria America/Lima, mo… |
-| RNF-19 | 350 | Exactitud de remuneraciones: Comisiones exactas al céntimo… |
-| RNF-20 | 351 | Confidencialidad de remuneraciones: Sueldos y comisiones so… |
-| RNF-21 | 352 | Autenticación del vendedor: Paso de autenticación ≤ 4 s con… |
-| RNF-22 | 353 | Autorización: El 100 % de los casos de uso y endpoints decl… |
-| RNF-23 | 354 | Componentes reutilizables: Toda pantalla web se arma con la… |
-| RNF-24 | 355 | Buenas prácticas de código: Principios SOLID y código limpi… |
-| RNF-25 | 356 | Tiempo de respuesta del bot: El webhook acusa recibo en ≤ 2… |
-| RNF-26 | 357 | Calidad del bot: En el conjunto de evaluación de 200 conver… |
-| RNF-27 | 358 | Privacidad, seguridad y costo del canal: Ley 29733: aviso d… |
-| RNF-28 | 359 | Separaciones con adelanto: Verificación del adelanto ≤ 15 m… |
-| RNF-29 | 360 | Validación en dos capas: Todo dato que entra al sistema se… |
+| RNF-01 | 333 | Rendimiento API: p95 < 300 ms en consultas de catálogo, sto… |
+| RNF-02 | 334 | Rendimiento POS: Agregar ítem por escaneo < 300 ms; venta c… |
+| RNF-03 | 335 | Voz: Transcripción + interpretación < 1,5 s; precisión de i… |
+| RNF-04 | 336 | Disponibilidad: 99,5 % mensual del backend en horario comer… |
+| RNF-05 | 337 | Continuidad: Las sucursales venden hasta 72 h sin conexión… |
+| RNF-06 | 338 | Integridad: Cero ventas duplicadas por reintentos (idempote… |
+| RNF-07 | 339 | Respaldo: RPO ≤ 15 min (WAL/PITR), RTO ≤ 4 h; prueba de res… |
+| RNF-08 | 340 | Seguridad: Cumplir OWASP ASVS 4.x nivel 2; TLS 1.2+; datos… |
+| RNF-09 | 341 | Sesiones: Web: inactividad 30 min; POS: sesión de turno máx… |
+| RNF-10 | 342 | Auditoría: Registros de auditoría inalterables (encadenados… |
+| RNF-11 | 343 | Privacidad: Cumplir la Ley 29733 y su reglamento (consentim… |
+| RNF-12 | 344 | Usabilidad: Venta típica en ≤ 5 toques sin contar el PIN de… |
+| RNF-13 | 345 | Accesibilidad: Web WCAG 2.2 AA; app con tamaños táctiles ≥… |
+| RNF-14 | 346 | Compatibilidad: Web: últimas 2 versiones de Chrome, Edge y… |
+| RNF-15 | 347 | Mantenibilidad: Cobertura de pruebas ≥ 80 % en dominio/apli… |
+| RNF-16 | 348 | Observabilidad: Trazas, métricas y logs correlacionados (Op… |
+| RNF-17 | 349 | Escalabilidad: Soportar 10 sucursales, 50 dispositivos POS… |
+| RNF-18 | 350 | Localización: Español (Perú), zona horaria America/Lima, mo… |
+| RNF-19 | 351 | Exactitud de remuneraciones: Comisiones exactas al céntimo… |
+| RNF-20 | 352 | Confidencialidad de remuneraciones: Sueldos y comisiones so… |
+| RNF-21 | 353 | Autenticación del vendedor: Paso de autenticación ≤ 4 s con… |
+| RNF-22 | 354 | Autorización: El 100 % de los casos de uso y endpoints decl… |
+| RNF-23 | 355 | Componentes reutilizables: Toda pantalla web se arma con la… |
+| RNF-24 | 356 | Buenas prácticas de código: Principios SOLID y código limpi… |
+| RNF-25 | 357 | Tiempo de respuesta del bot: El webhook acusa recibo en ≤ 2… |
+| RNF-26 | 358 | Calidad del bot: En el conjunto de evaluación de 200 conver… |
+| RNF-27 | 359 | Privacidad, seguridad y costo del canal: Ley 29733: aviso d… |
+| RNF-28 | 360 | Separaciones con adelanto: Verificación del adelanto ≤ 15 m… |
+| RNF-29 | 361 | Validación en dos capas: Todo dato que entra al sistema se… |
 
 ### CU
 
 | ID | Línea | Resumen |
 |---|---|---|
-| CU-01 | 368 | Vender en el POS (en línea) |
-| CU-02 | 378 | Vender en modo contingencia |
-| CU-03 | 388 | Venta por comandos de voz |
-| CU-04 | 396 | Recibir mercadería con series |
-| CU-05 | 399 | Consultar garantía |
-| CU-06 | 402 | Registrar reclamo de garantía |
-| CU-07 | 405 | Actualización diaria de estados de garantía |
-| CU-08 | 408 | Iniciar sesión y autorizar |
-| CU-09 | 411 | Autorización de supervisor |
-| CU-10 | 414 | Abrir y cerrar caja |
-| CU-11 | 417 | Transferir y contar inventario |
-| CU-12 | 420 | Resolver conflictos de sincronización |
-| CU-13 | 423 | Consultar proyecciones en la app |
-| CU-14 | 426 | Gestionar orden de servicio |
-| CU-15 | 429 | Configurar el esquema de remuneración |
-| CU-16 | 439 | Liquidar remuneraciones del periodo |
-| CU-17 | 450 | Autenticar al vendedor de la venta |
-| CU-18 | 460 | Consultar mis comisiones |
-| CU-19 | 469 | Administrar perfiles y permisos |
-| CU-20 | 479 | Atender un lead con el bot de IA |
-| CU-21 | 489 | Tomar, atender y convertir un lead |
-| CU-22 | 499 | Gestionar una campaña y medir sus resultados |
-| CU-23 | 509 | Separar un producto con adelanto desde el bot |
-| CU-24 | 519 | Segmentar contactos y hacer remarketing |
-| CU-25 | 529 | Gestionar el stock mínimo y atender los avisos de stock bajo |
+| CU-01 | 369 | Vender en el POS (en línea) |
+| CU-02 | 379 | Vender en modo contingencia |
+| CU-03 | 389 | Venta por comandos de voz |
+| CU-04 | 397 | Recibir mercadería con series |
+| CU-05 | 400 | Consultar garantía |
+| CU-06 | 403 | Registrar reclamo de garantía |
+| CU-07 | 406 | Actualización diaria de estados de garantía |
+| CU-08 | 409 | Iniciar sesión y autorizar |
+| CU-09 | 412 | Autorización de supervisor |
+| CU-10 | 415 | Abrir y cerrar caja |
+| CU-11 | 418 | Transferir y contar inventario |
+| CU-12 | 421 | Resolver conflictos de sincronización |
+| CU-13 | 424 | Consultar proyecciones en la app |
+| CU-14 | 427 | Gestionar orden de servicio |
+| CU-15 | 430 | Configurar el esquema de remuneración |
+| CU-16 | 440 | Liquidar remuneraciones del periodo |
+| CU-17 | 451 | Autenticar al vendedor de la venta |
+| CU-18 | 461 | Consultar mis comisiones |
+| CU-19 | 470 | Administrar perfiles y permisos |
+| CU-20 | 480 | Atender un lead con el bot de IA |
+| CU-21 | 490 | Tomar, atender y convertir un lead |
+| CU-22 | 500 | Gestionar una campaña y medir sus resultados |
+| CU-23 | 510 | Separar un producto con adelanto desde el bot |
+| CU-24 | 520 | Segmentar contactos y hacer remarketing |
+| CU-25 | 530 | Gestionar el stock mínimo y atender los avisos de stock bajo |
 
 ### RN
 
 | ID | Línea | Resumen |
 |---|---|---|
-| RN-01 | 545 | Una unidad serializada solo puede estar en una venta confir… |
-| RN-02 | 546 | El stock no serializado no puede quedar negativo en línea… |
-| RN-03 | 547 | La garantía de venta inicia en la fecha de entrega al clien… |
-| RN-04 | 548 | Si "extender por reparación" está activo, el fin de la gara… |
-| RN-05 | 549 | Una garantía POR_VENCER es la que tiene ≤ 30 días restantes… |
-| RN-06 | 550 | Descuentos > límite del perfil requieren autorización de un… |
-| RN-07 | 551 | Las devoluciones generan nota de crédito; nunca se elimina… |
-| RN-08 | 552 | Cada dispositivo POS recibe bloques de numeración de contin… |
-| RN-09 | 553 | Los comandos de voz nunca confirman un pago, una anulación… |
-| RN-10 | 554 | Toda operación de escritura del POS lleva una clave de idem… |
-| RN-11 | 555 | El costo de una unidad serializada es el de su recepción; p… |
-| RN-12 | 556 | Los precios en USD se convierten con el tipo de cambio del… |
-| RN-13 | 557 | Cada colaborador tiene un solo esquema de remuneración vige… |
-| RN-14 | 558 | La comisión se calcula con la política vigente en la fecha… |
-| RN-15 | 559 | La base comisionable por defecto es la venta neta sin IGV y… |
-| RN-16 | 560 | Una devolución o anulación revierte la comisión en el perio… |
-| RN-17 | 561 | El reparto de una venta entre vendedores suma 100 %. |
-| RN-18 | 562 | El sueldo fijo se prorratea por días calendario trabajados… |
-| RN-19 | 563 | Si el bruto de un colaborador con jornada completa es menor… |
-| RN-20 | 564 | Ninguna venta se confirma sin la autenticación de cada vend… |
-| RN-21 | 565 | Solo genera comisión el vendedor autenticado en la venta. U… |
-| RN-22 | 566 | La comisión "ganada" incluye solo ventas confirmadas por el… |
-| RN-23 | 567 | Denegación por defecto: un usuario solo usa los módulos y a… |
-| RN-24 | 568 | "Ver" es requisito de cualquier otra acción del mismo módul… |
-| RN-25 | 569 | Siempre hay al menos un usuario activo con acceso a Adminis… |
-| RN-26 | 570 | Separación de funciones: al guardar un perfil que combina a… |
-| RN-27 | 571 | "Eliminar" solo aplica a registros maestros sin movimientos… |
-| RN-28 | 572 | Sin escalada de privilegios: quien administra perfiles por… |
-| RN-29 | 573 | Un contacto (teléfono en formato E.164 o el identificador d… |
-| RN-30 | 574 | El bot nunca ofrece descuentos ni promete precios distintos… |
-| RN-31 | 575 | El bot se identifica como asistente automático en el primer… |
-| RN-32 | 576 | Cuando un vendedor toma una conversación, el bot deja de re… |
-| RN-33 | 577 | Los mensajes de seguimiento fuera de la ventana de 24 h de… |
-| RN-34 | 578 | Una venta se atribuye como máximo a un lead y a la campaña… |
-| RN-35 | 579 | Estados del lead: NUEVO → EN_CONVERSACION (bot) → CALIFICAD… |
-| RN-36 | 580 | Política de separación (parámetros por categoría): adelanto… |
-| RN-37 | 581 | Una separación se confirma solo con pago verificado por la… |
-| RN-38 | 582 | Mientras la separación está vigente, el precio queda congel… |
-| RN-39 | 583 | Remarketing solo a contactos con consentimiento de remarket… |
-| RN-40 | 584 | Recurrencia del contacto: NUEVO (un solo lead, sin compras)… |
-| RN-41 | 585 | Aviso de stock bajo: se abre cuando el disponible de un pro… |
-| RN-42 | 586 | Las sugerencias de mínimo, reposición y descarte (RF-INV-11… |
+| RN-01 | 546 | Una unidad serializada solo puede estar en una venta confir… |
+| RN-02 | 547 | El stock no serializado no puede quedar negativo en línea… |
+| RN-03 | 548 | La garantía de venta inicia en la fecha de entrega al clien… |
+| RN-04 | 549 | Si "extender por reparación" está activo, el fin de la gara… |
+| RN-05 | 550 | Una garantía POR_VENCER es la que tiene ≤ 30 días restantes… |
+| RN-06 | 551 | Descuentos > límite del perfil requieren autorización de un… |
+| RN-07 | 552 | Las devoluciones generan nota de crédito; nunca se elimina… |
+| RN-08 | 553 | Cada dispositivo POS recibe bloques de numeración de contin… |
+| RN-09 | 554 | Los comandos de voz nunca confirman un pago, una anulación… |
+| RN-10 | 555 | Toda operación de escritura del POS lleva una clave de idem… |
+| RN-11 | 556 | El costo de una unidad serializada es el de su recepción; p… |
+| RN-12 | 557 | Los precios en USD se convierten con el tipo de cambio del… |
+| RN-13 | 558 | Cada colaborador tiene un solo esquema de remuneración vige… |
+| RN-14 | 559 | La comisión se calcula con la política vigente en la fecha… |
+| RN-15 | 560 | La base comisionable por defecto es la venta neta sin IGV y… |
+| RN-16 | 561 | Una devolución o anulación revierte la comisión en el perio… |
+| RN-17 | 562 | El reparto de una venta entre vendedores suma 100 %. |
+| RN-18 | 563 | El sueldo fijo se prorratea por días calendario trabajados… |
+| RN-19 | 564 | Si el bruto de un colaborador con jornada completa es menor… |
+| RN-20 | 565 | Ninguna venta se confirma sin la autenticación de cada vend… |
+| RN-21 | 566 | Solo genera comisión el vendedor autenticado en la venta. U… |
+| RN-22 | 567 | La comisión "ganada" incluye solo ventas confirmadas por el… |
+| RN-23 | 568 | Denegación por defecto: un usuario solo usa los módulos y a… |
+| RN-24 | 569 | "Ver" es requisito de cualquier otra acción del mismo módul… |
+| RN-25 | 570 | Siempre hay al menos un usuario activo con acceso a Adminis… |
+| RN-26 | 571 | Separación de funciones: al guardar un perfil que combina a… |
+| RN-27 | 572 | "Eliminar" solo aplica a registros maestros sin movimientos… |
+| RN-28 | 573 | Sin escalada de privilegios: quien administra perfiles por… |
+| RN-29 | 574 | Un contacto (teléfono en formato E.164 o el identificador d… |
+| RN-30 | 575 | El bot nunca ofrece descuentos ni promete precios distintos… |
+| RN-31 | 576 | El bot se identifica como asistente automático en el primer… |
+| RN-32 | 577 | Cuando un vendedor toma una conversación, el bot deja de re… |
+| RN-33 | 578 | Los mensajes de seguimiento fuera de la ventana de 24 h de… |
+| RN-34 | 579 | Una venta se atribuye como máximo a un lead y a la campaña… |
+| RN-35 | 580 | Estados del lead: NUEVO → EN_CONVERSACION (bot) → CALIFICAD… |
+| RN-36 | 581 | Política de separación (parámetros por categoría): adelanto… |
+| RN-37 | 582 | Una separación se confirma solo con pago verificado por la… |
+| RN-38 | 583 | Mientras la separación está vigente, el precio queda congel… |
+| RN-39 | 584 | Remarketing solo a contactos con consentimiento de remarket… |
+| RN-40 | 585 | Recurrencia del contacto: NUEVO (un solo lead, sin compras)… |
+| RN-41 | 586 | Aviso de stock bajo: se abre cuando el disponible de un pro… |
+| RN-42 | 587 | Las sugerencias de mínimo, reposición y descarte (RF-INV-11… |
 
 ## ADR en `docs/adr/`
 
