@@ -111,9 +111,10 @@ PANTALLAS.update({f"web-leads.html?vista={v}": (1440, 900) for v in VISTAS_LEADS
 
 # app-mis-leads.html (RF-MKT-12, CU-21): avisos, lista, conversación y «¿Viene de un lead?» con ?vista=
 VISTAS_APP_LEADS = (
-    "aviso", "aviso-recojo", "lista", "lista-al-dia", "lista-sin-internet", "lista-paso-a-otro",
-    "lead", "lead-separo", "lead-responder", "lead-sin-internet", "lead-24h", "lead-24h-sin-permiso", "lead-datos", "lead-devolver", "lead-no-compro",
-    "cobro-lead", "cobro-lead-elegido", "cobro-listo")
+    "aviso", "aviso-responder", "aviso-recojo", "inicio", "inicio-te-escribio", "inicio-al-dia", "inicio-sin-internet", "inicio-paso-a-otro",
+    "lead", "lead-deshacer", "lead-separo", "lead-responder", "lead-enviar", "lead-foto", "lead-separar", "lead-separar-espera",
+    "lead-sin-internet", "lead-24h", "lead-24h-sin-permiso", "lead-datos", "lead-devolver", "lead-no-compro",
+    "cobro", "cobro-saldo", "cobro-reconocido", "cobro-duda", "cobro-listo")
 PANTALLAS.update({f"app-mis-leads.html?vista={v}": (412, 915) for v in VISTAS_APP_LEADS})
 
 # Acciones de campaña por estado para un perfil con todos los permisos campaign:* (data-model.md, transiciones)
@@ -803,7 +804,7 @@ def verificar_app_leads(page, fallas):
     vista = page.locator(".screen").get_attribute("data-vista")
     if vista != parse_qs(urlsplit(inicio).query)["vista"][0]:
         fallas.append(f"se abrió la vista {vista}")
-    cortes = ".screen .charla, .screen .sub, .screen .datos dd, .screen h1, .screen b, .screen .dialog, .screen .cob" + ("" if vista == "lista-sin-internet" else ", .screen .lis")
+    cortes = ".screen .uno, .screen .siguen, .screen .turno, .screen .tira, .screen .listas button, .screen .tres button, .screen .datos dd, .screen h1, .screen b, .screen .dialog, .screen .cob, .screen .nav a"
     fallas += [f"contenido cortado en {c}" for c in page.evaluate(
         """(s) => [...document.querySelectorAll(s)].filter((el) => el.offsetParent && (el.scrollHeight > el.clientHeight + 4 && getComputedStyle(el).display !== 'inline' && !['B', 'H1'].includes(el.tagName) || el.scrollWidth > el.clientWidth + 1 && el.clientWidth))
         .map((el) => `${el.tagName} ${el.className}: ${el.textContent.trim().slice(0, 40)}`)""", cortes)]
@@ -816,28 +817,58 @@ def verificar_app_leads(page, fallas):
     textos = page.locator(".screen").inner_text()
     if TECNICAS.search(textos) or re.search(r"\b(SLA|webhook|plantilla|undefined|NaN|null)\b", textos):
         fallas.append("usa palabras técnicas o un dato sin valor")
-    ids = lambda sel="[data-lead]": page.locator(f".screen {sel}").evaluate_all("(xs) => xs.map((x) => x.dataset.lead)")
-    if vista.startswith("aviso") and re.search(r"\d{3} \d{3} \d{3}|Medina|Alvarado|descuento|S/", textos):
+    vende = "LEADS.filter((l) => l.fin && l.fin[1] === 'Boleta B001-00013094').map((l) => l.id).join()"
+    caras = lambda: page.locator(".siguen [data-foco]").evaluate_all("(xs) => xs.map((x) => x.dataset.foco)")
+    frente = lambda: page.locator(".uno").get_attribute("data-cliente")
+    if vista in ("aviso", "aviso-recojo") and re.search(r"\d{3} \d{3} \d{3}|Medina|Alvarado|descuento|S/", textos):
         fallas.append("el aviso en la pantalla bloqueada muestra teléfono, apellido, monto o el mensaje del cliente")
-    if vista == "lista":
-        if page.evaluate("(xs) => xs.some((x) => LEAD[x].vend !== 'Diego Ramos' || LEAD[x].fin)", ids()):
+    if vista == "aviso-responder":
+        page.click("[data-lista=espero]")
+        if "Enviado a Luis" not in page.locator(".not").inner_text():
+            fallas.append("la respuesta lista no se envía desde el aviso")
+        page.click("#a-deshacer")
+        if page.locator("#a-enviar").is_enabled():
+            fallas.append("desde el aviso deja enviar un mensaje vacío")
+        page.fill("#a-texto", "Sí, pasa hoy")
+        page.click("#a-enviar")
+        if "Sí, pasa hoy" not in page.locator(".not").inner_text():
+            fallas.append("el mensaje escrito no se envía desde el aviso")
+    if vista == "inicio":
+        if page.evaluate("(xs) => xs.some((x) => LEAD[x].vend !== 'Diego Ramos' || LEAD[x].fin)", [frente(), *caras()]):
             fallas.append("muestra leads de otros vendedores o cerrados (lead:view:self)")
-        orden = page.evaluate("(xs) => xs.map((x) => [LEAD[x].int === 'pri' ? 0 : 1, faltan(LEAD[x])])", ids(".esp"))
-        if orden != sorted(orden) or len(orden) != 2 or orden[0][0]:
-            fallas.append("no va primero quien separó y luego a quien le queda menos tiempo (RF-MKT-20)")
-        page.click('[data-lead="julia"]')
+        if [frente(), *caras()[:2]] != ["rosa", "luis", "julia"]:
+            fallas.append("no va primero quien separó, luego a quien le queda menos tiempo y luego quien escribió (RF-MKT-20)")
+        page.click('.siguen [data-foco="julia"]')
+        if frente() != "julia" or "julia" in caras() or "rosa" not in caras():
+            fallas.append("tocar una cara no pone a ese cliente delante")
+        page.click(".uno .btn--pri")
         page.wait_for_load_state("networkidle")
         if page.locator(".cab h1").inner_text() != "Julia Ccori":
-            fallas.append("tocar un cliente no abre su conversación")
-    if vista == "lista-paso-a-otro" and "luis" in ids():
-        fallas.append("el lead reasignado sigue en la lista del vendedor (CU-21 3a)")
+            fallas.append("«Responder» no abre la conversación de ese cliente")
+    if vista == "inicio-paso-a-otro" and "luis" in [frente(), *caras()]:
+        fallas.append("el lead reasignado sigue con el vendedor (CU-21 3a)")
+    if vista == "inicio-sin-internet":
+        if page.locator(".uno .btn--pri").inner_text() != "Ver conversación":
+            fallas.append("sin internet ofrece responder")
+        page.click(".uno .btn--pri")
+        page.wait_for_load_state("networkidle")
+        if page.locator(".cab h1").inner_text() != "Rosa Medina" or page.locator("[data-lista]:enabled, #enviar:enabled").count() or page.locator("#texto").input_value():
+            fallas.append("sin internet deja enviar, o mezcla el mensaje de otro cliente")
     if vista == "lead":
         page.click("#todo")
         if "soy el asistente automático" not in page.locator("#charla").inner_text():
             fallas.append("no se puede ver toda la conversación")
-        page.click("#tomar")
-        if page.evaluate("L.est") != "EN_ATENCION" or page.locator("#enviar").is_enabled():
-            fallas.append("al tomar el lead no queda en atención, o deja enviar un mensaje vacío (RN-35)")
+        if page.locator("#tomar").count() or page.locator("#enviar").is_enabled():
+            fallas.append("pide tomar el lead antes de responder, o deja enviar un mensaje vacío")
+        page.click("[data-lista=precio]")
+        if page.evaluate("[L.est, !L.espera].join()") != "EN_ATENCION,true" or "4\u00a0199.00" not in page.locator(".m--v").last.inner_text():
+            fallas.append("responder no toma el lead, o no envía el precio del sistema (RN-32)")
+        page.click("#deshacer")
+        if page.evaluate("[L.est, !L.espera].join()") != "ASIGNADO,false" or page.locator(".m--v").count():
+            fallas.append("«Deshacer» no deja el lead como estaba")
+        page.click("#llamar")
+        if page.evaluate("L.est") != "EN_ATENCION" or "Llamaste a Luis" not in page.locator("#charla").inner_text():
+            fallas.append("llamar no toma el lead, o no queda en la conversación (RN-32)")
         page.fill("#texto", "Hola <b>Luis</b>, te espero hoy")
         page.click("#enviar")
         if "Hola <b>Luis</b>, te espero hoy" not in page.locator(".m--v").last.inner_text():
@@ -845,35 +876,63 @@ def verificar_app_leads(page, fallas):
         page.click("[data-abre=datos]")
         page.click("#dlg [data-abre=devolver]")
         page.click("#dlg [data-ok]")
-        if page.evaluate("L.est") != "EN_CONVERSACION" or page.locator("#texto").count():
+        if page.evaluate("[L.est, mios().includes(L)].join()") != "EN_CONVERSACION,false" or page.locator("#texto, #llamar").count():
             fallas.append("al devolver el lead, el bot no retoma la conversación (RN-32)")
+        if "Diego, " not in page.locator(".m--v").last.inner_text():
+            fallas.append("al devolver el lead se pierde quién escribió cada mensaje")
     if vista == "lead-separo":
-        page.click("#tomar")
+        page.click("[data-lista=saldo]")
         page.click("[data-abre=datos]")
         if page.evaluate("L.est") != "SEPARADO" or page.locator("#dlg [data-abre]").count():
-            fallas.append("al tomar un lead que separó, pierde su estado o deja cerrarlo (RN-35)")
-    if vista == "lead-sin-internet" and (page.locator("#enviar").is_enabled() or not page.locator("#texto").input_value()):
+            fallas.append("al responder a quien separó, el lead pierde su estado o se deja cerrar (RN-35)")
+        page.click("#dlg [data-cerrar]")
+        page.click("[data-abre=enviar]")
+        if page.locator("#dlg [data-abre=separar]").count():
+            fallas.append("deja separar dos veces el mismo equipo")
+    if vista == "lead-foto":
+        page.click("#dlg [data-ok]")
+        if not page.locator(".m--v .foto").count():
+            fallas.append("la foto no aparece en la conversación")
+    if vista == "lead-separar":
+        page.fill("#dni", "4512378")
+        if page.locator("#dlg [data-ok]").is_enabled():
+            fallas.append("deja separar con un DNI incompleto")
+        if page.locator("[data-adelanto]").inner_text().replace("\u00a0", " ") != "S/ 109.80":
+            fallas.append("el adelanto no es el 20 % del precio (RN-36)")
+        page.fill("#dni", "45123780")
+        page.click("#dlg [data-ok]")
+        if page.evaluate("[L.est, !!L.sep, L.pide].join()") != "EN_ATENCION,false,12:20" or page.locator(".tira .btn").count():
+            fallas.append("el equipo queda separado sin que otra persona confirme el pago (RN-37)")
+    if vista == "lead-sin-internet" and (page.locator("#enviar, [data-lista]").first.is_enabled() or page.locator("#enviar").is_enabled() or not page.locator("#texto").input_value()):
         fallas.append("sin internet deja enviar, o pierde el mensaje escrito")
-    if vista.startswith("lead-24h") and (page.locator("#texto").count() or (page.locator("#enviar").count() > 0) != (vista == "lead-24h")):
-        fallas.append("pasadas 24 horas deja escribir libre, o enviar a quien no aceptó (RN-33)")
+    if vista.startswith("lead-24h"):
+        permiso = vista == "lead-24h"
+        if page.locator("#texto, [data-lista]").count() or (page.locator("[data-plantilla]").count() > 0) != permiso or (page.locator("#llamar").count() > 0) != permiso:
+            fallas.append("pasadas 24 horas deja escribir libre, o escribir o llamar a quien no aceptó (RN-33)")
+        if permiso:
+            page.click("[data-plantilla='0']")
+            if page.locator("[data-plantilla]").count() or not page.locator("#deshacer").count():
+                fallas.append("el mensaje aprobado no se envía con un toque, o no se puede deshacer")
     if vista == "lead-no-compro":
         if page.locator("#dlg [data-ok]").is_enabled():
             fallas.append("se cierra el lead sin motivo (RF-MKT-13)")
         page.click("#dlg .ops label:last-child")
         if page.locator("#dlg [data-ok]").is_enabled():
             fallas.append("«Otro motivo» se cierra sin decir cuál (RF-MKT-13)")
-    if vista == "cobro-lead":
-        quienes = page.locator("[data-quien]").evaluate_all("(xs) => xs.map((x) => x.dataset.quien)")
-        if "rosa" in quienes or quienes[0] != "julia" or page.locator("#vincular").count():
-            fallas.append("ofrece a quien ya separó, no pone primero a quien pidió el producto o elige por el vendedor (RN-34)")
-        page.click('[data-quien="julia"]')
-        page.click("#vincular")
-        if page.evaluate("[LEAD.julia.est, LEADS.filter((l) => l.fin && l.fin[1] === 'Boleta B001-00013094').length].join()") != "GANADO,1":
+    if vista == "cobro-saldo" and page.locator("[data-total]").inner_text().replace("\u00a0", " ") != "S/ 2 879.20":
+        fallas.append("a quien ya separó no le cobra el saldo (CU-23)")
+    if vista in ("cobro", "cobro-reconocido", "cobro-duda"):
+        if vista == "cobro-duda":
+            page.click("#si")
+        page.click("#pagar")
+        if page.evaluate(vende) != "julia" or page.evaluate("LEAD.julia.est") != "GANADO":
             fallas.append("la venta no queda vinculada a un solo lead (RN-34)")
-    if vista == "cobro-lead-elegido":
-        page.click("#sin-lead")
-        if page.evaluate("LEAD.julia.est") != "EN_ATENCION" or "Venta lista" not in page.locator(".screen").inner_text():
-            fallas.append("no deja vender sin elegir un lead (RF-MKT-12 es opcional)")
+        if vista != "cobro":
+            page.goto(inicio)
+            page.wait_for_load_state("networkidle")
+            page.click("#no")
+            if page.evaluate(vende) or "Venta lista" not in page.locator(".screen").inner_text():
+                fallas.append("decir que no es ese cliente vincula la venta o no deja vender (RN-34)")
     page.mouse.move(0, 0)
     page.goto(inicio)
     page.wait_for_load_state("networkidle")
