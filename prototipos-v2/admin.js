@@ -37,7 +37,7 @@ const sensible = (m, a) => m.mfa === 'todo' || (m.mfa || []).includes(a);
 
 // Un perfil es un conjunto de "modulo.accion"
 const permisos = (def) => new Set(Object.entries(def).flatMap(([id, t]) => (t === '*' ? todas(MOD[id]) : t.split(' ')).map((a) => `${id}.${a}`)));
-const SUPERVISOR = { inventario: 'ver avisos', ventas: 'ver anular imprimir autorizar separar desbloquear conflictos comisiones', cajas: 'ver imprimir abrir cerrar', clientes: 'ver', garantias: 'ver', marketing: 'ver repartir' };
+const SUPERVISOR = { inventario: 'ver avisos', ventas: 'ver anular imprimir autorizar desbloquear conflictos comisiones', cajas: 'ver imprimir abrir cerrar', clientes: 'ver', garantias: 'ver', marketing: 'ver repartir' };
 const PERFILES = [
   { id: 'admin', n: 'Administrador', d: 'Usuarios, perfiles, equipos, ajustes y catálogo', def: { catalogo: '*', usuarios: '*', perfiles: '*', dispositivos: '*', configuracion: '*' } },
   { id: 'gerente', n: 'Gerente', d: 'Aprueba y ve los números de la empresa', lim: [30, 20000, 20000, 50000], def: { inventario: 'ver aprobar', compras: 'ver aprobar', ventas: 'ver autorizar vendedor comisiones', reportes: '*', personal: 'ver aprobar' } },
@@ -50,7 +50,7 @@ const PERFILES = [
   { id: 'contador', n: 'Contador', d: 'Finanzas y exportación contable', def: { finanzas: '*', reportes: 'ver exportar', personal: 'ver exportar' } },
   { id: 'rrhh', n: 'Recursos humanos', d: 'Colaboradores, esquemas y liquidación', def: { personal: 'ver crear editar exportar preparar' } },
   { id: 'auditor', n: 'Auditor', d: 'Consulta la auditoría y los reportes', def: { auditoria: '*', reportes: 'ver' } },
-  { id: 'marketing', n: 'Marketing', d: 'Campañas, leads y remarketing', def: { marketing: '*' } },
+  { id: 'marketing', n: 'Marketing', d: 'Campañas, leads y remarketing', def: { marketing: 'ver crear editar eliminar exportar repartir bot remarketing audiencias' } },
   { id: 'jefe', n: 'Jefe de tienda', d: 'Supervisor que además registra ajustes', propio: 'Elena Paredes', lim: [15, 5000, 5000, 0], def: { ...SUPERVISOR, clientes: 'ver crear editar eliminar', inventario: 'ver crear avisos', reportes: 'ver' } },
   { id: 'cajamir', n: 'Caja de apoyo Miraflores', d: 'Cierra caja y confirma separaciones', propio: 'Ana Torres', def: { ventas: 'ver separar', cajas: 'ver cerrar' } },
   { id: 'practicante', n: 'Practicante de ventas', d: 'Solo consulta, campaña de verano', propio: 'Elena Paredes', inactivo: true, def: { ventas: 'ver', clientes: 'ver' } },
