@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>Web, Acceso e inicio de sesión (v2)</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="admin.css">
+<!--
+  Prototipo de CU-08 (RF-SEC-01, 02, 09 y 16), Sprint 3. Las pantallas de ingreso son el tema en español de
+  Keycloak (ADR-004): HTML simple, sin datos del ERP. "Sin acceso" y "Sin perfil" ya son del ERP web.
+  Reglas propuestas, por aprobar en la especificación: contraseña de 12 caracteres o más, bloqueo de 15 minutos
+  tras 5 intentos fallidos, enlace de recuperación de 5 minutos y, sin correo, contraseña temporal del administrador.
+  Los mensajes no dicen si un usuario existe: son iguales para un usuario real y uno inventado. El aviso de
+  bloqueo cuenta los intentos del navegador; Keycloak, sin personalizar, solo repite el error de credenciales.
+  La regla mide tiempo: 30 segundos del código y 30 minutos de inactividad (RNF-09).
+-->
+<style>
+  .screen[data-pane="ingreso"] .ingreso { display: flex; }
+  .screen[data-pane="erp"] .erp { display: flex; }
+  .ingreso, .erp { display: none; flex: 1; min-width: 0; }
+
+  .marca { width: 520px; flex: none; background: var(--mascara); color: var(--papel); padding: 56px 56px 48px; display: flex; flex-direction: column; }
+  .marca b { font: 700 72px/1 var(--cond); }
+  .marca > p { margin-top: 14px; font-size: 20px; color: var(--rail-texto); max-width: 340px; }
+  .marca__ayuda { margin-top: auto; border-top: 1px solid rgba(185, 206, 196, .35); padding-top: 18px; font-size: 15px; color: var(--rail-texto); }
+  .marca__ayuda strong { display: block; color: var(--papel); font-weight: 600; margin-bottom: 4px; }
+
+  .paso { flex: 1; display: none; flex-direction: column; justify-content: center; align-items: flex-start; gap: 18px; padding: 0 96px 24px; }
+  .paso > * { width: 440px; }
+  .paso h1 { font: 700 44px/1.05 var(--cond); }
+  .paso > p { font-size: 17px; color: var(--tinta-suave); margin-top: -8px; }
+  .paso .campo input { padding: 13px 14px; font-size: 18px; }
+  .paso .btn--pri { font-size: 18px; padding: 14px 20px; }
+  .paso--ancho > * { width: 640px; }
+  .clave { position: relative; }
+  .clave input { padding-right: 92px !important; }
+  .clave .link { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); }
+  .pie { display: flex; justify-content: space-between; align-items: center; }
+
+  .reglas { list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
+  .reglas li { display: flex; align-items: center; gap: 10px; color: var(--tinta-suave); }
+  .reglas li::before { content: ''; width: 14px; height: 14px; border-radius: 2px; border: 1.5px solid var(--tinta-suave); flex: none; }
+  .reglas .ok { color: var(--tinta); }
+  .reglas .ok::before { background: var(--mascara); border-color: var(--mascara); }
+
+  .codigo { display: flex; gap: 10px; }
+  .codigo input { width: 62px; height: 76px; text-align: center; border: 2px solid var(--tinta); border-radius: 8px; background: var(--papel); font: 700 40px/1 var(--cond); }
+  .codigo input:nth-child(3) { margin-right: 14px; }
+  .codigo--falla input { border-color: var(--falla); color: var(--falla); }
+
+  .enrolar { display: grid; grid-template-columns: 232px 1fr; gap: 36px; align-items: start; }
+  .qr { background: var(--papel); padding: 16px; border-radius: 2px; }
+  .qr svg { display: block; width: 200px; height: 200px; }
+  .enrolar ol { padding-left: 20px; display: flex; flex-direction: column; gap: 12px; font-size: 16px; }
+  .enrolar ol::marker, .enrolar li::marker { font: 700 17px/1 var(--cond); }
+  .enrolar small { display: block; font: 600 16px/1.4 var(--cond); margin-top: 2px; }
+  .paso--ancho .codigo input { width: 48px; height: 58px; font-size: 30px; }
+  .paso--ancho .codigo input:nth-child(3) { margin-right: 8px; }
+  .paso--ancho .btn { align-self: flex-start; width: auto; }
+
+  .sin { flex: 1; padding: 150px 36px 0 96px; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
+  .sin h1 { font: 700 44px/1.05 var(--cond); }
+  .sin p { max-width: 560px; font-size: 17px; color: var(--tinta-suave); margin-top: -6px; }
+  .sin .kv { width: 560px; font-size: 15px; }
+  .sin__acts { display: flex; gap: 10px; margin-top: 8px; }
+</style>
+<script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+</head>
+<body>
+<div class="screen screen--web">
+  <!-- ===================== Tema de Keycloak ===================== -->
+  <div class="ingreso">
+    <aside class="marca">
+      <b>TechStore</b>
+      <p>Ventas, inventario, garantías y servicio técnico de tus tiendas.</p>
+      <div class="marca__ayuda"><strong>¿No puedes entrar?</strong>Pide ayuda al administrador de TechStore. Nadie del equipo te pedirá tu contraseña ni tu código.</div>
+    </aside>
+
+    <form class="paso" data-paso="login" novalidate>
+      <h1>Inicia sesión</h1>
+      <div class="banner banner--falla" role="alert" data-solo="login-error"><p>El usuario o la contraseña no coinciden. Tras 5 intentos fallidos, el ingreso se bloquea 15 minutos.</p></div>
+      <label class="campo"><span class="campo__label">Usuario</span><input type="text" id="usuario" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+      <label class="campo" for="clave"><span class="campo__label">Contraseña</span>
+        <span class="clave"><input type="password" id="clave" autocomplete="current-password"><button class="link" type="button" data-mostrar="clave">Mostrar</button></span>
+      </label>
+      <button class="btn btn--pri" type="button" data-ir="mfa-codigo">Iniciar sesión</button>
+      <div class="pie"><button class="link" type="button" data-ir="recuperar">Olvidé mi contraseña</button></div>
+    </form>
+
+    <section class="paso" data-paso="bloqueado">
+      <h1>Espera 15 minutos</h1>
+      <p>Hubo 5 intentos fallidos seguidos en este navegador. Cuando pase el tiempo, vuelve a intentarlo.</p>
+      <p>Si tienes prisa, el administrador puede desbloquear tu usuario. Si los intentos no son tuyos, avísale ahora.</p>
+      <button class="btn btn--sec" type="button" data-ir="login">Volver al inicio de sesión</button>
+    </section>
+
+    <form class="paso" data-paso="recuperar" novalidate>
+      <h1>Recupera tu contraseña</h1>
+      <p>Escribe tu usuario. Si tiene un correo registrado, te enviaremos un enlace para crear una contraseña nueva.</p>
+      <label class="campo"><span class="campo__label">Usuario</span><input type="text" id="usuario-rec" autocomplete="username" autocapitalize="none"></label>
+      <button class="btn btn--pri" type="button" data-ir="recuperar-enviado">Enviar enlace</button>
+      <div class="pie"><button class="link" type="button" data-ir="login">Volver al inicio de sesión</button></div>
+    </form>
+
+    <section class="paso" data-paso="enviado">
+      <h1>Revisa tu correo</h1>
+      <p>Si el usuario tiene un correo registrado, el enlace ya está en camino. Vence en 5 minutos y sirve una sola vez.</p>
+      <p>¿No usas correo en el trabajo? El administrador te da una contraseña temporal.</p>
+      <button class="btn btn--sec" type="button" data-ir="login">Volver al inicio de sesión</button>
+    </section>
+
+    <form class="paso" data-paso="nueva" novalidate>
+      <h1>Crea tu contraseña</h1>
+      <p>Entraste con una contraseña temporal. Crea la tuya; nadie más la verá.</p>
+      <label class="campo" for="n1"><span class="campo__label">Contraseña nueva</span>
+        <span class="clave"><input type="password" id="n1" autocomplete="new-password"><button class="link" type="button" data-mostrar="n1">Mostrar</button></span>
+      </label>
+      <ul class="reglas" id="reglas" aria-live="polite">
+        <li data-regla="largo">12 caracteres o más</li>
+        <li data-regla="usuario">No incluye tu usuario</li>
+        <li data-regla="igual">Las dos contraseñas coinciden</li>
+      </ul>
+      <label class="campo"><span class="campo__label">Repítela</span><input type="password" id="n2" autocomplete="new-password"></label>
+      <button class="btn btn--pri" type="button" id="n-ok">Guardar contraseña</button>
+    </form>
+
+    <form class="paso paso--ancho" data-paso="enrolar" novalidate>
+      <h1>Protege tu cuenta</h1>
+      <p>Tu perfil incluye acciones sensibles. Además de la contraseña, te pediremos un código de tu celular.</p>
+      <div class="enrolar">
+        <div class="qr" id="qr" role="img" aria-label="Código QR de ejemplo para la app de autenticación"></div>
+        <ol>
+          <li>Abre una app de autenticación en tu celular, como Google Authenticator o FreeOTP.</li>
+          <li>Escanea el código. Si no puedes, escribe esta clave:<small>TECH STOR EDEM OQRX</small></li>
+          <li>Escribe el código de 6 dígitos que muestra la app.
+            <div class="codigo" style="margin-top:10px" data-codigo></div></li>
+        </ol>
+      </div>
+      <button class="btn btn--pri" type="button" data-ir="sin-acceso">Activar y entrar</button>
+    </form>
+
+    <form class="paso" data-paso="codigo" novalidate>
+      <h1>Escribe tu código</h1>
+      <p>Abre tu app de autenticación y copia los 6 dígitos de TechStore.</p>
+      <div class="banner banner--falla" role="alert" data-solo="mfa-error"><p>Ese código no es válido. Espera a que la app muestre uno nuevo y escríbelo.</p></div>
+      <div class="codigo" data-codigo></div>
+      <div><div id="seg"></div><div class="tiempo__pie"><span id="seg-txt"></span><span>30 s</span></div></div>
+      <button class="btn btn--pri" type="button" data-ir="sin-acceso">Verificar</button>
+      <div class="pie"><span class="campo__ayuda">¿Cambiaste de celular? Pide al administrador que restablezca tu código.</span></div>
+    </form>
+
+    <section class="paso" data-paso="vencida">
+      <h1>Cerramos tu sesión</h1>
+      <p>Pasaron 30 minutos sin actividad. Lo que ya guardaste sigue ahí; lo que estabas escribiendo, no.</p>
+      <div><div id="inactiva"></div><div class="tiempo__pie"><span>Última actividad 09:50</span><span>10:20</span></div></div>
+      <button class="btn btn--pri" type="button" data-ir="login">Volver a entrar</button>
+    </section>
+  </div>
+
+  <!-- ===================== ERP web: sin acceso (RF-SEC-16) ===================== -->
+  <div class="erp">
+    <nav class="rail" aria-label="Módulos">
+      <div class="rail__brand"><b>TechStore</b><span id="sede"></span></div>
+      <div id="menu"></div>
+      <div class="rail__who"><b id="quien"></b><span id="perfil"></span><button class="rail__salir" type="button" data-ir="login">Cerrar sesión</button></div>
+    </nav>
+    <main class="sin" data-solo="sin-acceso">
+      <h1>Sin acceso</h1>
+      <p>Esta página no está entre las de tu perfil. Si la necesitas para tu trabajo, pídela al administrador y dile qué dirección abriste.</p>
+      <dl class="kv"><div><dt>Tu perfil</dt><dd>Almacenero en Miraflores</dd></div><div><dt>Puedes entrar a</dt><dd>Inventario y Compras</dd></div></dl>
+      <div class="sin__acts"><button class="btn btn--pri" type="button">Ir al inicio</button></div>
+    </main>
+    <main class="sin" data-solo="sin-perfil">
+      <h1>Tu usuario aún no tiene perfil</h1>
+      <p>Ya puedes entrar, pero falta que el administrador te asigne un perfil y una sucursal. Cuando lo haga, vuelve a comprobar: el cambio tarda menos de un minuto.</p>
+      <div class="sin__acts"><button class="btn btn--pri" type="button">Comprobar de nuevo</button><button class="btn btn--sec" type="button" data-ir="login">Cerrar sesión</button></div>
+    </main>
+  </div>
+</div>
+
+<nav class="proto" aria-label="Vistas del prototipo"><b>Vistas del prototipo (CU-08, Sprint 3)</b><div id="proto-links"></div></nav>
+
+<script src="admin.js"></script>
+<script>
+const VISTAS = {
+  'login': { paso: 'login', titulo: 'Inicio de sesión' },
+  'login-error': { paso: 'login', titulo: 'Credenciales incorrectas' },
+  'login-bloqueado': { paso: 'bloqueado', titulo: 'Ingreso bloqueado' },
+  'recuperar': { paso: 'recuperar', titulo: 'Recuperar contraseña' },
+  'recuperar-enviado': { paso: 'enviado', titulo: 'Enlace enviado' },
+  'contrasena-nueva': { paso: 'nueva', titulo: 'Primer ingreso, contraseña nueva' },
+  'mfa-configurar': { paso: 'enrolar', titulo: 'Configurar el código' },
+  'mfa-codigo': { paso: 'codigo', titulo: 'Ingresar el código' },
+  'mfa-error': { paso: 'codigo', titulo: 'Código no válido' },
+  'sesion-vencida': { paso: 'vencida', titulo: 'Sesión vencida' },
+  'sin-acceso': { pane: 'erp', titulo: 'Sin acceso' },
+  'sin-perfil': { pane: 'erp', titulo: 'Usuario sin perfil' },
+};
+Object.values(VISTAS).forEach((v) => { v.pane = v.pane || 'ingreso'; });
+const cfg = abrirVista(VISTAS, 'login');
+const VISTA = $('.screen').dataset.vista;
+$$('.paso').forEach((el) => { el.style.display = el.dataset.paso === cfg.paso ? 'flex' : 'none'; });
+$$('[data-solo]').forEach((el) => { el.hidden = el.dataset.solo !== VISTA; });
+
+// Código de 6 dígitos: avanza solo y acepta pegar
+$$('[data-codigo]').forEach((caja) => {
+  caja.innerHTML = Array.from({ length: 6 }, (_, i) => `<input type="text" inputmode="numeric" maxlength="1" autocomplete="${i ? 'off' : 'one-time-code'}" aria-label="Dígito ${i + 1} de 6">`).join('');
+  const casillas = $$('input', caja);
+  caja.addEventListener('input', (e) => { e.target.value = e.target.value.replace(/\D/g, ''); if (e.target.value) casillas[casillas.indexOf(e.target) + 1]?.focus(); });
+  caja.addEventListener('keydown', (e) => { if (e.key === 'Backspace' && !e.target.value) casillas[casillas.indexOf(e.target) - 1]?.focus(); });
+  caja.addEventListener('paste', (e) => { e.preventDefault(); [...e.clipboardData.getData('text').replace(/\D/g, '')].slice(0, 6).forEach((d, i) => { casillas[i].value = d; }); });
+});
+const poner = (texto) => [...texto].forEach((d, i) => { $$('.paso[style*="flex"] [data-codigo] input')[i].value = d; });
+if (VISTA === 'mfa-codigo') poner('4081');
+if (VISTA === 'mfa-error') { poner('408117'); $('[data-paso="codigo"] .codigo').classList.add('codigo--falla'); }
+
+$('#seg').innerHTML = reglaTiempo(30, 12, 5);
+$('#seg-txt').textContent = 'El código de tu app cambia en 18 s';
+$('#inactiva').innerHTML = reglaTiempo(30, 30, 5, true);
+
+if (VISTA.startsWith('login')) $('#usuario').value = VISTA === 'login-error' ? 'jramos' : '';
+if (VISTA === 'login-error') ['#usuario', '#clave'].forEach((s) => $(s).setAttribute('aria-invalid', 'true'));
+$$('[data-mostrar]').forEach((b) => b.addEventListener('click', () => {
+  const i = $(`#${b.dataset.mostrar}`), ver = i.type === 'password';
+  i.type = ver ? 'text' : 'password'; b.textContent = ver ? 'Ocultar' : 'Mostrar';
+}));
+
+// Contraseña nueva: cada regla se marca al cumplirse
+const revisar = () => {
+  const a = $('#n1').value, b = $('#n2').value;
+  const ok = { largo: a.length >= 12, usuario: a !== '' && !norm(a).includes('phuaman'), igual: a !== '' && a === b };
+  $$('[data-regla]').forEach((li) => li.classList.toggle('ok', ok[li.dataset.regla]));
+  $('#n-ok').disabled = !Object.values(ok).every(Boolean);
+};
+['#n1', '#n2'].forEach((s) => $(s).addEventListener('input', revisar));
+if (VISTA === 'contrasena-nueva') $('#n1').value = 'x'.repeat(14);
+revisar();
+
+// QR de ejemplo: patrón fijo, no contiene datos
+(() => {
+  const N = 25; let s = 7, c = '';
+  const ojo = (x, y) => [[0, 0], [N - 7, 0], [0, N - 7]].some(([a, b]) => x >= a - 1 && x <= a + 7 && y >= b - 1 && y <= b + 7);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { s = (s * 1103515245 + 12345) % 2147483648; if (!ojo(x, y) && s / 2147483648 > .52) c += `M${x} ${y}h1v1h-1z`; }
+  const ojos = [[0, 0], [N - 7, 0], [0, N - 7]].map(([a, b]) => `<path fill-rule="evenodd" d="M${a} ${b}h7v7h-7zM${a + 1} ${b + 1}v5h5v-5zM${a + 2} ${b + 2}h3v3h-3z"/>`).join('');
+  $('#qr').innerHTML = `<svg viewBox="0 0 ${N} ${N}" fill="#1A2421"><path d="${c}"/>${ojos}</svg>`;
+})();
+
+// Menú del ERP: solo los módulos del perfil (denegación por defecto, RN-23)
+const pedro = USUARIOS.find((x) => x.u === 'phuaman'), conPerfil = VISTA !== 'sin-perfil';
+const suyos = conPerfil ? MODULOS.filter((m) => permsDe(pedro).has(`${m.id}.ver`)) : [];
+$('#sede').textContent = conPerfil ? 'Sucursal Miraflores' : 'Sin sucursal asignada';
+$('#menu').innerHTML = (conPerfil ? ['Inicio', ...suyos.map((m) => m.n)] : []).map((t) => `<div class="rail__item">${t}</div>`).join('');
+$('#quien').textContent = conPerfil ? pedro.n : 'Rocío Salinas';
+$('#perfil').textContent = conPerfil ? 'Almacenero, Miraflores' : 'Sin perfil';
+</script>
+</body>
+</html>
