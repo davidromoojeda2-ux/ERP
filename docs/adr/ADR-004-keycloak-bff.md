@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | **Aceptada** el 2026-12-05 por la persona responsable del proyecto, con las cuatro precisiones de la decisión. `security-reviewer` revisa la configuración del realm en el Sprint 3 |
+| Estado | **Aceptada** el 2026-12-05 por la persona responsable del proyecto, con cuatro precisiones de la decisión. La precisión 5 se agregó el 2026-12-07 a su pedido. `security-reviewer` revisa la configuración del realm en el Sprint 3 |
 | Fecha | Propuesta: 2026-12-04 · Aceptada: 2026-12-05 |
 | Requisitos | RF-SEC-01, RF-SEC-02, RF-SEC-07, RF-SEC-08, RF-SEC-09, RF-SEC-11, RF-SEC-12, RF-SEC-18, RNF-08, RNF-09; `docs/02` §3.1 |
 | Relacionados | ADR-014 (Keycloak solo autentica; perfiles en `identity`), ADR-015 (Keycloak en Dokploy; sesiones del BFF en MongoDB), ADR-003 (app nativa), ADR-005 (sincronización autenticada por el dispositivo), ADR-009 (esquemas del ERP) |
@@ -46,9 +46,32 @@ Se decide:
 2. **Sesión del POS.** El cliente del POS en Keycloak tiene su propia vida de sesión: inactividad y máximo de 12 h, el largo del turno (RNF-09). El máximo por defecto de un realm de Keycloak es de 10 h y cortaría el turno. Al vencer, el cajero hace un login completo; sin conexión, el turno sigue con el PIN (`docs/02` §3.1).
 3. **Sincronización autenticada por el dispositivo.** `GET /sync/changes` y `POST /sync/operations` se autentican con la identidad del dispositivo registrado (firma con su clave no exportable del Android Keystore), no con el token del usuario. Así una cola de hasta 72 h se sube aunque haya vencido la sesión del cajero, y el servidor revalida en cada operación los permisos de quien la hizo (ADR-005, ADR-014). El resto de las llamadas de la app usa el token del usuario. El mecanismo exacto (firma de cada petición con marca de tiempo, o un token corto del dispositivo obtenido con un desafío firmado) lo fija el contrato `sync-api.yaml`, con revisión de `security-reviewer`.
 4. **Sesiones del BFF.** Se guardan con `org.mongodb:mongodb-spring-session` 4.x, la integración que mantiene MongoDB, alineada con Spring Session 4 y Spring Boot 4. La prueba del Sprint 2 de ADR-015 confirma la versión exacta. Si fallara, el plan B es Spring Session JDBC en el esquema `platform`.
+5. **Validación del token de la app (2026-12-07).** La API móvil es un **OAuth2 Resource Server** de Spring Security, separado de la sesión web. Se comparó con preguntarle a Keycloak en cada llamada:
+
+   | Opción | A favor | En contra |
+   |---|---|---|
+   | **Validar el JWT en el backend con las claves públicas de Keycloak (JWKS)** | Sin llamada a Keycloak por petición; una caída breve de Keycloak no corta las llamadas con un token vigente | Un token ya emitido vale hasta que vence, aunque se cierre la sesión |
+   | Introspección en Keycloak | El cierre de sesión se nota al instante | Una llamada extra por petición; si Keycloak cae, se detiene toda la API móvil |
+
+   - **Una cadena de seguridad por API** (`SecurityFilterChain` con `securityMatcher`), según su prefijo:
+
+     | Prefijo | Quién entra | Cómo se autentica |
+     |---|---|---|
+     | `/api/**` y las rutas de ingreso | Web | Cookie de sesión con CSRF (`oauth2Login`); no acepta `Bearer` |
+     | `/mobile/**` | App | `Bearer` con JWT (`oauth2ResourceServer`) y, en cada llamada, la firma del dispositivo registrado (`X-Device-Signature`); sin sesión ni cookies, y por eso sin CSRF |
+     | `/sync/**` | Dispositivo registrado | Firma del dispositivo (precisión 3) |
+     | `/webhooks/**` | Meta y TikTok | Firma de cada proveedor (ADR-016) |
+     | Todo lo demás | Nadie | Se niega, salvo el chequeo de salud interno. Sin esta última cadena, Spring Security deja sin proteger lo que no coincide con ninguna |
+
+     `contract-designer` fija los prefijos en `contracts/`; las propuestas de `specs/` sin prefijo lo reciben al pasar ahí.
+   - **Qué se valida:** firma, emisor (`iss`), vigencia (`exp` y `nbf`, con 60 s de tolerancia) y destinatario (`aud` = `techstore-mobile-api`). Ni Keycloak agrega ese `aud` ni Spring lo comprueba por defecto, así que hacen falta las dos partes: en el realm, un client scope con el mapper *Audience*, asignado por defecto al cliente de la app; en el backend, `spring.security.oauth2.resourceserver.jwt.audiences`.
+   - **Qué se toma del token:** solo el usuario (`sub`). Los roles y scopes de Keycloak no dan permisos: con `sub` se arma el mismo `AuthorizationContext` que usa la web, y el `PermissionEvaluator` es uno solo para ambas (ADR-014).
+   - **Cierre de sesión (RF-SEC-11):** un token ya emitido puede valer hasta 5 min, más la tolerancia. Los dos casos del requisito no esperan ese plazo: el dispositivo perdido se revoca y recibe `401` al instante, y el usuario desactivado en `identity` se rechaza en 60 s como máximo, la vida del `AuthorizationContext`.
+   - **Integraciones (RF-SEC-12, Sprint 10):** tendrán su propia cadena y su propio `aud`; su token no sirve en `/mobile/**`.
+   - **Pruebas que el plan de CU-08 lleva a tareas:** responden `401` un token vencido, de otro emisor, sin `aud` o con otro `aud`, un ID token, la cookie web en `/mobile/**` y un `Bearer` en `/api/**`; una ruta sin cadena propia se niega.
 
 ## Consecuencias
 - Más fácil: login, MFA y bloqueo sin construirlos; cerrar todas las sesiones de un usuario desde un solo lugar; cumplir ASVS en la web sin tokens en el navegador.
 - Más difícil: operar Keycloak (versiones, respaldo de su base, tema en español); coordinar el MFA entre Keycloak e `identity`; la sesión del BFF depende de MongoDB.
-- Vigilar: avisos de seguridad de Keycloak y su ciclo de versiones; que ningún cliente web reciba tokens; tamaño y vida de las sesiones en MongoDB; que la sesión del cliente del POS siga cubriendo el turno.
+- Vigilar: avisos de seguridad de Keycloak y su ciclo de versiones; que ningún cliente web reciba tokens; que cada API nueva tenga su cadena de seguridad y su prueba; tamaño y vida de las sesiones en MongoDB; que la sesión del cliente del POS siga cubriendo el turno.
 - Revisar al cierre del Sprint 3 (seguridad) y antes de la Fase 3, cuando los clientes del e-commerce necesiten su propio flujo de identidad.
