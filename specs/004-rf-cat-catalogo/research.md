@@ -79,7 +79,7 @@ Fase 0 de `/speckit-plan`. Cada punto: decisión, por qué y alternativas. Base:
 
 ## R14. Activar, desactivar, eliminar y recuperar
 - **Decisión:** `status` `ACTIVO` o `INACTIVO` en el producto, `active` en la variante y `deleted_at` en el producto. Se elimina solo inactivo y sin uso. Recuperar lo devuelve inactivo, con `product:delete`. `ProductStatusChanged` lleva `productId`, `active` y `variantIds`, las variantes cuyo estado de venta cambió de verdad, también cuando solo se apaga un color. `inventory` cierra o evalúa los avisos de esas variantes (CU-25 R7).
-- **Dónde se recupera:** con «Ver inactivos» encendido, quien tiene `product:delete` ve al final los eliminados con el botón «Recuperar». El prototipo no lo muestra; se agrega en la misma revisión que los valores de atributos (tarea T005) y lo aprueba una persona.
+- **Dónde se recupera:** con «Ver inactivos» encendido, quien tiene `product:delete` ve al final los eliminados con el botón «Recuperar». Está en la vista `lista-eliminados` del prototipo (tarea T005), aprobada el 2026-12-07.
 - **Unidades que quedan (RF-CAT-E36):** `getProductStock` de `inventory` trae además `companyUnits`, el total de la empresa, solo para quien tiene `product:edit`: desactivar afecta a todas las sucursales.
 
 ## R15. Búsqueda
@@ -116,5 +116,6 @@ Fase 0 de `/speckit-plan`. Cada punto: decisión, por qué y alternativas. Base:
 - **Cambio de permiso en un minuto (RF-CAT-E56):** lo da el contexto de autorización del Sprint 3 (`docs/02` §3.2, vida máxima de 60 s).
 
 ## R21. Lo que el prototipo suma antes de construir
+- **Estado:** dibujados y aprobados el 2026-12-07.
 - **Decisión:** la tarea T005 actualiza `web-catalogo.html` con cuatro detalles y los aprueba una persona antes de las pantallas que los usan: agregar un valor en el paso de variantes (RF-CAT-E13), los tres atributos de la categoría, el aviso de que los precios no se cargarán al importar sin permiso (RF-CAT-E43) y los eliminados con «Recuperar» (RF-CAT-E38).
 - **Por qué:** la spec ya los define y la pantalla sigue al prototipo (RNF-23). El backend no espera por esto.

@@ -34,7 +34,7 @@ Decisiones en [research.md](research.md).
 
 **Constraints**: montos con `BigDecimal` y texto decimal en el contrato; un solo redondeo al final, medio céntimo hacia arriba; día y tipo de cambio en America/Lima; guardados de precios todo o nada; ningún costo en respuestas sin `product_cost:view`; denegación por defecto (RN-23); cuerpos pequeños por el límite del WAF (ADR-018), salvo fotos e importación.
 
-**Scale/Scope**: 5 000 productos, unas 15 000 variantes y 45 000 precios; 2 a 5 personas editan; 36 operaciones HTTP (34 en el Sprint 4 y 2 de `inventory` en el Sprint 5); 3 eventos; 7 pantallas web con las 45 vistas del prototipo (5 por aprobar, T005).
+**Scale/Scope**: 5 000 productos, unas 15 000 variantes y 45 000 precios; 2 a 5 personas editan; 36 operaciones HTTP (34 en el Sprint 4 y 2 de `inventory` en el Sprint 5); 3 eventos; 7 pantallas web con las 45 vistas del prototipo.
 
 ## Constitution Check
 
@@ -42,7 +42,7 @@ Decisiones en [research.md](research.md).
 
 | Principio | Cumple | Cómo |
 |---|---|---|
-| I. Especificación primero | Sí | `spec.md` aprobada el 2026-12-07 con el prototipo. El plan no agrega comportamiento; los cuatro detalles que el prototipo aún no muestra ya están en la spec, y la tarea T005 los dibuja y pide la aprobación de una persona (R21) |
+| I. Especificación primero | Sí | `spec.md` aprobada el 2026-12-07 con el prototipo. El plan no agrega comportamiento; los cuatro detalles que faltaban en el prototipo se dibujaron en T005 y se aprobaron el 2026-12-07 (R21) |
 | II. Contrato primero | Sí | Operaciones, eventos y vectores propuestos en [contracts/](contracts/); `contract-designer` los pasa a `contracts/` como primera tarea |
 | III. Módulos con límites | Sí | `catalog` → `PricingApi` y vistas publicadas de `pricing`; `pricing` sin dependencia de `catalog`; los demás módulos usan `CatalogApi` y `catalog.v_variant_ref` (ADR-009). Dominio sin Spring ni JPA. Una transacción toca dos agregados: ver Complexity Tracking |
 | IV. Pruebas primero | Sí | TDD con `RF-CAT-E1..E58`: dominio, integración con Testcontainers, módulo, contrato, permisos, concurrencia, componentes web y Playwright. La parte con ventas de E21 (Sprint 9) y de E30 (Sprint 11) queda escrita y deshabilitada con su ID; su regla se prueba ahora en `CatalogApi` |
@@ -128,7 +128,7 @@ web/
 
 tests/e2e/test_rf_cat_catalogo.py                       # Playwright (Python)
 tools/contracts/generar_price_math.py                   # genera price-math.json con decimal de Python
-prototipos-v2/web-catalogo.html                         # T005: cuatro detalles por aprobar
+prototipos-v2/web-catalogo.html                         # T005: cuatro detalles, aprobados el 2026-12-07
 infra/                                                  # bucket de fotos y variables de MinIO por entorno (sin secretos)
 ```
 
@@ -140,7 +140,7 @@ infra/                                                  # bucket de fotos y vari
 2. **En el Sprint 4:** contrato → migraciones → dominio común → US1 (buscar) y US2 (crear) → US3 (editar) → US4 (precios) y US5 (garantías) → US6 a US9 → US11. Un PR por historia de usuario.
 3. **En el Sprint 5:** el inventario nace con `variant_id` y llama a `CatalogApi.markUsed`; después, US10 (stock, costo y ganancia).
 4. **Después:** CU-25 (Sprint 6) usa `v_variant_ref` y `ProductStatusChanged`; la sincronización (Sprint 8) agrega `row_version`; ventas (Sprint 9) activan la prueba de E21; garantías (Sprint 11), la de E30.
-5. **Prototipo:** `prototipos-v2/web-catalogo.html` aprobado el 2026-12-07. T005 agrega cuatro detalles y espera la aprobación de una persona antes de las pantallas que los usan (R21); el backend no espera.
+5. **Prototipo:** `prototipos-v2/web-catalogo.html` aprobado el 2026-12-07. T005 agregó cuatro detalles, aprobados el mismo día (R21); el backend no espera.
 6. **Documentación:** en esta rama, `docs/02` §2.1, §2.3, §2.4 y §14, `uml/02-componentes`, `uml/04-clases-dominio` y los documentos técnicos de las specs 001 y 003; índice regenerado.
 
 ## Complexity Tracking
