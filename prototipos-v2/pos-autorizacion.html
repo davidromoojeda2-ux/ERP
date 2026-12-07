@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<title>POS, Autorización de supervisor (v2)</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="pos.css">
+<!--
+  Prototipo de CU-09 (RF-SEC-05, RF-SEC-06, RF-POS-04). En línea en el Sprint 9; en contingencia en el Sprint 12.
+  Elemento propio: la escala del descuento. Muestra lo pedido contra el límite de quien vende y de quien autoriza.
+  Solo autoriza quien tiene el permiso Autorizar descuentos, atiende la sucursal y tiene límite suficiente.
+  La autorización vale para esta venta y caduca si cambia el carrito. Quedan registrados quien pide y quien autoriza.
+-->
+<style>
+  [hidden] { display: none !important; }
+  button { font: inherit; color: inherit; cursor: pointer; border: 0; }
+  :focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; }
+  .topbar--alert { background: var(--etiqueta); color: var(--mascara-profunda); }
+  .topbar--alert .topbar__title span { color: var(--mascara-profunda); }
+  .aut { flex: 1; display: grid; grid-template-columns: 1fr 340px; grid-template-rows: auto 1fr; gap: 20px; min-height: 0; }
+  .aut__head { grid-column: 1 / -1; }
+  .aut__head b { display: block; font: 700 34px/1.05 var(--cond); }
+  .aut__head p { font-size: 16px; color: var(--tinta-suave); margin-top: 4px; }
+  .aut__izq { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+
+  .escala { background: var(--papel); padding: 16px 20px 14px; border-radius: 2px; }
+  .escala h2 { font: 600 18px/1.2 var(--cond); }
+  .esc { position: relative; height: 96px; margin: 2px 8px 0; }
+  .esc__pista, .esc__pide { position: absolute; left: 0; top: 44px; height: 10px; }
+  .esc__pista { right: 0; background: var(--antiestatica); }
+  .esc__pide { background: var(--mascara); }
+  .esc--pasa .esc__pide { background: var(--falla); }
+  .esc__t { position: absolute; top: 44px; width: 1px; height: 10px; background: var(--tinta-suave); opacity: .5; }
+  .esc__lim { position: absolute; top: 34px; width: 2px; height: 30px; margin-left: -1px; background: var(--tinta); }
+  .esc__lim span { position: absolute; top: 33px; left: 50%; transform: translateX(-50%); font: 500 14px/1.15 var(--cond); color: var(--tinta-suave); white-space: nowrap; text-align: center; }
+  .esc__lim--ult span { left: auto; right: -8px; transform: none; text-align: right; }
+  .esc__val { position: absolute; top: 4px; transform: translateX(-50%); font: 700 26px/1 var(--cond); white-space: nowrap; }
+
+  .roster { background: var(--papel); border-radius: 2px; }
+  .person { display: flex; align-items: center; gap: 14px; padding: 11px 16px; border-bottom: 1px solid var(--borde); width: 100%; text-align: left; background: none; }
+  .person:last-child { border-bottom: 0; }
+  .person__init { width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--antiestatica); color: var(--mascara); display: flex; align-items: center; justify-content: center; font: 700 16px/1 var(--cond); }
+  .person__name { font-weight: 600; font-size: 16px; }
+  .person__role { font: 500 14px/1.3 var(--cond); color: var(--tinta-suave); }
+  .person .estado { margin-left: auto; }
+  .person--now { background: var(--etiqueta-suave); box-shadow: inset 4px 0 0 var(--etiqueta); }
+  .person--now .person__init { background: var(--etiqueta); color: var(--mascara-profunda); }
+  .person--ok .person__init { background: var(--mascara); color: var(--papel); }
+  .person--no .person__name, .person--no .person__role { color: var(--tinta-suave); }
+  .badge-scan { display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--tinta-suave); }
+
+  .pinpad { background: var(--mascara-profunda); color: var(--papel); border-radius: 8px; padding: 20px 20px 18px; display: flex; flex-direction: column; }
+  .pinpad :focus-visible { outline-color: var(--etiqueta); }
+  .pinpad__who { font: 700 26px/1.1 var(--cond); }
+  .pinpad__ask { font-size: 15px; color: var(--rail-texto); margin-top: 4px; }
+  .dots { display: flex; gap: 12px; margin: 20px 0 6px; }
+  .dots i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--rail-texto); }
+  .dots .on { background: var(--etiqueta); border-color: var(--etiqueta); }
+  .pinpad__tries, .pinpad__note { font-size: 13px; color: var(--rail-texto); }
+  .pinpad__note { margin-top: 12px; }
+  .keys { margin-top: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .key { height: 56px; border-radius: 8px; background: var(--mascara); display: flex; align-items: center; justify-content: center; font: 600 26px/1 var(--cond); }
+  .key--ghost { background: transparent; font: 500 15px/1.2 var(--sans); color: var(--rail-texto); }
+  .pinpad .btn { margin-top: 10px; font-size: 17px; padding: 15px; }
+  .pinpad .btn--pri { background: var(--etiqueta); color: var(--mascara-profunda); margin-top: auto; }
+  .pinpad .btn--sec { background: transparent; color: var(--papel); border: 1.5px solid var(--rail-texto); }
+  .hecho { margin-top: 18px; border-top: 1px solid rgba(185, 206, 196, .35); padding-top: 14px; display: flex; flex-direction: column; gap: 10px; font-size: 15px; }
+  .hecho dt { font-size: 13px; color: var(--rail-texto); }
+  .hecho dd { font-weight: 600; }
+  .pay__go--off { background: var(--anulada); color: var(--tinta-suave); }
+  .line__name .rebaja { color: var(--mascara); font-weight: 600; }
+  .proto { max-width: 1280px; padding: 16px 20px 28px; font-size: 14px; color: var(--mascara-profunda); }
+  .proto b { display: block; margin-bottom: 8px; }
+  .proto a { display: inline-block; margin: 0 14px 6px 0; color: inherit; }
+</style>
+<script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+</head>
+<body>
+<div class="screen screen--tablet">
+  <header class="topbar" id="top"></header>
+  <div class="pos">
+    <section class="work"><div class="aut">
+      <div class="aut__head"><b id="titulo"></b><p id="sub"></p></div>
+      <div class="aut__izq">
+        <div class="escala"><h2>Descuento en iPhone 15 128 GB negro</h2><div class="esc" id="esc"></div></div>
+        <div class="roster" id="roster"></div>
+        <div class="badge-scan" id="scan"><button class="btn btn--sec" type="button">Escanear QR del supervisor</button><span>o toca su nombre en la lista</span></div>
+      </div>
+      <div class="pinpad" id="pad"></div>
+    </div></section>
+
+    <aside class="ticket-wrap">
+      <div class="ticket">
+        <div class="ticket__head"><b>Boleta</b><span id="t-estado"></span></div>
+        <div class="line line--new"><div class="line__name">iPhone 15 128 GB negro<small>IMEI 356938 07 423441 7, garantía 12 meses</small><small class="rebaja" id="t-reb"></small></div><div class="line__amt" id="t-l1"></div></div>
+        <div class="line"><div class="line__name">Funda MagSafe transparente<small>1 × S/ 89.00</small></div><div class="line__amt">S/ 89.00</div></div>
+        <div class="ticket__sums"><div><span>Op. gravada</span><span id="t-grav"></span></div><div><span>IGV 18 %</span><span id="t-igv"></span></div></div>
+        <div class="ticket__total"><span>Total</span><b id="t-total"></b></div>
+        <svg class="ticket__teeth" viewBox="0 0 360 12" preserveAspectRatio="none" width="100%" height="12"><path d="M0 0H360V0L351 12L342 0L333 12L324 0L315 12L306 0L297 12L288 0L279 12L270 0L261 12L252 0L243 12L234 0L225 12L216 0L207 12L198 0L189 12L180 0L171 12L162 0L153 12L144 0L135 12L126 0L117 12L108 0L99 12L90 0L81 12L72 0L63 12L54 0L45 12L36 0L27 12L18 0L9 12L0 0Z" fill="#FFFFFF"/></svg>
+      </div>
+      <div class="pay"><button class="btn btn--pri btn--xl pay__go" type="button" id="cobrar"></button></div>
+      <p class="pay__note" id="nota"></p>
+    </aside>
+  </div>
+</div>
+
+<nav class="proto" aria-label="Vistas del prototipo"><b>Vistas del prototipo (CU-09, Sprints 9 y 12)</b><div id="proto-links"></div></nav>
+
+<script src="admin.js"></script>
+<script>
+const VISTAS = {
+  'autorizar': { pct: 12, sel: 'PL', titulo: 'Pedir autorización' },
+  'pin-incorrecto': { pct: 12, sel: 'PL', mal: true, titulo: 'PIN incorrecto' },
+  'limite-insuficiente': { pct: 20, sel: 'PL', titulo: 'El supervisor no alcanza' },
+  'autorizado': { pct: 12, sel: 'PL', ok: true, titulo: 'Autorizado' },
+  'contingencia': { pct: 12, sel: 'PL', corte: true, titulo: 'Sin conexión' },
+};
+const cfg = abrirVista(VISTAS, 'autorizar');
+// Límites: los mismos de web-perfiles.html
+const CAJERA = PERFIL.cajero.lim[0];
+const QUIENES = [['PL', 'Patricia León', 'Jefe de tienda, Centro', PERFIL.jefe.lim[0]], ['RB', 'Raúl Benavides', 'Gerente, todas las sucursales', PERFIL.gerente.lim[0]]];
+const quien = QUIENES.find(([i]) => i === cfg.sel), alcanza = cfg.pct <= quien[3];
+const s = (c) => { const [e, d] = (c / 100).toFixed(2).split('.'); return `S/ ${monto(e)}.${d}`; };   // céntimos
+const bruto = 359900, reb = Math.round(bruto * cfg.pct / 100), neto = bruto - reb, total = neto + 8900, grav = Math.round(total / 1.18);
+
+$('.screen').dataset.pct = cfg.pct; $('.screen').dataset.limite = quien[3];
+$('#top').className = `topbar${cfg.corte ? ' topbar--alert' : ''}`;
+$('#top').innerHTML = cfg.corte ? '<div class="topbar__title"><b>Sin internet desde las 15:32. Sigues vendiendo en contingencia.</b><span>Caja 2, Sucursal Centro. Lucía Vargas, turno tarde.</span></div><button class="btn btn--sut" type="button" style="background:none;margin-left:auto">Volver al carrito</button>'
+  : '<div class="topbar__title"><b>Caja 2, Sucursal Centro</b><span>Lucía Vargas, turno tarde</span></div><span class="conn"><i></i>En línea</span><button class="btn btn--sut" type="button" style="color:var(--papel);background:none">Volver al carrito</button>';
+$('#titulo').textContent = cfg.ok ? 'Descuento autorizado' : 'Este descuento necesita autorización';
+$('#sub').textContent = cfg.ok ? 'Ya puedes cobrar. Si cambias el carrito, tendrás que pedirla de nuevo.' : `Lucía, tu perfil llega a ${CAJERA} %. Pide a un supervisor que lo apruebe en esta caja.`;
+
+const x = (p) => p / 30 * 100;
+$('#esc').className = `esc${alcanza ? '' : ' esc--pasa'}`;
+$('#esc').innerHTML = `<span class="esc__pista"></span><span class="esc__pide" style="width:${x(cfg.pct)}%"></span>${Array.from({ length: 31 }, (_, i) => `<span class="esc__t" style="left:${Math.min(x(i), 99.8)}%"></span>`).join('')}
+  <span class="esc__val" style="left:${x(cfg.pct)}%">${cfg.pct} %</span>
+  <span class="esc__lim" style="left:${x(CAJERA)}%"><span>${CAJERA} %<br>Cajero</span></span><span class="esc__lim" style="left:${x(15)}%"><span>15 %<br>Jefe de tienda</span></span><span class="esc__lim esc__lim--ult" style="left:100%"><span>30 %<br>Gerente</span></span>`;
+
+$('#roster').innerHTML = QUIENES.map(([i, n, r, l]) => {
+  const no = cfg.pct > l, sel = i === cfg.sel && !no;
+  const est = no ? `Solo hasta ${l} %` : cfg.ok && sel ? 'Autorizó a las 15:43' : sel ? 'Ingresando PIN' : '';
+  return `<button class="person${no ? ' person--no' : sel ? (cfg.ok ? ' person--ok' : ' person--now') : ''}" type="button"${no ? ' disabled' : ''}><span class="person__init">${i}</span><span><span class="person__name" style="display:block">${n}</span><span class="person__role">${r}, hasta ${l} %</span></span>${est ? `<span class="estado estado--${no ? 'vencida' : cfg.ok ? 'vigente' : 'porvencer'}">${est}</span>` : ''}</button>`;
+}).join('');
+$('#scan').hidden = !!cfg.ok;
+
+const teclas = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button class="key" type="button">${n}</button>`).join('') + '<button class="key key--ghost" type="button">Cancelar</button><button class="key" type="button">0</button><button class="key key--ghost" type="button" aria-label="Borrar"><svg width="26" height="20" viewBox="0 0 26 20" fill="none" stroke="#B9CEC4" stroke-width="2" stroke-linejoin="round"><path d="M8 2h16v16H8L1 10z"/><path d="M13 7l6 6M19 7l-6 6"/></svg></button>';
+const puntos = cfg.mal ? 0 : 4;
+$('#pad').innerHTML = cfg.ok ? `<div class="pinpad__who">Queda registrado</div><dl class="hecho"><div><dt>Pidió</dt><dd>Lucía Vargas, Caja 2</dd></div><div><dt>Autorizó</dt><dd>${quien[1]}, con PIN a las 15:43</dd></div><div><dt>Descuento</dt><dd>${cfg.pct} %, ${s(reb)}</dd></div></dl><button class="btn btn--sec" type="button" style="margin-top:auto">Quitar descuento</button>`
+  : !alcanza ? `<div class="pinpad__who">${quien[1].split(' ')[0]} no alcanza</div><div class="pinpad__ask">Puede autorizar hasta ${quien[3]} % y pediste ${cfg.pct} %. Llama a Raúl Benavides o baja el descuento.</div><button class="btn btn--pri" type="button">Bajar a ${quien[3]} %</button><button class="btn btn--sec" type="button">Quitar descuento</button><div class="pinpad__note">Raúl debe ingresar su PIN en esta caja.</div>`
+  : `<div class="pinpad__who">${quien[1]}</div><div class="pinpad__ask">Ingresa tu PIN para autorizar ${cfg.pct} %.</div><div class="dots">${Array.from({ length: 6 }, (_, i) => `<i${i < puntos ? ' class="on"' : ''}></i>`).join('')}</div><div class="pinpad__tries"${cfg.mal ? ' role="alert" style="color:var(--etiqueta);font-size:15px"' : ''}>${cfg.mal ? 'PIN incorrecto. Te quedan 4 intentos.' : 'Al quinto intento fallido se bloquea tu PIN en esta caja.'}</div><div class="keys">${teclas}</div><div class="pinpad__note">${cfg.corte ? 'Sin internet, se comprueba en este equipo y se revisa al sincronizar.' : 'El PIN no se muestra y no se acepta por voz.'}</div>`;
+
+$('#t-estado').textContent = cfg.ok ? 'Descuento autorizado' : 'Descuento por autorizar';
+$('#t-reb').textContent = `${cfg.pct} % de descuento, antes ${s(bruto)}`;
+$('#t-l1').textContent = s(neto); $('#t-grav').textContent = s(grav); $('#t-igv').textContent = s(total - grav); $('#t-total').textContent = s(total);
+$('#cobrar').textContent = `Cobrar ${s(total)}`; $('#cobrar').disabled = !cfg.ok; $('#cobrar').classList.toggle('pay__go--off', !cfg.ok); $('#cobrar').classList.toggle('btn--pri', !!cfg.ok);
+$('#nota').textContent = cfg.ok ? 'Antes de confirmar el cobro, cada vendedor ingresa su PIN.' : 'Se habilita cuando un supervisor autorice el descuento o lo quites.';
+</script>
+</body>
+</html>
