@@ -698,7 +698,7 @@ Criterios de aceptación cumplidos · pruebas automatizadas (unitarias + integra
 | CU-19 | RF-SEC-02..05, RF-SEC-15..20, RN-23..28, RNF-22 | `01-casos-de-uso` | Por aprobar y capturar: `web-perfiles.html` (15 vistas) y `web-usuarios.html` |
 | CU-15/16 | RF-REM-* | `04-clases-dominio`, `13-actividad-liquidacion` | Pendiente (sin cuota de Figma este mes) |
 | CU-20 | RF-MKT-03..09, RN-29..32, RNF-25..27 | `15-secuencia-lead-bot`, `16-estado-lead` | [Web, bandeja de leads](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=119-2) (aprobado el 2026-12-07; las 38 vistas, en `docs/README.md`) |
-| CU-21 | RF-MKT-09..13, RN-32..35 | `15-secuencia-lead-bot`, `16-estado-lead` | [Web, conversación con el lead](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=131-2) (aprobado el 2026-12-07). Pendiente: `app-mis-leads.html` |
+| CU-21 | RF-MKT-09..13, RN-32..35 | `15-secuencia-lead-bot`, `16-estado-lead` | [Web, conversación con el lead](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=131-2) (aprobado el 2026-12-07); por aprobar y capturar: `app-mis-leads.html` (18 vistas) |
 | CU-22 | RF-MKT-01, RF-MKT-02, RF-MKT-06, RF-MKT-15, RF-MKT-16 | `02-componentes` | [Web, campañas](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=23-2) (`web-campanas.html`, MKT-01; aprobado el 2026-12-04; las 18 vistas, en `docs/README.md`) |
 | CU-23 | RF-MKT-18..20, RN-36..38, RNF-28 | `17-estado-separacion`, `16-estado-lead` | [Web, adelantos por confirmar](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=145-2) (aprobado el 2026-12-07). Pendiente: `pos-cobro-separacion.html` |
 | CU-24 | RF-MKT-21..24, RN-39, RN-40 | `02-componentes` | Pendiente (`web-contactos-segmentos.html`) |
