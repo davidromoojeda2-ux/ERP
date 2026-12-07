@@ -74,7 +74,7 @@ Concepto «etiqueta técnica»: máscara verde de circuito, etiqueta amarilla so
 | Web, Mi cuenta (CU-08, Sprint 3) | 1440 × 900 | Pendiente de aprobar | `web-mi-cuenta.html` (4 vistas con `?vista=`) |
 | App, registro del equipo, ingreso, PIN y Mi cuenta (CU-08, Sprints 3 y 9) | 412 × 915 | Pendiente de aprobar | `app-acceso.html` (10 vistas con `?vista=`) |
 | POS, autorización de supervisor (CU-09, Sprints 9 y 12) | 1280 × 800 | Pendiente de aprobar | `pos-autorizacion.html` (5 vistas con `?vista=`) |
-| Web, catálogo y precios (RF-CAT-01 a 09, Sprint 4): productos, precios, categorías, marcas, garantías e importación | 1440 × 900 | Pendiente de aprobar | `web-catalogo.html` (26 vistas con `?vista=`) |
+| Web, catálogo y precios (RF-CAT-01 a 12, Sprints 4 y 5): productos, precios, categorías, marcas, garantías e importación | 1440 × 900 | Pendiente de aprobar | `web-catalogo.html` (40 vistas con `?vista=`) |
 
 Para verlas o volver a capturarlas: `python -m http.server 4173 --directory prototipos-v2` y abrir `http://localhost:4173/`. Cada HTML incluye el script de captura de Figma, cuya barra permite recapturar a mano.
 

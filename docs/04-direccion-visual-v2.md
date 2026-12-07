@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 2.0 (reemplaza la dirección visual v1) |
+| Versión | 2.1 (reemplaza la dirección visual v1; en 2.1, colores de placa y dibujos por categoría) |
 | Fecha | 3 de diciembre de 2026 |
 | Prototipos | `prototipos-v2/` (enlaces de Figma en `docs/README.md`) |
 | Documentos relacionados | `01-especificacion-tecnica.md`, `02-diseno-sistema.md` §8 (app) y §9 (web) |
@@ -29,6 +29,11 @@ El vocabulario sale de lo que hay físicamente en la tienda: la **placa verde de
 | Tinta | `#1A2421` | Texto |
 | Falla | `#B83A2B` | Vencida, errores |
 | Cobalto | `#2D5BA6` | En reclamo / en servicio |
+| Placa petróleo | `#146C78` | Categoría Computadoras |
+| Placa cobre | `#8A5A33` | Categoría Accesorios |
+| Placa violeta | `#68478D` | Categoría Audio |
+
+Las placas de circuito también se fabrican en otros colores: cada categoría principal lleva uno (Celulares usa Máscara). Solo identifican la categoría, siempre con su dibujo y su nombre, y nunca indican un estado.
 
 **Tipografía:** una sola familia, **Barlow** (de origen en la señalética vial californiana, legible a distancia). Se usa en dos anchos:
 - **Barlow Semi Condensed** (SemiBold/Bold) para números, IMEI, precios, títulos y días restantes; cabe más dígitos en poco ancho.
