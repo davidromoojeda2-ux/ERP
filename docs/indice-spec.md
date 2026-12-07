@@ -76,7 +76,7 @@ No leas este índice completo ni los documentos completos:
 | 682–686 |   7.4 Definición de terminado |
 | 687–708 | 8. Matriz de trazabilidad (extracto) |
 
-### `docs/02-diseno-sistema.md` (786 líneas)
+### `docs/02-diseno-sistema.md` (792 líneas)
 
 | Líneas | Sección |
 |---|---|
@@ -92,52 +92,52 @@ No leas este índice completo ni los documentos completos:
 | 226–263 |   3.2 Autorización |
 | 264–287 |   3.3 Autenticación del vendedor en cada venta |
 | 288–299 |   3.4 Protección de datos y plataforma |
-| 300–366 | 4. Plan de resiliencia ante desconexión de internet |
+| 300–367 | 4. Plan de resiliencia ante desconexión de internet |
 | 302–310 |   4.1 Niveles de defensa |
-| 311–328 |   4.2 Qué funciona sin conexión |
-| 329–331 |   4.3 Por qué el riesgo de doble venta es bajo |
-| 332–354 |   4.4 Protocolo de sincronización |
-| 355–359 |   4.5 Numeración de contingencia |
-| 360–366 |   4.6 Pruebas de resiliencia |
-| 367–402 | 5. Motor de garantías |
-| 371–377 |   5.1 Tipos |
-| 378–395 |   5.2 Cálculo |
-| 396–402 |   5.3 Consulta, listados y panel (solo lectura) |
-| 403–474 | 6. Motor de remuneraciones (sueldo fijo, por porcentaje o m… |
-| 407–415 |   6.1 Esquemas |
-| 416–435 |   6.2 Políticas de comisión |
-| 436–455 |   6.3 Devengo (al confirmar la venta) |
-| 456–465 |   6.4 Liquidación del periodo |
-| 466–474 |   6.5 Pantallas |
-| 475–517 | 7. Comandos de voz en el POS |
-| 479–494 |   7.1 Arquitectura en la app |
-| 495–509 |   7.2 Gramática inicial |
-| 510–517 |   7.3 UX y privacidad |
-| 518–541 | 8. App Kotlin (POS, inventario, proyecciones) |
-| 542–560 | 9. Web Angular (ERP / back-office) |
-| 561–579 | 10. Integraciones |
-| 580–627 | 11. Despliegue, operación y calidad |
-| 598–607 |   11.1 Buenas prácticas de código (RNF-23, RNF-24) |
-| 608–627 |   11.2 Validación en dos capas (RNF-29) |
-| 628–652 | 12. Registro de decisiones (ADRs en docs/adr/) |
-| 653–750 | 13. Marketing y leads con bots de IA (stream H, ADR-016) |
-| 657–679 |   13.1 Piezas |
-| 680–686 |   13.2 Flujo de un mensaje |
-| 687–694 |   13.3 Bot: salvaguardas y evaluación |
-| 695–699 |   13.4 Asignación y SLA |
-| 700–705 |   13.5 Atribución |
-| 706–713 |   13.6 Pantallas |
-| 714–721 |   13.7 Proyección: canal web y tienda física (fuera del MVP) |
-| 722–730 |   13.8 Seguridad, privacidad y costos |
-| 731–739 |   13.9 Separaciones con adelanto (CU-23) |
-| 740–750 |   13.10 Contactos, clasificación y remarketing (CU-24) |
-| 751–786 | 14. Stock mínimo, avisos de stock bajo y sugerencias (RF-IN… |
-| 754–758 |   14.1 Mínimo y disponible |
-| 759–765 |   14.2 Detección y aviso |
-| 766–769 |   14.3 Push y resumen diario (notifications) |
-| 770–780 |   14.4 Sugerencias (reports, RF-INV-11) |
-| 781–783 |   14.5 Sin movimiento |
-| 784–786 |   14.6 Pantallas y contratos |
+| 311–329 |   4.2 Qué funciona sin conexión |
+| 330–332 |   4.3 Por qué el riesgo de doble venta es bajo |
+| 333–355 |   4.4 Protocolo de sincronización |
+| 356–360 |   4.5 Numeración de contingencia |
+| 361–367 |   4.6 Pruebas de resiliencia |
+| 368–403 | 5. Motor de garantías |
+| 372–378 |   5.1 Tipos |
+| 379–396 |   5.2 Cálculo |
+| 397–403 |   5.3 Consulta, listados y panel (solo lectura) |
+| 404–475 | 6. Motor de remuneraciones (sueldo fijo, por porcentaje o m… |
+| 408–416 |   6.1 Esquemas |
+| 417–436 |   6.2 Políticas de comisión |
+| 437–456 |   6.3 Devengo (al confirmar la venta) |
+| 457–466 |   6.4 Liquidación del periodo |
+| 467–475 |   6.5 Pantallas |
+| 476–518 | 7. Comandos de voz en el POS |
+| 480–495 |   7.1 Arquitectura en la app |
+| 496–510 |   7.2 Gramática inicial |
+| 511–518 |   7.3 UX y privacidad |
+| 519–542 | 8. App Kotlin (POS, inventario, proyecciones) |
+| 543–561 | 9. Web Angular (ERP / back-office) |
+| 562–580 | 10. Integraciones |
+| 581–628 | 11. Despliegue, operación y calidad |
+| 599–608 |   11.1 Buenas prácticas de código (RNF-23, RNF-24) |
+| 609–628 |   11.2 Validación en dos capas (RNF-29) |
+| 629–653 | 12. Registro de decisiones (ADRs en docs/adr/) |
+| 654–756 | 13. Marketing y leads con bots de IA (stream H, ADR-016) |
+| 658–681 |   13.1 Piezas |
+| 682–688 |   13.2 Flujo de un mensaje |
+| 689–696 |   13.3 Bot: salvaguardas y evaluación |
+| 697–701 |   13.4 Asignación y SLA |
+| 702–708 |   13.5 Atribución |
+| 709–717 |   13.6 Pantallas |
+| 718–725 |   13.7 Proyección: canal web y tienda física (fuera del MVP) |
+| 726–735 |   13.8 Seguridad, privacidad y costos |
+| 736–745 |   13.9 Separaciones con adelanto (CU-23) |
+| 746–756 |   13.10 Contactos, clasificación y remarketing (CU-24) |
+| 757–792 | 14. Stock mínimo, avisos de stock bajo y sugerencias (RF-IN… |
+| 760–764 |   14.1 Mínimo y disponible |
+| 765–771 |   14.2 Detección y aviso |
+| 772–775 |   14.3 Push y resumen diario (notifications) |
+| 776–786 |   14.4 Sugerencias (reports, RF-INV-11) |
+| 787–789 |   14.5 Sin movimiento |
+| 790–792 |   14.6 Pantallas y contratos |
 
 ### `docs/03-plan-orquestacion.md` (348 líneas)
 
@@ -381,7 +381,7 @@ Para leer la definición: `Read` en la línea indicada (una fila de tabla o el t
 | RF-MKT-09 | 301 | Derivación a un vendedor: cuando el cliente lo pide, cuando… |
 | RF-MKT-10 | 302 | Asignación: repartir los leads entre los vendedores de la s… |
 | RF-MKT-11 | 303 | Bandeja de leads (web): lista con filtros por estado, canal… |
-| RF-MKT-12 | 304 | "Mis leads" en la app: el vendedor ve y atiende sus leads a… |
+| RF-MKT-12 | 304 | "Mis leads" en la app: el vendedor ve un cliente a la vez… |
 | RF-MKT-13 | 305 | Conversión y atribución a la venta: al confirmarse una vent… |
 | RF-MKT-14 | 306 | Seguimiento: enviar mensajes de seguimiento con plantillas… |
 | RF-MKT-15 | 307 | Panel de marketing: leads por canal y campaña, embudo por e… |
@@ -494,7 +494,7 @@ Para leer la definición: `Read` en la línea indicada (una fila de tabla o el t
 | RN-29 | 577 | Un contacto (teléfono en formato E.164 o el identificador d… |
 | RN-30 | 578 | El bot nunca ofrece descuentos ni promete precios distintos… |
 | RN-31 | 579 | El bot se identifica como asistente automático en el primer… |
-| RN-32 | 580 | Cuando un vendedor toma una conversación, el bot deja de re… |
+| RN-32 | 580 | Un vendedor toma la conversación al enviar un mensaje o una… |
 | RN-33 | 581 | Los mensajes de seguimiento fuera de la ventana de 24 h de… |
 | RN-34 | 582 | Una venta se atribuye como máximo a un lead y a la campaña… |
 | RN-35 | 583 | Estados del lead: NUEVO → EN_CONVERSACION (bot) → CALIFICAD… |

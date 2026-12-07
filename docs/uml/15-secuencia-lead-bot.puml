@@ -32,16 +32,15 @@ META -> L : respuesta del bot
 alt lead CALIENTE, pide una persona o confianza baja
   MKT -> MKT : HandOff → CALIFICADO;\nAssignLead (reglas de la sucursal, sla_due_at)
   MKT -> V : LeadAssigned (push o correo)
-  V -> MKT : Tomar conversación (lead:attend)
+  V -> MKT : responder, enviar una foto o llamar\ndesde la bandeja o "Mis leads" (lead:attend)
   MKT -> MKT : EN_ATENCION; el bot calla (RN-32)
-  V -> MKT : responder desde la bandeja o "Mis leads"
   MKT -> GW : mensaje del vendedor
 else vence el SLA sin respuesta humana
   MKT -> MKT : reasignar; LeadSlaBreached → supervisor
 end
 
 L -> SAL : compra en tienda
-V -> SAL : cobrar; "¿Viene de un lead?" → elige el lead
+V -> SAL : vender desde la conversación, o en la caja\n(reconoce al cliente y, si duda, pregunta una vez)
 SAL -> MKT : SaleConfirmed(lead_id, cliente)
 MKT -> MKT : AttributeSale (RN-34) → GANADO;\nLeadConverted
 @enduml

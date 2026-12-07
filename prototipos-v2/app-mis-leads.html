@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=412">
+<title>App, Mis leads (v2)</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="admin.css">
+<link rel="stylesheet" href="catalogo.css">
+<link rel="stylesheet" href="leads.css">
+<link rel="stylesheet" href="phone.css">
+<link rel="stylesheet" href="app-ingreso.css">
+<link rel="stylesheet" href="app-leads.css">
+<!--
+  Prototipo de RF-MKT-12 (Sprint 9) con lo que muestra de RF-MKT-10, 13, 18 y 20. CU-21, CU-23 y RN-32 a 37.
+  Un cliente a la vez: en grande, quien ya separó y espera; luego a quien le queda menos tiempo; luego quien escribió y sigue sin respuesta. Los demás esperan abajo y pasan al frente con un toque.
+  El vendedor ve solo sus leads abiertos (lead:view:self); cerrados y filtros quedan en la web.
+  Responder, enviar una foto o llamar ya toma el lead: no hay botón «Tomar» (RN-32). Lo que se envía con un toque se puede deshacer por 5 segundos; recién entonces sale.
+  Respuestas listas: precio, stock y saldo salen del sistema; dirección y horario, de las respuestas fijas que publica marketing (RF-MKT-16).
+  Con el celular bloqueado, el aviso lleva solo el nombre de pila y el producto. Para ver el mensaje y responder se desbloquea el celular. El aviso de recojo sale una vez, a las 10:00 del día anterior.
+  «Llamar» sale si el cliente dio su teléfono. Pasadas 24 horas sin permiso, no se le escribe ni se le llama (RN-33).
+  Separar (Sprint 11): el sistema calcula el adelanto, guarda el equipo 2 horas y otra persona confirma el pago (RN-37).
+  Sin internet se lee lo último que llegó y se puede llamar, pero no se responde: un mensaje en cola podría salir cuando el lead ya es de otro vendedor. El texto escrito no se pierde.
+  Cobro: desde el chat ya trae cliente y producto; en la caja lo reconoce por teléfono o documento y, si no coincide, pregunta una sola vez (RN-34). Entre «Continuar al pago» y «Venta lista» van el PIN del vendedor (RF-SEC-13) y el pago.
+  Aprobado el 2026-12-07.
+-->
+<script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+</head>
+<body>
+<div class="screen screen--phone"></div>
+
+<nav class="proto" aria-label="Vistas del prototipo"><b>Vistas del prototipo (RF-MKT-12, CU-21)</b><div id="proto-links"></div></nav>
+
+<script src="admin.js"></script>
+<script src="catalogo-datos.js"></script>
+<script src="catalogo-dibujos.js"></script>
+<script src="leads-datos.js"></script>
+<script src="leads-piezas.js"></script>
+<script src="app-leads.js"></script>
+</body>
+</html>

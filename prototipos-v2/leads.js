@@ -1,4 +1,4 @@
-// Comportamiento de web-leads.html. Usa admin.js (utilidades y permisos), catalogo-datos.js, catalogo-dibujos.js y leads-datos.js.
+// Comportamiento de web-leads.html. Usa admin.js (utilidades y permisos), catalogo-datos.js, catalogo-dibujos.js, leads-datos.js y leads-piezas.js.
 const VISTAS = {
   'lista': { pane: 'lista', titulo: 'Por responder' },
   'lista-vendedor': { pane: 'lista', yo: 'dramos', titulo: 'Lo que ve un vendedor' },
@@ -59,21 +59,7 @@ $('#riel').innerHTML = riel(YO, CARGO, 'marketing');
 $('#riel .rail__item--on').outerHTML = `<div class="rail__group">Marketing</div>${SOLO_MIOS ? '' : '<a class="rail__item rail__item--sub" href="web-campanas.html">Campañas</a>'}<a class="rail__item rail__item--sub rail__item--on" href="${lista0}" aria-current="page">Leads</a>`;
 
 // ---------- Piezas ----------
-const trazo = (d) => `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const sello = (c, clase = '') => `<span class="sello sello--${c} ${clase}" role="img" aria-label="${CANALES[c][0]}">${trazo(CANALES[c][1])}</span>`;
-const termo = (n) => `<svg class="termo termo--${n}" viewBox="0 0 18 36" aria-hidden="true"><path class="termo__v" d="M5 21V6A4 4 0 0 1 13 6V21A7 7 0 1 1 5 21Z"/><circle cx="9" cy="27" r="4.5"/><path class="termo__n" d="M9 27V${{ fri: 20, tib: 13, cal: 6 }[n]}"/></svg>`;
-const interes = (l) => l.int === 'pri' ? `<span class="niv niv--pri">${INTERES.pri}</span>` : l.int ? `<span class="niv">${termo(l.int)}${INTERES[l.int]}</span>` : '<span class="niv muted">No se sabe</span>';
-const sabe = (l) => l.est !== 'NUEVO' && l.est !== 'DESCARTADO';   // ya dijo qué producto quiere
-const icoLead = (l, c = '') => `<span class="con-sello">${sabe(l) ? ico(l.p.cat, c) : `<span class="ico ico--nada ${c}">?</span>`}${sello(l.canal)}</span>`;
-const quiere = (l) => sabe(l) ? l.p.n : 'Aún no lo dijo';
-const tarjeta = (l, sub) => sabe(l) ? `<div class="prod ico--${raizDe(l.p.cat)}"><div><b>${nombreV(l.p, l.v)}</b><span class="pide__p">${soles(l.v.pub)}</span>${sub ? `<small>${sub}</small>` : ''}</div>${dibujo(l.p.cat)}</div>` : '<div class="prod prod--nada"><b>Aún no dijo qué quiere</b></div>';
-const datos = (xs) => `<dl class="datos">${xs.map(([d, k, v]) => `<div>${trazo(DIB[d])}<dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
-const iniciales = (n) => n.split(' ').map((x) => x[0]).slice(0, 2).join('');
-const faltan = (l) => l.espera[0] - l.espera[1];
-const regla = (l) => reglaTiempo(l.espera[0], l.espera[1], 5, faltan(l) <= 5);
 const colorEst = (l) => l.est === 'GANADO' || l.est === 'EN_ATENCION' ? 'activo' : l.espera || l.est === 'SEPARADO' ? 'ate' : CERRADOS.includes(l.est) ? 'off' : 'codigo';
-const duracion = (m) => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`;
-const hace = (m) => m ? `Hace ${duracion(m)}` : 'Ahora';
 function toca(l) {                                         // última columna: qué sigue con este lead
   if (l.espera) return `<div class="toca"><b${faltan(l) <= 5 ? ' class="ya"' : ''}>${faltan(l)} min</b>${regla(l)}</div>`;
   if (l.fin) return `<div>${ESTADOS[l.est]}<span class="sub">${l.est === 'GANADO' ? soles(l.v.pub) : l.fin[1]}</span></div>`;
@@ -82,7 +68,6 @@ function toca(l) {                                         // última columna: q
   return `<div>${CON_BOT.includes(l.est) ? 'Con el bot' : l.fuera ? 'Sin respuesta' : 'Conversando'}<span class="sub">${l.fuera ? `Desde el ${l.desde.slice(0, 5)}` : hace(l.hace)}</span></div>`;
 }
 const kv = (xs) => `<dl class="kv">${xs.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
-const primero = (l) => l.n.split(' ')[0];
 
 // Ilustración: un celular que recibe mensajes de los cuatro canales. tipo: 'listo', 'nada' o 'error'
 function placaLeads(tipo) {
@@ -177,8 +162,6 @@ function aviso(t, clase = 'info') { $('#avisos').innerHTML = `<div class="banner
 
 // ---------- Conversación ----------
 let L = cfg.pane === 'lead' ? LEAD[cfg.id] : null, MS = L ? charlaDe(L) : [], plantilla = 0;
-const cara = (q) => q === 'b' ? `<span class="cara cara--b">${trazo(DIB.bot)}</span>` : `<span class="cara cara--${q}" aria-hidden="true">${iniciales(q === 'v' ? L.vend : L.n)}</span>`;
-const burbuja = ([q, t, h, dato], sig) => q === 'e' ? `<p class="m m--e">${t}</p>` : `<div class="linea linea--${q}${sig && sig[0] === q ? ' linea--sigue' : ''}">${cara(q)}<div class="m m--${q}">${esc(t)}<small>${q === 'b' ? `Bot, ${dato ? dato[0].toLowerCase() + dato.slice(1) : h}` : q === 'v' ? `${L.vend.split(' ')[0]}, ${h}` : h}</small></div></div>`;
 function turno() {                                          // qué puede hacer quien mira, según estado, dueño y ventana de 24 horas
   const t = (h, p = '', x = '') => `${h ? `<h2>${h}</h2>` : ''}${p ? `<p>${p}</p>` : ''}${x}`;
   if (L.fin) return t(L.est === 'GANADO' ? `Compró el ${L.fin[0]}` : ESTADOS[L.est], `${L.fin[1]}. Si vuelve a escribir, será un lead nuevo.`);
@@ -210,11 +193,8 @@ function pintarLead() {
     <div class="side__acts"><button class="btn btn--sec btn--block" type="button" data-abre="historial">Ver datos e historial</button></div>`;
   $('#charla').scrollTop = 1e6;
 }
-const suceso = (t) => MS.push(['e', `${t}, ${hora(AHORA)}`]);
 
 // ---------- Diálogos ----------
-const opciones = (nombre, xs, marcado) => `<div class="ops" role="radiogroup">${xs.map(([v, t, s]) => `<label><input type="radio" name="${nombre}" value="${v}"${v === marcado ? ' checked' : ''}>${t}${s ? `<small>${s}</small>` : ''}</label>`).join('')}</div>`;
-const elegido = (n) => ($(`#dlg input[name="${n}"]:checked`) || {}).value;
 const abiertos = (n) => LEADS.filter((l) => l.vend === n && !l.fin).length;
 const hist = (xs) => `<ul class="hist">${xs.map(([f, t, q]) => `<li><time>${f}</time><div>${t}<small>${q}.</small></div></li>`).join('')}</ul><div class="dialog__acts"><button class="btn btn--sec" type="button" data-cerrar>Cerrar</button></div>`;
 const DIALOGOS = {
@@ -235,7 +215,7 @@ const DIALOGOS = {
       if (L) { suceso(`${YO.n} pasó el lead a ${l.vend}`); pintarLead(); } else { aviso(`${l.n} pasó a ${l.vend}.`); pintarLista(); }
     });
   },
-  devolver() { mostrarDialogo(caja('¿Devolver al bot?', `<p>El bot volverá a responderle a ${primero(L)}.</p>${actos('Devolver al bot')}`), () => { suceso(`${YO.n} devolvió la conversación al bot`); L.est = 'EN_CONVERSACION'; L.vend = ''; pintarLead(); }); },
+  devolver() { mostrarDialogo(caja('¿Devolver al bot?', `<p>El bot volverá a responderle a ${primero(L)}.</p>${actos('Devolver al bot')}`), () => { suceso(`${YO.n} devolvió la conversación al bot`); L.est = 'EN_CONVERSACION'; L.antes = L.vend; L.vend = ''; pintarLead(); }); },
   cerrar() {
     mostrarDialogo(caja(`¿Por qué no compró ${primero(L)}?`, `${opciones('mot', MOTIVOS.map((m) => [m, m]))}<label class="campo" id="otro" hidden><span class="campo__label">Cuéntanos cuál</span><input type="text" maxlength="300" id="otro-t"></label>${actos('Cerrar lead')}`),
       () => { const m = elegido('mot'); L.est = 'PERDIDO'; L.espera = null; L.fin = ['08/03', m === 'Otro motivo' ? esc($('#otro-t').value.trim()) : m]; suceso(`${YO.n} cerró el lead`); pintarLead(); });

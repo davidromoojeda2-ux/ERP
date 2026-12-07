@@ -112,7 +112,7 @@ H1 Trámites Meta/TikTok + ADR-016 ─▶ H2 módulo marketing ─▶ H3 campañ
   ─▶ H6 Meta + atribución = H-M1 piloto ─▶ H7 asignación + solicitud de separación ─▶ H8 TikTok + contactos ─▶ H9 conversión (con S9 POS, único punto de contacto con el stream D)
   ─▶ H10 panel + segmentos ─▶ H11 separación con adelanto (con S10 comprobantes) ─▶ H12 evaluación + remarketing = H-M2 ─▶ H13 privacidad ─▶ H14 salida con ERP 1.0
 ```
-Requisitos del stream H hacia otros streams: A habilita producción para el módulo `marketing` antes del S6, con el primer servidor de producción armado en S5 (ADR-015); B publica la API de catálogo y precios en S4 y la de stock en S5; D agrega "Mis leads" y el selector de lead en el cobro en S9; en S11 el stream H implementa el agregado `Separation` en `sales` y "Cobrar separación" en el POS, con revisión del responsable de B y de D, y usa las reservas (S6), los pagos con billetera (S9) y los comprobantes (S10) ya entregados. Si H se atrasa, se mueven sus hitos, nunca los del POS.
+Requisitos del stream H hacia otros streams: A habilita producción para el módulo `marketing` antes del S6, con el primer servidor de producción armado en S5 (ADR-015); B publica la API de catálogo y precios en S4 y la de stock en S5; D agrega "Mis leads" y el reconocimiento del lead en el cobro en S9; en S11 el stream H implementa el agregado `Separation` en `sales` y "Cobrar separación" en el POS, con revisión del responsable de B y de D, y usa las reservas (S6), los pagos con billetera (S9) y los comprobantes (S10) ya entregados. Si H se atrasa, se mueven sus hitos, nunca los del POS.
 
 Con estos adelantos se estima recuperar **1,5–2 sprints** de la Fase 1 (que podrían convertirse en un sprint de amortiguación antes del go-live).
 

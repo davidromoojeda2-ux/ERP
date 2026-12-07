@@ -1,0 +1,144 @@
+/* Estilos propios de app-mis-leads.html. Reutiliza leads.css (canal, termómetro, conversación) y app-ingreso.css (fondo claro). Texto de 15 px como mínimo. */
+.status { font-size: 15px; }
+.proto { width: 412px; }
+.screen--phone a { color: inherit; text-decoration: none; }
+.screen--phone .btn { font-size: 21px; padding: 18px; width: 100%; flex: none; }
+.screen--phone .btn--pri { color: var(--papel); }
+.screen--phone .btn--sut { color: var(--mascara); padding: 10px; }
+.screen--phone .banner { border-radius: 0; padding: 13px 20px; font-size: 18px; line-height: 1.25; font-weight: 500; flex: none; }
+.queda { display: flex; align-items: flex-end; gap: 16px; }
+.queda strong { flex: none; font: 700 60px/.82 var(--cond); white-space: nowrap; }
+.queda strong small { font-size: 24px; font-weight: 600; margin-left: 5px; }
+.queda .tiempo { flex: 1; height: 34px; }
+.queda .tiempo__track, .queda .tiempo__fill, .queda .tiempo__tick { height: 12px; }
+.queda .tiempo__tick--q { height: 27px; }
+
+/* Inicio: un cliente a la vez */
+.uno { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 18px; padding: 16px 20px 20px; }
+.uno h1 { font: 700 42px/1 var(--cond); }
+.uno__p { position: relative; flex: 1; min-height: 0; margin: 0 -20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 16px; }
+.uno__p > svg { flex: 1; min-height: 0; max-height: 150px; width: 170px; }
+.uno__p b { font: 600 23px/1.1 var(--cond); }
+.uno__s, .uno__i { position: absolute; left: 20px; top: 0; }
+.uno__s { background: var(--etiqueta); color: var(--mascara-profunda); font: 700 20px/1 var(--cond); padding: 12px 14px; border-radius: 0 0 2px 2px; }
+.uno__i { background: var(--papel); color: var(--tinta); padding: 6px 12px 6px 8px; border-radius: 0 0 2px 2px; }
+.uno__m { display: flex; align-items: flex-end; gap: 12px; }
+.uno__m .dice { flex: 1; background: var(--papel); font-size: 23px; line-height: 1.2; padding: 13px 18px; text-wrap: balance; }
+.uno__h { font: 500 22px/1 var(--cond); color: var(--tinta-suave); }
+.siguen { flex: none; background: var(--papel); border-top: 1px solid var(--borde); padding: 12px 12px 12px; }
+.siguen h2 { font: 600 19px/1 var(--cond); padding: 0 8px 10px; }
+.siguen > div { display: flex; overflow-x: auto; }
+.siguen button { flex: none; width: 97px; min-height: 98px; border: 0; background: none; display: flex; flex-direction: column; align-items: center; font: 600 18px/1.15 var(--cond); }
+.siguen em { font: 500 16px/1.2 var(--cond); background: var(--etiqueta); color: var(--mascara-profunda); padding: 1px 7px; border-radius: 2px; }
+.rostro { position: relative; width: 56px; height: 56px; flex: none; margin-bottom: 5px; border-radius: 50%; background: var(--cobalto); color: var(--papel); display: flex; align-items: center; justify-content: center; font: 700 22px/1 var(--cond); }
+.rostro .sello { position: absolute; right: -12px; bottom: -6px; width: 24px; height: 24px; box-shadow: 0 0 0 2px var(--papel); }
+
+/* Cinco módulos: cada quien ve solo los que tiene asignados (RN-23) */
+.nav { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; height: 72px; }
+.screen--phone .nav > * { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; font: 500 15px/1 var(--cond); color: var(--tinta-suave); position: relative; }
+.screen--phone .nav .on { font-weight: 700; color: var(--mascara); }
+.nav i { position: absolute; top: 8px; left: 50%; margin-left: 5px; min-width: 22px; height: 22px; border-radius: 11px; background: var(--etiqueta); color: var(--mascara-profunda); font: 700 15px/22px var(--cond); text-align: center; }
+
+/* Dibujos en claro */
+.dib { display: block; width: 412px; height: 240px; flex: none; }
+.dib--v { height: 200px; }
+.dib .ini { font: 700 40px/1 var(--cond); fill: var(--papel); }
+.dib .pista { fill: none; stroke: var(--borde); stroke-width: 3; }
+.dib .viva { fill: none; stroke: var(--etiqueta); stroke-width: 5; stroke-linejoin: round; }
+.dib .viva--duda { stroke-dasharray: 7 7; }
+.dib .trazo { fill: none; stroke: #FFFFFF; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.aldia { margin: auto 0; display: flex; flex-direction: column; gap: 10px; }
+.aldia .dib { margin: 0 -20px 26px; }
+.aldia p { font-size: 20px; color: var(--tinta-suave); }
+
+/* Conversación */
+.icob { width: 52px; height: 52px; flex: none; padding: 0; border: 0; border-radius: 8px; background: none; display: flex; align-items: center; justify-content: center; }
+.icob svg { width: 30px; height: 30px; }
+.icob:disabled, .listas button:disabled, .mens button:disabled { opacity: .4; cursor: not-allowed; }
+.icob--pri { background: var(--mascara); color: var(--papel); }
+.icob--llama { background: var(--mascara-suave); color: var(--mascara); }
+.cab { display: flex; align-items: center; gap: 4px; min-height: 68px; padding: 8px; flex: none; }
+.cab > div { flex: 1; min-width: 0; }
+.cab h1 { font: 700 28px/1.2 var(--cond); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tira { display: flex; align-items: center; gap: 14px; min-height: 76px; padding: 10px 14px 10px 18px; font: 500 18px/1.15 var(--cond); flex: none; }
+.tira > svg { width: 44px; height: 44px; flex: none; }
+.tira > div { flex: 1; min-width: 0; }
+.tira b { display: block; font: 700 26px/1.1 var(--cond); white-space: nowrap; }
+.tira--ate { background: var(--etiqueta); color: var(--mascara-profunda); }
+.screen--phone .tira .btn { width: auto; padding: 13px 20px; background: var(--papel); color: var(--tinta); }
+.screen--phone .charla { padding: 14px 16px; gap: 10px; }
+.charla .link { align-self: center; font-size: 18px; padding: 10px 12px; flex: none; }
+.dialog .porque { font-size: 18px; }
+.charla .linea { max-width: 92%; gap: 8px; }
+.charla .m:not(.m--e) { font-size: 20px; }
+.charla .cara { width: 38px; height: 38px; font-size: 16px; }
+.charla .cara svg { width: 25px; height: 25px; }
+.charla .m--e { text-align: center; font-size: 17px; }
+.screen--phone .charla .deshace { width: auto; align-self: flex-end; margin-right: 46px; font-size: 18px; padding: 11px 20px; }
+.foto { display: flex; align-items: center; justify-content: center; width: 190px; height: 150px; margin: 2px -7px 4px; border-radius: 4px; }
+.foto svg { width: 96px; height: 96px; }
+.charla .m .foto svg { width: 96px; height: 96px; }
+.foto--l { width: 100%; height: 290px; margin: 0; }
+.foto--l svg { width: 190px; height: 190px; }
+.screen--phone .turno { padding: 16px 16px 18px; gap: 14px; flex: none; }
+.screen--phone .turno h2 { font-size: 27px; }
+.screen--phone .turno h2 + p { font-size: 19px; margin-top: -8px; }
+.turno .banner { margin: -16px -16px 0; }
+.listas { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+.listas button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 76px; padding: 6px 2px; border: 0; border-radius: 8px; background: var(--mascara-suave); color: var(--mascara); font: 600 17px/1 var(--cond); }
+.listas svg { width: 34px; height: 34px; }
+.turno--ya .listas button { background: var(--papel); }
+.escribe { display: flex; align-items: center; gap: 6px; }
+.escribe label { flex: 1; min-width: 0; display: block; }
+.escribe textarea { display: block; width: 100%; min-height: 52px; border: 2px solid var(--tinta); border-radius: 8px; background: var(--papel); padding: 11px 13px; font-size: 19px; line-height: 1.3; resize: none; field-sizing: content; }
+.mens { display: flex; flex-direction: column; gap: 10px; }
+.mens button { text-align: left; border: 0; border-radius: 10px 10px 0 10px; background: var(--mascara-suave); padding: 14px 16px; font-size: 19px; line-height: 1.3; }
+
+/* Hoja que sube desde abajo */
+.screen--phone .scrim { align-items: flex-end; }
+.screen--phone .dialog { width: 100%; padding: 24px 20px 18px; gap: 18px; }
+.screen--phone .dialog h2 { font-size: 32px; }
+.screen--phone .dialog p { font-size: 19px; }
+.screen--phone .dialog__acts { flex-direction: column; gap: 10px; }
+.screen--phone .ops label { min-height: 60px; font-size: 20px; }
+.screen--phone .ops input { width: 26px; height: 26px; }
+.screen--phone .campo__label { font-size: 18px; }
+.screen--phone .campo input { font-size: 22px; padding: 14px; }
+.dialog .datos { gap: 20px 12px; }
+.dialog .datos svg { width: 40px; height: 40px; }
+.dialog .datos div { grid-template-columns: 40px minmax(0, 1fr); }
+.dialog .datos dt { font-size: 16px; }
+.dialog .datos dd { font-size: 20px; white-space: normal; }
+.tres { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; }
+.tres button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 146px; padding: 12px 6px; border: 0; border-radius: 8px; background: var(--mascara-suave); color: var(--mascara); font: 600 19px/1.1 var(--cond); }
+.tres svg { width: 54px; height: 54px; flex: none; }
+.screen--phone .monto { display: flex; align-items: baseline; justify-content: space-between; background: var(--etiqueta); color: var(--mascara-profunda); padding: 12px 16px; border-radius: 2px; }
+.monto b { font: 700 38px/1 var(--cond); }
+
+/* Aviso: es del teléfono, no de la app */
+.bloq { position: absolute; inset: 0; background: var(--cobalto-suave); padding: 112px 14px 0; display: flex; flex-direction: column; }
+.bloq > svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 330px; fill: none; stroke: var(--papel); stroke-width: 4; }
+.bloq__h { text-align: center; font: 600 104px/.9 var(--cond); }
+.bloq__f { text-align: center; font-size: 20px; margin: 10px 0 44px; }
+.bloq--abierto { padding-top: 40px; }
+.bloq--abierto .bloq__h { font-size: 64px; }
+.bloq--abierto .bloq__f { margin-bottom: 24px; }
+.not { position: relative; background: var(--papel); border-radius: 8px; padding: 18px; display: flex; flex-direction: column; gap: 16px; }
+.not__t { display: flex; gap: 20px; align-items: center; }
+.not__t > div { flex: 1; min-width: 0; }
+.not small { display: block; font-size: 16px; color: var(--tinta-suave); }
+.not b { display: block; font: 700 25px/1.1 var(--cond); margin: 2px 0; text-wrap: balance; }
+.not p { font-size: 20px; line-height: 1.25; }
+.not .dice { background: var(--cobalto-suave); margin-top: 6px; }
+.bloq--abierto .not__t { align-items: flex-start; }
+
+/* Cobro */
+.cob { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 26px 20px 22px; }
+.cob .dib { margin: 0 -20px 30px; }
+.cob h1, .cob h2 { font: 700 42px/1.05 var(--cond); text-wrap: balance; }
+.cob p { font-size: 20px; color: var(--tinta-suave); margin-top: 8px; text-wrap: balance; }
+.cob p.total { font: 700 68px/1 var(--cond); color: var(--tinta); white-space: nowrap; }
+.cob__pie { margin-top: auto; align-self: stretch; display: flex; flex-direction: column; gap: 10px; }
+.cob__pie.sino { display: grid; }
+.screen--phone .sino .btn { font-size: 28px; padding: 24px; }
+.cob--listo { padding-top: 84px; }
