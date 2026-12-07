@@ -6,46 +6,33 @@
 <title>App, PIN de turno (v2)</title>
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="phone.css">
+<link rel="stylesheet" href="app-ingreso.css">
 <style>
-  .screen--pin { background: var(--mascara); color: var(--papel); }
-  .pin { flex: 1; display: flex; flex-direction: column; padding: 36px 28px 28px; }
-  .pin__brand { font: 700 22px/1 var(--cond); }
-  .pin__device { font-size: 13px; color: var(--rail-texto); margin-top: 6px; }
-  .pin__hello { margin-top: 64px; font: 700 44px/1.05 var(--cond); }
-  .pin__ask { font-size: 17px; color: var(--rail-texto); margin-top: 8px; }
-  .dots { display: flex; gap: 14px; margin: 32px 0 8px; }
-  .dots i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--rail-texto); }
-  .dots i.on { background: var(--etiqueta); border-color: var(--etiqueta); }
-  .tries { font-size: 13px; color: var(--rail-texto); }
-  .keys { margin-top: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .key { height: 64px; border-radius: 8px; background: var(--mascara-profunda); display: flex; align-items: center; justify-content: center; font: 600 28px/1 var(--cond); }
-  .key--ghost { background: transparent; font: 500 15px/1.2 var(--sans); color: var(--rail-texto); text-align: center; }
-  .shift { display: flex; justify-content: space-between; margin-top: 22px; padding-top: 14px; border-top: 1px solid rgba(185,206,196,.35); font-size: 13px; color: var(--rail-texto); }
-  .shift b { color: var(--papel); font-weight: 600; }
+  .turno { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--borde); font-size: 16px; color: var(--tinta-suave); }
 </style>
 <script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
 </head>
 <body>
-<div class="screen screen--phone screen--pin">
+<div class="screen screen--phone">
   <div class="status"><span>15:02</span><span>4G 82 %</span></div>
-  <div class="pin">
-    <div class="pin__brand">TechStore</div>
-    <div class="pin__device">Tablet de caja 2, Sucursal Centro. Equipo registrado.</div>
+  <div class="p">
+    <div class="p__brand">TechStore</div>
+    <div class="p__device">Caja 2, Centro</div>
 
-    <div class="pin__hello">Hola, Lucía</div>
-    <div class="pin__ask">Ingresa tu PIN de turno para seguir vendiendo.</div>
+    <h1>Hola, Lucía</h1>
+    <p>Escribe tu PIN para seguir vendiendo.</p>
     <div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
-    <div class="tries">Te quedan 5 intentos antes de pedir tu contraseña completa.</div>
+    <div class="nota">Te quedan 5 intentos.</div>
 
     <div class="keys">
       <span class="key">1</span><span class="key">2</span><span class="key">3</span>
       <span class="key">4</span><span class="key">5</span><span class="key">6</span>
       <span class="key">7</span><span class="key">8</span><span class="key">9</span>
       <span class="key key--ghost">No soy Lucía</span><span class="key">0</span>
-      <span class="key key--ghost"><svg width="26" height="20" viewBox="0 0 26 20" fill="none" stroke="#B9CEC4" stroke-width="2" stroke-linejoin="round"><path d="M8 2h16v16H8L1 10z"/><path d="M13 7l6 6M19 7l-6 6"/></svg></span>
+      <span class="key key--ghost"><svg width="30" height="23" viewBox="0 0 26 20" fill="none" stroke="#1E4D3B" stroke-width="2" stroke-linejoin="round"><path d="M8 2h16v16H8L1 10z"/><path d="M13 7l6 6M19 7l-6 6"/></svg></span>
     </div>
 
-    <div class="shift"><span>Turno tarde, hasta las 22:00</span><b>Sesión válida 12 h</b></div>
+    <div class="turno">Turno tarde, hasta las 22:00</div>
   </div>
 </div>
 </body>

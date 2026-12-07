@@ -21,7 +21,7 @@
   .aut { flex: 1; display: grid; grid-template-columns: 1fr 340px; grid-template-rows: auto 1fr; gap: 20px; min-height: 0; }
   .aut__head { grid-column: 1 / -1; }
   .aut__head b { display: block; font: 700 34px/1.05 var(--cond); }
-  .aut__head p { font-size: 16px; color: var(--tinta-suave); margin-top: 4px; }
+  .aut__head p { font-size: 18px; color: var(--tinta-suave); margin-top: 4px; }
   .aut__izq { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
 
   .escala { background: var(--papel); padding: 16px 20px 14px; border-radius: 2px; }
@@ -33,7 +33,7 @@
   .esc--pasa .esc__pide { background: var(--falla); }
   .esc__t { position: absolute; top: 44px; width: 1px; height: 10px; background: var(--tinta-suave); opacity: .5; }
   .esc__lim { position: absolute; top: 34px; width: 2px; height: 30px; margin-left: -1px; background: var(--tinta); }
-  .esc__lim span { position: absolute; top: 33px; left: 50%; transform: translateX(-50%); font: 500 14px/1.15 var(--cond); color: var(--tinta-suave); white-space: nowrap; text-align: center; }
+  .esc__lim span { position: absolute; top: 33px; left: 50%; transform: translateX(-50%); font: 500 16px/1.1 var(--cond); color: var(--tinta-suave); white-space: nowrap; text-align: center; }
   .esc__lim--ult span { left: auto; right: -8px; transform: none; text-align: right; }
   .esc__val { position: absolute; top: 4px; transform: translateX(-50%); font: 700 26px/1 var(--cond); white-space: nowrap; }
 
@@ -41,32 +41,32 @@
   .person { display: flex; align-items: center; gap: 14px; padding: 11px 16px; border-bottom: 1px solid var(--borde); width: 100%; text-align: left; background: none; }
   .person:last-child { border-bottom: 0; }
   .person__init { width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--antiestatica); color: var(--mascara); display: flex; align-items: center; justify-content: center; font: 700 16px/1 var(--cond); }
-  .person__name { font-weight: 600; font-size: 16px; }
-  .person__role { font: 500 14px/1.3 var(--cond); color: var(--tinta-suave); }
+  .person__name { font-weight: 600; font-size: 18px; }
+  .person__role { font: 500 16px/1.3 var(--cond); color: var(--tinta-suave); }
   .person .estado { margin-left: auto; }
   .person--now { background: var(--etiqueta-suave); box-shadow: inset 4px 0 0 var(--etiqueta); }
   .person--now .person__init { background: var(--etiqueta); color: var(--mascara-profunda); }
   .person--ok .person__init { background: var(--mascara); color: var(--papel); }
   .person--no .person__name, .person--no .person__role { color: var(--tinta-suave); }
-  .badge-scan { display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--tinta-suave); }
+  .badge-scan { display: flex; align-items: center; gap: 12px; font-size: 16px; color: var(--tinta-suave); }
 
   .pinpad { background: var(--mascara-profunda); color: var(--papel); border-radius: 8px; padding: 20px 20px 18px; display: flex; flex-direction: column; }
   .pinpad :focus-visible { outline-color: var(--etiqueta); }
   .pinpad__who { font: 700 26px/1.1 var(--cond); }
-  .pinpad__ask { font-size: 15px; color: var(--rail-texto); margin-top: 4px; }
+  .pinpad__ask { font-size: 17px; color: var(--rail-texto); margin-top: 4px; }
   .dots { display: flex; gap: 12px; margin: 20px 0 6px; }
   .dots i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--rail-texto); }
   .dots .on { background: var(--etiqueta); border-color: var(--etiqueta); }
-  .pinpad__tries, .pinpad__note { font-size: 13px; color: var(--rail-texto); }
+  .pinpad__tries, .pinpad__note { font-size: 16px; color: var(--rail-texto); }
   .pinpad__note { margin-top: 12px; }
   .keys { margin-top: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .key { height: 56px; border-radius: 8px; background: var(--mascara); display: flex; align-items: center; justify-content: center; font: 600 26px/1 var(--cond); }
-  .key--ghost { background: transparent; font: 500 15px/1.2 var(--sans); color: var(--rail-texto); }
+  .key--ghost { background: transparent; font: 600 16px/1.2 var(--sans); color: var(--rail-texto); }
   .pinpad .btn { margin-top: 10px; font-size: 17px; padding: 15px; }
   .pinpad .btn--pri { background: var(--etiqueta); color: var(--mascara-profunda); margin-top: auto; }
   .pinpad .btn--sec { background: transparent; color: var(--papel); border: 1.5px solid var(--rail-texto); }
-  .hecho { margin-top: 18px; border-top: 1px solid rgba(185, 206, 196, .35); padding-top: 14px; display: flex; flex-direction: column; gap: 10px; font-size: 15px; }
-  .hecho dt { font-size: 13px; color: var(--rail-texto); }
+  .hecho { margin-top: 18px; border-top: 1px solid rgba(185, 206, 196, .35); padding-top: 14px; display: flex; flex-direction: column; gap: 12px; font-size: 17px; }
+  .hecho dt { font-size: 15px; color: var(--rail-texto); }
   .hecho dd { font-weight: 600; }
   .pay__go--off { background: var(--anulada); color: var(--tinta-suave); }
   .line__name .rebaja { color: var(--mascara); font-weight: 600; }
@@ -85,7 +85,7 @@
       <div class="aut__izq">
         <div class="escala"><h2>Descuento en iPhone 15 128 GB negro</h2><div class="esc" id="esc"></div></div>
         <div class="roster" id="roster"></div>
-        <div class="badge-scan" id="scan"><button class="btn btn--sec" type="button">Escanear QR del supervisor</button><span>o toca su nombre en la lista</span></div>
+        <div class="badge-scan" id="scan"><button class="btn btn--sec" type="button">Escanear QR del supervisor</button><span>o toca su nombre</span></div>
       </div>
       <div class="pinpad" id="pad"></div>
     </div></section>
@@ -114,7 +114,7 @@ const VISTAS = {
   'pin-incorrecto': { pct: 12, sel: 'PL', mal: true, titulo: 'PIN incorrecto' },
   'limite-insuficiente': { pct: 20, sel: 'PL', titulo: 'El supervisor no alcanza' },
   'autorizado': { pct: 12, sel: 'PL', ok: true, titulo: 'Autorizado' },
-  'contingencia': { pct: 12, sel: 'PL', corte: true, titulo: 'Sin conexión' },
+  'contingencia': { pct: 12, sel: 'PL', corte: true, titulo: 'Sin internet' },
 };
 const cfg = abrirVista(VISTAS, 'autorizar');
 // Límites: los mismos de web-perfiles.html
@@ -126,10 +126,10 @@ const bruto = 359900, reb = Math.round(bruto * cfg.pct / 100), neto = bruto - re
 
 $('.screen').dataset.pct = cfg.pct; $('.screen').dataset.limite = quien[3];
 $('#top').className = `topbar${cfg.corte ? ' topbar--alert' : ''}`;
-$('#top').innerHTML = cfg.corte ? '<div class="topbar__title"><b>Sin internet desde las 15:32. Sigues vendiendo en contingencia.</b><span>Caja 2, Sucursal Centro. Lucía Vargas, turno tarde.</span></div><button class="btn btn--sut" type="button" style="background:none;margin-left:auto">Volver al carrito</button>'
+$('#top').innerHTML = cfg.corte ? '<div class="topbar__title"><b>Sin internet desde las 15:32, puedes seguir vendiendo</b><span>Caja 2, Sucursal Centro. Lucía Vargas, turno tarde.</span></div><button class="btn btn--sut" type="button" style="background:none;margin-left:auto">Volver al carrito</button>'
   : '<div class="topbar__title"><b>Caja 2, Sucursal Centro</b><span>Lucía Vargas, turno tarde</span></div><span class="conn"><i></i>En línea</span><button class="btn btn--sut" type="button" style="color:var(--papel);background:none">Volver al carrito</button>';
 $('#titulo').textContent = cfg.ok ? 'Descuento autorizado' : 'Este descuento necesita autorización';
-$('#sub').textContent = cfg.ok ? 'Ya puedes cobrar. Si cambias el carrito, tendrás que pedirla de nuevo.' : `Lucía, tu perfil llega a ${CAJERA} %. Pide a un supervisor que lo apruebe en esta caja.`;
+$('#sub').textContent = cfg.ok ? 'Vale solo para esta venta.' : `Lucía, puedes dar hasta ${CAJERA} %; llama a un supervisor.`;
 
 const x = (p) => p / 30 * 100;
 $('#esc').className = `esc${alcanza ? '' : ' esc--pasa'}`;
@@ -139,7 +139,7 @@ $('#esc').innerHTML = `<span class="esc__pista"></span><span class="esc__pide" s
 
 $('#roster').innerHTML = QUIENES.map(([i, n, r, l]) => {
   const no = cfg.pct > l, sel = i === cfg.sel && !no;
-  const est = no ? `Solo hasta ${l} %` : cfg.ok && sel ? 'Autorizó a las 15:43' : sel ? 'Ingresando PIN' : '';
+  const est = no ? `Solo hasta ${l} %` : cfg.ok && sel ? 'Autorizó a las 15:43' : sel ? 'Escribe su PIN' : '';
   return `<button class="person${no ? ' person--no' : sel ? (cfg.ok ? ' person--ok' : ' person--now') : ''}" type="button"${no ? ' disabled' : ''}><span class="person__init">${i}</span><span><span class="person__name" style="display:block">${n}</span><span class="person__role">${r}, hasta ${l} %</span></span>${est ? `<span class="estado estado--${no ? 'vencida' : cfg.ok ? 'vigente' : 'porvencer'}">${est}</span>` : ''}</button>`;
 }).join('');
 $('#scan').hidden = !!cfg.ok;
@@ -147,14 +147,14 @@ $('#scan').hidden = !!cfg.ok;
 const teclas = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button class="key" type="button">${n}</button>`).join('') + '<button class="key key--ghost" type="button">Cancelar</button><button class="key" type="button">0</button><button class="key key--ghost" type="button" aria-label="Borrar"><svg width="26" height="20" viewBox="0 0 26 20" fill="none" stroke="#B9CEC4" stroke-width="2" stroke-linejoin="round"><path d="M8 2h16v16H8L1 10z"/><path d="M13 7l6 6M19 7l-6 6"/></svg></button>';
 const puntos = cfg.mal ? 0 : 4;
 $('#pad').innerHTML = cfg.ok ? `<div class="pinpad__who">Queda registrado</div><dl class="hecho"><div><dt>Pidió</dt><dd>Lucía Vargas, Caja 2</dd></div><div><dt>Autorizó</dt><dd>${quien[1]}, con PIN a las 15:43</dd></div><div><dt>Descuento</dt><dd>${cfg.pct} %, ${s(reb)}</dd></div></dl><button class="btn btn--sec" type="button" style="margin-top:auto">Quitar descuento</button>`
-  : !alcanza ? `<div class="pinpad__who">${quien[1].split(' ')[0]} no alcanza</div><div class="pinpad__ask">Puede autorizar hasta ${quien[3]} % y pediste ${cfg.pct} %. Llama a Raúl Benavides o baja el descuento.</div><button class="btn btn--pri" type="button">Bajar a ${quien[3]} %</button><button class="btn btn--sec" type="button">Quitar descuento</button><div class="pinpad__note">Raúl debe ingresar su PIN en esta caja.</div>`
-  : `<div class="pinpad__who">${quien[1]}</div><div class="pinpad__ask">Ingresa tu PIN para autorizar ${cfg.pct} %.</div><div class="dots">${Array.from({ length: 6 }, (_, i) => `<i${i < puntos ? ' class="on"' : ''}></i>`).join('')}</div><div class="pinpad__tries"${cfg.mal ? ' role="alert" style="color:var(--etiqueta);font-size:15px"' : ''}>${cfg.mal ? 'PIN incorrecto. Te quedan 4 intentos.' : 'Al quinto intento fallido se bloquea tu PIN en esta caja.'}</div><div class="keys">${teclas}</div><div class="pinpad__note">${cfg.corte ? 'Sin internet, se comprueba en este equipo y se revisa al sincronizar.' : 'El PIN no se muestra y no se acepta por voz.'}</div>`;
+  : !alcanza ? `<div class="pinpad__who">${quien[1].split(' ')[0]} no alcanza</div><div class="pinpad__ask">Baja el descuento o pide a Raúl Benavides que escriba su PIN aquí.</div><button class="btn btn--pri" type="button">Bajar a ${quien[3]} %</button><button class="btn btn--sec" type="button">Quitar descuento</button>`
+  : `<div class="pinpad__who">${quien[1]}</div><div class="pinpad__ask">Escribe tu PIN para autorizar ${cfg.pct} %.</div><div class="dots">${Array.from({ length: 6 }, (_, i) => `<i${i < puntos ? ' class="on"' : ''}></i>`).join('')}</div><div class="pinpad__tries"${cfg.mal ? ' role="alert" style="color:var(--etiqueta)"' : ''}>${cfg.mal ? 'PIN incorrecto, te quedan 4 intentos' : 'Tienes 5 intentos'}</div><div class="keys">${teclas}</div>${cfg.corte ? '<div class="pinpad__note">Se revisará cuando vuelva internet.</div>' : ''}`;
 
 $('#t-estado').textContent = cfg.ok ? 'Descuento autorizado' : 'Descuento por autorizar';
 $('#t-reb').textContent = `${cfg.pct} % de descuento, antes ${s(bruto)}`;
 $('#t-l1').textContent = s(neto); $('#t-grav').textContent = s(grav); $('#t-igv').textContent = s(total - grav); $('#t-total').textContent = s(total);
 $('#cobrar').textContent = `Cobrar ${s(total)}`; $('#cobrar').disabled = !cfg.ok; $('#cobrar').classList.toggle('pay__go--off', !cfg.ok); $('#cobrar').classList.toggle('btn--pri', !!cfg.ok);
-$('#nota').textContent = cfg.ok ? 'Antes de confirmar el cobro, cada vendedor ingresa su PIN.' : 'Se habilita cuando un supervisor autorice el descuento o lo quites.';
+$('#nota').textContent = cfg.ok ? 'Falta el PIN de quien vendió.' : 'Falta autorizar el descuento.';
 </script>
 </body>
 </html>

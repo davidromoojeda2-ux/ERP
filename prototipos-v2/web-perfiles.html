@@ -6,153 +6,79 @@
 <title>Web, Perfiles y permisos (v2)</title>
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="admin.css">
+<link rel="stylesheet" href="perfiles.css">
 <!--
   Prototipo de CU-19 (RF-SEC-03, 05, 15 a 20; RN-23 a RN-28; ADR-014), Sprint 3. Administración › Perfiles y permisos.
-  Elemento propio: los contactos. Cada perfil se lee como el conector de una placa, un contacto por módulo:
-  lleno = puede actuar, medio = solo ver, hueco = sin acceso. En la matriz, cada permiso es un contacto que se marca;
-  amarillo = cambio sin guardar que se gana, rojo = cambio sin guardar que se pierde.
+  Se edita un módulo por vez: primero el nivel (sin acceso, solo ver, todo) y, si hace falta, cada acción con su
+  interruptor. Los límites por monto aparecen en el módulo donde se usan.
+  Amarillo = cambio sin guardar que se gana; rojo = cambio sin guardar que se pierde.
   Las salvaguardas se muestran aquí, pero las decide el servidor (RNF-29).
 -->
-<style>
-  .screen[data-pane="lista"] .pane--lista, .screen[data-pane="editar"] .pane--editar,
-  .screen[data-pane="comparar"] .pane--comparar, .screen[data-pane="designados"] .pane--designados { display: flex; }
-
-  .tabs { display: flex; gap: 26px; padding: 0 36px; }
-  .tabs a { padding: 8px 0 10px; font-size: 15px; font-weight: 600; color: var(--tinta-suave); text-decoration: none; border-bottom: 4px solid transparent; }
-  .tabs [aria-current] { color: var(--tinta); border-color: var(--mascara); }
-
-  .t-perf .table__row { grid-template-columns: 200px minmax(0, 1fr) 370px 74px 116px; padding-top: 7px; padding-bottom: 7px; min-height: 38px; }
-  .t-perf a { color: inherit; text-decoration: none; }
-  .t-perf .pines { gap: 6px; }
-  .t-perf .pin { width: 16px; }
-  .t-perf .table__row--head { align-items: end; height: 108px; }
-  .ejes { display: flex; gap: 6px; height: 92px; }
-  .ejes span { position: relative; width: 16px; flex: none; }
-  .ejes b { position: absolute; left: 0; bottom: -16px; height: 16px; width: 92px; font: 500 13px/16px var(--sans); color: var(--tinta-suave); white-space: nowrap; transform: rotate(-90deg); transform-origin: 0 0; }
-  .clave-pines { display: inline-flex; gap: 18px; align-items: center; margin-left: 18px; }
-  .clave-pines span { display: inline-flex; gap: 6px; align-items: center; }
-
-  .matriz { flex: 1; background: var(--papel); border-top: 1px solid var(--borde); border-right: 1px solid var(--borde); min-width: 0; overflow: hidden; }
-  .mx { display: grid; grid-template-columns: 250px repeat(8, 62px) 1fr; align-items: center; border-bottom: 1px solid var(--antiestatica); padding-left: 36px; height: 34px; }
-  .mx--head { height: 40px; border-bottom-color: var(--borde); }
-  .mx--head button { border: 0; background: none; font-size: 13px; font-weight: 500; color: var(--tinta-suave); height: 100%; }
-  .mx--head button:hover { color: var(--tinta); text-decoration: underline; }
-  .mx--head span { font-size: 13px; font-weight: 500; color: var(--tinta-suave); }
-  .mx--sel { background: var(--antiestatica); box-shadow: inset 4px 0 0 var(--mascara); }
-  .mx__mod { border: 0; background: none; text-align: left; font-size: 15px; font-weight: 600; height: 100%; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
-  .mx__mod .estado { font-size: 12px; padding: 3px 5px; }
-  .mx__cell { height: 100%; display: flex; align-items: center; justify-content: center; }
-  .mx__propias { height: 100%; display: flex; align-items: center; gap: 4px; font: 500 14px/1 var(--cond); color: var(--tinta-suave); padding-left: 12px; }
-  .mx__propias b { color: var(--tinta); font-weight: 600; }
-  .pad { appearance: none; width: 20px; height: 20px; border: 1.5px solid var(--tinta-suave); border-radius: 2px; background: var(--papel); cursor: pointer; flex: none; }
-  .pad:checked { background: var(--mascara); border-color: var(--mascara); }
-  .pad:disabled { cursor: not-allowed; border: 1px dashed var(--borde); background: var(--antiestatica); }
-  .pad:checked:disabled { background: var(--tinta-suave); border: 1px solid var(--tinta-suave); }
-  .gana { background: var(--etiqueta); }
-  .pierde { background: var(--falla-suave); }
-  .pierde .pad { border-color: var(--falla); }
-
-  .side--ed { width: 352px; gap: 14px; }
-  .propias { display: flex; flex-direction: column; gap: 2px; margin: 0 -8px; }
-  .propias label { display: flex; align-items: center; gap: 10px; padding: 4px 8px; font-size: 14px; }
-  .lims { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--borde); padding-top: 12px; }
-  .lim { display: grid; grid-template-columns: 1fr 112px; gap: 10px; align-items: center; font-size: 14px; }
-  .lim span { display: flex; align-items: center; gap: 6px; background: var(--papel); border: 1.5px solid var(--borde); border-radius: 8px; padding: 0 10px; font: 500 14px/1 var(--cond); color: var(--tinta-suave); }
-  .lim input { width: 100%; min-width: 0; border: 0; background: none; padding: 7px 0; font: 600 16px/1.2 var(--cond); text-align: right; color: var(--tinta); }
-  .lim input:focus { outline: none; }
-  .lim span:focus-within { outline: 2px solid var(--tinta); outline-offset: 2px; }
-  .lim:has(input:disabled) { opacity: .5; }
-  .lim--cambio span { background: var(--etiqueta); border-color: var(--etiqueta); color: var(--mascara-profunda); }
-  .avisos { display: flex; flex-direction: column; gap: 8px; padding: 0 36px 12px; }
-  .avisos:empty { display: none; }
-  .barra { display: flex; align-items: center; gap: 12px; padding: 11px 36px; background: var(--papel); border-top: 1px solid var(--borde); }
-  .barra p { margin-right: auto; font-size: 15px; }
-  .barra p b { font: 700 20px/1 var(--cond); }
-
-  .rev { display: grid; grid-template-columns: 1fr 1fr 200px; gap: 24px; align-items: start; }
-  .rev ul { list-style: none; margin-top: 8px; display: flex; flex-direction: column; gap: 5px; font-size: 14px; }
-  .rev li span { color: var(--tinta-suave); }
-  .rev h3 i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: 8px; }
-  .mini { background: var(--mascara); color: var(--rail-texto); padding: 12px 0 14px; margin-top: 8px; font-size: 13px; display: flex; flex-direction: column; gap: 3px; }
-  .mini span { padding: 2px 12px; }
-  .mini .nuevo { background: var(--etiqueta); color: var(--mascara-profunda); font-weight: 600; }
-  .afecta { font-size: 15px; padding: 10px 14px; background: var(--antiestatica); }
-
-  .comp { display: flex; gap: 14px; align-items: flex-end; padding: 4px 36px 18px; }
-  .comp .campo { width: 270px; }
-  .comp p { margin-left: auto; font-size: 15px; color: var(--tinta-suave); padding-bottom: 9px; }
-  .t-comp .table__row { grid-template-columns: 230px minmax(0, 1fr) 210px 210px; min-height: 36px; padding-top: 6px; padding-bottom: 6px; }
-  .si { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; }
-  .si::before { content: ''; width: 14px; height: 14px; border-radius: 2px; background: var(--mascara); border: 1.5px solid var(--mascara); }
-  .no { color: var(--tinta-suave); }
-  .no::before { background: var(--papel); border-color: var(--tinta-suave); }
-
-  .t-des .table__row { grid-template-columns: 220px 200px minmax(0, 1fr) 230px 130px; }
-</style>
 <script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
 </head>
 <body>
 <div class="screen screen--web">
-  <nav class="rail" aria-label="Módulos">
-    <div class="rail__brand"><b>TechStore</b><span id="sede"></span></div>
-    <div id="menu"></div>
-    <div class="rail__who"><b id="quien"></b><span id="cargo"></span><button class="rail__salir" type="button">Cerrar sesión</button></div>
-  </nav>
+  <nav class="rail" id="riel" aria-label="Módulos"></nav>
 
   <main class="main">
     <section class="pane pane--lista" aria-label="Perfiles">
       <header class="head"><h1>Perfiles y permisos</h1>
         <label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--tinta)" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="sr">Buscar perfil</span><input id="q" type="search" placeholder="Busca un perfil o un módulo" autocomplete="off"></label>
-        <button class="btn btn--pri" type="button" data-ir="nuevo">Crear perfil</button>
+        <button class="btn btn--pri" type="button" data-abrir="nuevo">Crear perfil</button>
       </header>
-      <nav class="tabs" aria-label="Secciones"><a href="?vista=lista" aria-current="page">Perfiles</a><a href="?vista=comparar">Comparar</a><a href="?vista=designados" data-admin>Designados</a></nav>
+      <nav class="tabs" aria-label="Secciones"></nav>
       <section class="table t-perf" aria-label="Lista de perfiles">
-        <div class="table__row table__row--head"><span>Perfil</span><span>Para qué sirve</span><span class="ejes" id="ejes" aria-label="Módulos a los que entra"></span><span class="num-r">Usuarios</span><span>Origen</span></div>
+        <div class="table__row table__row--head"><span>Perfil</span><span>Entra a</span><span class="num-r">Usuarios</span><span>Activo</span></div>
         <div id="filas"></div>
       </section>
-      <footer class="foot" style="display:flex;align-items:center"><span id="pie"></span><span class="clave-pines"><span><i class="pin pin--todo"></i>Puede actuar</span><span><i class="pin pin--ver"></i>Solo ver</span><span><i class="pin"></i>Sin acceso</span></span></footer>
+      <footer class="foot" id="pie"></footer>
     </section>
 
     <section class="pane pane--editar" aria-label="Editar perfil">
       <div class="crumb"><a href="?vista=lista">Perfiles y permisos</a><span>/</span><span id="miga"></span></div>
-      <header class="head"><h1 id="ed-n"></h1><span class="estado" id="ed-est"></span><span class="aside-note" id="ed-sub"></span>
-        <div class="head__acts"><button class="btn btn--sec btn--sm" type="button" data-ir="nuevo">Duplicar</button><button class="btn btn--sut btn--sm" type="button" data-ir="desactivar" data-admin>Desactivar</button></div>
+      <header class="head"><h1 id="ed-n"></h1><span id="ed-act"></span>
+        <div class="head__acts"><button class="btn btn--sec btn--sm" type="button" id="vercomo">Ver como este perfil</button><button class="btn btn--sec btn--sm" type="button" id="ed-hist">Historial</button><button class="btn btn--sec btn--sm" type="button" data-abrir="nuevo">Duplicar</button></div>
       </header>
       <div class="avisos" id="avisos"></div>
       <div class="body">
-        <section class="matriz" aria-label="Módulos y acciones" id="matriz"></section>
-        <aside class="side side--ed" aria-label="Acciones propias y límites">
-          <div style="display:flex;justify-content:space-between;align-items:baseline"><h2 id="s-mod"></h2><button class="link" type="button" id="s-todo">Marcar todo</button></div>
-          <p class="side__sub" id="s-sub"></p>
-          <div class="propias" id="s-propias"></div>
-          <div class="lims"><h3>Límites por monto</h3><div id="s-lims" style="display:flex;flex-direction:column;gap:8px"></div>
-            <p class="campo__ayuda" id="s-tope"></p></div>
-          <p class="campo__ayuda" style="margin-top:auto">MFA: quien tenga esa acción entra con un código de su celular. Cada usuario ve su propia comisión sin marcar nada aquí.</p>
-        </aside>
+        <nav class="mods" id="mods" aria-label="Módulos del perfil"></nav>
+        <section class="det" id="det" aria-label="Permisos del módulo"></section>
       </div>
       <footer class="barra"><p id="cambios" aria-live="polite"></p><button class="btn btn--sec" type="button" id="descartar">Descartar</button><button class="btn btn--pri" type="button" id="revisar">Revisar cambios</button></footer>
     </section>
 
     <section class="pane pane--comparar" aria-label="Comparar perfiles">
       <header class="head"><h1>Perfiles y permisos</h1></header>
-      <nav class="tabs" aria-label="Secciones"><a href="?vista=lista">Perfiles</a><a href="?vista=comparar" aria-current="page">Comparar</a><a href="?vista=designados">Designados</a></nav>
-      <div class="comp" style="padding-top:16px;border-top:1px solid var(--borde)">
+      <nav class="tabs" aria-label="Secciones"></nav>
+      <div class="comp">
         <label class="campo"><span class="campo__label">Perfil</span><span class="sel"><select id="c-a"></select></span></label>
         <label class="campo"><span class="campo__label">Comparar con</span><span class="sel"><select id="c-b"></select></span></label>
-        <p id="c-res"></p>
+        <label class="perm"><span>Solo diferencias</span><input class="tog" type="checkbox" role="switch" id="c-dif" checked></label>
       </div>
-      <section class="table t-comp" aria-label="Diferencias"><div class="table__row table__row--head"><span>Módulo</span><span>Acción o límite</span><span id="c-ha"></span><span id="c-hb"></span></div><div id="c-filas"></div></section>
-      <footer class="foot">Solo se listan las diferencias. Lo que los dos comparten no aparece.</footer>
+      <section class="table t-comp" aria-label="Comparación"><div class="table__row table__row--head"><span>Módulo</span><span>Acción o límite</span><span id="c-ha"></span><span id="c-hb"></span></div><div id="c-filas"></div></section>
+      <footer class="foot" id="c-res"></footer>
     </section>
 
     <section class="pane pane--designados" aria-label="Designados">
-      <header class="head"><h1>Perfiles y permisos</h1><div class="head__acts"><button class="btn btn--pri" type="button" data-ir="designar">Designar a alguien</button></div></header>
-      <nav class="tabs" aria-label="Secciones"><a href="?vista=lista">Perfiles</a><a href="?vista=comparar">Comparar</a><a href="?vista=designados" aria-current="page">Designados</a></nav>
+      <header class="head"><h1>Perfiles y permisos</h1><div class="head__acts"><button class="btn btn--pri" type="button" data-abrir="designar">Designar a alguien</button></div></header>
+      <nav class="tabs" aria-label="Secciones"></nav>
       <section class="table t-des" aria-label="Usuarios designados">
-        <div class="table__row table__row--head"><span>Usuario</span><span>Sucursal</span><span>Qué puede hacer con los perfiles</span><span>Designación</span><span></span></div>
-        <div class="table__row"><div><div class="cell-main">Ana Torres</div><div class="cell-sub">Supervisor</div></div><div class="cell">Miraflores</div><div class="cell">Crear, editar y asignar</div><div><div class="cell">Desde el 16/02/2027</div><div class="cell-sub">La designó Elena Paredes</div></div><button class="btn btn--sec btn--sm" type="button">Retirar</button></div>
+        <div class="table__row table__row--head"><span>Usuario</span><span>Sucursal</span><span>Puede</span><span>Desde</span><span>Activo</span></div>
+        <div class="table__row"><div class="cell-main">Ana Torres</div><div class="cell">Miraflores</div><div class="cell">Crear, editar y asignar perfiles</div><div class="cell">16/02/2027</div><input class="tog" type="checkbox" role="switch" aria-label="Designación de Ana Torres" data-designada checked></div>
       </section>
-      <footer class="foot">Una persona designada nunca da más permisos de los que tiene, no cambia los suyos y no puede designar a otra. Si la retiras, lo que hizo se conserva en la auditoría.</footer>
+      <footer class="foot">Solo pueden dar los permisos que ya tienen.</footer>
+    </section>
+
+    <section class="pane pane--historial" aria-label="Historial">
+      <header class="head"><h1>Perfiles y permisos</h1><div class="head__acts"><label class="sel" style="width:290px"><span class="sr">Perfil</span><select id="h-perfil"></select></label></div></header>
+      <nav class="tabs" aria-label="Secciones"></nav>
+      <section class="table t-hist" aria-label="Cambios de perfiles"><div class="table__row table__row--head"><span>Cuándo</span><span>Quién</span><span>Perfil o usuario</span><span>Qué cambió</span><span>Motivo</span></div><div id="h-filas"></div></section>
+      <footer class="foot" id="h-pie"></footer>
+    </section>
+
+    <section class="pane pane--vercomo" aria-label="Ver como este perfil">
+      <div class="tira"><span id="vc-t"></span><button class="btn btn--sec btn--sm" type="button" id="vc-salir">Salir</button></div>
+      <div class="vista" id="vc"></div>
     </section>
   </main>
 
@@ -162,183 +88,6 @@
 <nav class="proto" aria-label="Vistas del prototipo"><b>Vistas del prototipo (CU-19, Sprint 3)</b><div id="proto-links"></div></nav>
 
 <script src="admin.js"></script>
-<script>
-const VISTAS = {
-  'lista': { pane: 'lista', titulo: 'Lista de perfiles' },
-  'nuevo': { pane: 'lista', dlg: 'nuevo', titulo: 'Crear o duplicar' },
-  'editar': { pane: 'editar', id: 'jefe', mod: 'reportes', mas: ['compras.ver', 'reportes.exportar'], menos: ['clientes.eliminar'], lim: [20], titulo: 'Editar, con cambios sin guardar' },
-  'editar-separacion': { pane: 'editar', id: 'jefe', mod: 'compras', mas: ['compras.ver', 'compras.crear', 'compras.aprobar'], titulo: 'Aviso de separación de funciones' },
-  'editar-sensible': { pane: 'editar', id: 'jefe', mod: 'finanzas', mas: ['finanzas.ver'], titulo: 'Acción sensible, exige MFA' },
-  'editar-conflicto': { pane: 'editar', id: 'jefe', mod: 'reportes', mas: ['reportes.exportar'], conflicto: true, titulo: 'Conflicto de edición' },
-  'editar-rechazo': { pane: 'editar', id: 'admin', mod: 'perfiles', menos: todas(MOD.perfiles).map((a) => `perfiles.${a}`), rechazo: true, titulo: 'Rechazo: sin administradores' },
-  'editar-designada': { pane: 'editar', id: 'cajamir', mod: 'ventas', yo: 'atorres', mas: ['garantias.ver'], titulo: 'Editar como designada' },
-  'resumen': { pane: 'editar', id: 'jefe', mod: 'reportes', mas: ['compras.ver', 'reportes.exportar'], menos: ['clientes.eliminar'], lim: [20], dlg: 'resumen', titulo: 'Resumen antes de guardar' },
-  'desactivar': { pane: 'editar', id: 'jefe', mod: 'ventas', dlg: 'desactivar', titulo: 'Desactivar perfil con usuarios' },
-  'comparar': { pane: 'comparar', titulo: 'Comparar dos perfiles' },
-  'designados': { pane: 'designados', titulo: 'Designados' },
-  'designar': { pane: 'designados', dlg: 'designar', titulo: 'Designar a alguien' },
-};
-const cfg = abrirVista(VISTAS, 'lista');
-// Desde la lista se abre el perfil elegido, sin cambios: ?vista=editar&perfil=<id>
-const elegido = new URLSearchParams(location.search).get('perfil');
-if (PERFIL[elegido]) Object.assign(cfg, { id: elegido, mod: MODULOS.find((m) => PERFIL[elegido].perms.has(`${m.id}.ver`)).id, mas: [], menos: [], lim: [] });
-const YO = USUARIOS.find((x) => x.u === (cfg.yo || 'eparedes'));
-const MIOS = permsDe(YO), esAdmin = YO.u === 'eparedes';
-// El Administrador otorga cualquier permiso, salvo designar, que es solo del perfil Administrador.
-// Una persona designada da solo los suyos y ninguno de Perfiles: eso sería designar a otra (RN-28).
-const puedoDar = (k) => esAdmin ? (k !== 'perfiles.designar' || base.id === 'admin') : MIOS.has(k) && !k.startsWith('perfiles.');
-const TOPE = esAdmin ? [100, Infinity, Infinity, Infinity] : PERFIL[YO.asig[0][0]].lim;
-$('.screen').dataset.yo = YO.u;
-
-// ---------- Menú ----------
-const enMenu = MODULOS.filter((m) => MIOS.has(`${m.id}.ver`));
-$('#sede').textContent = YO.asig[0][1] === '*' ? 'Todas las sucursales' : `Sucursal ${SUCURSALES[YO.asig[0][1]]}`;
-$('#quien').textContent = YO.n;
-$('#cargo').textContent = esAdmin ? 'Administradora del sistema' : 'Supervisora, Miraflores';
-$('#menu').innerHTML = '<div class="rail__item">Inicio</div>' + enMenu.filter((m) => !m.grupo).map((m) => `<div class="rail__item">${m.n}</div>`).join('')
-  + '<div class="rail__group">Administración</div>' + enMenu.filter((m) => m.grupo).map((m) => `<a class="rail__item rail__item--sub${m.id === 'perfiles' ? ' rail__item--on' : ''}" href="${{ usuarios: 'web-usuarios.html', dispositivos: 'web-usuarios.html?vista=dispositivos' }[m.id] || '?vista=lista'}">${m.n}</a>`).join('');
-$$('[data-admin]').forEach((el) => { el.hidden = !esAdmin; });
-
-// ---------- Lista ----------
-const CORTO = { personal: 'Personal', perfiles: 'Perfiles' };
-$('#ejes').innerHTML = MODULOS.map((m) => `<span><b>${CORTO[m.id] || m.n}</b></span>`).join('');
-function pintarLista() {
-  const q = norm($('#q').value);
-  const filas = PERFILES.filter((p) => !q || norm(`${p.n} ${p.d} ${MODULOS.filter((m) => p.perms.has(`${m.id}.ver`)).map((m) => m.n).join(' ')}`).includes(q));
-  $('#filas').innerHTML = filas.map((p) => `<div class="table__row fila${p.inactivo ? ' fila--off' : ''}" data-perfil="${p.id}">
-    <a class="cell-main" href="?vista=editar&amp;perfil=${p.id}">${p.n}</a><div class="cell">${p.d}</div>${pines(p.perms)}<div class="num-r">${usuariosDe(p.id).length}</div>
-    <div class="cell">${p.inactivo ? '<span class="estado estado--off">Inactivo</span>' : p.propio ? `Creó ${p.propio.split(' ')[0]}` : 'Inicial'}</div></div>`).join('')
-    || '<div class="table__row"><span class="cell">Ningún perfil coincide con la búsqueda.</span></div>';
-  const act = filas.filter((p) => !p.inactivo).length;
-  $('#pie').textContent = `${plural(act, 'perfil activo', 'perfiles activos')} de ${filas.length}.`;
-}
-
-// ---------- Editor ----------
-const base = PERFIL[cfg.id || 'jefe'];
-const inicial = () => { const s = new Set(base.perms); (cfg.mas || []).forEach((k) => s.add(k)); (cfg.menos || []).forEach((k) => s.delete(k)); return s; };
-let P = inicial(), LIM = base.lim.map((v, i) => (cfg.lim || [])[i] ?? v), SEL = cfg.mod || 'ventas';
-const ganados = () => [...P].filter((k) => !base.perms.has(k));
-const perdidos = () => [...base.perms].filter((k) => !P.has(k));
-const limCambiados = () => LIM.map((v, i) => i).filter((i) => LIM[i] !== base.lim[i]);
-const INCOMPATIBLES = [['compras.crear', 'compras.aprobar', 'crea y aprueba órdenes de compra'], ['inventario.crear', 'inventario.aprobar', 'registra y aprueba ajustes de inventario'], ['personal.preparar', 'personal.aprobar', 'prepara y aprueba la liquidación']];
-const choques = () => INCOMPATIBLES.filter(([a, b]) => P.has(a) && P.has(b));
-
-function marcar(k, on) {                                   // RN-24: sin "ver" no hay otra acción
-  const [m, a] = k.split('.');
-  if (on) { P.add(k); if (a !== 'ver' && puedoDar(`${m}.ver`)) P.add(`${m}.ver`); }
-  else if (a === 'ver') todas(MOD[m]).forEach((x) => P.delete(`${m}.${x}`));
-  else P.delete(k);
-}
-const clase = (k) => P.has(k) === base.perms.has(k) ? '' : P.has(k) ? ' gana' : ' pierde';
-const pad = (m, a) => { const k = `${m.id}.${a}`; return `<input class="pad" type="checkbox" data-k="${k}" aria-label="${m.n}: ${textoAccion(m, a)}"${P.has(k) ? ' checked' : ''}${puedoDar(k) ? '' : ' disabled'}>`; };
-
-function pintarEditor() {
-  $('#matriz').innerHTML = `<div class="mx mx--head"><span>Módulo</span>${Object.entries(ACCIONES).map(([a, t]) => `<button type="button" data-col="${a}" title="Marcar ${t} en todos los módulos">${t}</button>`).join('')}<span style="padding-left:12px">Propias</span></div>`
-    + MODULOS.map((m) => {
-      const pr = Object.keys(m.p), n = pr.filter((a) => P.has(`${m.id}.${a}`)).length;
-      const cambio = pr.map((a) => clase(`${m.id}.${a}`)).find(Boolean) || '';
-      return `<div class="mx${m.id === SEL ? ' mx--sel' : ''}" data-mod="${m.id}"><button class="mx__mod" type="button" data-sel="${m.id}">${m.n}${m.mfa ? `<span class="estado estado--mfa">${m.mfa === 'todo' ? 'MFA' : 'MFA parcial'}</span>` : ''}</button>`
-        + Object.keys(ACCIONES).map((a) => `<span class="mx__cell${m.a.includes(a) ? clase(`${m.id}.${a}`) : ''}">${m.a.includes(a) ? pad(m, a) : ''}</span>`).join('')
-        + `<span class="mx__propias${cambio}">${pr.length ? `<b>${n}</b> de ${pr.length}` : ''}</span></div>`;
-    }).join('');
-  const m = MOD[SEL], pr = Object.keys(m.p);
-  $('#s-mod').textContent = m.n;
-  $('#s-sub').textContent = pr.length ? 'Acciones propias de este módulo' : 'Este módulo no tiene acciones propias.';
-  $('#s-propias').innerHTML = pr.map((a) => `<label class="${clase(`${m.id}.${a}`)}">${pad(m, a)}<span>${m.p[a]}</span>${m.mfa && m.mfa !== 'todo' && sensible(m, a) ? '<span class="estado estado--mfa">MFA</span>' : ''}</label>`).join('');
-  $('#s-lims').innerHTML = LIMITES.map(([t, u], i) => `<label class="lim${LIM[i] !== base.lim[i] ? ' lim--cambio' : ''}">${t}<span>${u === 'S/' ? 'S/' : ''}<input type="text" inputmode="numeric" data-lim="${i}" value="${monto(LIM[i])}"${TOPE[i] ? '' : ' disabled'}>${u === '%' ? '%' : ''}</span></label>`).join('');
-  const g = ganados().length, p = perdidos().length, l = limCambiados().length, n = g + p + l;
-  $('#cambios').innerHTML = n ? `<b>${n}</b> ${n === 1 ? 'cambio' : 'cambios'} sin guardar: ${lista([g && `${g} se ${g === 1 ? 'gana' : 'ganan'}`, p && `${p} se ${p === 1 ? 'pierde' : 'pierden'}`, l && plural(l, 'límite', 'límites')].filter(Boolean))}.` : 'Sin cambios.';
-  $('#revisar').disabled = $('#descartar').disabled = n === 0;
-  if (cfg.rechazo || cfg.conflicto) $('#revisar').disabled = true;
-  const nuevosMfa = ganados().filter((k) => { const [a, b] = k.split('.'); return sensible(MOD[a], b); });
-  const sinMfa = usuariosDe(base.id).filter((x) => !x.mfa);
-  $('#avisos').innerHTML = [
-    cfg.yo && '<div class="banner banner--info"><p>Administras perfiles de Miraflores por designación de Elena Paredes. Solo puedes dar los permisos que tú tienes; los demás aparecen bloqueados.</p></div>',
-    cfg.conflicto && '<div class="banner banner--falla" role="alert"><p>Raúl Benavides guardó la versión 5 a las 10:18, mientras editabas la 4. Carga su versión y vuelve a marcar tu cambio.</p><button class="btn btn--sec btn--sm" type="button">Cargar la versión 5</button></div>',
-    cfg.rechazo && '<div class="banner banner--falla" role="alert"><p>No se guardó. Perderías tu propio acceso a Perfiles y permisos y nadie más podría administrarlos.</p><button class="btn btn--sec btn--sm" type="button" id="restaurar">Restaurar el acceso</button></div>',
-    ...choques().map(([, , t]) => `<div class="banner banner--ate" data-choque><p>Quien tenga este perfil ${t}. Puedes guardarlo con un motivo; aun así, nadie aprueba lo que creó.</p></div>`),
-    nuevosMfa.length && sinMfa.length && `<div class="banner banner--info" data-mfa><p>${lista([...new Set(nuevosMfa.map((k) => MOD[k.split('.')[0]].n))])} es sensible. ${lista(sinMfa.map((x) => x.n))} ${sinMfa.length === 1 ? 'deberá' : 'deberán'} configurar un código en su celular la próxima vez que ${sinMfa.length === 1 ? 'entre' : 'entren'}.</p></div>`,
-  ].filter(Boolean).join('');
-}
-function iniciarEditor() {
-  $('#s-tope').textContent = esAdmin ? 'Con 0 no puede hacerlo. Sobre el límite, el POS pide un supervisor.' : 'Hasta tus propios límites: 15 % de descuento y S/ 3 000.00 en anulaciones y devoluciones.';
-  $('#ed-n').textContent = $('#miga').textContent = base.n;
-  const n = usuariosDe(base.id).length;
-  $('#ed-est').textContent = base.inactivo ? 'Inactivo' : 'Activo'; $('#ed-est').classList.add(base.inactivo ? 'estado--off' : 'estado--activo');
-  $('#ed-sub').textContent = `${n ? plural(n, 'usuario', 'usuarios') : 'Sin usuarios'}, versión ${base.propio ? 4 : 1}`;
-  if (!base.propio || base.inactivo) $('[data-ir="desactivar"]').hidden = true;
-  document.addEventListener('change', (e) => {
-    if (e.target.dataset.k) { marcar(e.target.dataset.k, e.target.checked); SEL = e.target.dataset.k.split('.')[0]; pintarEditor(); }
-    if (e.target.dataset.lim) { const i = e.target.dataset.lim; LIM[i] = Math.min(Number(e.target.value.replace(/\D/g, '')) || 0, TOPE[i]); pintarEditor(); }
-  });
-  document.addEventListener('click', (e) => {
-    const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.sel) SEL = b.dataset.sel;
-    else if (b.dataset.col) { const ks = MODULOS.filter((m) => m.a.includes(b.dataset.col)).map((m) => `${m.id}.${b.dataset.col}`).filter(puedoDar); const on = !ks.every((k) => P.has(k)); ks.forEach((k) => marcar(k, on)); }
-    else if (b.id === 's-todo') { const ks = todas(MOD[SEL]).map((a) => `${SEL}.${a}`).filter(puedoDar); const on = !ks.every((k) => P.has(k)); ks.forEach((k) => marcar(k, on)); }
-    else if (b.id === 'descartar' || b.id === 'restaurar') { P = new Set(base.perms); LIM = [...base.lim]; cfg.rechazo = false; }
-    else if (b.id === 'revisar') { abrir('resumen'); return; }
-    else return;
-    pintarEditor();
-  });
-  pintarEditor();
-}
-
-// ---------- Comparar ----------
-function pintarComparar() {
-  const a = PERFIL[$('#c-a').value], b = PERFIL[$('#c-b').value];
-  $('#c-ha').textContent = a.n; $('#c-hb').textContent = b.n;
-  const sino = (v) => `<span class="si${v ? '' : ' no'}">${v ? 'Sí' : 'No'}</span>`;
-  const dif = MODULOS.flatMap((m) => todas(m).filter((x) => a.perms.has(`${m.id}.${x}`) !== b.perms.has(`${m.id}.${x}`)).map((x) => [m.n, textoAccion(m, x), sino(a.perms.has(`${m.id}.${x}`)), sino(b.perms.has(`${m.id}.${x}`))]));
-  LIMITES.forEach(([t, u], i) => { if (a.lim[i] !== b.lim[i]) dif.push(['Límites', t, limite(a.lim[i], u), limite(b.lim[i], u)]); });
-  $('#c-filas').innerHTML = dif.map(([m, x, va, vb]) => `<div class="table__row" data-dif><div class="cell-main">${m}</div><div class="cell">${x}</div><div class="cell">${va}</div><div class="cell">${vb}</div></div>`).join('');
-  $('#c-res').textContent = dif.length ? plural(dif.length, 'diferencia', 'diferencias') : 'Los dos perfiles son iguales';
-}
-
-// ---------- Diálogos ----------
-const motivo = (ej, valor = '') => `<label class="campo"><span class="campo__label">Motivo</span><textarea rows="2" maxlength="300" data-motivo placeholder="${ej}">${valor}</textarea><span class="campo__ayuda">Obligatorio. Queda en la auditoría con tu nombre y la hora.</span></label>`;
-const actos = (ok, clase = 'btn--pri') => `<div class="dialog__acts"><button class="btn ${clase}" type="button" data-ok>${ok}</button><button class="btn btn--sec" type="button" data-cerrar>Cancelar</button></div>`;
-const opciones = (xs, v) => xs.map((p) => `<option value="${p.id}"${p.id === v ? ' selected' : ''}>${p.n}</option>`).join('');
-const DLG = {
-  nuevo: () => `<div class="dialog" role="dialog" aria-modal="true" aria-label="Crear perfil"><h2>Crear perfil</h2>
-    <label class="campo"><span class="campo__label">Nombre</span><input type="text" value="Cajero de campaña" maxlength="60"></label>
-    <label class="campo"><span class="campo__label">Para qué sirve</span><input type="text" value="Cajeros temporales de la campaña escolar" maxlength="120"></label>
-    <label class="campo"><span class="campo__label">Empezar desde</span><span class="sel"><select><option>Un perfil vacío</option>${opciones(PERFILES.filter((p) => !p.inactivo), 'cajero')}</select></span><span class="campo__ayuda">Copia sus permisos y límites. Luego los ajustas en la matriz.</span></label>
-    ${actos('Crear y ajustar permisos')}</div>`,
-  resumen: () => {
-    const li = (k) => { const [m, a] = k.split('.'); return `<li data-cambio>${textoAccion(MOD[m], a)} <span>en ${MOD[m].n}</span></li>`; };
-    const us = usuariosDe(base.id), antes = (m) => base.perms.has(`${m.id}.ver`), ahora = (m) => P.has(`${m.id}.ver`);
-    return `<div class="dialog dialog--ancho" role="dialog" aria-modal="true" aria-label="Revisar cambios"><h2>Revisa los cambios de ${base.n}</h2>
-    <div class="rev"><div><h3><i style="background:var(--etiqueta)"></i>Se gana</h3><ul>${ganados().map(li).join('') || '<li><span>Nada</span></li>'}</ul></div>
-      <div><h3><i style="background:var(--falla)"></i>Se pierde</h3><ul>${perdidos().map(li).join('') || '<li><span>Nada</span></li>'}</ul>
-        ${limCambiados().length ? `<h3 style="margin-top:16px">Límites</h3><ul>${limCambiados().map((i) => `<li data-cambio>${LIMITES[i][0]}: ${limite(LIM[i], LIMITES[i][1])} <span>(antes ${limite(base.lim[i], LIMITES[i][1])})</span></li>`).join('')}</ul>` : ''}</div>
-      <div><h3>Así verán el menú</h3><div class="mini"><span>Inicio</span>${MODULOS.filter(ahora).map((m) => `<span${antes(m) ? '' : ' class="nuevo"'}>${m.n}</span>`).join('')}</div></div></div>
-    <p class="afecta">${us.length ? `Cambia para ${plural(us.length, 'usuario', 'usuarios')}: ${lista(us.map((x) => `${x.n} (${enSucursales(x.asig.find(([p]) => p === base.id)[1])})`))}. En la web rige en menos de un minuto; en la app, al sincronizar.` : 'Nadie usa este perfil todavía.'}</p>
-    ${motivo('Por ejemplo, los jefes de tienda revisan las compras de su sucursal', 'Los jefes de tienda revisan las compras de su sucursal')}${actos('Guardar perfil')}</div>`;
-  },
-  desactivar: () => { const us = usuariosDe(base.id); return `<div class="dialog dialog--falla" role="dialog" aria-modal="true" aria-label="Desactivar perfil"><h2>Desactivar ${base.n}</h2>
-    <p>${lista(us.map((x) => x.n))} ${us.length === 1 ? 'usa' : 'usan'} este perfil y no ${us.length === 1 ? 'tiene' : 'tienen'} otro. Al desactivarlo, ${us.length === 1 ? 'entrará' : 'entrarán'} sin ver ningún módulo.</p>
-    <p>Un perfil con usuarios no se elimina; puedes volver a activarlo cuando quieras.</p>${motivo('Por ejemplo, se reemplaza por el perfil Supervisor')}${actos('Desactivar perfil', 'btn--falla')}</div>`; },
-  designar: () => `<div class="dialog" role="dialog" aria-modal="true" aria-label="Designar administrador de perfiles"><h2>Designar a alguien</h2>
-    <label class="campo"><span class="campo__label">Usuario</span><span class="sel"><select>${USUARIOS.filter((x) => x.asig[0][0] !== 'admin' && !x.designada).map((x) => `<option${x.u === 'hsalas' ? ' selected' : ''}>${x.n}</option>`).join('')}</select></span></label>
-    <div class="campo"><span class="campo__label">Podrá</span><div class="chips">${[['Crear', 0], ['Editar', 1], ['Desactivar', 0], ['Asignar', 1]].map(([t, c]) => `<label class="chip"><input type="checkbox"${c ? ' checked' : ''}>${t}</label>`).join('')}</div></div>
-    <div class="campo"><span class="campo__label">En las sucursales</span><div class="chips">${Object.entries(SUCURSALES).map(([k, t]) => `<label class="chip"><input type="checkbox"${k === 'SIS' ? ' checked' : ''}>${t}</label>`).join('')}</div></div>
-    <div class="banner banner--info"><p>Hugo Salas deberá configurar un código en su celular la próxima vez que entre.</p></div>
-    ${motivo('Por ejemplo, organiza los turnos de San Isidro')}${actos('Designar')}</div>`,
-};
-function abrir(id) {
-  const d = $('#dlg'); d.innerHTML = DLG[id](); d.hidden = false;
-  const m = $('[data-motivo]', d), ok = $('[data-ok]', d);
-  if (m) { ok.disabled = !m.value.trim(); m.addEventListener('input', () => { ok.disabled = !m.value.trim(); }); }
-  $$('[data-cerrar], [data-ok]', d).forEach((b) => b.addEventListener('click', () => { d.hidden = true; }));
-}
-
-if (cfg.pane === 'lista') {
-  $('#filas').addEventListener('click', (e) => { const f = e.target.closest('[data-perfil]'); if (f) location.search = `?vista=editar&perfil=${f.dataset.perfil}`; });
-  $('#q').addEventListener('input', pintarLista); pintarLista(); }
-if (cfg.pane === 'editar') iniciarEditor();
-if (cfg.pane === 'comparar') { $('#c-a').innerHTML = opciones(PERFILES, 'supervisor'); $('#c-b').innerHTML = opciones(PERFILES, 'jefe'); ['#c-a', '#c-b'].forEach((s) => $(s).addEventListener('change', pintarComparar)); pintarComparar(); }
-if (cfg.dlg) abrir(cfg.dlg);
-</script>
+<script src="perfiles.js"></script>
 </body>
 </html>

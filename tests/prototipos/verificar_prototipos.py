@@ -75,13 +75,14 @@ VISTAS_ACCESO = {
         "mfa-configurar", "mfa-codigo", "mfa-error", "sesion-vencida", "sin-acceso", "sin-perfil")),
     "web-perfiles.html": ((1440, 900), (
         "lista", "nuevo", "editar", "editar-separacion", "editar-sensible", "editar-conflicto", "editar-rechazo",
-        "editar-designada", "resumen", "desactivar", "comparar", "designados", "designar")),
+        "editar-designada", "resumen", "ver-como", "desactivar", "comparar", "designados", "designar", "historial")),
     "web-usuarios.html": ((1440, 900), (
-        "usuarios", "usuario-bloqueado", "usuario-nuevo", "usuario-creado", "usuario-asignar", "usuario-mfa",
-        "usuario-baja", "dispositivos", "dispositivo-nuevo", "dispositivo-codigo", "dispositivo-revocar")),
+        "usuarios", "usuario-bloqueado", "usuario-nuevo", "usuario-creado", "usuario-asignar", "usuario-celular",
+        "usuario-historial", "usuario-baja", "dispositivos", "dispositivo-nuevo", "dispositivo-codigo", "dispositivo-quitar")),
+    "web-mi-cuenta.html": ((1440, 900), ("cuenta", "contrasena", "pin", "celular")),
     "app-acceso.html": ((412, 915), (
         "registrar", "registrar-error", "por-aprobar", "inicio", "login", "crear-pin", "crear-pin-error",
-        "pin-bloqueado", "revocado")),
+        "pin-bloqueado", "mi-cuenta", "sin-acceso")),
     "pos-autorizacion.html": ((1280, 800), (
         "autorizar", "pin-incorrecto", "limite-insuficiente", "autorizado", "contingencia")),
 }
@@ -97,6 +98,9 @@ ACCIONES_CAMPANA = {
 
 # Reglas de texto de la dirección visual v2 (docs/04-direccion-visual-v2.md, principio 5)
 PROHIBIDOS = {"·": "punto medio para unir metadatos", "→": "flecha", "←": "flecha", "↗": "flecha", "⟶": "flecha"}
+
+# En acceso y permisos se usan palabras de la tienda, no técnicas
+TECNICAS = re.compile(r"\b(MFA|TOTP|revoc\w*|huella del equipo|sincroniz\w*|contingencia)\b", re.I)
 
 # Hosts externos que se ignoran si fallan (las pruebas pueden correr sin internet)
 EXTERNOS_TOLERADOS = ("fonts.googleapis.com", "fonts.gstatic.com", "mcp.figma.com")
@@ -273,10 +277,13 @@ def verificar_acceso(page, fallas):
     vista = page.locator(".screen").get_attribute("data-vista")
     if vista != pedida:
         fallas.append(f"se abrió la vista {vista}, se pidió {pedida}")
-    cortados = page.evaluate("""() => [...document.querySelectorAll('.screen .side, .screen .table, .screen .matriz')]
+    cortados = page.evaluate("""() => [...document.querySelectorAll('.screen .side, .screen .table, .screen .mods, .screen .det, .screen .cuenta__izq')]
         .filter((el) => el.offsetParent && el.scrollHeight > el.clientHeight + 1)
         .map((el) => `${el.className} (${el.scrollHeight - el.clientHeight}px)`)""")
     fallas += [f"contenido cortado en {c}" for c in cortados]
+    tecnicas = TECNICAS.findall(page.locator(".screen").inner_text())
+    if tecnicas:
+        fallas.append(f"usa palabras técnicas: {sorted(set(tecnicas))}")
     if archivo == "web-acceso.html":
         marcas = [r.get_attribute("data-marcas") for r in page.locator(".tiempo:visible").all()]
         esperado = ["30"] if vista in ("mfa-codigo", "mfa-error", "sesion-vencida") else []
@@ -292,12 +299,21 @@ def verificar_acceso(page, fallas):
         if vista in ("sin-acceso", "sin-perfil"):
             if page.locator(".screen .table:visible").count():
                 fallas.append("la pantalla sin acceso muestra datos (RF-SEC-16)")
-            menu = page.locator("#menu .rail__item").all_inner_texts()
+            menu = page.locator("#riel .rail__item").all_inner_texts()
             esperado = ["Inicio", "Inventario", "Compras"] if vista == "sin-acceso" else []
             if menu != esperado:
                 fallas.append(f"menú {menu}, se espera {esperado} (RN-23)")
     if archivo == "web-perfiles.html" and page.locator(".screen").get_attribute("data-pane") == "editar":
         verificar_editor_perfil(page, vista, fallas)
+    if vista == "ver-como":
+        verificar_ver_como(page, fallas)
+    for pagina, selector in (("lista", '[data-activo="cajero"]'), ("usuarios", "[data-cuenta]"), ("dispositivo-quitar", "[data-equipo]")):
+        if vista == pagina:
+            verificar_apagado(page, selector, fallas)
+    if vista in ("contrasena", "pin"):
+        verificar_mi_cuenta(page, vista, fallas)
+    if vista == "cuenta" and page.locator("#codigo").is_enabled():
+        fallas.append("se puede apagar el código del celular que el perfil exige (RF-SEC-02)")
     if archivo == "pos-autorizacion.html":
         pct, limite = (int(page.locator(".screen").get_attribute(a)) for a in ("data-pct", "data-limite"))
         if page.locator(".pinpad .key").count() and pct > limite:
@@ -307,31 +323,87 @@ def verificar_acceso(page, fallas):
 
 
 def verificar_editor_perfil(page, vista, fallas):
-    """Matriz de permisos: separación de funciones, delegación, resumen y regla de Ver. Deja la página como estaba."""
+    """Editor por módulo: separación de funciones, delegación, resumen, niveles y regla de Ver. Deja la página como estaba."""
     marcado = lambda k: page.evaluate("(k) => P.has(k)", k)
     choca = any(marcado(a) and marcado(b) for a, b in (
         ("compras.crear", "compras.aprobar"), ("inventario.crear", "inventario.aprobar"), ("personal.preparar", "personal.aprobar")))
     if bool(page.locator("[data-choque]").count()) != choca:
         fallas.append("el aviso de separación de funciones no corresponde a los permisos marcados (RN-26)")
     if vista == "editar-designada":
-        demas = page.evaluate("""() => [...document.querySelectorAll('.pad:enabled')].map((e) => e.dataset.k)
-            .filter((k) => !MIOS.has(k) || k.startsWith('perfiles.'))""")
+        demas = []
+        for modulo in page.locator("[data-sel]").evaluate_all("(xs) => xs.map((x) => x.dataset.sel)"):
+            page.locator(f'[data-sel="{modulo}"]').click()
+            demas += page.evaluate("""() => [...document.querySelectorAll('.tog[data-k]:enabled')].map((e) => e.dataset.k)
+                .filter((k) => !MIOS.has(k) || k.startsWith('perfiles.'))""")
+            for nivel in page.locator("[data-nivel]:enabled").evaluate_all("(xs) => xs.map((x) => x.dataset.nivel)"):
+                antes = page.evaluate("() => [...P]")
+                page.locator(f'[data-nivel="{nivel}"]').click()
+                demas += page.evaluate("(antes) => [...P].filter((k) => !antes.includes(k) && !MIOS.has(k))", antes)
+                page.evaluate("(antes) => { P = new Set(antes); pintarEditor(); }", antes)
+        page.locator('[data-sel="ventas"]').click()
         if demas:
             fallas.append(f"la persona designada puede dar permisos que no tiene o designar: {demas} (RN-28)")
-        if page.locator("[data-admin]:visible").count():
-            fallas.append("la persona designada ve acciones reservadas al Administrador (RN-28)")
+        if page.locator(".screen [data-activo]").is_enabled():
+            fallas.append("la persona designada puede desactivar un perfil sin ese permiso (RN-28)")
     if vista == "resumen":
         cambios = page.evaluate("() => ganados().length + perdidos().length + limCambiados().length")
         if page.locator("[data-cambio]").count() != cambios:
             fallas.append(f"el resumen lista {page.locator('[data-cambio]').count()} cambios, hay {cambios} (RF-SEC-17)")
     if vista == "editar":
+        page.locator('[data-sel="servicio"]').click()
         page.locator('[data-k="servicio.crear"]').check()
         if not page.locator('[data-k="servicio.ver"]').is_checked():
             fallas.append("marcar Crear no marca Ver (RN-24)")
         page.locator('[data-k="servicio.ver"]').uncheck()
         if marcado("servicio.crear"):
             fallas.append("quitar Ver deja otras acciones marcadas (RN-24)")
-        page.locator('[data-sel="reportes"]').click()
+        for nivel, cuantos in (("todo", page.locator(".tog[data-k]").count()), ("ver", 1), ("nada", 0)):
+            page.locator(f'[data-nivel="{nivel}"]').click()
+            if page.locator(".tog[data-k]:checked").count() != cuantos:
+                fallas.append(f"el nivel {nivel} no deja {cuantos} acciones marcadas (RF-SEC-19)")
+        page.locator('[data-sel="ventas"]').click()
+
+
+def verificar_ver_como(page, fallas):
+    """El menú y los botones de la vista previa son los del perfil, con los cambios sin guardar (RF-SEC-19)."""
+    menu = page.locator("#riel [data-mod]").evaluate_all("(xs) => xs.map((x) => x.dataset.mod)")
+    if menu != page.evaluate("() => modulosDe(P).map((m) => m.id)"):
+        fallas.append(f"ver como este perfil muestra un menú distinto al del perfil: {menu}")
+    for modulo in menu:
+        page.locator(f'#riel [data-mod="{modulo}"]').click()
+        botones = page.locator("[data-boton]").all_inner_texts()
+        esperado = page.evaluate("(id) => todas(MOD[id]).filter((a) => a !== 'ver' && P.has(`${id}.${a}`)).map((a) => textoAccion(MOD[id], a))", modulo)
+        if botones != esperado:
+            fallas.append(f"ver como este perfil, {modulo}: botones {botones}, se esperan {esperado}")
+    page.locator('#riel [data-mod="clientes"]').click()
+
+
+def verificar_apagado(page, selector, fallas):
+    """Apagar un perfil, un usuario o un equipo pide motivo: el interruptor sigue encendido y no se puede confirmar sin él."""
+    if page.locator("#dlg").is_visible():
+        page.locator("#dlg [data-cerrar]").click()
+        abierto = True
+    else:
+        abierto = False
+    page.locator(selector).click()
+    if not page.locator(selector).is_checked() or page.locator("#dlg [data-ok]").is_enabled():
+        fallas.append(f"{selector} se apaga sin motivo (RF-SEC-17)")
+    if not abierto:
+        page.locator("#dlg [data-cerrar]").click()
+
+
+def verificar_mi_cuenta(page, vista, fallas):
+    """Mi cuenta: contraseña de 8 o más y PIN de 6 números que no sean seguidos ni repetidos (RF-SEC-09, RF-SEC-21)."""
+    casos = {"contrasena": (("gato-27", False), ("gatos-27", True), ("atorres-27", False)),
+             "pin": (("123456", False), ("777777", False), ("40817", False), ("408172", True))}[vista]
+    page.fill("#c0", "actual")
+    for valor, vale in casos:
+        page.fill("#c1", valor)
+        page.fill("#c2", valor)
+        if page.locator("#dlg [data-ok]").is_enabled() != vale:
+            fallas.append(f"{vista} «{valor}»: se espera {'aceptar' if vale else 'rechazar'}")
+    for campo in ("#c0", "#c1", "#c2"):
+        page.fill(campo, "")
 
 
 def nombre_captura(archivo: str) -> str:

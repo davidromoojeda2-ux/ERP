@@ -3,67 +3,38 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=412">
-<title>App, Registro del equipo e ingreso (v2)</title>
+<title>App, Registro del equipo, ingreso y Mi cuenta (v2)</title>
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="phone.css">
+<link rel="stylesheet" href="app-ingreso.css">
 <!--
-  Prototipo de CU-08 en la app (RF-SEC-01, 07, 08 y 14). Registro del equipo e ingreso en el Sprint 3; PIN en el Sprint 9.
+  Prototipo de CU-08 en la app (RF-SEC-01, 07, 08, 14 y 21). Registro del equipo e ingreso en el Sprint 3; PIN en el Sprint 9.
   El ingreso con usuario y contraseña ocurre en el navegador del sistema (AppAuth, ADR-004): la app nunca ve la contraseña.
   El mismo PIN personal de 6 dígitos desbloquea el turno y confirma las ventas (propuesta, por aprobar en la especificación).
-  El desbloqueo diario con PIN ya está en app-pin.html.
+  Las tres palabras son la huella de la clave del equipo; el administrador ve las mismas en web-usuarios.html.
+  El desbloqueo diario con PIN está en app-pin.html.
 -->
 <style>
-  [hidden] { display: none !important; }
-  button, input { font: inherit; color: inherit; }
-  button { cursor: pointer; }
-  .v { background: var(--mascara); color: var(--papel); }
-  .v .status { background: transparent; }
-  .v--web { background: var(--antiestatica); color: var(--tinta); }
-  .v--web .status { background: var(--papel); color: var(--tinta); }
-  .p { flex: 1; display: flex; flex-direction: column; padding: 36px 28px 28px; }
-  .p__brand { font: 700 22px/1 var(--cond); }
-  .p__device { font-size: 13px; color: var(--rail-texto); margin-top: 6px; }
-  .p h1 { margin-top: 64px; font: 700 44px/1.05 var(--cond); }
-  .p p { font-size: 17px; color: var(--rail-texto); margin-top: 10px; }
-  .p p b { color: var(--papel); font-weight: 600; }
-  .p__pie { margin-top: auto; display: flex; flex-direction: column; gap: 12px; }
-  .p .btn { font-size: 18px; padding: 16px 20px; width: 100%; }
-  .v:not(.v--web) .btn--pri { background: var(--etiqueta); color: var(--mascara-profunda); }
-  .v:not(.v--web) .btn--sec { background: transparent; color: var(--papel); border-color: var(--rail-texto); }
-  :focus-visible { outline: 2px solid var(--etiqueta); outline-offset: 2px; }
-  .v--web :focus-visible { outline-color: var(--tinta); }
-
-  .cod { display: flex; gap: 6px; margin-top: 32px; }
-  .cod i { flex: 1; height: 58px; border-radius: 8px; background: var(--mascara-profunda); border: 2px solid transparent; font: 700 28px/54px var(--cond); text-align: center; }
-  .cod i:nth-child(4) { margin-right: 10px; }
-  .cod .ahora { border-color: var(--etiqueta); }
-
-  .huella { margin-top: 28px; border-top: 1px solid rgba(185, 206, 196, .35); padding-top: 16px; }
-  .huella span { font-size: 14px; color: var(--rail-texto); }
-  .huella b { display: block; font: 700 44px/1.1 var(--cond); }
-  .datos { margin-top: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
-  .datos div { display: flex; justify-content: space-between; gap: 16px; }
-  .datos dt { color: var(--rail-texto); }
-  .datos dd { font-weight: 600; text-align: right; }
-
-  .dots { display: flex; gap: 14px; margin: 32px 0 10px; }
-  .dots i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--rail-texto); }
-  .dots .on { background: var(--etiqueta); border-color: var(--etiqueta); }
-  .dots--falla .on { background: #F0B4AB; border-color: #F0B4AB; }
-  .nota { font-size: 14px; color: var(--rail-texto); }
-  .keys { margin-top: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .key { height: 64px; border: 0; border-radius: 8px; background: var(--mascara-profunda); display: flex; align-items: center; justify-content: center; font: 600 28px/1 var(--cond); }
-  .key--ghost { background: transparent; font: 500 15px/1.2 var(--sans); color: var(--rail-texto); }
-
-  .url { display: flex; align-items: center; gap: 10px; background: var(--papel); padding: 10px 18px 12px; border-bottom: 1px solid var(--borde); font-size: 15px; }
+  .url { display: flex; align-items: center; gap: 10px; background: var(--papel); padding: 10px 18px 12px; border-bottom: 1px solid var(--borde); font-size: 16px; }
   .url span { flex: 1; background: var(--antiestatica); border-radius: 8px; padding: 9px 12px; }
-  .web { flex: 1; display: flex; flex-direction: column; gap: 18px; padding: 40px 28px 28px; }
-  .web__marca { font: 700 28px/1 var(--cond); color: var(--mascara); }
+  .web { flex: 1; display: flex; flex-direction: column; gap: 20px; padding: 40px 28px 28px; }
   .web h1 { font: 700 44px/1.05 var(--cond); margin-top: 12px; }
-  .web label { display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 500; color: var(--tinta-suave); }
-  .web input { width: 100%; padding: 15px 14px; border: 1.5px solid var(--borde); border-radius: 8px; background: var(--papel); font-size: 18px; color: var(--tinta); }
-  .web .btn { font-size: 18px; padding: 16px; }
-  .web a { font-weight: 600; color: var(--mascara); text-underline-offset: 3px; }
+  .web label:not(.fila-a) { display: flex; flex-direction: column; gap: 6px; font-size: 17px; font-weight: 500; color: var(--tinta-suave); }
+  .web input:not(.tog) { width: 100%; padding: 16px 14px; border: 1.5px solid var(--borde); border-radius: 8px; background: var(--papel); font-size: 19px; color: var(--tinta); }
+  .web .btn { font-size: 19px; padding: 18px; }
+  .web a { font-size: 17px; font-weight: 600; color: var(--mascara); text-underline-offset: 3px; }
+
+  /* El mismo interruptor de la web */
+  .tog { appearance: none; position: relative; width: 56px; height: 32px; flex: none; border-radius: 5px; background: var(--papel); border: 2px solid var(--tinta-suave); cursor: pointer; }
+  .tog::before { content: ''; position: absolute; left: 2px; top: 2px; width: 24px; height: 24px; border-radius: 3px; background: var(--tinta-suave); }
+  .tog:checked { background: var(--mascara); border-color: var(--mascara); }
+  .tog:checked::before { transform: translateX(24px); background: var(--papel); }
+  .lista-a { margin: 28px -28px 0; background: var(--papel); border-top: 1px solid var(--borde); }
+  .fila-a { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; min-height: 72px; padding: 10px 28px; border: 0; border-bottom: 1px solid var(--borde); background: none; font-size: 19px; font-weight: 600; text-align: left; cursor: pointer; }
+  .fila-a small { display: block; font-size: 16px; font-weight: 400; color: var(--tinta-suave); }
+  .web .fila-a { min-height: 0; padding: 0; border: 0; font-size: 17px; font-weight: 500; }
+  [data-v="mi-cuenta"] h1 { margin-top: 40px; }
+
   .proto { width: 412px; padding: 16px 20px 28px; font-size: 14px; color: var(--mascara-profunda); }
   .proto b { display: block; margin-bottom: 8px; }
   .proto a { display: inline-block; margin: 0 14px 6px 0; color: inherit; }
@@ -71,13 +42,13 @@
 <script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
 </head>
 <body>
-<div class="screen screen--phone v">
-  <div class="status"><span id="hora">10:16</span><span>Wi-Fi 82 %</span></div>
+<div class="screen screen--phone">
+  <div class="status"><span>10:16</span><span>Wi-Fi 82 %</span></div>
 
   <section class="p" data-v="registrar">
     <div class="p__brand">TechStore</div><div class="p__device">Motorola Moto G84</div>
     <h1>Registra este equipo</h1>
-    <p>Escribe el código que te dio el administrador. Sirve una sola vez y vence a los 15 minutos.</p>
+    <p>Escribe el código que te dio el administrador.</p>
     <div class="cod" role="group" aria-label="Código de registro, 8 caracteres"><i>R</i><i>4</i><i>T</i><i>9</i><i>6</i><i class="ahora"></i><i></i><i></i></div>
     <div class="p__pie"><button class="btn btn--pri" type="button" data-ir="por-aprobar">Registrar equipo</button><button class="btn btn--sec" type="button">Escanear código QR</button></div>
   </section>
@@ -85,67 +56,78 @@
   <section class="p" data-v="registrar-error">
     <div class="p__brand">TechStore</div><div class="p__device">Motorola Moto G84</div>
     <h1>Ese código ya no sirve</h1>
-    <p>Venció o ya se usó en otro equipo. Pide uno nuevo al administrador y regístralo antes de 15 minutos.</p>
+    <p>Pide uno nuevo al administrador.</p>
     <div class="p__pie"><button class="btn btn--pri" type="button" data-ir="registrar">Escribir otro código</button></div>
   </section>
 
   <section class="p" data-v="por-aprobar">
-    <div class="p__brand">TechStore</div><div class="p__device">Motorola Moto G84</div>
+    <div class="p__brand">TechStore</div><div class="p__device">Celular de Diego Ramos, Centro</div>
     <h1>Falta que lo aprueben</h1>
-    <p>Dile esta huella al administrador. Cuando apruebe el equipo, esta pantalla avanza sola.</p>
-    <div class="huella"><span>Huella del equipo</span><b>B2 5F 08 D6</b></div>
-    <dl class="datos"><div><dt>Sucursal</dt><dd>Centro</dd></div><div><dt>Uso</dt><dd>Personal de Diego Ramos</dd></div></dl>
+    <p>Dile estas palabras al administrador.</p>
+    <div class="palabras"><span>lluvia</span><span>mesa</span><span>faro</span></div>
     <div class="p__pie"><button class="btn btn--sec" type="button" data-ir="inicio">Comprobar ahora</button></div>
   </section>
 
   <section class="p" data-v="inicio">
-    <div class="p__brand">TechStore</div><div class="p__device">Motorola Moto G84, Centro. Equipo aprobado.</div>
-    <h1>Entra con tu usuario</h1>
-    <p>Se abrirá el navegador para que escribas tu contraseña. Luego volverás aquí.</p>
+    <div class="p__brand">TechStore</div><div class="p__device">Celular de Diego Ramos, Centro</div>
+    <h1>Equipo aprobado</h1>
+    <p>Ahora entra con tu usuario.</p>
     <div class="p__pie"><button class="btn btn--pri" type="button" data-ir="login">Iniciar sesión</button></div>
   </section>
 
   <section class="web" data-v="login" style="padding:0;gap:0">
     <div class="url"><svg width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="#1A2421" stroke-width="2" aria-hidden="true"><rect x="2" y="8" width="12" height="8" rx="1"/><path d="M5 8V5a3 3 0 016 0v3"/></svg><span>acceso.techstore.example</span></div>
     <div class="web">
-      <div class="web__marca">TechStore</div>
+      <div class="p__brand">TechStore</div>
       <h1>Inicia sesión</h1>
       <label>Usuario<input type="text" value="dramos" autocomplete="username"></label>
-      <label>Contraseña<input type="password" autocomplete="current-password"></label>
+      <label>Contraseña<input type="password" id="clave" autocomplete="current-password"></label>
+      <label class="fila-a">Mostrar contraseña<input class="tog" type="checkbox" role="switch" id="mostrar"></label>
       <button class="btn btn--pri" type="button" data-ir="crear-pin">Iniciar sesión</button>
       <a href="web-acceso.html?vista=recuperar">Olvidé mi contraseña</a>
     </div>
   </section>
 
   <section class="p" data-v="crear-pin">
-    <div class="p__brand">TechStore</div><div class="p__device">Motorola Moto G84, Centro. Equipo aprobado.</div>
+    <div class="p__brand">TechStore</div><div class="p__device">Celular de Diego Ramos, Centro</div>
     <h1>Crea tu PIN, Diego</h1>
-    <p>Son 6 dígitos. Con él desbloqueas la app durante tu turno y confirmas tus ventas.</p>
+    <p>Lo usarás para abrir la app y confirmar tus ventas.</p>
     <div class="dots" data-n="3"></div>
-    <div class="nota">No uses tu cumpleaños ni números seguidos. No lo compartas ni lo digas en voz alta.</div>
+    <div class="nota">6 números que solo tú sepas.</div>
     <div class="keys" data-ghost="Cancelar"></div>
   </section>
 
   <section class="p" data-v="crear-pin-error">
-    <div class="p__brand">TechStore</div><div class="p__device">Motorola Moto G84, Centro. Equipo aprobado.</div>
+    <div class="p__brand">TechStore</div><div class="p__device">Celular de Diego Ramos, Centro</div>
     <h1>Elige otro PIN</h1>
-    <p>El que escribiste es fácil de adivinar: tiene números seguidos o repetidos.</p>
+    <p>Ese tiene números seguidos o repetidos.</p>
     <div class="dots dots--falla" data-n="6"></div>
-    <div class="nota">Bórralo y prueba con otro.</div>
     <div class="keys" data-ghost="Cancelar"></div>
   </section>
 
   <section class="p" data-v="pin-bloqueado">
-    <div class="p__brand">TechStore</div><div class="p__device">Motorola Moto G84, Centro. Equipo aprobado.</div>
+    <div class="p__brand">TechStore</div><div class="p__device">Celular de Diego Ramos, Centro</div>
     <h1>Tu PIN se bloqueó</h1>
-    <p>Fallaste 5 veces en este equipo. Inicia sesión con tu contraseña para desbloquearlo, o pide a un supervisor que lo haga.</p>
-    <div class="p__pie"><button class="btn btn--pri" type="button" data-ir="login">Usar mi contraseña</button><button class="btn btn--sec" type="button">Que lo desbloquee un supervisor</button></div>
+    <p>Fallaste 5 veces; entra con tu contraseña o llama a un supervisor.</p>
+    <div class="p__pie"><button class="btn btn--pri" type="button" data-ir="login">Usar mi contraseña</button><button class="btn btn--sec" type="button">Llamar a un supervisor</button></div>
   </section>
 
-  <section class="p" data-v="revocado">
+  <section class="p" data-v="mi-cuenta">
+    <div class="p__brand">TechStore</div><div class="p__device">Celular de Diego Ramos, Centro</div>
+    <h1>Mi cuenta</h1>
+    <p>Diego Ramos, vendedor en Centro</p>
+    <div class="lista-a">
+      <button class="fila-a" type="button" data-ir="crear-pin">Cambiar PIN</button>
+      <button class="fila-a" type="button" data-ir="login">Cambiar contraseña</button>
+      <label class="fila-a"><span>Usar mi huella o rostro<small>Para confirmar mis ventas</small></span><input class="tog" type="checkbox" role="switch" checked></label>
+    </div>
+    <div class="p__pie"><button class="btn btn--sec" type="button" data-ir="inicio">Cerrar sesión</button></div>
+  </section>
+
+  <section class="p" data-v="sin-acceso">
     <div class="p__brand">TechStore</div><div class="p__device">Motorola Moto G84</div>
     <h1>Este equipo ya no tiene acceso</h1>
-    <p>El administrador lo revocó y borramos los datos de TechStore que tenía. Si vas a seguir usándolo, pide un código nuevo.</p>
+    <p>Para usarlo otra vez, pide un código nuevo al administrador.</p>
     <div class="p__pie"><button class="btn btn--pri" type="button" data-ir="registrar">Registrar de nuevo</button></div>
   </section>
 </div>
@@ -154,13 +136,13 @@
 
 <script src="admin.js"></script>
 <script>
-const T = { 'registrar': 'Registrar equipo', 'registrar-error': 'Código vencido', 'por-aprobar': 'Por aprobar', 'inicio': 'Equipo aprobado', 'login': 'Ingreso en el navegador', 'crear-pin': 'Crear PIN', 'crear-pin-error': 'PIN fácil de adivinar', 'pin-bloqueado': 'PIN bloqueado', 'revocado': 'Equipo revocado' };
+const T = { 'registrar': 'Registrar equipo', 'registrar-error': 'Código vencido', 'por-aprobar': 'Por aprobar', 'inicio': 'Equipo aprobado', 'login': 'Ingreso en el navegador', 'crear-pin': 'Crear PIN', 'crear-pin-error': 'PIN fácil de adivinar', 'pin-bloqueado': 'PIN bloqueado', 'mi-cuenta': 'Mi cuenta', 'sin-acceso': 'Equipo sin acceso' };
 abrirVista(Object.fromEntries(Object.entries(T).map(([k, titulo]) => [k, { titulo }])), 'registrar');
 const VISTA = $('.screen').dataset.vista;
 $$('[data-v]').forEach((el) => { el.hidden = el.dataset.v !== VISTA; });
-$('.screen').classList.toggle('v--web', VISTA === 'login');
+$('#mostrar').addEventListener('change', (e) => { $('#clave').type = e.target.checked ? 'text' : 'password'; });
 $$('.dots').forEach((d) => { d.innerHTML = Array.from({ length: 6 }, (_, i) => `<i${i < d.dataset.n ? ' class="on"' : ''}></i>`).join(''); });
-$$('.keys').forEach((k) => { k.innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button class="key" type="button">${n}</button>`).join('') + `<button class="key key--ghost" type="button">${k.dataset.ghost}</button><button class="key" type="button">0</button><button class="key key--ghost" type="button" aria-label="Borrar"><svg width="26" height="20" viewBox="0 0 26 20" fill="none" stroke="#B9CEC4" stroke-width="2" stroke-linejoin="round"><path d="M8 2h16v16H8L1 10z"/><path d="M13 7l6 6M19 7l-6 6"/></svg></button>`; });
+$$('.keys').forEach((k) => { k.innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button class="key" type="button">${n}</button>`).join('') + `<button class="key key--ghost" type="button">${k.dataset.ghost}</button><button class="key" type="button">0</button><button class="key key--ghost" type="button" aria-label="Borrar"><svg width="30" height="23" viewBox="0 0 26 20" fill="none" stroke="#1E4D3B" stroke-width="2" stroke-linejoin="round"><path d="M8 2h16v16H8L1 10z"/><path d="M13 7l6 6M19 7l-6 6"/></svg></button>`; });
 </script>
 </body>
 </html>

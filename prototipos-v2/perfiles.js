@@ -1,0 +1,188 @@
+// Comportamiento de web-perfiles.html (CU-19). Usa los datos y utilidades de admin.js.
+const EJEMPLO = { id: 'jefe', mod: 'ventas', mas: ['compras.ver', 'reportes.exportar'], menos: ['clientes.eliminar'], lim: [20] };
+const VISTAS = {
+  'lista': { pane: 'lista', titulo: 'Lista de perfiles' },
+  'nuevo': { pane: 'lista', dlg: 'nuevo', titulo: 'Crear perfil' },
+  'editar': { pane: 'editar', ...EJEMPLO, titulo: 'Editar, con cambios sin guardar' },
+  'editar-separacion': { pane: 'editar', id: 'jefe', mod: 'compras', mas: ['compras.ver', 'compras.crear', 'compras.aprobar'], titulo: 'Crea y aprueba a la vez' },
+  'editar-sensible': { pane: 'editar', id: 'jefe', mod: 'finanzas', mas: ['finanzas.ver'], titulo: 'Módulo que pide código' },
+  'editar-conflicto': { pane: 'editar', id: 'jefe', mod: 'reportes', mas: ['reportes.exportar'], conflicto: true, titulo: 'Otra persona lo cambió' },
+  'editar-rechazo': { pane: 'editar', id: 'admin', mod: 'perfiles', menos: todas(MOD.perfiles).map((a) => `perfiles.${a}`), rechazo: true, titulo: 'Rechazo: sin administradores' },
+  'editar-designada': { pane: 'editar', id: 'cajamir', mod: 'ventas', yo: 'atorres', mas: ['ventas.imprimir'], titulo: 'Editar como designada' },
+  'resumen': { pane: 'editar', ...EJEMPLO, dlg: 'resumen', titulo: 'Resumen antes de guardar' },
+  'ver-como': { pane: 'editar', ...EJEMPLO, mod: 'clientes', como: true, titulo: 'Ver como este perfil' },
+  'desactivar': { pane: 'lista', id: 'jefe', dlg: 'desactivar', titulo: 'Desactivar un perfil con usuarios' },
+  'comparar': { pane: 'comparar', titulo: 'Comparar dos perfiles' },
+  'designados': { pane: 'designados', titulo: 'Designados' },
+  'designar': { pane: 'designados', dlg: 'designar', titulo: 'Designar a alguien' },
+  'historial': { pane: 'historial', titulo: 'Historial de cambios' },
+};
+const cfg = abrirVista(VISTAS, 'lista');
+// Desde la lista se abre el perfil elegido, sin cambios: ?vista=editar&perfil=<id>
+const elegido = new URLSearchParams(location.search).get('perfil');
+if (PERFIL[elegido] && cfg.pane === 'editar') Object.assign(cfg, { id: elegido, mod: modulosDe(PERFIL[elegido].perms)[0].id, mas: [], menos: [], lim: [] });
+const YO = USUARIOS.find((x) => x.u === (cfg.yo || 'eparedes'));
+const MIOS = permsDe(YO), esAdmin = YO.u === 'eparedes';
+// El Administrador otorga cualquier permiso, salvo designar, que es solo del perfil Administrador.
+// Una persona designada da solo los suyos y ninguno de Perfiles: eso sería designar a otra (RN-28).
+const puedoDar = (k) => esAdmin ? (k !== 'perfiles.designar' || base.id === 'admin') : MIOS.has(k) && !k.startsWith('perfiles.');
+const TOPE = esAdmin ? [100, Infinity, Infinity, Infinity] : PERFIL[YO.asig[0][0]].lim;
+const pintarRiel = () => { $('#riel').innerHTML = riel(YO, esAdmin ? 'Administradora' : 'Supervisora', 'perfiles'); };
+pintarRiel();
+$$('.tabs').forEach((t) => { t.innerHTML = [['lista', 'Perfiles'], ['comparar', 'Comparar'], ['designados', 'Designados'], ['historial', 'Historial']].map(([v, n]) => `<a href="?vista=${v}"${v === cfg.pane ? ' aria-current="page"' : ''}>${n}</a>`).join(''); });
+
+// ---------- Lista ----------
+let pag = 0;
+function pintarLista() {
+  const q = norm($('#q').value);
+  const xs = PERFILES.filter((p) => norm(`${p.n} ${nombresDe(p.perms).join(' ')}`).includes(q)), { filas, pie } = pagina(xs, pag, 12);
+  $('#filas').innerHTML = filas.map((p) => `<div class="table__row fila${p.inactivo ? ' fila--off' : ''}" data-perfil="${p.id}"><a class="cell-main" href="?vista=editar&amp;perfil=${p.id}">${p.n}</a><div class="cell">${lista(nombresDe(p.perms))}</div><div class="num-r">${usuariosDe(p.id).length}</div>
+    <input class="tog" type="checkbox" role="switch" data-activo="${p.id}" aria-label="${p.n} activo"${p.inactivo ? '' : ' checked'}${p.id === 'admin' ? ' disabled' : ''}></div>`).join('')
+    || '<div class="table__row"><span class="cell" style="grid-column:1/-1">Ningún perfil coincide.</span></div>';
+  $('#pie').innerHTML = `${plural(xs.length, 'perfil', 'perfiles')}${pie}`;
+}
+
+// ---------- Editor ----------
+const base = PERFIL[cfg.id || 'jefe'];
+const inicial = () => { const s = new Set(base.perms); (cfg.mas || []).forEach((k) => s.add(k)); (cfg.menos || []).forEach((k) => s.delete(k)); return s; };
+let P = inicial(), LIM = base.lim.map((v, i) => (cfg.lim || [])[i] ?? v), SEL = cfg.mod || 'ventas';
+const ganados = () => [...P].filter((k) => !base.perms.has(k));
+const perdidos = () => [...base.perms].filter((k) => !P.has(k));
+const limCambiados = () => LIM.map((v, i) => i).filter((i) => LIM[i] !== base.lim[i]);
+const INCOMPATIBLES = [['compras.crear', 'compras.aprobar', 'crear y aprobar órdenes de compra'], ['inventario.crear', 'inventario.aprobar', 'registrar y aprobar ajustes'], ['personal.preparar', 'personal.aprobar', 'preparar y aprobar la liquidación']];
+const choques = () => INCOMPATIBLES.filter(([a, b]) => P.has(a) && P.has(b));
+const clavesDe = (m) => todas(m).map((a) => `${m.id}.${a}`);
+
+function marcar(k, on) {                                   // RN-24: sin "ver" no hay otra acción
+  const [m, a] = k.split('.');
+  if (on) { P.add(k); if (a !== 'ver') P.add(`${m}.ver`); }
+  else if (a === 'ver') clavesDe(MOD[m]).forEach((x) => P.delete(x));
+  else P.delete(k);
+}
+// Un nivel se puede elegir si la persona puede dar o quitar todo lo que cambia
+const meta = (m, n) => new Set(n === 'nada' ? [] : n === 'ver' ? [`${m.id}.ver`] : clavesDe(m));
+const puedeNivel = (m, n) => n === 'medida' ? nivel(P, m) === 'medida' : clavesDe(m).every((k) => P.has(k) === meta(m, n).has(k) || puedoDar(k));
+const clase = (k) => P.has(k) === base.perms.has(k) ? '' : P.has(k) ? ' gana' : ' pierde';
+
+function pintarEditor() {
+  $('#mods').innerHTML = MODULOS.map((m) => {
+    const n = nivel(P, m), c = clavesDe(m).some((k) => clase(k)) || (LIMITES_DE[m.id] || []).some((i) => LIM[i] !== base.lim[i]);
+    return `<button type="button" data-sel="${m.id}" class="${n === 'nada' ? '' : 'si'}${c ? ' cambio' : ''}"${m.id === SEL ? ' aria-current="true"' : ''}>${m.n}<span>${NIVELES[n]}</span></button>`;
+  }).join('');
+  const m = MOD[SEL], n = nivel(P, m);
+  const accion = (a) => {
+    const k = `${m.id}.${a}`, codigo = m.mfa && m.mfa !== 'todo' && sensible(m, a) ? ' <span class="estado estado--codigo">Pide código</span>' : '';
+    return `<label class="perm${clase(k)}"><span>${textoAccion(m, a)}${codigo}</span><input class="tog" type="checkbox" role="switch" data-k="${k}"${P.has(k) ? ' checked' : ''}${puedoDar(k) ? '' : ' disabled'}></label>`;
+  };
+  const campo = (i) => `<label class="lim${LIM[i] !== base.lim[i] ? ' lim--cambio' : ''}">${LIMITES[i][0]}<span>${LIMITES[i][1] === 'S/' ? 'S/' : ''}<input type="text" inputmode="numeric" data-lim="${i}" value="${monto(LIM[i])}"${TOPE[i] ? '' : ' disabled'}>${LIMITES[i][1] === '%' ? '%' : ''}</span></label>`;
+  $('#det').innerHTML = `<h2>${m.n}${m.mfa === 'todo' ? '<span class="estado estado--codigo">Pide código del celular</span>' : ''}</h2>
+    <div class="niveles" role="radiogroup" aria-label="Nivel de acceso a ${m.n}">${Object.entries(NIVELES).map(([k, t]) => `<button type="button" role="radio" data-nivel="${k}" aria-checked="${k === n}"${puedeNivel(m, k) ? '' : ' disabled'}>${t}</button>`).join('')}</div>
+    <div class="togs">${todas(m).map(accion).join('')}</div>${LIMITES_DE[m.id] ? `<div class="lims">${LIMITES_DE[m.id].map(campo).join('')}</div>` : ''}`;
+
+  const c = ganados().length + perdidos().length + limCambiados().length;
+  $('#cambios').textContent = c ? `${plural(c, 'cambio', 'cambios')} sin guardar` : 'Sin cambios';
+  $('#descartar').disabled = c === 0; $('#revisar').disabled = c === 0 || !!cfg.rechazo || !!cfg.conflicto;
+  const nuevosMfa = ganados().some((k) => { const [a, b] = k.split('.'); return sensible(MOD[a], b); }), sinMfa = usuariosDe(base.id).filter((x) => !x.mfa);
+  $('#avisos').innerHTML = [
+    cfg.yo && '<div class="banner banner--info"><p>Solo puedes dar los permisos que tú tienes.</p></div>',
+    cfg.conflicto && '<div class="banner banner--falla" role="alert"><p>Raúl Benavides cambió este perfil a las 10:18.</p><button class="btn btn--sec btn--sm" type="button">Cargar su versión</button></div>',
+    cfg.rechazo && '<div class="banner banner--falla" role="alert"><p>No se guardó: nadie podría administrar los perfiles.</p><button class="btn btn--sec btn--sm" type="button" id="restaurar">Deshacer</button></div>',
+    ...choques().map(([, , t]) => `<div class="banner banner--ate" data-choque><p>Cuidado: la misma persona podrá ${t}.</p></div>`),
+    nuevosMfa && sinMfa.length && `<div class="banner banner--info" data-mfa><p>${lista(sinMfa.map((x) => x.n))} ${sinMfa.length === 1 ? 'necesitará' : 'necesitarán'} un código del celular para entrar.</p></div>`,
+  ].filter(Boolean).join('');
+}
+const deshacer = () => { P = new Set(base.perms); LIM = [...base.lim]; cfg.rechazo = cfg.conflicto = false; };
+function iniciarEditor() {
+  $('#ed-n').textContent = $('#miga').textContent = base.n;
+  $('#ed-act').innerHTML = `<label class="perm"><input class="tog" type="checkbox" role="switch" data-activo="${base.id}"${base.inactivo ? '' : ' checked'}${base.id === 'admin' || !esAdmin ? ' disabled' : ''}><span>Activo, ${plural(usuariosDe(base.id).length, 'usuario', 'usuarios')}</span></label>`;
+  document.addEventListener('change', (e) => {
+    const { k, lim } = e.target.dataset;
+    if (k) marcar(k, e.target.checked);
+    else if (lim) LIM[lim] = Math.min(Number(e.target.value.replace(/\D/g, '')) || 0, TOPE[lim]);
+    else return;
+    pintarEditor();
+    if (k) $(`[data-k="${k}"]`).focus();
+  });
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.sel) SEL = b.dataset.sel;
+    else if (b.dataset.nivel) { const m = MOD[SEL], n = b.dataset.nivel; if (n !== 'medida') clavesDe(m).forEach((k) => { if (meta(m, n).has(k)) P.add(k); else P.delete(k); }); }
+    else if (b.id === 'descartar' || b.id === 'restaurar') deshacer();
+    else if (b.id === 'ed-hist') { location.search = `?vista=historial&perfil=${base.id}`; return; }
+    else if (b.id === 'revisar') { abrir('resumen'); return; }
+    else if (b.id === 'vercomo') { verComo(); return; }
+    else if (b.id === 'vc-salir') { $('.screen').dataset.pane = 'editar'; pintarRiel(); return; }
+    else if (b.dataset.mod) { verComo(b.dataset.mod); return; }
+    else return;
+    pintarEditor();
+  });
+  pintarEditor();
+}
+
+// ---------- Ver como este perfil: usa también los cambios sin guardar ----------
+function verComo(id = P.has(`${SEL}.ver`) ? SEL : (modulosDe(P)[0] || {}).id) {
+  $('.screen').dataset.pane = 'vercomo';
+  const m = MOD[id], u = usuariosDe(base.id)[0];
+  $('#vc-t').textContent = `Así ve el sistema ${base.n}`;
+  $('#riel').innerHTML = `<div class="rail__brand"><b>TechStore</b><span>Sucursal ${(u && SUCURSALES[u.asig[0][1]]) || 'Centro'}</span></div>${itemsRiel(P, id, false)}<div class="rail__who"><b>${base.n}</b><span>Vista de prueba</span></div>`;
+  if (!m) { $('#vc').innerHTML = '<h1>Sin módulos</h1>'; return; }
+  const si = todas(m).filter((a) => a !== 'ver' && P.has(`${m.id}.${a}`)), no = todas(m).filter((a) => !P.has(`${m.id}.${a}`));
+  $('#vc').innerHTML = `<h1>${m.n}</h1><h2>${si.length ? 'Puede' : 'Solo puede mirar'}</h2>${si.length ? `<div class="vista__btns">${si.map((a) => `<button class="btn btn--sec" type="button" data-boton>${textoAccion(m, a)}</button>`).join('')}</div>` : ''}${no.length ? `<h2>No verá</h2><p>${no.map((a) => textoAccion(m, a)).join(', ')}</p>` : ''}`;
+}
+
+// ---------- Comparar ----------
+function pintarComparar() {
+  const a = PERFIL[$('#c-a').value], b = PERFIL[$('#c-b').value], solo = $('#c-dif').checked;
+  $('#c-ha').textContent = a.n; $('#c-hb').textContent = b.n;
+  const sn = (v) => `<span class="sn${v ? '' : ' sn--no'}">${v ? 'Sí' : 'No'}</span>`;
+  const filas = MODULOS.flatMap((m) => todas(m).map((x) => [m, x, a.perms.has(`${m.id}.${x}`), b.perms.has(`${m.id}.${x}`)])).filter(([, , x, y]) => x !== y || (!solo && x)).map(([m, x, va, vb]) => [m.n, textoAccion(m, x), sn(va), sn(vb), va !== vb]);
+  LIMITES.forEach(([t, u], i) => { if (a.lim[i] !== b.lim[i] || (!solo && a.lim[i])) filas.push(['Límites', t, limite(a.lim[i], u), limite(b.lim[i], u), a.lim[i] !== b.lim[i]]); });
+  $('#c-filas').innerHTML = filas.map(([m, x, va, vb]) => `<div class="table__row"><div class="cell-main">${m}</div><div class="cell">${x}</div><div class="cell">${va}</div><div class="cell">${vb}</div></div>`).join('');
+  const d = filas.filter((f) => f[4]).length;
+  $('#c-res').textContent = d ? plural(d, 'diferencia', 'diferencias') : 'Son iguales';
+}
+
+// ---------- Historial ----------
+function pintarHistorial() {
+  const p = PERFIL[$('#h-perfil').value], xs = HISTORIAL.filter((h) => !p || h.o === p.n);
+  $('#h-filas').innerHTML = xs.map((h) => `<div class="table__row" data-h><div class="cell">${h.f}</div><div class="cell">${h.q}</div><div class="cell-main">${h.o}</div><div class="cell">${h.c}</div><div class="cell">${h.m}</div></div>`).join('') || '<div class="table__row"><span class="cell" style="grid-column:1/-1">Este perfil no ha cambiado.</span></div>';
+  $('#h-pie').textContent = plural(xs.length, 'cambio', 'cambios');
+}
+
+// ---------- Diálogos ----------
+const DLG = {
+  nuevo: () => caja('Crear perfil', `<label class="campo"><span class="campo__label">Nombre</span><input type="text" value="${cfg.pane === 'editar' ? `Copia de ${base.n}` : 'Cajero de campaña'}" maxlength="60"></label>
+    <label class="campo"><span class="campo__label">Copiar permisos de</span><span class="sel"><select><option>Ninguno, empezar vacío</option>${opcionesPerfil(cfg.pane === 'editar' ? base.id : 'cajero')}</select></span></label>${actos('Crear perfil')}`),
+  resumen: () => {
+    const li = (k) => { const [m, a] = k.split('.'); return `<li data-cambio>${textoAccion(MOD[m], a)} <span>en ${MOD[m].n}</span></li>`; }, us = usuariosDe(base.id);
+    return caja(`Cambios de ${base.n}`, `<div class="rev"><div><h3><i style="background:var(--etiqueta)"></i>Se gana</h3><ul>${ganados().map(li).join('') || '<li><span>Nada</span></li>'}</ul></div>
+      <div><h3><i style="background:var(--falla)"></i>Se pierde</h3><ul>${perdidos().map(li).join('') || '<li><span>Nada</span></li>'}</ul>
+        ${limCambiados().length ? `<h3 style="margin-top:18px">Límites</h3><ul>${limCambiados().map((i) => `<li data-cambio>${LIMITES[i][0]}: ${limite(LIM[i], LIMITES[i][1])} <span>(antes ${limite(base.lim[i], LIMITES[i][1])})</span></li>`).join('')}</ul>` : ''}</div>
+      <div><h3>Su menú</h3><div class="mini"><span>Inicio</span>${modulosDe(P).map((m) => `<span${base.perms.has(`${m.id}.ver`) ? '' : ' class="nuevo"'}>${m.n}</span>`).join('')}</div></div></div>
+    <p>${us.length ? `Cambia para ${plural(us.length, 'usuario', 'usuarios')}: ${lista(us.map((x) => x.n))}.` : 'Nadie usa este perfil todavía.'}</p>${motivo('Por ejemplo, revisan las compras de su tienda', cfg.dlg ? 'Revisan las compras de su tienda' : '')}${actos('Guardar perfil')}`, 'dialog--ancho');
+  },
+  desactivar: (p = base) => { const us = usuariosDe(p.id); return caja(`Desactivar ${p.n}`, `<p>${us.length ? `${lista(us.map((x) => x.n))} ${us.length === 1 ? 'perderá' : 'perderán'} estos permisos.` : 'Nadie usa este perfil.'}</p>${motivo('Por ejemplo, ya no se usa')}${actos('Desactivar perfil', 'btn--falla')}`, 'dialog--falla'); },
+  retirar: () => caja('Quitar designación de Ana Torres', `<p>Ya no podrá crear ni asignar perfiles.</p>${motivo('Por ejemplo, terminó la campaña')}${actos('Quitar designación', 'btn--falla')}`, 'dialog--falla'),
+  designar: () => caja('Designar a alguien', `<label class="campo"><span class="campo__label">Usuario</span><span class="sel"><select>${USUARIOS.filter((x) => x.asig[0][0] !== 'admin' && !x.designada).map((x) => `<option${x.u === 'hsalas' ? ' selected' : ''}>${x.n}</option>`).join('')}</select></span></label>
+    <div class="campo"><span class="campo__label">Con los perfiles podrá</span><div class="togs">${[['Crear', 0], ['Editar', 1], ['Desactivar', 0], ['Asignar', 1]].map(([t, c]) => tog(t, c)).join('')}</div></div>${togSucursales(['SIS'])}${motivo('Por ejemplo, organiza los turnos')}${actos('Designar')}`),
+};
+const abrir = (id) => mostrarDialogo(DLG[id]());
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-abrir]'); if (b) abrir(b.dataset.abrir); });
+// Apagar un perfil pide motivo; el interruptor no cambia hasta guardar
+document.addEventListener('change', (e) => {
+  const p = PERFIL[e.target.dataset.activo], t = e.target, fin = (v) => () => { p.inactivo = v; t.checked = !v; if (cfg.pane === 'lista') pintarLista(); };
+  if (p && t.checked) fin(false)();
+  else if (p) { t.checked = true; mostrarDialogo(DLG.desactivar(p), fin(true)); }
+  else if ('designada' in t.dataset && !t.checked) { t.checked = true; mostrarDialogo(DLG.retirar(), () => { t.checked = false; }); }
+});
+
+if (cfg.pane === 'lista') {
+  $('#filas').addEventListener('click', (e) => { const f = e.target.closest('[data-perfil]'); if (f && !e.target.closest('.tog')) location.search = `?vista=editar&perfil=${f.dataset.perfil}`; });
+  $('#pie').addEventListener('click', (e) => { const b = e.target.closest('[data-pag]'); if (b) { pag += Number(b.dataset.pag); pintarLista(); } });
+  $('#q').addEventListener('input', () => { pag = 0; pintarLista(); }); pintarLista();
+}
+if (cfg.pane === 'editar') iniciarEditor();
+if (cfg.como) verComo();
+if (cfg.pane === 'comparar') { $('#c-a').innerHTML = opcionesPerfil('supervisor'); $('#c-b').innerHTML = opcionesPerfil('jefe'); ['#c-a', '#c-b', '#c-dif'].forEach((s) => $(s).addEventListener('change', pintarComparar)); pintarComparar(); }
+if (cfg.pane === 'historial') { $('#h-perfil').innerHTML = `<option value="">Todos los cambios</option>${PERFILES.map((p) => `<option value="${p.id}"${p.id === elegido ? ' selected' : ''}>${p.n}</option>`).join('')}`; $('#h-perfil').addEventListener('change', pintarHistorial); pintarHistorial(); }
+if (cfg.dlg) abrir(cfg.dlg);

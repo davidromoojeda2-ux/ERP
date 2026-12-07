@@ -1,4 +1,4 @@
-// Datos y utilidades compartidas por web-perfiles.html y web-usuarios.html (CU-08, CU-19).
+// Datos y utilidades compartidas por las pantallas de acceso y administración (CU-08, CU-09, CU-19).
 // Hoy = 22/02/2027 10:20, America/Lima. Los permisos siguen docs/02 §3.2 (perfiles iniciales).
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -15,19 +15,19 @@ const MODULOS = [
   { id: 'catalogo', n: 'Catálogo', a: 'ver crear editar eliminar exportar', p: {} },
   { id: 'inventario', n: 'Inventario', a: 'ver crear editar aprobar exportar imprimir', p: { transferir: 'Transferir entre almacenes', contar: 'Hacer conteos', minimo: 'Fijar el stock mínimo', avisos: 'Recibir avisos de stock bajo' } },
   { id: 'compras', n: 'Compras', a: 'ver crear editar anular aprobar exportar imprimir', p: { recibir: 'Recibir mercadería' } },
-  { id: 'ventas', n: 'Ventas', a: 'ver crear anular exportar imprimir', p: { descuento: 'Aplicar descuento', autorizar: 'Autorizar descuentos', atribucion: 'Recibir la atribución de ventas', vendedor: 'Cambiar el vendedor de una venta', separar: 'Confirmar separaciones', desbloquear: 'Desbloquear PIN de vendedor', conflictos: 'Resolver conflictos de sincronización', comisiones: 'Ver comisiones de la sucursal' } },
+  { id: 'ventas', n: 'Ventas', a: 'ver crear anular exportar imprimir', p: { descuento: 'Dar descuentos', autorizar: 'Autorizar descuentos', atribucion: 'Figurar como vendedor', vendedor: 'Cambiar el vendedor de una venta', separar: 'Confirmar separaciones', desbloquear: 'Desbloquear el PIN de otros', conflictos: 'Revisar ventas sin internet', comisiones: 'Ver comisiones de la sucursal' } },
   { id: 'cajas', n: 'Cajas', a: 'ver exportar imprimir', p: { abrir: 'Abrir caja', cerrar: 'Cerrar caja' } },
   { id: 'clientes', n: 'Clientes', a: 'ver crear editar eliminar exportar', p: {} },
-  { id: 'garantias', n: 'Garantías', a: 'ver imprimir', p: { reclamo: 'Registrar reclamo', rma: 'Crear devolución al proveedor' } },
+  { id: 'garantias', n: 'Garantías', a: 'ver imprimir', p: { reclamo: 'Registrar reclamo', rma: 'Devolver al proveedor' } },
   { id: 'servicio', n: 'Servicio técnico', a: 'ver crear editar anular imprimir', p: {} },
-  { id: 'marketing', n: 'Marketing', a: 'ver crear editar eliminar exportar', mfa: ['exportar', 'bot', 'remarketing', 'audiencias'], p: { atender: 'Atender leads', repartir: 'Repartir leads', bot: 'Configurar el bot', remarketing: 'Enviar remarketing', audiencias: 'Sincronizar audiencias' } },
+  { id: 'marketing', n: 'Marketing', a: 'ver crear editar eliminar exportar', mfa: ['exportar', 'bot', 'remarketing', 'audiencias'], p: { atender: 'Atender leads', repartir: 'Repartir leads', bot: 'Configurar el bot', remarketing: 'Enviar remarketing', audiencias: 'Enviar listas a Meta y TikTok' } },
   { id: 'reportes', n: 'Reportes', a: 'ver exportar imprimir', p: { proyecciones: 'Ver proyecciones' } },
   { id: 'finanzas', n: 'Finanzas', a: 'ver crear editar anular aprobar exportar imprimir', mfa: 'todo', p: {} },
   { id: 'personal', n: 'Personal y remuneraciones', a: 'ver crear editar aprobar exportar imprimir', mfa: 'todo', p: { preparar: 'Preparar la liquidación' } },
   { id: 'auditoria', n: 'Auditoría', a: 'ver exportar', mfa: 'todo', p: {} },
-  { id: 'usuarios', n: 'Usuarios', grupo: 'Administración', a: 'ver crear editar', mfa: 'todo', p: { baja: 'Dar de baja', sesiones: 'Cerrar sesiones y desbloquear' } },
-  { id: 'perfiles', n: 'Perfiles y permisos', grupo: 'Administración', a: 'ver crear editar', mfa: 'todo', p: { desactivar: 'Desactivar perfiles', asignar: 'Asignar perfiles', designar: 'Designar administradores de perfiles' } },
-  { id: 'dispositivos', n: 'Dispositivos', grupo: 'Administración', a: 'ver crear aprobar', mfa: 'todo', p: { revocar: 'Revocar dispositivos' } },
+  { id: 'usuarios', n: 'Usuarios', grupo: 'Administración', a: 'ver crear editar', mfa: 'todo', p: { baja: 'Dar de baja', sesiones: 'Cerrar sesiones' } },
+  { id: 'perfiles', n: 'Perfiles y permisos', grupo: 'Administración', a: 'ver crear editar', mfa: 'todo', p: { desactivar: 'Desactivar perfiles', asignar: 'Asignar perfiles', designar: 'Designar a otros' } },
+  { id: 'dispositivos', n: 'Dispositivos', grupo: 'Administración', a: 'ver crear aprobar', mfa: 'todo', p: { revocar: 'Quitar equipos' } },
   { id: 'configuracion', n: 'Configuración', grupo: 'Administración', a: 'ver editar', mfa: 'todo', p: {} },
 ].map((m) => ({ ...m, a: m.a.split(' ') }));
 const MOD = Object.fromEntries(MODULOS.map((m) => [m.id, m]));
@@ -39,11 +39,11 @@ const sensible = (m, a) => m.mfa === 'todo' || (m.mfa || []).includes(a);
 const permisos = (def) => new Set(Object.entries(def).flatMap(([id, t]) => (t === '*' ? todas(MOD[id]) : t.split(' ')).map((a) => `${id}.${a}`)));
 const SUPERVISOR = { inventario: 'ver avisos', ventas: 'ver anular imprimir autorizar separar desbloquear conflictos comisiones', cajas: 'ver imprimir abrir cerrar', clientes: 'ver', garantias: 'ver', marketing: 'ver repartir' };
 const PERFILES = [
-  { id: 'admin', n: 'Administrador', d: 'Usuarios, perfiles, dispositivos y parámetros', def: { usuarios: '*', perfiles: '*', dispositivos: '*', configuracion: '*' } },
+  { id: 'admin', n: 'Administrador', d: 'Usuarios, perfiles, equipos y ajustes', def: { usuarios: '*', perfiles: '*', dispositivos: '*', configuracion: '*' } },
   { id: 'gerente', n: 'Gerente', d: 'Aprueba y ve los números de la empresa', lim: [30, 20000, 20000, 50000], def: { inventario: 'ver aprobar', compras: 'ver aprobar', ventas: 'ver autorizar vendedor comisiones', reportes: '*', personal: 'ver aprobar' } },
   { id: 'supervisor', n: 'Supervisor', d: 'Abre y cierra cajas, anula y autoriza', lim: [15, 3000, 3000, 0], def: SUPERVISOR },
   { id: 'cajero', n: 'Cajero', d: 'Vende y cobra en el POS', lim: [5, 0, 0, 0], def: { ventas: 'ver crear imprimir descuento separar', clientes: 'ver crear', garantias: 'ver' } },
-  { id: 'vendedor', n: 'Vendedor', d: 'Recibe la atribución de ventas y atiende leads', def: { ventas: 'ver atribucion', marketing: 'ver atender' } },
+  { id: 'vendedor', n: 'Vendedor', d: 'Vende y atiende leads', def: { ventas: 'ver atribucion', marketing: 'ver atender' } },
   { id: 'almacenero', n: 'Almacenero', d: 'Recibe, cuenta y transfiere', def: { inventario: 'ver crear transferir contar avisos', compras: 'ver recibir' } },
   { id: 'tecnico', n: 'Técnico', d: 'Órdenes de servicio y reclamos', def: { servicio: '*', garantias: '*' } },
   { id: 'comprador', n: 'Comprador', d: 'Proveedores, órdenes de compra y stock mínimo', lim: [0, 0, 0, 5000], def: { compras: 'ver crear editar aprobar', inventario: 'ver minimo avisos' } },
@@ -56,7 +56,8 @@ const PERFILES = [
   { id: 'practicante', n: 'Practicante de ventas', d: 'Solo consulta, campaña de verano', propio: 'Elena Paredes', inactivo: true, def: { ventas: 'ver', clientes: 'ver' } },
 ].map((p) => ({ lim: [0, 0, 0, 0], ...p, perms: permisos(p.def) }));
 const PERFIL = Object.fromEntries(PERFILES.map((p) => [p.id, p]));
-const LIMITES = [['Descuento máximo', '%'], ['Anulación hasta', 'S/'], ['Devolución hasta', 'S/'], ['Aprobar órdenes de compra hasta', 'S/']];
+const LIMITES = [['Descuento máximo', '%'], ['Anulación hasta', 'S/'], ['Devolución hasta', 'S/'], ['Aprobar órdenes hasta', 'S/']];
+const LIMITES_DE = { ventas: [0, 1, 2], compras: [3] };   // en qué módulo se fija cada límite
 const monto = (v) => String(v).replace(/\B(?=(\d{3})+$)/g, ' ');
 const limite = (v, u) => v === 0 ? 'No puede' : u === '%' ? `${v} %` : `S/ ${monto(v)}.00`;
 const exigeMfa = (perms) => [...perms].some((k) => { const [m, a] = k.split('.'); return sensible(MOD[m], a); });
@@ -67,7 +68,7 @@ const USUARIOS = [
   { u: 'rbenavides', n: 'Raúl Benavides', asig: [['gerente', '*']], mfa: true, ult: '22/02 09:10', ses: ['Edge en Windows, oficina central'] },
   { u: 'scampos', n: 'Silvia Campos', asig: [['contador', '*']], mfa: false, ult: '19/02 17:32', ses: [] },
   { u: 'cmendoza', n: 'Carla Mendoza', asig: [['marketing', '*']], mfa: true, ult: '22/02 09:02', ses: ['Chrome en macOS, oficina central'] },
-  { u: 'atorres', n: 'Ana Torres', asig: [['supervisor', 'MIR']], mfa: true, designada: 'MIR', ult: '22/02 09:48', ses: ['Chrome en Windows, tienda Miraflores'] },
+  { u: 'atorres', n: 'Ana Torres', asig: [['supervisor', 'MIR']], mfa: true, designada: 'MIR', ult: '22/02 09:48', ses: ['Chrome en Windows, tienda Miraflores', 'Edge en Windows, oficina central'] },
   { u: 'ltorres', n: 'Lucía Torres', asig: [['supervisor', 'MIR']], mfa: false, ult: '21/02 21:06', ses: [] },
   { u: 'jramos', n: 'Jorge Ramos', asig: [['comprador', 'MIR SIS']], mfa: false, ult: '22/02 09:31', ses: ['Chrome en Windows, depósito Miraflores', 'App en Samsung A54 de Jorge'] },
   { u: 'phuaman', n: 'Pedro Huamán', asig: [['almacenero', 'MIR']], mfa: false, ult: '22/02 08:12', ses: ['App en Zebra TC22, depósito Miraflores'] },
@@ -84,11 +85,53 @@ const enSucursales = (s) => s === '*' ? 'todas las sucursales' : lista(s.split('
 const permsDe = (x) => new Set([...x.asig.flatMap(([p]) => [...PERFIL[p].perms]),
   ...(x.designada ? ['ver', 'crear', 'editar', 'asignar'].map((a) => `perfiles.${a}`) : [])]);
 
-// Contactos del perfil: un contacto por módulo
-const pines = (perms) => `<span class="pines" role="img" aria-label="${esc(MODULOS.filter((m) => perms.has(`${m.id}.ver`)).map((m) => m.n).join(', ') || 'Sin módulos')}">${MODULOS.map((m) => {
-  const n = todas(m).filter((a) => perms.has(`${m.id}.${a}`)).length;
-  return `<i class="pin${n === 0 ? '' : n === 1 ? ' pin--ver' : ' pin--todo'}" title="${m.n}"></i>`;
-}).join('')}</span>`;
+// Nivel de un módulo dentro de un perfil
+const NIVELES = { nada: 'Sin acceso', ver: 'Solo ver', todo: 'Todo', medida: 'A medida' };
+const nivel = (perms, m) => { const n = todas(m).filter((x) => perms.has(`${m.id}.${x}`)).length; return n === 0 ? 'nada' : n === todas(m).length ? 'todo' : n === 1 ? 'ver' : 'medida'; };
+const modulosDe = (perms) => MODULOS.filter((m) => perms.has(`${m.id}.ver`));
+const CORTO = { personal: 'Personal', perfiles: 'Perfiles' };
+const nombresDe = (perms) => modulosDe(perms).map((m) => CORTO[m.id] || m.n);
+
+// Historial: o = perfil o usuario, c = qué cambió, m = motivo
+const HISTORIAL = [
+  { f: '19/02 16:20', q: 'Elena Paredes', o: 'Jefe de tienda', c: 'Agregó Crear en Inventario', m: 'Los jefes registran sus ajustes' },
+  { f: '17/02 11:08', q: 'Ana Torres', o: 'Caja de apoyo Miraflores', c: 'Creó el perfil', m: 'Apoyo en la campaña escolar' },
+  { f: '16/02 09:30', q: 'Elena Paredes', o: 'Ana Torres', c: 'La designó para los perfiles de Miraflores', m: 'Organiza los turnos de campaña' },
+  { f: '15/02 18:02', q: 'Raúl Benavides', o: 'Jefe de tienda', c: 'Anulación: de S/ 3 000.00 a S/ 5 000.00', m: 'Equipos de mayor precio' },
+  { f: '15/02 17:58', q: 'Raúl Benavides', o: 'Jorge Ramos', c: 'Agregó San Isidro a Comprador', m: 'Compra para las dos tiendas' },
+  { f: '11/02 10:15', q: 'Elena Paredes', o: 'Jefe de tienda', c: 'Agregó Ver en Reportes', m: 'Revisan las ventas del día' },
+  { f: '10/02 12:40', q: 'Elena Paredes', o: 'Practicante de ventas', c: 'Desactivó el perfil', m: 'Terminó la campaña de verano' },
+  { f: '09/02 15:33', q: 'Elena Paredes', o: 'Jefe de tienda', c: 'Creó el perfil desde Supervisor', m: 'Encargados de Centro y San Isidro' },
+  { f: '08/02 09:12', q: 'Elena Paredes', o: 'Jorge Ramos', c: 'Creó el usuario con Comprador en Miraflores', m: 'Ingreso a la empresa' },
+];
+
+// Riel: solo los módulos con permiso (RN-23)
+const DESTINOS = { usuarios: 'web-usuarios.html', perfiles: 'web-perfiles.html', dispositivos: 'web-usuarios.html?vista=dispositivos' };
+const itemsRiel = (perms, activo, conEnlace = true) => {
+  const item = (m) => { const c = `rail__item${m.grupo ? ' rail__item--sub' : ''}${m.id === activo ? ' rail__item--on' : ''}`; return conEnlace ? (DESTINOS[m.id] ? `<a class="${c}" href="${DESTINOS[m.id]}">${m.n}</a>` : `<div class="${c}">${m.n}</div>`) : `<button class="${c}" type="button" data-mod="${m.id}">${m.n}</button>`; };
+  const ms = modulosDe(perms), adm = ms.filter((m) => m.grupo);
+  return `<div class="rail__item">Inicio</div>${ms.filter((m) => !m.grupo).map(item).join('')}${adm.length ? `<div class="rail__group">Administración</div>${adm.map(item).join('')}` : ''}`;
+};
+const riel = (x, cargo, activo) => `<div class="rail__brand"><b>TechStore</b><span>${x.asig[0][1] === '*' ? 'Todas las sucursales' : `Sucursal ${SUCURSALES[x.asig[0][1]]}`}</span></div>${itemsRiel(permsDe(x), activo)}
+  <div class="rail__who"><b>${x.n}</b><span>${cargo}</span><a class="rail__salir" href="web-mi-cuenta.html?usuario=${x.u}">Mi cuenta</a><a class="rail__salir" href="web-acceso.html">Cerrar sesión</a></div>`;
+
+// Piezas de diálogo
+const motivo = (ej, v = '') => `<label class="campo"><span class="campo__label">Motivo</span><textarea rows="2" maxlength="300" data-motivo placeholder="${ej}">${v}</textarea></label>`;
+const actos = (ok, clase = 'btn--pri') => `<div class="dialog__acts"><button class="btn ${clase}" type="button" data-ok>${ok}</button><button class="btn btn--sec" type="button" data-cerrar>Cancelar</button></div>`;
+const caja = (t, html, clase = '') => `<div class="dialog ${clase}" role="dialog" aria-modal="true" aria-label="${t}"><h2>${t}</h2>${html}</div>`;
+const tog = (texto, on, extra = '', sub = '') => `<label class="perm"><span>${texto}${sub ? `<small>${sub}</small>` : ''}</span><input class="tog" type="checkbox" role="switch"${on ? ' checked' : ''} ${extra}></label>`;
+const togSucursales = (on) => `<div class="campo"><span class="campo__label">Sucursales</span><div class="togs">${Object.entries(SUCURSALES).map(([k, t]) => tog(t, on.includes(k))).join('')}</div></div>`;
+const opcionesPerfil = (v) => PERFILES.filter((p) => !p.inactivo).map((p) => `<option value="${p.id}"${p.id === v ? ' selected' : ''}>${p.n}</option>`).join('');
+const historial = (xs) => `<ul class="hist">${xs.map((h) => `<li><time>${h.f}</time><div>${h.c}<small>${h.q}. ${h.m}.</small></div></li>`).join('')}</ul>`;
+function mostrarDialogo(html, alAceptar) {                 // sin motivo no se puede guardar
+  const d = $('#dlg'); d.innerHTML = html; d.hidden = false;
+  const m = $('[data-motivo]', d), ok = $('[data-ok]', d);
+  if (m) { ok.disabled = !m.value.trim(); m.addEventListener('input', () => { ok.disabled = !m.value.trim(); }); }
+  if (ok) ok.addEventListener('click', () => { d.hidden = true; if (alAceptar) alAceptar(); });
+  $$('[data-cerrar]', d).forEach((b) => b.addEventListener('click', () => { d.hidden = true; }));
+}
+// Páginas de una tabla: devuelve la página y pinta los botones
+const pagina = (xs, n, tam) => ({ filas: xs.slice(n * tam, (n + 1) * tam), pie: xs.length > tam ? `<span class="pag"><button class="btn btn--sec btn--sm" type="button" data-pag="-1"${n ? '' : ' disabled'}>Anterior</button><button class="btn btn--sec btn--sm" type="button" data-pag="1"${(n + 1) * tam < xs.length ? '' : ' disabled'}>Siguiente</button></span>` : '' });
 
 // Regla de tiempo: total de marcas, transcurrido y cada cuántas va una larga
 const reglaTiempo = (total, van, larga, fin = false) => `<div class="tiempo${fin ? ' tiempo--fin' : ''}" data-marcas="${total}"><span class="tiempo__track"></span><span class="tiempo__fill" style="width:${van / total * 100}%"></span>${

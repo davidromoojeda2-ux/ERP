@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>Web, Mi cuenta (v2)</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="admin.css">
+<!--
+  Prototipo de CU-08 (RF-SEC-02, 04, 09, 14 y 21), Sprint 3. Cada persona cambia lo suyo sin pedir ayuda.
+  Nadie cambia aquí sus perfiles: solo los ve. El código del celular no se apaga si el perfil lo pide (RF-SEC-18).
+  El PIN aparece si la persona trabaja con Ventas. ?usuario=<usuario> muestra la cuenta de otra persona del ejemplo.
+-->
+<style>
+  .screen[data-pane="cuenta"] .pane--cuenta { display: flex; }
+  .cuenta { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 400px; border-top: 1px solid var(--borde); min-height: 0; }
+  .cuenta__izq { background: var(--papel); border-right: 1px solid var(--borde); padding: 26px 36px; display: flex; flex-direction: column; gap: 34px; overflow: auto; }
+  .cuenta h2 { font: 600 24px/1.2 var(--cond); margin-bottom: 8px; }
+  .fila-c { display: flex; align-items: center; gap: 18px; min-height: 72px; padding: 10px 0; border-bottom: 1px solid var(--borde); font-size: 18px; font-weight: 600; }
+  .fila-c > span { flex: 1; }
+  .fila-c small { display: block; font-size: 16px; font-weight: 400; color: var(--tinta-suave); }
+  label.fila-c { cursor: pointer; }
+  .fila-c .btn { min-width: 112px; }
+  .cuenta__der { padding: 26px 32px; display: flex; flex-direction: column; gap: 24px; font-size: 17px; }
+  .cuenta__der .kv { font-size: 17px; }
+  .reglas { list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 16px; color: var(--tinta-suave); }
+  .reglas li { display: flex; align-items: center; gap: 10px; }
+  .reglas li::before { content: ''; width: 14px; height: 14px; border: 2px solid var(--tinta-suave); border-radius: 2px; }
+  .reglas .ok { color: var(--mascara); font-weight: 600; }
+  .reglas .ok::before { background: var(--mascara); border-color: var(--mascara); }
+  .dialog .perm { margin: 0 -12px; border: 0; min-height: 36px; }
+</style>
+<script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+</head>
+<body>
+<div class="screen screen--web">
+  <nav class="rail" id="riel" aria-label="Módulos"></nav>
+  <main class="main">
+    <section class="pane pane--cuenta" aria-label="Mi cuenta">
+      <header class="head"><h1>Mi cuenta</h1></header>
+      <div class="cuenta">
+        <div class="cuenta__izq">
+          <section aria-label="Para entrar" id="entrar"></section>
+          <section aria-label="Sesiones abiertas" id="sesiones"></section>
+        </div>
+        <aside class="cuenta__der" id="der" aria-label="Mis perfiles"></aside>
+      </div>
+    </section>
+  </main>
+  <div class="scrim" id="dlg" hidden></div>
+</div>
+
+<nav class="proto" aria-label="Vistas del prototipo"><b>Vistas del prototipo (CU-08, Sprint 3)</b><div id="proto-links"></div></nav>
+
+<script src="admin.js"></script>
+<script>
+const cfg = abrirVista({
+  'cuenta': { pane: 'cuenta', titulo: 'Mi cuenta' },
+  'contrasena': { pane: 'cuenta', dlg: 'contrasena', titulo: 'Cambiar contraseña' },
+  'pin': { pane: 'cuenta', dlg: 'pin', titulo: 'Cambiar PIN' },
+  'celular': { pane: 'cuenta', dlg: 'celular', titulo: 'Cambiar de celular' },
+}, 'cuenta');
+const YO = USUARIOS.find((x) => x.u === new URLSearchParams(location.search).get('usuario')) || USUARIOS.find((x) => x.u === 'atorres');
+const PS = permsDe(YO), CARGO = { atorres: 'Supervisora', eparedes: 'Administradora' }[YO.u] || PERFIL[YO.asig[0][0]].n;
+const exige = exigeMfa(PS);
+let ses = [...YO.ses];
+$('#riel').innerHTML = riel(YO, CARGO, '');
+
+const fila = (t, sub, boton) => `<div class="fila-c"><span>${t}<small>${sub}</small></span>${boton}</div>`;
+const filaTog = (t, sub, on, extra = '') => `<label class="fila-c"><span>${t}<small>${sub}</small></span><input class="tog" type="checkbox" role="switch"${on ? ' checked' : ''} ${extra}></label>`;
+const cambiar = (d, t) => `<button class="btn btn--sec btn--sm" type="button" data-abrir="${d}" aria-label="Cambiar ${t}">Cambiar</button>`;
+const conPin = [...PS].some((k) => k.startsWith('ventas.'));
+$('#entrar').innerHTML = `<h2>Para entrar</h2>${fila('Contraseña', 'La cambiaste el 12/01', cambiar('contrasena', 'contraseña'))}${conPin ? fila('PIN', 'Para la app y las cajas', cambiar('pin', 'PIN')) : ''}
+  ${YO.mfa ? fila('Celular para el código', 'Conectado el 09/02', cambiar('celular', 'celular')) : ''}
+  ${filaTog('Pedir código del celular', exige ? 'Tu perfil lo necesita' : 'Protege tu cuenta si alguien sabe tu contraseña', exige || YO.mfa, exige ? 'disabled id="codigo"' : 'id="codigo"')}
+  ${YO.mfa ? filaTog('Recordar este equipo', 'No pide el código hasta el 01/03', true, 'id="recordar"') : ''}${filaTog('Avisarme por correo', 'Si alguien entra desde un equipo nuevo', true, 'id="avisar"')}`;
+
+function pintarSesiones() {
+  $('#sesiones').innerHTML = `<h2>Sesiones abiertas</h2>${ses.map((t, i) => fila(t, i ? 'Ayer a las 18:10' : 'Este equipo, ahora', i ? `<button class="btn btn--sec btn--sm" type="button" data-cerrar-ses="${i}" aria-label="Cerrar ${t}">Cerrar</button>` : '')).join('')}`;
+}
+pintarSesiones();
+const lims = LIMITES.map(([t, u], i) => [t, u, Math.max(...YO.asig.map(([p]) => PERFIL[p].lim[i]))]).filter(([, , v]) => v);
+$('#der').innerHTML = `<div><h2>${YO.n}</h2>${YO.asig.map(([p, s]) => `<p>${PERFIL[p].n}, ${enSucursales(s)}</p>`).join('')}</div><div><h2>Entras a</h2><p>${lista(nombresDe(PS))}</p></div>
+  ${lims.length ? `<div><h2>Puedes autorizar</h2><dl class="kv">${lims.map(([t, u, v]) => `<div><dt>${t}</dt><dd>${limite(v, u)}</dd></div>`).join('')}</dl></div>` : ''}`;
+
+const clave = (id, t, auto) => `<label class="campo"><span class="campo__label">${t}</span><input type="password" id="${id}" autocomplete="${auto}"></label>`;
+const numero = (id, t) => `<label class="campo"><span class="campo__label">${t}</span><input type="password" id="${id}" inputmode="numeric" maxlength="6" autocomplete="off"></label>`;
+const DLG = {
+  contrasena: () => caja('Cambiar contraseña', `${clave('c0', 'Contraseña actual', 'current-password')}${clave('c1', 'Contraseña nueva', 'new-password')}${clave('c2', 'Repite la nueva', 'new-password')}${tog('Mostrar contraseñas', false, 'data-mostrar')}
+    <ul class="reglas"><li data-regla="largo">8 caracteres o más</li><li data-regla="usuario">Sin tu usuario</li><li data-regla="igual">Las dos iguales</li></ul>${actos('Guardar contraseña')}`),
+  pin: () => caja('Cambiar PIN', `${clave('c0', 'Tu contraseña', 'current-password')}<div class="dos">${numero('c1', 'PIN nuevo')}${numero('c2', 'Repite el PIN')}</div><ul class="reglas"><li data-regla="largo">6 números</li><li data-regla="facil">Sin números seguidos ni repetidos</li><li data-regla="igual">Los dos iguales</li></ul>${actos('Guardar PIN')}`),
+  celular: () => caja('Cambiar de celular', `<p>Escribe el código que ves en tu celular actual.</p><label class="campo"><span class="campo__label">Código de 6 números</span><input type="text" id="c0" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label><p class="campo__ayuda">Si ya no lo tienes, pide ayuda al administrador.</p>${actos('Continuar')}`),
+};
+const facil = (v) => /^(\d)\1+$/.test(v) || '01234567890'.includes(v) || '09876543210'.includes(v);
+const REGLAS = {
+  contrasena: (a, b) => ({ largo: a.length >= 8, usuario: a !== '' && !norm(a).includes(YO.u), igual: a !== '' && a === b }),
+  pin: (a, b) => ({ largo: /^\d{6}$/.test(a), facil: /^\d{6}$/.test(a) && !facil(a), igual: a !== '' && a === b }),
+  celular: () => ({ codigo: /^\d{6}$/.test($('#c0').value) }),
+};
+function abrir(id) {
+  mostrarDialogo(DLG[id](), id === 'celular' ? () => { location.href = 'web-acceso.html?vista=mfa-configurar'; } : null);
+  const revisar = () => {
+    const ok = REGLAS[id]($('#c1')?.value, $('#c2')?.value);
+    $$('[data-regla]').forEach((li) => li.classList.toggle('ok', ok[li.dataset.regla]));
+    $('[data-ok]').disabled = !$('#c0').value || !Object.values(ok).every(Boolean);
+  };
+  $$('#dlg .campo input').forEach((i) => i.addEventListener('input', revisar));
+  $('[data-mostrar]')?.addEventListener('change', (e) => $$('#c0, #c1, #c2').forEach((i) => { i.type = e.target.checked ? 'text' : 'password'; }));
+  revisar();
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.abrir) abrir(b.dataset.abrir);
+  if (b.dataset.cerrarSes) { ses.splice(b.dataset.cerrarSes, 1); pintarSesiones(); }
+});
+if (cfg.dlg) abrir(cfg.dlg);
+</script>
+</body>
+</html>
