@@ -12,9 +12,10 @@ function Test-Motor {
     return ($LASTEXITCODE -eq 0)
 }
 function Start-Motor {
-    if (Test-Motor) { return }
-    # WSL se apaga si no hay un proceso abierto; este lo mantiene encendido
-    Start-Process wsl.exe -ArgumentList "-d $distro -u root --exec sleep infinity" -WindowStyle Hidden
+    # WSL se apaga si no hay un proceso abierto; este lo mantiene encendido, aunque Docker ya responda
+    $vivo = Get-CimInstance Win32_Process -Filter "Name='wsl.exe'" | Where-Object { $_.CommandLine -like "*$distro*sleep infinity*" }
+    if ($vivo -and (Test-Motor)) { return }
+    if (-not $vivo) { Start-Process wsl.exe -ArgumentList "-d $distro -u root --exec sleep infinity" -WindowStyle Hidden }
     foreach ($i in 1..30) { Start-Sleep 2; if (Test-Motor) { return } }
     Write-Host 'ERROR: Docker no respondio en 60 segundos'; exit 1
 }
