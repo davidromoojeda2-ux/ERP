@@ -61,14 +61,22 @@ Se decide:
      | `/mobile/**` | App | `Bearer` con JWT (`oauth2ResourceServer`) y, en cada llamada, la firma del dispositivo registrado (`X-Device-Signature`); sin sesión ni cookies, y por eso sin CSRF |
      | `/sync/**` | Dispositivo registrado | Firma del dispositivo (precisión 3) |
      | `/webhooks/**` | Meta y TikTok | Firma de cada proveedor (ADR-016) |
-     | Todo lo demás | Nadie | Se niega, salvo el chequeo de salud interno. Sin esta última cadena, Spring Security deja sin proteger lo que no coincide con ninguna |
+     | Todo lo demás | Nadie | Se niega, salvo el chequeo de salud interno (control 2) |
 
      `contract-designer` fija los prefijos en `contracts/`; las propuestas de `specs/` sin prefijo lo reciben al pasar ahí.
-   - **Qué se valida:** firma, emisor (`iss`), vigencia (`exp` y `nbf`, con 60 s de tolerancia) y destinatario (`aud` = `techstore-mobile-api`). Ni Keycloak agrega ese `aud` ni Spring lo comprueba por defecto, así que hacen falta las dos partes: en el realm, un client scope con el mapper *Audience*, asignado por defecto al cliente de la app; en el backend, `spring.security.oauth2.resourceserver.jwt.audiences`.
+   - **Qué se valida:** firma, emisor (`iss`), vigencia (`exp` y `nbf`, con 60 s de tolerancia) y destinatario (`aud` = `techstore-mobile-api`). Ni Keycloak agrega ese `aud` ni Spring lo comprueba por defecto (control 1).
    - **Qué se toma del token:** solo el usuario (`sub`). Los roles y scopes de Keycloak no dan permisos: con `sub` se arma el mismo `AuthorizationContext` que usa la web, y el `PermissionEvaluator` es uno solo para ambas (ADR-014).
    - **Cierre de sesión (RF-SEC-11):** un token ya emitido puede valer hasta 5 min, más la tolerancia. Los dos casos del requisito no esperan ese plazo: el dispositivo perdido se revoca y recibe `401` al instante, y el usuario desactivado en `identity` se rechaza en 60 s como máximo, la vida del `AuthorizationContext`.
    - **Integraciones (RF-SEC-12, Sprint 10):** tendrán su propia cadena y su propio `aud`; su token no sirve en `/mobile/**`.
-   - **Pruebas que el plan de CU-08 lleva a tareas:** responden `401` un token vencido, de otro emisor, sin `aud` o con otro `aud`, un ID token, la cookie web en `/mobile/**` y un `Bearer` en `/api/**`; una ruta sin cadena propia se niega.
+   - **Control 1, destinatario del token.** Sin él, un token emitido para otro servicio entra en la API móvil.
+     - Backend: un bean `OAuth2TokenValidator<Jwt>` con `new JwtAudienceValidator("techstore-mobile-api")`. Spring Boot lo suma a sus validaciones. Va en el código y no en la configuración, porque el valor es el mismo en todos los entornos y así ninguno puede olvidarlo.
+     - Keycloak: el export del realm en `infra/keycloak/` lleva un client scope con el mapper *Audience*, asignado por defecto al cliente de la app. Si falta, la app no entra: el error se nota y no abre ningún acceso.
+   - **Control 2, cadena final.** Sin ella, Spring Security no protege una ruta que no coincide con ninguna cadena.
+     - La última cadena no lleva `securityMatcher`, permite `/health` y termina en `anyRequest().denyAll()`.
+     - También permite el despacho interno de errores (`dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()`). Sin eso, los `404` y `500` de las API llegan como `403`. Pedir `/error` directamente sigue negado.
+     - Una prueba recorre todas las rutas del backend (`RequestMappingHandlerMapping`) y falla si alguna queda fuera de los prefijos de la tabla.
+   - **Pruebas obligatorias en CI desde la primera cadena** (Sprint 2; el plan de CU-08 las lleva a tareas). Responden `401`: un token vencido, de otro emisor, sin `aud` o con otro `aud`, un ID token, la cookie web en `/mobile/**` y un `Bearer` en `/api/**`. Además: una ruta sin cadena propia se niega con cualquier credencial, el inventario de rutas está completo y un token emitido por un Keycloak real (Testcontainers) con el realm del repositorio entra.
+   - **Comprobado el 2026-12-07** en un proyecto de prueba descartable con Spring Boot 4.2.0 y un emisor de tokens simulado: con los valores por defecto entraban el token sin `aud`, el de otro servicio y la ruta olvidada; con los dos controles se rechazan. Falta la prueba con un Keycloak real, que llega con el realm.
 
 ## Consecuencias
 - Más fácil: login, MFA y bloqueo sin construirlos; cerrar todas las sesiones de un usuario desde un solo lugar; cumplir ASVS en la web sin tokens en el navegador.
