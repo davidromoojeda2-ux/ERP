@@ -50,5 +50,9 @@ Thumbs.db
 desktop.ini
 *.log
 
+# Repositorios aparte clonados dentro de esta carpeta (ADR-019)
+/web/
+/mobile/
+
 # Claude Code: worktrees locales
 .claude/worktrees/

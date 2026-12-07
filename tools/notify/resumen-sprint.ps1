@@ -5,7 +5,7 @@
 .DESCRIPTION
   Calcula el sprint por fecha (Sprint 1 empieza el lunes 04/01/2027; sprints de 14 días que cierran en viernes,
   §7.2 de docs/01-especificacion-tecnica.md), lee su objetivo de la especificación y resume los commits y etiquetas
-  de git desde el inicio del sprint. Envía con slack-notify.ps1 (webhook en TECHSTORE_SLACK_WEBHOOK_URL).
+  de git desde el inicio del sprint, en la base y en los repositorios web/ y mobile/ si están clonados (ADR-019). Envía con slack-notify.ps1 (webhook en TECHSTORE_SLACK_WEBHOOK_URL).
   Lo ejecuta la tarea programada "TechStore - resumen de sprint" cada dos viernes a las 17:00.
 
 .EXAMPLE
@@ -60,12 +60,20 @@ if ($Sprint -eq 0) {
 }
 
 $git = Get-Git
-$argsLog = @('-C', $root, 'log', '--no-merges', '--pretty=format:%s')
+# Sin su propio .git, git leería la base otra vez y contaría doble.
+$repos = @([pscustomobject]@{ Ruta = $root; Prefijo = '' })
+foreach ($nombre in 'web', 'mobile') {
+    $ruta = Join-Path $root $nombre
+    if (Test-Path (Join-Path $ruta '.git')) { $repos += [pscustomobject]@{ Ruta = $ruta; Prefijo = "$nombre " } }
+}
+$argsLog = @('log', '--no-merges', '--pretty=format:%ct %s')
 if ($desde) {
     $argsLog += "--since=$($desde.ToString('yyyy-MM-dd')) 00:00"
     $argsLog += "--until=$($hasta.AddDays(2).ToString('yyyy-MM-dd')) 23:59"
 }
-$commits = @(& $git @argsLog 2>$null | Where-Object { $_ })
+# Del más reciente al más antiguo entre los tres repositorios.
+$registros = @(foreach ($repo in $repos) { & $git -C $repo.Ruta @argsLog 2>$null | Where-Object { $_ } })
+$commits = @($registros | Sort-Object { [long]($_ -split ' ', 2)[0] } -Descending | ForEach-Object { ($_ -split ' ', 2)[1] })
 
 $tipos = [ordered]@{}
 foreach ($c in $commits) {
@@ -74,10 +82,12 @@ foreach ($c in $commits) {
 }
 $desglose = ($tipos.GetEnumerator() | ForEach-Object { "$($_.Key) $($_.Value)" }) -join ', '
 
-$argsTag = @('-C', $root, 'for-each-ref', 'refs/tags', '--format=%(refname:short)|%(creatordate:short)')
-$etiquetas = @(& $git @argsTag 2>$null | Where-Object { $_ } | ForEach-Object {
-    $p = $_.Split('|')
-    if (-not $desde -or ([datetime]$p[1] -ge $desde -and [datetime]$p[1] -le $hasta.AddDays(2))) { $p[0] }
+$argsTag = @('for-each-ref', 'refs/tags', '--format=%(refname:short)|%(creatordate:short)')
+$etiquetas = @(foreach ($repo in $repos) {
+    & $git -C $repo.Ruta @argsTag 2>$null | Where-Object { $_ } | ForEach-Object {
+        $p = $_.Split('|')
+        if (-not $desde -or ([datetime]$p[1] -ge $desde -and [datetime]$p[1] -le $hasta.AddDays(2))) { $repo.Prefijo + $p[0] }
+    }
 })
 
 $destacados = @($commits | Where-Object { $_ -match '^(feat|fix)' } | Select-Object -First 8)
