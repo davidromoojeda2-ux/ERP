@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>Web, Bandeja de leads (v2)</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="admin.css">
+<link rel="stylesheet" href="catalogo.css">
+<link rel="stylesheet" href="leads.css">
+<!--
+  Prototipo de RF-MKT-11 (lista en el Sprint 3, respuesta en el 7) con lo que muestra de RF-MKT-08, 09, 10, 13 y 18 a 20 (adelantos en el 11). CU-20, CU-21 y CU-23.
+  Elemento propio: la regla de tiempo, que aquí mide los minutos que quedan para responder.
+  Primero va quien ya separó y luego a quien le queda menos tiempo. El vendedor ve solo sus leads; la supervisora, los de su sucursal.
+  Segunda versión, tras la revisión del negocio del 2026-12-07: menos columnas, más color y dibujos, adelantos con una pregunta a la vez,
+  minutos configurables por tienda (15 y 5 por defecto) y el equipo sigue guardado si el cliente ya pagó y nadie lo confirmó en 2 horas (RN-36).
+  Aprobado el 2026-12-07. La supervisora o marketing pueden pasar a un vendedor un lead que sigue con el bot (RF-MKT-09). Nadie confirma el adelanto de su propio lead (RN-37).
+-->
+<script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+</head>
+<body>
+<div class="screen screen--web">
+  <nav class="rail" id="riel" aria-label="Módulos"></nav>
+
+  <main class="main">
+    <section class="pane pane--lista" aria-label="Leads">
+      <header class="head"><h1 id="l-titulo">Leads</h1>
+        <label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--tinta)" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="sr">Buscar lead</span><input id="q" type="search" placeholder="Escribe nombre, teléfono o producto" autocomplete="off"></label>
+        <a class="btn btn--sec" id="minutos">Minutos</a><button class="btn btn--sec" type="button" id="exportar">Exportar</button>
+      </header>
+      <nav class="tabs" aria-label="Grupos de leads"><span id="tabs"></span><span class="tabs__f"><label class="sel" id="suc"><span class="sr">Sucursal</span><select id="f-suc"></select></label><button class="btn btn--sec btn--sm" type="button" id="filtrar">Filtrar</button></span></nav>
+      <div class="avisos" id="avisos"></div>
+      <div class="body" id="l-cuerpo">
+        <section class="table t-lead" aria-label="Lista de leads"><div class="table__row table__row--head" id="cab"></div><div id="filas"></div></section>
+        <aside class="side" id="ficha" aria-label="Lead seleccionado"></aside>
+      </div>
+      <div class="body" id="a-cuerpo" hidden>
+        <section class="table t-adel" aria-label="Adelantos por confirmar"><div id="a-filas"></div></section>
+        <section class="a-captura" id="a-captura" aria-label="Captura del pago"></section>
+        <aside class="side side--adel" id="a-ficha" aria-label="Adelanto seleccionado"></aside>
+      </div>
+      <div class="nada nada--placa" id="l-nada" hidden></div>
+      <footer class="foot" id="pie"></footer>
+    </section>
+
+    <section class="pane pane--lead" aria-label="Conversación">
+      <div class="crumb"><a id="volver">Leads</a><span>/</span><span id="miga"></span></div>
+      <header class="head"><h1 id="c-n"></h1><span id="c-est"></span><div class="head__acts" id="c-acc"></div></header>
+      <div class="body">
+        <section class="chat" aria-label="Mensajes"><div class="charla" id="charla" tabindex="0" aria-live="polite"></div><div class="turno" id="turno"></div></section>
+        <aside class="side" id="c-ficha" aria-label="Datos del lead"></aside>
+      </div>
+    </section>
+
+    <section class="pane pane--tiempos" aria-label="Minutos para responder">
+      <div class="crumb"><a id="t-volver">Leads</a><span>/</span><span>Minutos</span></div>
+      <header class="head"><h1>Minutos para responder</h1></header>
+      <div class="avisos" id="t-avisos"></div>
+      <div class="tiempos" id="t-cuerpo"></div>
+      <footer class="foot foot--guarda"><span id="t-estado" role="status"></span><label><span class="sr">Motivo, opcional</span><input id="t-motivo" type="text" maxlength="300" placeholder="Motivo (opcional)"></label><button class="btn btn--sec" type="button" id="t-descartar">Descartar</button><button class="btn btn--pri" type="button" id="t-guardar">Guardar minutos</button></footer>
+    </section>
+  </main>
+
+  <div class="scrim" id="dlg" hidden></div>
+</div>
+
+<nav class="proto" aria-label="Vistas del prototipo"><b>Vistas del prototipo (RF-MKT-11, Sprints 3 a 11)</b><div id="proto-links"></div></nav>
+
+<script src="admin.js"></script>
+<script src="catalogo-datos.js"></script>
+<script src="catalogo-dibujos.js"></script>
+<script src="leads-datos.js"></script>
+<script src="leads.js"></script>
+</body>
+</html>

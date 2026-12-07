@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 2.1 (reemplaza la dirección visual v1; en 2.1, colores de placa y dibujos por categoría) |
+| Versión | 2.2 (reemplaza la dirección visual v1; en 2.1, colores de placa y dibujos por categoría; en 2.2, colores de canal y termómetro del interés) |
 | Fecha | 3 de diciembre de 2026 |
 | Prototipos | `prototipos-v2/` (enlaces de Figma en `docs/README.md`) |
 | Documentos relacionados | `01-especificacion-tecnica.md`, `02-diseno-sistema.md` §8 (app) y §9 (web) |
@@ -34,6 +34,8 @@ El vocabulario sale de lo que hay físicamente en la tienda: la **placa verde de
 | Placa violeta | `#68478D` | Categoría Audio |
 
 Las placas de circuito también se fabrican en otros colores: cada categoría principal lleva uno (Celulares usa Máscara). Solo identifican la categoría, siempre con su dibujo y su nombre, y nunca indican un estado.
+
+**Leads (2.2, `web-leads.html`):** cada canal lleva el color con que la gente lo reconoce, siempre con su dibujo: WhatsApp `#1B7F45`, Messenger `#2563C9`, Instagram `#B32C77`, TikTok `#1A2421` y formulario `#55605B`. El interés se lee en un termómetro, siempre con su palabra: caliente `#B4471F`, tibio `#94661A` y frío `#2D5BA6`. En una conversación, el cliente va en cobalto, el vendedor en máscara y el bot en antiestática con su dibujo.
 
 **Tipografía:** una sola familia, **Barlow** (de origen en la señalética vial californiana, legible a distancia). Se usa en dos anchos:
 - **Barlow Semi Condensed** (SemiBold/Bold) para números, IMEI, precios, títulos y días restantes; cabe más dígitos en poco ancho.

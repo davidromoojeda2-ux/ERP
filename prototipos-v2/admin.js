@@ -20,7 +20,7 @@ const MODULOS = [
   { id: 'clientes', n: 'Clientes', a: 'ver crear editar eliminar exportar', p: {} },
   { id: 'garantias', n: 'Garantías', a: 'ver imprimir', p: { reclamo: 'Registrar reclamo', rma: 'Devolver al proveedor' } },
   { id: 'servicio', n: 'Servicio técnico', a: 'ver crear editar anular imprimir', p: {} },
-  { id: 'marketing', n: 'Marketing', a: 'ver crear editar eliminar exportar', mfa: ['exportar', 'bot', 'remarketing', 'audiencias'], p: { atender: 'Atender leads', repartir: 'Repartir leads', bot: 'Configurar el bot', remarketing: 'Enviar remarketing', audiencias: 'Enviar listas a Meta y TikTok' } },
+  { id: 'marketing', n: 'Marketing', a: 'ver crear editar eliminar exportar', mfa: ['exportar', 'bot', 'remarketing', 'audiencias'], p: { atender: 'Atender leads', repartir: 'Repartir leads', tiempos: 'Cambiar minutos de respuesta', bot: 'Configurar el bot', remarketing: 'Enviar remarketing', audiencias: 'Enviar listas a Meta y TikTok' } },
   { id: 'reportes', n: 'Reportes', a: 'ver exportar imprimir', p: { proyecciones: 'Ver proyecciones' } },
   { id: 'finanzas', n: 'Finanzas', a: 'ver crear editar anular aprobar exportar imprimir', mfa: 'todo', p: {} },
   { id: 'personal', n: 'Personal y remuneraciones', a: 'ver crear editar aprobar exportar imprimir', mfa: 'todo', p: { preparar: 'Preparar la liquidación' } },
@@ -37,7 +37,7 @@ const sensible = (m, a) => m.mfa === 'todo' || (m.mfa || []).includes(a);
 
 // Un perfil es un conjunto de "modulo.accion"
 const permisos = (def) => new Set(Object.entries(def).flatMap(([id, t]) => (t === '*' ? todas(MOD[id]) : t.split(' ')).map((a) => `${id}.${a}`)));
-const SUPERVISOR = { inventario: 'ver avisos', ventas: 'ver anular imprimir autorizar separar desbloquear conflictos comisiones', cajas: 'ver imprimir abrir cerrar', clientes: 'ver', garantias: 'ver', marketing: 'ver repartir' };
+const SUPERVISOR = { inventario: 'ver avisos', ventas: 'ver anular imprimir autorizar desbloquear conflictos comisiones', cajas: 'ver imprimir abrir cerrar', clientes: 'ver', garantias: 'ver', marketing: 'ver repartir' };
 const PERFILES = [
   { id: 'admin', n: 'Administrador', d: 'Usuarios, perfiles, equipos, ajustes y catálogo', def: { catalogo: '*', usuarios: '*', perfiles: '*', dispositivos: '*', configuracion: '*' } },
   { id: 'gerente', n: 'Gerente', d: 'Aprueba y ve los números de la empresa', lim: [30, 20000, 20000, 50000], def: { inventario: 'ver aprobar', compras: 'ver aprobar', ventas: 'ver autorizar vendedor comisiones', reportes: '*', personal: 'ver aprobar' } },
@@ -50,7 +50,7 @@ const PERFILES = [
   { id: 'contador', n: 'Contador', d: 'Finanzas y exportación contable', def: { finanzas: '*', reportes: 'ver exportar', personal: 'ver exportar' } },
   { id: 'rrhh', n: 'Recursos humanos', d: 'Colaboradores, esquemas y liquidación', def: { personal: 'ver crear editar exportar preparar' } },
   { id: 'auditor', n: 'Auditor', d: 'Consulta la auditoría y los reportes', def: { auditoria: '*', reportes: 'ver' } },
-  { id: 'marketing', n: 'Marketing', d: 'Campañas, leads y remarketing', def: { marketing: '*' } },
+  { id: 'marketing', n: 'Marketing', d: 'Campañas, leads y remarketing', def: { marketing: 'ver crear editar eliminar exportar repartir tiempos bot remarketing audiencias' } },
   { id: 'jefe', n: 'Jefe de tienda', d: 'Supervisor que además registra ajustes', propio: 'Elena Paredes', lim: [15, 5000, 5000, 0], def: { ...SUPERVISOR, clientes: 'ver crear editar eliminar', inventario: 'ver crear avisos', reportes: 'ver' } },
   { id: 'cajamir', n: 'Caja de apoyo Miraflores', d: 'Cierra caja y confirma separaciones', propio: 'Ana Torres', def: { ventas: 'ver separar', cajas: 'ver cerrar' } },
   { id: 'practicante', n: 'Practicante de ventas', d: 'Solo consulta, campaña de verano', propio: 'Elena Paredes', inactivo: true, def: { ventas: 'ver', clientes: 'ver' } },
@@ -106,7 +106,7 @@ const HISTORIAL = [
 ];
 
 // Riel: solo los módulos con permiso (RN-23)
-const DESTINOS = { catalogo: 'web-catalogo.html', usuarios: 'web-usuarios.html', perfiles: 'web-perfiles.html', dispositivos: 'web-usuarios.html?vista=dispositivos' };
+const DESTINOS = { catalogo: 'web-catalogo.html', marketing: 'web-leads.html', usuarios: 'web-usuarios.html', perfiles: 'web-perfiles.html', dispositivos: 'web-usuarios.html?vista=dispositivos' };
 const itemsRiel = (perms, activo, conEnlace = true) => {
   const item = (m) => { const c = `rail__item${m.grupo ? ' rail__item--sub' : ''}${m.id === activo ? ' rail__item--on' : ''}`; return conEnlace ? (DESTINOS[m.id] ? `<a class="${c}" href="${DESTINOS[m.id]}">${m.n}</a>` : `<div class="${c}">${m.n}</div>`) : `<button class="${c}" type="button" data-mod="${m.id}">${m.n}</button>`; };
   const ms = modulosDe(perms), adm = ms.filter((m) => m.grupo);
