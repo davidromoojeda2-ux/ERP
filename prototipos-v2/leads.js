@@ -215,7 +215,7 @@ const DIALOGOS = {
       if (L) { suceso(`${YO.n} pasó el lead a ${l.vend}`); pintarLead(); } else { aviso(`${l.n} pasó a ${l.vend}.`); pintarLista(); }
     });
   },
-  devolver() { mostrarDialogo(caja('¿Devolver al bot?', `<p>El bot volverá a responderle a ${primero(L)}.</p>${actos('Devolver al bot')}`), () => { suceso(`${YO.n} devolvió la conversación al bot`); L.est = 'EN_CONVERSACION'; L.vend = ''; pintarLead(); }); },
+  devolver() { mostrarDialogo(caja('¿Devolver al bot?', `<p>El bot volverá a responderle a ${primero(L)}.</p>${actos('Devolver al bot')}`), () => { suceso(`${YO.n} devolvió la conversación al bot`); L.est = 'EN_CONVERSACION'; L.antes = L.vend; L.vend = ''; pintarLead(); }); },
   cerrar() {
     mostrarDialogo(caja(`¿Por qué no compró ${primero(L)}?`, `${opciones('mot', MOTIVOS.map((m) => [m, m]))}<label class="campo" id="otro" hidden><span class="campo__label">Cuéntanos cuál</span><input type="text" maxlength="300" id="otro-t"></label>${actos('Cerrar lead')}`),
       () => { const m = elegido('mot'); L.est = 'PERDIDO'; L.espera = null; L.fin = ['08/03', m === 'Otro motivo' ? esc($('#otro-t').value.trim()) : m]; suceso(`${YO.n} cerró el lead`); pintarLead(); });
