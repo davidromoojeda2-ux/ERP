@@ -17,6 +17,7 @@ import os
 import re
 import sys
 import threading
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
@@ -87,6 +88,13 @@ VISTAS_ACCESO = {
         "autorizar", "pin-incorrecto", "limite-insuficiente", "autorizado", "contingencia")),
 }
 PANTALLAS.update({f"{a}?vista={v}": tam for a, (tam, vistas) in VISTAS_ACCESO.items() for v in vistas})
+
+VISTAS_CATALOGO = (
+    "lista", "lista-sin-resultados", "lista-vacia", "lista-consulta", "desactivar", "nuevo", "editar", "editar-variantes",
+    "editar-errores", "editar-precios", "editar-garantia", "editar-fotos", "editar-conflicto", "eliminar", "precios",
+    "precios-cambio", "precios-sin-cambio", "precios-lista", "categorias", "categoria-nueva", "marcas", "garantias",
+    "garantia-editar", "importar", "importar-revision", "importar-listo")
+PANTALLAS.update({f"web-catalogo.html?vista={v}": (1440, 900) for v in VISTAS_CATALOGO})
 
 # Acciones de campaña por estado para un perfil con todos los permisos campaign:* (data-model.md, transiciones)
 ACCIONES_CAMPANA = {
@@ -406,6 +414,89 @@ def verificar_mi_cuenta(page, vista, fallas):
         page.fill(campo, "")
 
 
+def verificar_catalogo(page, fallas):
+    """Catálogo (RF-CAT-01 a 09): etiqueta, códigos de barras, precios en dólares, garantías, importación y solo consulta."""
+    if "web-catalogo.html" not in page.url:
+        return
+    vista = page.locator(".screen").get_attribute("data-vista")
+    if vista != parse_qs(urlsplit(page.url).query)["vista"][0]:
+        fallas.append(f"se abrió la vista {vista}")
+    fallas += [f"contenido cortado en {c}" for c in page.evaluate(
+        """() => [...document.querySelectorAll('.screen .side, .screen .table, .screen .det, .screen .arbol, .screen .lado, .screen .nada')]
+        .filter((el) => el.offsetParent && (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1)).map((el) => el.className)""")]
+    chicos = page.evaluate("""() => [...document.querySelectorAll('.main *, #dlg *')].filter((el) => el.offsetParent && !el.closest('.sr')
+        && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(el).fontSize) < 15)
+        .map((el) => el.textContent.trim())""")
+    fallas += [f"texto de menos de 15 px: «{t}»" for t in chicos[:5]]
+    textos = page.locator(".screen").inner_text()
+    if TECNICAS.search(textos) or re.search(r"\b(SKU|EAN|undefined|NaN|null)\b", textos):
+        fallas.append("usa palabras técnicas o un dato sin valor")
+    for etiqueta in page.locator("[data-etiqueta]:visible").all():
+        codigo = etiqueta.locator(".etq__c span").first.inner_text()
+        publico = page.evaluate("(c) => [...(cfg.pane === 'editar' ? D.v : []), ...PRODUCTOS.flatMap((p) => p.v)].find((v) => v.sku === c)?.pub", codigo)
+        if codigo and round(soles(etiqueta.locator(".etq__p").inner_text()) * 100) != publico:
+            fallas.append(f"la etiqueta de {codigo} no muestra el precio Público (RF-CAT-05)")
+    if vista == "lista":
+        malos = [e for e in page.evaluate("() => PRODUCTOS.flatMap((p) => p.v.map((v) => v.ean))")
+                 if len(e) != 13 or sum(int(d) * (3 if i % 2 else 1) for i, d in enumerate(e)) % 10]
+        if malos:
+            fallas.append(f"códigos de barras con dígito de control incorrecto: {malos}")
+        for texto, esperado in (("2001000316762", "IP15-256-AZ"), ("IP15-256-NG", "IP15-256-NG"), ("iphone azul", "IP15-128-AZ")):
+            page.fill("#q", texto)
+            if page.locator("#filas .fila").count() != 1 or esperado not in page.locator("#filas").inner_text():
+                fallas.append(f"buscar «{texto}» no encuentra solo {esperado} (RF-CAT-08)")
+        page.fill("#q", "")
+        for producto, meses in (("ta800", 6), ("magsafe", 12), ("a55", 12), ("cable", 3), ("go4", 6)):
+            tienda = page.evaluate("(id) => garantiaDe(PRODUCTOS.find((p) => p.id === id)).tienda", producto)
+            if tienda != meses:
+                fallas.append(f"garantía de {producto}: {tienda} meses, se esperan {meses} (producto, marca, categoría)")
+        page.locator('[data-activo="ip15"]').click()
+        if not page.locator('[data-activo="ip15"]').is_checked() or not page.locator("#dlg").is_visible():
+            fallas.append("un producto se desactiva sin confirmar")
+        else:
+            page.locator("#dlg [data-cerrar]").click()
+    if vista == "lista-consulta":
+        editar = page.locator(".main .tog:visible:not(#f-ina), .main [data-editar]:visible, .main [data-ficha]:visible, .main .btn--pri:visible").count()
+        if editar or page.locator(".pane--lista .tabs a").all_inner_texts() != ["Productos"]:
+            fallas.append("quien solo consulta ve controles para editar (RN-23)")
+    if vista == "editar":
+        if page.locator("#guardar").is_enabled():
+            fallas.append("se puede guardar sin cambios")
+        page.locator('[data-parte="variantes"]').click()
+        azul = page.locator('[data-eje="color"][data-val="Azul"]')
+        azul.uncheck()
+        if page.locator("[data-var]").count() != 4 or page.locator("[data-va]:checked").count() != 2:
+            fallas.append("quitar un color debe apagar sus variantes, no borrarlas (RN-27)")
+        azul.check()
+        if page.locator("[data-va]:checked").count() != 4 or page.locator("#cambios").inner_text() != "Sin cambios":
+            fallas.append("volver a encender un color no devuelve sus variantes")
+        page.locator('[data-parte="precios"]').click()
+        page.fill('[data-v="0.pub"]', "3 450.50")
+        if soles(page.locator(".etq__p").inner_text()) != 3450.5:
+            fallas.append("la etiqueta no cambia al escribir el precio")
+        page.locator("#descartar").click()
+        page.locator('[data-parte="datos"]').click()
+    if vista == "editar-errores" and (page.locator("#det .error:visible").count() != 3 or page.locator("#guardar").is_enabled()):
+        fallas.append("los códigos repetidos o inválidos deben avisar junto al campo e impedir guardar (RNF-29)")
+    if vista == "precios":
+        cambio = Decimal(page.evaluate("() => CAMBIO")) / 1000
+        for campo in page.locator('[data-pre$=".may"]').all():
+            dolares = Decimal(re.sub(r"\s", "", campo.input_value()))
+            esperado = (dolares * cambio * Decimal("1.18")).quantize(Decimal("0.01"), ROUND_HALF_UP)
+            visto = campo.evaluate("(el) => el.nextElementSibling.textContent")
+            if Decimal(re.sub(r"[^\d.]", "", visto)) != esperado:
+                fallas.append(f"US$ {dolares} a {cambio} con IGV es S/ {esperado}, se muestra {visto} (RN-12)")
+        campo = page.locator('[data-pre="0.pub"]')
+        for valor, vale in (("3 550.00", True), ("caro", False), ("0", False), ("3 599.00", False)):
+            campo.fill(valor)
+            if page.locator("#p-guardar").is_enabled() != vale:
+                fallas.append(f"precio «{valor}»: se espera {'poder' if vale else 'no poder'} guardar")
+    if vista == "importar-revision":
+        listos, mal = (int(n) for n in re.findall(r"\d+", page.locator("#imp h2").inner_text()))
+        if listos + mal != page.evaluate("() => TOTAL") or page.locator("[data-mal]").count() != mal:
+            fallas.append(f"importar: {listos} listos y {mal} por corregir no suman el total o faltan filas (RF-CAT-09)")
+
+
 def nombre_captura(archivo: str) -> str:
     """web-campanas.html?vista=detalle → web-campanas--detalle.png"""
     base, _, consulta = archivo.partition("?")
@@ -468,6 +559,7 @@ def main() -> int:
             verificar_campanas(page, fallas)
             verificar_stock(page, fallas)
             verificar_acceso(page, fallas)
+            verificar_catalogo(page, fallas)
 
             page.locator(".screen").screenshot(path=str(CAPTURAS / nombre_captura(archivo)))
             page.close()

@@ -106,13 +106,13 @@ const HISTORIAL = [
 ];
 
 // Riel: solo los módulos con permiso (RN-23)
-const DESTINOS = { usuarios: 'web-usuarios.html', perfiles: 'web-perfiles.html', dispositivos: 'web-usuarios.html?vista=dispositivos' };
+const DESTINOS = { catalogo: 'web-catalogo.html', usuarios: 'web-usuarios.html', perfiles: 'web-perfiles.html', dispositivos: 'web-usuarios.html?vista=dispositivos' };
 const itemsRiel = (perms, activo, conEnlace = true) => {
   const item = (m) => { const c = `rail__item${m.grupo ? ' rail__item--sub' : ''}${m.id === activo ? ' rail__item--on' : ''}`; return conEnlace ? (DESTINOS[m.id] ? `<a class="${c}" href="${DESTINOS[m.id]}">${m.n}</a>` : `<div class="${c}">${m.n}</div>`) : `<button class="${c}" type="button" data-mod="${m.id}">${m.n}</button>`; };
   const ms = modulosDe(perms), adm = ms.filter((m) => m.grupo);
   return `<div class="rail__item">Inicio</div>${ms.filter((m) => !m.grupo).map(item).join('')}${adm.length ? `<div class="rail__group">Administración</div>${adm.map(item).join('')}` : ''}`;
 };
-const riel = (x, cargo, activo) => `<div class="rail__brand"><b>TechStore</b><span>${x.asig[0][1] === '*' ? 'Todas las sucursales' : `Sucursal ${SUCURSALES[x.asig[0][1]]}`}</span></div>${itemsRiel(permsDe(x), activo)}
+const riel = (x, cargo, activo, perms = permsDe(x)) => `<div class="rail__brand"><b>TechStore</b><span>${x.asig[0][1] === '*' ? 'Todas las sucursales' : x.asig[0][1].includes(' ') ? lista(x.asig[0][1].split(' ').map((s) => SUCURSALES[s])) : `Sucursal ${SUCURSALES[x.asig[0][1]]}`}</span></div>${itemsRiel(perms, activo)}
   <div class="rail__who"><b>${x.n}</b><span>${cargo}</span><a class="rail__salir" href="web-mi-cuenta.html?usuario=${x.u}">Mi cuenta</a><a class="rail__salir" href="web-acceso.html">Cerrar sesión</a></div>`;
 
 // Piezas de diálogo
