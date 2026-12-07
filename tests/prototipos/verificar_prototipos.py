@@ -68,6 +68,25 @@ VISTAS_STOCK = (
 )
 PANTALLAS.update({f"web-stock-minimo.html?vista={v}": (1440, 900) for v in VISTAS_STOCK})
 
+# Acceso, usuarios, perfiles y autorizaciones (CU-08, CU-09 y CU-19), con ?vista=
+VISTAS_ACCESO = {
+    "web-acceso.html": ((1440, 900), (
+        "login", "login-error", "login-bloqueado", "recuperar", "recuperar-enviado", "contrasena-nueva",
+        "mfa-configurar", "mfa-codigo", "mfa-error", "sesion-vencida", "sin-acceso", "sin-perfil")),
+    "web-perfiles.html": ((1440, 900), (
+        "lista", "nuevo", "editar", "editar-separacion", "editar-sensible", "editar-conflicto", "editar-rechazo",
+        "editar-designada", "resumen", "desactivar", "comparar", "designados", "designar")),
+    "web-usuarios.html": ((1440, 900), (
+        "usuarios", "usuario-bloqueado", "usuario-nuevo", "usuario-creado", "usuario-asignar", "usuario-mfa",
+        "usuario-baja", "dispositivos", "dispositivo-nuevo", "dispositivo-codigo", "dispositivo-revocar")),
+    "app-acceso.html": ((412, 915), (
+        "registrar", "registrar-error", "por-aprobar", "inicio", "login", "crear-pin", "crear-pin-error",
+        "pin-bloqueado", "revocado")),
+    "pos-autorizacion.html": ((1280, 800), (
+        "autorizar", "pin-incorrecto", "limite-insuficiente", "autorizado", "contingencia")),
+}
+PANTALLAS.update({f"{a}?vista={v}": tam for a, (tam, vistas) in VISTAS_ACCESO.items() for v in vistas})
+
 # Acciones de campaña por estado para un perfil con todos los permisos campaign:* (data-model.md, transiciones)
 ACCIONES_CAMPANA = {
     "BORRADOR": {"ACTIVATE", "EDIT", "DELETE"},
@@ -245,6 +264,69 @@ def verificar_stock(page, fallas):
                 fallas.append(f"fila con último movimiento {fila.get_attribute('data-ultimo')}: {fila.get_attribute('data-dias')} días, plazo {plazo} (FR-012)")
 
 
+def verificar_acceso(page, fallas):
+    """Acceso y permisos: ingreso (CU-08), autorización de supervisor (CU-09) y perfiles (CU-19)."""
+    archivo = urlsplit(page.url).path.rsplit("/", 1)[-1]
+    if archivo not in VISTAS_ACCESO:
+        return
+    pedida = parse_qs(urlsplit(page.url).query)["vista"][0]
+    vista = page.locator(".screen").get_attribute("data-vista")
+    if vista != pedida:
+        fallas.append(f"se abrió la vista {vista}, se pidió {pedida}")
+    cortados = page.evaluate("""() => [...document.querySelectorAll('.screen .side, .screen .table, .screen .matriz')]
+        .filter((el) => el.offsetParent && el.scrollHeight > el.clientHeight + 1)
+        .map((el) => `${el.className} (${el.scrollHeight - el.clientHeight}px)`)""")
+    fallas += [f"contenido cortado en {c}" for c in cortados]
+    if archivo == "web-acceso.html":
+        marcas = [r.get_attribute("data-marcas") for r in page.locator(".tiempo:visible").all()]
+        esperado = ["30"] if vista in ("mfa-codigo", "mfa-error", "sesion-vencida") else []
+        if marcas != esperado:
+            fallas.append(f"regla de tiempo con marcas {marcas}, se espera {esperado} (30 s del código, 30 min de sesión)")
+        if vista in ("sin-acceso", "sin-perfil"):
+            if page.locator(".screen .table:visible").count():
+                fallas.append("la pantalla sin acceso muestra datos (RF-SEC-16)")
+            menu = page.locator("#menu .rail__item").all_inner_texts()
+            esperado = ["Inicio", "Inventario", "Compras"] if vista == "sin-acceso" else []
+            if menu != esperado:
+                fallas.append(f"menú {menu}, se espera {esperado} (RN-23)")
+    if archivo == "web-perfiles.html" and page.locator(".screen").get_attribute("data-pane") == "editar":
+        verificar_editor_perfil(page, vista, fallas)
+    if archivo == "pos-autorizacion.html":
+        pct, limite = (int(page.locator(".screen").get_attribute(a)) for a in ("data-pct", "data-limite"))
+        if page.locator(".pinpad .key").count() and pct > limite:
+            fallas.append(f"pide PIN a quien solo autoriza {limite} % para un descuento de {pct} % (RF-SEC-05)")
+        if page.locator(".pay__go").is_enabled() != (vista == "autorizado"):
+            fallas.append("Cobrar debe habilitarse solo con el descuento autorizado (CU-09)")
+
+
+def verificar_editor_perfil(page, vista, fallas):
+    """Matriz de permisos: separación de funciones, delegación, resumen y regla de Ver. Deja la página como estaba."""
+    marcado = lambda k: page.evaluate("(k) => P.has(k)", k)
+    choca = any(marcado(a) and marcado(b) for a, b in (
+        ("compras.crear", "compras.aprobar"), ("inventario.crear", "inventario.aprobar"), ("personal.preparar", "personal.aprobar")))
+    if bool(page.locator("[data-choque]").count()) != choca:
+        fallas.append("el aviso de separación de funciones no corresponde a los permisos marcados (RN-26)")
+    if vista == "editar-designada":
+        demas = page.evaluate("""() => [...document.querySelectorAll('.pad:enabled')].map((e) => e.dataset.k)
+            .filter((k) => !MIOS.has(k) || k.startsWith('perfiles.'))""")
+        if demas:
+            fallas.append(f"la persona designada puede dar permisos que no tiene o designar: {demas} (RN-28)")
+        if page.locator("[data-admin]:visible").count():
+            fallas.append("la persona designada ve acciones reservadas al Administrador (RN-28)")
+    if vista == "resumen":
+        cambios = page.evaluate("() => ganados().length + perdidos().length + limCambiados().length")
+        if page.locator("[data-cambio]").count() != cambios:
+            fallas.append(f"el resumen lista {page.locator('[data-cambio]').count()} cambios, hay {cambios} (RF-SEC-17)")
+    if vista == "editar":
+        page.locator('[data-k="servicio.crear"]').check()
+        if not page.locator('[data-k="servicio.ver"]').is_checked():
+            fallas.append("marcar Crear no marca Ver (RN-24)")
+        page.locator('[data-k="servicio.ver"]').uncheck()
+        if marcado("servicio.crear"):
+            fallas.append("quitar Ver deja otras acciones marcadas (RN-24)")
+        page.locator('[data-sel="reportes"]').click()
+
+
 def nombre_captura(archivo: str) -> str:
     """web-campanas.html?vista=detalle → web-campanas--detalle.png"""
     base, _, consulta = archivo.partition("?")
@@ -306,6 +388,7 @@ def main() -> int:
             verificar_comision(page, fallas)
             verificar_campanas(page, fallas)
             verificar_stock(page, fallas)
+            verificar_acceso(page, fallas)
 
             page.locator(".screen").screenshot(path=str(CAPTURAS / nombre_captura(archivo)))
             page.close()
