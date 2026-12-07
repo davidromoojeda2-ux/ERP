@@ -695,9 +695,9 @@ Criterios de aceptación cumplidos · pruebas automatizadas (unitarias + integra
 | CU-15/16 | RF-REM-* | `04-clases-dominio`, `13-actividad-liquidacion` | Pendiente (sin cuota de Figma este mes) |
 | CU-20 | RF-MKT-03..09, RN-29..32, RNF-25..27 | `15-secuencia-lead-bot`, `16-estado-lead` | Pendiente (prototipo `web-leads.html` por crear en el Sprint 2) |
 | CU-21 | RF-MKT-09..13, RN-32..35 | `15-secuencia-lead-bot`, `16-estado-lead` | Pendiente (`web-leads.html`, `app-mis-leads.html`) |
-| CU-22 | RF-MKT-01, RF-MKT-02, RF-MKT-06, RF-MKT-15, RF-MKT-16 | `02-componentes` | Prototipo HTML `web-campanas.html` (MKT-01; aprobado el 2026-12-04; captura a Figma pendiente) |
+| CU-22 | RF-MKT-01, RF-MKT-02, RF-MKT-06, RF-MKT-15, RF-MKT-16 | `02-componentes` | [Web, campañas](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=23-2) (`web-campanas.html`, MKT-01; aprobado el 2026-12-04; las 18 vistas, en `docs/README.md`) |
 | CU-23 | RF-MKT-18..20, RN-36..38, RNF-28 | `17-estado-separacion`, `16-estado-lead` | Pendiente (`web-leads.html`, `pos-cobro-separacion.html`) |
 | CU-24 | RF-MKT-21..24, RN-39, RN-40 | `02-componentes` | Pendiente (`web-contactos-segmentos.html`) |
-| CU-25 | RF-INV-09, RF-INV-11, RF-REP-03, RN-41, RN-42 | `18-secuencia-stock-bajo`, `01-casos-de-uso` | Prototipo HTML `web-stock-minimo.html` (CU-25, Sprint 6; aprobado el 2026-12-05; captura a Figma pendiente) |
+| CU-25 | RF-INV-09, RF-INV-11, RF-REP-03, RN-41, RN-42 | `18-secuencia-stock-bajo`, `01-casos-de-uso` | [Web, stock mínimo](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=43-2) (`web-stock-minimo.html`, CU-25, Sprint 6; aprobado el 2026-12-05; las 13 vistas, en `docs/README.md`) |
 
 Prototipos **v2** (vigentes): archivo de Figma "TechStore – Prototipos Fase 1" (https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4). Fuente HTML/CSS en `prototipos-v2/`; dirección visual en [04-direccion-visual-v2.md](04-direccion-visual-v2.md). Las páginas **Sistema de diseño** y **Prototipos** conservan la v1 como antecedente.
