@@ -697,10 +697,10 @@ Criterios de aceptación cumplidos · pruebas automatizadas (unitarias + integra
 | CU-17/18 | RF-SEC-13, RF-SEC-14, RF-REM-03, RF-REM-11, RF-REM-14 | `05-secuencia-venta-pos`, `06-secuencia-sincronizacion-offline` | [POS, ¿Quién vendió?](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=18-2), [App, mis comisiones](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=19-2) |
 | CU-19 | RF-SEC-02..05, RF-SEC-15..20, RN-23..28, RNF-22 | `01-casos-de-uso` | Por aprobar y capturar: `web-perfiles.html` (15 vistas) y `web-usuarios.html` |
 | CU-15/16 | RF-REM-* | `04-clases-dominio`, `13-actividad-liquidacion` | Pendiente (sin cuota de Figma este mes) |
-| CU-20 | RF-MKT-03..09, RN-29..32, RNF-25..27 | `15-secuencia-lead-bot`, `16-estado-lead` | Pendiente (prototipo `web-leads.html` por crear en el Sprint 2) |
-| CU-21 | RF-MKT-09..13, RN-32..35 | `15-secuencia-lead-bot`, `16-estado-lead` | Pendiente (`web-leads.html`, `app-mis-leads.html`) |
+| CU-20 | RF-MKT-03..09, RN-29..32, RNF-25..27 | `15-secuencia-lead-bot`, `16-estado-lead` | Por aprobar y capturar: `web-leads.html` (30 vistas) |
+| CU-21 | RF-MKT-09..13, RN-32..35 | `15-secuencia-lead-bot`, `16-estado-lead` | Por aprobar y capturar: `web-leads.html`. Pendiente: `app-mis-leads.html` |
 | CU-22 | RF-MKT-01, RF-MKT-02, RF-MKT-06, RF-MKT-15, RF-MKT-16 | `02-componentes` | [Web, campañas](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=23-2) (`web-campanas.html`, MKT-01; aprobado el 2026-12-04; las 18 vistas, en `docs/README.md`) |
-| CU-23 | RF-MKT-18..20, RN-36..38, RNF-28 | `17-estado-separacion`, `16-estado-lead` | Pendiente (`web-leads.html`, `pos-cobro-separacion.html`) |
+| CU-23 | RF-MKT-18..20, RN-36..38, RNF-28 | `17-estado-separacion`, `16-estado-lead` | Por aprobar y capturar: `web-leads.html` (adelantos por confirmar). Pendiente: `pos-cobro-separacion.html` |
 | CU-24 | RF-MKT-21..24, RN-39, RN-40 | `02-componentes` | Pendiente (`web-contactos-segmentos.html`) |
 | CU-25 | RF-INV-09, RF-INV-11, RF-REP-03, RN-41, RN-42 | `18-secuencia-stock-bajo`, `01-casos-de-uso` | [Web, stock mínimo](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=43-2) (`web-stock-minimo.html`, CU-25, Sprint 6; aprobado el 2026-12-05; las 13 vistas, en `docs/README.md`) |
 | Catálogo (sin CU propio) | RF-CAT-01..12, RF-WAR-02, RN-12, RN-27 | `04-clases-dominio` | [Web, catálogo y precios](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=72-2) (aprobado el 2026-12-07; las 40 vistas, en `docs/README.md`). Spec 004, aprobada el 2026-12-07 |
