@@ -9,7 +9,7 @@
 <!--
   Prototipo de CU-08 (RF-SEC-01, 02, 09 y 16), Sprint 3. Las pantallas de ingreso son el tema en español de
   Keycloak (ADR-004): HTML simple, sin datos del ERP. "Sin acceso" y "Sin perfil" ya son del ERP web.
-  Reglas propuestas, por aprobar en la especificación: contraseña de 12 caracteres o más, bloqueo de 15 minutos
+  Reglas propuestas, por aprobar en la especificación: contraseña de 8 caracteres o más (pedido del negocio, 2026-12-07), bloqueo de 15 minutos
   tras 5 intentos fallidos, enlace de recuperación de 5 minutos y, sin correo, contraseña temporal del administrador.
   Los mensajes no dicen si un usuario existe: son iguales para un usuario real y uno inventado. El aviso de
   bloqueo cuenta los intentos del navegador; Keycloak, sin personalizar, solo repite el error de credenciales.
@@ -117,7 +117,7 @@
         <span class="clave"><input type="password" id="n1" autocomplete="new-password"><button class="link" type="button" data-mostrar="n1">Mostrar</button></span>
       </label>
       <ul class="reglas" id="reglas" aria-live="polite">
-        <li data-regla="largo">12 caracteres o más</li>
+        <li data-regla="largo">8 caracteres o más</li>
         <li data-regla="usuario">No incluye tu usuario</li>
         <li data-regla="igual">Las dos contraseñas coinciden</li>
       </ul>
@@ -229,12 +229,12 @@ $$('[data-mostrar]').forEach((b) => b.addEventListener('click', () => {
 // Contraseña nueva: cada regla se marca al cumplirse
 const revisar = () => {
   const a = $('#n1').value, b = $('#n2').value;
-  const ok = { largo: a.length >= 12, usuario: a !== '' && !norm(a).includes('phuaman'), igual: a !== '' && a === b };
+  const ok = { largo: a.length >= 8, usuario: a !== '' && !norm(a).includes('phuaman'), igual: a !== '' && a === b };
   $$('[data-regla]').forEach((li) => li.classList.toggle('ok', ok[li.dataset.regla]));
   $('#n-ok').disabled = !Object.values(ok).every(Boolean);
 };
 ['#n1', '#n2'].forEach((s) => $(s).addEventListener('input', revisar));
-if (VISTA === 'contrasena-nueva') $('#n1').value = 'x'.repeat(14);
+if (VISTA === 'contrasena-nueva') $('#n1').value = 'x'.repeat(8);
 revisar();
 
 // QR de ejemplo: patrón fijo, no contiene datos

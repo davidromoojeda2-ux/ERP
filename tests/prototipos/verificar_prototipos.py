@@ -282,6 +282,13 @@ def verificar_acceso(page, fallas):
         esperado = ["30"] if vista in ("mfa-codigo", "mfa-error", "sesion-vencida") else []
         if marcas != esperado:
             fallas.append(f"regla de tiempo con marcas {marcas}, se espera {esperado} (30 s del código, 30 min de sesión)")
+        if vista == "contrasena-nueva":
+            for clave, vale in (("gato-27", False), ("gatos-27", True)):
+                page.fill("#n1", clave)
+                page.fill("#n2", clave)
+                if page.locator("#n-ok").is_enabled() != vale:
+                    fallas.append(f"contraseña de {len(clave)} caracteres: se espera {'aceptarla' if vale else 'rechazarla'} (mínimo 8, RF-SEC-09)")
+            page.fill("#n2", "")
         if vista in ("sin-acceso", "sin-perfil"):
             if page.locator(".screen .table:visible").count():
                 fallas.append("la pantalla sin acceso muestra datos (RF-SEC-16)")
