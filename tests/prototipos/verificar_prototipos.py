@@ -90,12 +90,13 @@ VISTAS_ACCESO = {
 PANTALLAS.update({f"{a}?vista={v}": tam for a, (tam, vistas) in VISTAS_ACCESO.items() for v in vistas})
 
 VISTAS_CATALOGO = (
-    "lista", "lista-sin-resultados", "lista-vacia", "lista-comprador", "lista-consulta", "desactivar",
-    "nuevo", "nuevo-datos", "nuevo-variantes", "nuevo-precios", "nuevo-fotos", "nuevo-listo", "nuevo-sin-precio",
+    "lista", "lista-sin-resultados", "lista-vacia", "lista-comprador", "lista-consulta", "lista-eliminados", "desactivar",
+    "nuevo", "nuevo-datos", "nuevo-variantes", "nuevo-valor", "nuevo-precios", "nuevo-fotos", "nuevo-listo", "nuevo-sin-precio",
     "editar", "editar-variantes", "editar-errores", "editar-precios", "editar-ganancia", "editar-stock", "editar-garantia",
     "editar-fotos", "editar-cambios", "editar-comprador", "editar-conflicto", "eliminar",
     "precios", "precios-ganancia", "precios-porcentaje", "precios-aplicado", "precios-cambio", "precios-sin-cambio", "precios-lista",
-    "categorias", "categoria-nueva", "marcas", "garantias", "garantia-editar", "importar", "importar-revision", "importar-listo")
+    "categorias", "categoria-nueva", "categoria-dato", "marcas", "garantias", "garantia-editar",
+    "importar", "importar-revision", "importar-listo", "importar-comprador", "importar-comprador-listo")
 PANTALLAS.update({f"web-catalogo.html?vista={v}": (1440, 900) for v in VISTAS_CATALOGO})
 
 # Acciones de campaña por estado para un perfil con todos los permisos campaign:* (data-model.md, transiciones)
@@ -466,6 +467,15 @@ def verificar_catalogo(page, fallas):
     if vista == "lista-comprador":
         if page.locator(".pane--lista .tabs a").all_inner_texts() != ["Productos", "Categorías", "Marcas"] or page.get_by_text("Dar permisos").count():
             fallas.append("el Comprador ve precios, garantías o permisos sin esa facultad (RN-23)")
+        page.locator("#f-ina").check()
+        if page.locator("[data-eliminado]").count() or page.locator('[data-activo="s24"]').count() != 1:
+            fallas.append("el Comprador ve los eliminados sin esa facultad, o no ve los inactivos (RF-CAT-E38)")
+    if vista == "lista-eliminados":
+        verificar_eliminados(page, fallas)
+    if vista == "nuevo-valor":
+        verificar_valor_nuevo(page, fallas)
+    if vista == "categoria-dato":
+        verificar_dato_nuevo(page, fallas)
     if vista == "editar-comprador":
         if page.locator("#det input").count() or re.search("costo|ganas", page.locator("#det").inner_text(), re.I):
             fallas.append("el Comprador edita precios o ve costos sin esa facultad (RF-CAT-11)")
@@ -547,10 +557,74 @@ def verificar_catalogo(page, fallas):
             page.fill("#pc", valor)
             if page.locator("#dlg [data-ok]").is_enabled() != vale:
                 fallas.append(f"porcentaje «{valor}»: se espera {'aceptar' if vale else 'rechazar'} (RF-CAT-10)")
-    if vista == "importar-revision":
+    if vista in ("importar-revision", "importar-comprador"):
         listos, mal = (int(n) for n in re.findall(r"\d+", page.locator("#imp h2").inner_text()))
         if listos + mal != page.evaluate("() => TOTAL") or page.locator("[data-mal]").count() != mal:
             fallas.append(f"importar: {listos} listos y {mal} por corregir no suman el total o faltan filas (RF-CAT-09)")
+        aviso = page.get_by_text("Los precios del archivo no se cargarán").count()
+        precios = [f for f in page.locator("[data-mal]").all_inner_texts() if "precio" in f.lower()]
+        if (aviso, len(precios)) != ((1, 0) if vista == "importar-comprador" else (0, 2)):
+            fallas.append(f"importar: aviso de precios {aviso} y {len(precios)} filas con error de precio (RF-CAT-E43)")
+
+
+def verificar_eliminados(page, fallas):
+    """Un producto eliminado se ve al final con «Ver inactivos» y, al recuperarlo, vuelve inactivo (RF-CAT-E38)."""
+    inicio = page.url
+    if "Galaxy A35" not in page.locator("#filas > *").last.inner_text() or page.locator("[data-eliminado] .tog").count():
+        fallas.append("el producto eliminado no está al final o se puede activar sin recuperarlo")
+    page.fill("#q", "a35")
+    if page.locator("#pie").inner_text() != "1 eliminado" or page.locator("#ficha").is_visible():
+        fallas.append("buscar un producto eliminado muestra la ficha de otro")
+    page.fill("#q", "")
+    page.locator("#f-ina").uncheck()
+    if page.locator("[data-eliminado]").count():
+        fallas.append("los eliminados se ven con «Ver inactivos» apagado")
+    page.locator("#f-ina").check()
+    page.locator('[data-recupera="a35"]').click()
+    if page.locator("[data-eliminado]").count() or page.locator('[data-activo="a35"]').is_checked():
+        fallas.append("un producto recuperado debe volver inactivo")
+    page.goto(inicio)
+    page.wait_for_load_state("networkidle")
+
+
+def verificar_valor_nuevo(page, fallas):
+    """Agregar «1 TB» en el paso de variantes y usarlo al momento (RF-CAT-E13), con los tres datos de la categoría (FR-003)."""
+    inicio = page.url
+    if page.locator(".ejes h3").all_inner_texts() != ["Almacenamiento", "Color", "Memoria"]:
+        fallas.append("el paso de variantes no muestra los tres datos de Celulares (FR-003)")
+    page.locator("#mas-ok").click()
+    codigos = page.locator('[data-v$=".sku"]').evaluate_all("(xs) => xs.map((x) => x.value)")
+    if codigos != ["GA565G-128-NG", "GA565G-256-NG", "GA565G-1TB-NG"]:
+        fallas.append(f"agregar «1 TB» da los códigos {codigos} (RF-CAT-E13)")
+    page.locator('[data-mas="color"]').click()
+    page.locator("#mas-ok").click()
+    if not page.locator(".mas .error").is_visible():
+        fallas.append("se agrega un valor vacío (RNF-29)")
+    page.fill("#mas", " AZUL ")
+    page.keyboard.press("Enter")
+    if page.locator('[data-eje="color"]').count() != 4 or not page.locator('[data-eje="color"][data-val="Azul"]').is_checked():
+        fallas.append("agregar un valor que ya existe lo repite en lugar de encenderlo")
+    page.goto(inicio)
+    page.wait_for_load_state("networkidle")
+
+
+def verificar_dato_nuevo(page, fallas):
+    """Agregar un dato a la categoría; cada una pide hasta tres (FR-003)."""
+    inicio = page.url
+    page.locator("#mas-ok").click()
+    nuevo = page.locator("#c-pide .perm", has_text="Resolución").locator(".tog")
+    if not nuevo.is_checked() or not page.locator("#c-guardar").is_enabled():
+        fallas.append("el dato agregado no queda encendido y listo para guardar")
+    page.locator('[data-atr="color"]').check()
+    if page.locator("[data-atr]:not(:checked):enabled").count():
+        fallas.append("una categoría deja pedir más de tres datos (FR-003)")
+    page.locator('[data-mas="dato"]').click()
+    page.fill("#mas", "memoria")
+    page.locator("#mas-ok").click()
+    if not page.locator(".mas .error").is_visible():
+        fallas.append("se repite un dato que ya existe")
+    page.goto(inicio)
+    page.wait_for_load_state("networkidle")
 
 
 def verificar_pasos(page, fallas):

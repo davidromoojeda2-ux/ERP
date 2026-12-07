@@ -1,13 +1,14 @@
 // Datos de ejemplo y cálculos de web-catalogo.html (RF-CAT-01 a 09). Montos en céntimos; tipo de cambio en milésimas.
 // Los códigos de barras usan el rango 200, reservado para uso interno de una tienda: son inventados.
+// Atributo = [nombre, valores, ejemplo al agregar otro]. Cada categoría pide hasta tres (FR-003).
 const ATRIBUTOS = {
-  alm: ['Almacenamiento', ['128 GB', '256 GB', '512 GB']],
-  color: ['Color', ['Negro', 'Azul', 'Rosado', 'Verde']],
-  ram: ['Memoria', ['8 GB', '12 GB', '16 GB']],
-  pantalla: ['Pantalla', ['13"', '15"', '24"']],
-  potencia: ['Potencia', ['25 W', '30 W', '33 W']],
-  modelo: ['Para qué equipo', ['iPhone 15', 'Galaxy S21']],
-  conexion: ['Conexión', ['Cable', 'Bluetooth']],
+  alm: ['Almacenamiento', ['128 GB', '256 GB', '512 GB'], '1 TB'],
+  color: ['Color', ['Negro', 'Azul', 'Rosado', 'Verde'], 'Blanco'],
+  ram: ['Memoria', ['8 GB', '12 GB', '16 GB'], '24 GB'],
+  pantalla: ['Pantalla', ['13"', '15"', '24"'], '27"'],
+  potencia: ['Potencia', ['25 W', '30 W', '33 W'], '65 W'],
+  modelo: ['Para qué equipo', ['iPhone 15', 'Galaxy S21'], 'iPhone 16'],
+  conexion: ['Conexión', ['Cable', 'Bluetooth'], 'USB-C'],
 };
 const CATEGORIAS = [
   { id: 'cel', n: 'Celulares', at: ['alm', 'color', 'ram'] },
@@ -65,6 +66,8 @@ const PRODUCTOS = [
   producto('t520', 'Audífonos JBL Tune 520BT', 'JBL', 'dif', 'serie', [['', 'JBL-T520BT', 19900, 4200]]),
   producto('go4', 'Parlante JBL Go 4', 'JBL', 'par', 'serie', [['negro', 'JBL-GO4-NG', 18900, 3950, [2, 1, 1]], ['azul', 'JBL-GO4-AZ', 18900, 3950, [1, 1, 1]]], { ejes: { color: ['Negro', 'Azul'] } }),
 ];
+// Eliminados: nunca se vendieron ni tuvieron stock (RN-27). Se ven con «Ver inactivos» y al recuperarlos vuelven inactivos.
+const ELIMINADOS = [producto('a35', 'Samsung Galaxy A35 5G', 'Samsung', 'cel', 'imei2', [['128 GB', 'SM-A356-128', 129900, 27500]], { ejes: { alm: ['128 GB'] }, activo: false, eliminado: '19/02' })];
 const nombreV = (p, v) => v.k ? `${p.n} ${v.k}` : p.n;
 const SERIE = { no: 'Sin serie', serie: 'Serie', imei1: 'Un IMEI', imei2: 'Dos IMEI' };
 const IMPUESTO = { gravado: 'Con IGV', exonerado: 'Exonerado', inafecto: 'Inafecto' };
@@ -112,7 +115,8 @@ const CAMBIOS = {
   ],
 };
 const cambiosDe = (p) => (CAMBIOS[p.id] || [{ f: '01/02 09:00', q: 'Jorge Ramos', c: 'Creó el producto' }]).map((x) => ({ m: 'Sin motivo', ...x }));
+// Fila, producto, problema y si el problema es del precio
 const FILAS_MAL = [
-  [14, 'Galaxy Buds FE', 'Falta el precio'], [37, 'Cable Lightning 2 m', 'El código de barras ya es de otro producto'], [38, 'Cable Lightning 1 m', 'El código de barras no es válido'],
-  [92, 'Redmi Watch 4', 'La categoría «Relojes» no existe'], [140, 'Moto G54 128 GB', 'Código repetido en la fila 139'], [201, 'Hub USB-C 7 en 1', 'El precio tiene letras'],
+  [14, 'Galaxy Buds FE', 'Falta el precio', true], [37, 'Cable Lightning 2 m', 'El código de barras ya es de otro producto'], [38, 'Cable Lightning 1 m', 'El código de barras no es válido'],
+  [92, 'Redmi Watch 4', 'La categoría «Relojes» no existe'], [140, 'Moto G54 128 GB', 'Código repetido en la fila 139'], [201, 'Hub USB-C 7 en 1', 'El precio tiene letras', true],
 ];

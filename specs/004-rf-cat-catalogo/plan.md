@@ -34,7 +34,7 @@ Decisiones en [research.md](research.md).
 
 **Constraints**: montos con `BigDecimal` y texto decimal en el contrato; un solo redondeo al final, medio céntimo hacia arriba; día y tipo de cambio en America/Lima; guardados de precios todo o nada; ningún costo en respuestas sin `product_cost:view`; denegación por defecto (RN-23); cuerpos pequeños por el límite del WAF (ADR-018), salvo fotos e importación.
 
-**Scale/Scope**: 5 000 productos, unas 15 000 variantes y 45 000 precios; 2 a 5 personas editan; 36 operaciones HTTP (34 en el Sprint 4 y 2 de `inventory` en el Sprint 5); 3 eventos; 7 pantallas web con las 40 vistas del prototipo.
+**Scale/Scope**: 5 000 productos, unas 15 000 variantes y 45 000 precios; 2 a 5 personas editan; 36 operaciones HTTP (34 en el Sprint 4 y 2 de `inventory` en el Sprint 5); 3 eventos; 7 pantallas web con las 45 vistas del prototipo (5 por aprobar, T005).
 
 ## Constitution Check
 
