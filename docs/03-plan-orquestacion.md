@@ -122,7 +122,7 @@ Cada prototipo se aprueba la semana antes de su sprint (§3.1). La fecha es el �
 | Orden | Prototipo | Aprobar hasta | Estado |
 |---|---|---|---|
 | 1 | Acceso, perfiles y usuarios (CU-08, CU-09 y CU-19) | 29/01/2027 | Hecho, por aprobar |
-| 2 | Venta completa en caja (CU-01, CU-03 y CU-17) | 23/04/2027 | Primera versión, por aprobar |
+| 2 | Venta completa en caja (CU-01, CU-03 y CU-17) | 23/04/2027 | Segunda versión, por aprobar |
 | 3 | Abrir y cerrar caja | 23/04/2027 | Pendiente |
 | 4 | Inventario | 26/02/2027 | Pendiente |
 | 5 | Compras y recepción con escáner | 26/03/2027 | Pendiente |

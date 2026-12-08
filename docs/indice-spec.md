@@ -261,7 +261,7 @@ Para leer la definición: `Read` en la línea indicada (una fila de tabla o el t
 | RF-POS-01 | 180 | Registrar clientes (DNI/RUC/CE) escribiendo los datos con v… |
 | RF-POS-02 | 181 | Abrir y cerrar caja con arqueo y diferencias. |
 | RF-POS-03 | 182 | Vender desde la app Kotlin: buscar o escanear, agregar, exi… |
-| RF-POS-04 | 183 | Aplicar descuentos según los límites del perfil (RF-SEC-05). |
+| RF-POS-04 | 183 | Aplicar descuentos según los límites del perfil (RF-SEC-05)… |
 | RF-POS-05 | 184 | Pagos mixtos: efectivo, tarjeta (terminal externo), transfe… |
 | RF-POS-06 | 185 | Cotizaciones y separación de productos (reserva). |
 | RF-POS-07 | 186 | Imprimir ticket en impresora térmica Bluetooth/red y enviar… |
