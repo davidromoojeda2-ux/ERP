@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 2.3 (reemplaza la dirección visual v1; en 2.1, colores de placa y dibujos por categoría; en 2.2, colores de canal y termómetro del interés; en 2.3, la caja: la boleta como camino, fotochecks y medios de pago) |
+| Versión | 2.4 (reemplaza la dirección visual v1; en 2.1, colores de placa y dibujos por categoría; en 2.2, colores de canal y termómetro del interés; en 2.3, la caja: la boleta como camino, fotochecks y medios de pago; en 2.4, formas suaves, por aprobar) |
 | Fecha | 3 de diciembre de 2026 |
 | Prototipos | `prototipos-v2/` (enlaces de Figma en `docs/README.md`) |
 | Documentos relacionados | `01-especificacion-tecnica.md`, `02-diseno-sistema.md` §8 (app) y §9 (web) |
@@ -46,6 +46,37 @@ Las placas de circuito también se fabrican en otros colores: cada categoría pr
 
 **Forma:** radios jerárquicos y no uniformes: 2 px para datos y etiquetas (como etiquetas impresas), 8 px para controles táctiles y 0 px para superficies de layout. Sin sombras decorativas; la separación es por tono de fondo y reglas de 1 px.
 
+## Formas suaves (2.4, por aprobar)
+Pedido del negocio (2026-12-08): menos letras, más orden y contornos redondos, con los mismos colores. La pantalla modelo es `app-mis-leads.html`. Una pantalla usa estas formas cuando enlaza `compartido/base.css` y `compartido/base.js`; las demás siguen con la forma de arriba hasta que se migren.
+
+| Pieza | Regla |
+|---|---|
+| Botones, etiquetas y campos de escribir | Píldora. Un solo botón verde largo por pantalla |
+| Tarjetas y hojas | Radio de 28 px, sin contorno ni sombra |
+| Dibujos y fotos | Radio de 16 a 18 px; línea fina de un solo grosor |
+| Botones de solo dibujo | Círculo de 52 px o más, con nombre para el lector de pantalla |
+| Listas | Filas con línea fina, sin una caja por fila |
+| Campos de un formulario | Contorno `#77837D`, para que se vea dónde escribir |
+
+1. **Una caja por pantalla:** solo lo más importante va en caja. Lo demás es lista, y el espacio separa.
+2. **Amarillo solo para lo urgente:** 5 minutos o menos, sin internet, un pago por llegar o la línea de hoy.
+3. **Dibujo sin palabra solo si todos lo conocen:** volver, llamar, buscar, enviar, agregar y más opciones. Lo que cobra, borra o cierra lleva su palabra. El menú de la app muestra el nombre solo del módulo abierto.
+4. **Nada importante se esconde por ahorrar letras:** modelo exacto, precio, plazo y estado se quedan.
+5. **Letra:** Barlow en un solo ancho, de 15 px como mínimo.
+6. **Conversación:** cliente en blanco a la izquierda; vendedor en verde y bot en verde suave a la derecha, con su nombre. Sin caras.
+
+Plantillas para migrar el resto:
+
+| Plantilla | Para qué | Pantalla modelo |
+|---|---|---|
+| Lista | Elegir a quién o qué atender | Mis leads |
+| Línea de tiempo | Fechas que se cruzan | Campañas |
+| Ficha | Todo sobre una unidad o un cliente | Garantía en la app |
+| Número | Un monto grande y su avance | Comisiones |
+| Paso a paso | Una pregunta por pantalla | Venta en caja |
+
+Cada pantalla modelo se aprueba antes de migrar las de su plantilla. En la caja y en las tablas del ERP web se usa menos espacio vacío.
+
 ## Layout
 ```
 ERP web
@@ -60,7 +91,7 @@ ERP web
 │     │                                          │ seleccionada)  │
 └─────┴──────────────────────────────────────────┴────────────────┘
 
-POS tablet (2.3, por aprobar): la barra es la impresora y la boleta es el camino
+POS tablet (2.3): la barra es la impresora y la boleta es el camino
 ┌──────────────────────────────────────────────────────────────┐
 │ barra verde: caja, cajera, internet (amarilla si no hay)     │
 ├─┬────────────────┬───────────────────────────────────────────┤
