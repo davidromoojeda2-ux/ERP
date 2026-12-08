@@ -1,0 +1,74 @@
+/* Formas suaves (docs/04, «Formas suaves»). Va después de styles.css y admin.css: solo cambia las pantallas que la enlazan.
+   Blanco y gris separan; una caja solo para lo más importante; el amarillo es solo para lo urgente. Colores: los de styles.css. */
+:root {
+  --cond: var(--sans);                /* una sola letra: Barlow */
+  --r-caja: 28px;                     /* tarjetas y hojas */
+  --r-icono: 18px;                    /* dibujos y fotos */
+  --r-pildora: 999px;                 /* botones, etiquetas y campos de escribir */
+  --linea: var(--antiestatica);
+  --contorno: #77837D;                /* campos y opciones: 3:1 sobre blanco */
+}
+button, input, textarea { font: inherit; color: inherit; }
+::placeholder { color: var(--tinta-suave); opacity: 1; }
+
+/* Botones: uno principal por pantalla */
+.btn { border-radius: var(--r-pildora); font-weight: 600; min-height: 48px; }
+.btn--sec { background: var(--mascara-suave); color: var(--mascara); border-color: transparent; }
+.bola { width: 52px; height: 52px; flex: none; padding: 0; border: 1.5px solid var(--borde); border-radius: 50%; background: var(--papel); color: var(--tinta); display: flex; align-items: center; justify-content: center; }
+.bola svg { width: 25px; height: 25px; }
+.bola--pri { background: var(--mascara); border-color: var(--mascara); color: var(--papel); }
+.bola--suave { background: var(--mascara-suave); border-color: transparent; color: var(--mascara); }
+.bola--lisa { border-color: transparent; }
+.bola--ya { background: var(--etiqueta); border-color: transparent; color: var(--mascara-profunda); }
+.bola:disabled { opacity: .4; cursor: not-allowed; }
+
+/* Etiqueta corta */
+.pildora { display: inline-flex; align-items: center; gap: 7px; border-radius: var(--r-pildora); background: var(--mascara-suave); color: var(--mascara); font: 600 17px/1 var(--sans); padding: 10px 14px; white-space: nowrap; }
+.pildora svg { width: 19px; height: 19px; }
+.pildora--ya { background: var(--etiqueta); color: var(--mascara-profunda); }
+
+/* Lo más importante de la pantalla: la única caja */
+.heroe { background: var(--antiestatica); border-radius: var(--r-caja); padding: 16px; }
+
+/* Foto o dibujo del producto */
+.ico { border-radius: var(--r-icono); }
+.retrato { display: flex; align-items: center; justify-content: center; flex: none; border-radius: var(--r-icono); background: var(--papel); color: var(--mascara); }
+
+/* Lista: filas con línea fina, sin cajas */
+.filas > * { display: flex; align-items: center; gap: 14px; width: 100%; border: 0; border-bottom: 1px solid var(--linea); background: none; text-align: left; }
+.filas > :last-child { border-bottom: 0; }
+.filas b { display: block; font: 600 20px/1.25 var(--sans); }
+.filas small { display: block; font-size: 17px; line-height: 1.3; color: var(--tinta-suave); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Montos: punto de color, nombre y número */
+.leyenda div { display: flex; align-items: center; min-height: 54px; font-size: 20px; border-bottom: 1px solid var(--linea); }
+.leyenda div:last-child { border-bottom: 0; }
+.leyenda dt { display: flex; align-items: center; gap: 12px; }
+.leyenda dt::before { content: ''; width: 14px; height: 14px; border-radius: 50%; background: var(--mascara); }
+.leyenda .resto dt::before { background: var(--mascara-suave); box-shadow: inset 0 0 0 1.5px var(--contorno); }
+.leyenda dd { margin-left: auto; font-weight: 600; }
+
+/* Anillo con la foto al centro */
+.anillo { position: relative; width: 224px; height: 224px; flex: none; display: flex; align-items: center; justify-content: center; }
+.anillo > svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; }
+.anillo__fondo { stroke: var(--mascara-suave); stroke-width: 30; }
+.anillo__va { stroke: var(--mascara); stroke-width: 30; }
+.anillo--duda .anillo__fondo { stroke: var(--contorno); stroke-width: 3; stroke-dasharray: 8 10; }
+.anillo .retrato { width: 120px; height: 120px; background: none; position: relative; }
+.anillo .retrato svg { width: 100px; height: 112px; }
+.anillo > .bola, .anillo > .sello { position: absolute; right: 12px; bottom: 12px; box-shadow: 0 0 0 5px var(--papel); }
+
+/* Avisos, hojas y campos */
+.banner { border-radius: 20px; }
+.dialog { border-top: 0; border-radius: var(--r-caja); }
+.dialog h2 { font-weight: 600; }
+.campo input[type="text"], .campo input[type="password"], .campo textarea { border-color: var(--contorno); border-radius: 18px; padding-inline: 18px; }
+.ops label { border: 0; border-bottom: 1px solid var(--linea); border-radius: 0; background: none; padding-inline: 4px; }
+.ops label:last-child { border-bottom: 0; }
+
+/* Menú de la app: dibujos, y el nombre solo donde estás */
+.menu { flex: none; height: 84px; display: flex; justify-content: space-around; align-items: center; padding: 0 10px 8px; background: var(--papel); border-top: 1px solid var(--linea); color: var(--tinta-suave); }
+.menu > * { position: relative; min-width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; }
+.menu svg { width: 28px; height: 28px; }
+.menu .on { color: var(--mascara); font: 600 18px/1 var(--sans); }
+.menu .on::after { content: ''; position: absolute; bottom: 5px; left: 50%; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: var(--mascara); }
