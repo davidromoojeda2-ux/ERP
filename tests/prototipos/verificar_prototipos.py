@@ -33,10 +33,14 @@ class _Silencioso(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+class _Servidor(http.server.ThreadingHTTPServer):
+    request_queue_size = 128  # con 5, el valor de Python, Windows rechaza conexiones cuando una pantalla pide muchos archivos a la vez
+
+
 def levantar_servidor():
     """Servidor estático en un hilo; puerto 0 = el sistema elige uno libre."""
     handler = functools.partial(_Silencioso, directory=str(PROTOTIPOS))
-    servidor = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    servidor = _Servidor(("127.0.0.1", 0), handler)
     threading.Thread(target=servidor.serve_forever, daemon=True).start()
     return servidor, f"http://127.0.0.1:{servidor.server_address[1]}"
 
