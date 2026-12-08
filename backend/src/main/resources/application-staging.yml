@@ -1,0 +1,8 @@
+spring:
+  datasource:
+    url: ${TECHSTORE_DB_URL}
+    username: techstore
+    password: ${TECHSTORE_DB_PASSWORD}
+  flyway:
+    # Cuentas ficticias de H1
+    locations: classpath:db/migration,classpath:db/seed/h1
