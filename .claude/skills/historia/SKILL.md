@@ -23,7 +23,7 @@ Argumento: id de la historia (`cu-17`) o número del issue (`$ARGUMENTS`). La fu
   git -C web worktree add ../.claude/worktrees/<id>/web -b feat/<id>-<slug>
   git -C mobile worktree add ../.claude/worktrees/<id>/mobile -b feat/<id>-<slug>
   ```
-- Comprueba que nadie más tenga abierto trabajo sobre el mismo módulo (un agente por conjunto de archivos).
+- Ejecuta `python tools/git/revisar_paralelo.py`. Si otra rama abierta ya cambia el mismo módulo o los mismos archivos, detente y pregunta (un agente por conjunto de archivos).
 - Con la especificación aprobada: `/speckit-plan` (agentes `arquitecto`, `disenador-sistema` para `data-model.md` y diagramas, y `contract-designer`), `/speckit-tasks` y `/speckit-analyze`. Corrige toda contradicción antes de implementar.
 
 ## 3. Implementar según el área
@@ -50,6 +50,7 @@ Ejecuta las tareas con `/speckit-implement` en el orden de `tasks.md`, marcando 
 - Conventional Commits con el id: `feat(sales): exigir verificación del vendedor (CU-17)`, `test(sales): ...`, `docs: ...`.
 
 ## 6. PR y CI
+- Antes del PR: `git merge main`, repite las pruebas y ejecuta `python tools/git/revisar_paralelo.py`. Agrega ahí tu línea de `CHANGELOG.md`.
 - `gh pr create --draft` (si aún no hay remoto, deja la rama lista y avisa) con: carpeta de la historia, issue si existe, RF/CU/RN, qué cambió, cómo se probó (comandos y resultados), capturas, riesgos y lo que queda fuera.
 - Un PR por repositorio tocado, enlazados entre sí. Se integra primero la base (contrato y backend) y después la web y la app.
 - Si el CI falla: un solo intento más (corrección o reintento justificado). Si vuelve a fallar, detente, deja el diagnóstico en el PR y avisa en Slack. Nada de reintentos en bucle ni de desactivar pruebas.
