@@ -312,7 +312,7 @@ En CI se ejecuta en la base; una falla bloquea la fusión. Nota para Windows: el
 | Día | Producto / diseño | Plataforma | Backend | Web | Móvil |
 |---|---|---|---|---|---|
 | S1 d1–3 | Talleres de procesos en tienda, personas | Repositorios base, web y app, CLAUDE.md, CI vacío | ADRs 001–006 | Estructura de workspace | Estructura multi-módulo |
-| S1 d4–7 | Validar prototipos Figma con usuarios | docker-compose (Postgres, Keycloak, MongoDB, MinIO) | Plantilla de módulo + `/nuevo-caso-uso` | Librería `ui` con tokens v2 y layout | `:core:designsystem` con tema Compose desde tokens v2, navegación |
+| S1 d4–7 | Validar prototipos Figma con usuarios | docker-compose (Postgres, Keycloak, MongoDB; MinIO llega con el catálogo) | Plantilla de módulo + `/nuevo-caso-uso` | Librería `ui` con tokens v2 y layout | `:core:designsystem` con tema Compose desde tokens v2, navegación |
 | S1 d8–10 | Backlog Fase 1 con etiquetas `agent-ready`; **stream H: trámites de Meta y TikTok enviados, ADR-016 aceptado, presupuesto del LLM (Claude) fijado** | Staging en el VPS del panel de Dokploy, con doble factor y acceso por Tailscale (ADR-015) | Contratos v0 (ingreso y datos del usuario) | Shell con login BFF simulado | Login AppAuth contra Keycloak local |
 | S2 | Historias de S3–S4 refinadas | Observabilidad, backups, secretos, WAF Coraza en solo detección en staging (ADR-018) | Modulith + seguridad base + auditoría | Shell real + primera pantalla con componentes `ui` | Room + esqueleto de sincronización (el motor completo avanza desde S5, §3) |
 
