@@ -17,7 +17,7 @@ description: "Tareas del entorno local (H1-01)"
 
 ## Phase 2: Foundational (Blocking Prerequisites)
 
-- [X] T003 Entorno de prueba aparte (proyecto `techstore-prueba`, puertos libres y contraseñas temporales) que se limpia al terminar y comprueba que `techstore-local` no cambió, en `tests/infra/conftest.py`
+- [X] T003 Entorno de prueba aparte (proyecto `techstore-prueba-<proceso>`, distinto en cada corrida, puertos libres y contraseñas temporales) que se limpia al terminar y comprueba que `techstore-local` no cambió, en `tests/infra/conftest.py`
 - [X] T004 Servicios, usuarios, bases, volúmenes, topes de memoria y comprobaciones de salud de research R1 a R7 en `infra/compose/compose.yml`
 - [X] T005 Base del script en `infra/compose/entorno.ps1`: acciones, conexión a Docker, ubicación de `.env` en la carpeta principal (research R5), mensajes y códigos de salida de `contracts/comandos.md`
 

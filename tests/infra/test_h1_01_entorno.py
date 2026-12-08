@@ -231,19 +231,21 @@ def test_H1_01_E9_faltan_las_contrasenas(iniciado):
 @pytest.mark.parametrize("detenido", [False, True])
 def test_H1_01_E12_borra_solo_este_entorno(iniciado, detenido):
     viejas = set(iniciado.contrasenas().values())
-    docker("volume", "create", "ajeno-h1-01")
-    docker("create", "--name", "ajeno-h1-01", "-v", "ajeno-h1-01:/datos", "postgres:18.7-alpine")
+    ajeno = f"{iniciado.proyecto}-ajeno"
+    etiqueta = f"com.docker.compose.project={ajeno}"
+    docker("volume", "create", "--label", etiqueta, ajeno)
+    docker("create", "--name", ajeno, "--label", etiqueta, "-v", f"{ajeno}:/datos", "postgres:18.7-alpine")
     try:
         if detenido:
             iniciado("detener")
         codigo, salida = iniciado("borrar-datos", entrada="borrar\n")
         assert codigo == 0, salida
         assert del_proyecto(iniciado.proyecto) == ([], []) and not iniciado.claves.exists()
-        docker("inspect", "ajeno-h1-01")
-        docker("volume", "inspect", "ajeno-h1-01")
+        docker("inspect", ajeno)
+        docker("volume", "inspect", ajeno)
     finally:
-        docker("rm", "-f", "-v", "ajeno-h1-01")
-        docker("volume", "rm", "ajeno-h1-01")
+        docker("rm", "-f", "-v", ajeno)
+        docker("volume", "rm", ajeno)
     codigo, salida = iniciado("iniciar")
     assert codigo == 0, salida
     assert not viejas & set(iniciado.contrasenas().values())
