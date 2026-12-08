@@ -122,7 +122,7 @@ Cada prototipo se aprueba la semana antes de su sprint (§3.1). La fecha es el �
 | Orden | Prototipo | Aprobar hasta | Estado |
 |---|---|---|---|
 | 1 | Acceso, perfiles y usuarios (CU-08, CU-09 y CU-19) | 29/01/2027 | Hecho, por aprobar |
-| 2 | Venta completa en caja (CU-01, CU-03 y CU-17) | 23/04/2027 | Segunda versión, por aprobar |
+| 2 | Venta completa en caja, con descuentos y sin internet (CU-01, CU-02, CU-03, CU-09 y CU-17) | 23/04/2027 | Tercera versión, por aprobar |
 | 3 | Abrir y cerrar caja | 23/04/2027 | Pendiente |
 | 4 | Inventario | 26/02/2027 | Pendiente |
 | 5 | Compras y recepción con escáner | 26/03/2027 | Pendiente |
@@ -130,7 +130,7 @@ Cada prototipo se aprueba la semana antes de su sprint (§3.1). La fecha es el �
 | 7 | Devoluciones, cambios y anulaciones | 07/05/2027 | Pendiente |
 | 8 | Garantías y servicio técnico | 21/05/2027 | Rehacer |
 | 9 | Cobro de una separación (CU-23) | 21/05/2027 | Pendiente |
-| 10 | Venta sin internet y ventas que chocan (CU-02) | 04/06/2027 | Rehacer |
+| 10 | Ventas sin internet que chocan al enviarse (CU-02) | 04/06/2027 | Pendiente; vender sin internet ya va en el 2 |
 | 11 | Panel de marketing | 07/05/2027 | Pendiente |
 | 12 | Contactos y segmentos (CU-24) | 09/04/2027 | Pendiente |
 | 13 | Comisiones y finanzas | 18/06/2027 | Pendiente |
