@@ -1,5 +1,9 @@
-"""Entorno de prueba aparte para H1-01: otro proyecto, otros puertos y otras contraseñas."""
+"""Entorno de prueba aparte para H1-01: otro proyecto, otros puertos y otras contraseñas.
+
+Cada corrida lleva su número de proceso en el nombre, para que dos a la vez no se estropeen.
+"""
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -10,6 +14,8 @@ import pytest
 RAIZ = Path(__file__).resolve().parents[2]
 COMPOSE = RAIZ / "infra" / "compose"
 SCRIPT = COMPOSE / "entorno.ps1"
+PREFIJO = "techstore-prueba"
+CORRIDA = f"{PREFIJO}-{os.getpid()}"
 DOCKER = shutil.which("docker") or r"D:\dev\docker\bin\docker.exe"
 CONEXION = {
     "DOCKER_HOST": "tcp://localhost:2376",
@@ -32,6 +38,38 @@ def del_proyecto(proyecto):
     filtro = f"label=com.docker.compose.project={proyecto}"
     return (sorted(docker("ps", "-aq", "--no-trunc", "--filter", filtro).split()),
             sorted(docker("volume", "ls", "-q", "--filter", filtro).split()))
+
+
+def borrar_proyecto(proyecto, check=True):
+    contenedores, volumenes = del_proyecto(proyecto)
+    if contenedores:
+        docker("rm", "-f", *contenedores, check=check)
+    if volumenes:
+        docker("volume", "rm", *volumenes, check=check)
+    for red in docker("network", "ls", "-q", "--filter", f"label=com.docker.compose.project={proyecto}").split():
+        docker("network", "rm", red, check=check)
+
+
+def en_marcha(pid):
+    # os.kill(pid, 0) no sirve para preguntar: en Windows termina el proceso
+    r = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/FO", "CSV", "/NH"], capture_output=True, text=True, errors="replace")
+    return r.returncode != 0 or f'"{pid}"' in r.stdout
+
+
+def borrar_abandonados():
+    """Quita lo que dejó una corrida interrumpida; nunca lo de una que sigue en marcha."""
+    etiqueta = "com.docker.compose.project"
+    proyectos = set()
+    for lista in (["ps", "-a"], ["volume", "ls"], ["network", "ls"]):
+        proyectos |= set(docker(*lista, "--filter", f"label={etiqueta}", "--format", f'{{{{.Label "{etiqueta}"}}}}').split())
+    for proyecto in proyectos:
+        m = re.fullmatch(rf"{PREFIJO}-(\d+)(-[a-z]+)?", proyecto)
+        if m and not en_marcha(m[1]):
+            # Otra corrida puede estar borrando lo mismo
+            borrar_proyecto(proyecto, check=False)
+    for claves in COMPOSE.glob(".env.prueba-*"):
+        if not en_marcha(claves.name.rpartition("-")[2]):
+            claves.unlink(missing_ok=True)
 
 
 def puerto_libre():
@@ -66,13 +104,7 @@ class Entorno:
         return f"{self.proyecto}-{servicio}-1"
 
     def limpiar(self):
-        contenedores, volumenes = del_proyecto(self.proyecto)
-        if contenedores:
-            docker("rm", "-f", *contenedores)
-        if volumenes:
-            docker("volume", "rm", *volumenes)
-        for red in docker("network", "ls", "-q", "--filter", f"label=com.docker.compose.project={self.proyecto}").split():
-            docker("network", "rm", red)
+        borrar_proyecto(self.proyecto)
         self.claves.unlink(missing_ok=True)
 
 
@@ -86,7 +118,8 @@ def entorno_de_la_persona_intacto():
 @pytest.fixture(scope="session")
 def entorno(entorno_de_la_persona_intacto):
     # Dentro del repositorio a propósito: así H1-01-E7 comprueba que git lo ignora
-    e = Entorno("techstore-prueba", COMPOSE / ".env.prueba")
+    borrar_abandonados()
+    e = Entorno(CORRIDA, COMPOSE / f".env.prueba-{os.getpid()}")
     e.limpiar()
     yield e
     e.limpiar()
@@ -94,7 +127,7 @@ def entorno(entorno_de_la_persona_intacto):
 
 @pytest.fixture
 def otro(tmp_path):
-    e = Entorno("techstore-prueba-b", tmp_path / "claves.env")
+    e = Entorno(f"{CORRIDA}-b", tmp_path / "claves.env")
     e.limpiar()
     yield e
     e.limpiar()
