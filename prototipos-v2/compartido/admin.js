@@ -106,7 +106,7 @@ const HISTORIAL = [
 ];
 
 // Riel: solo los módulos con permiso (RN-23)
-const DESTINOS = { catalogo: 'web-catalogo.html', marketing: 'web-leads.html', usuarios: 'web-usuarios.html', perfiles: 'web-perfiles.html', dispositivos: 'web-usuarios.html?vista=dispositivos' };
+const DESTINOS = { catalogo: 'web-catalogo.html', garantias: 'web-garantias.html', servicio: 'web-servicio.html', marketing: 'web-leads.html', usuarios: 'web-usuarios.html', perfiles: 'web-perfiles.html', dispositivos: 'web-usuarios.html?vista=dispositivos' };
 const itemsRiel = (perms, activo, conEnlace = true) => {
   const item = (m) => { const c = `rail__item${m.grupo ? ' rail__item--sub' : ''}${m.id === activo ? ' rail__item--on' : ''}`; return conEnlace ? (DESTINOS[m.id] ? `<a class="${c}" href="${DESTINOS[m.id]}">${m.n}</a>` : `<div class="${c}">${m.n}</div>`) : `<button class="${c}" type="button" data-mod="${m.id}">${m.n}</button>`; };
   const ms = modulosDe(perms), adm = ms.filter((m) => m.grupo);

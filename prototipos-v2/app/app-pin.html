@@ -5,35 +5,52 @@
 <meta name="viewport" content="width=412">
 <title>App, PIN de turno (v2)</title>
 <link rel="stylesheet" href="../compartido/styles.css">
+<link rel="stylesheet" href="../compartido/admin.css">
+<link rel="stylesheet" href="../compartido/catalogo.css">
+<link rel="stylesheet" href="../compartido/leads.css">
 <link rel="stylesheet" href="phone.css">
 <link rel="stylesheet" href="app-ingreso.css">
+<link rel="stylesheet" href="app-leads.css">
+<link rel="stylesheet" href="app-piezas.css">
+<!--
+  Prototipo de CU-08 en la app: desbloqueo diario con PIN (RF-SEC-08 y 14). Sprint 9.
+  La persona se reconoce por su fotocheck, el mismo de la caja. Se entra al sexto número, sin botón.
+  Los intentos se dicen recién cuando falla. PIN incorrecto de prueba: 000000. Al quinto fallo se bloquea en este equipo.
+  Tercera versión del 2026-12-08, por aprobar.
+-->
 <style>
-  .turno { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--borde); font-size: 16px; color: var(--tinta-suave); }
+  .gente-a { display: grid; grid-template-columns: 1fr 1fr; gap: 34px 14px; margin-top: 26px; }
 </style>
 <script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
 </head>
 <body>
-<div class="screen screen--phone">
-  <div class="status"><span>15:02</span><span>4G 82 %</span></div>
-  <div class="p">
-    <div class="p__brand">TechStore</div>
-    <div class="p__device">Caja 2, Centro</div>
+<div class="screen screen--phone"></div>
 
-    <h1>Hola, Lucía</h1>
-    <p>Escribe tu PIN para seguir vendiendo.</p>
-    <div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
-    <div class="nota">Te quedan 5 intentos.</div>
+<nav class="proto" aria-label="Vistas del prototipo"><b>Vistas del prototipo (CU-08)</b><div id="proto-links"></div></nav>
 
-    <div class="keys">
-      <span class="key">1</span><span class="key">2</span><span class="key">3</span>
-      <span class="key">4</span><span class="key">5</span><span class="key">6</span>
-      <span class="key">7</span><span class="key">8</span><span class="key">9</span>
-      <span class="key key--ghost">No soy Lucía</span><span class="key">0</span>
-      <span class="key key--ghost"><svg width="30" height="23" viewBox="0 0 26 20" fill="none" stroke="#1E4D3B" stroke-width="2" stroke-linejoin="round"><path d="M8 2h16v16H8L1 10z"/><path d="M13 7l6 6M19 7l-6 6"/></svg></span>
-    </div>
-
-    <div class="turno">Turno tarde, hasta las 22:00</div>
-  </div>
-</div>
+<script src="../compartido/admin.js"></script>
+<script src="../compartido/catalogo-datos.js"></script>
+<script src="../compartido/catalogo-dibujos.js"></script>
+<script src="../compartido/leads-piezas.js"></script>
+<script src="pos-dibujos.js"></script>
+<script src="app-piezas.js"></script>
+<script>
+const cfg = abrirVista({ 'pin': { titulo: 'Poner el PIN' }, 'pin-error': { titulo: 'PIN incorrecto' }, 'quien': { titulo: 'Elegir quién entra' } }, 'pin'), V = $('.screen').dataset.vista;
+const GENTE = ['Lucía Vargas', 'Diego Ramos', 'Andrea Quispe', 'Marco Huamán'];
+let quien = GENTE.find((n) => n.split(' ')[0] === new URLSearchParams(location.search).get('q')) || GENTE[0], t = '', fallos = V === 'pin-error' ? 1 : 0;
+const BORRA = '<svg width="32" height="25" viewBox="0 0 26 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M8 2h16v16H8L1 10z"/><path d="M13 7l6 6M19 7l-6 6"/></svg>';
+const puntos = () => { const mal = fallos && !t; return `<div class="dots${mal ? ' dots--falla' : ''}" role="img" aria-label="${t.length} de 6 números">${Array.from({ length: 6 }, (_, i) => `<i${mal || i < t.length ? ' class="on"' : ''}></i>`).join('')}</div><p class="nota" role="alert">${mal ? `PIN incorrecto. ${5 - fallos === 1 ? 'Te queda 1 intento' : `Te quedan ${5 - fallos} intentos`}.` : ''}</p>`; };
+function tecla(k) {
+  t = k === 'x' ? t.slice(0, -1) : (t + k).slice(0, 6);
+  if (t.length === 6) { if (t !== '000000') { location.href = 'app-mis-leads.html'; return; } fallos++; t = ''; if (fallos === 5) { location.href = 'app-acceso.html?vista=pin-bloqueado'; return; } }
+  $('#pts').innerHTML = puntos();
+}
+$('.screen').innerHTML = V === 'quien'
+  ? `${barraTel('15:02')}${atras('pin', '')}<section class="hoja-a"><h1>¿Quién eres?</h1><div class="gente-a">${GENTE.map((n) => credencial(n, 'fotoc--s', `type="button" data-q="${n.split(' ')[0]}"`)).join('')}</div></section>`
+  : `${barraTel('15:02')}<section class="pinp">${credencial(quien)}<h1>Pon tu PIN</h1><div id="pts">${puntos()}</div><div class="keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button class="key" type="button" data-k="${n}">${n}</button>`).join('')}<button class="key key--ghost" type="button" data-ir="quien">No soy ${quien.split(' ')[0]}</button><button class="key" type="button" data-k="0">0</button><button class="key key--ghost" type="button" data-k="x" aria-label="Borrar">${BORRA}</button></div></section>`;
+$$('[data-k]').forEach((b) => { b.onclick = () => tecla(b.dataset.k); });
+$$('[data-q]').forEach((b) => { b.onclick = () => { location.search = `?vista=pin&q=${b.dataset.q}`; }; });
+if (V !== 'quien') document.addEventListener('keydown', (e) => { if (/^\d$/.test(e.key)) tecla(e.key); if (e.key === 'Backspace') tecla('x'); });
+</script>
 </body>
 </html>
