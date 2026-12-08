@@ -97,12 +97,12 @@ backend/src/main/java/com/techstore/inventory/
 │                                    # StockBelowMinimum, StockMinimumChanged
 ├── domain/stock/                    # StockMinimum, LowStockAlert, AlertCloseReason, AvailableForAlert (sin Spring)
 ├── application/                     # SetStockMinimum, StopReplenishment, ResumeReplenishment, EvaluateLowStock,
-│                                    # ListStockMinimums, GetStockMinimum, ListLowStockAlerts, ListStaleStock,
-│                                    # StockChangedListener, ProductStatusChangedListener
+│                                    # ListStockMinimums, GetStockMinimum, ListLowStockAlerts, ListStaleStock
 │   └── port/                        # in: casos de uso · out: StockMinimumRepository, LowStockAlertRepository,
 │                                    # AvailableForAlertQuery, StaleStockQuery, ProductDirectory, Clock
 └── infrastructure/
     ├── persistence/                 # entidades JPA, repositorios, consultas nativas sobre las vistas y la función
+    ├── event/                       # StockChangedListener, ProductStatusChangedListener
     └── web/                         # controlador generado desde el operationId
 backend/src/main/java/com/techstore/notifications/
 ├── api/                             # NotificationsPermissions (push_token:register)
@@ -117,7 +117,6 @@ backend/src/main/java/com/techstore/notifications/
     └── web/                         # controlador de mobile-api
 backend/src/main/java/com/techstore/identity/api/      # AuthorizationDirectory.findUsersWithPermission (si falta)
 backend/src/main/java/com/techstore/catalog/           # ProductStatusChanged (si falta)
-backend/src/main/java/com/techstore/channels/webbff/   # rutas del BFF hacia inventory
 backend/src/main/resources/db/migration/               # V<n>__inventory_stock_minimum.sql, V<n+1>__inventory_low_stock_alert.sql,
                                                        # V<n+2>__inventory_stock_separated.sql (si falta), V<n+3>__inventory_movement_idx.sql,
                                                        # V<n+4>__notifications_push.sql, V<n+5>__platform_shedlock.sql (si falta),
