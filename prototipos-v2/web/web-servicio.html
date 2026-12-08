@@ -5,109 +5,250 @@
 <meta name="viewport" content="width=1440">
 <title>Web, Servicio técnico (v2)</title>
 <link rel="stylesheet" href="../compartido/styles.css">
-<link rel="stylesheet" href="../compartido/admin.css">
-<link rel="stylesheet" href="../compartido/catalogo.css">
-<link rel="stylesheet" href="../compartido/leads.css">
-<link rel="stylesheet" href="web-taller.css">
-<!--
-  Prototipo de CU-14 y CU-06 (RF-SRV-01 a 07, RF-WAR-05 y 06). Sprint 11. Estados de uml/09-estado-orden-servicio.
-  La repisa del taller: seis lugares con los equipos dibujados. Amarillo, con sus días, el que lleva más de 7.
-  Se elige un equipo y la pantalla hace una sola pregunta: qué sigue. La respuesta lo mueve de lugar y se puede deshacer.
-  Lugares: Por revisar (RECIBIDO), En revisión (DIAGNÓSTICO), Responde el cliente (PRESUPUESTO), Con el proveedor (EN_RMA), En reparación (APROBADO y EN_REPARACIÓN) y Para entregar (LISTO, también el que no aceptó el precio).
-  El sistema decide si lo cubre la garantía (RF-SRV-03); el técnico puede negarla por mal uso, con las fotos como prueba (CU-06).
-  Lo que paga el cliente se cobra en la caja (RF-SRV-07). Al entregar una reparación en garantía, la garantía se alarga los días que estuvo en el taller (RN-04).
-  Recibir va paso a paso y la etiqueta que se pega al equipo se llena con cada respuesta.
-  Segunda versión del 2026-12-08, por aprobar.
--->
+<style>
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .head { display: flex; align-items: center; gap: 24px; padding: 28px 36px 20px; }
+  .head h1 { font: 700 34px/1 var(--cond); white-space: nowrap; }
+  .head .scan { flex: 1; }
+  .summary { display: flex; align-items: center; justify-content: space-between; gap: 32px; padding: 0 36px 20px; }
+  .lead { display: flex; align-items: baseline; gap: 14px; }
+  .lead b { font: 700 56px/1 var(--cond); }
+  .lead p { width: 470px; font-size: 17px; }
+  .legend { display: flex; gap: 24px; font-size: 14px; color: var(--tinta-suave); }
+  .legend span { display: inline-flex; align-items: center; gap: 8px; }
+  .legend i { width: 4px; height: 16px; display: inline-block; }
+  .board { flex: 1; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-top: 1px solid var(--borde); min-height: 0; }
+  .lane { display: flex; flex-direction: column; gap: 8px; padding: 14px 10px; border-right: 1px solid var(--borde); }
+  .lane:last-child { border-right: 0; }
+  .lane--late { background: #E1E6E3; }
+  .lane__head { display: flex; align-items: baseline; justify-content: space-between; padding: 0 4px 6px; }
+  .lane__head b { font: 600 16px/1.2 var(--cond); }
+  .lane__head span { font: 600 16px/1 var(--cond); color: var(--tinta-suave); }
+  .order { background: var(--papel); border-radius: 2px; border-left: 4px solid var(--mascara); padding: 10px 10px 10px 12px; }
+  .order--prov { border-left-color: var(--cobalto); }
+  .order--cliente { border-left-color: var(--tinta-suave); }
+  .order--sel { outline: 2px solid var(--etiqueta); outline-offset: -2px; }
+  .order__id { display: flex; justify-content: space-between; font: 600 13px/1.2 var(--cond); color: var(--tinta-suave); }
+  .order__dev { font-weight: 600; font-size: 15px; line-height: 1.25; margin: 4px 0 2px; }
+  .order__fail { font-size: 13px; color: var(--tinta-suave); line-height: 1.3; }
+  .days { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+  .days__bar { flex: 1; display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; }
+  .days__bar i { height: 6px; background: var(--antiestatica); }
+  .days__bar i.on { background: var(--mascara); }
+  .days--late .days__bar i.on { background: var(--falla); }
+  .days b { font: 600 13px/1 var(--cond); white-space: nowrap; }
+  .days--late b { color: var(--falla); }
+  .order__note { margin-top: 8px; font: 600 12px/1.2 var(--cond); }
+</style>
 <script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
 </head>
 <body>
-<div class="screen screen--web"><nav class="rail" id="riel" aria-label="Módulos"></nav><main class="main" id="m"></main><div id="aviso" role="status"></div></div>
+<div class="screen screen--web">
+  <nav class="rail">
+    <div class="rail__brand"><b>TechStore</b><span>Sucursal Centro, Lima</span></div>
+    <div class="rail__item">Inicio</div>
+    <div class="rail__item">Catálogo</div>
+    <div class="rail__item">Inventario</div>
+    <div class="rail__item">Compras</div>
+    <div class="rail__item">Ventas y caja</div>
+    <div class="rail__item">Garantías</div>
+    <div class="rail__item rail__item--on">Servicio técnico</div>
+    <div class="rail__item">Finanzas</div>
+    <div class="rail__item">Reportes</div>
+    <div class="rail__item">Dispositivos</div>
+    <div class="rail__who"><b>Diego Ramos</b><span>Técnico líder</span></div>
+  </nav>
 
-<nav class="proto" aria-label="Vistas del prototipo"><b>Vistas del prototipo (CU-06 y CU-14)</b><div id="proto-links"></div></nav>
+  <main class="main">
+    <header class="head">
+      <h1>Servicio técnico</h1>
+      <div class="scan">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1A2421" stroke-width="2" stroke-linecap="round"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3"/><path d="M7 8v8M10 8v8M13 8v8M16 8v8"/></svg>
+        <span class="scan__text">Escanea la orden, el IMEI o la serie del equipo</span>
+        <span class="scan__state">Lector listo</span>
+      </div>
+      <span class="btn btn--pri">Recibir equipo</span>
+    </header>
 
-<script src="../compartido/admin.js"></script>
-<script src="../compartido/catalogo-datos.js"></script>
-<script src="../compartido/catalogo-dibujos.js"></script>
-<script src="../compartido/leads-piezas.js"></script>
-<script src="../compartido/taller-datos.js"></script>
-<script>
-const VISTAS = {
-  'revision': { titulo: 'En revisión', l: 'revision' }, 'por-revisar': { titulo: 'Por revisar', l: 'recibido' }, 'cliente': { titulo: 'Responde el cliente', l: 'cliente' }, 'proveedor': { titulo: 'Con el proveedor', l: 'proveedor' },
-  'reparacion': { titulo: 'En reparación', l: 'reparacion' }, 'entregar': { titulo: 'Para entregar, en garantía', l: 'listo', o: '0134' }, 'entregar-cobrar': { titulo: 'Para entregar y cobrar', l: 'listo', o: '0129' }, 'movido': { titulo: 'Equipo movido', l: 'reparacion', o: '0138', mueve: true }, 'vacio': { titulo: 'Taller vacío', l: 'recibido', vacio: true },
-  'presupuesto': { titulo: 'Presupuesto' }, 'recibir': { titulo: 'Recibir: el equipo' }, 'recibir-falla': { titulo: 'Recibir: qué le pasa' }, 'recibir-deja': { titulo: 'Recibir: qué deja' }, 'recibir-listo': { titulo: 'Recibido' },
-};
-const cfg = abrirVista(VISTAS, 'revision'), V = $('.screen').dataset.vista, URLP = new URLSearchParams(location.search);
-$('#riel').innerHTML = riel(USUARIOS.find((x) => x.u === 'ktorres'), 'Técnico', 'servicio');
-const CODIGO = '<path d="M5 13V6H12M36 6H43V13M43 35V42H36M12 42H5V35M14 15V33M21 15V33M28 15V33M34 15V33"/>', LLAVE = '<path d="M30 8A11 11 0 0 0 19 23L7 35L13 41L25 29A11 11 0 0 0 40 18L33 22L27 21L26 15Z"/>', LUPA = '<circle cx="21" cy="21" r="13"/><path d="M31 31L42 42"/>';
-const CAMION = '<path d="M4 12H28V33H4ZM28 19H37L44 26V33H28Z"/><circle cx="13" cy="36" r="4"/><circle cx="35" cy="36" r="4"/>', SI = '<path d="M11 25L20 34L38 14" stroke-width="5"/>', NO = '<path d="M12 12L36 36M36 12L12 36" stroke-width="5"/>', BILLETE = '<rect x="5" y="12" width="38" height="24" rx="2"/><circle cx="24" cy="24" r="6"/><path d="M11 24V24.1M37 24V24.1"/>', CHATW = '<path d="M8 40L11 31A16 16 0 1 1 17 37Z"/><path d="M18 18C18 25 23 30 30 30"/>', MANO = '<path d="M6 20L24 8L42 20V41H6ZM17 41V27H31V41"/>';
-const OS = cfg.vacio ? [] : ORDENES;
-const en = (l) => OS.filter((o) => o.lugar === l).sort((a, b) => b.d - a.d);
-let LUGAR = cfg.l, S = OS.find((o) => o.id === (URLP.get('o') || cfg.o));
-if (S && !cfg.mueve) LUGAR = S.lugar;
-if (!S) S = en(LUGAR || 'revision')[0];
-let antes = null;
+    <section class="summary">
+      <div class="lead"><b>23</b><p>órdenes abiertas. 4 llevan más de 7 días en el taller y 3 esperan un repuesto del proveedor.</p></div>
+      <div class="legend">
+        <span><i style="background:var(--mascara)"></i>Garantía de tienda</span>
+        <span><i style="background:var(--cobalto)"></i>Garantía de proveedor</span>
+        <span><i style="background:var(--tinta-suave)"></i>Paga el cliente</span>
+      </div>
+    </section>
 
-// Qué sigue: una pregunta y sus respuestas [texto, dibujo, lugar al que va, aviso, principal]
-function sigue(o) {
-  if (o.lugar === 'recibido') return ['¿Quién lo revisa?', '', [['Lo reviso yo', LUPA, 'revision', 'está en revisión', 1]]];
-  if (o.lugar === 'revision') return o.paga === 'cliente' ? ['¿Cuánto cuesta arreglarlo?', 'El cliente decide si lo repara.', [['Hacer el presupuesto', BILLETE, '?presupuesto', '', 1]]]
-    : ['¿Qué necesita?', '', [['Repararlo', LLAVE, 'reparacion', 'está en reparación', 1], ['Mandarlo al proveedor', CAMION, 'proveedor', 'va al proveedor'], ['Fue mal uso, paga el cliente', BILLETE, '?presupuesto', '']]];
-  if (o.lugar === 'cliente') return ['¿Qué respondió?', o.nota + '.', [['Sí, repararlo', SI, 'reparacion', 'está en reparación', 1], ['No, devolverlo', NO, 'listo', 'está para entregar sin reparar']]];
-  if (o.lugar === 'proveedor') return ['¿Ya volvió?', o.nota + '.', [['Sí, ya está aquí', SI, 'listo', 'está para entregar', 1]]];
-  if (o.lugar === 'reparacion') return ['¿Ya quedó?', 'Se le avisará al cliente por WhatsApp.', [['Sí, ya está listo', SI, 'listo', 'está para entregar', 1]]];
-  return o.paga === 'cliente' && !o.devuelve ? ['Cobra antes de entregar', o.nota ? `${o.nota}.` : '', [[`Cobrar ${soles(o.monto)} en caja`, BILLETE, 'caja', 'está en la caja para cobrar', 1]]]
-    : ['Entrega el equipo', o.devuelve ? 'No paga nada.' : `No paga nada. Su garantía se alarga ${dias(o.d)}.`, [['Entregar', MANO, 'fin', 'fue entregado', 1]]];
-}
-const tiempo = (o) => o.d ? dias(o.d) : 'Hoy';
-function taller() {
-  const xs = en(LUGAR);
-  const repisa = `<section class="repisa" aria-label="Repisa del taller">${Object.entries(LUGARES).map(([k, [n]]) => `<div><div class="repisa__e">${en(k).map((o) => `<button type="button" class="ico--${raizDe(o.cat)}" data-o="${o.id}" aria-pressed="${o === S}" aria-label="${o.n} de ${o.cliente}, ${tiempo(o)}" title="${o.n} de ${o.cliente}">${dibujo(o.cat)}${o.d > TARDE ? `<em>${o.d}</em>` : ''}</button>`).join('')}</div><a href="#" data-l="${k}"${k === LUGAR ? ' aria-current="true"' : ''}><b>${en(k).length}</b>${n}</a></div>`).join('')}</section>`;
-  const cuerpo = !S || !xs.length ? `<section class="gnada" style="grid-column:1/-1"><div><h2>${OS.length ? 'Aquí no hay equipos' : 'No hay equipos en el taller'}</h2><p>${OS.length ? 'Elige otro lugar de la repisa.' : 'Recibe el primero y aparecerá en la repisa.'}</p>${OS.length ? '' : '<a class="btn btn--pri" href="?vista=recibir">Recibir equipo</a>'}</div></section>` : `<section class="tlis" aria-label="${LUGARES[LUGAR][0]}">${xs.map((o) => `<button type="button" data-o="${o.id}" aria-pressed="${o === S}">${ico(o.cat)}<div><b>${o.n}</b><small>${o.cliente}</small></div><strong${o.d > TARDE ? ' class="tarde"' : ''}>${tiempo(o)}</strong></button>`).join('')}</section>${equipo(S)}`;
-  return `<header class="head"><h1>Servicio técnico</h1><label class="scan-w">${trazo(CODIGO)}<span class="sr">Buscar un equipo del taller</span><input type="search" id="q" placeholder="Escanea la etiqueta o escribe el cliente"></label><a class="btn btn--pri" href="?vista=recibir" style="padding:18px 22px;font-size:19px">Recibir equipo</a></header>${repisa}<div class="tbody">${cuerpo}</div>`;
-}
-function equipo(o) {
-  const [q, p, xs] = sigue(o);
-  return `<section class="tequ" aria-label="Equipo elegido"><div class="tequ__h">${ico(o.cat)}<div><h2>${o.n}</h2><p>${o.falla}.</p></div></div>
-    <dl class="tequ__d"><div><dt>Cliente</dt><dd>${o.cliente}</dd></div><div><dt>Quién paga</dt><dd>${o.devuelve ? 'No se reparó' : `${PAGA[o.paga]}${o.monto ? `, ${soles(o.monto)}` : ''}`}</dd></div><div><dt>Etiqueta</dt><dd>${o.id}</dd></div></dl>
-    <div class="tequ__q"><h3>${q}</h3>${p ? `<p>${p}</p>` : ''}<div class="tops">${xs.map(([t, d, a, aviso, pri]) => `<button type="button"${pri ? ' class="si"' : ''} data-a="${a}" data-aviso="${aviso}">${trazo(d)}${t}</button>`).join('')}</div></div></section>`;
-}
-function avisa(t) { $('#aviso').innerHTML = `<div class="movio">${t}<button class="btn btn--sm" type="button" id="des">Deshacer</button></div>`; $('#des').onclick = () => { const [o, d] = antes; Object.assign(o, d); LUGAR = o.lugar; S = o; $('#aviso').innerHTML = ''; pinta(); }; }
-function mueve(o, a, aviso) {
-  antes = [o, { lugar: o.lugar, devuelve: o.devuelve }];
-  if (o.lugar === 'cliente' && a === 'listo') o.devuelve = true;
-  o.lugar = a; if (LUGARES[a]) { LUGAR = a; S = o; } else S = en(LUGAR)[0];
-  pinta(); avisa(`${o.n} ${aviso}.`);
-}
+    <section class="board">
+      <div class="lane">
+        <div class="lane__head"><b>Recibido</b><span>4</span></div>
+        <div class="order order--cliente">
+          <div class="order__id"><span>OS-2027-0412</span><span>hoy 10:12</span></div>
+          <div class="order__dev">iPhone 13 Pro</div>
+          <div class="order__fail">Pantalla rota, táctil no responde</div>
+          <div class="days"><div class="days__bar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><b>hoy</b></div>
+        </div>
+        <div class="order">
+          <div class="order__id"><span>OS-2027-0411</span><span>hoy 09:40</span></div>
+          <div class="order__dev">Galaxy A55 256 GB</div>
+          <div class="order__fail">No carga, el puerto se calienta</div>
+          <div class="days"><div class="days__bar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><b>hoy</b></div>
+        </div>
+        <div class="order order--cliente">
+          <div class="order__id"><span>OS-2027-0409</span><span>ayer</span></div>
+          <div class="order__dev">HP Pavilion 15</div>
+          <div class="order__fail">Mantenimiento y cambio de pasta</div>
+          <div class="days"><div class="days__bar"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><b>1 día</b></div>
+        </div>
+        <div class="order order--cliente">
+          <div class="order__id"><span>OS-2027-0408</span><span>ayer</span></div>
+          <div class="order__dev">Xbox Series S</div>
+          <div class="order__fail">No da video por HDMI</div>
+          <div class="days"><div class="days__bar"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><b>1 día</b></div>
+        </div>
+      </div>
 
-// ---------- Recibir: la etiqueta se llena con cada respuesta ----------
-const U = UNI[URLP.get('u')] || UNI.a55, cubre = ['vigente', 'pronto'].includes(U.est), conU = `&u=${U.id}`;
-const etiqueta = (falla, deja, cod) => `<div class="paso__d"><div class="etiq" aria-label="Etiqueta del equipo"><b>0147</b><p>${U.n}</p><dl><div><dt>Cliente</dt><dd>${U.cliente}</dd></div><div><dt>Qué le pasa</dt><dd>${falla}</dd></div><div><dt>Deja</dt><dd>${deja}</dd></div></dl>${cod ? barras('2002702201477') : ''}</div></div>`;
-const volver = (v, t) => `<a class="volver" href="?vista=${v}">${trazo('<path d="M30 10L16 24L30 38"/>')}${t}</a>`;
-const falla = FALLAS[URLP.get('f')] ? FALLAS[URLP.get('f')][0] : FALLAS.carga[0];
-const PANT = {
-  recibir: () => `<div class="paso"><section class="paso__q">${volver('revision', 'Servicio técnico')}<h1>${cubre ? 'Lo cubre la garantía' : 'Lo paga el cliente'}</h1><label class="scan-w" style="min-height:72px;flex:none">${trazo(CODIGO)}<span class="sr">Equipo</span><input type="search" value="${U.serie}"></label>
-    <div class="hall">${ico(U.p.cat)}<span><b>${U.n}</b>De ${U.cliente}.<br>${cubre ? `Garantía hasta el ${larga(U.fin)}.` : `La garantía venció el ${larga(U.fin)}.`}</span></div><div class="paso__a"><a class="btn btn--pri" href="?vista=recibir-falla${conU}">Continuar</a></div></section>${etiqueta('', '')}</div>`,
-  'recibir-falla': () => `<div class="paso"><section class="paso__q">${volver(`recibir${conU}`, 'El equipo')}<h1>¿Qué le pasa?</h1><div class="fallas">${Object.entries(FALLAS).map(([k, [t, d]]) => `<button type="button" data-f="${k}">${trazo(d)}${t}</button>`).join('')}</div></section>${etiqueta('', '')}</div>`,
-  'recibir-deja': () => `<div class="paso"><section class="paso__q">${volver(`recibir-falla${conU}`, 'Qué le pasa')}<h1>¿Qué más deja?</h1><div class="deja">${DEJA.map((t, i) => tog(t, i === 0, `data-d="${t}"`)).join('')}</div><p style="font-size:19px">Las fotos se toman con el celular al pegar la etiqueta.</p><div class="paso__a"><a class="btn btn--pri" id="listo" href="?vista=recibir-listo${conU}&f=${URLP.get('f') || 'carga'}">Recibir equipo</a></div></section>${etiqueta(falla, 'Cargador')}</div>`,
-  'recibir-listo': () => `<div class="paso"><section class="paso__q"><h1 style="margin-top:68px">Recibido. Pégale la etiqueta</h1><p style="font-size:21px">Escanéala con el celular para tomarle las fotos.</p><div class="hall">${ico(U.p.cat)}<span><b>${U.n}</b>De ${U.cliente}.<br>${cubre ? 'Lo cubre la garantía.' : 'Lo paga el cliente.'}</span></div><div class="paso__a"><button class="btn btn--pri" type="button">Imprimir etiqueta</button><a class="btn btn--sec" href="?vista=por-revisar">Ver en el taller</a></div></section>${etiqueta(falla, 'Cargador', 1)}</div>`,
-  presupuesto: () => { const o = ORDENES.find((x) => x.id === (URLP.get('o') || '0142')); return `<div class="paso"><section class="paso__q">${volver(`revision&o=${o.id}`, `${o.n} de ${o.cliente}`)}<h1>¿Cuánto cuesta arreglarlo?</h1><div class="cobro-t"><label>Trabajo<input type="text" inputmode="decimal" value="80.00" data-m></label><label>Sensor de rostro, quedan 2<input type="text" inputmode="decimal" value="240.00" data-m></label><div>Total con IGV<b id="tot"></b></div></div><button class="link" type="button" style="align-self:flex-start;font-size:19px">Agregar repuesto</button>
-    <div class="paso__a"><button class="btn btn--pri" type="button" id="env">Enviar por WhatsApp</button></div></section><div class="paso__d"><div class="burb" aria-label="Mensaje para el cliente">Hola, ${o.cliente.split(' ')[0]}. Arreglar tu ${o.n} cuesta <b id="tot2"></b>. ¿Lo reparamos?<span>Sí, repararlo</span><span>No, lo recojo así</span></div></div></div>`; },
-};
-function pinta() {
-  $('#m').innerHTML = (PANT[V] || taller)();
-  $$('[data-o]').forEach((b) => { b.onclick = () => { S = OS.find((o) => o.id === b.dataset.o); LUGAR = S.lugar; $('#aviso').innerHTML = ''; pinta(); }; });
-  $$('[data-l]').forEach((b) => { b.onclick = (e) => { e.preventDefault(); LUGAR = b.dataset.l; S = en(LUGAR)[0]; $('#aviso').innerHTML = ''; pinta(); }; });
-  $$('[data-a]').forEach((b) => { b.onclick = () => { if (b.dataset.a[0] === '?') location.search = `?vista=${b.dataset.a.slice(1)}&o=${S.id}`; else mueve(S, b.dataset.a, b.dataset.aviso); }; });
-  $$('[data-f]').forEach((b) => { b.onclick = () => { location.search = `?vista=recibir-deja${conU}&f=${b.dataset.f}`; }; });
-  const deja = () => { $$('.etiq dd')[2].textContent = lista($$('[data-d]:checked').map((x) => x.dataset.d)) || 'Nada más'; };
-  $$('[data-d]').forEach((x) => { x.onchange = deja; });
-  const suma = () => { const ms = $$('[data-m]').map((x) => aCentimos(x.value)), ok = ms.every((m) => m !== null), t = ok ? soles(ms.reduce((s, m) => s + m, 0)) : 'Revisa los montos'; $('#tot').textContent = $('#tot2').textContent = t; $('#env').disabled = !ok; };
-  if ($('#tot')) { $$('[data-m]').forEach((x) => { x.oninput = suma; }); suma(); $('#env').onclick = () => { location.search = '?vista=cliente'; }; }
-  if ($('#q')) $('#q').onkeydown = (e) => { if (e.key !== 'Enter') return; const q = norm(e.target.value.trim()), o = q && OS.find((x) => norm(`${x.id} ${x.n} ${x.cliente}`).includes(q)); if (o) { S = o; LUGAR = o.lugar; pinta(); } };
-}
-pinta();
-if (cfg.mueve) { S.lugar = 'revision'; mueve(S, 'reparacion', 'está en reparación'); }
-</script>
+      <div class="lane">
+        <div class="lane__head"><b>En diagnóstico</b><span>5</span></div>
+        <div class="order order--sel">
+          <div class="order__id"><span>OS-2027-0405</span><span>Diego R.</span></div>
+          <div class="order__dev">Redmi Note 13 Pro</div>
+          <div class="order__fail">Se reinicia solo, batería al 71 %</div>
+          <div class="days"><div class="days__bar"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><b>2 días</b></div>
+        </div>
+        <div class="order order--prov">
+          <div class="order__id"><span>OS-2027-0401</span><span>Kevin M.</span></div>
+          <div class="order__dev">Monitor LG 27" 4K</div>
+          <div class="order__fail">Líneas verticales en el panel</div>
+          <div class="days"><div class="days__bar"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><b>3 días</b></div>
+        </div>
+        <div class="order">
+          <div class="order__id"><span>OS-2027-0403</span><span>Diego R.</span></div>
+          <div class="order__dev">iPhone 14</div>
+          <div class="order__fail">Face ID no funciona</div>
+          <div class="days"><div class="days__bar"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><b>3 días</b></div>
+        </div>
+        <div class="order order--cliente">
+          <div class="order__id"><span>OS-2027-0402</span><span>Kevin M.</span></div>
+          <div class="order__dev">Tablet Lenovo M10</div>
+          <div class="order__fail">Se apaga con 30 % de batería</div>
+          <div class="days"><div class="days__bar"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><b>3 días</b></div>
+        </div>
+        <div class="order order--prov">
+          <div class="order__id"><span>OS-2027-0399</span><span>Kevin M.</span></div>
+          <div class="order__dev">Impresora Epson L3250</div>
+          <div class="order__fail">Atasco de papel constante</div>
+          <div class="days"><div class="days__bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></div><b>4 días</b></div>
+        </div>
+      </div>
+
+      <div class="lane">
+        <div class="lane__head"><b>Espera aprobación</b><span>3</span></div>
+        <div class="order order--cliente">
+          <div class="order__id"><span>OS-2027-0398</span><span>S/ 420.00</span></div>
+          <div class="order__dev">MacBook Air M1</div>
+          <div class="order__fail">Teclado con líquido derramado</div>
+          <div class="days"><div class="days__bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></div><b>4 días</b></div>
+          <div class="order__note">Presupuesto enviado por WhatsApp</div>
+        </div>
+        <div class="order order--cliente">
+          <div class="order__id"><span>OS-2027-0397</span><span>S/ 260.00</span></div>
+          <div class="order__dev">Galaxy A14</div>
+          <div class="order__fail">Cambio de puerto de carga</div>
+          <div class="days"><div class="days__bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></div><b>4 días</b></div>
+          <div class="order__note">Llamar de nuevo hoy</div>
+        </div>
+        <div class="order order--cliente">
+          <div class="order__id"><span>OS-2027-0394</span><span>S/ 95.00</span></div>
+          <div class="order__dev">Laptop Acer Aspire 3</div>
+          <div class="order__fail">Formateo y respaldo</div>
+          <div class="days"><div class="days__bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div><b>5 días</b></div>
+        </div>
+      </div>
+
+      <div class="lane lane--late">
+        <div class="lane__head"><b>Espera repuesto</b><span>3</span></div>
+        <div class="order order--prov">
+          <div class="order__id"><span>OS-2027-0377</span><span>RMA Intcomex</span></div>
+          <div class="order__dev">Lenovo IdeaPad Slim 5</div>
+          <div class="order__fail">Placa madre, no enciende</div>
+          <div class="days days--late"><div class="days__bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div><b>12 días</b></div>
+          <div class="order__note">La garantía se extiende 12 días</div>
+        </div>
+        <div class="order">
+          <div class="order__id"><span>OS-2027-0389</span><span>Pedido 2 días</span></div>
+          <div class="order__dev">Galaxy S23</div>
+          <div class="order__fail">Cámara trasera desenfocada</div>
+          <div class="days days--late"><div class="days__bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div><b>8 días</b></div>
+        </div>
+        <div class="order order--prov">
+          <div class="order__id"><span>OS-2027-0371</span><span>RMA Deltron</span></div>
+          <div class="order__dev">Disco SSD Kingston 1 TB</div>
+          <div class="order__fail">No lo reconoce la BIOS</div>
+          <div class="days days--late"><div class="days__bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div><b>14 días</b></div>
+          <div class="order__note">Proveedor respondió ayer</div>
+        </div>
+      </div>
+
+      <div class="lane">
+        <div class="lane__head"><b>En reparación</b><span>5</span></div>
+        <div class="order">
+          <div class="order__id"><span>OS-2027-0393</span><span>Diego R.</span></div>
+          <div class="order__dev">iPhone 15</div>
+          <div class="order__fail">Cambio de batería en garantía</div>
+          <div class="days"><div class="days__bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div><b>5 días</b></div>
+        </div>
+        <div class="order order--cliente">
+          <div class="order__id"><span>OS-2027-0400</span><span>Kevin M.</span></div>
+          <div class="order__dev">PC gamer Ryzen 7</div>
+          <div class="order__fail">Ensamblaje y prueba de estrés</div>
+          <div class="days"><div class="days__bar"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><b>3 días</b></div>
+        </div>
+        <div class="order">
+          <div class="order__id"><span>OS-2027-0392</span><span>Diego R.</span></div>
+          <div class="order__dev">Xiaomi 13T</div>
+          <div class="order__fail">Cambio de módulo de cámara</div>
+          <div class="days"><div class="days__bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div><b>5 días</b></div>
+        </div>
+        <div class="order order--cliente">
+          <div class="order__id"><span>OS-2027-0396</span><span>Kevin M.</span></div>
+          <div class="order__dev">Nintendo Switch</div>
+          <div class="order__fail">Joy-Con con deriva</div>
+          <div class="days"><div class="days__bar"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><b>2 días</b></div>
+        </div>
+        <div class="order">
+          <div class="order__id"><span>OS-2027-0390</span><span>Diego R.</span></div>
+          <div class="order__dev">iPad 10.ª gen.</div>
+          <div class="order__fail">Batería se infla</div>
+          <div class="days"><div class="days__bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div><b>7 días</b></div>
+        </div>
+      </div>
+
+      <div class="lane">
+        <div class="lane__head"><b>Listo para entregar</b><span>3</span></div>
+        <div class="order">
+          <div class="order__id"><span>OS-2027-0386</span><span>avisado</span></div>
+          <div class="order__dev">AirPods Pro (2.ª gen.)</div>
+          <div class="order__fail">Reemplazo del auricular derecho</div>
+          <div class="days"><div class="days__bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></div><b>6 días</b></div>
+          <div class="order__note">Cliente avisado hace 1 día</div>
+        </div>
+        <div class="order order--cliente">
+          <div class="order__id"><span>OS-2027-0395</span><span>S/ 180.00</span></div>
+          <div class="order__dev">Motorola G84</div>
+          <div class="order__fail">Cambio de pantalla</div>
+          <div class="days"><div class="days__bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></div><b>4 días</b></div>
+        </div>
+        <div class="order">
+          <div class="order__id"><span>OS-2027-0384</span><span>avisado</span></div>
+          <div class="order__dev">Galaxy Buds2 Pro</div>
+          <div class="order__fail">Cambio por unidad nueva</div>
+          <div class="days"><div class="days__bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div><b>8 días</b></div>
+          <div class="order__note">Avisado hace 3 días</div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
 </body>
 </html>

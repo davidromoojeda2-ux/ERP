@@ -5,109 +5,96 @@
 <meta name="viewport" content="width=412">
 <title>App, Mis comisiones (v2)</title>
 <link rel="stylesheet" href="../compartido/styles.css">
-<link rel="stylesheet" href="../compartido/admin.css">
-<link rel="stylesheet" href="../compartido/catalogo.css">
-<link rel="stylesheet" href="../compartido/leads.css">
 <link rel="stylesheet" href="phone.css">
-<link rel="stylesheet" href="app-ingreso.css">
-<link rel="stylesheet" href="app-leads.css">
-<link rel="stylesheet" href="app-piezas.css">
-<!--
-  Prototipo de CU-18 (RF-REM-11 y RF-REM-14, RN-14 a 16, RN-20 a 22). Sprint 13.
-  Cada venta deja una colilla en la tira de papel: lo último arriba. La meta se mide con la misma regla de la garantía, una marca cada S/ 5 000.
-  Solo cuenta lo que el sistema ya confirmó; una venta hecha sin internet sale «Por enviar» y no suma (RN-22).
-  La cuenta de cada venta se ve paso a paso: precio, sin IGV, porcentaje y parte de quien vendió.
-  Cada quien ve solo lo suyo. Segunda versión del 2026-12-08, por aprobar.
--->
 <style>
-  .gan h1 { font-size: 28px; line-height: 1.1; }
-  .gan h1 b { display: block; font-size: 72px; line-height: 1; white-space: nowrap; }
-  .meta .tiempo { height: 34px; }
-  .meta .tiempo__track, .meta .tiempo__fill, .meta .tiempo__tick { height: 12px; }
-  .meta .tiempo__tick--q { height: 27px; }
-  .meta p { font-size: 20px; margin-top: 8px; }
-  .meta p b { font-weight: 600; white-space: nowrap; }
-  .tira-v { flex: 1; min-height: 0; overflow: hidden; margin: 4px 0 -20px; }
-  .tira-v a, .tira-v > div { display: flex; align-items: center; gap: 14px; min-height: 92px; padding: 10px 16px; border-bottom: 2px dashed var(--borde); }
-  .tira-v .ico { width: 56px; height: 56px; } .tira-v .ico svg { width: 40px; height: 40px; }
-  .tira-v span:not(.ico) { flex: 1; min-width: 0; font: 600 21px/1.15 var(--cond); }
-  .tira-v small { display: block; font: 400 17px/1.3 var(--sans); color: var(--tinta-suave); }
-  .tira-v strong { font: 700 26px/1 var(--cond); white-space: nowrap; }
-  .tira-v .va { background: var(--etiqueta-suave); }
-  .tira-v .va strong { font-weight: 600; color: var(--tinta-suave); }
-  .tira-v .resta strong { color: var(--falla); }
+  .content { gap: 14px; }
+  .toast { display: flex; gap: 12px; align-items: center; background: var(--etiqueta); color: var(--mascara-profunda); border-radius: 2px; padding: 10px 14px; }
+  .toast svg { flex: none; }
+  .toast b { display: block; font: 700 18px/1.15 var(--cond); }
+  .toast span { font-size: 13px; font-weight: 500; }
 
-  /* La colilla que sale al confirmar la venta */
-  .gane { flex: 1; display: flex; flex-direction: column; align-items: center; background: var(--mascara); margin-top: -28px; padding: 0 20px 20px; }
-  .gane__b { width: 340px; height: 14px; margin-top: 88px; background: var(--mascara-profunda); border-radius: 7px; }
-  .col { width: 308px; margin-top: -7px; padding: 34px 22px 46px; display: flex; flex-direction: column; align-items: center; text-align: center; }
-  .col .ico { width: 132px; height: 132px; border-radius: 4px; } .col .ico svg { width: 92px; height: 92px; }
-  .col h1 { font: 700 34px/1 var(--cond); margin-top: 26px; }
-  .col h1 b { display: block; font-size: 74px; line-height: 1; white-space: nowrap; }
-  .col p { font-size: 20px; line-height: 1.3; margin-top: 12px; text-wrap: balance; }
-  @media (prefers-reduced-motion: no-preference) { .col { animation: sale .7s cubic-bezier(.2, .8, .3, 1); } @keyframes sale { from { clip-path: inset(100% 0 0 0); transform: translateY(-70%); } to { clip-path: inset(0); transform: none; } } }
-  .screen--phone .gane .btn { background: var(--papel); color: var(--mascara); }
-  .gane .pie-a { align-self: stretch; }
-  [data-vista="gane"] .status { color: var(--papel); background: var(--mascara); position: relative; z-index: 1; }
+  .earned small { display: block; font-size: 15px; color: var(--tinta-suave); }
+  .earned b { display: block; font: 700 64px/0.95 var(--cond); margin: 2px 0 6px; }
+  .earned__kv { display: flex; justify-content: space-between; font-size: 14px; padding: 3px 0; }
+  .earned__kv span:last-child { font: 600 15px/1.3 var(--cond); }
+  .earned__kv--pend span:last-child { color: var(--mascara-profunda); background: var(--etiqueta-suave); padding: 0 4px; }
+  .earned__kv--rev span:last-child { color: var(--falla); }
 
-  /* La cuenta de una venta */
-  .cuen { padding: 22px 20px 34px; }
-  .cuen__p { display: flex; align-items: center; gap: 16px; font: 700 26px/1.1 var(--cond); padding-bottom: 18px; border-bottom: 2px dashed var(--borde); }
-  .cuen__p .ico { width: 76px; height: 76px; } .cuen__p .ico svg { width: 54px; height: 54px; }
-  .cuen dl div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 13px 0 0; font-size: 20px; }
-  .cuen dd { font: 600 24px/1 var(--cond); white-space: nowrap; }
-  .cuen dl .fin { border-top: 2px solid var(--tinta); margin-top: 16px; font: 700 28px/1 var(--cond); }
-  .cuen .fin dd { font-size: 46px; font-weight: 700; }
-  .cuen .resta { color: var(--falla); }
-  .doc { font-size: 18px; line-height: 1.35; color: var(--tinta-suave); }
+  .goal { background: var(--papel); border-radius: 2px; padding: 12px 14px; }
+  .goal__top { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; }
+  .goal__top b { font: 600 16px/1.2 var(--cond); }
+  .goal__bar { position: relative; height: 10px; background: var(--antiestatica); margin: 10px 0 6px; }
+  .goal__bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--mascara); }
+  .goal__note { font-size: 13px; color: var(--tinta-suave); }
+
+  .moves { background: var(--papel); border-radius: 2px; }
+  .mv { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 10px 14px; border-bottom: 1px solid var(--antiestatica); }
+  .mv:last-child { border-bottom: 0; }
+  .mv__name { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mv__amt { font: 600 17px/1.2 var(--cond); white-space: nowrap; text-align: right; }
+  .mv__sub { font: 500 13px/1.3 var(--cond); color: var(--tinta-suave); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mv .estado { justify-self: end; }
+  .mv--rev .mv__amt { color: var(--falla); }
+  .mv--pend .mv__amt { color: var(--tinta-suave); }
+  .privacy { font-size: 12px; color: var(--tinta-suave); text-align: center; margin-top: auto; }
 </style>
 <script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
 </head>
 <body>
-<div class="screen screen--phone"></div>
+<div class="screen screen--phone">
+  <div class="status"><span>15:43</span><span>4G 64 %</span></div>
+  <div class="appbar">
+    <div class="appbar__title"><b>Mis comisiones</b><span>Diego Ramos, julio 2027</span></div>
+    <span class="conn"><i></i>Enviando 1 venta</span>
+  </div>
 
-<nav class="proto" aria-label="Vistas del prototipo"><b>Vistas del prototipo (CU-18)</b><div id="proto-links"></div></nav>
+  <div class="content">
+    <div class="toast">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#123328" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>
+      <div><b>Ganaste S/ 28.11 con la boleta B001-004512</b><span>iPhone 15, venta compartida con Lucía Vargas</span></div>
+    </div>
 
-<script src="../compartido/admin.js"></script>
-<script src="../compartido/catalogo-datos.js"></script>
-<script src="../compartido/catalogo-dibujos.js"></script>
-<script src="../compartido/leads-piezas.js"></script>
-<script src="pos-dibujos.js"></script>
-<script src="app-piezas.js"></script>
-<script>
-const VISTAS = { 'mes': { titulo: 'Mi mes' }, 'gane': { titulo: 'Acabo de vender' }, 'venta': { titulo: 'Una venta', i: 0 }, 'por-enviar': { titulo: 'Venta por enviar', i: 1 }, 'devuelta': { titulo: 'Venta devuelta', i: 3 }, 'meta': { titulo: 'Llegó a la meta' }, 'sin-internet': { titulo: 'Sin internet' }, 'vacio': { titulo: 'Mes sin ventas' } };
-const cfg = abrirVista(VISTAS, 'mes'), V = $('.screen').dataset.vista;
-// Comisión: precio sin IGV × 1.5 %, y la parte de cada quien. En céntimos, redondeo hacia arriba en el medio (RNF-18)
-const TASA = 15;
-const cuenta = (pub, parte) => { const base = Math.round(pub / 1.18), com = Math.round(base * TASA / 1000); return { base, com, gana: Math.round(com * parte / 100) }; };
-const venta = (id, f, doc, parte, mas = {}) => { const p = PRODUCTOS.find((x) => x.id === id), v = p.v[0]; return { p, n: nombreV(p, v), pub: v.pub, f, doc, parte, ...cuenta(v.pub, parte), ...mas }; };
-const VENTAS = [
-  venta('ip15', 'Hoy, 10:02', 'B001-00013095', 50, { con: 'Lucía Vargas' }),
-  venta('a55', 'Hoy, 9:15', 'B901-00000089', 100, { va: true }),
-  venta('rn13', 'Ayer, 18:20', 'B001-00013077', 100),
-  venta('lg24', '20 feb', 'B001-00012902', 100, { dev: true }),
-  venta('mba', '19 feb', 'B001-00013041', 100),
-  venta('slim5', '18 feb', 'B001-00013002', 50, { con: 'Andrea Quispe' }),
-];
-const signo = (v) => v.dev ? -v.gana : v.va ? 0 : v.gana;
-const META = 6000000, VENDIDO = V === 'meta' ? 6120000 : 4278000;
-const GANADO = VENTAS.reduce((s, v) => s + signo(v), V === 'meta' ? 168300 : 116700);
-const resta = (c) => `−${soles(c)}`;
-const MENU = menuApp('vender leads garantias comisiones', 'comisiones');
+    <div class="earned">
+      <small>Ganado en julio, confirmado</small>
+      <b class="num">S/ 1 284.60</b>
+      <div class="earned__kv earned__kv--pend"><span>Pendiente, 1 venta sin enviar</span><span>S/ 15.24</span></div>
+      <div class="earned__kv earned__kv--rev"><span>Devoluciones, ya descontadas</span><span>−S/ 22.22</span></div>
+    </div>
 
-const fila = (v, i) => `<a href="?vista=${v.va ? 'por-enviar' : v.dev ? 'devuelta' : 'venta'}&i=${i}" class="${v.va ? 'va' : v.dev ? 'resta' : ''}" data-gana="${signo(v)}">${ico(v.p.cat)}<span>${v.n}<small>${v.va ? 'Por enviar, aún no suma' : v.dev ? `Devuelto el ${v.f}` : `${v.f}${v.con ? `, con ${v.con.split(' ')[0]}` : ''}`}</small></span><strong>${v.dev ? resta(v.gana) : soles(v.gana)}</strong></a>`;
-const mes = () => `${barraTel('10:20', V === 'sin-internet')}${V === 'sin-internet' ? avisoTel('Sin internet. Datos de hoy, 9:40.') : ''}<section class="hoja-a"><div class="gan"><h1>En febrero ganaste<b id="total">${soles(GANADO)}</b></h1></div>
-  <div class="meta">${reglaTiempo(12, Math.min(12, VENDIDO / 500000), 3)}<p>${VENDIDO >= META ? '<b>Llegaste a tu meta.</b> Ahora ganas más por cada venta.' : `Vende <b>${soles(META - VENDIDO)}</b> más y llegas a tu meta.`}</p></div><div class="tira-v papel">${VENTAS.map(fila).join('')}</div></section>${MENU}`;
-const una = (v) => `${barraTel('10:20')}${atras('mes', v.f)}<section class="hoja-a"><h1>${v.va ? `Ganarás ${soles(v.gana)}` : v.dev ? `Se descontó ${soles(v.gana)}` : `Ganaste ${soles(v.gana)}`}</h1>${v.va ? '<p class="baja" style="margin:0">Se sumará cuando la caja tenga internet.</p>' : v.dev ? `<p class="baja" style="margin:0">El cliente lo devolvió el ${v.f}.</p>` : ''}
-  <div class="papel papel--corte cuen"><div class="cuen__p">${ico(v.p.cat)}${v.n}</div><dl><div><dt>Precio</dt><dd>${soles(v.pub)}</dd></div><div><dt>Sin IGV</dt><dd>${soles(v.base)}</dd></div><div><dt>Comisión de 1.5 %</dt><dd>${soles(v.com)}</dd></div>${v.con ? `<div><dt>Tu parte, la mitad</dt><dd>${soles(v.gana)}</dd></div>` : ''}<div class="fin${v.dev ? ' resta' : ''}"><dt>${v.va ? 'Ganarás' : v.dev ? 'Descuento' : 'Ganaste'}</dt><dd>${v.dev ? resta(v.gana) : soles(v.gana)}</dd></div></dl></div>
-  <p class="doc">Boleta ${v.doc}${v.con ? `. Vendiste con ${v.con}.` : '.'}</p></section>${MENU}`;
-const v0 = VENTAS[0];
-const PANT = {
-  gane: () => `${barraTel('10:02')}<section class="gane"><div class="gane__b"></div><div class="col papel papel--corte">${ico(v0.p.cat)}<h1>Ganaste<b>${soles(v0.gana)}</b></h1><p>${v0.n}, a medias con ${v0.con.split(' ')[0]}</p></div><div class="pie-a">${btn('Ver mis comisiones', 'mes', 'sec')}</div></section>`,
-  vacio: () => `${barraTel('9:05')}<section class="hoja-a"><h1>Marzo recién empieza</h1><p class="baja" style="margin:0">Tu primera venta saldrá aquí.</p><div class="medio"><svg width="280" viewBox="0 0 280 300" aria-hidden="true"><rect x="10" y="20" width="260" height="16" rx="8" fill="var(--mascara)"/><path d="M34 28H246V230L228 212L210 230L193 212L175 230L157 212L140 230L122 212L104 230L87 212L69 230L52 212L34 230Z" fill="var(--papel)"/><path d="M62 80H150M62 112H118M188 80H218M62 170H218" stroke="var(--borde)" stroke-width="10" stroke-linecap="round" stroke-dasharray="1 18"/></svg></div><div class="pie-a">${btn('Ver febrero', 'mes', 'sec')}</div></section>${MENU}`,
-};
-const i = new URLSearchParams(location.search).get('i');
-$('.screen').innerHTML = cfg.i !== undefined ? una(VENTAS[i] || VENTAS[cfg.i]) : (PANT[V] || mes)();
-</script>
+    <div class="goal">
+      <div class="goal__top"><span>Meta de ventas del mes</span><b>S/ 42 780 de S/ 60 000</b></div>
+      <div class="goal__bar"><i style="width:71.3%"></i></div>
+      <div class="goal__note">Llevas 71 %. Al llegar al 100 % tu tasa de comisión sube 25 %.</div>
+    </div>
+
+    <div class="section-title">Venta por venta <span>63 ventas este mes</span></div>
+    <div class="moves">
+      <div class="mv">
+        <span class="mv__name">B001-004512, iPhone 15 y 2 más</span><span class="mv__amt">S/ 28.11</span>
+        <span class="mv__sub">Hoy 15:42, base S/ 3 259.32, tu parte 50 %</span><span class="estado estado--vigente">Ganada</span>
+      </div>
+      <div class="mv mv--pend">
+        <span class="mv__name">C901-000188, Galaxy A35 128 GB</span><span class="mv__amt">S/ 15.24</span>
+        <span class="mv__sub">Hoy 13:05 sin señal, base S/ 1 016.10</span><span class="estado estado--contingencia">Pendiente</span>
+      </div>
+      <div class="mv">
+        <span class="mv__name">B001-004470, Redmi Note 13 256 GB</span><span class="mv__amt">S/ 13.97</span>
+        <span class="mv__sub">Ayer 18:20, base S/ 931.36, tu parte 100 %</span><span class="estado estado--vigente">Ganada</span>
+      </div>
+      <div class="mv mv--rev">
+        <span class="mv__name">Devolución de Galaxy Watch6 44 mm</span><span class="mv__amt">−S/ 22.22</span>
+        <span class="mv__sub">28 jul, nota de crédito BC01-000031</span><span class="estado estado--vencida">Revertida</span>
+      </div>
+    </div>
+    <p class="privacy">Solo tú ves estas cifras. Tu supervisor ve el total de la sucursal.</p>
+  </div>
+
+  <nav class="nav">
+    <span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16l-1.5 12h-13z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>Vender</span>
+    <span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l9-5 9 5v10l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v10"/></svg>Inventario</span>
+    <span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12V3h9l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Garantías</span>
+    <span class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.6-.6-3-1.6M12 6v2M12 16v2"/></svg>Comisiones</span>
+  </nav>
+</div>
 </body>
 </html>

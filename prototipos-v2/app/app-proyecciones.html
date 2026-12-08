@@ -5,114 +5,78 @@
 <meta name="viewport" content="width=412">
 <title>App, Proyecciones (v2)</title>
 <link rel="stylesheet" href="../compartido/styles.css">
-<link rel="stylesheet" href="../compartido/admin.css">
-<link rel="stylesheet" href="../compartido/catalogo.css">
-<link rel="stylesheet" href="../compartido/leads.css">
 <link rel="stylesheet" href="phone.css">
-<link rel="stylesheet" href="app-ingreso.css">
-<link rel="stylesheet" href="app-leads.css">
-<link rel="stylesheet" href="app-piezas.css">
-<!--
-  Prototipo de CU-13 (RF-REP-03 y RF-INV-11). Sprint 14. Lo ve quien tiene «Ver proyecciones» (reportes.proyecciones).
-  Dos preguntas, una por pantalla: cómo cierra el mes frente a la meta y qué producto se acaba primero.
-  Lo vendido va lleno, lo que se vendería va rayado y la meta es una marca: se distinguen sin depender del color. Las tres tiendas comparten la misma escala.
-  Pedir crea un borrador de orden de compra que revisa el comprador; no compra nada por sí solo.
-  Segunda versión del 2026-12-08, por aprobar.
--->
 <style>
-  .dosp { display: grid; grid-template-columns: 1fr 1fr; margin: 4px 20px 8px; border: 2px solid var(--tinta); border-radius: 8px; overflow: hidden; flex: none; }
-  .dosp a { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; font: 600 20px/1 var(--cond); background: var(--papel); }
-  .dosp [aria-current] { background: var(--tinta); color: var(--papel); }
-  .dosp i { min-width: 26px; padding: 0 6px; border-radius: 13px; background: var(--etiqueta); color: var(--mascara-profunda); font: 700 17px/26px var(--cond); text-align: center; }
-  .cierre h1 { font-size: 28px; line-height: 1.1; }
-  .cierre h1 b { display: block; font-size: 72px; line-height: 1; white-space: nowrap; }
-  .vm { position: relative; height: 24px; background: var(--papel); }
-  .vm span { position: absolute; top: 0; bottom: 0; left: 0; background: var(--mascara); }
-  .vm .ray { background: repeating-linear-gradient(135deg, var(--mascara) 0 3px, var(--mascara-suave) 3px 9px); border-left: 2px solid var(--papel); border-radius: 0 4px 4px 0; }
-  .vm em { position: absolute; top: -8px; bottom: -8px; width: 4px; margin-left: -4px; background: var(--tinta); }
-  .vm--g { height: 40px; margin: 22px 0 14px; }
-  .clave { display: flex; gap: 20px; font-size: 17px; }
-  .clave span { display: flex; align-items: center; gap: 8px; }
-  .clave i { width: 22px; height: 14px; background: var(--mascara); }
-  .clave .ray { background: repeating-linear-gradient(135deg, var(--mascara) 0 3px, var(--mascara-suave) 3px 9px); }
-  .clave .meta-i { width: 4px; height: 22px; background: var(--tinta); }
-  .tdas { flex: 1; margin: 8px -20px -20px; padding: 0 20px; background: var(--papel); border-top: 1px solid var(--borde); display: grid; grid-auto-rows: 1fr; }
-  .tdas div.t { display: flex; flex-direction: column; justify-content: center; gap: 12px; border-bottom: 1px solid var(--borde); }
-  .tdas .t:last-child { border: 0; }
-  .tdas p { display: flex; justify-content: space-between; align-items: baseline; font-size: 18px; }
-  .tdas p b { font: 700 25px/1 var(--cond); }
-  .tdas .vm { background: var(--antiestatica); }
-
-  .aca { position: relative; flex: 1; min-height: 0; margin: 0 -20px; padding: 18px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
-  .aca > svg { flex: 1; min-height: 0; max-height: 150px; width: 170px; }
-  .aca b { font: 600 24px/1.1 var(--cond); text-align: center; }
-  .aca__s { position: absolute; left: 20px; top: 0; background: var(--etiqueta); color: var(--mascara-profunda); font: 700 20px/1 var(--cond); padding: 12px 14px; border-radius: 0 0 2px 2px; }
-  .cuanto { display: grid; grid-template-columns: 76px 1fr 76px; align-items: center; text-align: center; }
-  .cuanto button { height: 72px; border: 2px solid var(--tinta); border-radius: 8px; background: var(--papel); display: flex; align-items: center; justify-content: center; }
-  .cuanto svg { width: 34px; height: 34px; }
-  .cuanto output { font: 700 72px/.9 var(--cond); }
-  .cuanto output small { display: block; font: 400 17px/1.2 var(--sans); color: var(--tinta-suave); margin-top: 6px; }
-  .siguen > div { justify-content: space-around; }
-  .siguen .ico { width: 56px; height: 56px; margin-bottom: 7px; } .siguen .ico svg { width: 40px; height: 40px; }
-  .siguen button { width: 112px; }
-  .siguen .luego { background: none; color: var(--tinta-suave); }
+  .lead b { font: 700 44px/1 var(--cond); }
+  .lead p { font-size: 16px; margin-top: 4px; }
+  .lead em { font-style: normal; font-weight: 600; color: var(--mascara); }
+  .chart { background: var(--papel); border-radius: 2px; padding: 14px 14px 10px; }
+  .bars { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; align-items: end; height: 150px; border-bottom: 1px solid var(--tinta-suave); }
+  .bar { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; }
+  .bar small { font: 600 12px/1 var(--cond); margin-bottom: 4px; }
+  .bar i { display: block; width: 100%; background: var(--mascara); }
+  .bar--proj i { background: transparent; border: 2px dashed var(--mascara); border-bottom: 0; }
+  .bar--proj small { color: var(--mascara); }
+  .weeks { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; margin-top: 6px; font: 500 12px/1 var(--cond); color: var(--tinta-suave); text-align: center; }
+  .chart__key { display: flex; gap: 18px; margin-top: 10px; font-size: 12px; color: var(--tinta-suave); }
+  .chart__key span { display: inline-flex; align-items: center; gap: 6px; }
+  .chart__key i { width: 12px; height: 10px; display: inline-block; }
+  .restock { background: var(--papel); border-radius: 2px; }
+  .rs { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 11px 14px; border-bottom: 1px solid var(--antiestatica); align-items: center; }
+  .rs:last-child { border-bottom: 0; }
+  .rs__name { font-weight: 600; font-size: 15px; }
+  .rs__buy { font: 600 15px/1 var(--cond); color: var(--mascara); white-space: nowrap; }
+  .rs__days { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; }
+  .rs__days div { flex: 1; height: 6px; background: var(--antiestatica); position: relative; }
+  .rs__days div i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--mascara); }
+  .rs__days span { font: 500 13px/1 var(--cond); color: var(--tinta-suave); white-space: nowrap; width: 128px; text-align: right; }
+  .rs--urgent .rs__days div i { background: var(--falla); }
+  .rs--urgent .rs__days span { color: var(--falla); }
+  .rs--soon .rs__days div i { background: var(--etiqueta); }
 </style>
 <script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
 </head>
 <body>
-<div class="screen screen--phone"></div>
+<div class="screen screen--phone">
+  <div class="status"><span>08:45</span><span>Wi-Fi 91 %</span></div>
+  <div class="appbar">
+    <div class="appbar__title"><b>Proyecciones</b><span>Sucursal Centro, próximas 4 semanas</span></div>
+    <span class="conn"><i></i>En línea</span>
+  </div>
 
-<nav class="proto" aria-label="Vistas del prototipo"><b>Vistas del prototipo (CU-13)</b><div id="proto-links"></div></nav>
+  <div class="content">
+    <div class="lead"><b>312 unidades</b><p>es lo que venderías en las próximas 4 semanas, <em>8 % más</em> que en las 4 anteriores. La campaña de julio empuja celulares de gama media.</p></div>
 
-<script src="../compartido/admin.js"></script>
-<script src="../compartido/catalogo-datos.js"></script>
-<script src="../compartido/catalogo-dibujos.js"></script>
-<script src="../compartido/leads-piezas.js"></script>
-<script src="pos-dibujos.js"></script>
-<script src="app-piezas.js"></script>
-<script>
-const VISTAS = { 'ventas': { titulo: 'Cómo cierra el mes' }, 'ventas-meta': { titulo: 'Llega a la meta' }, 'stock': { titulo: 'Qué se acaba' }, 'pedido': { titulo: 'Pedido hecho' }, 'stock-al-dia': { titulo: 'Nada por acabarse' }, 'sin-datos': { titulo: 'Tienda nueva' }, 'sin-internet': { titulo: 'Sin internet' } };
-const cfg = abrirVista(VISTAS, 'ventas'), V = $('.screen').dataset.vista;
-// En soles enteros: vendido hasta hoy, lo que se vendería hasta fin de mes y la meta
-const TIENDAS = [['Centro', 142000, V === 'ventas-meta' ? 80000 : 44000, 180000], ['Miraflores', 108500, V === 'ventas-meta' ? 43500 : 30500, 150000], ['San Isidro', 67500, V === 'ventas-meta' ? 23500 : 19500, 110000]];
-const suma = (i) => TIENDAS.reduce((s, t) => s + t[i], 0), miles = (n) => `S/ ${monto(n)}`;
-const VEN = suma(1), POR = suma(2), META = suma(3), CIERRE = VEN + POR, TOPE = Math.max(...TIENDAS.map((t) => Math.max(t[1] + t[2], t[3])));
-const barra = (v, p, m, tope, clase = '') => `<div class="vm ${clase}" role="img" aria-label="Vendido ${miles(v)}, por vender ${miles(p)}, meta ${miles(m)}"><span style="width:${v / tope * 100}%"></span><span class="ray" style="left:${v / tope * 100}%;width:${p / tope * 100}%"></span><em style="left:${m / tope * 100}%"></em></div>`;
-// producto, se venden al día, cuántos pedir y de cuánto en cuánto
-const ACABA = [['ta800', 8, 100, 10], ['a55', 3, 25, 5], ['mica', 2, 20, 5], ['slim5', 0.25, 4, 1]].map(([id, ritmo, pide, paso]) => { const p = PRODUCTOS.find((x) => x.id === id), hay = unidades(p, ['CEN', 'MIR', 'SIS']); return { p, n: nombreV(p, p.v[0]), hay, ritmo, pide, paso, d: Math.floor(hay / ritmo) }; });
-const CORTO_P = { ta800: 'Cargador', a55: 'Galaxy A55', mica: 'Mica', slim5: 'IdeaPad' }, EL = { ta800: 'El cargador', a55: 'El Galaxy A55', mica: 'La mica', slim5: 'La IdeaPad' };
-const red = V === 'sin-internet';
-const MENU = menuApp('inventario proyecciones cuenta', 'proyecciones');
-const pesta = (on, n = ACABA.length) => `<div class="dosp"><a href="?vista=ventas"${on === 'v' ? ' aria-current="page"' : ''}>Ventas</a><a href="?vista=stock"${on === 's' ? ' aria-current="page"' : ''}>Se acaba${n ? ` <i>${n}</i>` : ''}</a></div>`;
-let A = Math.max(0, ACABA.findIndex((x) => x.p.id === new URLSearchParams(location.search).get('p')));
+    <div class="chart">
+      <div class="bars">
+        <div class="bar"><small>61</small><i style="height:56%"></i></div>
+        <div class="bar"><small>70</small><i style="height:64%"></i></div>
+        <div class="bar"><small>66</small><i style="height:60%"></i></div>
+        <div class="bar"><small>92</small><i style="height:84%"></i></div>
+        <div class="bar bar--proj"><small>72</small><i style="height:66%"></i></div>
+        <div class="bar bar--proj"><small>74</small><i style="height:68%"></i></div>
+        <div class="bar bar--proj"><small>78</small><i style="height:71%"></i></div>
+        <div class="bar bar--proj"><small>88</small><i style="height:80%"></i></div>
+      </div>
+      <div class="weeks"><span>1 jun</span><span>8 jun</span><span>15 jun</span><span>22 jun</span><span>29 jun</span><span>6 jul</span><span>13 jul</span><span>20 jul</span></div>
+      <div class="chart__key"><span><i style="background:var(--mascara)"></i>Vendido</span><span><i style="border:2px dashed var(--mascara)"></i>Proyectado</span></div>
+    </div>
 
-const ventas = () => `${barraTel('8:45', red)}${red ? avisoTel('Sin internet. Datos de hoy, 8:00.') : ''}${pesta('v')}<section class="hoja-a"><div class="cierre"><h1>Febrero cerraría en<b id="cierre">${miles(CIERRE)}</b></h1><p class="baja">${CIERRE >= META ? `${miles(CIERRE - META)} más que la meta.` : `${miles(META - CIERRE)} menos que la meta.`}</p>${barra(VEN, POR, META, Math.max(META, CIERRE), 'vm--g')}<div class="clave"><span><i></i>Vendido</span><span><i class="ray"></i>Por vender</span><span><i class="meta-i"></i>Meta</span></div></div>
-  <div class="tdas">${TIENDAS.map(([n, v, p, m]) => `<div class="t"><p><b>${n}</b>${v + p >= m ? 'Llega a su meta' : `Le faltarían ${miles(m - v - p)}`}</p>${barra(v, p, m, TOPE)}</div>`).join('')}</div></section>${MENU}`;
-function stock() {
-  const a = ACABA[A];
-  return `${barraTel('8:45')}${pesta('s')}<section class="hoja-a" style="padding-bottom:16px"><h1>${EL[a.p.id]} alcanza para ${dias(a.d)}</h1><div class="aca ico--${raizDe(a.p.cat)}"><span class="aca__s">Quedan ${a.hay}</span>${dibujo(a.p.cat)}<b>${a.n}</b></div>
-    <div class="cuanto"><button type="button" data-mas="-1" aria-label="Pedir menos">${trazo('<path d="M10 24H38"/>')}</button><output id="n">${a.pide}<small>para 2 semanas</small></output><button type="button" data-mas="1" aria-label="Pedir más">${trazo('<path d="M10 24H38M24 10V38"/>')}</button></div>${btn(`Pedir ${a.pide}`, '', 'pri', 'id="pedir"')}</section>
-    <div class="siguen"><h2>Siguen</h2><div>${ACABA.map((x, i) => i === A ? '' : `<button type="button" data-p="${i}">${ico(x.p.cat)}${CORTO_P[x.p.id]}<em${x.d > 7 ? ' class="luego"' : ''}>${dias(x.d)}</em></button>`).join('')}</div></div>${MENU}`;
-}
-const dias = (n) => plural(n, 'día', 'días');
-const caja3 = `<svg width="300" viewBox="0 0 300 250" aria-hidden="true"><path d="M30 90L150 40L270 90V200L150 246L30 200Z" fill="var(--placa-cobre)"/><path d="M30 90L150 136L270 90L150 40Z" fill="var(--etiqueta)"/><path d="M150 136V246" stroke="var(--papel)" stroke-width="5"/><path d="M92 64L212 112V152L188 142V104L68 74Z" fill="var(--papel)"/></svg>`;
-const listo = `<svg width="300" viewBox="0 0 300 250" aria-hidden="true"><path d="M10 120H290M10 230H290" stroke="var(--tinta)" stroke-width="8" stroke-linecap="round"/>${[['cel', 24], ['lap', 92], ['car', 160], ['dif', 228]].map(([c, x], i) => `<g transform="translate(${x} 62)"><rect width="50" height="54" rx="3" class="pieza pieza--${raizDe(c)}" fill="var(--${['mascara', 'placa-petroleo', 'placa-cobre', 'placa-violeta'][i]})"/></g><g transform="translate(${x} 172)"><rect width="50" height="54" rx="3" fill="var(--${['placa-cobre', 'mascara', 'placa-violeta', 'placa-petroleo'][i]})"/></g>`).join('')}</svg>`;
-const sola = (h, p, dib, pie) => `<section class="hoja-a"><h1>${h}</h1><p class="baja" style="margin:0">${p}</p><div class="medio">${dib}</div><div class="pie-a">${pie}</div></section>${MENU}`;
-const PANT = {
-  stock,
-  pedido: () => { const n = new URLSearchParams(location.search).get('n') || ACABA[A].pide, s = ACABA[(A + 1) % ACABA.length]; return `${barraTel('8:46')}${pesta('s', 3)}${sola(`Pediste ${n}`, `${ACABA[A].n}. Jorge lo revisa antes de comprar.`, caja3, btn(`Seguir con ${CORTO_P[s.p.id]}`, '', 'pri', `data-sigue="${s.p.id}"`) + btn('Deshacer', 'stock', 'sec'))}`; },
-  'stock-al-dia': () => `${barraTel('8:45')}${pesta('s', 0)}${sola('Hay de todo', 'Nada se acaba en las próximas 2 semanas.', listo, btn('Ver ventas', 'ventas', 'sec'))}`,
-  'sin-datos': () => `${barraTel('8:45')}${pesta('v', 0)}${sola('Faltan ventas para calcular', 'Con 4 semanas de ventas verás cómo cierra el mes.', `<div style="width:340px">${reglaTiempo(28, 9, 7)}<p style="font:600 24px/1 var(--cond);margin-top:14px">Van 9 días de 28</p></div>`, '')}`,
-};
-function pinta() {
-  $('.screen').innerHTML = (PANT[V] || ventas)();
-  let n = ACABA[A].pide;
-  $$('[data-mas]').forEach((b) => { b.onclick = () => { n = Math.max(ACABA[A].paso, n + b.dataset.mas * ACABA[A].paso); $('#n').firstChild.data = n; $('#pedir').textContent = `Pedir ${n}`; }; });
-  $$('[data-p]').forEach((b) => { b.onclick = () => { A = Number(b.dataset.p); pinta(); }; });
-  if ($('#pedir')) $('#pedir').onclick = () => { location.search = `?vista=pedido&p=${ACABA[A].p.id}&n=${n}`; };
-  if ($('[data-sigue]')) $('[data-sigue]').onclick = (e) => { location.search = `?vista=stock&p=${e.target.dataset.sigue}`; };
-}
-pinta();
-</script>
+    <div class="section-title">Reponer pronto <span>según días de stock</span></div>
+    <div class="restock">
+      <div class="rs rs--urgent"><span class="rs__name">Cargador Samsung USB-C 25 W</span><span class="rs__buy">Pedir 40</span><div class="rs__days"><div><i style="width:12%"></i></div><span>quedan 3 días</span></div></div>
+      <div class="rs rs--urgent"><span class="rs__name">Galaxy A35 128 GB</span><span class="rs__buy">Pedir 12</span><div class="rs__days"><div><i style="width:20%"></i></div><span>quedan 5 días</span></div></div>
+      <div class="rs rs--soon"><span class="rs__name">Mica de vidrio iPhone 15</span><span class="rs__buy">Pedir 60</span><div class="rs__days"><div><i style="width:36%"></i></div><span>quedan 9 días</span></div></div>
+      <div class="rs"><span class="rs__name">Redmi Note 13 256 GB</span><span class="rs__buy">Pedir 8</span><div class="rs__days"><div><i style="width:56%"></i></div><span>quedan 14 días</span></div></div>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16l-1.5 12h-13z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>Vender</span>
+    <span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l9-5 9 5v10l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v10"/></svg>Inventario</span>
+    <span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12V3h9l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Garantías</span>
+    <span class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Proyecciones</span>
+  </nav>
+</div>
 </body>
 </html>

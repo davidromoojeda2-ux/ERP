@@ -5,93 +5,167 @@
 <meta name="viewport" content="width=1440">
 <title>Web, Garantías (v2)</title>
 <link rel="stylesheet" href="../compartido/styles.css">
-<link rel="stylesheet" href="../compartido/admin.css">
-<link rel="stylesheet" href="../compartido/catalogo.css">
-<link rel="stylesheet" href="../compartido/leads.css">
-<link rel="stylesheet" href="web-taller.css">
-<!--
-  Prototipo de CU-05 y CU-06 en la web (RF-WAR-03 a 08). Sprint 11.
-  Una sola regla para toda la lista: la aguja de hoy cruza las filas y cada barra llega hasta el día en que vence. La escala cambia con la pestaña (30 días, 12 meses o días en el taller).
-  La ficha responde primero si tiene garantía; su regla lleva una marca por mes.
-  El técnico recibe el equipo y lo devuelve al proveedor; quien solo consulta no ve esos botones (garantias.reclamo y garantias.rma, CU-19).
-  Sin avisos al cliente ni alertas: las garantías de proveedores son una lista para consultar (ADR-010, RF-WAR-08).
-  Segunda versión del 2026-12-08, por aprobar.
--->
+<style>
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .head { display: flex; align-items: center; gap: 24px; padding: 28px 36px 20px; }
+  .head h1 { font: 700 34px/1 var(--cond); }
+  .head .scan { flex: 1; }
+  .summary { display: flex; align-items: center; gap: 48px; padding: 4px 36px 24px; }
+  .lead { display: flex; align-items: baseline; gap: 14px; flex: none; }
+  .lead b { font: 700 56px/1 var(--cond); }
+  .lead p { width: 330px; font-size: 17px; }
+  .dist { flex: 1; }
+  .dist__bar { display: flex; gap: 2px; height: 14px; margin-bottom: 10px; }
+  .dist__bar span { display: block; height: 100%; }
+  .legend { display: flex; gap: 28px; font-size: 14px; color: var(--tinta-suave); }
+  .legend span { display: inline-flex; align-items: center; gap: 8px; }
+  .legend i { width: 10px; height: 10px; display: inline-block; }
+  .legend b { font: 600 16px/1 var(--cond); color: var(--tinta); }
+  .body { flex: 1; display: flex; min-height: 0; }
+  .table { flex: 1; border-top: 1px solid var(--borde); border-right: 1px solid var(--borde); }
+  .table__row { grid-template-columns: minmax(0,1fr) 150px 100px 160px 92px; column-gap: 18px; padding-left: 28px; padding-right: 20px; }
+  .side { width: 360px; flex: none; padding: 18px 24px; display: flex; flex-direction: column; gap: 12px; }
+  .side .tag__big b { font-size: 80px; }
+  .side .tag__kv { padding: 2px 0; }
+  .side h2 { font-size: 14px; font-weight: 500; color: var(--tinta-suave); }
+  .actions { display: flex; flex-direction: column; gap: 10px; }
+  .note { font-size: 13px; color: var(--tinta-suave); }
+  .days-warn { color: var(--mascara-profunda); }
+  .days-bad { color: var(--falla); }
+</style>
 <script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
 </head>
 <body>
-<div class="screen screen--web"><nav class="rail" id="riel" aria-label="Módulos"></nav><main class="main" id="m"></main></div>
+<div class="screen screen--web">
+  <nav class="rail">
+    <div class="rail__brand"><b>TechStore</b><span>Sucursal Centro, Lima</span></div>
+    <div class="rail__item">Inicio</div>
+    <div class="rail__item">Catálogo</div>
+    <div class="rail__item">Inventario</div>
+    <div class="rail__item">Compras</div>
+    <div class="rail__item">Ventas y caja</div>
+    <div class="rail__item rail__item--on">Garantías</div>
+    <div class="rail__item">Servicio técnico</div>
+    <div class="rail__item">Finanzas</div>
+    <div class="rail__item">Reportes</div>
+    <div class="rail__item">Dispositivos</div>
+    <div class="rail__who"><b>Ana Torres</b><span>Supervisora</span></div>
+  </nav>
 
-<nav class="proto" aria-label="Vistas del prototipo"><b>Vistas del prototipo (CU-05 y CU-06)</b><div id="proto-links"></div></nav>
+  <main class="main">
+    <header class="head">
+      <h1>Garantías</h1>
+      <div class="scan">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1A2421" stroke-width="2" stroke-linecap="round"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3"/><path d="M7 8v8M10 8v8M13 8v8M16 8v8"/></svg>
+        <span class="scan__text">Escanea o escribe IMEI, serie, comprobante o DNI</span>
+        <span class="scan__state">Lector listo</span>
+      </div>
+      <span class="btn btn--sut">Exportar</span>
+    </header>
 
-<script src="../compartido/admin.js"></script>
-<script src="../compartido/catalogo-datos.js"></script>
-<script src="../compartido/catalogo-dibujos.js"></script>
-<script src="../compartido/leads-piezas.js"></script>
-<script src="../compartido/taller-datos.js"></script>
-<script>
-const VISTAS = {
-  'pronto': { titulo: 'Vencen pronto', t: 'pronto' }, 'vigentes': { titulo: 'Vigentes', t: 'vigente' }, 'taller': { titulo: 'En el taller', t: 'taller' }, 'vencidas': { titulo: 'Vencidas', t: 'vencida' }, 'proveedores': { titulo: 'De proveedores', t: 'prov' },
-  'cliente': { titulo: 'Buscar a un cliente', q: 'María Huamán' }, 'devuelta': { titulo: 'Compra devuelta', q: 'B001-00012140' }, 'sin-resultado': { titulo: 'Sin resultado', q: '990 001 882' }, 'cajera': { titulo: 'La ve una cajera', t: 'pronto', u: 'lvargas' },
-};
-const cfg = abrirVista(VISTAS, 'pronto');
-const YO_U = USUARIOS.find((x) => x.u === (cfg.u || 'ktorres')), PERM = permsDe(YO_U);
-$('#riel').innerHTML = riel(YO_U, cfg.u ? 'Cajera' : 'Técnico', 'garantias');
-const TABS = [['pronto', 'pronto', 'Vencen pronto', 86], ['vigentes', 'vigente', 'Vigentes', 1248], ['taller', 'taller', 'En el taller', 7], ['vencidas', 'vencida', 'Vencidas este mes', 31], ['proveedores', 'prov', 'De proveedores', 9]];
-// Garantía del proveedor: hasta cuándo recibe el equipo
-const deProv = (id, pid, serie, prov, quedan, donde) => { const p = PRODUCTOS.find((x) => x.id === pid); return { id, p, n: nombreV(p, p.v[0]), serie, cliente: prov, prov, donde, quedan, fin: HOY + quedan * DIA, est: 'pronto' }; };
-const PROV = [deProv('p1', 'go4', 'Serie JB4N0666', 'Deltron', 4, 'En el almacén de servicio'), deProv('p2', 'lg24', 'Serie 7HX2LQ19', 'Deltron', 9, 'Lo tiene Nora Pacheco'), deProv('p3', 'rn13', `IMEI ${imei('35987102554188')}`, 'Intcomex', 16, 'En el almacén de servicio'), deProv('p4', 'mba', 'Serie C02ZK1LM77', 'Intcomex', 21, 'En tienda Miraflores'), deProv('p5', 'slim5', 'Serie PF4X7D1C', 'Intcomex', 23, 'En el almacén de servicio'), deProv('p6', 'g84', `IMEI ${imei('35123498300061')}`, 'Deltron', 27, 'Lo tiene Teresa Huanca'), deProv('p7', 't520', 'Serie GX7QB090', 'Deltron', 29, 'En el almacén de servicio')];
-const ESCALA = {
-  pronto: { fin: 30, marcas: [5, 10, 15, 20, 25, 30].map((d) => [d, d === 30 ? '30 días' : d]) },
-  vigente: { fin: 365, marcas: Array.from({ length: 12 }, (_, i) => { const t = masMeses(HOY, i + 1); return [Math.round((t - HOY) / DIA), (i + 1) % 3 ? '' : MES[new Date(t).getUTCMonth()]]; }) },
-  taller: { fin: 15, ini: 'llegó', marcas: [3, 7, 11, 15].map((d) => [d, d === 15 ? '15 días' : d]) },
-  vencida: { fin: 30, alreves: true, marcas: [5, 10, 15, 20, 25, 30].map((d) => [d, d === 30 ? 'hace 30' : d]) },
-};
-ESCALA.prov = ESCALA.pronto; ESCALA.busca = ESCALA.vigente;
-const SIGNO = { vigente: '<path d="M11 25L20 34L38 14" stroke-width="6"/>', pronto: '<circle cx="24" cy="24" r="17"/><path d="M24 13V24L32 29"/>', taller: '<path d="M30 8A11 11 0 0 0 19 23L7 35L13 41L25 29A11 11 0 0 0 40 18L33 22L27 21L26 15Z"/>', vencida: '<path d="M12 12L36 36M36 12L12 36" stroke-width="6"/>', anulada: '<path d="M18 10L8 20L18 30M8 20H30A9 9 0 0 1 30 38H20"/>' };
-const LUPA = '<circle cx="21" cy="21" r="13"/><path d="M31 31L42 42"/>';
-const CODIGO = '<path d="M5 13V6H12M36 6H43V13M43 35V42H36M12 42H5V35M14 15V33M21 15V33M28 15V33M34 15V33"/>';
+    <section class="summary">
+      <div class="lead"><b>86</b><p>garantías vencen en los próximos 30 días. 9 son de proveedor: gestiona el RMA antes de que caduquen.</p></div>
+      <div class="dist">
+        <div class="dist__bar">
+          <span style="flex:1248;background:var(--mascara)"></span>
+          <span style="flex:86;background:var(--etiqueta)"></span>
+          <span style="flex:24;background:var(--cobalto)"></span>
+          <span style="flex:31;background:var(--falla)"></span>
+        </div>
+        <div class="legend">
+          <span><i style="background:var(--mascara)"></i><b>1 248</b>vigentes</span>
+          <span><i style="background:var(--etiqueta)"></i><b>86</b>por vencer</span>
+          <span><i style="background:var(--cobalto)"></i><b>14</b>en reclamo</span>
+          <span><i style="background:var(--falla)"></i><b>31</b>vencidas este mes</span>
+        </div>
+      </div>
+    </section>
 
-const T = cfg.t || 'busca', E = ESCALA[T];
-const XS = cfg.q ? UNIDADES.filter((u) => u.cliente === cfg.q || u.doc === cfg.q) : T === 'prov' ? PROV : UNIDADES.filter((u) => u.est === T).sort((a, b) => T === 'vencida' ? b.quedan - a.quedan : T === 'taller' ? b.taller - a.taller : a.quedan - b.quedan);
-let S = XS[0];
-// Lugar en la regla, en %; se deja aire a la derecha para el número
-const x = (d) => E.alreves ? 100 - d / E.fin * 82 : d / E.fin * 82;
-const valor = (u) => u.est === 'anulada' ? null : T === 'taller' || u.est === 'taller' ? u.taller : Math.abs(u.quedan);
-const marcas = (fila) => E.marcas.map(([d, t]) => `<i${!fila && t ? ' class="l"' : ''} style="left:${x(d)}%"></i>${!fila && t ? `<span style="left:${x(d)}%">${t}</span>` : ''}`).join('');
-function barra(u) {
-  const v = valor(u);
-  if (v === null || (T === 'busca' && u.est !== 'vigente' && u.est !== 'pronto')) return `<strong style="left:14px">${ESTADO_G[u.est]}</strong>`;
-  const t = u.est === 'vencida' ? `hace ${dias(v)}` : dias(v);
-  return E.alreves ? `<span class="esc__b esc__b--${u.est}" style="left:${x(v)}%;right:0"></span><strong style="right:${100 - x(v)}%;margin-right:12px">${t}</strong>` : `<span class="esc__b esc__b--${u.est}" style="left:0;width:${x(v)}%"></span><strong style="left:${x(v)}%;margin-left:12px">${t}</strong>`;
-}
-const hoyEn = E.alreves ? 100 : 0;
-const fila = (u) => `<button class="gf" type="button" data-u="${u.id}" aria-pressed="${u === S}"><span class="gf__e">${ico(u.p.cat)}<span><b>${u.n}</b><small>${u.cliente}</small></span></span><span class="esc">${marcas(true)}<i class="hoy" style="left:${hoyEn}%"></i>${barra(u)}</span></button>`;
-function ficha(u) {
-  if (T === 'prov') return `<aside class="gficha" aria-label="Equipo elegido"><div class="resp resp--pronto">${trazo(SIGNO.pronto)}<div><h2>${u.prov} aún lo recibe</h2><p>Hasta el ${larga(u.fin)}</p></div></div><div class="gficha__c"><h3>${ico(u.p.cat)}<span>${u.n}<small>${u.serie}</small></span></h3><p class="faltan"><b>${u.quedan}</b>días para<br>devolverlo</p><dl><div><dt>Dónde está</dt><dd>${u.donde}</dd></div></dl>${PERM.has('garantias.rma') ? '<button class="btn btn--pri" type="button" id="rma">Devolver al proveedor</button>' : ''}</div></aside>`;
-  const [r, d] = RESPUESTA[u.est](u), viva = ['vigente', 'pronto'].includes(u.est);
-  return `<aside class="gficha" aria-label="Equipo elegido"><div class="resp resp--${u.est}">${trazo(SIGNO[u.est])}<div><h2>${r}</h2><p>${d}</p></div></div><div class="gficha__c"><h3>${ico(u.p.cat)}<span>${u.n}<small>${u.serie}</small></span></h3>
-    ${viva ? `<p class="faltan"><b>${u.quedan}</b>${u.quedan === 1 ? 'día' : 'días'}<br>le quedan</p>` : ''}${u.est === 'anulada' ? '' : `<div class="ruler ruler--${{ pronto: 'porvencer', taller: 'reclamo' }[u.est] || u.est}" data-f="${pasado(u)}" data-meses="${u.meses}"></div><p><span>${corta(u.venta)}</span><span>${corta(u.fin)}</span></p>`}
-    <dl><div><dt>Cliente</dt><dd>${u.cliente}</dd></div><div><dt>Boleta o factura</dt><dd>${u.doc}</dd></div>${u.extra ? `<div><dt>Se alargó por reparación</dt><dd>${dias(u.extra)}</dd></div>` : ''}</dl>
-    ${PERM.has('garantias.reclamo') && u.est !== 'anulada' ? u.est === 'taller' ? `<a class="btn btn--pri" href="web-servicio.html?o=${u.orden.slice(-4)}">Ver en el taller</a>` : `<a class="btn btn--pri" href="web-servicio.html?vista=recibir&u=${u.id}">${u.est === 'vencida' ? 'Recibir, paga el cliente' : 'Recibir por garantía'}</a>` : ''}</div></aside>`;
-}
-function pinta() {
-  const total = (TABS.find((t) => t[1] === T) || [])[3];
-  $('#m').innerHTML = `<header class="head"><h1>Garantías</h1><label class="scan-w">${trazo(CODIGO)}<span class="sr">Buscar una garantía</span><input type="search" id="q" value="${cfg.q || ''}" placeholder="Escanea el equipo o escribe la boleta, el DNI o el teléfono"></label></header>
-    <nav class="gtabs" aria-label="Garantías por estado">${TABS.map(([v, t, n, c]) => `<a href="?vista=${v}"${t === T ? ' aria-current="page"' : ''}><b>${monto(c)}</b>${n}</a>`).join('')}</nav>
-    <div class="gbody">${XS.length ? `<section class="gt"><div class="gf gf--h"><span class="gf__e">${T === 'prov' ? 'Equipo y proveedor' : 'Equipo y cliente'}</span><span class="esc">${marcas()}<span class="h" style="left:${hoyEn}%${E.alreves ? ';transform:translateX(-100%)' : ';transform:none'}">${E.ini || 'hoy'}</span></span></div>${XS.map(fila).join('')}<div class="gfoot"><span>${cfg.q ? plural(XS.length, 'equipo', 'equipos') : `1 a ${XS.length} de ${monto(total)}`}</span>${cfg.q ? '<a class="link" href="?vista=pronto">Limpiar búsqueda</a>' : total > XS.length ? '<button class="btn btn--sec btn--sm" type="button">Siguiente</button>' : ''}</div></section>${ficha(S)}`
-    : `<section class="gnada"><svg width="300" viewBox="0 0 250 250" aria-hidden="true"><rect x="50" y="16" width="150" height="218" rx="2" fill="var(--papel)"/><path d="M72 52H178M72 80H140M72 196H178" stroke="var(--borde)" stroke-width="9" stroke-linecap="round" stroke-dasharray="1 17"/><circle cx="118" cy="132" r="36" fill="var(--antiestatica)" stroke="var(--tinta)" stroke-width="9"/><path d="M145 159L180 194" stroke="var(--tinta)" stroke-width="14" stroke-linecap="round"/></svg><div><h2>No lo vendimos con ese número</h2><p>Prueba con la boleta o el DNI del cliente.</p><a class="btn btn--pri" href="?vista=pronto">Buscar otra vez</a></div></section>`}</div>`;
-  $$('.ruler').forEach(dibujaRegla);
-  $$('[data-u]').forEach((b) => { b.onclick = () => { S = XS.find((u) => u.id === b.dataset.u); pinta(); $(`[data-u="${S.id}"]`).focus(); }; });
-  if ($('#rma')) $('#rma').onclick = () => { location.href = 'web-servicio.html?vista=proveedor'; };
-  $('#q').onkeydown = (e) => { if (e.key !== 'Enter') return; const q = norm(e.target.value.replace(/\s/g, '')); if (q) location.search = `?vista=${norm('María Huamán').replace(' ', '').includes(q) || q.startsWith('4') ? 'cliente' : q.includes('12140') ? 'devuelta' : 'sin-resultado'}`; };
-}
-// La regla de la garantía: una marca por mes, lo usado lleno y la aguja en hoy
-function dibujaRegla(el) {
-  const f = Number(el.dataset.f), n = Number(el.dataset.meses);
-  el.innerHTML = `<div class="ruler__track"></div><div class="ruler__fill" style="width:${f * 100}%"></div>${Array.from({ length: n + 1 }, (_, m) => `<div class="ruler__tick${m % 3 === 0 ? ' ruler__tick--q' : ''}" style="left:${m === n ? 'calc(100% - 1px)' : `${m / n * 100}%`}"></div>`).join('')}<div class="ruler__needle" style="left:calc(${f * 100}% - 2px)"></div>`;
-}
-pinta();
-</script>
+    <div class="body">
+      <section class="table">
+        <div class="table__row table__row--head"><span>Unidad</span><span>Cliente</span><span>Vence</span><span>Tiempo de garantía</span><span>Estado</span></div>
+        <div class="table__row">
+          <div><div class="cell-main">iPhone 15 128 GB negro</div><div class="cell-sub">IMEI 356938 07 423441 7</div></div>
+          <div class="cell">Carlos Rojas</div>
+          <div><div class="cell">12/03/2028</div><div class="cell-sub">272 días</div></div>
+          <div class="ruler ruler--vigente" data-f="0.25"></div>
+          <div><span class="estado estado--vigente">Vigente</span></div>
+        </div>
+        <div class="table__row table__row--sel">
+          <div><div class="cell-main">Galaxy A55 256 GB</div><div class="cell-sub">IMEI 352104 11 870990 2</div></div>
+          <div class="cell">María Huamán</div>
+          <div><div class="cell">28/06/2027</div><div class="cell-sub days-warn">18 días</div></div>
+          <div class="ruler ruler--porvencer" data-f="0.95"></div>
+          <div><span class="estado estado--porvencer">Por vencer</span></div>
+        </div>
+        <div class="table__row">
+          <div><div class="cell-main">Lenovo IdeaPad Slim 5 i5</div><div class="cell-sub">Serie PF4X8K2M</div></div>
+          <div class="cell">Inversiones Andinas SAC</div>
+          <div><div class="cell">02/07/2027</div><div class="cell-sub days-warn">22 días</div></div>
+          <div class="ruler ruler--porvencer" data-f="0.94"></div>
+          <div><span class="estado estado--porvencer">Por vencer</span></div>
+        </div>
+        <div class="table__row">
+          <div><div class="cell-main">Redmi Note 13 Pro</div><div class="cell-sub">IMEI 359871 02 554003 5</div></div>
+          <div class="cell">Luis Quispe</div>
+          <div><div class="cell">15/01/2028</div><div class="cell-sub">216 días, en taller</div></div>
+          <div class="ruler ruler--reclamo" data-f="0.41"></div>
+          <div><span class="estado estado--reclamo">En reclamo</span></div>
+        </div>
+        <div class="table__row">
+          <div><div class="cell-main">MacBook Air M3 13"</div><div class="cell-sub">Serie C02ZK1LMD6, reparación</div></div>
+          <div class="cell">Rosa Paredes</div>
+          <div><div class="cell">19/07/2027</div><div class="cell-sub">45 días</div></div>
+          <div class="ruler ruler--vigente" data-f="0.5"></div>
+          <div><span class="estado estado--vigente">Vigente</span></div>
+        </div>
+        <div class="table__row">
+          <div><div class="cell-main">Monitor LG 27" 4K</div><div class="cell-sub">Serie 7HX2LQ19, de proveedor</div></div>
+          <div class="cell">Deltron (proveedor)</div>
+          <div><div class="cell">10/06/2027</div><div class="cell-sub days-bad">venció hace 2 días</div></div>
+          <div class="ruler ruler--vencida" data-f="1"></div>
+          <div><span class="estado estado--vencida">Vencida</span></div>
+        </div>
+        <div class="table__row">
+          <div><div class="cell-main">Motorola G84</div><div class="cell-sub">IMEI 351234 98 117781 1</div></div>
+          <div class="cell">Jorge Salas</div>
+          <div><div class="cell">—</div><div class="cell-sub">venta devuelta</div></div>
+          <div class="ruler ruler--anulada" data-f="0"></div>
+          <div><span class="estado estado--anulada">Anulada</span></div>
+        </div>
+        <div class="table__row">
+          <div><div class="cell-main">AirPods Pro (2.ª gen.)</div><div class="cell-sub">Serie GX7QH2K9</div></div>
+          <div class="cell">Paola Medina</div>
+          <div><div class="cell">03/09/2027</div><div class="cell-sub">111 días</div></div>
+          <div class="ruler ruler--vigente" data-f="0.7"></div>
+          <div><span class="estado estado--vigente">Vigente</span></div>
+        </div>
+      </section>
+
+      <aside class="side">
+        <h2>Unidad seleccionada</h2>
+        <div class="tag">
+          <div class="tag__head"><span class="tag__hole"></span><span class="tag__name">Galaxy A55 256 GB</span></div>
+          <div class="tag__id">IMEI 352104 11 870990 2</div>
+          <div class="tag__big"><b>18</b><span>días de garantía</span></div>
+          <div class="tag__due">Vence el 28 de junio de 2027</div>
+          <div class="ruler ruler--ontag" data-f="0.95"></div>
+          <div class="tag__scale"><span>Vendido el 28/06/2026</span><span>12 meses de tienda</span></div>
+          <div class="tag__kv"><span>Cliente</span><b>María Huamán</b></div>
+          <div class="tag__kv"><span>Comprobante</span><b>B001-00012874</b></div>
+          <div class="tag__kv"><span>Extensión por reparación</span><b>ninguna</b></div>
+          <div class="tag__perf"></div>
+          <div class="tag__stub"><small>Garantía del proveedor</small><b>Intcomex, vence el 15/09/2027 (97 días)</b></div>
+        </div>
+        <div class="actions">
+          <span class="btn btn--pri btn--block">Registrar reclamo de garantía</span>
+          <span class="btn btn--sec btn--block">Avisar al cliente por WhatsApp</span>
+        </div>
+        <p class="note">El cliente aceptó recibir avisos. El último se envió hace 12 días.</p>
+      </aside>
+    </div>
+  </main>
+</div>
+<script src="../compartido/ruler.js"></script>
 </body>
 </html>

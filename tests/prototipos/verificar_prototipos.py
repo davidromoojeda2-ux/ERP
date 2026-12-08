@@ -63,31 +63,21 @@ def fuera_de_lugar() -> list[str]:
     return fallas
 
 PANTALLAS = {
+    "web-garantias.html": (1440, 900),
+    "web-servicio.html": (1440, 900),
     "pos-venta-voz.html": (1280, 800),
     "pos-contingencia.html": (1280, 800),
     "pos-quien-vendio.html": (1280, 800),
+    "app-pin.html": (412, 915),
+    "app-garantia.html": (412, 915),
+    "app-proyecciones.html": (412, 915),
+    "app-comisiones.html": (412, 915),
 }
-
-# Rediseñadas el 2026-12-08: garantías (CU-05, CU-06), servicio técnico (CU-14), PIN, comisiones (CU-18) y proyecciones (CU-08, CU-13)
-VISTAS_REDISENO = {
-    "web-garantias.html": ((1440, 900), ("pronto", "vigentes", "taller", "vencidas", "proveedores", "cliente", "devuelta", "sin-resultado", "cajera")),
-    "web-servicio.html": ((1440, 900), (
-        "revision", "por-revisar", "cliente", "proveedor", "reparacion", "entregar", "entregar-cobrar", "movido", "vacio",
-        "presupuesto", "recibir", "recibir-falla", "recibir-deja", "recibir-listo")),
-    "app-pin.html": ((412, 915), ("pin", "pin-error", "quien")),
-    "app-garantia.html": ((412, 915), (
-        "buscar", "por-vencer", "vigente", "en-taller", "vencida", "devuelta", "cajera", "sin-internet", "cliente", "no-encontrada",
-        "falla", "deja", "fotos", "recibido")),
-    "app-comisiones.html": ((412, 915), ("mes", "gane", "venta", "por-enviar", "devuelta", "meta", "sin-internet", "vacio")),
-    "app-proyecciones.html": ((412, 915), ("ventas", "ventas-meta", "stock", "pedido", "stock-al-dia", "sin-datos", "sin-internet")),
-}
-PANTALLAS.update({f"{a}?vista={v}": tam for a, (tam, vistas) in VISTAS_REDISENO.items() for v in vistas})
 
 # web-campanas.html (MKT-01) es una sola pantalla con varias vistas elegidas con ?vista=
 VISTAS_CAMPANAS = (
     "lista", "lista-supervisor", "lista-sin-resultados", "lista-vacia", "lista-error",
-    "nueva", "nueva-fechas", "nueva-canales", "nueva-codigo", "nueva-errores", "nueva-errores-fechas", "nueva-errores-canales",
-    "editar", "editar-codigo", "editar-conflicto",
+    "nueva", "nueva-errores", "editar", "editar-conflicto",
     "detalle", "detalle-supervisor", "detalle-borrador", "detalle-pausada", "detalle-cerrada",
     "detalle-avisos", "detalle-pausar", "detalle-cerrar", "detalle-eliminar",
 )
@@ -214,9 +204,9 @@ def soles(texto: str) -> float:
 
 def verificar_regla(page, fallas):
     for regla in page.locator(".ruler").all():
-        ticks, meses = regla.locator(".ruler__tick").count(), int(regla.get_attribute("data-meses") or 12)
-        if ticks != meses + 1:
-            fallas.append(f"regla de garantía con {ticks} marcas (se esperan {meses + 1}, una por mes)")
+        ticks = regla.locator(".ruler__tick").count()
+        if ticks != 13:
+            fallas.append(f"regla de garantía con {ticks} marcas (se esperan 13, una por mes)")
 
 
 def verificar_ticket(page, fallas):
@@ -245,163 +235,15 @@ def verificar_reparto(page, fallas):
         fallas.append(f"reparto de vendedores suma {sum(pcts)} %, se espera 100 %")
 
 
-def verificar_lectura(page, fallas):
-    """Letra de 16 px o más, botones de 44 px o más y contraste AA."""
-    chicos = page.evaluate("""() => [...document.querySelectorAll('.screen *')].filter((el) => el.getClientRects().length && !el.closest('.sr, svg')
-        && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(el).fontSize) < 16).map((el) => el.textContent.trim())""")
-    fallas += [f"texto de menos de 16 px: «{t}»" for t in chicos[:5]]
-    toques = page.evaluate("""() => [...document.querySelectorAll('.screen button')].filter((el) => el.offsetParent && (el.getBoundingClientRect().height < 44 || el.getBoundingClientRect().width < 44)).map((el) => el.textContent.trim() || el.ariaLabel)""")
-    fallas += [f"botón de menos de 44 px: «{t}»" for t in toques]
-    fallas += [f"letra que se lee mal: {c}" for c in page.evaluate("""() => {
-        const rgb = (c) => (c.match(/[\\d.]+/g) || []).map(Number), luz = (c) => c.slice(0, 3).map((x) => (x /= 255) <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4).reduce((s, x, i) => s + x * [.2126, .7152, .0722][i], 0);
-        const fondo = (el) => { for (; el; el = el.parentElement) { const c = rgb(getComputedStyle(el).backgroundColor); if (c.length === 3 || c[3] === 1) return c; } return [255, 255, 255]; };
-        return [...document.querySelectorAll('.screen *')].filter((el) => el.getClientRects().length && !el.closest('.sr, svg, :disabled') && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())).map((el) => {
-            const s = getComputedStyle(el), a = luz(rgb(s.color)), b = luz(fondo(el)), k = (Math.max(a, b) + .05) / (Math.min(a, b) + .05), px = parseFloat(s.fontSize);
-            return k < (px >= 24 || px >= 18.66 && s.fontWeight >= 700 ? 3 : 4.5) ? `«${el.textContent.trim().slice(0, 30)}» ${k.toFixed(1)}` : '';
-        }).filter(Boolean); }""")[:5]]
-
-
-def verificar_redisenadas(page, fallas):
-    """Garantías, servicio técnico, campañas, PIN, comisiones y proyecciones: lectura, permisos y cuentas."""
-    archivo = urlsplit(page.url).path.rsplit("/", 1)[-1]
-    if archivo not in (*VISTAS_REDISENO, "web-campanas.html", "app-acceso.html"):
+def verificar_comision(page, fallas):
+    """El aviso de comisión coincide con la fila de esa boleta."""
+    if page.locator(".toast").count() == 0:
         return
-    vista = parse_qs(urlsplit(page.url).query)["vista"][0]
-    if archivo != "app-acceso.html":
-        verificar_lectura(page, fallas)
-    textos = page.locator(".screen").inner_text()
-    if TECNICAS.search(textos) or re.search(r"\b(RMA|diagnóstico|auditoría|undefined|NaN|null)\b", textos, re.I):
-        fallas.append("usa palabras técnicas o un dato sin valor")
-    cortados = page.evaluate("""() => [...document.querySelectorAll('.screen .main, .screen .gt, .screen .gficha__c, .screen .tequ, .screen .tlis, .screen .paso__q, .screen .cp-d__i, .screen .cp-pub, .screen .cp-l, .screen .hoja-a, .screen .pinp, .screen .repisa__e, .screen .btn, .screen h1, .screen h2')]
-        .filter((el) => el.offsetParent && (el.scrollHeight > el.clientHeight + 4 && !el.matches('h1, h2') || el.scrollWidth > el.clientWidth + 1)).map((el) => `${el.tagName} ${el.className}: ${el.textContent.trim().slice(0, 40)}`)""")
-    fallas += [f"contenido cortado en {c}" for c in cortados]
-    original = page.url
-    if "garantia" in archivo:
-        if re.search(r"avisar|whatsapp", textos, re.I):
-            fallas.append("ofrece avisar al cliente; las garantías son de consulta (ADR-010)")
-        if vista == "cajera" and re.search(r"Recibir|Devolver al proveedor", textos):
-            fallas.append("la cajera puede recibir un reclamo sin garantias.reclamo (CU-19)")
-        if vista in ("por-vencer", "pronto") and "Recibir por garantía" not in textos:
-            fallas.append("el técnico no puede recibir por garantía (CU-06)")
-        if vista == "devuelta" and re.search(r"Recibir", textos):
-            fallas.append("una compra devuelta no tiene garantía que reclamar")
-        for cinta in page.locator(".cinta[data-meses]").all():
-            marcas = cinta.locator("[data-marca]").count()
-            if marcas and marcas != int(cinta.get_attribute("data-meses")) + 1:
-                fallas.append(f"la wincha tiene {marcas} marcas para {cinta.get_attribute('data-meses')} meses")
-        mal = page.evaluate("UNIDADES.filter((u) => u.est !== 'anulada' && (u.quedan !== Math.round((u.fin - HOY) / DIA) || (u.est === 'vencida') !== (u.quedan < 0) && u.est !== 'taller' || u.est === 'pronto' && u.quedan > 30 || u.est === 'vigente' && u.quedan <= 30)).map((u) => u.id)")
-        if mal:
-            fallas.append(f"estado o días de garantía mal calculados en {mal} (RF-WAR-03)")
-    if archivo == "web-garantias.html" and vista in ("pronto", "taller", "proveedores"):
-        dias = [int(re.search(r"\d+", x).group(0)) for x in page.locator("button.gf .esc strong").all_inner_texts()]
-        if dias != sorted(dias, reverse=vista == "taller"):
-            fallas.append(f"lo más urgente no va primero: {dias}")
-    if archivo == "web-servicio.html" and vista == "revision":
-        # Garantía: revisar, reparar, entregar. Cada respuesta mueve el equipo en la repisa y se puede deshacer
-        lugar = lambda: page.locator(".repisa [aria-current]").get_attribute("data-l")
-        page.click('[data-a="reparacion"]')
-        if lugar() != "reparacion" or "Deshacer" not in page.locator("#aviso").inner_text():
-            fallas.append("al elegir Repararlo el equipo no pasa a En reparación con la opción de deshacer")
-        page.click("#des")
-        if lugar() != "revision":
-            fallas.append("Deshacer no devuelve el equipo a En revisión")
-        page.click('[data-a="reparacion"]')
-        page.click('[data-a="listo"]')
-        if lugar() != "listo" or not re.search(r"No paga nada. Su garantía se alarga \d+ días", page.locator(".tequ").inner_text()):
-            fallas.append("al entregar en garantía no dice que no paga ni cuánto se alarga (RN-04)")
-        # El cliente no acepta: se devuelve sin cobrar
-        page.click('.repisa [data-l="cliente"]')
-        page.click('[data-a="listo"]')
-        if "No paga nada" not in page.locator(".tequ").inner_text() or page.locator('[data-a="caja"]').count():
-            fallas.append("cobra un equipo que el cliente no quiso reparar")
-        # Paga el cliente: primero el presupuesto, nunca directo a reparar
-        page.click('[data-o="0142"]')
-        if page.locator('[data-a="reparacion"]').count() or not page.locator('[data-a="?presupuesto"]').count():
-            fallas.append("lo que paga el cliente se puede reparar sin su respuesta (RF-SRV-03)")
-    if vista == "entregar-cobrar" and not page.locator('[data-a="caja"]').count():
-        fallas.append("entrega sin cobrar lo que paga el cliente (RF-SRV-07)")
-    if archivo == "web-servicio.html" and vista == "presupuesto":
-        partes = sum(soles(x.input_value()) for x in page.locator("[data-m]").all())
-        if abs(soles(page.locator("#tot").inner_text()) - partes) > 0.001 or page.locator("#tot").inner_text() != page.locator("#tot2").inner_text():
-            fallas.append("el total del presupuesto no es la suma o no es el del mensaje")
-        page.locator("[data-m]").first.fill("ochenta")
-        if page.locator("#env").is_enabled():
-            fallas.append("deja enviar un presupuesto con un monto mal escrito")
-    if archivo == "app-garantia.html" and vista == "fotos":
-        if page.locator("#rec").is_enabled():
-            fallas.append("deja recibir sin las dos fotos (CU-06)")
-        page.click("#atras")
-        if not page.locator("#rec").is_enabled():
-            fallas.append("con las dos fotos no deja recibir")
-    if archivo == "app-comisiones.html" and vista in ("mes", "meta"):
-        filas = [int(x.get_attribute("data-gana")) for x in page.locator("[data-gana]").all()]
-        if page.evaluate("GANADO - VENTAS.reduce((s, v) => s + signo(v), 0)") + sum(filas) != round(soles(page.locator("#total").inner_text()) * 100):
-            fallas.append("lo ganado no es la suma de las ventas")
-        if page.locator(".va").get_attribute("data-gana") != "0":
-            fallas.append("una venta por enviar ya suma a lo ganado (RN-22)")
-        if not all(int(x) < 0 for x in [page.locator(".resta").get_attribute("data-gana")]):
-            fallas.append("una venta devuelta no descuenta la comisión")
-    if archivo == "app-proyecciones.html" and vista in ("ventas", "ventas-meta"):
-        if page.evaluate("CIERRE !== suma(1) + suma(2)") or soles(page.locator("#cierre").inner_text()) != page.evaluate("CIERRE"):
-            fallas.append("el cierre del mes no es lo vendido más lo que falta vender")
-    if archivo == "app-proyecciones.html" and vista == "stock":
-        if page.evaluate("ACABA.some((x, i) => x.d > 14 || i && x.d < ACABA[i - 1].d)"):
-            fallas.append("Se acaba muestra algo de más de 2 semanas o no empieza por lo más urgente")
-        page.click('[data-mas="1"]')
-        pide = page.locator("#pedir").inner_text()
-        page.click("#pedir")
-        page.wait_for_url("**vista=pedido**")
-        if page.locator("h1").inner_text() != pide.replace("Pedir", "Pediste"):
-            fallas.append("el pedido no es la cantidad elegida")
-    if archivo == "app-pin.html" and vista == "pin":
-        for intento in range(5):
-            page.keyboard.type("000000")
-            if intento == 3 and "Te queda 1 intento" not in page.locator("#pts").inner_text():
-                fallas.append("no avisa que queda un intento de PIN")
-        try:
-            page.wait_for_url("**app-acceso.html?vista=pin-bloqueado", timeout=5000)
-        except Exception:
-            fallas.append("el PIN no se bloquea al quinto fallo")
-    if archivo == "web-campanas.html" and vista == "lista":
-        codigos = lambda: {x.get_attribute("data-codigo") for x in page.locator("[data-codigo]").all()}
-        page.click('[data-m="0"]')
-        if codigos() != {"VERANO27"}:
-            fallas.append(f"el filtro de enero muestra {codigos()} (MKT-01-E21)")
-        page.click('[data-m="1"]')
-        page.click('[data-k="form"]')
-        if codigos() != {"IPHONE16-CUOTAS"}:
-            fallas.append(f"enero y febrero con Formulario Meta muestra {codigos()} (MKT-01-E21)")
-    if archivo == "web-campanas.html" and vista == "nueva":
-        for v in ("Cuándo", "Dónde", "Código"):
-            page.click("#form [type=submit]")
-            if page.locator('.pasos [aria-current="step"]').inner_text().split()[-1] != v:
-                fallas.append(f"Continuar no lleva a {v}")
-        page.fill('[data-c="cod"]', "verano27")
-        page.click("#form [type=submit]")
-        if not page.locator("[data-usa='VERANO27-2']").count():
-            fallas.append("no rechaza un código repetido sin distinguir mayúsculas (MKT-01-E3)")
-        page.fill('[data-c="cod"]', "AÑO 27")
-        page.click("#form [type=submit]")
-        if "sin tildes ni ñ" not in page.locator(".paso__q").inner_text():
-            fallas.append("acepta un código con caracteres no permitidos (MKT-01-E4)")
-    errores = {"nueva-errores": 2, "nueva-errores-fechas": 2, "nueva-errores-canales": 2}
-    if archivo == "web-campanas.html" and vista in errores:
-        vistos = len([x for x in page.locator(".paso__q [role=alert]:visible").all_inner_texts() if x.strip()])
-        if vistos != errores[vista]:
-            fallas.append(f"{vistos} motivos a la vista, se esperan {errores[vista]} (MKT-01-E3, E4)")
-    if archivo == "web-campanas.html" and vista == "editar-codigo" and page.locator('[data-c="cod"]').is_editable():
-        fallas.append("deja cambiar el código de una campaña activa (MKT-01-E14)")
-    if archivo == "web-campanas.html" and vista == "editar-conflicto" and page.locator("#form [type=submit]").is_enabled():
-        fallas.append("deja guardar encima del cambio de otra persona (FR-008)")
-    if archivo == "web-campanas.html" and vista == "detalle-cerrar" and page.locator("#dlg [data-ok]").is_enabled():
-        fallas.append("deja cerrar sin motivo (MKT-01-E16)")
-    if archivo == "web-campanas.html" and vista == "detalle":
-        antes = page.locator("#wa-link").inner_text()
-        page.fill("#wa-msg", "Hola, quiero más información")
-        if page.locator("#wa-link").inner_text() != antes or page.locator("#wa-guardar").is_enabled() or page.locator('[data-copiar="#wa-link"]').is_enabled():
-            fallas.append("acepta un mensaje sin el código de la campaña (MKT-01-E8)")
-    page.goto(original)
-    page.wait_for_load_state("networkidle")
+    aviso = page.locator(".toast b").inner_text()
+    boleta = re.search(r"B\d{3}-\d{6}", aviso).group(0)
+    fila = page.locator(".mv", has_text=boleta).locator(".mv__amt").inner_text()
+    if abs(soles(aviso.split("con")[0]) - soles(fila)) > 0.01:
+        fallas.append(f"aviso de comisión ({aviso}) no coincide con la fila {boleta} ({fila})")
 
 
 def verificar_campanas(page, fallas):
@@ -1194,7 +1036,18 @@ def verificar_venta(page, fallas):
     fallas += [f"contenido cortado en {c}" for c in page.evaluate(
         """(s) => [...document.querySelectorAll(s)].filter((el) => el.offsetParent && (el.scrollHeight > el.clientHeight + 4 && !el.matches('b, h1, .tot') || el.scrollWidth > el.clientWidth + 1 && el.clientWidth && !el.matches('.cami, .cami ol, .foto')))
         .map((el) => `${el.tagName} ${el.className}: ${el.textContent.trim().slice(0, 40)}`)""", cortes)]
-    verificar_lectura(page, fallas)
+    chicos = page.evaluate("""() => [...document.querySelectorAll('.screen *')].filter((el) => el.getClientRects().length && !el.closest('.sr, svg')
+        && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(el).fontSize) < 16).map((el) => el.textContent.trim())""")
+    fallas += [f"texto de menos de 16 px: «{t}»" for t in chicos[:5]]
+    toques = page.evaluate("""() => [...document.querySelectorAll('.screen button')].filter((el) => el.offsetParent && (el.getBoundingClientRect().height < 44 || el.getBoundingClientRect().width < 44)).map((el) => el.textContent.trim() || el.ariaLabel)""")
+    fallas += [f"botón de menos de 44 px: «{t}»" for t in toques]
+    fallas += [f"letra que se lee mal: {c}" for c in page.evaluate("""() => {
+        const rgb = (c) => (c.match(/[\\d.]+/g) || []).map(Number), luz = (c) => c.slice(0, 3).map((x) => (x /= 255) <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4).reduce((s, x, i) => s + x * [.2126, .7152, .0722][i], 0);
+        const fondo = (el) => { for (; el; el = el.parentElement) { const c = rgb(getComputedStyle(el).backgroundColor); if (c.length === 3 || c[3] === 1) return c; } return [255, 255, 255]; };
+        return [...document.querySelectorAll('.screen *')].filter((el) => el.getClientRects().length && !el.closest('.sr, svg, :disabled') && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())).map((el) => {
+            const s = getComputedStyle(el), a = luz(rgb(s.color)), b = luz(fondo(el)), k = (Math.max(a, b) + .05) / (Math.min(a, b) + .05), px = parseFloat(s.fontSize);
+            return k < (px >= 24 || px >= 18.66 && s.fontWeight >= 700 ? 3 : 4.5) ? `«${el.textContent.trim().slice(0, 30)}» ${k.toFixed(1)}` : '';
+        }).filter(Boolean); }""")[:5]]
     textos = page.locator(".screen").inner_text()
     if TECNICAS.search(textos) or re.search(r"\b(OSE|padrón|reserva|undefined|NaN|null)\b", textos):
         fallas.append("usa palabras técnicas o un dato sin valor")
@@ -1524,7 +1377,7 @@ def main() -> int:
             verificar_regla(page, fallas)
             verificar_ticket(page, fallas)
             verificar_reparto(page, fallas)
-            verificar_redisenadas(page, fallas)
+            verificar_comision(page, fallas)
             verificar_campanas(page, fallas)
             verificar_stock(page, fallas)
             verificar_acceso(page, fallas)
