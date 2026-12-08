@@ -202,13 +202,19 @@ Stop-Service postgresql-x64-18
 
 ```powershell
 git status
-git switch main
-git pull
-git switch -c feat/<historia>
+git pull                                                          # en la carpeta principal, que siempre está en main
+git worktree add .claude/worktrees/<id> -b feat/<historia> main   # una carpeta por historia
+cd .claude/worktrees/<id>
 git add <archivos>
 git commit -m "feat(sales): descripción corta"
 git push -u origin feat/<historia>
 gh pr create
+```
+
+Para ver si varias sesiones pueden trabajar a la vez sin pisarse (solo lee, no cambia nada):
+
+```powershell
+python tools/git/revisar_paralelo.py
 ```
 
 Primero se integra la base; después, la web y la app. Solo una persona aprueba el paso a `main`.
@@ -217,6 +223,7 @@ Al borrar una rama ya integrada, comprueba antes que está en `main`:
 
 ```powershell
 git merge-base --is-ancestor feat/<historia> main; $LASTEXITCODE   # 0 = está integrada
+git worktree remove .claude/worktrees/<id>   # antes, los de web/ y mobile/ que tenga dentro; nunca con --force
 git branch -d feat/<historia>
 git push origin --delete feat/<historia>
 ```
