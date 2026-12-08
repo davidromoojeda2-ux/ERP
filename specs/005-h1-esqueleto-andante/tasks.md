@@ -83,14 +83,14 @@ description: "Tareas del esqueleto andante (H1, Sprints 1 y 2)"
 
 ### H1-05 Mis datos (base, `backend-implementer`)
 
-- [ ] T023 [P] Prueba `IdentitySchemaIT` de las restricciones de `data-model.md` en `test/identity/infrastructure/persistence/IdentitySchemaIT.java`
-- [ ] T024 [P] Pruebas de `GetMyProfile`: solo las sucursales propias y activas, en orden; sin sucursal; usuario desactivado o inexistente; cualquier permiso distinto de los dos permisos base se niega, en `test/identity/application/GetMyProfileTest.java`
-- [ ] T025 Migración `resources/db/migration/identity/V<yyyyMMddHHmm>__identity_user_branch.sql` con `data-model.md` `app_user.id`, `app_user.keycloak_sub`, `app_user.display_name`, `app_user.status`, `app_user.created_at`, `app_user.updated_at`, `app_user.version`, `branch.id`, `branch.name`, `branch.status`, `branch.created_at`, `branch.updated_at`, `branch.version`, `user_branch.user_id`, `user_branch.branch_id` y `user_branch.assigned_at`
-- [ ] T026 Datos de ejemplo de `data-model.md`, con sus identificadores fijos, en `resources/db/seed/h1/R__h1_datos_ejemplo.sql`; volver a cargarlos no pisa los cambios hechos a mano (H1-E5)
-- [ ] T027 Dominio `identity/domain/AppUser.java` e `identity/domain/Branch.java`; API `identity/api/AuthorizationContext.java` e `identity/api/IdentityPermissions.java` (`self:view` y `session:close`)
-- [ ] T028 Caso de uso `identity/application/GetMyProfile.java` con sus puertos en `identity/application/port/`; persistencia en `identity/infrastructure/persistence/`; contexto desde el `sub` autenticado, leído de PostgreSQL en cada solicitud, y evaluador de permisos en `identity/infrastructure/security/`
-- [ ] T029 Prueba de contrato de ambas respuestas en `test/identity/infrastructure/web/MeContractTest.java`
-- [ ] T030 Controladores `identity/infrastructure/web/MeController.java` (`/api/me`) e `identity/infrastructure/web/MobileMeController.java` (`/mobile/me`) sobre las interfaces generadas, con `Cache-Control: no-store`; siguen negados hasta H1-06 y H1-07
+- [X] T023 [P] Prueba `IdentitySchemaIT` de las restricciones de `data-model.md` en `test/identity/infrastructure/persistence/IdentitySchemaIT.java`
+- [X] T024 [P] Pruebas de `GetMyProfile`: solo las sucursales propias y activas, en orden; sin sucursal; usuario desactivado o inexistente; cualquier permiso distinto de los dos permisos base se niega, en `test/identity/application/GetMyProfileTest.java`
+- [X] T025 Migración `resources/db/migration/identity/V<yyyyMMddHHmm>__identity_user_branch.sql` con `data-model.md` `app_user.id`, `app_user.keycloak_sub`, `app_user.display_name`, `app_user.status`, `app_user.created_at`, `app_user.updated_at`, `app_user.version`, `branch.id`, `branch.name`, `branch.status`, `branch.created_at`, `branch.updated_at`, `branch.version`, `user_branch.user_id`, `user_branch.branch_id` y `user_branch.assigned_at`
+- [X] T026 Datos de ejemplo de `data-model.md`, con sus identificadores fijos, en `resources/db/seed/h1/R__h1_datos_ejemplo.sql`; volver a cargarlos no pisa los cambios hechos a mano (H1-E5)
+- [X] T027 Dominio `identity/domain/AppUser.java` e `identity/domain/Branch.java`; API `identity/api/AuthorizationContext.java` e `identity/api/IdentityPermissions.java` (`self:view` y `session:close`)
+- [X] T028 Caso de uso `identity/application/GetMyProfile.java` con sus puertos en `identity/application/port/`; persistencia en `identity/infrastructure/persistence/`; contexto desde el `sub` autenticado, leído de PostgreSQL en cada solicitud, y evaluador de permisos en `identity/infrastructure/security/`
+- [X] T029 Prueba de contrato de ambas respuestas en `test/identity/infrastructure/web/MeContractTest.java`
+- [X] T030 Controladores `identity/infrastructure/web/MeController.java` (`/api/me`) e `identity/infrastructure/web/MobileMeController.java` (`/mobile/me`) sobre las interfaces generadas, con `Cache-Control: no-store`; siguen negados hasta H1-06 y H1-07
 
 ### H1-09 Componentes de la web (web, `angular-implementer`)
 
