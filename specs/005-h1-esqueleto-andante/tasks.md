@@ -115,20 +115,20 @@ description: "Tareas del esqueleto andante (H1, Sprints 1 y 2)"
 
 ### H1-06 Servidor de la web (base, `backend-implementer`)
 
-- [ ] T036 [US1] Comprobar `mongodb-spring-session` 4.0.0 con Spring Boot 4.2 en una prueba que guarda, lee y vence una sesión en `test/channels/webbff/WebSessionStoreIT.java`; si falla, usar Spring Session JDBC y anotarlo en `specs/005-h1-esqueleto-andante/research.md` (R7)
-- [ ] T037 [P] [US1] Pruebas del ingreso con un Keycloak real (Testcontainers y el realm del repositorio): cookie `HttpOnly`, `Secure` y `SameSite=Strict`; id de sesión nuevo al ingresar; `prompt=login`; ningún token llega al navegador, en `test/channels/webbff/WebLoginIT.java`
-- [ ] T038 [P] [US1] Pruebas `H1_E13_…` (el cierre exige CSRF, invalida la sesión y devuelve la dirección de cierre de Keycloak; un usuario desactivado también puede cerrar), `H1_E16_…` (30 min sin uso responde `SESSION_EXPIRED`; sin cookie, `UNAUTHENTICATED`) y `H1_E23_…` (dos copias comparten la sesión; se lee una guardada por la versión anterior; con Keycloak apagado sigue valiendo) en `test/channels/webbff/WebSessionIT.java`
-- [ ] T039 [US1] Cadena de `/api/**`, `/oauth2/**` y `/login/oauth2/**` con CSRF y respuestas `401` sin redirección en `channels/webbff/WebSecurityConfig.java`; extremos de Keycloak configurados sin consultarlo al arrancar
-- [ ] T040 [US1] Sesión de 30 min con un principal propio que guarda solo el `sub`, más el `id_token`, y sin tokens de acceso ni de renovación (research R7) en `channels/webbff/WebSessionConfig.java` y `channels/webbff/WebPrincipal.java`
-- [ ] T041 [US1] Cierre de sesión `logoutWeb` con el permiso base `session:close` en `channels/webbff/WebLogoutHandler.java`
-- [ ] T042 [US1] Si Keycloak no responde al iniciar el ingreso, o el ingreso falla o se cancela, volver a `/ingreso` con un código de error en lugar de una página en blanco (research R16), con su prueba, en `channels/webbff/LoginAvailabilityFilter.java` y `test/channels/webbff/LoginAvailabilityIT.java`
+- [X] T036 [US1] Comprobar `mongodb-spring-session` 4.0.0 con Spring Boot 4.2 en una prueba que guarda, lee y vence una sesión en `test/channels/webbff/WebSessionStoreIT.java`; si falla, usar Spring Session JDBC y anotarlo en `specs/005-h1-esqueleto-andante/research.md` (R7)
+- [X] T037 [P] [US1] Pruebas del ingreso con un Keycloak real (Testcontainers y el realm del repositorio): cookie `HttpOnly`, `Secure` y `SameSite=Strict`; id de sesión nuevo al ingresar; `prompt=login`; ningún token llega al navegador, en `test/channels/webbff/WebLoginIT.java`
+- [X] T038 [P] [US1] Pruebas `H1_E13_…` (el cierre exige CSRF, invalida la sesión y devuelve la dirección de cierre de Keycloak; un usuario desactivado también puede cerrar), `H1_E16_…` (30 min sin uso responde `SESSION_EXPIRED`; sin cookie, `UNAUTHENTICATED`) y `H1_E23_…` (dos copias comparten la sesión; se lee una guardada por la versión anterior; con Keycloak apagado sigue valiendo) en `test/channels/webbff/WebSessionIT.java`
+- [X] T039 [US1] Cadena de `/api/**`, `/oauth2/**` y `/login/oauth2/**` con CSRF y respuestas `401` sin redirección en `channels/webbff/WebSecurityConfig.java`; extremos de Keycloak configurados sin consultarlo al arrancar
+- [X] T040 [US1] Sesión de 30 min con un principal propio que guarda solo el `sub`, más el `id_token`, y sin tokens de acceso ni de renovación (research R7) en `channels/webbff/WebSessionConfig.java` y `channels/webbff/WebPrincipal.java`
+- [X] T041 [US1] Cierre de sesión `logoutWeb` con el permiso base `session:close` en `channels/webbff/WebLogoutHandler.java`
+- [X] T042 [US1] Si Keycloak no responde al iniciar el ingreso, o el ingreso falla o se cancela, volver a `/ingreso` con un código de error en lugar de una página en blanco (research R16), con su prueba, en `channels/webbff/LoginAvailabilityFilter.java` y `test/channels/webbff/LoginAvailabilityIT.java`
 
 ### H1-10 Inicio en la web (web, `angular-implementer`; navegador, `qa-engineer`)
 
 - [ ] T043 [P] [US1] Pruebas de navegador `H1-E1`, `H1-E2`, `H1-E3`, `H1-E4`, `H1-E6` y `H1-E13` (con «Atrás» y recarga), más servidor caído con «Reintentar», en `tests/e2e/test_h1_web.py`
 - [ ] T044 [P] [US1] Pruebas de componente de Inicio en `erp-admin/inicio/pages/inicio.page.spec.ts`
 - [ ] T045 [US1] Proxy de desarrollo de `/api`, `/oauth2` y `/login/oauth2` hacia el backend, con la dirección original reenviada, en `web/proxy.conf.json`
-- [ ] T046 [US1] Sesión en `web/libs/auth/`: `UNAUTHENTICATED` lleva al ingreso, la página se vuelve a comprobar al regresar con «Atrás», el cierre usa `endSessionUrl` y nada consulta en segundo plano. Hasta H1-11, `SESSION_EXPIRED`, `NO_ACCESS` y la ruta `/ingreso` muestran el estado de error de `ui` con un texto claro y un botón para volver a entrar
+- [ ] T046 [US1] Sesión en `web/libs/auth/`: `UNAUTHENTICATED` lleva al ingreso (`/oauth2/start`, research R5), la página se vuelve a comprobar al regresar con «Atrás», el cierre usa `endSessionUrl` y nada consulta en segundo plano. Hasta H1-11, `SESSION_EXPIRED`, `NO_ACCESS` y la ruta `/ingreso` muestran el estado de error de `ui` con un texto claro y un botón para volver a entrar
 - [ ] T047 [US1] Datos de Inicio en `erp-admin/inicio/data/` y pantalla con nombre, sucursales, aviso sin sucursal, carga, error y cierre de sesión en `erp-admin/inicio/ui/` y `erp-admin/inicio/pages/`
 
 ### H1-17 Página de ingreso (base, `angular-implementer`)
