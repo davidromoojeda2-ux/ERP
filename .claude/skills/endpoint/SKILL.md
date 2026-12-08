@@ -21,7 +21,7 @@ Argumento: `operationId` (`$ARGUMENTS`).
 - Un cambio incompatible (quitar o renombrar campos, nuevos obligatorios) necesita versión nueva o aprobación del arquitecto.
 
 ## 2. Backend
-- Controlador en el adaptador de entrada del canal (`channels/webbff`, `channels/mobileapi`, `sync`) o en `infrastructure/web` del módulo, sin lógica: valida el DTO generado con `@Valid`, arma el comando y llama al puerto de entrada.
+- Controlador en `infrastructure/web` del módulo dueño, nunca en `channels` (`docs/02` §2.2), y sin lógica: valida el DTO generado con `@Valid`, arma el comando y llama al puerto de entrada.
 - `@ControllerAdvice` común traduce excepciones de dominio a `ProblemDetail` con el `code` del contrato.
 - Prueba de integración con datos inválidos enviados directo a la API, sin pasar por un cliente: espera `422` con el `field` correcto (RNF-29).
 - Prueba de contrato: el controlador responde según el esquema (por ejemplo con `springdoc` + validación del YAML, o RestAssured con el validador OpenAPI).

@@ -23,17 +23,19 @@ Argumento: nombre del módulo en minúsculas (`$ARGUMENTS`). Debe existir en la 
    │   └── service/             implementaciones (@Service, @Transactional)
    └── infrastructure/
        ├── persistence/         @Entity, Spring Data, mapeadores dominio ↔ JPA
-       └── web/                 controladores (solo si el módulo expone API propia)
+       ├── event/               listeners de eventos (solo llaman a un puerto de entrada)
+       ├── scheduling/          jobs (solo llaman a un puerto de entrada)
+       └── web/                 controladores REST del módulo
    ```
-3. `allowedDependencies`: solo `shared` y las API (`<otro>::api`) que el diseño justifique. Las demás relaciones van por eventos.
+3. `allowedDependencies`: solo `shared` y las API (`<otro>::api`) de módulos anteriores en el orden de `docs/02` §2.1. Escuchar un evento también es depender. Hacia un módulo de más arriba: publica un evento o declara una interfaz en tu `api` para que él la implemente. Agrega el módulo a su nivel en esa tabla.
 4. Migración Flyway `backend/src/main/resources/db/migration/<modulo>/V<yyyyMMddHHmm>__create_schema_<modulo>.sql`:
    - `CREATE SCHEMA IF NOT EXISTS <modulo>;`
    - Claves `uuid` (UUIDv7 generado en la aplicación), `created_at timestamptz`, `version bigint` para bloqueo optimista, `row_version` si la tabla se replica a dispositivos.
-5. Prueba `backend/src/test/java/com/techstore/<modulo>/<Modulo>ModuleTest.java` con `@ApplicationModuleTest` y una prueba global `ModularityTest` que llame `ApplicationModules.of(TechstoreApplication.class).verify()` (créala si no existe).
+5. Prueba `backend/src/test/java/com/techstore/<modulo>/<Modulo>ModuleTest.java` con `@ApplicationModuleTest` y una prueba global `ModularityTest` que llame `ApplicationModules.of(TechstoreApplication.class).verify()` (créala si no existe). `ModuleOrderTest` y `LayerRulesTest` (`docs/02` §11.1) valen para todos los módulos: no se copian por módulo.
 6. Si el módulo publica eventos, agrega su esquema JSON en `contracts/events/<Evento>.json` y regístralo en la tabla de eventos de §2.3 del diseño.
 7. Ejecuta `./gradlew test` (en Windows `gradlew.bat test`) y deja la verificación de módulos en verde.
 
 ## Criterios de terminado
 - `ApplicationModules.verify()` pasa; no hay dependencias cíclicas ni accesos a paquetes internos de otro módulo.
-- El dominio no importa `org.springframework` ni `jakarta.persistence` (ArchUnit).
+- `ModuleOrderTest` y `LayerRulesTest` pasan: capas según la tabla de `docs/02` §2.2, con el dominio sin Spring, Jakarta, Hibernate ni Jackson.
 - El diseño (`docs/02-diseno-sistema.md`) refleja el módulo; si cambió algo, el PR lo dice.

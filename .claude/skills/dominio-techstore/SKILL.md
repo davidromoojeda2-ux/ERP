@@ -24,6 +24,7 @@ Fuente de verdad: `docs/01-especificacion-tecnica.md` (RF, RNF, CU, RN) y `docs/
 - La variante (`catalog.variant`, «iPhone 15 128 GB negro») es lo que se vende y se cuenta: tiene código, precio y stock; los demás módulos guardan `variant_id`.
 - `tracking_mode`: `NONE`, `SERIAL`, `IMEI` (uno) o `DUAL_IMEI` (dos). Una unidad serializada es un registro de `inventory_unit` con estado (`DISPONIBLE`, `RESERVADO`, `VENDIDO`, `EN_TRANSITO`, `EN_SERVICIO`…).
 - Valida el IMEI con Luhn; reserva con `SELECT … FOR UPDATE` y vencimiento de 15 min (parámetro, RF-INV-08).
+- `sales`, `purchasing` y `service` mueven el stock con `InventoryApi` en su misma transacción; `inventory` no escucha sus eventos (`docs/02` §2.1).
 - Todo cambio de stock deja un `movement` (kárdex) con documento de origen, usuario y dispositivo.
 
 ## Ventas (CU-01, CU-02)
@@ -36,7 +37,7 @@ Fuente de verdad: `docs/01-especificacion-tecnica.md` (RF, RNF, CU, RN) y `docs/
 ## Garantías
 - Tipos `SALE`, `SUPPLIER`, `REPAIR`; la política se copia (`policy_snapshot`) al crearla.
 - `starts_on` = fecha de entrega; `ends_on` = inicio + meses de tienda + extensiones. El estado se calcula al leer (ADR-010).
-- `warranty` reacciona a eventos (`SaleConfirmed`, `ServiceOrderClosed`); nunca llama a `sales`.
+- `warranty` reacciona a eventos (`SaleConfirmed`, `GoodsReceived`, `UnitReplaced`); nunca llama a `sales`. `service` llama a `WarrantyApi` para la cobertura, el reclamo y la garantía de reparación.
 
 ## Remuneraciones
 - Esquemas `FIJO`, `PORCENTAJE`, `MIXTO`. Políticas de comisión versionadas e inmutables una vez publicadas.
