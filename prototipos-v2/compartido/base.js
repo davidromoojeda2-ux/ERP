@@ -15,6 +15,25 @@ const ICONOS = {
   inventario: '<path d="M6 15L24 5L42 15V34L24 44L6 34ZM6 15L24 25L42 15M24 25V44"/>',
   garantias: '<path d="M24 5L40 11V24C40 33 33 40 24 43C15 40 8 33 8 24V11Z"/><path d="M17 24L22 29L32 19"/>',
   comisiones: '<circle cx="24" cy="24" r="17"/><path d="M29 18C27 15 19 15 19 20S29 23 29 28S21 33 18 30M24 12V16M24 32V36"/>',
+  inicio: '<path d="M7 22L24 7L41 22M12 18V41H36V18"/><path d="M20 41V29H28V41"/>',
+  servicio: '<path d="M30 7A11 11 0 0 0 19 21L7 33A5.500 5.500 0 0 0 15 41L27 29A11 11 0 0 0 41 18L34 24L24 14Z"/>',
+  campanas: '<path d="M7 19V29H14L34 39V9L14 19ZM14 29L17 41H23L21 32M40 19V29"/>',
+  reportes: '<path d="M8 41V27M19 41V17M30 41V23M41 41V8"/>',
+  persona: '<circle cx="24" cy="15" r="8"/><path d="M9 41C9 31 16 28 24 28S39 31 39 41"/>',
+  buscar: '<circle cx="21" cy="21" r="13"/><path d="M31 31L41 41"/>',
+  filtrar: '<path d="M7 12H41M13 24H35M20 36H28"/>',
+  sol: '<circle cx="24" cy="24" r="8"/><path d="M24 5V9M24 39V43M5 24H9M39 24H43M11 11L14 14M34 34L37 37M37 11L34 14M14 34L11 37"/>',
+  corazon: '<path d="M24 41L9 26A9.500 9.500 0 0 1 24 14A9.500 9.500 0 0 1 39 26Z"/>',
+  pausar: '<path d="M17 10V38M31 10V38" stroke-width="5"/>',
+  activar: '<path d="M15 8L38 24L15 40Z"/>',
+  editar: '<path d="M8 40L10 31L32 9L39 16L17 38ZM27 14L34 21"/>',
+  cerrar: '<circle cx="24" cy="24" r="17"/><path d="M18 18L30 30M30 18L18 30"/>',
+  eliminar: '<path d="M8 13H40M18 13V7H30V13M12 13L14 41H34L36 13M21 21V33M27 21V33"/>',
+  candado: '<rect x="10" y="21" width="28" height="21" rx="4"/><path d="M16 21V14A8 8 0 0 1 32 14V21"/>',
+  fecha: '<rect x="7" y="10" width="34" height="31" rx="4"/><path d="M7 20H41M16 5V13M32 5V13"/>',
+  meta: '<circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="8"/><path d="M24 24V24.1" stroke-width="5"/>',
+  tienda: '<path d="M9 22V41H39V22M6 20L10 8H38L42 20ZM19 41V29H29V41"/>',
+  sinRed: '<path d="M5 19C16 9 32 9 43 19M12 27C19 21 29 21 36 27M24 36V36.1M8 8L40 42"/>',
 };
 const linea = (d) => `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 // Botón redondo: solo dibujo, siempre con nombre para el lector de pantalla
@@ -37,3 +56,5 @@ const anillo = (cat, parte, extra = '', clase = '') => `<div class="anillo ${cla
 // Cada quien ve solo los módulos que tiene asignados (RN-23)
 const MODULOS_APP = [['vender', 'Vender', 'app-mis-leads.html?vista=cobro-duda'], ['leads', 'Leads', 'app-mis-leads.html?vista=inicio'], ['inventario', 'Inventario'], ['garantias', 'Garantías', 'app-garantia.html'], ['comisiones', 'Comisiones', 'app-comisiones.html']];
 const menuApp = (activo) => `<nav class="menu" aria-label="Módulos">${MODULOS_APP.map(([i, n, href]) => i === activo ? `<a class="on" href="${href}" aria-current="page">${n}</a>` : href ? `<a href="${href}" aria-label="${n}">${linea(ICONOS[i])}</a>` : `<span role="img" aria-label="${n}">${linea(ICONOS[i])}</span>`).join('')}</nav>`;
+// Riel del ERP web. modulos: [icono, nombre, enlace]
+const rielWeb = (activo, modulos, yo) => `<nav class="riel" aria-label="Módulos"><span class="riel__marca" role="img" aria-label="TechStore">T</span>${modulos.map(([i, n, href]) => href ? `<a href="${href}" aria-label="${n}" data-nombre="${n}"${i === activo ? ' class="on" aria-current="page"' : ''}>${linea(ICONOS[i])}</a>` : `<span role="img" aria-label="${n}" data-nombre="${n}">${linea(ICONOS[i])}</span>`).join('')}<span class="riel__yo" role="img" aria-label="${yo}" data-nombre="${yo}">${linea(ICONOS.persona)}</span></nav>`;
