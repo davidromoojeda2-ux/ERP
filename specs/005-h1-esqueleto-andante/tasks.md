@@ -32,7 +32,7 @@ description: "Tareas del esqueleto andante (H1, Sprints 1 y 2)"
 
 ### H1-01 Entorno local (base, `devops-agent`)
 
-- [ ] T001 Cerrar las tareas de `specs/006-h1-01-entorno-local/tasks.md` (spec aprobada el 2026-12-08): PostgreSQL, Keycloak y MongoDB con un comando, en `infra/compose/`
+- [X] T001 Cerrar las tareas de `specs/006-h1-01-entorno-local/tasks.md` (spec aprobada el 2026-12-08): PostgreSQL, Keycloak y MongoDB con un comando, en `infra/compose/`
 
 ### H1-02 Contratos v0 (base, `contract-designer`)
 
