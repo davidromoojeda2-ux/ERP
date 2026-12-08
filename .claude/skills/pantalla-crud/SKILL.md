@@ -21,6 +21,7 @@ Argumento: entidad o pantalla (`$ARGUMENTS`).
 ├── ui/                          componentes de presentación sin inyección de servicios
 └── pages/<feature>-list.page.ts, <feature>-detail.page.ts
 ```
+- Límites (`docs/02` §9, los verifica el lint): solo `data/` usa `api-client`; `ui/` no importa `data/`; una función no importa otra.
 - Componentes `standalone`, `ChangeDetectionStrategy.OnPush`, control de flujo `@if/@for`, `inject()`.
 - Formularios (RNF-29, `docs/02` §11.2): Reactive Forms tipados con las reglas de forma del contrato (obligatorios, rangos, longitudes, patrones) y los validadores compartidos (RUC, DNI, IMEI) de `libs/ui`. El error aparece junto al campo al salir de él y un formulario inválido no se envía. Es ayuda al usuario: el servidor revalida todo, así que no omitas ninguna regla del servidor ni inventes una que el servidor no tenga.
 - Tokens y componentes de `libs/ui` (colores `--mascara`, `--etiqueta`…, Barlow / Barlow Semi Condensed). No colores ni fuentes sueltas.

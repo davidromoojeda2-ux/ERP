@@ -67,7 +67,7 @@ description: "Tareas del catálogo, precios y garantías (RF-CAT, Sprints 4 y 5)
 - [ ] T026 Puertos de salida del plan en `catalog/application/port/out/` y `pricing/application/port/out/`; entidades JPA, repositorios y mapeadores en `catalog/infrastructure/persistence/` y `pricing/infrastructure/persistence/`
 - [ ] T027 [P] Eventos `ProductStatusChanged`, `CatalogChanged` y `PricingChanged` según `contracts/events/` en `catalog/api/events/` y `pricing/api/events/`; `ChangeRecorder` (escribe `ChangeLog` y publica `CatalogChanged` en la misma transacción) en `catalog/application/ChangeRecorder.java`
 - [ ] T028 [P] Errores comunes (FR-030): 409 con persona y hora (FR-029), 428 sin `If-Match` y violación de índice único traducida a 422 con el campo (research R4); comprobación común de «sin cambios» antes de `If-Match` (research R6), en `catalog/infrastructure/web/CatalogProblemHandler.java` y `pricing/infrastructure/web/PricingProblemHandler.java`
-- [ ] T029 [P] Pruebas de arquitectura `CatalogArchTest`: cada puerto de entrada declara permiso (RNF-22), `pricing` no depende de `catalog`, `catalog` no depende de `inventory` ni de `sales`, y solo se leen vistas publicadas de otro esquema (ADR-009), en `test/architecture/CatalogArchTest.java`
+- [ ] T029 [P] Pruebas de arquitectura `CatalogArchTest`: cada puerto de entrada declara permiso (RNF-22), `pricing` no depende de `catalog`, `catalog` no depende de `inventory` ni de `sales`, y solo se leen vistas publicadas de otro esquema (ADR-009), en `test/architecture/CatalogArchTest.java`. `ModuleOrderTest` y `LayerRulesTest` (`docs/02` §11.1) quedan en verde.
 - [ ] T030 [P] Componentes que falten en `ui` (pasos, interruptor, campo de monto, placa de categoría, etiqueta de precio, panel de historial) con tokens v2, catálogo visual y pruebas, en `web/libs/ui/` (commits `feat(ui)`)
 - [ ] T031 Rutas de Catálogo con `permissionGuard`, menú y servicio de datos comunes (categorías, atributos, marcas, listas y tipo de cambio) en `web/…/catalog/catalog.routes.ts` y `web/…/catalog/shared/catalog-data.service.ts`
 
@@ -93,7 +93,7 @@ description: "Tareas del catálogo, precios y garantías (RF-CAT, Sprints 4 y 5)
 - [ ] T036 [US1] `ListProducts` sobre `data-model.md` `Variant.search_text` (research R15) en `catalog/application/ListProducts.java` y `catalog/infrastructure/persistence/ProductSearchQueries.java`
 - [ ] T037 [P] [US1] `GetProduct`, `ListCategories`, `ListAttributes` y `ListBrands` en `catalog/application/`, y `GetPricingSettings` en `pricing/application/GetPricingSettings.java`
 - [ ] T038 [P] [US1] `findProducts` y `findCategories` de `CatalogApi`, que usa MKT-01, con su prueba `CatalogApiIT`, en `catalog/api/CatalogApi.java`, `catalog/application/CatalogApiService.java` y `test/catalog/api/CatalogApiIT.java`
-- [ ] T039 [US1] Controladores de las seis lecturas en `catalog/infrastructure/web/ProductController.java`, `catalog/infrastructure/web/OrganizationController.java` y `pricing/infrastructure/web/PricingController.java`, y rutas del BFF en `backend/src/main/java/com/techstore/channels/webbff/`
+- [ ] T039 [US1] Controladores de las seis lecturas en `catalog/infrastructure/web/ProductController.java`, `catalog/infrastructure/web/OrganizationController.java` y `pricing/infrastructure/web/PricingController.java`
 - [ ] T040 [US1] Pantalla Catálogo › Productos con buscador, filtros, páginas, etiqueta de precio y ficha de solo lectura, en `web/…/catalog/product-list/`
 
 **Checkpoint**: US1 se puede probar sola con los datos de la semilla.
@@ -123,7 +123,7 @@ description: "Tareas del catálogo, precios y garantías (RF-CAT, Sprints 4 y 5)
 - [ ] T050 [US2] `CreateProduct`: una transacción con datos, variantes, fotos, precios y garantía; idempotencia con `data-model.md` `Product.creation_key` y `Product.creation_hash` (research R6), en `catalog/application/CreateProduct.java`
 - [ ] T051 [P] [US2] `FindTakenCodes` y `AddAttributeValue` en `catalog/application/FindTakenCodes.java` y `catalog/application/AddAttributeValue.java`
 - [ ] T052 [P] [US2] `UploadProductPhoto`, `GetProductPhoto`, `MinioPhotoStorage` y `UnlinkedPhotosJob` (diario, ShedLock), según `data-model.md` `ProductPhoto.content_type`, `ProductPhoto.size_bytes` y `ProductPhoto.uploaded_by`, en `catalog/application/` y `catalog/infrastructure/photos/`
-- [ ] T053 [US2] Controladores de las cinco operaciones en `catalog/infrastructure/web/ProductController.java`, `OrganizationController.java` y `ProductPhotoController.java`, y sus rutas del BFF
+- [ ] T053 [US2] Controladores de las cinco operaciones en `catalog/infrastructure/web/ProductController.java`, `OrganizationController.java` y `ProductPhotoController.java`
 - [ ] T054 [P] [US2] Código propuesto y reducción de fotos a 1 600 px en `web/…/catalog/shared/sku.ts` y `web/…/catalog/shared/photo-resize.ts`
 - [ ] T055 [US2] Creación en cinco pasos (cuatro sin `price:edit`) con errores junto al campo, en `web/…/catalog/product-wizard/`; necesita T005 aprobada
 
@@ -179,7 +179,7 @@ description: "Tareas del catálogo, precios y garantías (RF-CAT, Sprints 4 y 5)
 - [ ] T074 [US4] Conflictos por `data-model.md` `Price.revision` y `PriceList.version` (research R7) en `pricing/application/ApplyPrices.java`
 - [ ] T075 [P] [US4] `QuotePrice` y `CatalogApi.quoteForSale` (research R10) en `pricing/application/QuotePrice.java` y `catalog/application/QuoteForSale.java`
 - [ ] T076 [P] [US4] `UpdatePriceList` y `SetExchangeRate` según `data-model.md` `PriceList.currency`, `PriceList.tax_included` y `ExchangeRate.day`, con historial y `PricingChanged`, en `pricing/application/UpdatePriceList.java` y `pricing/application/SetExchangeRate.java`
-- [ ] T077 [US4] Controladores en `catalog/infrastructure/web/PricesController.java` y `pricing/infrastructure/web/PricingController.java`, y sus rutas del BFF
+- [ ] T077 [US4] Controladores en `catalog/infrastructure/web/PricesController.java` y `pricing/infrastructure/web/PricingController.java`
 - [ ] T078 [US4] Pantalla Catálogo › Precios (tabla, listas y tipo de cambio, con motivo opcional) en `web/…/catalog/prices/`
 - [ ] T079 [US4] Parte Precios editable con `price:edit` en `web/…/catalog/product-editor/`
 
@@ -203,7 +203,7 @@ description: "Tareas del catálogo, precios y garantías (RF-CAT, Sprints 4 y 5)
 ### Implementation for User Story 5
 
 - [ ] T084 [US5] `ListWarrantyPolicies`, `CreateWarrantyPolicy`, `UpdateWarrantyPolicy` y `CatalogApi.warrantyFor`, con `data-model.md` `WarrantyPolicy.target_id` y `WarrantyPolicy.version`, en `catalog/application/`
-- [ ] T085 [US5] Controlador en `catalog/infrastructure/web/WarrantyPolicyController.java` y sus rutas del BFF
+- [ ] T085 [US5] Controlador en `catalog/infrastructure/web/WarrantyPolicyController.java`
 - [ ] T086 [US5] Pantalla Catálogo › Garantías, con motivo opcional, en `web/…/catalog/warranties/`
 
 **Checkpoint**: historias P1 completas; la tienda puede cargar su catálogo.
@@ -273,7 +273,7 @@ description: "Tareas del catálogo, precios y garantías (RF-CAT, Sprints 4 y 5)
 - [ ] T104 [US8] `ProductImport` e `ImportRowChecker` según `data-model.md` `ProductImport.status`, `ProductImport.total_rows`, `ProductImport.prices_loaded` y `ProductImportRow.kind` en `catalog/domain/importing/`
 - [ ] T105 [US8] `CreateProductImport`, `ConfirmProductImport` (una transacción, vuelve a revisar; solo para `data-model.md` `ProductImport.created_by`), `GetProductImportTemplate` y `DownloadRejectedRows` en `catalog/application/`
 - [ ] T106 [P] [US8] `ImportCleanupJob` (diario, ShedLock) en `catalog/infrastructure/spreadsheet/ImportCleanupJob.java`
-- [ ] T107 [US8] Controlador en `catalog/infrastructure/web/ProductImportController.java` y sus rutas del BFF
+- [ ] T107 [US8] Controlador en `catalog/infrastructure/web/ProductImportController.java`
 - [ ] T108 [US8] Pantalla Importar productos en `web/…/catalog/product-import/`; el aviso de precios necesita T005 aprobada
 
 **Checkpoint**: la carga inicial del catálogo toma minutos.
@@ -313,13 +313,13 @@ description: "Tareas del catálogo, precios y garantías (RF-CAT, Sprints 4 y 5)
 
 - [ ] T116 [P] [US11] Prueba de integración `CatalogDelegationIT`: encender y apagar `price:edit` en Comprador vale en un minuto (`RF-CAT-E56`), y lo mismo con `product_cost:view`, `warranty_policy:edit` y `product:delete`, en `test/catalog/application/CatalogDelegationIT.java`
 - [ ] T117 [P] [US11] Prueba de integración `GetProductHistoryIT`: fecha, persona, antes, después y motivo (`RF-CAT-E57`); sin motivo (`RF-CAT-E58`); `HistoryCompletenessIT`: un cambio por cada operación de precio y de garantía aparece (SC-007), en `test/catalog/application/`
-- [ ] T118 [P] [US11] Prueba de integración `CatalogAuditListenerIT`: una entrada por evento, sin duplicados por `eventId`, en `test/audit/application/CatalogAuditListenerIT.java`
+- [ ] T118 [P] [US11] Prueba de integración `CatalogAuditListenerIT`: una entrada por evento, sin duplicados por `eventId`, en `test/audit/infrastructure/event/CatalogAuditListenerIT.java`
 - [ ] T119 [P] [US11] Prueba de contrato de `getProductHistory` en `test/catalog/infrastructure/web/ProductHistoryContractTest.java` y pruebas del panel (`RF-CAT-E57`, `RF-CAT-E58`) en `web/…/catalog/product-editor/product-history.component.spec.ts`
 
 ### Implementation for User Story 11
 
 - [ ] T120 [US11] `GetProductHistory` (research R18) en `catalog/application/GetProductHistory.java` y `catalog/infrastructure/persistence/ProductHistoryQueries.java`, y su operación en `catalog/infrastructure/web/ProductController.java`
-- [ ] T121 [P] [US11] Consumidores de `CatalogChanged` y `PricingChanged` en `audit/application/CatalogAuditListener.java`
+- [ ] T121 [P] [US11] Consumidores de `CatalogChanged` y `PricingChanged` en `audit/infrastructure/event/CatalogAuditListener.java`
 - [ ] T122 [US11] Historial en la ficha, con «Sin motivo» cuando falta, en `web/…/catalog/product-editor/product-history.component.ts`
 
 **Checkpoint**: Sprint 4 completo.
@@ -340,7 +340,7 @@ description: "Tareas del catálogo, precios y garantías (RF-CAT, Sprints 4 y 5)
 
 ### Implementation for User Story 10
 
-- [ ] T126 [US10] `GetProductStock` y `ListVariantCosts` (research R19) en `inventory/application/`, con su controlador `inventory/infrastructure/web/CatalogStockController.java` y sus rutas del BFF; los ingresos de inventario del Sprint 5 llaman a `CatalogApi.markUsed` (`RF-CAT-E19`, `RF-CAT-E39`)
+- [ ] T126 [US10] `GetProductStock` y `ListVariantCosts` (research R19) en `inventory/application/`, con su controlador `inventory/infrastructure/web/CatalogStockController.java`; los ingresos de inventario del Sprint 5 llaman a `CatalogApi.markUsed` (`RF-CAT-E19`, `RF-CAT-E39`)
 - [ ] T127 [US10] Parte Stock, «Ver costo y ganancia» en la ficha y en Precios, precios bajo el costo en el porcentaje y unidades al desactivar, en `web/…/catalog/product-editor/`, `web/…/catalog/prices/` y `web/…/catalog/product-list/`
 
 **Checkpoint**: las 11 historias funcionan.

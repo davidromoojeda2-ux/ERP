@@ -12,12 +12,12 @@ node "Traefik\n(TLS, balanceo, rate limit; ADR-015)" as NGX
 component "Keycloak\n(OIDC, MFA)" as KC
 
 package "techstore-backend (Spring Boot + Spring Modulith)" {
-  package "channels (adaptadores de entrada)" {
+  package "Entrada (channels: sesión, token y webhooks;\ncontroladores en infrastructure/web de cada módulo)" {
     [webbff\n(sesión OIDC, CSRF)] as BFF
     [mobileapi\n(JWT)] as MAPI
-    [sync\n(pull cambios / push operaciones)] as SYNC
     [webhooks\n(Meta, TikTok;\nfirma verificada)] as WHK
   }
+  [sync\n(pull cambios / push operaciones)] as SYNC
   package "seguridad transversal" {
     [identity\n(permisos, sucursales,\ndispositivos, PIN de turno\ny PIN de vendedor)] as IDN
     [audit\n(hash encadenado)] as AUD
@@ -70,7 +70,6 @@ MKT --> SAL : requestSeparation\n(única escritura del bot)
 MKT --> EVT : LeadCaptured / LeadAssigned /\nLeadConverted / ContactClassified
 EVT --> MKT : SaleConfirmed /\nSeparationConfirmed / Expired / Completed
 SAL --> EVT : Separation*
-EVT --> INV : SeparationConfirmed\n(reserva hasta el vencimiento)
 MKT --> PG
 NGX --> KC
 BFF ..> KC : OIDC code flow
@@ -99,15 +98,18 @@ SYNC --> SAL
 SYNC --> INV
 SYNC --> IVC
 
-SAL --> INV : reservar / consumir unidad
+SAL --> INV : reservar, vender, separar,\nliberar y devolver
 SAL --> PRC
 SAL --> CUS
 SAL --> PAY
 CAT --> PRC : guardar y mostrar precios
 INV --> CAT : datos de la variante
 SAL --> CAT : qué se vende y a cuánto
-PUR --> INV
-SRV --> INV : repuestos
+PUR --> INV : recibir mercadería
+SRV --> INV : repuestos y estado\nde la unidad
+SRV --> WAR : cobertura, reclamo y\ngarantía de reparación
+CMP --> FIN : provisión del periodo
+POS ..|> IDN : SupervisorAuthorizationCheck
 
 SAL --> EVT : SaleConfirmed
 PUR --> EVT : GoodsReceived

@@ -27,7 +27,7 @@ else válido
 end
 
 == Caída bajo el mínimo (RN-41) ==
-SAL -> INV : SaleConfirmed (outbox)
+SAL -> INV : vender unidades (InventoryApi,\nmisma transacción de la venta)
 INV -> INV : movimiento de salida;\nStockChanged (evento interno)
 INV -> INV : EvaluateLowStock(producto, sucursal):\nSELECT … FOR UPDATE del mínimo;\ndisponible = Σ (on_hand − separated)\nde almacenes de tienda y depósito
 alt disponible <= mínimo, reposición activa y sin aviso abierto
@@ -64,7 +64,7 @@ COM -> WEB : Stock bajo › crear borrador de OC\ncon la cantidad sugerida
 WEB -> PUR : crear OC en borrador (po:create)
 PUR --> WEB : OC en BORRADOR
 ... aprobación, envío y recepción de la mercadería ...
-PUR -> INV : GoodsReceived
+PUR -> INV : recibir mercadería (InventoryApi)
 INV -> INV : disponible > mínimo: cerrar el aviso
 COM -> WEB : aceptar "dejar de reponer"\n(producto sin ventas en 90 días)
 WEB -> INV : StopReplenishment (stock_minimum:edit)

@@ -16,9 +16,9 @@ LISTO --> ENTREGADO : entrega + cobro en POS\n/ ServiceOrderClosed
 ENTREGADO --> [*]
 
 note right of ENTREGADO
-  ServiceOrderClosed:
-  - cierra el reclamo (extiende garantía)
-  - crea Warranty(REPAIR) si hubo cobro
-  - unidad vuelve a VENDIDO (del cliente)
+  Al cerrar, service llama a:
+  - WarrantyApi: cierra el reclamo (extiende
+    garantía) y crea Warranty(REPAIR) si hubo cobro
+  - InventoryApi: unidad vuelve a VENDIDO (del cliente)
 end note
 @enduml
