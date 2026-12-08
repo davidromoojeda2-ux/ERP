@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.7.18 (añade el motor de remuneraciones, la autenticación del vendedor en cada venta y la comisión ganada individual; en 1.3, perfiles configurables en `identity` (ADR-014), componentes reutilizables, buenas prácticas y el bloqueo del vendedor por caja; en 1.4, el módulo `marketing` con leads por canal y bots de IA (§13, ADR-016); en 1.5, despliegue en la nube con Dokploy, Traefik con réplicas, base gestionada, MongoDB e imágenes construidas en GitHub (ADR-015); en 1.5.1, vencimiento de la reserva en §2.4; en 1.6, el evento `CampaignChanged` y el SLA de prioridad en `marketing.assignment_rule`; en 1.6.1, §12 enlaza los ADR 001 a 012 ya redactados; en 1.7, Angular Material y CDK en la librería `ui` (ADR-008) y, en §2.4, esquema `platform`, índices obligatorios y procedimientos almacenados para consultas (ADR-009); en 1.7.1, identificación del cliente sin consulta externa: validación local e ingreso manual más lectura del DNI con la cámara (§10, ADR-017); en 1.7.2, WAF con el plugin Coraza de Traefik y el OWASP CRS (§3.4, ADR-018) y, en §10, Claude como proveedor del LLM del bot de leads y un solo número de WhatsApp para el bot y los avisos transaccionales (ADR-016); en 1.7.3, ADR-004 y ADR-005 aceptados: base propia de Keycloak, sesión del POS de 12 h y sincronización autenticada por el dispositivo (§3.1), sin sincronización local entre dispositivos (§4.3), versión de esquema por operación y hora del dispositivo (§4.4); en 1.7.4, ADR-006, ADR-010 y ADR-012 aceptados: voz solo con reconocimiento en el dispositivo (§7.1, §7.3); job de garantías en Java sobre fechas guardadas e indexadas, garantías de solo lectura sin avisos ni alertas (§2.3, §2.4, §5.2, §5.3, §10); límite global de 8 PIN de vendedor fallidos en 24 h entre todas las cajas (§2.3, §2.4, §3.3); en 1.7.5, stock mínimo por producto y sucursal, aviso de stock bajo con un push por caída y resumen diario por correo, y sugerencias de mínimo, reposición y descarte calculadas en Java (§2.1, §2.3, §2.4, §3.2, §8, §9, §11, §14); en 1.7.6, diseño detallado de CU-25 del plan de Spec Kit: vistas publicadas del disponible y del producto, evaluación serializada por producto y sucursal, motivo de cierre del aviso, almacenes con su tipo, estado del producto con `ProductStatusChanged`, token de push con el permiso base `push_token:register` y registro de envíos en `notifications`, y transferencias en tránsito dentro de la sucursal en el disponible para el aviso (§2.3, §2.4, §3.2, §14); en 1.7.7, validación de datos en dos capas, cliente y servidor, con el contrato como fuente única de las reglas de forma (§1.1, §4.4, §8, §9, §11.2, RNF-29); en 1.7.8, comprobantes firmados en el backend con el certificado de TechStore y enviados a una OSE, con un modelo genérico hasta elegirla, y contingencia que la tablet no firma (§3.4, §4.5, §10, §12, ADR-007); en 1.7.9, ADR-011 aceptada con las reglas legales de remuneraciones como parámetros por validar con el contador antes del Sprint 7 (§6.4, §12); en 1.7.10, alta disponibilidad propia desde la salida a producción del Sprint 14: dos servidores de producción con PostgreSQL primario y réplica en caliente y respaldos a S3, en lugar de una base gestionada (§1, §3.1, §4.1, §11, §12, ADR-015); en 1.7.11, Dokploy sin funciones de pago, con el panel, staging y la observabilidad en el VPS de 16 GB, y producción en servidores aparte desde el Sprint 6 (§11, §12, ADR-015); en 1.7.12, equipo recordado, Mi cuenta y edición de perfiles por módulo (§3.1, §9); en 1.7.13, permisos del catálogo para Administrador y Comprador (§3.2); en 1.7.14, la variante como lo que se vende y se cuenta, tablas y eventos de `catalog` y `pricing`, y quién depende de quién (§2.1, §2.3, §2.4, §14); en 1.7.15, validación del token de la app con un OAuth2 Resource Server y una cadena de seguridad por API, con sus puertas de CI (§3.1, §3.4, ADR-004); en 1.7.16, permiso `lead_rule:edit` para los minutos de respuesta y aviso de adelanto sin verificar (§2.3, §2.4, §3.2, §13.3, §13.4, §13.9); en 1.7.17, tres repositorios (§11, §12, ADR-019); en 1.7.18, «Mis leads» con un cliente a la vez: responder toma el lead, envíos que se pueden deshacer, fotos, llamadas, permiso `separation:request`, recordatorio de recojo a las 10:00 y cobro que reconoce al cliente (§2.4, §3.2, §4.2, §13.1, §13.5, §13.6, §13.8, §13.9)) |
+| Versión | 1.7.20 (añade el motor de remuneraciones, la autenticación del vendedor en cada venta y la comisión ganada individual; en 1.3, perfiles configurables en `identity` (ADR-014), componentes reutilizables, buenas prácticas y el bloqueo del vendedor por caja; en 1.4, el módulo `marketing` con leads por canal y bots de IA (§13, ADR-016); en 1.5, despliegue en la nube con Dokploy, Traefik con réplicas, base gestionada, MongoDB e imágenes construidas en GitHub (ADR-015); en 1.5.1, vencimiento de la reserva en §2.4; en 1.6, el evento `CampaignChanged` y el SLA de prioridad en `marketing.assignment_rule`; en 1.6.1, §12 enlaza los ADR 001 a 012 ya redactados; en 1.7, Angular Material y CDK en la librería `ui` (ADR-008) y, en §2.4, esquema `platform`, índices obligatorios y procedimientos almacenados para consultas (ADR-009); en 1.7.1, identificación del cliente sin consulta externa: validación local e ingreso manual más lectura del DNI con la cámara (§10, ADR-017); en 1.7.2, WAF con el plugin Coraza de Traefik y el OWASP CRS (§3.4, ADR-018) y, en §10, Claude como proveedor del LLM del bot de leads y un solo número de WhatsApp para el bot y los avisos transaccionales (ADR-016); en 1.7.3, ADR-004 y ADR-005 aceptados: base propia de Keycloak, sesión del POS de 12 h y sincronización autenticada por el dispositivo (§3.1), sin sincronización local entre dispositivos (§4.3), versión de esquema por operación y hora del dispositivo (§4.4); en 1.7.4, ADR-006, ADR-010 y ADR-012 aceptados: voz solo con reconocimiento en el dispositivo (§7.1, §7.3); job de garantías en Java sobre fechas guardadas e indexadas, garantías de solo lectura sin avisos ni alertas (§2.3, §2.4, §5.2, §5.3, §10); límite global de 8 PIN de vendedor fallidos en 24 h entre todas las cajas (§2.3, §2.4, §3.3); en 1.7.5, stock mínimo por producto y sucursal, aviso de stock bajo con un push por caída y resumen diario por correo, y sugerencias de mínimo, reposición y descarte calculadas en Java (§2.1, §2.3, §2.4, §3.2, §8, §9, §11, §14); en 1.7.6, diseño detallado de CU-25 del plan de Spec Kit: vistas publicadas del disponible y del producto, evaluación serializada por producto y sucursal, motivo de cierre del aviso, almacenes con su tipo, estado del producto con `ProductStatusChanged`, token de push con el permiso base `push_token:register` y registro de envíos en `notifications`, y transferencias en tránsito dentro de la sucursal en el disponible para el aviso (§2.3, §2.4, §3.2, §14); en 1.7.7, validación de datos en dos capas, cliente y servidor, con el contrato como fuente única de las reglas de forma (§1.1, §4.4, §8, §9, §11.2, RNF-29); en 1.7.8, comprobantes firmados en el backend con el certificado de TechStore y enviados a una OSE, con un modelo genérico hasta elegirla, y contingencia que la tablet no firma (§3.4, §4.5, §10, §12, ADR-007); en 1.7.9, ADR-011 aceptada con las reglas legales de remuneraciones como parámetros por validar con el contador antes del Sprint 7 (§6.4, §12); en 1.7.10, alta disponibilidad propia desde la salida a producción del Sprint 14: dos servidores de producción con PostgreSQL primario y réplica en caliente y respaldos a S3, en lugar de una base gestionada (§1, §3.1, §4.1, §11, §12, ADR-015); en 1.7.11, Dokploy sin funciones de pago, con el panel, staging y la observabilidad en el VPS de 16 GB, y producción en servidores aparte desde el Sprint 6 (§11, §12, ADR-015); en 1.7.12, equipo recordado, Mi cuenta y edición de perfiles por módulo (§3.1, §9); en 1.7.13, permisos del catálogo para Administrador y Comprador (§3.2); en 1.7.14, la variante como lo que se vende y se cuenta, tablas y eventos de `catalog` y `pricing`, y quién depende de quién (§2.1, §2.3, §2.4, §14); en 1.7.15, validación del token de la app con un OAuth2 Resource Server y una cadena de seguridad por API, con sus puertas de CI (§3.1, §3.4, ADR-004); en 1.7.16, permiso `lead_rule:edit` para los minutos de respuesta y aviso de adelanto sin verificar (§2.3, §2.4, §3.2, §13.3, §13.4, §13.9); en 1.7.17, tres repositorios (§11, §12, ADR-019); en 1.7.18, «Mis leads» con un cliente a la vez: responder toma el lead, envíos que se pueden deshacer, fotos, llamadas, permiso `separation:request`, recordatorio de recojo a las 10:00 y cobro que reconoce al cliente (§2.4, §3.2, §4.2, §13.1, §13.5, §13.6, §13.8, §13.9); en 1.7.19, orden único de dependencias sin ciclos entre módulos, controladores en cada módulo, capas con sus pruebas de arquitectura, patrones de diseño y `:core:domain` en la app (§2.1, §2.2, §2.3, §5.1, §6.3, §6.4, §8, §9, §11.1, §13.9, ADR-001); en 1.7.20, tablas de usuario, sucursal y su asignación para H1, y permisos base `self:view` y `session:close` (§2.4, §3.2)) |
 | Fecha | 5 de diciembre de 2026 |
 | Requisitos | `01-especificacion-tecnica.md` |
 | Diagramas | `uml/` (PlantUML) |
@@ -71,19 +71,41 @@ com.techstore
 ├── sync            protocolo de sincronización con dispositivos (pull de cambios, push de operaciones)
 ├── notifications   correo, WhatsApp, push (FCM): avisos transaccionales
 ├── marketing       campañas, leads, contactos y segmentos, conversaciones, bot de IA (calificar, derivar y solicitar separaciones), asignación, atribución, remarketing (stream H, §13)
-└── channels        adaptadores de entrada: webbff, mobileapi, webhooks (Meta, TikTok), (fase 3) storefrontapi, mcp
+└── channels        entrada común: webbff (sesión), mobileapi (token), webhooks (Meta, TikTok), (fase 3) storefrontapi, mcp; sin reglas de negocio
 ```
 Fases 2–4 añaden `documents`, `ai`, `forecasting`, `ecommerce`.
 
 **Reglas de dependencia** (verificadas con `ApplicationModules.verify()` en CI):
 - Un módulo solo usa la API pública (`api` / `@NamedInterface`) de otro o reacciona a sus eventos.
 - `channels` depende de los módulos; ningún módulo depende de `channels`.
+- **Sin ciclos.** Escuchar un evento de otro módulo también es depender de él. Cada módulo solo depende de los que están antes en este orden, sea por llamada o por evento:
+
+| Nivel | Módulos |
+|---|---|
+| 1 | `shared` |
+| 2 | `identity` |
+| 3 | `pricing`, `customers`, `payments` |
+| 4 | `catalog`, `pos` |
+| 5 | `inventory` |
+| 6 | `purchasing`, `sales` |
+| 7 | `invoicing` |
+| 8 | `warranty` |
+| 9 | `service` |
+| 10 | `finance`, `marketing` |
+| 11 | `compensation` |
+| 12 | `reports` |
+| 13 | `sync` |
+| 14 | `audit`, `notifications` |
+| 15 | `channels` |
+
+- Para avisar a un módulo de más abajo se usa su API pública; para avisar a uno de más arriba, un evento. Si un módulo necesita un dato de uno de más arriba, declara una interfaz en su `api` y el de arriba la implementa (inversión de dependencias): `identity` declara `SupervisorAuthorizationCheck` y `pos` la implementa (CU-09).
+- `inventory` no escucha a `sales`, `purchasing` ni `service`: ellos llaman a `InventoryApi` en la misma transacción (recibir, reservar, vender, devolver, separar, liberar, consumir repuestos, cambiar el estado de la unidad). Así cada operación mueve el stock una sola vez (RN-01).
 - `catalog` usa la API pública de `pricing` para guardar y mostrar precios; `pricing` guarda el id de la variante como dato opaco y no conoce `catalog`. `inventory`, `purchasing`, `sales`, `warranty` y `marketing` usan `CatalogApi` (qué se puede vender y a cuánto, garantía que vale, marcar un producto como usado); `catalog` no depende de ninguno de ellos (spec 004).
-- `warranty` escucha `SaleConfirmed`, `UnitReplaced`, `ServiceOrderClosed`; no llama a `sales` directamente.
-- `compensation` escucha `SaleConfirmed`, `SaleReturned`, `SaleVoided` y `ServiceOrderClosed`; `sales` solo guarda quién vendió y en qué proporción, sin saber nada de comisiones.
+- `warranty` escucha `SaleConfirmed`, `SaleReturned`, `SaleVoided`, `GoodsReceived` y `UnitReplaced`; no llama a `sales` directamente ni conoce `service`. `service` llama a `WarrantyApi` para saber si la orden está cubierta (RF-SRV-03), abrir y cerrar el reclamo y crear la garantía de reparación; `warranty` guarda el id de la orden como dato opaco.
+- `compensation` escucha `SaleConfirmed`, `SaleReturned`, `SaleVoided` y `ServiceOrderClosed`; `sales` solo guarda quién vendió y en qué proporción, sin saber nada de comisiones. Al cerrar el periodo, `compensation` registra la provisión con `FinanceApi`; `finance` no la escucha.
 - `marketing` escucha `SaleConfirmed`, `SaleReturned` y `SaleVoided` para la atribución y consulta `catalog`, `pricing` e `inventory` solo por su API pública (herramientas de solo lectura del bot). La única escritura del bot es `SalesApi.requestSeparation`. `sales` guarda el `lead_id` opcional en la venta y en la separación, sin saber nada de campañas; `marketing` escucha `SeparationConfirmed`, `SeparationExpired`, `SeparationCancelled` y `SeparationCompleted` para priorizar el lead.
 - `inventory` detecta el stock bajo y publica `StockBelowMinimum` sin saber a quién avisar: `notifications` resuelve los destinatarios por permiso con la API pública de `identity` y arma el resumen diario con las APIs públicas de `inventory` (avisos abiertos) y `reports` (sugerencias nuevas). `reports` calcula las sugerencias, pero aplicarlas pasa por las APIs de `inventory` y `purchasing` (§14).
-- `sales` es dueño de la separación (dinero, precio congelado y paso a venta); `inventory` reserva la unidad al escuchar `SeparationConfirmed` y la libera al vencer o cancelar; `invoicing` emite el comprobante del adelanto y lo descuenta en el de la venta; `payments` registra el adelanto y su verificación.
+- `sales` es dueño de la separación (dinero, precio congelado y paso a venta); reserva la unidad con `InventoryApi` al pedirla y al confirmarla, y la libera al vencer o cancelar; `invoicing` emite el comprobante del adelanto y lo descuenta en el de la venta; `payments` registra el adelanto y su verificación.
 
 ### 2.2 Estructura interna de un módulo
 ```text
@@ -94,18 +116,33 @@ inventory/
 │   └── port/             in: interfaces de casos de uso · out: InventoryRepository, Clock
 └── infrastructure/
     ├── persistence/      entidades JPA, repositorios, mapeadores
-    └── web/              controladores REST (si el módulo expone API propia)
+    ├── event/            listeners de eventos, que solo llaman a un puerto de entrada
+    ├── scheduling/       jobs, que solo llaman a un puerto de entrada
+    └── web/              controladores REST del módulo
 ```
+
+**Quién puede depender de quién dentro del módulo:**
+
+| Capa | Puede usar | No puede usar |
+|---|---|---|
+| `domain` | `shared` (sin Spring ni JPA) y su propio código | Spring, Jakarta, Hibernate, Jackson ni otra capa |
+| `api` | `shared` | `domain`, `application`, `infrastructure` |
+| `application` | `domain`, su `api`, sus puertos y la `api` de otros módulos | `infrastructure`, JPA, HTTP |
+| `infrastructure` | Puertos, `domain` y `api` | `web`, `event` y `scheduling` no usan `persistence`: entran por un puerto de entrada |
+
+- **Spring en `application`:** solo `@Service`, `@Transactional`, `@PreAuthorize`, `ApplicationEventPublisher` y Jakarta Validation en los comandos. Es una concesión aceptada (ADR-001): envolverlos en puertos propios agrega código sin desacoplar nada útil.
+- **Controladores:** viven en `infrastructure/web` de su módulo, también los de `/mobile/**` y `/sync/**`. `channels` pone la sesión, las cadenas de seguridad y los webhooks, y solo llama a la `api` de los módulos: los puertos de entrada son internos.
 
 ### 2.3 Eventos de dominio principales
 | Evento | Emisor | Consumidores |
 |---|---|---|
-| `GoodsReceived` | purchasing | inventory, warranty (garantía de proveedor), finance (CxP) |
-| `SaleConfirmed` | sales | inventory, warranty, invoicing, finance, reports, compensation |
-| `SaleReturned` / `SaleVoided` | sales | inventory, warranty (anular/ajustar), invoicing (nota de crédito), compensation (reversión) |
-| `ServiceOrderOpened/Closed` | service | warranty (pausa/extensión), inventory (estado de unidad), compensation (comisión del técnico al cerrar) |
-| `InvoiceRejected` | invoicing | notifications, pos |
-| `PayPeriodClosed` | compensation | finance (provisión de remuneraciones), notifications, audit |
+| `GoodsReceived` | purchasing | warranty (garantía de proveedor), finance (CxP) |
+| `SaleConfirmed` | sales | warranty, invoicing, finance, reports, compensation, marketing (atribución) |
+| `SaleReturned` / `SaleVoided` | sales | warranty (anular/ajustar), invoicing (nota de crédito), compensation (reversión), marketing (atribución) |
+| `UnitReplaced` | inventory | warranty (transfiere o reinicia la garantía, RF-WAR-07) |
+| `ServiceOrderOpened/Closed` | service | compensation (comisión del técnico al cerrar), notifications, reports |
+| `InvoiceRejected` | invoicing | notifications (avisa a la caja) |
+| `PayPeriodClosed` | compensation | notifications, audit |
 | `CommissionAccrued` | compensation | notifications (aviso al vendedor con el monto ganado en esa venta), reports |
 | `SellerVerified` / `SellerVerificationFailed` | identity | audit (sin PIN, hash ni firma) |
 | `SellerLocked` (alcance `DEVICE` o `GLOBAL`) | identity | audit, notifications (push a los supervisores de la sucursal; si es global, también a las cajas de sus sucursales) |
@@ -115,10 +152,10 @@ inventory/
 | `LeadQualified` / `LeadAssigned` | marketing | notifications (push o correo al vendedor asignado), reports |
 | `LeadSlaBreached` | marketing | notifications (aviso al supervisor), reports |
 | `LeadConverted` / `LeadLost` | marketing | reports |
-| `SeparationRequested` | sales | inventory (bloqueo corto de la unidad), marketing (lead `CALIENTE`) |
+| `SeparationRequested` | sales | marketing (lead `CALIENTE`) |
 | `SeparationPaymentOverdue` | sales | notifications (aviso al supervisor: venció el bloqueo y el comprobante del cliente sigue sin verificar, RN-36) |
-| `SeparationConfirmed` | sales | inventory (reserva hasta el vencimiento), invoicing (comprobante del adelanto), finance (anticipo de cliente), marketing (lead `SEPARADO` y `PRIORITARIO`), notifications |
-| `SeparationExpired` / `SeparationCancelled` | sales | inventory (libera), finance y invoicing (devolución o saldo a favor según la condición aceptada), marketing (lead vuelve a `EN_ATENCION`; segmento "separación vencida") |
+| `SeparationConfirmed` | sales | invoicing (comprobante del adelanto), finance (anticipo de cliente), marketing (lead `SEPARADO` y `PRIORITARIO`), notifications |
+| `SeparationExpired` / `SeparationCancelled` | sales | finance y invoicing (devolución o saldo a favor según la condición aceptada), marketing (lead vuelve a `EN_ATENCION`; segmento "separación vencida") |
 | `SeparationCompleted` | sales | marketing (atribución), reports |
 | `ContactClassified` | marketing | reports (recurrencia, intereses y valor del contacto) |
 | `StockBelowMinimum` | inventory | notifications (push a quienes tengan `stock_alert:receive` en la sucursal; idempotente por `alertId`, RN-41) |
@@ -160,6 +197,9 @@ Modelo de datos principal (extracto; diagrama de clases en `uml/04-clases-domini
 | `sales.sale` | id, number, branch_id, customer_id, status, totals, currency, fx_rate, idempotency_key, device_id, offline (bool), lead_id? (referencia opaca que elige el vendedor; viaja en `SaleConfirmed`), separation_id? |
 | `sales.separation` | id, code (`SEP-2027-000123`), branch_id, variant_id, unit_id?, customer_doc, customer_name, contact_phone, list_price (congelado), deposit_amount, deposit_policy_snapshot (jsonb: mínimo, vigencia, condición de devolución aceptada), status (`PENDIENTE_PAGO/EXPIRADA_SIN_PAGO/CONFIRMADA/COMPLETADA/VENCIDA/CANCELADA`), payment_hold_until, expires_at, payment_method (`YAPE/PLIN/TRANSFERENCIA/PASARELA`), payment_evidence_uri?, payment_evidence_at?, payment_overdue_at?, verified_by?, verified_at?, deposit_invoice_id?, sale_id?, lead_id?, requested_by (`BOT/USER`), idempotency_key, version |
 | `sales.sale_seller` | sale_id, employee_id, share_pct (la suma por venta es 100), verification_id, auth_method (`PIN/QR_PIN/BIOMETRIC`), verified_at, device_id, device_signature?, attribution_status (`VALIDA/EN_CONFLICTO`) |
+| `identity.app_user` | id, keycloak_sub (único), display_name, status (`ACTIVO/INACTIVO`), version (sin contraseña: la guarda Keycloak) |
+| `identity.branch` | id, name (único), status (`ACTIVO/INACTIVO`), version |
+| `identity.user_branch` | user_id + branch_id (PK), assigned_at (solo en H1; la reemplaza `user_profile` en el Sprint 3) |
 | `identity.app_module` | code (`inventory`, `sales`…), name, menu_order, parent_code? (catálogo declarado por el código, no editable) |
 | `identity.permission` | code (`recurso:acción`), module_code, action (`VIEW/CREATE/EDIT/DELETE/VOID/APPROVE/EXPORT/PRINT/…`), sensitive (bool), description (catálogo declarado por el código) |
 | `identity.profile` | id, name, description, system (bool), status (`ACTIVO/INACTIVO`), version |
@@ -246,7 +286,7 @@ Perfiles iniciales (plantillas del sistema; el Administrador los duplica y ajust
 | AUDITOR | `audit:read`, `report:read` |
 | MARKETING | `campaign:*`, `lead:view`, `lead:assign`, `lead_rule:edit`, `lead:export` (sensible), `bot_config:edit` (sensible), `marketing_report:read`, `contact:view`, `segment:*`, `remarketing:send` (sensible), `audience:sync` (sensible) |
 | RRHH | `employee:*`, `pay_scheme:*`, `commission_policy:*`, `payroll:prepare`, `payroll:export` |
-| Cualquier colaborador con usuario | `commission:read:self` (solo su propia comisión ganada y su detalle por venta), `push_token:register` (registrar y dar de baja el token de push de su propio dispositivo, §14.3) |
+| Cualquier colaborador con usuario | `self:view` (su nombre y sus sucursales), `session:close` (cerrar su sesión), `commission:read:self` (solo su propia comisión ganada y su detalle por venta), `push_token:register` (registrar y dar de baja el token de push de su propio dispositivo, §14.3) |
 | SUPERVISOR (adicional) | `commission:read:branch` (comisión ganada de cada vendedor de su sucursal) |
 
 Facultades del catálogo (RF-CAT-12): el Administrador agrega `price:edit`, `product_cost:view`, `warranty_policy:edit` y `product:delete` al perfil Comprador cuando lo decide (CU-19). El costo y el stock de la ficha se leen de `inventory`; la web los junta, así `catalog` no depende de ese módulo.
@@ -374,7 +414,7 @@ Diagramas: `uml/08-estado-garantia.puml`, `uml/04-clases-dominio.puml`.
 |---|---|---|---|
 | `SALE` | `SaleConfirmed` | Fecha de entrega | `store_months` de la política (snapshot) |
 | `SUPPLIER` | `GoodsReceived` | Fecha de recepción o de factura del proveedor | Condiciones del proveedor/fabricante |
-| `REPAIR` | `ServiceOrderClosed` (pagada) | Fecha de entrega de la reparación | Días configurados (p. ej. 90) |
+| `REPAIR` | `service` al cerrar la orden pagada (`WarrantyApi`) | Fecha de entrega de la reparación | Días configurados (p. ej. 90) |
 
 ### 5.2 Cálculo
 ```text
@@ -462,7 +502,7 @@ variable    = min(variable, cap)                                      si hay top
 complemento = max(0, RMV_proporcional − (fijo + variable))           si full_time y esquema PORCENTAJE o MIXTO
 bruto       = fijo + variable + complemento + ajustes_manuales
 ```
-Estados: `ABIERTO` → `EN_REVISION` → `APROBADO` (gerencia) → `CERRADO`. Al cerrar se publica `PayPeriodClosed` y se genera la exportación (CSV/Excel) para el software de planillas. Las cifras de RMV, días del periodo, redondeo y frecuencia y corte del periodo son parámetros con valores supuestos; el contador los valida con el cuestionario de `docs/levantamiento/01-remuneraciones-contador/` antes del Sprint 7 (ADR-011).
+Estados: `ABIERTO` → `EN_REVISION` → `APROBADO` (gerencia) → `CERRADO`. Al cerrar se registra la provisión con `FinanceApi`, se publica `PayPeriodClosed` y se genera la exportación (CSV/Excel) para el software de planillas. Las cifras de RMV, días del periodo, redondeo y frecuencia y corte del periodo son parámetros con valores supuestos; el contador los valida con el cuestionario de `docs/levantamiento/01-remuneraciones-contador/` antes del Sprint 7 (ADR-011).
 
 ### 6.5 Pantallas
 - **Web (RR. HH.):** colaboradores con su esquema vigente e historial; editor de políticas con vista previa sobre ventas reales; liquidación del periodo con detalle por venta, ajustes, aprobación y exportación.
@@ -521,9 +561,10 @@ Botón "pulsar para hablar"
 | Aspecto | Elección |
 |---|---|
 | UI | Jetpack Compose + Material 3; diseño adaptable teléfono/tablet (layout de 2 paneles en tablet) |
-| Arquitectura | MVVM + casos de uso, módulos Gradle por función (`:feature:pos`, `:feature:inventory`, `:feature:warranty`, `:feature:forecast`, `:feature:commissions`, `:core:designsystem`, `:core:data`, `:core:sync`, `:core:security`, `:core:voice`) |
+| Arquitectura | MVVM + casos de uso, módulos Gradle por función (`:feature:pos`, `:feature:inventory`, `:feature:warranty`, `:feature:forecast`, `:feature:commissions`, `:core:domain`, `:core:designsystem`, `:core:data`, `:core:network`, `:core:database`, `:core:sync`, `:core:security`, `:core:voice`) |
+| Capas | `:core:domain` es Kotlin puro, sin Android: montos e IGV, reparto, plazos de garantía, comisión estimada, validadores, casos de uso e interfaces de repositorio. Cada `:feature:*` usa solo `:core:domain` y `:core:designsystem`; `:feature:pos` usa además `:core:voice`. `:core:data`, `:core:sync` y `:core:security` implementan las interfaces y `:app` las une con Hilt. Una feature no depende de otra. El plugin de convención de Gradle hace fallar el build si se rompe |
 | Componentes | `:core:designsystem`: tema Material 3 con los tokens v2 y componentes compartidos (encabezado, botón y acción con permiso, tarjeta de producto, lista con estados vacío/carga/error, teclado de PIN, selector de vendedor, banda de contingencia, insignia de estado de garantía, campo de monto y de serie/IMEI). Las features no definen colores ni estilos propios; cada componente tiene Compose Preview y prueba de UI (RNF-23). |
-| Validación | El ViewModel valida antes de guardar una operación sincronizable: reglas de forma del cliente generado y validadores compartidos (RUC, DNI, IMEI, montos) en `:core:data`; los campos de `:core:designsystem` muestran el error. Una operación inválida no entra a la cola. El servidor revalida al sincronizar (§4.4, §11.2) |
+| Validación | El ViewModel valida antes de guardar una operación sincronizable: reglas de forma del cliente generado y validadores compartidos (RUC, DNI, IMEI, montos) en `:core:domain`; los campos de `:core:designsystem` muestran el error. Una operación inválida no entra a la cola. El servidor revalida al sincronizar (§4.4, §11.2) |
 | DI | Hilt |
 | Datos locales | Room + SQLCipher; DataStore para preferencias |
 | Red | Retrofit/OkHttp con cliente generado desde OpenAPI; certificado fijado (pinning) |
@@ -548,6 +589,7 @@ Botón "pulsar para hablar"
 | Workspace | Angular CLI con proyectos `erp-admin` (fase 1) y `storefront` (fase 3, SSR) + librerías compartidas `ui`, `api-client`, `auth` |
 | Componentes | Librería compartida `ui` (prefijo `ts-`) sobre Angular Material y Angular CDK con los tokens v2 (ADR-008); las pantallas usan `ui`, nunca Material ni CDK directo, para poder cambiar el kit sin tocarlas (RNF-23). Componentes base: `ts-page-header`, `ts-data-table` (paginación, orden, columnas, exportar), `ts-filter-bar`, `ts-form-field` y validadores, `ts-money-input`, `ts-serial-input`, `ts-branch-selector`, `ts-status-badge` (semáforo), `ts-confirm-dialog`, `ts-empty-state` / `ts-error-state` / `ts-loading`, `ts-permission-matrix` (CU-19) y `ts-action-button` que recibe el permiso y se oculta o deshabilita solo. Catálogo en Storybook con pruebas de accesibilidad. |
 | Patrón de pantalla | Componente contenedor (ruta, datos, permisos) + componentes de presentación sin lógica de negocio (`input`/`output`, `OnPush`); una pantalla CRUD típica es una composición de `ts-page-header` + `ts-filter-bar` + `ts-data-table` + formulario en `ts-form-field` |
+| Límites | Cada función se divide en `data/`, `ui/` y `pages/`. Solo `data/` usa `api-client`; `ui/` no inyecta servicios ni importa `data/`; una función no importa otra. Lo verifica angular-eslint con `no-restricted-imports`. Sin hexagonal completa: las reglas de negocio viven en el servidor |
 | Estado | Signals + servicios por función; NgRx SignalStore solo en vistas complejas |
 | API | Cliente generado con OpenAPI Generator; interceptor de errores y de correlación |
 | Autenticación | BFF: sesión por cookie; guardas de ruta y directiva `*hasPermission` (solo UX; el servidor decide) |
@@ -600,10 +642,12 @@ Rige ADR-015 (aceptado el 2026-12-04); diagrama `uml/14-despliegue-nube.puml`.
 | Tema | Práctica |
 |---|---|
 | Diseño | SOLID; hexagonal en el backend (dominio sin Spring ni JPA); una responsabilidad por clase y por componente; composición antes que herencia; inmutabilidad en valores (`Money`, ids, comandos). |
+| Patrones | Solo cuando resuelven un problema presente (constitución VIII). Adapter: todo servicio externo detrás de un puerto (`OseGateway`, `PushGateway`, `LeadAssistant`). Strategy: variantes que cambian por configuración (OSE, base y tasa de comisión). Repository: un puerto por agregado. Facade: `<Modulo>Api`. Observer con outbox: avisar a módulos de más arriba. Inversión de dependencias: pedir algo a un módulo de más arriba. Estados: métodos del agregado con una tabla de transiciones; el patrón State solo si cada estado cambia varios comportamientos. |
 | Reutilización | Regla de tres: lo repetido dos veces se vigila, a la tercera se extrae; lo visual va a `ui` o `:core:designsystem`, lo de dominio a `shared` o a la API del módulo dueño. Nunca copiar entre módulos para saltarse un límite. |
 | Nombres | Código en inglés con los términos del glosario (`Warranty`, `SaleSeller`, `PayScheme`); textos de interfaz en español (es-PE) desde archivos de traducción, nunca escritos en el componente. |
 | Errores | `ProblemDetail` en la API con códigos estables; sin excepciones tragadas; logs estructurados con id de correlación y sin datos personales, PIN ni montos de sueldo. |
 | Estilo y análisis | Backend: Spotless, Checkstyle, SpotBugs, ArchUnit y `ApplicationModules.verify()`. Web: angular-eslint, Prettier, Stylelint con regla de solo tokens. App: ktlint, Detekt, Android Lint. Puerta de calidad en CI: complejidad ≤ 10, duplicación ≤ 3 %, cobertura ≥ 80 % en dominio y aplicación, dependencias sin vulnerabilidades altas. |
+| Pruebas de arquitectura | Se crean con el esqueleto (H1), valen para todos los módulos y bloquean el CI. `ModularityTest`: `ApplicationModules.verify()`, sin ciclos. `ModuleOrderTest`: cada módulo depende solo de niveles anteriores (§2.1). `LayerRulesTest`: la tabla de capas de §2.2, más listeners, jobs y controladores sin acceso a `persistence`. `PermissionDeclaredTest`: todo puerto de entrada declara su permiso (RNF-22). `CrossSchemaArchTest`: sin consultas a tablas de otro esquema (ADR-009). Cada regla se prueba también con una clase que la viola. |
 | Cambios | Commits atómicos con Conventional Commits; PR pequeño, uno por historia, revisado por una persona; refactor, formato y funcionalidad en commits separados. |
 
 ### 11.2 Validación en dos capas (RNF-29)
@@ -736,6 +780,7 @@ Ambos canales entran como un `origin_channel` nuevo, sin cambiar el modelo del l
 ### 13.9 Separaciones con adelanto (CU-23)
 - **Dueño:** `sales` (agregado `Separation`), porque maneja dinero, precio congelado y el paso a venta. El stream H lo implementa en el Sprint 11 con revisión del responsable del stream B; la solicitud sin pago (Sprint 7) solo crea `PENDIENTE_PAGO` y prioriza el lead.
 - **Quién la pide:** el bot con `requestSeparation` o el vendedor que atiende el lead con `separation:request`. Es el mismo caso de uso de `sales`, con la misma política y la misma clave de idempotencia; quien la pide no puede confirmar el pago (RN-37).
+- **Unidad:** `sales` la bloquea, reserva y libera con `InventoryApi` en la misma transacción que cambia la separación (§2.1).
 - **Política** (RN-36) en `sales.separation_policy` por categoría: porcentaje mínimo, vigencia, bloqueo para pagar y condición de devolución. Se copia en la separación al crearla.
 - **Ciclo:** `PENDIENTE_PAGO` → (`EXPIRADA_SIN_PAGO` | `CONFIRMADA`) → (`COMPLETADA` | `VENCIDA` | `CANCELADA`); diagrama `uml/17-estado-separacion.puml`. Un job cada minuto vence los bloqueos sin comprobante; si `payment_evidence_at` es anterior a `payment_hold_until`, no libera la unidad: marca `payment_overdue_at` y publica `SeparationPaymentOverdue` una vez. Rechazar el pago después de ese momento pasa la separación a `EXPIRADA_SIN_PAGO`. Otro job cierra las separaciones vencidas a las 00:00 America/Lima.
 - **Verificación:** bandeja "Adelantos por verificar" en la web y en la app del cajero, con la evidencia, el monto esperado y el titular; acciones "Confirmar" y "Rechazar con motivo" (RN-37). Con pasarela, el webhook firmado de la pasarela confirma sin intervención.

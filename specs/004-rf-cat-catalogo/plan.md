@@ -109,7 +109,6 @@ backend/src/main/java/com/techstore/pricing/
 ├── application/                     # ApplyPrices, PreviewPrices, QuotePrice, GetPricingSettings, UpdatePriceList, SetExchangeRate
 └── infrastructure/                  # persistence/, web/
 backend/src/main/java/com/techstore/inventory/          # Sprint 5: GetProductStock, ListVariantCosts
-backend/src/main/java/com/techstore/channels/webbff/    # rutas del BFF hacia catalog, pricing e inventory
 backend/src/main/resources/db/migration/                # V<n>__catalog_organization.sql, V<n+1>__catalog_product.sql,
                                                         # V<n+2>__catalog_warranty_history.sql, V<n+3>__catalog_import.sql,
                                                         # V<n+4>__pricing.sql, V<n+5>__catalog_initial_data.sql,

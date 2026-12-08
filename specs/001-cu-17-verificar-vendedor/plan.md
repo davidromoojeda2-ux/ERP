@@ -101,7 +101,8 @@ mobile/
 ├── core/security/                              # PinVerifier (argon2kt + Keystore), AttestationSigner, BiometricSigner
 ├── core/database/                              # BranchSellerEntity, SellerLockoutEntity, SellerVerificationEntity + DAOs
 ├── core/sync/                                  # pull branch_sellers, operaciones nuevas
-└── core/data/                                  # SellerVerificationRepository (en línea → API; sin conexión → local)
+├── core/domain/                                # SaleDraftHash, interfaz de SellerVerificationRepository
+└── core/data/                                  # implementación de SellerVerificationRepository (en línea → API; sin conexión → local)
 ```
 
 **Structure Decision**: monolito modular (backend) + app Android con módulos por función, como en `docs/02` §2 y §8. El cambio vive sobre todo en `identity` y en `:feature:pos`. `sales`, `sync` y `notifications` reciben cambios pequeños a través de su API o de eventos. No se toca `web/`.

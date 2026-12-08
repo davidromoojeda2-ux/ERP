@@ -96,7 +96,6 @@ backend/src/main/java/com/techstore/marketing/
     ├── persistence/                 # entidades JPA, repositorios, especificaciones de filtro
     ├── web/                         # controlador generado desde el operationId
     └── scheduling/                  # CampaignClosingJob (00:05 America/Lima)
-backend/src/main/java/com/techstore/channels/webbff/   # rutas del BFF hacia marketing
 backend/src/main/resources/db/migration/              # V<n>__marketing_schema.sql, V<n+1>__marketing_campaign.sql,
                                                       # V<n+2>__marketing_whatsapp_number.sql
 backend/src/test/java/com/techstore/marketing/        # unitarias, integración, módulo, contrato, permisos

@@ -176,6 +176,18 @@
       <div><div id="inactiva"></div><div class="tiempo__pie"><span>09:50</span><span>10:20</span></div></div>
       <button class="btn btn--pri" type="button" data-ir="login">Volver a entrar</button>
     </section>
+
+    <section class="paso" data-paso="caido">
+      <h1>No se puede entrar ahora</h1>
+      <p>El servicio de ingreso no responde; espera un momento.</p>
+      <button class="btn btn--pri" type="button" data-ir="login">Reintentar</button>
+    </section>
+
+    <section class="paso" data-paso="cuenta">
+      <h1>Tu cuenta no tiene acceso</h1>
+      <p>Pide al administrador que la active.</p>
+      <button class="btn btn--sec" type="button" data-ir="login">Entrar con otra cuenta</button>
+    </section>
   </div>
 
   <!-- ===================== ERP web: sin acceso (RF-SEC-16) ===================== -->
@@ -209,6 +221,8 @@ const VISTAS = {
   'mfa-codigo': { paso: 'codigo', titulo: 'Código y recordar equipo' },
   'mfa-error': { paso: 'codigo', titulo: 'Código incorrecto' },
   'sesion-vencida': { paso: 'vencida', titulo: 'Sesión vencida' },
+  'ingreso-caido': { paso: 'caido', titulo: 'Servicio de ingreso caído' },
+  'cuenta-sin-acceso': { paso: 'cuenta', titulo: 'Cuenta sin acceso' },
   'sin-acceso': { pane: 'erp', titulo: 'Sin acceso' },
   'sin-perfil': { pane: 'erp', titulo: 'Usuario sin perfil' },
 };

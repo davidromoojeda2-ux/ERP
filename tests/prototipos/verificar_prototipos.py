@@ -95,7 +95,8 @@ PANTALLAS.update({f"web-stock-minimo.html?vista={v}": (1440, 900) for v in VISTA
 VISTAS_ACCESO = {
     "web-acceso.html": ((1440, 900), (
         "login", "login-error", "login-bloqueado", "recuperar", "recuperar-enviado", "contrasena-nueva",
-        "mfa-configurar", "mfa-codigo", "mfa-error", "sesion-vencida", "sin-acceso", "sin-perfil")),
+        "mfa-configurar", "mfa-codigo", "mfa-error", "sesion-vencida", "ingreso-caido", "cuenta-sin-acceso",
+        "sin-acceso", "sin-perfil")),
     "web-perfiles.html": ((1440, 900), (
         "lista", "nuevo", "editar", "editar-separacion", "editar-sensible", "editar-conflicto", "editar-rechazo",
         "editar-designada", "resumen", "ver-como", "desactivar", "comparar", "designados", "designar", "historial")),
