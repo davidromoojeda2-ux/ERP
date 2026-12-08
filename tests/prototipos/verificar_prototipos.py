@@ -40,6 +40,28 @@ def levantar_servidor():
     threading.Thread(target=servidor.serve_forever, daemon=True).start()
     return servidor, f"http://127.0.0.1:{servidor.server_address[1]}"
 
+
+def carpeta(archivo: str) -> str:
+    """Las pantallas web-* van en web/; las de la app y la caja (app-* y pos-*), en app/."""
+    return "web" if archivo.startswith("web-") else "app"
+
+
+def fuera_de_lugar() -> list[str]:
+    """Archivos que no siguen el orden de prototipos-v2/README.md."""
+    fallas = []
+    for ruta in sorted(p for p in PROTOTIPOS.rglob("*") if p.is_file()):
+        relativa = ruta.relative_to(PROTOTIPOS).as_posix()
+        if relativa == "README.md":
+            continue
+        if ruta.suffix == ".html":
+            if not ruta.name.startswith(("web-", "app-", "pos-")):
+                fallas.append(f"{relativa}: el nombre debe empezar con web-, app- o pos-")
+            elif relativa != f"{carpeta(ruta.name)}/{ruta.name}":
+                fallas.append(f"{relativa}: va en prototipos-v2/{carpeta(ruta.name)}/")
+        elif relativa.split("/")[0] not in ("web", "app", "compartido"):
+            fallas.append(f"{relativa}: va en web/, app/ o compartido/")
+    return fallas
+
 PANTALLAS = {
     "web-garantias.html": (1440, 900),
     "web-servicio.html": (1440, 900),
@@ -1001,6 +1023,12 @@ def nombre_captura(archivo: str) -> str:
 
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
+    mal_ubicados = fuera_de_lugar()
+    if mal_ubicados:
+        print("Prototipos fuera de su carpeta (ver prototipos-v2/README.md):")
+        for f in mal_ubicados:
+            print(f"    - {f}")
+        return 1
     CAPTURAS.mkdir(parents=True, exist_ok=True)
     servidor = None
     base_url = os.environ.get("BASE_URL", "").rstrip("/")
@@ -1026,7 +1054,7 @@ def main() -> int:
                 and recursos_fallidos.append(f"{r.status} {r.url}"),
             )
 
-            page.goto(f"{base_url}/{archivo}")
+            page.goto(f"{base_url}/{carpeta(archivo)}/{archivo}")
             try:
                 page.wait_for_load_state("networkidle", timeout=15000)
             except Exception:
