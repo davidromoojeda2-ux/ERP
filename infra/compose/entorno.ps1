@@ -7,6 +7,7 @@ param(
     [string]$ArchivoCompose = (Join-Path $PSScriptRoot 'compose.yml')
 )
 $ErrorActionPreference = 'Continue'
+. (Join-Path $PSScriptRoot 'comun.ps1')
 
 $servicios = [ordered]@{
     postgres = @{ Variable = 'TECHSTORE_PG_PORT'; Puerto = '15432' }
@@ -20,21 +21,7 @@ $etiqueta = "label=com.docker.compose.project=$Proyecto"
 $conexion = @{ DOCKER_HOST = 'tcp://localhost:2376'; DOCKER_TLS_VERIFY = '1'; DOCKER_CERT_PATH = 'D:\dev\docker\certs'; DOCKER_CONFIG = 'D:\dev\docker\config' }
 foreach ($k in $conexion.Keys) { if (-not (Test-Path "env:$k")) { Set-Item "env:$k" $conexion[$k] } }
 
-function Get-Programa($nombre, $alterno) {
-    $c = Get-Command $nombre -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
-    if ($c) { $c.Source } else { $alterno }
-}
 $docker = Get-Programa 'docker.exe' 'D:\dev\docker\bin\docker.exe'
-
-function Stop-ConError($mensaje) { Write-Host "ERROR: $mensaje"; exit 1 }
-
-# El entorno es uno por equipo: las claves van en la carpeta principal, no en cada worktree
-function Get-RutaClaves {
-    $git = Get-Programa 'git.exe' 'D:\dev\git\cmd\git.exe'
-    $comun = & $git -C $PSScriptRoot rev-parse --path-format=absolute --git-common-dir
-    if ($LASTEXITCODE -ne 0 -or -not $comun) { Stop-ConError 'No se encontro el repositorio de git de esta carpeta' }
-    Join-Path (Split-Path $comun -Parent) 'infra\compose\.env'
-}
 
 function Assert-Docker {
     & $docker version --format '{{.Server.Version}}' 2>&1 | Out-Null
@@ -64,38 +51,14 @@ function Show-Estado($estado) {
     -not ($estado.Values | Where-Object { $_ -ne 'sano' })
 }
 
-function Read-Clave {
-    $valores = @{}
-    if (Test-Path -LiteralPath $ArchivoClaves) {
-        foreach ($l in (Get-Content -LiteralPath $ArchivoClaves)) { if ($l -match '^(\w+)=(.+)$') { $valores[$Matches[1]] = $Matches[2].Trim() } }
-    }
-    $valores
-}
-
-function New-Contrasena {
-    $letras = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'
-    $azar = [Security.Cryptography.RandomNumberGenerator]::Create()
-    $texto = ''; $b = New-Object byte[] 1
-    # 248 = 62 * 4: descartar el resto evita que unas letras salgan mas que otras
-    while ($texto.Length -lt 32) { $azar.GetBytes($b); if ($b[0] -lt 248) { $texto += $letras[$b[0] % 62] } }
-    $azar.Dispose()
-    $texto
-}
-
 function New-ArchivoClave {
-    New-Item -ItemType Directory -Force (Split-Path $ArchivoClaves -Parent) | Out-Null
-    # Primero se protege vacio y despues se escribe
-    Set-Content -LiteralPath $ArchivoClaves -Value $null
-    $persona = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
-    icacls.exe $ArchivoClaves /inheritance:r /grant:r "*${persona}:F" | Out-Null
-    if ($LASTEXITCODE -ne 0) { Remove-Item -LiteralPath $ArchivoClaves; Stop-ConError "No se pudo proteger $ArchivoClaves" }
     $lineas = @('# Contrasenas locales generadas por entorno.ps1. No las copies ni las subas a git.')
     foreach ($k in $contrasenas) { $lineas += "$k=$(New-Contrasena)" }
     foreach ($s in $servicios.Values) {
         $puerto = [Environment]::GetEnvironmentVariable($s.Variable)
         $lineas += "$($s.Variable)=$(if ($puerto) { $puerto } else { $s.Puerto })"
     }
-    Set-Content -LiteralPath $ArchivoClaves -Value $lineas -Encoding ASCII
+    New-ArchivoProtegido $ArchivoClaves $lineas
 }
 
 function Assert-PuertoLibre($valores, $estado) {
@@ -121,13 +84,13 @@ function Assert-PuertoLibre($valores, $estado) {
 
 function Start-Entorno {
     $volumenes = Get-Recurso 'volume', 'ls', '-q'
-    $valores = Read-Clave
+    $valores = Read-Clave $ArchivoClaves
     if ($contrasenas | Where-Object { -not $valores[$_] }) {
         if ($volumenes -or $valores.Count) {
             Stop-ConError 'Hay datos, pero falta infra/compose/.env o esta incompleto. Sin ese archivo no se puede entrar a ellos. Restauralo o usa borrar-datos'
         }
         New-ArchivoClave
-        $valores = Read-Clave
+        $valores = Read-Clave $ArchivoClaves
     }
     Assert-PuertoLibre $valores (Get-EstadoServicio)
 
@@ -169,7 +132,7 @@ function Remove-Entorno {
     Write-Host 'Datos borrados. El siguiente inicio crea todo de nuevo.'
 }
 
-if (-not $ArchivoClaves) { $ArchivoClaves = Get-RutaClaves }
+if (-not $ArchivoClaves) { $ArchivoClaves = Get-RutaPrincipal 'infra\compose\.env' }
 Assert-Docker
 switch ($Accion) {
     'iniciar' { Start-Entorno }

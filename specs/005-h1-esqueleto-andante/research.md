@@ -29,6 +29,11 @@ Formato: decisión, por qué y alternativas. Versiones consultadas el 2026-12-08
 - **Riesgo:** hay reportes de 2018 y 2019 de que Keycloak rechaza a otra persona si el navegador conserva una sesión anterior ("already authenticated as different user"). H1-03 lo prueba con Ana y Luis en la versión elegida.
 - **Por comprobar también en H1-03:** al reingresar con una sesión anterior abierta, Keycloak podría conservar su hora de inicio y cortar la app antes de 12 h (H1-E9).
 - **Plan B para ambos:** abrir el cierre de sesión de Keycloak antes de mostrar el ingreso, con una confirmación.
+- **Resultado (2026-12-08, Keycloak 26.8.2, `tests/e2e/test_h1_keycloak.py`):**
+  - Luis puede ingresar aunque Ana no cerró su sesión, pero la página propone a Ana y él debe tocar el ícono para cambiar de usuario.
+  - Si Ana reingresa sin cerrar, Keycloak conserva la hora anterior y sus 12 h terminan antes. **Se usa el plan B en H1-06 y H1-14.**
+  - El plan B funciona: abrir el cierre sin `id_token_hint` pide confirmar solo si había una sesión; si no, sigue directo al ingreso. Después la página sale limpia y las 12 h empiezan de cero.
+  - Con `id_token_hint` el cierre no pide confirmar.
 - Fuente: [foro de Keycloak](https://forum.keycloak.org/t/reauthentication-with-prompt/3616).
 
 ## R6. Duración de las sesiones

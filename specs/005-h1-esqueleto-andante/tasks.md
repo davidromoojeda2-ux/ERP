@@ -68,10 +68,10 @@ description: "Tareas del esqueleto andante (H1, Sprints 1 y 2)"
 
 ### H1-03 Cuentas de ingreso (base, `devops-agent`)
 
-- [ ] T014 Realm `techstore` sin usuarios ni secretos en `infra/keycloak/realm-techstore.json`: cliente web confidencial; cliente de la app público con PKCE S256 y client scope con el mapper *Audience* `techstore-mobile-api`; sesión de 12 h, token de 5 min y renovación rotativa (research R6); español; sin registro ni recuperación de contraseña
-- [ ] T015 Script que crea las cuentas de `data-model.md` (Datos de ejemplo) con sus identificadores fijos y contraseñas generadas en un archivo que git ignora; Pedro queda desactivado y hay una cuenta más sin fila en el ERP. Comprueba que Keycloak respetó los identificadores; si no los acepta por su API, se cargan con la importación del realm. En `infra/keycloak/crear-cuentas.ps1`
-- [ ] T016 Prueba de cambio de persona (research R5): Ana ingresa, no cierra la sesión de Keycloak y Luis ingresa en el mismo navegador con `prompt=login`; mide también desde qué hora cuenta Keycloak las 12 h al reingresar, y comprueba el mismo mensaje para usuario inexistente y contraseña equivocada, en `tests/e2e/test_h1_keycloak.py`
-- [ ] T017 Anotar el resultado en `specs/005-h1-esqueleto-andante/research.md` (R5). Si Keycloak rechaza a Luis o conserva la hora de la sesión anterior, H1-06 y H1-14 usan el plan B
+- [X] T014 Realm `techstore` sin usuarios ni secretos en `infra/keycloak/realm-techstore.json`: cliente web confidencial; cliente de la app público con PKCE S256 y client scope con el mapper *Audience* `techstore-mobile-api`; sesión de 12 h, token de 5 min y renovación rotativa (research R6); español; sin registro ni recuperación de contraseña
+- [X] T015 Script que crea las cuentas de `data-model.md` (Datos de ejemplo) con sus identificadores fijos y contraseñas generadas en un archivo que git ignora; Pedro queda desactivado y hay una cuenta más sin fila en el ERP. Comprueba que Keycloak respetó los identificadores; si no los acepta por su API, se cargan con la importación del realm. En `infra/keycloak/crear-cuentas.ps1`
+- [X] T016 Prueba de cambio de persona (research R5): Ana ingresa, no cierra la sesión de Keycloak y Luis ingresa en el mismo navegador con `prompt=login`; mide también desde qué hora cuenta Keycloak las 12 h al reingresar, y comprueba el mismo mensaje para usuario inexistente y contraseña equivocada, en `tests/e2e/test_h1_keycloak.py`
+- [X] T017 Anotar el resultado en `specs/005-h1-esqueleto-andante/research.md` (R5). Si Keycloak rechaza a Luis o conserva la hora de la sesión anterior, H1-06 y H1-14 usan el plan B
 
 ### H1-04 Reglas, errores y cadena final (base, `backend-implementer`)
 

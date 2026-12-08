@@ -56,6 +56,10 @@ Las contraseñas están en `infra/compose/.env`, dentro de la carpeta principal 
 
 Si falta memoria al correr las pruebas del servidor, detén el entorno.
 
+## Cuentas de ingreso
+
+Créalas con la [guía de Keycloak](../keycloak/README.md). Si usas `borrar-datos`, créalas otra vez.
+
 ## Servidor, web y app
 
 Se agregan aquí con H1-04, H1-08 y H1-12.
