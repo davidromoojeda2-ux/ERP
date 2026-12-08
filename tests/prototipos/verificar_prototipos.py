@@ -69,7 +69,6 @@ PANTALLAS = {
     "pos-contingencia.html": (1280, 800),
     "pos-quien-vendio.html": (1280, 800),
     "app-pin.html": (412, 915),
-    "app-garantia.html": (412, 915),
     "app-proyecciones.html": (412, 915),
     "app-comisiones.html": (412, 915),
 }
@@ -81,6 +80,15 @@ VISTAS_CAMPANAS = (
     "detalle", "detalle-supervisor", "detalle-borrador", "detalle-pausada", "detalle-cerrada",
     "detalle-avisos", "detalle-pausar", "detalle-cerrar", "detalle-eliminar",
 )
+# app-garantia.html (CU-05): una vista por color del semáforo y la búsqueda sin resultado
+GARANTIAS_APP = {  # vista: (estado, días, botón principal)
+    "por-vencer": ("POR_VENCER", "18 días", "Registrar reclamo"),
+    "vigente": ("VIGENTE", "247 días", "Registrar reclamo"),
+    "vencida": ("VENCIDA", "Hace 19 días", "Hacer presupuesto"),
+    "reclamo": ("EN_RECLAMO", "117 días", "Ver orden de servicio"),
+    "no-encontrada": None,
+}
+PANTALLAS.update({f"app-garantia.html?vista={v}": (412, 915) for v in GARANTIAS_APP})
 PANTALLAS.update({f"web-campanas.html?vista={v}": (1440, 900) for v in VISTAS_CAMPANAS})
 
 # web-stock-minimo.html (CU-25, Sprint 6): Stock mínimo, Stock bajo y Sin movimiento con ?vista=
@@ -207,6 +215,24 @@ def verificar_regla(page, fallas):
         ticks = regla.locator(".ruler__tick").count()
         if ticks != 13:
             fallas.append(f"regla de garantía con {ticks} marcas (se esperan 13, una por mes)")
+
+
+def verificar_garantia_app(page, fallas):
+    """CU-05: días y semáforo (RF-WAR-03), una parte del anillo por mes y sin avisos de vencimiento (ADR-010)."""
+    if "app-garantia.html" not in page.url:
+        return
+    vista = page.locator(".screen").get_attribute("data-vista")
+    if GARANTIAS_APP[vista] is None:
+        if page.locator("[data-estado]").count():
+            fallas.append("muestra una garantía que no encontró")
+        return
+    visto = (page.locator(".ficha").get_attribute("data-estado"), page.locator(".dias").inner_text(), page.locator(".btn--pri").inner_text())
+    if visto != GARANTIAS_APP[vista]:
+        fallas.append(f"garantía {visto}, se espera {GARANTIAS_APP[vista]}")
+    if page.locator(".anillo .mes").count() != 12:
+        fallas.append("el anillo no tiene una parte por mes")
+    if "WhatsApp" in page.locator(".screen").inner_text():
+        fallas.append("muestra un aviso al cliente (ADR-010)")
 
 
 def verificar_ticket(page, fallas):
@@ -1388,6 +1414,7 @@ def main() -> int:
                     fallas.append(f"usa «{signo}» ({motivo})")
 
             verificar_regla(page, fallas)
+            verificar_garantia_app(page, fallas)
             verificar_ticket(page, fallas)
             verificar_reparto(page, fallas)
             verificar_comision(page, fallas)

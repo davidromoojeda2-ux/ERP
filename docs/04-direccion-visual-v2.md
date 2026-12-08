@@ -59,7 +59,7 @@ Pedido del negocio (2026-12-08): menos letras, más orden y contornos redondos, 
 | Campos de un formulario | Contorno `#77837D`, para que se vea dónde escribir |
 
 1. **Una caja por pantalla:** solo lo más importante va en caja. Lo demás es lista, y el espacio separa.
-2. **Amarillo solo para lo urgente:** 5 minutos o menos, sin internet, un pago por llegar o la línea de hoy.
+2. **Amarillo solo para lo urgente:** 5 minutos o menos, sin internet, un pago por llegar, una garantía por vencer, una campaña en su última semana o la línea de hoy.
 3. **Dibujo sin palabra solo si todos lo conocen:** volver, llamar, buscar, enviar, agregar y más opciones. Lo que cobra, borra o cierra lleva su palabra. El menú de la app muestra el nombre solo del módulo abierto.
 4. **Nada importante se esconde por ahorrar letras:** modelo exacto, precio, plazo y estado se quedan.
 5. **Letra:** Barlow en un solo ancho, de 15 px como mínimo.

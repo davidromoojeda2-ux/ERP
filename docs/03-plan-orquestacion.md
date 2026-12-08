@@ -139,7 +139,6 @@ Cada prototipo se aprueba la semana antes de su sprint (§3.1). La fecha es el �
 - Del 1 al 5 van antes del 7 de enero de 2027, para probarlos con la gente de tienda del 7 al 12 (Sprint 1). La venta va antes que el inventario porque de ella salen la devolución, la separación, la venta sin internet y la voz.
 - Del 11 al 14 no frenan la caja. Pueden esperar a después de ERP 1.0: configurar el bot, comparar cotizaciones, panel de garantías y sugerencias de reposición.
 - Por resolver: el hito H-M1 (26/03) pide contar leads por canal y campaña, pero RF-MKT-15 está en el Sprint 10. Se propone una versión simple del panel, aprobada el 12/03.
-- Por corregir al rehacer garantías: `app-garantia.html` muestra un aviso de vencimiento por WhatsApp, contra ADR-010.
 
 ---
 
