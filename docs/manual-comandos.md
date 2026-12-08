@@ -141,9 +141,11 @@ powershell -NoProfile -File infra/compose/entorno.ps1 estado
 powershell -NoProfile -File infra/compose/entorno.ps1 detener
 # Empezar de cero: pide escribir "borrar" y no se puede deshacer
 powershell -NoProfile -File infra/compose/entorno.ps1 borrar-datos
+# Crear las cuentas ficticias de ingreso
+powershell -NoProfile -File infra/keycloak/crear-cuentas.ps1
 ```
 
-Direcciones, usuarios y errores comunes: [guía del entorno local](../infra/compose/README.md).
+Direcciones, usuarios y errores comunes: [guía del entorno local](../infra/compose/README.md). Usuarios de prueba: [cuentas de ingreso](../infra/keycloak/README.md).
 
 ### 3.7 Staging 🕓
 
