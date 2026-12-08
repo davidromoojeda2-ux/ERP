@@ -3,7 +3,8 @@ info:
   title: Propuesta H1 para admin-api.yaml (/api) y mobile-api.yaml (/mobile)
   version: 0.1.0-propuesta
   description: >
-    H1-02 reparte estas operaciones entre los dos contratos. Las rutas de ingreso
+    Propuesta ya integrada: mandan contracts/openapi/admin-api.yaml y mobile-api.yaml, que agregan
+    la respuesta 500 INTERNAL_ERROR (H1-E25). Las rutas de ingreso
     (/oauth2/authorization/keycloak y /login/oauth2/code/keycloak) son de Spring Security
     y no forman parte del contrato.
 paths:
