@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.2.7 (agrega Spec Kit, versionado, avisos, pruebas de navegador y la alineación con perfiles y componentes; en 1.1.1, el árbol del repositorio incluye `tools/docs/`, `.agents/` y las carpetas de `tests/`; en 1.2, el stream H de marketing y leads con bots de IA, ADR-016; en 1.2.1, Angular Material en la librería `ui`, ADR-008; en 1.2.2, WAF Coraza en solo detección en el S2, ADR-018, y Claude como proveedor del LLM del stream H, ADR-016; en 1.2.3, el checklist técnico de la historia incluye la validación en dos capas, RNF-29; en 1.2.4, comprobantes con el modelo genérico y la OSE simulada en S10 y S12, e integración con la OSE real antes de la salida a producción, ADR-007; en 1.2.5, producción con dos servidores y réplica de PostgreSQL armada en S12 y S13 para la salida del S14, ADR-015; en 1.2.6, panel y staging en el VPS existente y primer servidor de producción en S5 para el piloto de marketing del S6, ADR-015; en 1.2.7, tres repositorios, ADR-019) |
+| Versión | 1.2.8 (agrega Spec Kit, versionado, avisos, pruebas de navegador y la alineación con perfiles y componentes; en 1.1.1, el árbol del repositorio incluye `tools/docs/`, `.agents/` y las carpetas de `tests/`; en 1.2, el stream H de marketing y leads con bots de IA, ADR-016; en 1.2.1, Angular Material en la librería `ui`, ADR-008; en 1.2.2, WAF Coraza en solo detección en el S2, ADR-018, y Claude como proveedor del LLM del stream H, ADR-016; en 1.2.3, el checklist técnico de la historia incluye la validación en dos capas, RNF-29; en 1.2.4, comprobantes con el modelo genérico y la OSE simulada en S10 y S12, e integración con la OSE real antes de la salida a producción, ADR-007; en 1.2.5, producción con dos servidores y réplica de PostgreSQL armada en S12 y S13 para la salida del S14, ADR-015; en 1.2.6, panel y staging en el VPS existente y primer servidor de producción en S5 para el piloto de marketing del S6, ADR-015; en 1.2.7, tres repositorios, ADR-019; en 1.2.8, orden de los prototipos para ERP 1.0, §3.3) |
 | Fecha | 5 de diciembre de 2026 |
 | Objetivo | Reducir el tiempo de la Fase 1 trabajando en paralelo (personas + agentes de IA) sin perder calidad ni coherencia arquitectónica. |
 
@@ -115,6 +115,31 @@ H1 Trámites Meta/TikTok + ADR-016 ─▶ H2 módulo marketing ─▶ H3 campañ
 Requisitos del stream H hacia otros streams: A habilita producción para el módulo `marketing` antes del S6, con el primer servidor de producción armado en S5 (ADR-015); B publica la API de catálogo y precios en S4 y la de stock en S5; D agrega "Mis leads" y el reconocimiento del lead en el cobro en S9; en S11 el stream H implementa el agregado `Separation` en `sales` y "Cobrar separación" en el POS, con revisión del responsable de B y de D, y usa las reservas (S6), los pagos con billetera (S9) y los comprobantes (S10) ya entregados. Si H se atrasa, se mueven sus hitos, nunca los del POS.
 
 Con estos adelantos se estima recuperar **1,5–2 sprints** de la Fase 1 (que podrían convertirse en un sprint de amortiguación antes del go-live).
+
+### 3.3 Orden de los prototipos para ERP 1.0
+Cada prototipo se aprueba la semana antes de su sprint (§3.1). La fecha es el último día para aprobarlo sin frenar el desarrollo. Orden propuesto el 2026-12-07; el negocio eligió empezar por la venta.
+
+| Orden | Prototipo | Aprobar hasta | Estado |
+|---|---|---|---|
+| 1 | Acceso, perfiles y usuarios (CU-08, CU-09 y CU-19) | 29/01/2027 | Hecho, por aprobar |
+| 2 | Venta completa en caja, con descuentos y sin internet (CU-01, CU-02, CU-03, CU-09 y CU-17) | 23/04/2027 | Tercera versión, por aprobar |
+| 3 | Abrir y cerrar caja | 23/04/2027 | Pendiente |
+| 4 | Inventario | 26/02/2027 | Pendiente |
+| 5 | Compras y recepción con escáner | 26/03/2027 | Pendiente |
+| 6 | Colaboradores y tipo de sueldo | 23/04/2027 | Pendiente |
+| 7 | Devoluciones, cambios y anulaciones | 07/05/2027 | Pendiente |
+| 8 | Garantías y servicio técnico | 21/05/2027 | Rehacer |
+| 9 | Cobro de una separación (CU-23) | 21/05/2027 | Pendiente |
+| 10 | Ventas sin internet que chocan al enviarse (CU-02) | 04/06/2027 | Pendiente; vender sin internet ya va en el 2 |
+| 11 | Panel de marketing | 07/05/2027 | Pendiente |
+| 12 | Contactos y segmentos (CU-24) | 09/04/2027 | Pendiente |
+| 13 | Comisiones y finanzas | 18/06/2027 | Pendiente |
+| 14 | Reportes, proyecciones y pago de sueldos | 02/07/2027 | Pendiente |
+
+- Del 1 al 5 van antes del 7 de enero de 2027, para probarlos con la gente de tienda del 7 al 12 (Sprint 1). La venta va antes que el inventario porque de ella salen la devolución, la separación, la venta sin internet y la voz.
+- Del 11 al 14 no frenan la caja. Pueden esperar a después de ERP 1.0: configurar el bot, comparar cotizaciones, panel de garantías y sugerencias de reposición.
+- Por resolver: el hito H-M1 (26/03) pide contar leads por canal y campaña, pero RF-MKT-15 está en el Sprint 10. Se propone una versión simple del panel, aprobada el 12/03.
+- Por corregir al rehacer garantías: `app-garantia.html` muestra un aviso de vencimiento por WhatsApp, contra ADR-010.
 
 ---
 

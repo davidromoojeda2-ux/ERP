@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 2.2 (reemplaza la dirección visual v1; en 2.1, colores de placa y dibujos por categoría; en 2.2, colores de canal y termómetro del interés) |
+| Versión | 2.3 (reemplaza la dirección visual v1; en 2.1, colores de placa y dibujos por categoría; en 2.2, colores de canal y termómetro del interés; en 2.3, la caja: la boleta como camino, fotochecks y medios de pago) |
 | Fecha | 3 de diciembre de 2026 |
 | Prototipos | `prototipos-v2/` (enlaces de Figma en `docs/README.md`) |
 | Documentos relacionados | `01-especificacion-tecnica.md`, `02-diseno-sistema.md` §8 (app) y §9 (web) |
@@ -37,10 +37,12 @@ Las placas de circuito también se fabrican en otros colores: cada categoría pr
 
 **Leads (2.2, `web-leads.html`):** cada canal lleva el color con que la gente lo reconoce, siempre con su dibujo: WhatsApp `#1B7F45`, Messenger `#2563C9`, Instagram `#B32C77`, TikTok `#1A2421` y formulario `#55605B`. El interés se lee en un termómetro, siempre con su palabra: caliente `#B4471F`, tibio `#94661A` y frío `#2D5BA6`. En una conversación, el cliente va en cobalto, el vendedor en máscara y el bot en antiestática con su dibujo.
 
+**Caja (2.3, `pos-venta.html`):** cada medio de pago lleva su color, siempre con su dibujo y su nombre: efectivo en Máscara, tarjeta en Cobalto, Yape o Plin en Placa violeta y transferencia en Placa petróleo. Vendedores y supervisores se reconocen por su fotocheck, con foto y nombre, nunca por un círculo con iniciales.
+
 **Tipografía:** una sola familia, **Barlow** (de origen en la señalética vial californiana, legible a distancia). Se usa en dos anchos:
 - **Barlow Semi Condensed** (SemiBold/Bold) para números, IMEI, precios, títulos y días restantes; cabe más dígitos en poco ancho.
 - **Barlow** (Regular/Medium) para el texto corrido y las etiquetas.
-- Escala: 12 / 14 / 16 / 20 / 28 / 44 / 72.
+- Escala: 12 / 14 / 16 / 20 / 28 / 44 / 72. En la caja, de 16 a 72, y 112 solo para el vuelto y los montos que se escriben.
 
 **Forma:** radios jerárquicos y no uniformes: 2 px para datos y etiquetas (como etiquetas impresas), 8 px para controles táctiles y 0 px para superficies de layout. Sin sombras decorativas; la separación es por tono de fondo y reglas de 1 px.
 
@@ -58,16 +60,18 @@ ERP web
 │     │                                          │ seleccionada)  │
 └─────┴──────────────────────────────────────────┴────────────────┘
 
-POS tablet
+POS tablet (2.3, por aprobar): la barra es la impresora y la boleta es el camino
 ┌──────────────────────────────────────────────────────────────┐
-│ barra verde: caja, cajera, estado de conexión               │
-├───────────────────────────────────────┬──────────────────────┤
-│ [ ESCANEAR ████████████████████████ ] │ TICKET (papel,       │
-│ lista de productos densa con precio   │ borde dentado)       │
-│ en semicondensada                     │                      │
-│ franja de voz: lo que dijiste / lo    │ total grande         │
-│ que entendí                           │ [Cobrar]  [🎤 voz]   │
-└───────────────────────────────────────┴──────────────────────┘
+│ barra verde: caja, cajera, internet (amarilla si no hay)     │
+├─┬────────────────┬───────────────────────────────────────────┤
+│ │ ✓ productos    │ una sola pregunta                         │
+│ │ ✓ cliente      │                                           │
+│ └∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨┘ lo que se toca o se lee, en grande        │
+│ [paso actual    >                                            │
+│   lo que falta     │                                         │
+│ ────────────────                                             │
+│ total grande       [opcional]                 [lo que sigue] │
+└──────────────────────────────────────────────────────────────┘
 ```
 Todo alineado a la izquierda; los números se alinean a la derecha en tablas y tickets.
 
@@ -75,7 +79,7 @@ Todo alineado a la izquierda; los números se alinean a la derecha en tablas y t
 1. **Un solo elemento memorable: la regla de garantía.** Doce marcas, una por mes, con lo transcurrido relleno y una aguja en "hoy". Aparece en la tabla (pequeña) y en la etiqueta (grande). Todo lo demás es sobrio.
 2. **El amarillo significa "mira aquí"**, nunca decora. En contingencia, toda la barra superior se vuelve amarilla: el cambio de modo es imposible de ignorar.
 3. **Escanear primero.** El campo de escaneo es el control más grande de cada pantalla operativa.
-4. **El ticket parece un ticket.** El carrito es la vista previa de lo que se imprimirá.
+4. **El ticket parece un ticket.** El carrito es la vista previa de lo que se imprimirá. En la caja, la boleta crece con cada paso terminado y se corta al entregar.
 5. **Texto en minúscula de oración**, sin etiquetas en mayúsculas, sin "·" para unir metadatos, sin flechas en botones.
 
 ## Revisión frente al brief (antes de construir)

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<title>POS, Venta completa (v2)</title>
+<link rel="stylesheet" href="../compartido/styles.css">
+<link rel="stylesheet" href="../compartido/admin.css">
+<link rel="stylesheet" href="../compartido/catalogo.css">
+<link rel="stylesheet" href="../compartido/leads.css">
+<link rel="stylesheet" href="pos-venta.css">
+<!--
+  Prototipo de CU-01, CU-02, CU-03, CU-09 y CU-17 en la tablet de la caja (RF-POS-01, 03 a 05, 07, 08 y 12; RF-SEC-05, 06, 13 y 14; RF-OFF; Sprints 9, 10, 12 y 13).
+  La venta es un flujo de cinco pasos: productos, cliente, pago, vendedor y entrega. El camino es la boleta: baja de la barra de arriba y crece con cada paso terminado. La etiqueta amarilla marca el paso actual y debajo va lo que falta.
+  En la pantalla hay una sola pregunta. Abajo, a la izquierda lo opcional y a la derecha el botón que sigue; si no hay nada que confirmar, no hay botón verde. Se vuelve a un paso tocándolo en la boleta. El total abre la boleta completa.
+  Un celular o una laptop pide su IMEI o su serie; escanear el IMEI de frente lo agrega sin preguntar. La unidad queda guardada 15 minutos (RF-INV-08).
+  Descuento: una regla con el límite de cada persona. Pasado el de quien cobra, aprueba un supervisor con su PIN o su fotocheck. El precio queda en soles enteros, con cualquier forma de pago (RF-POS-04).
+  Cliente: hasta S/ 700.00 la boleta va sin nombre. Si pasa, lleva nombre y documento; la factura lleva RUC (ADR-017). El DNI se escribe; la cámara solo se prende si se toca. No se consulta ningún padrón.
+  Pago con dos medios: se recibe una parte y la pantalla pide el resto. Si un pago que no es efectivo ya entró, la venta no cambia hasta devolverlo.
+  Vendedor: toca su foto o escanea su fotocheck, y siempre pone su PIN, aunque atienda la caja. Vale 5 minutos y se pierde si cambia la venta (RN-20). La pregunta por un lead sale una sola vez (RN-34).
+  Sin internet, toda la barra se pone amarilla y se sigue vendiendo con la serie B901. Yape y transferencia quedan por revisar, y la comisión es un estimado. Si se acaban las boletas guardadas, la venta se detiene (CU-02 3a).
+  Meta de RNF-12: 5 toques o menos sin contar el PIN ni el documento del cliente.
+-->
+<script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+</head>
+<body>
+<div class="screen screen--tablet"></div>
+
+<nav class="proto" aria-label="Vistas del prototipo"><b>Para probar: toca el dibujo del lector o el DNI de la cámara para simular una lectura. Cualquier PIN de 6 números funciona, menos 000000.</b><div id="proto-links"></div></nav>
+
+<script src="../compartido/admin.js"></script>
+<script src="../compartido/catalogo-datos.js"></script>
+<script src="../compartido/catalogo-dibujos.js"></script>
+<script src="../compartido/leads-datos.js"></script>
+<script src="../compartido/leads-piezas.js"></script>
+<script src="pos-dibujos.js"></script>
+<script src="pos-venta.js"></script>
+</body>
+</html>

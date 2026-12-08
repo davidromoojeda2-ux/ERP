@@ -139,42 +139,43 @@ No leas este índice completo ni los documentos completos:
 | 832–834 |   14.5 Sin movimiento |
 | 835–837 |   14.6 Pantallas y contratos |
 
-### `docs/03-plan-orquestacion.md` (348 líneas)
+### `docs/03-plan-orquestacion.md` (373 líneas)
 
 | Líneas | Sección |
 |---|---|
 | 11–22 | 1. Idea central |
 | 23–66 | 2. Estructura de los repositorios |
-| 67–120 | 3. Flujos de trabajo paralelos (workstreams) |
+| 67–145 | 3. Flujos de trabajo paralelos (workstreams) |
 | 80–91 |   3.1 Ritmo dentro de un sprint |
-| 92–120 |   3.2 Camino crítico de la Fase 1 |
-| 121–170 | 4. Definición de "historia lista para agente" |
-| 154–170 |   4.1 Especificación en el repositorio con Spec Kit (ADR-013) |
-| 171–293 | 5. Agentes y herramientas |
-| 173–191 |   5.1 Subagentes especializados (.claude/agents/) |
-| 192–209 |   5.2 Comandos/skills de andamiaje |
-| 210–218 |   5.3 Hooks y guardas automáticas (.claude/settings.json + CI) |
-| 219–229 |   5.3.1 Versionado y commits |
-| 230–234 |   5.3.2 Avisos |
-| 235–242 |   5.4 Servidores MCP útiles para el desarrollo |
-| 243–267 |   5.5 Orquestación de sesiones paralelas |
-| 268–293 |   5.6 Pruebas de navegador con Playwright (Python) |
-| 294–309 | 6. Aceleradores técnicos |
-| 310–322 | 7. Plan de arranque (Sprints 1–2) |
-| 323–336 | 8. Métricas de la orquestación |
-| 337–348 | 9. Riesgos de acelerar con agentes y cómo controlarlos |
+| 92–118 |   3.2 Camino crítico de la Fase 1 |
+| 119–145 |   3.3 Orden de los prototipos para ERP 1.0 |
+| 146–195 | 4. Definición de "historia lista para agente" |
+| 179–195 |   4.1 Especificación en el repositorio con Spec Kit (ADR-013) |
+| 196–318 | 5. Agentes y herramientas |
+| 198–216 |   5.1 Subagentes especializados (.claude/agents/) |
+| 217–234 |   5.2 Comandos/skills de andamiaje |
+| 235–243 |   5.3 Hooks y guardas automáticas (.claude/settings.json + CI) |
+| 244–254 |   5.3.1 Versionado y commits |
+| 255–259 |   5.3.2 Avisos |
+| 260–267 |   5.4 Servidores MCP útiles para el desarrollo |
+| 268–292 |   5.5 Orquestación de sesiones paralelas |
+| 293–318 |   5.6 Pruebas de navegador con Playwright (Python) |
+| 319–334 | 6. Aceleradores técnicos |
+| 335–347 | 7. Plan de arranque (Sprints 1–2) |
+| 348–361 | 8. Métricas de la orquestación |
+| 362–373 | 9. Riesgos de acelerar con agentes y cómo controlarlos |
 
-### `docs/04-direccion-visual-v2.md` (86 líneas)
+### `docs/04-direccion-visual-v2.md` (90 líneas)
 
 | Líneas | Sección |
 |---|---|
 | 10–14 | Brief |
 | 15–17 | Por qué cambiar la v1 |
 | 18–20 | Concepto: el mundo de la etiqueta técnica |
-| 21–46 | Tokens |
-| 47–73 | Layout |
-| 74–80 | Principios |
-| 81–86 | Revisión frente al brief (antes de construir) |
+| 21–48 | Tokens |
+| 49–77 | Layout |
+| 78–84 | Principios |
+| 85–90 | Revisión frente al brief (antes de construir) |
 
 ## IDs definidos en `docs/01-especificacion-tecnica.md` (245)
 
@@ -260,7 +261,7 @@ Para leer la definición: `Read` en la línea indicada (una fila de tabla o el t
 | RF-POS-01 | 180 | Registrar clientes (DNI/RUC/CE) escribiendo los datos con v… |
 | RF-POS-02 | 181 | Abrir y cerrar caja con arqueo y diferencias. |
 | RF-POS-03 | 182 | Vender desde la app Kotlin: buscar o escanear, agregar, exi… |
-| RF-POS-04 | 183 | Aplicar descuentos según los límites del perfil (RF-SEC-05). |
+| RF-POS-04 | 183 | Aplicar descuentos según los límites del perfil (RF-SEC-05)… |
 | RF-POS-05 | 184 | Pagos mixtos: efectivo, tarjeta (terminal externo), transfe… |
 | RF-POS-06 | 185 | Cotizaciones y separación de productos (reserva). |
 | RF-POS-07 | 186 | Imprimir ticket en impresora térmica Bluetooth/red y enviar… |

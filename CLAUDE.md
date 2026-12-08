@@ -31,8 +31,14 @@ ERP omnicanal para una tienda de tecnología en Perú. Fase 1: sistema interno (
 | Revisión de código | `reviewer` | `dominio-techstore` |
 | Revisión de seguridad | `security-reviewer` | `dominio-techstore` |
 | Infraestructura y CI/CD | `devops-agent` | `dominio-techstore` |
-| Prototipos y Figma | `ux-designer` | `frontend-design`, `webapp-testing` |
+| Prototipos y Figma | `ux-designer` | `frontend-design`, `design:design-critique`, `design:ux-copy`, `design:accessibility-review`, `webapp-testing` |
 Una historia de punta a punta: `/historia <id>`.
+
+**Skills obligatorias.** Cada tarea se hace con las skills de su agente: las de su fila y las del campo `skills:` de su archivo.
+- Ábrelas antes de empezar, también si haces el trabajo sin lanzar al agente (herramienta `Skill`).
+- Ábrelas de nuevo en cada tarea y cada vez que rehagas algo: haberlas abierto antes en la sesión no cuenta.
+- Usa las que tocan a lo que vas a hacer; si dejas una fuera, di por qué.
+- Al entregar, di qué skills usaste.
 
 ## Desarrollo guiado por especificaciones (Spec Kit)
 - Rige la constitución `.specify/memory/constitution.md` (ADR-013). Ningún comportamiento se implementa sin `specs/<NNN>-<id>-<slug>/spec.md` aprobado por una persona.
