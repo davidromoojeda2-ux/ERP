@@ -16,4 +16,4 @@ Contrato primero (constitución II, `CLAUDE.md`): toda operación HTTP o evento 
 - Todo cambio sube `info.version` del YAML. La web y la app guardan en `contrato/` una copia sin editar de la versión que usan (ADR-019).
 - Desde esa copia se generan los clientes `web/libs/api-client` y el de `mobile/`; no se escriben a mano.
 
-Se llena desde el Sprint 2 (contratos v0 de catálogo y autenticación, `docs/03` §7).
+Se llena desde el Sprint 2 (contratos v0 de ingreso y datos del usuario, `specs/005-h1-esqueleto-andante`).

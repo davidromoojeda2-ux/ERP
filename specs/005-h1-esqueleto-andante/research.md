@@ -1,0 +1,84 @@
+# Research: Esqueleto andante (H1)
+
+Formato: decisión, por qué y alternativas. Versiones consultadas el 2026-12-08.
+
+## R1. Versiones
+- **Decisión:** Java 25, Spring Boot 4.2.0, Spring Modulith 2.2.0, ArchUnit 1.5.1, Keycloak 26.8.2, Angular y Material 22.3.2, Node 24, Kotlin 2.5.0, Android Gradle Plugin 9.5.3, Hilt 2.61, Room 2.8.5, SQLCipher 4.21.0 y AppAuth 0.11.1. `minSdk` 29 y `compileSdk` 37. H1-01 fija PostgreSQL y MongoDB. Cada esqueleto confirma que el conjunto compila antes de fijarlo.
+- **Por qué Angular 22:** según fuentes de terceros, el soporte de la 21 (LTS) termina hacia junio de 2027, antes de la salida a producción de julio, y el de la 22 llega a 2028. ADR-002 dice "LTS vigente": esta es una desviación consciente. H1-08 confirma las fechas en [angular.dev](https://angular.dev/reference/releases).
+- **Alternativa:** Angular 21. Obliga a migrar durante los sprints finales.
+
+## R2. Dónde viven usuario y sucursal
+- **Decisión:** `identity` es dueño de `app_user`, `branch` y `user_branch`. En el Sprint 3, la relación de usuario, perfil y sucursal reemplaza a `user_branch` con una migración.
+- **Por qué:** el filtro por sucursal sale del `AuthorizationContext` de `identity`.
+- **Alternativa:** un módulo `organization`. No tiene reglas propias todavía.
+
+## R3. Permiso base y usuario desactivado
+- **Decisión:** `GetMyProfile` exige `self:view`, constante de `IdentityPermissions`. Lo tiene todo usuario activo. `session:close` lo tiene toda sesión autenticada, también la de un usuario desactivado. Cualquier otro permiso se niega. El estado se lee de PostgreSQL en cada solicitud, sin caché, así que el corte ocurre en la siguiente (FR-009).
+- **Sin identificadores del cliente:** las operaciones no reciben usuario ni sucursal; todo sale del `sub` autenticado (FR-004, H1-E19).
+- **Desactivar en H1:** un comando documentado cambia el estado en `identity` y en Keycloak. Solo funciona en local y staging, con cuentas ficticias, porque aún no hay auditoría. Hacerlo solo en Keycloak no corta una sesión web abierta.
+- **Alternativa:** la caché de permisos. Llega con los perfiles; hoy es una lectura por clave.
+
+## R4. Un solo sitio para la web y Keycloak
+- **Decisión:** `erp-staging.<dominio>` (web y backend) y `login-staging.<dominio>` (Keycloak), con un dominio propio. Traefik envía `/api`, `/mobile`, `/oauth2` y `/login/oauth2` al backend, y el resto a la web. `/health` no se publica.
+- **Por qué:** la cookie es `SameSite=Strict` y el ingreso vuelve desde Keycloak. Si fueran sitios distintos, el navegador no enviaría la cookie y el ingreso fallaría. En local ambos son `localhost`.
+- **Alternativa:** un subdominio gratuito del proveedor. Cada nombre puede contar como un sitio distinto.
+
+## R5. Pedir siempre la contraseña
+- **Decisión:** la web y la app piden `prompt=login` en cada ingreso. Al cerrar sesión con conexión se cierra también la sesión de Keycloak con `id_token_hint`.
+- **Por qué:** la sesión de Keycloak dura 12 h. Sin esto, tras vencer la web (H1-E16) o cerrar la app sin red (H1-E15) se entraría sin contraseña.
+- **Riesgo:** hay reportes de 2018 y 2019 de que Keycloak rechaza a otra persona si el navegador conserva una sesión anterior ("already authenticated as different user"). H1-03 lo prueba con Ana y Luis en la versión elegida.
+- **Por comprobar también en H1-03:** al reingresar con una sesión anterior abierta, Keycloak podría conservar su hora de inicio y cortar la app antes de 12 h (H1-E9).
+- **Plan B para ambos:** abrir el cierre de sesión de Keycloak antes de mostrar el ingreso, con una confirmación.
+- Fuente: [foro de Keycloak](https://forum.keycloak.org/t/reauthentication-with-prompt/3616).
+
+## R6. Duración de las sesiones
+- **Decisión:** el realm permite 12 h de máximo y de inactividad; el token de la app dura 5 min, con renovación rotativa. La web vence a los 30 min sin uso en el BFF.
+- **Por qué:** la sesión de un cliente no puede superar la del realm, así que subir solo el cliente de la app no basta.
+- **La web no consulta en segundo plano:** una consulta periódica mantendría viva la sesión.
+
+## R7. Sesión web en MongoDB
+- **Decisión:** `mongodb-spring-session` 4.0.0. La sesión guarda un principal propio con solo el `sub`, más el `id_token` para el cierre. No guarda tokens de acceso ni de renovación, porque el BFF no llama a Keycloak después del ingreso.
+- **Por qué:** si Keycloak cae, quien ya ingresó en la web sigue trabajando. Un principal propio y pequeño sobrevive a un cambio de versión del servidor (H1-E23); se prueba leyendo con la versión nueva una sesión escrita por la anterior.
+- **Plan B:** Spring Session JDBC en `platform` (ADR-004).
+
+## R8. Errores que ve la persona
+- **Decisión:** `401 UNAUTHENTICATED` sin credencial válida; `401 SESSION_EXPIRED` con una cookie de una sesión que ya no existe; `403 NO_ACCESS` para quien no está en el ERP o está desactivado, con el mismo texto. Todo error trae `traceId`.
+- **Registros:** `traceId`, ruta, estado y duración. Nunca cuerpo, cabeceras de credenciales, nombre ni usuario. En H1 se buscan en los registros de los contenedores.
+
+## R9. Cadenas de seguridad
+- **Decisión:** las de ADR-004, con sus controles y pruebas: `aud` fijo `techstore-mobile-api`, inventario de rutas, token real de Keycloak con Testcontainers y cadena final que niega todo.
+- **Firma del dispositivo:** el servidor se niega a arrancar con el perfil `prod` mientras no exista (supuesto de la spec). Una prueba lo comprueba.
+- **CSRF:** cookie `XSRF-TOKEN` y cabecera `X-XSRF-TOKEN`, que Angular maneja solo. El cierre de sesión la exige.
+
+## R10. Doce horas en la app sin confiar en el reloj
+- **Decisión:** al ingresar se guardan la hora del ingreso, el contador desde el arranque (`elapsedRealtime`), el número de arranque y la última hora vista. La regla vive en `:core:domain` y toma el mayor tiempo transcurrido entre ambos relojes. Si la hora actual es más de 5 min anterior a la última vista, pide ingresar; los ajustes menores de la red no cuentan.
+- **Límite conocido:** tras reiniciar el equipo sin red, atrasar el reloj justo hasta la última hora vista oculta el tiempo que estuvo apagado. Con conexión lo corta Keycloak. Aceptado en la spec el 2026-12-08: solo quedan visibles el nombre y las sucursales ya guardados. Se revisa antes del Sprint 12.
+- **Alternativa:** pedir ingreso tras cada reinicio sin red. Deja sin datos a quien reinicia el equipo durante un corte.
+
+## R11. Datos guardados en la app
+- **Decisión:** Room con SQLCipher; clave aleatoria cifrada con Android Keystore. Cerrar sesión o detectar otro `sub` borra la base, los tokens y la clave. Sin copia de seguridad de Android (`allowBackup=false`).
+- **Cerrar sin red:** borra todo en el equipo. La sesión de Keycloak vence sola y el ingreso siguiente pide contraseña (R5).
+
+## R12. Cuentas y datos de ejemplo
+- **Decisión:** el realm se versiona sin usuarios ni secretos. Un script crea las cuatro cuentas con identificadores fijos y contraseñas generadas, que guarda fuera de git. Las filas de `identity` usan los mismos identificadores y se cargan desde `db/seed/h1`, carpeta que Flyway solo lee con los perfiles `local` y `staging`.
+
+## R13. Verificaciones y protección de `main`
+- **Decisión:** GitHub Actions corre en cada PR las pruebas, la arquitectura, las puertas de RNF-24, el contrato, las dependencias y la búsqueda de secretos. Las pruebas de Android corren en un emulador en cada PR; las de navegador, después de cada publicación en staging.
+- **Comprobado:** la API de GitHub responde `403` al consultar la protección de `main` del repositorio base, porque es privado y su plan no la incluye. **Con el plan actual, H1-E22 no se puede cumplir.** GitHub ofrece estas reglas en repositorios privados desde Pro ([documentación](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets)).
+- **Dos cuentas:** quien abre un PR no puede aprobarlo. Los PR de los agentes deben salir de otra cuenta para que la persona los apruebe.
+- **Alternativa descartada:** repositorio público. Expone el diseño y la seguridad del ERP.
+
+## R14. Publicar en staging
+- **Decisión:** al integrar, Actions construye la imagen, la sube a `ghcr.io` y avisa a Dokploy por Tailscale con un acceso temporal limitado al panel. Dokploy actualiza por digest, inicia la copia nueva antes de detener la anterior y vuelve atrás si `/health` falla. Slack recibe el resultado.
+- **Migraciones:** durante la publicación conviven dos versiones, así que toda migración debe servir a la anterior.
+- **Memoria:** el VPS medido tiene 7,8 GiB y 2 vCPU, y ADR-015 cuenta con 16 GB. H1-20 mide el uso antes de instalar.
+
+## R15. Página de ingreso
+- **Decisión:** tema de Keycloak en español con los tokens v2. Mientras no se aprueben las vistas, se usa la página estándar en español. «Olvidé mi contraseña» queda oculto en H1.
+
+## R16. Servicio de ingreso caído
+- **Decisión:** antes de enviar a la persona a Keycloak, el BFF comprueba que responde, con un tiempo de espera corto. Si no, vuelve a `/ingreso`, que lo dice y ofrece «Reintentar». La app lo detecta al leer la configuración de Keycloak.
+- **Por qué:** la spec pide que la pantalla lo diga. Sin esto, la persona ve un error del navegador o de Traefik.
+
+## R17. Fuera de H1
+- Observabilidad completa, respaldos, auditoría, esqueleto de sincronización y certificado fijado en la app. La spec no los pide; cada uno necesita su historia.

@@ -77,6 +77,8 @@ Se decide:
      - Una prueba recorre todas las rutas del backend (`RequestMappingHandlerMapping`) y falla si alguna queda fuera de los prefijos de la tabla.
    - **Pruebas obligatorias en CI desde la primera cadena** (Sprint 2; el plan de CU-08 las lleva a tareas). Responden `401`: un token vencido, de otro emisor, sin `aud` o con otro `aud`, un ID token, la cookie web en `/mobile/**` y un `Bearer` en `/api/**`. Además: una ruta sin cadena propia se niega con cualquier credencial, el inventario de rutas está completo y un token emitido por un Keycloak real (Testcontainers) con el realm del repositorio entra.
    - **Comprobado el 2026-12-07** en un proyecto de prueba descartable con Spring Boot 4.2.0 y un emisor de tokens simulado: con los valores por defecto entraban el token sin `aud`, el de otro servicio y la ruta olvidada; con los dos controles se rechazan. Falta la prueba con un Keycloak real, que llega con el realm.
+   - **Excepción temporal de H1** (spec 005, aprobada el 2026-12-07): hasta el registro de dispositivos del Sprint 3, `/mobile/**` funciona sin la firma del dispositivo solo en local y staging, con cuentas ficticias. El servidor no arranca con el perfil `prod` mientras falte.
+   - **Fuera de `contracts/`:** `/health` y las rutas de ingreso `/oauth2/**` y `/login/oauth2/**`, que define Spring. Las cubren las pruebas de las cadenas.
 
 ## Consecuencias
 - Más fácil: login, MFA y bloqueo sin construirlos; cerrar todas las sesiones de un usuario desde un solo lugar; cumplir ASVS en la web sin tokens en el navegador.
