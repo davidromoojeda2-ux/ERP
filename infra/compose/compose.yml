@@ -1,0 +1,97 @@
+# Entorno local (spec 006). Se usa con entorno.ps1, que genera las contraseñas.
+# Sin carpetas montadas: Docker corre en WSL2 y no ve D:\. Puertos solo en 127.0.0.1.
+name: techstore-local
+
+services:
+  postgres:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_PASSWORD: ${TECHSTORE_PG_ADMIN_PASSWORD:?}
+      ERP_PASSWORD: ${TECHSTORE_PG_ERP_PASSWORD:?}
+      KEYCLOAK_PASSWORD: ${TECHSTORE_PG_KEYCLOAK_PASSWORD:?}
+    configs:
+      - source: postgres-init
+        target: /docker-entrypoint-initdb.d/10-bases.sh
+        mode: 0555
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    ports:
+      - "127.0.0.1:${TECHSTORE_PG_PORT:-15432}:5432"
+    mem_limit: 512m
+    healthcheck:
+      # Por TCP: durante la preparación solo atiende por socket
+      test: [CMD-SHELL, "pg_isready -h 127.0.0.1 -U postgres"]
+      interval: 3s
+      retries: 40
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    command: [start-dev]
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${TECHSTORE_PG_KEYCLOAK_PASSWORD:?}
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${TECHSTORE_KEYCLOAK_ADMIN_PASSWORD:?}
+      KC_HEALTH_ENABLED: "true"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${TECHSTORE_KEYCLOAK_PORT:-18080}:8080"
+    mem_limit: 1g
+    healthcheck:
+      # La imagen no trae curl
+      test: [CMD-SHELL, "exec 3<>/dev/tcp/127.0.0.1/9000; printf 'GET /health/ready HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3; grep -q '\"UP\"' <&3"]
+      interval: 5s
+      retries: 50
+
+  mongo:
+    image: mongo:8.0.38
+    command: [--wiredTigerCacheSizeGB, "0.25"]
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: ${TECHSTORE_MONGO_ADMIN_PASSWORD:?}
+      ERP_PASSWORD: ${TECHSTORE_MONGO_ERP_PASSWORD:?}
+    configs:
+      - source: mongo-init
+        target: /docker-entrypoint-initdb.d/10-usuario.js
+        mode: 0444
+    volumes:
+      - mongo-data:/data/db
+      - mongo-config:/data/configdb
+    ports:
+      - "127.0.0.1:${TECHSTORE_MONGO_PORT:-27117}:27017"
+    mem_limit: 512m
+    healthcheck:
+      test: [CMD-SHELL, "mongosh --quiet --host 127.0.0.1 -u techstore -p \"$$ERP_PASSWORD\" --authenticationDatabase techstore techstore --eval 'db.runCommand({ping:1}).ok' | grep -q 1"]
+      interval: 5s
+      retries: 40
+
+volumes:
+  postgres-data:
+  mongo-data:
+  mongo-config:
+
+configs:
+  # Cada usuario entra solo a su base (ADR-004, ADR-009). Los esquemas los crea Flyway.
+  postgres-init:
+    content: |
+      #!/bin/sh
+      set -eu
+      psql -v ON_ERROR_STOP=1 -v erp="$$ERP_PASSWORD" -v keycloak="$$KEYCLOAK_PASSWORD" -U postgres <<'SQL'
+      CREATE ROLE techstore LOGIN PASSWORD :'erp';
+      CREATE ROLE keycloak LOGIN PASSWORD :'keycloak';
+      CREATE DATABASE techstore OWNER techstore;
+      CREATE DATABASE keycloak OWNER keycloak;
+      REVOKE ALL ON DATABASE techstore, keycloak, postgres FROM PUBLIC;
+      SQL
+  # Sesiones y caché (ADR-015)
+  mongo-init:
+    content: |
+      db.getSiblingDB('techstore').createUser({
+        user: 'techstore',
+        pwd: process.env.ERP_PASSWORD,
+        roles: [{ role: 'readWrite', db: 'techstore' }]
+      });

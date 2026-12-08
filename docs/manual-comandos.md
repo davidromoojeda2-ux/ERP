@@ -48,7 +48,7 @@ Hay tres lugares donde se prueba:
 | Entorno | Para qué | Datos | |
 |---|---|---|---|
 | Testcontainers | Pruebas automáticas del backend | Base vacía que se crea y se borra sola | ✅ Docker · 🕓 backend |
-| Entorno local (H1-01) | Usar el sistema en tu PC | Datos de prueba que se conservan | 🕓 |
+| Entorno local (H1-01) | Usar el sistema en tu PC | Datos de prueba que se conservan | ✅ |
 | Staging | Probar en internet antes de producción | Solo datos ficticios | 🕓 |
 
 ### 3.1 Docker ✅
@@ -125,9 +125,22 @@ playwright install chromium
 
 Las capturas quedan en `tests/prototipos/capturas/`.
 
-### 3.6 Entorno local con PostgreSQL, Keycloak y MongoDB 🕓
+### 3.6 Entorno local con PostgreSQL, Keycloak y MongoDB ✅
 
-La historia H1-01 (`specs/006-h1-01-entorno-local`) creará cuatro comandos: iniciar, ver el estado, detener y borrar los datos. Todavía no existen; se agregan aquí cuando se construyan.
+Con Docker encendido (3.1):
+
+```powershell
+# Iniciar (la primera vez descarga y puede tardar hasta 10 minutos)
+powershell -NoProfile -File infra/compose/entorno.ps1 iniciar
+# Ver cómo están
+powershell -NoProfile -File infra/compose/entorno.ps1 estado
+# Detener; tus datos se conservan
+powershell -NoProfile -File infra/compose/entorno.ps1 detener
+# Empezar de cero: pide escribir "borrar" y no se puede deshacer
+powershell -NoProfile -File infra/compose/entorno.ps1 borrar-datos
+```
+
+Direcciones, usuarios y errores comunes: [guía del entorno local](../infra/compose/README.md).
 
 ### 3.7 Staging 🕓
 
