@@ -6,7 +6,7 @@ description: "Tareas del esqueleto andante (H1, Sprints 1 y 2)"
 
 **Input**: `specs/005-h1-esqueleto-andante/` ([plan.md](plan.md), [spec.md](spec.md), [research.md](research.md), [data-model.md](data-model.md), [contracts/me.yaml](contracts/me.yaml), [quickstart.md](quickstart.md))
 
-**Prerequisites**: PR de arquitectura (ADR-001) integrados en los tres repositorios y spec 006 aprobada. Lo externo (GitHub, VPS, dominio, vistas de ingreso) está en el plan, con su fecha y lo que bloquea.
+**Prerequisites**: PR de arquitectura (ADR-001) integrados en los tres repositorios y spec 006 aprobada. Lo externo (GitHub, VPS, dominio, vistas de ingreso) está en el plan, con su fecha y lo que bloquea. Las vistas de ingreso se aprueban antes de H1-14.
 
 **Tests**: obligatorias por la constitución (principio IV, TDD). Cada prueba lleva en su nombre el ID del escenario (`H1-E<n>`; en métodos de Java y Kotlin, `H1_E<n>_…`), se escribe primero y debe fallar antes de implementar.
 
@@ -42,18 +42,18 @@ description: "Tareas del esqueleto andante (H1, Sprints 1 y 2)"
 
 ### H1-04 Esqueleto del backend (base, `backend-implementer`)
 
-- [ ] T005 Proyecto Gradle con las versiones de research R1, Spotless, Checkstyle, SpotBugs, JaCoCo y generación de interfaces desde `contracts/openapi/`, en `backend/build.gradle.kts`, `backend/settings.gradle.kts` y `backend/gradlew.bat`; clase `backend/src/main/java/com/techstore/TechstoreApplication.java`
+- [ ] T005 Proyecto Gradle con las versiones de research R1, Spotless, Checkstyle, SpotBugs, detección de duplicados, JaCoCo y generación de interfaces desde `contracts/openapi/`, en `backend/build.gradle.kts`, `backend/settings.gradle.kts` y `backend/gradlew.bat`. `gradlew check` falla con complejidad mayor de 10, duplicación mayor de 3 % o cobertura menor de 80 % en dominio y aplicación; clase `backend/src/main/java/com/techstore/TechstoreApplication.java`
 - [ ] T006 Perfiles `local`, `staging` y `prod` sin secretos en `resources/application.yml`, `resources/application-local.yml`, `resources/application-staging.yml` y `resources/application-prod.yml`; `db/seed/h1` solo en las rutas de Flyway de `local` y `staging`
 
 ### H1-08 Esqueleto de la web (web, `angular-implementer`)
 
-- [ ] T007 [P] Confirmar en angular.dev el soporte de la versión 22 y crear el proyecto `erp-admin` con `npm run lint`, `npm test` y `npm run build` en verde, en `web/package.json` y `web/angular.json`
+- [ ] T007 [P] Confirmar en angular.dev el soporte de la versión 22 y crear el proyecto `erp-admin` con `npm run lint`, `npm test` y `npm run build` en verde, Prettier y los textos en un archivo de traducción es-PE, en `web/package.json` y `web/angular.json`
 - [ ] T008 Copiar `contracts/openapi/admin-api.yaml` a `web/contrato/` y generar el cliente con `npm run generate:api` en `web/libs/api-client/`
-- [ ] T009 Lint de límites (`data/`, `ui/` y `pages/`; solo `data/` usa `api-client`; Material solo dentro de `ui`), con un ejemplo que debe fallar, en `web/eslint.config.js`
+- [ ] T009 Puertas de RNF-24 en `npm run lint`: Stylelint con solo tokens, complejidad ≤ 10, duplicación ≤ 3 %, sin textos escritos en el componente y límites (`data/`, `ui/` y `pages/`; solo `data/` usa `api-client`; Material solo dentro de `ui`), con un ejemplo que debe fallar, en `web/eslint.config.js` y `web/stylelint.config.js`
 
 ### H1-12 Esqueleto de la app (app, `android-implementer`)
 
-- [ ] T010 [P] Proyecto Gradle con las versiones de research R1, `minSdk` 29, variantes `local` y `staging`, ktlint y detekt, en `mobile/settings.gradle.kts`, `mobile/gradle/libs.versions.toml` y `mobile/app/build.gradle.kts`
+- [ ] T010 [P] Proyecto Gradle con las versiones de research R1, `minSdk` 29, variantes `local` y `staging`, ktlint, Android Lint y detekt (complejidad ≤ 10, sin colores ni textos literales), duplicación ≤ 3 %, cobertura ≥ 80 % en `:core:domain` y textos en `strings.xml`, en `mobile/settings.gradle.kts`, `mobile/gradle/libs.versions.toml` y `mobile/app/build.gradle.kts`
 - [ ] T011 Módulos `:core:domain` (Kotlin puro), `:core:designsystem`, `:core:network`, `:core:database`, `:core:data`, `:core:security` y `:feature:session`, con una verificación que falla si una feature depende de algo distinto de `:core:domain` y `:core:designsystem`, en `mobile/build-logic/`
 - [ ] T012 Copiar `contracts/openapi/mobile-api.yaml` a `mobile/contrato/` y generar el cliente en `mobile/core/network/build.gradle.kts`
 - [ ] T013 `allowBackup=false` y tráfico sin cifrar permitido solo a `localhost` en la variante `local`, en `mobile/app/src/main/AndroidManifest.xml` y `mobile/app/src/local/res/xml/network_security_config.xml`
@@ -69,9 +69,9 @@ description: "Tareas del esqueleto andante (H1, Sprints 1 y 2)"
 ### H1-03 Cuentas de ingreso (base, `devops-agent`)
 
 - [ ] T014 Realm `techstore` sin usuarios ni secretos en `infra/keycloak/realm-techstore.json`: cliente web confidencial; cliente de la app público con PKCE S256 y client scope con el mapper *Audience* `techstore-mobile-api`; sesión de 12 h, token de 5 min y renovación rotativa (research R6); español; sin registro ni recuperación de contraseña
-- [ ] T015 Script que crea las cuentas de `data-model.md` (Datos de ejemplo) con identificadores fijos y contraseñas generadas en un archivo que git ignora; Pedro queda desactivado y hay una cuenta más sin fila en el ERP, en `infra/keycloak/crear-cuentas.ps1`
-- [ ] T016 Prueba de cambio de persona (research R5): Ana ingresa, no cierra la sesión de Keycloak y Luis ingresa en el mismo navegador con `prompt=login`; comprueba también el mismo mensaje para usuario inexistente y contraseña equivocada, en `tests/e2e/test_h1_keycloak.py`
-- [ ] T017 Anotar el resultado en `specs/005-h1-esqueleto-andante/research.md` (R5). Si Keycloak rechaza a Luis, H1-06 y H1-14 usan el plan B
+- [ ] T015 Script que crea las cuentas de `data-model.md` (Datos de ejemplo) con sus identificadores fijos y contraseñas generadas en un archivo que git ignora; Pedro queda desactivado y hay una cuenta más sin fila en el ERP. Comprueba que Keycloak respetó los identificadores; si no los acepta por su API, se cargan con la importación del realm. En `infra/keycloak/crear-cuentas.ps1`
+- [ ] T016 Prueba de cambio de persona (research R5): Ana ingresa, no cierra la sesión de Keycloak y Luis ingresa en el mismo navegador con `prompt=login`; mide también desde qué hora cuenta Keycloak las 12 h al reingresar, y comprueba el mismo mensaje para usuario inexistente y contraseña equivocada, en `tests/e2e/test_h1_keycloak.py`
+- [ ] T017 Anotar el resultado en `specs/005-h1-esqueleto-andante/research.md` (R5). Si Keycloak rechaza a Luis o conserva la hora de la sesión anterior, H1-06 y H1-14 usan el plan B
 
 ### H1-04 Reglas, errores y cadena final (base, `backend-implementer`)
 
@@ -84,13 +84,13 @@ description: "Tareas del esqueleto andante (H1, Sprints 1 y 2)"
 ### H1-05 Mis datos (base, `backend-implementer`)
 
 - [ ] T023 [P] Prueba `IdentitySchemaIT` de las restricciones de `data-model.md` en `test/identity/infrastructure/persistence/IdentitySchemaIT.java`
-- [ ] T024 [P] Pruebas de `GetMyProfile`: solo las sucursales propias y activas, en orden; sin sucursal; usuario desactivado o inexistente; cualquier permiso distinto de `self:view` se niega, en `test/identity/application/GetMyProfileTest.java`
+- [ ] T024 [P] Pruebas de `GetMyProfile`: solo las sucursales propias y activas, en orden; sin sucursal; usuario desactivado o inexistente; cualquier permiso distinto de los dos permisos base se niega, en `test/identity/application/GetMyProfileTest.java`
 - [ ] T025 Migración `resources/db/migration/identity/V1__identity_user_branch.sql` con `data-model.md` `app_user.id`, `app_user.keycloak_sub`, `app_user.display_name`, `app_user.status`, `app_user.created_at`, `app_user.updated_at`, `app_user.version`, `branch.id`, `branch.name`, `branch.status`, `branch.created_at`, `branch.updated_at`, `branch.version`, `user_branch.user_id`, `user_branch.branch_id` y `user_branch.assigned_at`
-- [ ] T026 Datos de ejemplo de `data-model.md`, con los mismos identificadores de `infra/keycloak/crear-cuentas.ps1`, en `resources/db/seed/h1/R__h1_datos_ejemplo.sql`; volver a cargarlos no pisa los cambios hechos a mano (H1-E5)
-- [ ] T027 Dominio `identity/domain/AppUser.java` e `identity/domain/Branch.java`; API `identity/api/AuthorizationContext.java` e `identity/api/IdentityPermissions.java` (`self:view`)
+- [ ] T026 Datos de ejemplo de `data-model.md`, con sus identificadores fijos, en `resources/db/seed/h1/R__h1_datos_ejemplo.sql`; volver a cargarlos no pisa los cambios hechos a mano (H1-E5)
+- [ ] T027 Dominio `identity/domain/AppUser.java` e `identity/domain/Branch.java`; API `identity/api/AuthorizationContext.java` e `identity/api/IdentityPermissions.java` (`self:view` y `session:close`)
 - [ ] T028 Caso de uso `identity/application/GetMyProfile.java` con sus puertos en `identity/application/port/`; persistencia en `identity/infrastructure/persistence/`; contexto desde el `sub` autenticado, leído de PostgreSQL en cada solicitud, y evaluador de permisos en `identity/infrastructure/security/`
-- [ ] T029 Controladores `identity/infrastructure/web/MeController.java` (`/api/me`) e `identity/infrastructure/web/MobileMeController.java` (`/mobile/me`) sobre las interfaces generadas, con `Cache-Control: no-store`; siguen negados hasta H1-06 y H1-07
-- [ ] T030 Prueba de contrato de ambas respuestas en `test/identity/infrastructure/web/MeContractTest.java`
+- [ ] T029 Prueba de contrato de ambas respuestas en `test/identity/infrastructure/web/MeContractTest.java`
+- [ ] T030 Controladores `identity/infrastructure/web/MeController.java` (`/api/me`) e `identity/infrastructure/web/MobileMeController.java` (`/mobile/me`) sobre las interfaces generadas, con `Cache-Control: no-store`; siguen negados hasta H1-06 y H1-07
 
 ### H1-09 Componentes de la web (web, `angular-implementer`)
 
@@ -120,24 +120,23 @@ description: "Tareas del esqueleto andante (H1, Sprints 1 y 2)"
 - [ ] T038 [P] [US1] Pruebas `H1_E13_…` (el cierre exige CSRF, invalida la sesión y devuelve la dirección de cierre de Keycloak; un usuario desactivado también puede cerrar), `H1_E16_…` (30 min sin uso responde `SESSION_EXPIRED`; sin cookie, `UNAUTHENTICATED`) y `H1_E23_…` (dos copias comparten la sesión; se lee una guardada por la versión anterior; con Keycloak apagado sigue valiendo) en `test/channels/webbff/WebSessionIT.java`
 - [ ] T039 [US1] Cadena de `/api/**`, `/oauth2/**` y `/login/oauth2/**` con CSRF y respuestas `401` sin redirección en `channels/webbff/WebSecurityConfig.java`; extremos de Keycloak configurados sin consultarlo al arrancar
 - [ ] T040 [US1] Sesión de 30 min con un principal propio que guarda solo el `sub`, más el `id_token`, y sin tokens de acceso ni de renovación (research R7) en `channels/webbff/WebSessionConfig.java` y `channels/webbff/WebPrincipal.java`
-- [ ] T041 [US1] Cierre de sesión `logoutWeb` en `channels/webbff/WebLogoutHandler.java`
+- [ ] T041 [US1] Cierre de sesión `logoutWeb` con el permiso base `session:close` en `channels/webbff/WebLogoutHandler.java`
 - [ ] T042 [US1] Si Keycloak no responde al iniciar el ingreso, o el ingreso falla o se cancela, volver a `/ingreso` con un código de error en lugar de una página en blanco (research R16), con su prueba, en `channels/webbff/LoginAvailabilityFilter.java` y `test/channels/webbff/LoginAvailabilityIT.java`
 
 ### H1-10 Inicio en la web (web, `angular-implementer`; navegador, `qa-engineer`)
 
-- [ ] T043 [P] [US1] Pruebas de navegador `H1-E1`, `H1-E2`, `H1-E3`, `H1-E4`, `H1-E6` y `H1-E13` (con «Atrás» y recarga), más servidor caído con «Reintentar» y servicio de ingreso caído, en `tests/e2e/test_h1_web.py`
+- [ ] T043 [P] [US1] Pruebas de navegador `H1-E1`, `H1-E2`, `H1-E3`, `H1-E4`, `H1-E6` y `H1-E13` (con «Atrás» y recarga), más servidor caído con «Reintentar», en `tests/e2e/test_h1_web.py`
 - [ ] T044 [P] [US1] Pruebas de componente de Inicio en `erp-admin/inicio/pages/inicio.page.spec.ts`
 - [ ] T045 [US1] Proxy de desarrollo de `/api`, `/oauth2` y `/login/oauth2` hacia el backend, con la dirección original reenviada, en `web/proxy.conf.json`
-- [ ] T046 [US1] Sesión en `web/libs/auth/`: `UNAUTHENTICATED` lleva al ingreso, la página se vuelve a comprobar al regresar con «Atrás», el cierre usa `endSessionUrl` y nada consulta en segundo plano
+- [ ] T046 [US1] Sesión en `web/libs/auth/`: `UNAUTHENTICATED` lleva al ingreso, la página se vuelve a comprobar al regresar con «Atrás», el cierre usa `endSessionUrl` y nada consulta en segundo plano. Hasta H1-11, `SESSION_EXPIRED`, `NO_ACCESS` y la ruta `/ingreso` muestran el estado de error de `ui` con un texto claro y un botón para volver a entrar
 - [ ] T047 [US1] Datos de Inicio en `erp-admin/inicio/data/` y pantalla con nombre, sucursales, aviso sin sucursal, carga, error y cierre de sesión en `erp-admin/inicio/ui/` y `erp-admin/inicio/pages/`
-- [ ] T048 [US1] Página `/ingreso` para el servicio de ingreso caído, con «Reintentar», en `erp-admin/ingreso/pages/ingreso.page.ts`
 
 ### H1-17 Página de ingreso (base, `angular-implementer`)
 
 Necesita aprobadas las vistas de ingreso. No bloquea el MVP: mientras tanto se usa la página estándar en español.
 
-- [ ] T049 [US1] Tema de Keycloak con los tokens v2 y la vista aprobada de `prototipos-v2/web/web-acceso.html`, sin «Olvidé mi contraseña», en `infra/keycloak/themes/techstore/`
-- [ ] T050 [US1] Prueba de navegador de la página: mismo mensaje en ambos errores (`H1-E3`), teclado, contraste y ancho de teléfono, en `tests/e2e/test_h1_pagina_ingreso.py`
+- [ ] T048 [US1] Tema de Keycloak con los tokens v2 y la vista aprobada de `prototipos-v2/web/web-acceso.html`, sin «Olvidé mi contraseña», en `infra/keycloak/themes/techstore/`
+- [ ] T049 [US1] Prueba de navegador de la página: mismo mensaje en ambos errores (`H1-E3`), teclado, contraste y ancho de teléfono, en `tests/e2e/test_h1_pagina_ingreso.py`
 
 **Checkpoint**: MVP. Ana y Luis ingresan en la web local y ven solo lo suyo.
 
@@ -153,27 +152,29 @@ Necesita aprobadas las vistas de ingreso. No bloquea el MVP: mientras tanto se u
 
 Sus pruebas cierran E18, E19 y E20 de US3: ADR-004 las exige desde la primera cadena.
 
-- [ ] T051 [P] [US2] Pruebas `H1_E18_…` con cada credencial rechazada de `quickstart.md` (Seguridad) y un token real de Keycloak que sí entra, en `test/channels/mobileapi/CredentialMatrixIT.java`
-- [ ] T052 [P] [US2] Pruebas `H1_E19_…` (Luis agrega identificadores de Ana o de Surco en ambos canales) y `H1_E20_…` (Pedro no ingresa; un usuario con sesión web o token pierde los datos al desactivarse; una cuenta sin fila en el ERP recibe `NO_ACCESS`) en `test/channels/OwnDataIT.java`
-- [ ] T053 [P] [US2] Prueba de que el servidor no arranca con el perfil `prod` sin la firma del dispositivo en `test/channels/mobileapi/DeviceSignatureGuardTest.java`
-- [ ] T054 [US2] Cadena de `/mobile/**` sin sesión ni cookies, con `aud` fijo en el código (ADR-004, control 1), en `channels/mobileapi/MobileSecurityConfig.java`, y bloqueo de arranque en `channels/mobileapi/DeviceSignatureGuard.java`
-- [ ] T055 [US2] Comando que desactiva una cuenta en `identity` y en Keycloak, en local o staging, en `tools/usuarios/desactivar-usuario.ps1`, con su uso en `infra/README.md`
+- [ ] T050 [P] [US2] Pruebas `H1_E18_…` con cada credencial rechazada de `quickstart.md` (Seguridad) y un token real de Keycloak que sí entra, en `test/channels/mobileapi/CredentialMatrixIT.java`
+- [ ] T051 [P] [US2] Pruebas `H1_E19_…` (Luis agrega identificadores de Ana o de Surco en ambos canales) y `H1_E20_…` (Pedro no ingresa; un usuario con sesión web o token pierde los datos al desactivarse; una cuenta sin fila en el ERP recibe `NO_ACCESS`) en `test/channels/OwnDataIT.java`
+- [ ] T052 [P] [US2] Prueba de que el servidor no arranca con el perfil `prod` sin la firma del dispositivo en `test/channels/mobileapi/DeviceSignatureGuardTest.java`
+- [ ] T053 [US2] Cadena de `/mobile/**` sin sesión ni cookies, con `aud` fijo en el código (ADR-004, control 1), en `channels/mobileapi/MobileSecurityConfig.java`, y bloqueo de arranque en `channels/mobileapi/DeviceSignatureGuard.java`
+- [ ] T054 [US2] Comando que desactiva una cuenta en `identity` y en Keycloak, que rechaza cualquier entorno distinto de local y staging (plan, Complexity Tracking), en `tools/usuarios/desactivar-usuario.ps1`, con su uso en `infra/README.md`
 
 ### H1-14 Ingreso en la app (app, `android-implementer`)
 
-- [ ] T056 [P] [US2] Pruebas `H1_E7_…`, `H1_E8_…`, `H1_E9_…` y `H1_E12_…`, más servicio de ingreso caído y cuenta sin acceso, en `mobile/feature/session/src/test/` y `mobile/feature/session/src/androidTest/`
-- [ ] T057 [US2] Modelos `MyProfile` y `SessionState` y puertos `SessionRepository` y `ProfileRepository` en `mobile/core/domain/src/main/kotlin/com/techstore/core/domain/session/`
-- [ ] T058 [US2] Ingreso con AppAuth en el navegador del sistema (PKCE y `prompt=login`) y renovación del token de una en una en `mobile/core/network/src/main/kotlin/com/techstore/core/network/auth/`
-- [ ] T059 [US2] Tokens cifrados con Android Keystore en `mobile/core/security/src/main/kotlin/com/techstore/core/security/TokenStore.kt` y repositorios en `mobile/core/data/src/main/kotlin/com/techstore/core/data/session/`
-- [ ] T060 [US2] Pantallas de ingreso e Inicio (nombre, sucursales, sin sucursal, sin acceso, carga y error) en `mobile/feature/session/src/main/kotlin/com/techstore/feature/session/`
-- [ ] T061 [US2] Guía para usar la app contra el servidor local con `adb reverse` en `mobile/README.md`
+Necesita aprobadas las vistas de ingreso de `prototipos-v2/app/app-acceso.html`.
+
+- [ ] T055 [P] [US2] Pruebas `H1_E7_…`, `H1_E8_…`, `H1_E9_…` y `H1_E12_…`, más servicio de ingreso caído y cuenta sin acceso, en `mobile/feature/session/src/test/` y `mobile/feature/session/src/androidTest/`
+- [ ] T056 [US2] Modelos `MyProfile` y `SessionState` y puertos `SessionRepository` y `ProfileRepository` en `mobile/core/domain/src/main/kotlin/com/techstore/core/domain/session/`
+- [ ] T057 [US2] Ingreso con AppAuth en el navegador del sistema (PKCE y `prompt=login`) y renovación del token de una en una en `mobile/core/network/src/main/kotlin/com/techstore/core/network/auth/`
+- [ ] T058 [US2] Tokens cifrados con Android Keystore en `mobile/core/security/src/main/kotlin/com/techstore/core/security/TokenStore.kt` y repositorios en `mobile/core/data/src/main/kotlin/com/techstore/core/data/session/`
+- [ ] T059 [US2] Pantallas de ingreso e Inicio (nombre, sucursales, sin sucursal, sin acceso, carga y error) en `mobile/feature/session/src/main/kotlin/com/techstore/feature/session/`
+- [ ] T060 [US2] Guía para usar la app contra el servidor local con `adb reverse` en `mobile/README.md`
 
 ### H1-15 Datos sin conexión (app, `android-implementer`)
 
-- [ ] T062 [P] [US2] Pruebas `H1_E10_…` (datos, hora de Lima aunque el equipo use otra zona y aviso), `H1_E11_…` (se actualiza solo) y servidor caído con datos guardados en `mobile/core/data/src/test/` y `mobile/feature/session/src/androidTest/`
-- [ ] T063 [P] [US2] Prueba de que el archivo de la base no se puede leer sin su clave en `mobile/core/database/src/androidTest/`
-- [ ] T064 [US2] Base cifrada con `data-model.md` `ProfileEntity.sub`, `ProfileEntity.userId`, `ProfileEntity.displayName`, `ProfileEntity.updatedAt`, `BranchEntity.id` y `BranchEntity.name` en `mobile/core/database/src/main/kotlin/com/techstore/core/database/`, y su clave en `mobile/core/security/src/main/kotlin/com/techstore/core/security/DatabaseKeyStore.kt`
-- [ ] T065 [US2] Inicio lee siempre de Room y se actualiza al volver la conexión, en `mobile/core/data/src/main/kotlin/com/techstore/core/data/profile/`
+- [ ] T061 [P] [US2] Pruebas `H1_E10_…` (datos, hora de Lima aunque el equipo use otra zona y aviso), `H1_E11_…` (se actualiza solo) y servidor caído con datos guardados en `mobile/core/data/src/test/` y `mobile/feature/session/src/androidTest/`
+- [ ] T062 [P] [US2] Prueba de que el archivo de la base no se puede leer sin su clave en `mobile/core/database/src/androidTest/`
+- [ ] T063 [US2] Base cifrada con `data-model.md` `ProfileEntity.sub`, `ProfileEntity.userId`, `ProfileEntity.displayName`, `ProfileEntity.updatedAt`, `BranchEntity.id` y `BranchEntity.name` en `mobile/core/database/src/main/kotlin/com/techstore/core/database/`, y su clave en `mobile/core/security/src/main/kotlin/com/techstore/core/security/DatabaseKeyStore.kt`
+- [ ] T064 [US2] Inicio lee siempre de Room y se actualiza al volver la conexión, en `mobile/core/data/src/main/kotlin/com/techstore/core/data/profile/`
 
 **Checkpoint**: la app muestra lo mismo que la web, con y sin conexión.
 
@@ -187,14 +188,15 @@ Sus pruebas cierran E18, E19 y E20 de US3: ADR-004 las exige desde la primera ca
 
 ### H1-11 Avisos de sesión en la web (web, `angular-implementer`; navegador, `qa-engineer`)
 
-Necesita aprobadas las vistas `vencida` y `sin-acceso` de `prototipos-v2/web/web-acceso.html`.
+Necesita aprobadas las vistas `sesion-vencida`, `cuenta-sin-acceso` e `ingreso-caido` de `prototipos-v2/web/web-acceso.html`.
 
-- [ ] T066 [P] [US3] Pruebas de navegador `H1-E16` y sin acceso (cuenta desactivada y cuenta sin fila en el ERP) en `tests/e2e/test_h1_avisos_sesion.py`
-- [ ] T067 [US3] Páginas de sesión vencida y sin acceso, ambas con salida a ingresar con otra cuenta, en `erp-admin/sesion/pages/`, y su enlace con `SESSION_EXPIRED` y `NO_ACCESS` en `web/libs/auth/`
+- [ ] T065 [P] [US3] Pruebas de navegador `H1-E16`, cuenta sin acceso (desactivada y sin fila en el ERP) y servicio de ingreso caído en `tests/e2e/test_h1_avisos_sesion.py`
+- [ ] T066 [US3] Páginas de sesión vencida y cuenta sin acceso, ambas con salida a ingresar con otra cuenta, en `erp-admin/sesion/pages/`, y su enlace con `SESSION_EXPIRED` y `NO_ACCESS` en `web/libs/auth/`
+- [ ] T067 [US3] Página `/ingreso` con la vista `ingreso-caido` para el servicio de ingreso caído, con «Reintentar», en `erp-admin/ingreso/pages/ingreso.page.ts`
 
 ### H1-16 Cierre de sesión en la app (app, `android-implementer`)
 
-- [ ] T068 [P] [US3] Pruebas `H1_E17_…` de la regla de 12 h (research R10): con y sin conexión, reloj atrasado, reloj adelantado y equipo reiniciado, en `mobile/core/domain/src/test/kotlin/com/techstore/core/domain/session/SessionLimitTest.kt`
+- [ ] T068 [P] [US3] Pruebas `H1_E17_…` de la regla de 12 h (research R10): con y sin conexión, reloj atrasado, ajuste menor de 5 min, reloj adelantado y equipo reiniciado, con el límite aceptado en la spec, en `mobile/core/domain/src/test/kotlin/com/techstore/core/domain/session/SessionLimitTest.kt`
 - [ ] T069 [P] [US3] Pruebas `H1_E14_…` y `H1_E15_…` (no queda base, token ni clave), cambio de persona y borrado con `NO_ACCESS` en `mobile/core/data/src/androidTest/`
 - [ ] T070 [US3] Regla `SessionLimit` en `mobile/core/domain/src/main/kotlin/com/techstore/core/domain/session/SessionLimit.kt` y marcas de la sesión cifradas en `mobile/core/security/src/main/kotlin/com/techstore/core/security/SessionClockStore.kt`; se revisa al abrir, al volver a la app y mientras está en pantalla
 - [ ] T071 [US3] Borrado y ocultamiento según la tabla de `data-model.md` (App) en `mobile/core/data/src/main/kotlin/com/techstore/core/data/session/`; cierre en Keycloak con `id_token_hint` si hay conexión
@@ -214,39 +216,43 @@ H1-18 no espera a US1: empieza al cerrar H1-04.
 
 ### H1-18 Verificaciones de la base (base, `devops-agent`)
 
-- [ ] T073 [US4] Verificación de cada PR con un único resultado `verificar`: `gradlew test` con las pruebas de arquitectura, lint y ejemplos del contrato, índice de documentos, dependencias vulnerables y búsqueda de secretos, en `.github/workflows/verificar.yml`; permisos mínimos y acciones fijadas por SHA
+- [ ] T073 [US4] Verificación de cada PR con un único resultado `verificar`: `gradlew check` con las pruebas de arquitectura y las puertas de RNF-24, lint y ejemplos del contrato, índice de documentos, dependencias vulnerables y búsqueda de secretos, en `.github/workflows/verificar.yml`; permisos mínimos y acciones fijadas por SHA
 - [ ] T074 [P] [US4] Imagen del servidor sin usuario root y con `/health` en `backend/Dockerfile`
 
 ### H1-19 Verificaciones de web y app (web y app, `devops-agent`)
 
 Necesita GitHub Pro o Team y la cuenta aparte para los PR de agentes.
 
-- [ ] T075 [P] [US4] Verificación de la web (lint, pruebas, build, cliente generado sin diferencias, dependencias y secretos) en `web/.github/workflows/verificar.yml`
-- [ ] T076 [P] [US4] Verificación de la app (`testDebugUnitTest`, ktlint, detekt, límites de módulos, dependencias y secretos) en `mobile/.github/workflows/verificar.yml`
-- [ ] T077 [US4] Proteger `main` en los tres repositorios (resultado `verificar` y una aprobación, sin excepciones) con la confirmación de una persona, y documentarlo en `infra/README.md`
-- [ ] T078 [US4] Demostrar `H1-E22` con tres PR de prueba que no se pueden integrar (prueba rota, límite violado y secreto falso); cerrarlos y dejar sus enlaces en `specs/005-h1-esqueleto-andante/quickstart.md`
+- [ ] T075 [US4] Prueba `H1-E22` que abre tres PR de prueba (prueba rota, límite violado y secreto falso), comprueba que GitHub no deja integrarlos, los cierra y borra sus ramas, en `tests/e2e/test_h1_publicacion.py`; la lanza una persona, porque escribe en GitHub
+- [ ] T076 [P] [US4] Verificación de la web (lint con las puertas de RNF-24, pruebas, build, cliente generado sin diferencias, dependencias y secretos) en `web/.github/workflows/verificar.yml`
+- [ ] T077 [P] [US4] Verificación de la app (`testDebugUnitTest`, ktlint, detekt, Android Lint, duplicación, cobertura, pruebas `androidTest` en un emulador con Android 10, límites de módulos, dependencias y secretos) en `mobile/.github/workflows/verificar.yml`
+- [ ] T078 [US4] Proteger `main` en los tres repositorios (resultado `verificar` y una aprobación, sin excepciones) con la confirmación de una persona, y documentarlo en `infra/README.md`
+- [ ] T079 [US4] Ejecutar la prueba `H1-E22` de `tests/e2e/test_h1_publicacion.py` y dejar los enlaces de los PR en `specs/005-h1-esqueleto-andante/quickstart.md`
 
 ### H1-20 Servicios de staging (base, `devops-agent`)
 
 Necesita el VPS asegurado y el dominio.
 
-- [ ] T079 [US4] Medir la memoria del VPS con sus servicios actuales y estimar la de staging en `infra/README.md`; si no alcanza, detenerse y avisar para ampliarlo (research R14)
-- [ ] T080 [US4] PostgreSQL, MongoDB y Keycloak de staging, sin puertos públicos salvo Keycloak por Traefik, secretos en Dokploy y cuentas ficticias creadas con `infra/keycloak/crear-cuentas.ps1`, en `infra/dokploy/servicios.yml`
-- [ ] T081 [US4] Rutas de research R4, HTTPS, límite de peticiones y WAF en solo detección (ADR-018) en `infra/dokploy/traefik/`; la consola de administración de Keycloak solo por Tailscale
-- [ ] T082 [US4] Registros sin datos personales: Traefik sin parámetros de la dirección ni cabeceras, WAF sin cuerpos y Keycloak sin usuarios en sus eventos de consola, en `infra/dokploy/traefik/` e `infra/keycloak/realm-techstore.json`
+- [ ] T080 [US4] Medir la memoria del VPS con sus servicios actuales y estimar la de staging en `infra/README.md`; si no alcanza, detenerse y avisar para ampliarlo (research R14)
+- [ ] T081 [US4] PostgreSQL, MongoDB y Keycloak de staging, sin puertos públicos salvo Keycloak por Traefik, secretos en Dokploy y cuentas ficticias creadas con `infra/keycloak/crear-cuentas.ps1`, en `infra/dokploy/servicios.yml`
+- [ ] T082 [US4] Rutas de research R4, HTTPS, límite de peticiones y WAF en solo detección (ADR-018) en `infra/dokploy/traefik/`; la consola de administración de Keycloak solo por Tailscale
+- [ ] T083 [US4] Registros sin datos personales: Traefik sin parámetros de la dirección ni cabeceras, WAF sin cuerpos y Keycloak sin usuarios en sus eventos de consola, en `infra/dokploy/traefik/` e `infra/keycloak/realm-techstore.json`
 
 ### H1-21 Publicar el servidor (base, `devops-agent`)
 
-- [ ] T083 [US4] Dos copias del servidor, con la nueva en marcha antes de detener la anterior, `/health` y vuelta atrás automática, en `infra/dokploy/backend.yml`
-- [ ] T084 [US4] Al integrar en `main`: construir, subir a `ghcr.io`, publicar por digest a través de Tailscale, confirmar la versión en marcha y avisar a Slack si salió bien o mal, en `.github/workflows/publicar.yml`
-- [ ] T085 [US4] Demostrar `H1-E24` con una versión que no arranca y dejar el resultado en `specs/005-h1-esqueleto-andante/quickstart.md`
+- [ ] T084 [US4] Prueba `H1-E24` que publica en staging una imagen que no arranca y comprueba que sigue el digest anterior, que la web responde y que salió el aviso, en `tests/e2e/test_h1_publicacion.py`
+- [ ] T085 [US4] Dos copias del servidor, con la nueva en marcha antes de detener la anterior, `/health` y vuelta atrás automática, en `infra/dokploy/backend.yml`
+- [ ] T086 [US4] Al integrar en `main`: construir, subir a `ghcr.io`, publicar por digest a través de Tailscale, confirmar la versión en marcha y avisar a Slack si salió bien o mal, en `.github/workflows/publicar.yml`
+- [ ] T087 [US4] Ejecutar la prueba `H1-E24` de `tests/e2e/test_h1_publicacion.py` y dejar el resultado en `specs/005-h1-esqueleto-andante/quickstart.md`
 
 ### H1-22 Publicar la web y la app (web y app, `devops-agent`)
 
-- [ ] T086 [P] [US4] Imagen de la web con sus cabeceras de seguridad, `index.html` sin caché y publicación con aviso a Slack en `web/Dockerfile`, `web/nginx.conf` y `web/.github/workflows/publicar.yml`
-- [ ] T087 [P] [US4] Instalable de prueba de la variante `staging`, firmado con una clave guardada en GitHub, y aviso a Slack en `mobile/.github/workflows/publicar.yml`
 - [ ] T088 [US4] Prueba `H1-E23`: Ana sigue en la web mientras se detiene una copia y mientras se publica una versión, en `tests/e2e/test_h1_staging.py`
-- [ ] T089 [US4] Demostrar `H1-E21` con un cambio visible en la web y otro en el servidor, y dejar los tiempos en `specs/005-h1-esqueleto-andante/quickstart.md`
+- [ ] T089 [US4] Prueba `H1-E21` que toma un PR integrado, comprueba su aprobación y sus verificaciones, y mide el tiempo hasta que su versión está en staging y sale el aviso (15 min como máximo), para la web y el servidor, en `tests/e2e/test_h1_publicacion.py`
+- [ ] T090 [P] [US4] Imagen de la web con sus cabeceras de seguridad, `index.html` sin caché y publicación con aviso a Slack en `web/Dockerfile`, `web/nginx.conf` y `web/.github/workflows/publicar.yml`
+- [ ] T091 [P] [US4] Instalable de prueba de la variante `staging`, firmado con una clave guardada en GitHub, y aviso a Slack en `mobile/.github/workflows/publicar.yml`
+- [ ] T092 [US4] Pruebas de navegador contra staging después de cada publicación del servidor o la web, con aviso a Slack si fallan, en `.github/workflows/e2e-staging.yml`; sin las que escriben en GitHub o detienen copias
+- [ ] T093 [US4] Ejecutar las pruebas `H1-E21` y `H1-E23` con un cambio visible en la web y otro en el servidor, y dejar los tiempos en `specs/005-h1-esqueleto-andante/quickstart.md`
 
 **Checkpoint**: un cambio aprobado llega a staging sin pasos manuales.
 
@@ -256,12 +262,13 @@ Necesita el VPS asegurado y el dominio.
 
 **Purpose**: H1-23, aceptación en staging (base, `qa-engineer`).
 
-- [ ] T090 [P] Pruebas `H1-E5` (el nombre nuevo de Miraflores se ve al recargar) y `H1-E25` (con el código de un error se encuentra su registro, sin datos personales) en `tests/e2e/test_h1_staging.py`
-- [ ] T091 [P] Medir SC-002 con 100 ingresos por canal en `tests/e2e/medir_ingresos.py`, con el límite de peticiones ajustado solo para esa medición
-- [ ] T092 [P] Verificar que los 25 escenarios tienen una prueba o demostración que los cita en los tres repositorios (SC-007) en `tools/docs/verificar_escenarios.py`
-- [ ] T093 Una persona levanta el sistema completo en menos de 30 minutos con la guía de `infra/README.md`, `web/README.md` y `mobile/README.md` (SC-006, FR-016)
-- [ ] T094 Ejecutar `specs/005-h1-esqueleto-andante/quickstart.md` completo en staging y anotar ahí SC-001 a SC-007, con 5 publicaciones seguidas (SC-004) y 5 pruebas de continuidad (SC-005)
-- [ ] T095 Actualizar `CHANGELOG.md` y `docs/02-diseno-sistema.md` si algo cambió, regenerar `docs/indice-spec.md` y avisar a `#techstore-avisos`
+- [ ] T094 [P] Pruebas `H1-E5` (el nombre nuevo de Miraflores se ve al recargar) y `H1-E25` (con el código de un error se encuentra su registro, sin datos personales) en `tests/e2e/test_h1_staging.py`
+- [ ] T095 [P] Medir SC-002 con 100 ingresos por canal: la web en `tests/e2e/medir_ingresos.py` y la app con UI Automator en `mobile/app/src/androidTest/kotlin/com/techstore/app/LoginTimeTest.kt`, con el límite de peticiones ajustado solo para esa medición
+- [ ] T096 [P] Verificar que los 25 escenarios tienen una prueba automática que los cita en los tres repositorios (SC-007) en `tools/docs/verificar_escenarios.py`
+- [ ] T097 [P] Correr las pruebas web en las dos últimas versiones de Chrome, Edge y Firefox (RNF-14) en `tests/e2e/conftest.py`
+- [ ] T098 Una persona levanta el sistema completo en menos de 30 minutos con la guía de `infra/README.md`, `web/README.md` y `mobile/README.md` (SC-006, FR-016)
+- [ ] T099 Ejecutar `specs/005-h1-esqueleto-andante/quickstart.md` completo en staging y anotar ahí SC-001 a SC-007, con 5 publicaciones seguidas (SC-004) y 5 pruebas de continuidad (SC-005)
+- [ ] T100 Actualizar `CHANGELOG.md` y `docs/02-diseno-sistema.md` si algo cambió, regenerar `docs/indice-spec.md` y avisar a `#techstore-avisos`
 
 ---
 

@@ -56,15 +56,24 @@ Fuera de Room, cifrados con Keystore: tokens, clave de la base y marcas de la se
 |---|---|---|
 | Cierra sesión, con o sin red | Se borran | Ingresar |
 | Recibe `NO_ACCESS` | Se borran | Aviso sin acceso |
-| Pasan 12 h, el reloj retrocede o Keycloak rechaza la renovación | Se ocultan | Ingresar; si entra otra persona, se borran antes de mostrar nada |
+| Pasan 12 h, el reloj retrocede más de 5 min o Keycloak rechaza la renovación | Se ocultan | Ingresar; si entra otra persona, se borran antes de mostrar nada |
 
 ## Datos de ejemplo (`db/seed/h1`)
 
-| Usuario | Estado | Sucursales |
-|---|---|---|
-| Ana Torres | ACTIVO | Miraflores, San Isidro |
-| Luis Rojas | ACTIVO | Miraflores |
-| Rocío Salinas | ACTIVO | ninguna |
-| Pedro Díaz | INACTIVO | Miraflores |
+Identificadores fijos: `01940000-0000-7000-8000-000000000` más el final de la tabla. H1-03 y H1-05 los toman de aquí.
 
-Sucursales activas: Miraflores, San Isidro y Surco (sin asignar). Las pruebas crean aparte una sucursal `INACTIVO` y una cuenta de Keycloak sin fila en el ERP.
+| Usuario | Estado | Sucursales | `id` | `keycloak_sub` |
+|---|---|---|---|---|
+| Ana Torres | ACTIVO | Miraflores, San Isidro | `001` | `201` |
+| Luis Rojas | ACTIVO | Miraflores | `002` | `202` |
+| Rocío Salinas | ACTIVO | ninguna | `003` | `203` |
+| Pedro Díaz | INACTIVO | Miraflores | `004` | `204` |
+| Cuenta solo en Keycloak | – | – | – | `205` |
+
+| Sucursal | `id` |
+|---|---|
+| Miraflores | `101` |
+| San Isidro | `102` |
+| Surco | `103` |
+
+Las tres están activas y Surco no es de nadie. Las pruebas crean aparte una sucursal `INACTIVO`.

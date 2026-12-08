@@ -22,9 +22,9 @@ paths:
       operationId: logoutWeb
       summary: Cierra la sesión web y devuelve la dirección que cierra la de Keycloak (FR-006, H1-E13).
       description: >
-        Solo exige la sesión y el token CSRF, sin permiso, para que un usuario desactivado
-        también pueda cerrarla. La atiende la cadena de seguridad, no un caso de uso.
-      x-permission: none
+        session:close es un permiso base de toda sesión autenticada, también la de un usuario
+        desactivado. Exige el token CSRF. La atiende la cadena de seguridad, no un caso de uso.
+      x-permission: session:close
       security: [{ webSession: [], csrf: [] }]
       responses:
         '200':

@@ -37,19 +37,19 @@ Las decisiones están en [research.md](research.md) (R1 a R17).
 
 ## Constitution Check
 
-*Revisado antes de la investigación y después del diseño: pasa, con dos excepciones temporales en el principio VI.*
+*Revisado antes de la investigación y después del diseño: pasa, con excepciones en los principios II y VI, justificadas en Complexity Tracking.*
 
 | Principio | Cumple | Cómo |
 |---|---|---|
 | I. Especificación primero | Sí | Spec aprobada. Las historias no agregan comportamiento; H1-01 tiene además su spec 006, por aprobar |
-| II. Contrato primero | Sí | H1-02 lleva [contracts/me.yaml](contracts/me.yaml) a `contracts/openapi/` antes del código |
+| II. Contrato primero | Con excepción | H1-02 lleva [contracts/me.yaml](contracts/me.yaml) a `contracts/openapi/` antes del código. `/health` y las rutas de ingreso quedan fuera: ver Complexity Tracking |
 | III. Módulos con límites | Sí | `identity` no conoce `channels`; capas de `docs/02` §2.2 y orden de §2.1, con pruebas desde H1-04 |
-| IV. Pruebas primero | Sí | Los 25 escenarios llevan prueba |
+| IV. Pruebas primero | Sí | Los 25 escenarios llevan prueba automática, también los de publicación (E21 a E24) |
 | V. Negocio peruano | Sí | Horas en America/Lima. Sin dinero ni comprobantes en H1 |
 | VI. Seguridad y auditoría | Con excepciones | `self:view` en la capa de aplicación y cadenas de ADR-004. Sin firma del dispositivo ni auditoría: ver Complexity Tracking |
 | VII. Offline primero | Sí | La app lee de Room. En H1 no escribe operaciones |
 | VIII. Simplicidad | Sí | Sin perfiles, caché de permisos, sincronización ni observabilidad completa |
-| IX. Componentes | Sí | `ui` y `:core:designsystem` con tokens v2; la página de Keycloak usa solo los tokens |
+| IX. Componentes | Sí | Puertas de RNF-24 en el CI. `ui` y `:core:designsystem` con tokens v2; la página de Keycloak usa solo los tokens |
 
 ## Project Structure
 
@@ -116,7 +116,7 @@ Cada historia lleva un PR por repositorio que toca. Todas se implementan contra 
 | 08 `h1-08-esqueleto-web` | Proyecto Angular con lint de límites y cliente generado | web | `angular-implementer` | 02 | – | S |
 | 09 `h1-09-componentes-web` | Tokens v2, menú lateral, botón y estados en Storybook | web | `angular-implementer` | 08 | – | M |
 | 10 `h1-10-inicio-web` | Inicio, cierre de sesión y error con «Reintentar» | web, E2E en base | `angular-implementer`, `qa-engineer` | 06, 09 | E1, E2, E3, E4, E6, E13 | M |
-| 11 `h1-11-avisos-sesion-web` | Avisos de sesión vencida y sin acceso | web, E2E en base | `angular-implementer`, `qa-engineer` | 10 | E16 | S |
+| 11 `h1-11-avisos-sesion-web` | Avisos de sesión vencida, cuenta sin acceso y servicio de ingreso caído | web, E2E en base | `angular-implementer`, `qa-engineer` | 10 | E16 | S |
 | 12 `h1-12-esqueleto-app` | Proyecto Android con `:core:domain`, límites de Gradle y cliente generado | app | `android-implementer` | 02 | – | M |
 | 13 `h1-13-componentes-app` | Tema v2, botón y estados | app | `android-implementer` | 12 | – | M |
 | 14 `h1-14-ingreso-app` | Ingreso e Inicio en la app | app | `android-implementer` | 03, 07, 13 | E7, E8, E9, E12 | M |
@@ -163,12 +163,12 @@ Las fechas son estimadas, contando hacia atrás desde el 29/01/2027.
 |---|---|---|
 | Integrar los PR de arquitectura (ADR-001) | 04, 08 y 12 | Antes de empezar |
 | Aprobar la spec 006 | 01 | Antes de empezar |
+| Aprobar las vistas de ingreso de `web-acceso.html` y `app-acceso.html` | 11, 14 (y con ella 15 y 16) y 17 | 08/01, antes de empezar 14 |
 | GitHub Pro o Team y una cuenta aparte para los PR de agentes (R13) | 19 (E22) | 08/01 |
 | VPS asegurado y con memoria suficiente (R14) | 20 a 22 | 13/01 |
 | Dominio propio para staging (R4) | 20 a 22 | 13/01 |
-| Aprobar las vistas de ingreso | 11 y 17 | 18/01 |
 
-Integrada la arquitectura y aprobada la spec 006, 15 historias avanzan sin nada externo: 01 a 10 y 12 a 16.
+Integrada la arquitectura y aprobada la spec 006, 12 historias avanzan sin nada más: 01 a 10, 12 y 13.
 
 ## Riesgos
 
@@ -185,3 +185,5 @@ Integrada la arquitectura y aprobada la spec 006, 15 historias avanzan sin nada 
 |-----------|------------|-------------------------------------|
 | `/mobile/**` sin firma del dispositivo (ADR-004, principio VI) | El registro de dispositivos llega en el Sprint 3; la spec lo acepta solo en local y staging | Adelantarlo alarga el camino más largo. El servidor no arranca con el perfil `prod` mientras falte la firma (R9) |
 | Ingresos sin auditoría (principio VI) | `audit` llega después de H1 | Una auditoría provisional habría que migrarla. H1 solo usa cuentas ficticias |
+| Desactivar una cuenta sin auditoría (principio VI) | H1-E20 necesita desactivar cuentas antes de que exista `audit`, que la spec deja fuera de H1 | El comando rechaza cualquier entorno que no sea local o staging y se retira cuando CU-19 traiga la pantalla |
+| `/health` y las rutas de ingreso fuera de `contracts/` (principio II) | Las define Spring y las fija ADR-004; ningún cliente generado las usa | Describirlas en OpenAPI no agrega ninguna garantía: las cubren `DefaultDenyIT` y `WebLoginIT` |

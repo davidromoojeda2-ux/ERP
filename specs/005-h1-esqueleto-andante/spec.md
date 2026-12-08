@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-07
 
-**Status**: Aprobada por la persona responsable del proyecto el 2026-12-07, con los cuatro supuestos numerados de Assumptions.
+**Status**: Aprobada por la persona responsable del proyecto el 2026-12-07, con los cuatro supuestos numerados de Assumptions. Corrección aprobada el 2026-12-08: límite del reloj tras reiniciar el equipo sin conexión (Edge Cases).
 
 **Input**: User description: "Hito H1 (docs/01 §7.3, Sprints 1 y 2, docs/03 §7): un usuario inicia sesión en la web y en la app y ve datos desde la API en staging."
 
@@ -99,7 +99,7 @@ El equipo integra un cambio aprobado y lo ve en staging sin pasos manuales en el
 - El servicio de ingreso no responde: no se puede ingresar y la pantalla lo dice; quien ya tiene sesión en la web sigue trabajando.
 - Una persona existe en el servicio de ingreso, pero no en el ERP: ve "Sin acceso" y ningún dato.
 - Otra persona ingresa en el mismo equipo Android: nunca ve los datos guardados de la anterior.
-- Se atrasa el reloj del equipo Android: eso no alarga las 12 horas de sesión.
+- Se atrasa el reloj del equipo Android: eso no alarga las 12 horas de sesión. Límite aceptado en H1: si además se reinicia sin conexión, el tiempo que estuvo apagado puede no contarse. Se revisa antes de vender sin conexión (Sprint 12).
 - Una sucursal desactivada no aparece en Inicio.
 - Las horas se muestran en la zona America/Lima aunque el equipo tenga otra.
 

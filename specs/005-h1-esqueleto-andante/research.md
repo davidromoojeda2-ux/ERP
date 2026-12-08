@@ -13,9 +13,9 @@ Formato: decisión, por qué y alternativas. Versiones consultadas el 2026-12-08
 - **Alternativa:** un módulo `organization`. No tiene reglas propias todavía.
 
 ## R3. Permiso base y usuario desactivado
-- **Decisión:** `GetMyProfile` exige `self:view`, constante de `IdentityPermissions`. Lo tiene todo usuario activo; cualquier otro permiso se niega. El estado se lee de PostgreSQL en cada solicitud, sin caché, así que el corte ocurre en la siguiente (FR-009).
+- **Decisión:** `GetMyProfile` exige `self:view`, constante de `IdentityPermissions`. Lo tiene todo usuario activo. `session:close` lo tiene toda sesión autenticada, también la de un usuario desactivado. Cualquier otro permiso se niega. El estado se lee de PostgreSQL en cada solicitud, sin caché, así que el corte ocurre en la siguiente (FR-009).
 - **Sin identificadores del cliente:** las operaciones no reciben usuario ni sucursal; todo sale del `sub` autenticado (FR-004, H1-E19).
-- **Desactivar en H1:** un comando documentado cambia el estado en `identity` y en Keycloak. Hacerlo solo en Keycloak no corta una sesión web abierta.
+- **Desactivar en H1:** un comando documentado cambia el estado en `identity` y en Keycloak. Solo funciona en local y staging, con cuentas ficticias, porque aún no hay auditoría. Hacerlo solo en Keycloak no corta una sesión web abierta.
 - **Alternativa:** la caché de permisos. Llega con los perfiles; hoy es una lectura por clave.
 
 ## R4. Un solo sitio para la web y Keycloak
@@ -27,7 +27,8 @@ Formato: decisión, por qué y alternativas. Versiones consultadas el 2026-12-08
 - **Decisión:** la web y la app piden `prompt=login` en cada ingreso. Al cerrar sesión con conexión se cierra también la sesión de Keycloak con `id_token_hint`.
 - **Por qué:** la sesión de Keycloak dura 12 h. Sin esto, tras vencer la web (H1-E16) o cerrar la app sin red (H1-E15) se entraría sin contraseña.
 - **Riesgo:** hay reportes de 2018 y 2019 de que Keycloak rechaza a otra persona si el navegador conserva una sesión anterior ("already authenticated as different user"). H1-03 lo prueba con Ana y Luis en la versión elegida.
-- **Plan B:** abrir el cierre de sesión de Keycloak antes de mostrar el ingreso, con una confirmación.
+- **Por comprobar también en H1-03:** al reingresar con una sesión anterior abierta, Keycloak podría conservar su hora de inicio y cortar la app antes de 12 h (H1-E9).
+- **Plan B para ambos:** abrir el cierre de sesión de Keycloak antes de mostrar el ingreso, con una confirmación.
 - Fuente: [foro de Keycloak](https://forum.keycloak.org/t/reauthentication-with-prompt/3616).
 
 ## R6. Duración de las sesiones
@@ -50,8 +51,8 @@ Formato: decisión, por qué y alternativas. Versiones consultadas el 2026-12-08
 - **CSRF:** cookie `XSRF-TOKEN` y cabecera `X-XSRF-TOKEN`, que Angular maneja solo. El cierre de sesión la exige.
 
 ## R10. Doce horas en la app sin confiar en el reloj
-- **Decisión:** al ingresar se guardan la hora del ingreso, el contador desde el arranque (`elapsedRealtime`), el número de arranque y la última hora vista. La regla vive en `:core:domain` y toma el mayor tiempo transcurrido entre ambos relojes. Si la hora actual es anterior a la última vista, pide ingresar.
-- **Límite conocido:** tras reiniciar el equipo sin red, atrasar el reloj justo hasta la última hora vista oculta el tiempo que estuvo apagado. Con conexión lo corta Keycloak. `security-reviewer` lo evalúa en H1-16.
+- **Decisión:** al ingresar se guardan la hora del ingreso, el contador desde el arranque (`elapsedRealtime`), el número de arranque y la última hora vista. La regla vive en `:core:domain` y toma el mayor tiempo transcurrido entre ambos relojes. Si la hora actual es más de 5 min anterior a la última vista, pide ingresar; los ajustes menores de la red no cuentan.
+- **Límite conocido:** tras reiniciar el equipo sin red, atrasar el reloj justo hasta la última hora vista oculta el tiempo que estuvo apagado. Con conexión lo corta Keycloak. Aceptado en la spec el 2026-12-08: solo quedan visibles el nombre y las sucursales ya guardados. Se revisa antes del Sprint 12.
 - **Alternativa:** pedir ingreso tras cada reinicio sin red. Deja sin datos a quien reinicia el equipo durante un corte.
 
 ## R11. Datos guardados en la app
@@ -62,7 +63,7 @@ Formato: decisión, por qué y alternativas. Versiones consultadas el 2026-12-08
 - **Decisión:** el realm se versiona sin usuarios ni secretos. Un script crea las cuatro cuentas con identificadores fijos y contraseñas generadas, que guarda fuera de git. Las filas de `identity` usan los mismos identificadores y se cargan desde `db/seed/h1`, carpeta que Flyway solo lee con los perfiles `local` y `staging`.
 
 ## R13. Verificaciones y protección de `main`
-- **Decisión:** GitHub Actions corre compilación, pruebas, arquitectura, lint, contrato, dependencias y búsqueda de secretos.
+- **Decisión:** GitHub Actions corre en cada PR las pruebas, la arquitectura, las puertas de RNF-24, el contrato, las dependencias y la búsqueda de secretos. Las pruebas de Android corren en un emulador en cada PR; las de navegador, después de cada publicación en staging.
 - **Comprobado:** la API de GitHub responde `403` al consultar la protección de `main` del repositorio base, porque es privado y su plan no la incluye. **Con el plan actual, H1-E22 no se puede cumplir.** GitHub ofrece estas reglas en repositorios privados desde Pro ([documentación](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets)).
 - **Dos cuentas:** quien abre un PR no puede aprobarlo. Los PR de los agentes deben salir de otra cuenta para que la persona los apruebe.
 - **Alternativa descartada:** repositorio público. Expone el diseño y la seguridad del ERP.
