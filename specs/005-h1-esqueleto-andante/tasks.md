@@ -32,7 +32,7 @@ description: "Tareas del esqueleto andante (H1, Sprints 1 y 2)"
 
 ### H1-01 Entorno local (base, `devops-agent`)
 
-- [ ] T001 Planificar, dividir en tareas y cerrar `specs/006-h1-01-entorno-local/spec.md` cuando una persona la apruebe: PostgreSQL, Keycloak y MongoDB con un comando, en `infra/compose/`
+- [ ] T001 Cerrar las tareas de `specs/006-h1-01-entorno-local/tasks.md` (spec aprobada el 2026-12-08): PostgreSQL, Keycloak y MongoDB con un comando, en `infra/compose/`
 
 ### H1-02 Contratos v0 (base, `contract-designer`)
 
@@ -85,7 +85,7 @@ description: "Tareas del esqueleto andante (H1, Sprints 1 y 2)"
 
 - [ ] T023 [P] Prueba `IdentitySchemaIT` de las restricciones de `data-model.md` en `test/identity/infrastructure/persistence/IdentitySchemaIT.java`
 - [ ] T024 [P] Pruebas de `GetMyProfile`: solo las sucursales propias y activas, en orden; sin sucursal; usuario desactivado o inexistente; cualquier permiso distinto de los dos permisos base se niega, en `test/identity/application/GetMyProfileTest.java`
-- [ ] T025 Migración `resources/db/migration/identity/V1__identity_user_branch.sql` con `data-model.md` `app_user.id`, `app_user.keycloak_sub`, `app_user.display_name`, `app_user.status`, `app_user.created_at`, `app_user.updated_at`, `app_user.version`, `branch.id`, `branch.name`, `branch.status`, `branch.created_at`, `branch.updated_at`, `branch.version`, `user_branch.user_id`, `user_branch.branch_id` y `user_branch.assigned_at`
+- [ ] T025 Migración `resources/db/migration/identity/V<yyyyMMddHHmm>__identity_user_branch.sql` con `data-model.md` `app_user.id`, `app_user.keycloak_sub`, `app_user.display_name`, `app_user.status`, `app_user.created_at`, `app_user.updated_at`, `app_user.version`, `branch.id`, `branch.name`, `branch.status`, `branch.created_at`, `branch.updated_at`, `branch.version`, `user_branch.user_id`, `user_branch.branch_id` y `user_branch.assigned_at`
 - [ ] T026 Datos de ejemplo de `data-model.md`, con sus identificadores fijos, en `resources/db/seed/h1/R__h1_datos_ejemplo.sql`; volver a cargarlos no pisa los cambios hechos a mano (H1-E5)
 - [ ] T027 Dominio `identity/domain/AppUser.java` e `identity/domain/Branch.java`; API `identity/api/AuthorizationContext.java` e `identity/api/IdentityPermissions.java` (`self:view` y `session:close`)
 - [ ] T028 Caso de uso `identity/application/GetMyProfile.java` con sus puertos en `identity/application/port/`; persistencia en `identity/infrastructure/persistence/`; contexto desde el `sub` autenticado, leído de PostgreSQL en cada solicitud, y evaluador de permisos en `identity/infrastructure/security/`

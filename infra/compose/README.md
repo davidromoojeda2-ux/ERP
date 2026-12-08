@@ -1,0 +1,61 @@
+# Entorno local
+
+PostgreSQL, Keycloak y MongoDB en tu equipo. Necesitas el Docker de `tools/docker-wsl` ya instalado. Ejecuta todo desde la carpeta del proyecto.
+
+## Uso diario
+
+Enciende Docker:
+
+```powershell
+powershell -NoProfile -File tools/docker-wsl/docker-wsl.ps1 iniciar
+```
+
+Inicia los tres servicios. La primera vez descarga las imágenes y puede tardar hasta 10 minutos:
+
+```powershell
+powershell -NoProfile -File infra/compose/entorno.ps1 iniciar
+```
+
+Mira cómo están:
+
+```powershell
+powershell -NoProfile -File infra/compose/entorno.ps1 estado
+```
+
+Detenlos al terminar; tus datos se conservan:
+
+```powershell
+powershell -NoProfile -File infra/compose/entorno.ps1 detener
+```
+
+Empieza de cero. Te pide escribir `borrar` y no se puede deshacer:
+
+```powershell
+powershell -NoProfile -File infra/compose/entorno.ps1 borrar-datos
+```
+
+## Direcciones
+
+| Servicio | Dirección | Usuario |
+|---|---|---|
+| Keycloak | http://localhost:18080 | `admin` |
+| PostgreSQL | `localhost:15432`, base `techstore` | `techstore` |
+| MongoDB | `localhost:27117`, base `techstore` | `techstore` |
+
+Las contraseñas están en `infra/compose/.env`, dentro de la carpeta principal del proyecto aunque trabajes en un worktree. Se generan solas. No las copies ni las subas a git. Solo se puede entrar desde tu equipo.
+
+## Si algo falla
+
+| Mensaje | Qué pasa | Qué hacer |
+|---|---|---|
+| `Docker esta apagado` | El motor de Docker no responde | Ejecuta el primer comando de esta guía. Si sigue, cierra y abre la terminal |
+| `El puerto ... lo usa ...` | Otro programa ocupa ese puerto | Cierra ese programa, o cambia el número de la variable que indica el mensaje en `infra/compose/.env` e inicia otra vez |
+| `Hay datos, pero falta infra/compose/.env` | Se perdió o se dañó el archivo de contraseñas | Restáuralo de tu copia. Si no la tienes, usa `borrar-datos` e inicia otra vez |
+| `No se pudo descargar ...` | No hay conexión o se cortó la descarga | Revisa tu internet e inicia otra vez; la descarga continúa |
+| `... no respondio a tiempo` | Un servicio no arrancó bien | Inicia otra vez. Si se repite, mira sus registros con el comando del mensaje. Si falló en el primer inicio, usa `borrar-datos` |
+
+Si falta memoria al correr las pruebas del servidor, detén el entorno.
+
+## Servidor, web y app
+
+Se agregan aquí con H1-04, H1-08 y H1-12.

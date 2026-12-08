@@ -41,7 +41,7 @@ Las decisiones están en [research.md](research.md) (R1 a R17).
 
 | Principio | Cumple | Cómo |
 |---|---|---|
-| I. Especificación primero | Sí | Spec aprobada. Las historias no agregan comportamiento; H1-01 tiene además su spec 006, por aprobar |
+| I. Especificación primero | Sí | Spec aprobada. Las historias no agregan comportamiento; H1-01 tiene además su spec 006, aprobada |
 | II. Contrato primero | Con excepción | H1-02 lleva [contracts/me.yaml](contracts/me.yaml) a `contracts/openapi/` antes del código. `/health` y las rutas de ingreso quedan fuera: ver Complexity Tracking |
 | III. Módulos con límites | Sí | `identity` no conoce `channels`; capas de `docs/02` §2.2 y orden de §2.1, con pruebas desde H1-04 |
 | IV. Pruebas primero | Sí | Los 25 escenarios llevan prueba automática, también los de publicación (E21 a E24) |
@@ -161,14 +161,12 @@ Las fechas son estimadas, contando hacia atrás desde el 29/01/2027.
 
 | Pendiente | Bloquea | Fecha límite |
 |---|---|---|
-| Integrar los PR de arquitectura (ADR-001) | 04, 08 y 12 | Antes de empezar |
-| Aprobar la spec 006 | 01 | Antes de empezar |
 | Aprobar las vistas de ingreso de `web-acceso.html` y `app-acceso.html` | 11, 14 (y con ella 15 y 16) y 17 | 08/01, antes de empezar 14 |
 | GitHub Pro o Team y una cuenta aparte para los PR de agentes (R13) | 19 (E22) | 08/01 |
 | VPS asegurado y con memoria suficiente (R14) | 20 a 22 | 13/01 |
 | Dominio propio para staging (R4) | 20 a 22 | 13/01 |
 
-Integrada la arquitectura y aprobada la spec 006, 12 historias avanzan sin nada más: 01 a 10, 12 y 13.
+La arquitectura está integrada y la spec 006, aprobada (2026-12-08): 12 historias avanzan sin nada más: 01 a 10, 12 y 13.
 
 ## Riesgos
 
