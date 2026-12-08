@@ -6,9 +6,9 @@
 
 **Status**: Aprobada por la persona responsable del proyecto el 2026-12-07, con el prototipo `web-catalogo.html` y los cinco puntos de Assumptions. El mismo día pidió corregir FR-006 para que agregar un dato no apague variantes con stock, y aprobó FR-006, RF-CAT-E59 y RF-CAT-E60.
 
-**Input**: User description: "Catálogo y precios (RF-CAT-01 a 12, Sprint 4; costo, ganancia y stock en la ficha desde el Sprint 5), según el prototipo aprobado prototipos-v2/web-catalogo.html."
+**Input**: User description: "Catálogo y precios (RF-CAT-01 a 12, Sprint 4; costo, ganancia y stock en la ficha desde el Sprint 5), según el prototipo aprobado prototipos-v2/web/web-catalogo.html."
 
-**Cubre**: RF-CAT-01 a RF-CAT-12; RN-05 (días para «por vencer»), RN-11 (costo), RN-12 (tipo de cambio), RN-23, RN-24 y RN-27; RF-WAR-02 en lo que toca a la política; RF-SEC-15 y RF-SEC-16 (permisos del módulo Catálogo); RNF-22, RNF-23 y RNF-29; diseño en `docs/02` §2.1, §2.4 y §3.2. Prototipo: `prototipos-v2/web-catalogo.html` (46 vistas, marcos de Figma en `docs/README.md`).
+**Cubre**: RF-CAT-01 a RF-CAT-12; RN-05 (días para «por vencer»), RN-11 (costo), RN-12 (tipo de cambio), RN-23, RN-24 y RN-27; RF-WAR-02 en lo que toca a la política; RF-SEC-15 y RF-SEC-16 (permisos del módulo Catálogo); RNF-22, RNF-23 y RNF-29; diseño en `docs/02` §2.1, §2.4 y §3.2. Prototipo: `prototipos-v2/web/web-catalogo.html` (46 vistas, marcos de Figma en `docs/README.md`).
 
 **Por qué**: todo lo demás (inventario, compras, ventas, garantías) trabaja sobre los productos. Con un solo catálogo, la tienda sabe qué vende, a cuánto y con qué garantía, y nadie cambia un precio sin tener permiso.
 

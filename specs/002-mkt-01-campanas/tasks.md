@@ -6,7 +6,7 @@ description: "Tareas de MKT-01: campañas con código y enlaces para anuncios"
 
 **Input**: `specs/002-mkt-01-campanas/` ([plan.md](plan.md), [spec.md](spec.md), [research.md](research.md), [data-model.md](data-model.md), [contracts/](contracts/), [quickstart.md](quickstart.md))
 
-**Prerequisites**: esqueleto del Sprint 2; catálogo de permisos, perfiles, `AuthorizationContext`, `BranchApi` y `permissionGuard` del Sprint 3; prototipo `prototipos-v2/web-campanas.html` aprobado antes de las tareas de la web; `CatalogApi` (Sprint 4) solo para T059–T063.
+**Prerequisites**: esqueleto del Sprint 2; catálogo de permisos, perfiles, `AuthorizationContext`, `BranchApi` y `permissionGuard` del Sprint 3; prototipo `prototipos-v2/web/web-campanas.html` aprobado antes de las tareas de la web; `CatalogApi` (Sprint 4) solo para T059–T063.
 
 **Tests**: obligatorias por la constitución (principio IV, TDD). Cada prueba lleva en su nombre el ID del escenario (`MKT-01-E<n>`), se escribe primero y debe fallar antes de implementar.
 
