@@ -8,7 +8,7 @@
 
 **Input**: User description: "Historia MKT-01 del stream H (Sprint 3): el Responsable de marketing crea, edita, pausa y cierra campañas con objetivo, fechas, canales (WhatsApp, Messenger, Instagram, Meta Lead Ads, TikTok), sucursales, productos o categorías promocionados, presupuesto y un código de campaña único; el sistema genera enlaces de clic a WhatsApp con mensaje prellenado que incluye el código y enlaces con UTM para usar en anuncios."
 
-**Cubre**: RF-MKT-01; RF-MKT-06 en la parte que le toca a la campaña (código y UTM como señales de atribución); CU-22 pasos 1 y 2 y alterno 1a; RN-23 y RN-24 (permisos), RF-SEC-15 (catálogo de permisos del módulo Marketing); ADR-014 y ADR-016. Prototipo: pendiente (`prototipos-v2/web-campanas.html`, stream H, Sprint 2).
+**Cubre**: RF-MKT-01; RF-MKT-06 en la parte que le toca a la campaña (código y UTM como señales de atribución); CU-22 pasos 1 y 2 y alterno 1a; RN-23 y RN-24 (permisos), RF-SEC-15 (catálogo de permisos del módulo Marketing); ADR-014 y ADR-016. Prototipo: pendiente (`prototipos-v2/web/web-campanas.html`, stream H, Sprint 2).
 
 **Por qué**: sin una campaña con un código único no se puede saber qué anuncio trajo a cada lead ni, más adelante, qué venta generó cada sol invertido. El código y los enlaces deben existir antes de publicar el primer anuncio del piloto (H-M1, Sprint 6).
 

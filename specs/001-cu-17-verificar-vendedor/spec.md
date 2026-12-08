@@ -8,7 +8,7 @@
 
 **Input**: User description: "Autenticar al vendedor en cada venta (CU-17)": antes de confirmar el cobro, cada vendedor al que se atribuye la venta se identifica y confirma con su PIN propio (o biometría en su propio teléfono), también sin conexión.
 
-**Cubre**: CU-17, RF-SEC-13, RF-SEC-14, RF-REM-03 (atribución solo a vendedores autenticados), RN-20, RNF-21. Prototipo: [POS, ¿Quién vendió?](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=18-2) (`prototipos-v2/pos-quien-vendio.html`).
+**Cubre**: CU-17, RF-SEC-13, RF-SEC-14, RF-REM-03 (atribución solo a vendedores autenticados), RN-20, RNF-21. Prototipo: [POS, ¿Quién vendió?](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=18-2) (`prototipos-v2/app/pos-quien-vendio.html`).
 
 **Por qué**: la comisión depende de quién vendió. En una caja compartida, si la venta se atribuyera al usuario que tiene abierta la caja o a quien el cajero elija, cualquiera podría quedarse con la venta de otro. Cada venta debe llevar la prueba de que su vendedor estuvo presente y la aceptó.
 

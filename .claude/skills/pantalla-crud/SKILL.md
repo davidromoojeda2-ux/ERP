@@ -10,7 +10,7 @@ Argumento: entidad o pantalla (`$ARGUMENTS`).
 
 ## Insumos
 1. Historia con criterios y el endpoint en `contracts/openapi/admin-api.yaml` (cliente generado en `web/libs/api-client`).
-2. Prototipo: `prototipos-v2/*.html` y su nodo de Figma (tabla en `docs/README.md`). Dirección visual: `docs/04-direccion-visual-v2.md`. Para piezas visuales nuevas aplica la skill `frontend-design` sin salir de los tokens v2.
+2. Prototipo: `prototipos-v2/web/web-*.html` y su nodo de Figma (tabla en `docs/README.md`). Dirección visual: `docs/04-direccion-visual-v2.md`. Para piezas visuales nuevas aplica la skill `frontend-design` sin salir de los tokens v2.
 3. Skill `dominio-techstore` para textos, montos y permisos.
 
 ## Estructura (`web/projects/erp-admin/src/app/<feature>/`)

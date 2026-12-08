@@ -10,7 +10,7 @@ Argumento: nombre de la feature (`$ARGUMENTS`).
 
 ## Insumos
 - Historia, contrato `contracts/openapi/mobile-api.yaml` o `sync-api.yaml` (cliente generado en `:core:network`).
-- Prototipo `prototipos-v2/app-*.html` o `pos-*.html` y su nodo Figma; skill `dominio-techstore`.
+- Prototipo `prototipos-v2/app/app-*.html` o `pos-*.html` y su nodo Figma; skill `dominio-techstore`.
 - Diseño §4 (resiliencia offline) y §8 (app Kotlin) de `docs/02-diseno-sistema.md`.
 
 ## Estructura

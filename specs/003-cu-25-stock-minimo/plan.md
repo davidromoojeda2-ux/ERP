@@ -147,7 +147,7 @@ infra/                               # Mailpit en docker-compose de desarrollo; 
 1. **Antes (otras historias):** Sprint 3 (catálogo de permisos, perfiles, `AuthorizationContext`, registro de dispositivos, `permissionGuard`); Sprint 4 (productos con estado); Sprint 5 (almacenes con `kind`, stock, movimientos, kárdex). Transferencias, conteos y reservas de carrito del mismo Sprint 6 publican `StockChanged` al integrarse (coordinar con esas historias).
 2. **En esta historia:** contrato → migraciones y vistas → dominio (`StockMinimum`, `LowStockAlert`) → `EvaluateLowStock` con su listener y la concurrencia → casos de uso de mínimo y reposición con permisos, auditoría y evento → listados → `notifications` (token, push con horario, agrupado y resumen) → web → app.
 3. **Después:** CU-23 (separaciones) hace que `separated` deje de valer 0 y activa E12; ventas (Sprint 9) publican movimientos y activan sus pruebas; RF-PUR-03 (Sprint 7) agrega el borrador de OC al listado "Stock bajo"; RF-INV-11 (Sprint 14) agrega sugerencias y `source = SUGGESTION`.
-4. **Prototipo:** `prototipos-v2/web-stock-minimo.html` aprobado el 2026-12-05; la web lo sigue sin la columna de sugerencia ni el botón de borrador de OC.
+4. **Prototipo:** `prototipos-v2/web/web-stock-minimo.html` aprobado el 2026-12-05; la web lo sigue sin la columna de sugerencia ni el botón de borrador de OC.
 5. **Documentación:** en esta rama, `docs/02` §2.3 (`ProductStatusChanged`), §2.4 (`close_reason`, `inventory.warehouse`, `catalog.product.status`, tablas de `notifications`) y §14 (vistas publicadas, registro de envíos, operaciones nuevas); índice regenerado.
 
 ## Complexity Tracking

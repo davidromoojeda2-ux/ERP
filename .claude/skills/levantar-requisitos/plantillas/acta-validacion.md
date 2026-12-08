@@ -1,7 +1,7 @@
 # Acta de validación de requisitos: <proceso> — TechStore
 
 **Fecha:** <aaaa-mm-dd> · **Modalidad:** <reunión, taller, revisión de prototipo> · **Participantes (por cargo):** <...>
-**Documentos revisados:** `docs/01` §<...>, `prototipos-v2/<...>.html`, `docs/levantamiento/<NN>-<slug>/hallazgos.md`
+**Documentos revisados:** `docs/01` §<...>, `prototipos-v2/<web o app>/<...>.html`, `docs/levantamiento/<NN>-<slug>/hallazgos.md`
 
 ## Requisitos revisados
 | ID | Texto propuesto | Fuente (hallazgo) | Resultado (acepta / cambia / rechaza) | Cambio pedido | Prioridad acordada |

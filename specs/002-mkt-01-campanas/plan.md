@@ -116,7 +116,7 @@ infra/seed/                                            # números de WhatsApp po
 1. **Antes (otras historias):** esqueleto del Sprint 2; Sprint 3 con catálogo de permisos, perfiles, `AuthorizationContext`, `BranchApi` y `permissionGuard` en la web. `CatalogApi` (Sprint 4) solo para la parte de productos y categorías (R9).
 2. **En esta historia:** contrato → módulo `marketing` y migraciones → dominio (código, estados, enlaces) → casos de uso con permisos y evento → cierre automático → consumidores en `audit` y `notifications` → web (lista, formulario, detalle) → productos y categorías cuando exista `CatalogApi`.
 3. **Calendario:** Sprint 3 del stream H (`docs/01` §7.2.1); el selector de productos y categorías puede cerrarse en el Sprint 4 sin bloquear el resto.
-4. **Prototipo:** `prototipos-v2/web-campanas.html` (stream H, Sprint 2) aprobado antes de las tareas de la web.
+4. **Prototipo:** `prototipos-v2/web/web-campanas.html` (stream H, Sprint 2) aprobado antes de las tareas de la web.
 5. **Documentación:** en esta rama, `docs/02` §2.3 (evento `CampaignChanged`), §2.4 (campos nuevos de `marketing.campaign` y tabla `marketing.whatsapp_number`) y §3.2 (`campaign:view` en SUPERVISOR).
 
 ## Complexity Tracking
