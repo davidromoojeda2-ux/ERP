@@ -173,7 +173,7 @@ No leas este índice completo ni los documentos completos:
 | 15–17 | Por qué cambiar la v1 |
 | 18–20 | Concepto: el mundo de la etiqueta técnica |
 | 21–48 | Tokens |
-| 49–79 | Formas suaves (2.4, por aprobar) |
+| 49–79 | Formas suaves (2.4, aprobadas el 2026-12-08) |
 | 80–108 | Layout |
 | 109–115 | Principios |
 | 116–121 | Revisión frente al brief (antes de construir) |

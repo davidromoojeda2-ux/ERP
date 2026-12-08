@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 2.4 (reemplaza la dirección visual v1; en 2.1, colores de placa y dibujos por categoría; en 2.2, colores de canal y termómetro del interés; en 2.3, la caja: la boleta como camino, fotochecks y medios de pago; en 2.4, formas suaves, por aprobar) |
+| Versión | 2.4 (reemplaza la dirección visual v1; en 2.1, colores de placa y dibujos por categoría; en 2.2, colores de canal y termómetro del interés; en 2.3, la caja: la boleta como camino, fotochecks y medios de pago; en 2.4, formas suaves) |
 | Fecha | 3 de diciembre de 2026 |
 | Prototipos | `prototipos-v2/` (enlaces de Figma en `docs/README.md`) |
 | Documentos relacionados | `01-especificacion-tecnica.md`, `02-diseno-sistema.md` §8 (app) y §9 (web) |
@@ -46,7 +46,7 @@ Las placas de circuito también se fabrican en otros colores: cada categoría pr
 
 **Forma:** radios jerárquicos y no uniformes: 2 px para datos y etiquetas (como etiquetas impresas), 8 px para controles táctiles y 0 px para superficies de layout. Sin sombras decorativas; la separación es por tono de fondo y reglas de 1 px.
 
-## Formas suaves (2.4, por aprobar)
+## Formas suaves (2.4, aprobadas el 2026-12-08)
 Pedido del negocio (2026-12-08): menos letras, más orden y contornos redondos, con los mismos colores. La pantalla modelo es `app-mis-leads.html`. Una pantalla usa estas formas cuando enlaza `compartido/base.css` y `compartido/base.js`; las demás siguen con la forma de arriba hasta que se migren.
 
 | Pieza | Regla |
