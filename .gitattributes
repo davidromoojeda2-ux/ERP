@@ -6,6 +6,9 @@
 *.sh text eol=lf
 gradlew text eol=lf
 
+# Dos ramas pueden agregar entradas a la vez: git conserva las de ambas
+CHANGELOG.md merge=union
+
 # Binarios
 *.png binary
 *.jpg binary
