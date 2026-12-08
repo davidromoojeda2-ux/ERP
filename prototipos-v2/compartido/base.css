@@ -72,3 +72,26 @@ button, input, textarea { font: inherit; color: inherit; }
 .menu svg { width: 28px; height: 28px; }
 .menu .on { color: var(--mascara); font: 600 18px/1 var(--sans); }
 .menu .on::after { content: ''; position: absolute; bottom: 5px; left: 50%; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: var(--mascara); }
+
+/* ERP web: riel de dibujos, encabezado y un panel blanco. El nombre del módulo sale al pasar el mouse o con el teclado */
+.riel { width: 96px; flex: none; margin: 20px 0 20px 20px; padding: 20px 0; border-radius: 32px; background: var(--papel); display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--tinta-suave); }
+.riel > * { position: relative; width: 56px; height: 56px; border-radius: 20px; display: flex; align-items: center; justify-content: center; color: inherit; text-decoration: none; }
+.riel svg { width: 27px; height: 27px; }
+.riel .on { background: var(--mascara); color: var(--papel); }
+.riel__marca { margin-bottom: 18px; background: var(--mascara-suave); color: var(--mascara); font-size: 24px; font-weight: 600; }
+.riel__yo { margin-top: auto; }
+.riel [data-nombre]:hover::after, .riel [data-nombre]:focus-visible::after { content: attr(data-nombre); position: absolute; z-index: 9; left: 66px; padding: 10px 14px; border-radius: 14px; background: var(--tinta); color: var(--papel); font-size: 16px; line-height: 1.2; white-space: nowrap; }
+.riel ~ .main { padding: 20px 24px 20px; }
+.riel ~ .main .head { min-height: 56px; padding: 4px 0 20px; gap: 14px; }
+.riel ~ .main .head h1 { font: 600 34px/1.1 var(--sans); }
+.panel { flex: 1; min-height: 0; display: flex; flex-direction: column; border-radius: var(--r-caja); background: var(--papel); }
+.estado { border-radius: var(--r-pildora); font: 600 16px/1 var(--sans); padding: 9px 14px; }
+.search { border: 0; border-radius: var(--r-pildora); padding: 0 20px; }
+.search input { font-size: 17px; padding-block: 15px; }
+.search svg { width: 23px; height: 23px; flex: none; }
+.sel select { border-color: var(--contorno); border-radius: 18px; padding-left: 18px; }
+.segmentos { display: flex; flex: none; padding: 5px; border-radius: var(--r-pildora); background: var(--papel); }
+.segmentos label { position: relative; display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 16px; border-radius: var(--r-pildora); font-size: 17px; font-weight: 500; cursor: pointer; }
+.segmentos input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.segmentos label:has(:checked) { background: var(--mascara-suave); color: var(--mascara); font-weight: 600; }
+.segmentos label:has(:focus-visible) { outline: 2px solid var(--tinta); }
