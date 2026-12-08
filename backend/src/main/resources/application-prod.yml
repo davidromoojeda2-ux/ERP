@@ -1,0 +1,5 @@
+spring:
+  datasource:
+    url: ${TECHSTORE_DB_URL}
+    username: techstore
+    password: ${TECHSTORE_DB_PASSWORD}

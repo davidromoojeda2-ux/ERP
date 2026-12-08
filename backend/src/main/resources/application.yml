@@ -1,0 +1,47 @@
+# Común a todos los entornos. Sin secretos: llegan por variables de entorno.
+spring:
+  application:
+    name: techstore
+  autoconfigure:
+    # Sin el usuario que Spring crea por defecto: las personas ingresan con Keycloak
+    exclude: org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
+  flyway:
+    locations: classpath:db/migration
+    # El historial va en el esquema técnico (ADR-009)
+    default-schema: platform
+    create-schemas: true
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  web:
+    resources:
+      add-mappings: false
+
+server:
+  shutdown: graceful
+
+# Solo /health, sin detalles
+management:
+  endpoints:
+    access:
+      default: none
+    web:
+      base-path: /
+      exposure:
+        include: health
+  endpoint:
+    health:
+      access: read-only
+      probes:
+        enabled: false
+
+logging:
+  pattern:
+    correlation: "[%X{traceId:-}] "
+  level:
+    # Su mensaje repite los datos de la fila que falló
+    org.hibernate.orm.jdbc.error: "off"
+    org.hibernate.engine.jdbc.spi.SqlExceptionHelper: "off"

@@ -1,0 +1,47 @@
+package com.techstore;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.List;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.boot.context.properties.bind.Bindable;
+import org.springframework.boot.context.properties.bind.Binder;
+import org.springframework.boot.test.context.ConfigDataApplicationContextInitializer;
+import org.springframework.boot.test.context.runner.ApplicationContextRunner;
+
+class ProfilesTest {
+
+    private static ApplicationContextRunner profile(String name) {
+        return new ApplicationContextRunner()
+                .withInitializer(new ConfigDataApplicationContextInitializer())
+                .withPropertyValues("spring.profiles.active=" + name);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"local, true", "staging, true", "prod, false"})
+    void sampleDataIsOnlyLoadedInLocalAndStaging(String name, boolean loaded) {
+        profile(name).run(context -> {
+            List<String> locations = Binder.get(context.getEnvironment())
+                    .bind("spring.flyway.locations", Bindable.listOf(String.class))
+                    .get();
+            assertThat(locations).contains("classpath:db/migration");
+            assertThat(locations.contains("classpath:db/seed/h1")).isEqualTo(loaded);
+        });
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"staging", "prod"})
+    void databaseAccessComesFromTheEnvironment(String name) {
+        profile(name)
+                .withPropertyValues(
+                        "TECHSTORE_DB_URL=jdbc:postgresql://servidor/techstore", "TECHSTORE_DB_PASSWORD=del-entorno")
+                .run(context -> {
+                    assertThat(context.getEnvironment().getProperty("spring.datasource.url"))
+                            .isEqualTo("jdbc:postgresql://servidor/techstore");
+                    assertThat(context.getEnvironment().getProperty("spring.datasource.password"))
+                            .isEqualTo("del-entorno");
+                });
+    }
+}

@@ -9,6 +9,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - Orden de los prototipos para ERP 1.0, con la fecha límite para aprobar cada uno (plan v1.2.8, §3.3).
 - Trabajo en paralelo sin pisarse: reglas en `CLAUDE.md`, revisor `tools/git/revisar_paralelo.py` (ramas abiertas, choques y siguiente número de `specs/`) y unión automática de `CHANGELOG.md`.
 - Especificación del esqueleto andante (`specs/005-h1-esqueleto-andante`, hito H1, Sprints 1 y 2), aprobada el 2026-12-07: ingreso en la web y en la app, sucursales del usuario desde el servidor, cierre de sesión y publicación en staging. 4 historias de usuario y 25 escenarios.
+- Esqueleto del servidor (H1-04): `/health`, todo lo demás negado, errores con código y sin datos personales, pruebas de arquitectura y puertas de calidad en `gradlew check`.
 - Contratos 0.1.0 de la web y la app (H1-02): datos propios y cierre de sesión, con ejemplos, reglas de lint y mocks en `tools/mocks`.
 - Entorno local (H1-01): `infra/compose/entorno.ps1` inicia, muestra, detiene o borra PostgreSQL, Keycloak y MongoDB, con guía y 31 pruebas en `tests/infra`.
 - Especificación del entorno local (`specs/006-h1-01-entorno-local`, historia H1-01), aprobada el 2026-12-08, con su plan y 21 tareas: PostgreSQL, Keycloak y MongoDB con un comando, dos bases separadas, contraseñas locales fuera de git y guía de errores comunes. 4 historias de usuario y 14 escenarios.
