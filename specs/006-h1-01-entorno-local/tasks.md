@@ -12,14 +12,14 @@ description: "Tareas del entorno local (H1-01)"
 
 ## Phase 1: Setup
 
-- [ ] T001 [P] Plantilla sin valores con las variables de `data-model.md` en `infra/compose/.env.example`
-- [ ] T002 [P] `pytest`, `psycopg[binary]` y `pymongo` con versión fija en `tests/infra/requirements.txt`, y la carpeta en `tests/README.md`
+- [X] T001 [P] Plantilla sin valores con las variables de `data-model.md` en `infra/compose/.env.example`
+- [X] T002 [P] `pytest`, `psycopg[binary]` y `pymongo` con versión fija en `tests/infra/requirements.txt`, y la carpeta en `tests/README.md`
 
 ## Phase 2: Foundational (Blocking Prerequisites)
 
-- [ ] T003 Entorno de prueba aparte (proyecto `techstore-prueba`, puertos libres y contraseñas temporales) que se limpia al terminar y comprueba que `techstore-local` no cambió, en `tests/infra/conftest.py`
-- [ ] T004 Servicios, usuarios, bases, volúmenes, topes de memoria y comprobaciones de salud de research R1 a R7 en `infra/compose/compose.yml`
-- [ ] T005 Base del script en `infra/compose/entorno.ps1`: acciones, conexión a Docker, ubicación de `.env` en la carpeta principal (research R5), mensajes y códigos de salida de `contracts/comandos.md`
+- [X] T003 Entorno de prueba aparte (proyecto `techstore-prueba`, puertos libres y contraseñas temporales) que se limpia al terminar y comprueba que `techstore-local` no cambió, en `tests/infra/conftest.py`
+- [X] T004 Servicios, usuarios, bases, volúmenes, topes de memoria y comprobaciones de salud de research R1 a R7 en `infra/compose/compose.yml`
+- [X] T005 Base del script en `infra/compose/entorno.ps1`: acciones, conexión a Docker, ubicación de `.env` en la carpeta principal (research R5), mensajes y códigos de salida de `contracts/comandos.md`
 
 ## Phase 3: User Story 1 - Iniciar el entorno con un comando (Priority: P1) 🎯 MVP
 
@@ -27,10 +27,10 @@ description: "Tareas del entorno local (H1-01)"
 
 **Independent Test**: iniciar sin datos previos y pedir el estado.
 
-- [ ] T006 [US1] Pruebas E1 (tres sanos, con su nombre, y versiones fijas), E2 (consola y administrador de Keycloak) y E3 (repetir no duplica ni pierde datos) en `tests/infra/test_h1_01_entorno.py`
-- [ ] T007 [US1] Pruebas E4 (Docker apagado, simulado con otra dirección, y puerto ocupado), más sin descarga y servicio que no queda sano, comprobando qué contenedores quedan, en `tests/infra/test_h1_01_entorno.py`
-- [ ] T008 [US1] Generar `.env` con seis contraseñas distintas, legible solo por la persona, en `infra/compose/entorno.ps1`
-- [ ] T009 [US1] `iniciar` en el orden de research R7 y `estado` en `infra/compose/entorno.ps1`
+- [X] T006 [US1] Pruebas E1 (tres sanos, con su nombre, y versiones fijas), E2 (consola y administrador de Keycloak) y E3 (repetir no duplica ni pierde datos) en `tests/infra/test_h1_01_entorno.py`
+- [X] T007 [US1] Pruebas E4 (Docker apagado, simulado con otra dirección, y puerto ocupado), más sin descarga y servicio que no queda sano, comprobando qué contenedores quedan, en `tests/infra/test_h1_01_entorno.py`
+- [X] T008 [US1] Generar `.env` con seis contraseñas distintas, legible solo por la persona, en `infra/compose/entorno.ps1`
+- [X] T009 [US1] `iniciar` en el orden de research R7 y `estado` en `infra/compose/entorno.ps1`
 
 **Checkpoint**: MVP. Los tres servicios quedan sanos con un comando.
 
@@ -40,10 +40,10 @@ description: "Tareas del entorno local (H1-01)"
 
 **Independent Test**: cruzar los usuarios de las bases, leer MongoDB sin credenciales y revisar `git status`.
 
-- [ ] T010 [US2] Pruebas E5, E6 y E8 (los puertos responden en `127.0.0.1` y no en la dirección de red), y bases sin tablas del ERP (FR-012), en `tests/infra/test_h1_01_entorno.py`
-- [ ] T011 [US2] Pruebas E7 (tres inicios seguidos: `.env` ignorado, plantilla sin valores, nada nuevo en git, y ninguna contraseña en la salida ni en los registros) y E9 en `tests/infra/test_h1_01_entorno.py`
-- [ ] T012 [US2] Detenerse con `FALTAN_CLAVES` cuando hay volúmenes y falta `.env`, en `infra/compose/entorno.ps1`
-- [ ] T013 [US2] Ajustar lo que T010 y T011 encuentren en `infra/compose/compose.yml`
+- [X] T010 [US2] Pruebas E5, E6 y E8 (los puertos responden en `127.0.0.1` y no en la dirección de red), y bases sin tablas del ERP (FR-012), en `tests/infra/test_h1_01_entorno.py`
+- [X] T011 [US2] Pruebas E7 (tres inicios seguidos: `.env` ignorado, plantilla sin valores, nada nuevo en git, y ninguna contraseña en la salida ni en los registros) y E9 en `tests/infra/test_h1_01_entorno.py`
+- [X] T012 [US2] Detenerse con `FALTAN_CLAVES` cuando hay volúmenes y falta `.env`, en `infra/compose/entorno.ps1`
+- [X] T013 [US2] Ajustar lo que T010 y T011 encuentren en `infra/compose/compose.yml`
 
 ## Phase 5: User Story 3 - Detener, conservar y borrar los datos (Priority: P2)
 
@@ -51,8 +51,8 @@ description: "Tareas del entorno local (H1-01)"
 
 **Independent Test**: crear un dato, detener, iniciar y verlo; borrar y comprobar que no queda.
 
-- [ ] T014 [US3] Pruebas E10, E11 (sin confirmar no borra) y E12 (con un contenedor y un volumen ajenos que siguen intactos; también con el entorno detenido) en `tests/infra/test_h1_01_entorno.py`
-- [ ] T015 [US3] `detener` y `borrar-datos`, limitados al proyecto, en `infra/compose/entorno.ps1`
+- [X] T014 [US3] Pruebas E10, E11 (sin confirmar no borra) y E12 (con un contenedor y un volumen ajenos que siguen intactos; también con el entorno detenido) en `tests/infra/test_h1_01_entorno.py`
+- [X] T015 [US3] `detener` y `borrar-datos`, limitados al proyecto, en `infra/compose/entorno.ps1`
 
 ## Phase 6: User Story 4 - Guía con los errores comunes (Priority: P3)
 
@@ -60,13 +60,13 @@ description: "Tareas del entorno local (H1-01)"
 
 **Independent Test**: seguir solo la guía.
 
-- [ ] T016 [US4] Pruebas E13 (ejecuta en orden los comandos de la guía contra el entorno de prueba) y E14 (cada mensaje de error tiene su entrada) en `tests/infra/test_h1_01_entorno.py`
-- [ ] T017 [US4] Guía de una página con los cuatro comandos, direcciones, errores y un lugar para el servidor, la web y la app en `infra/compose/README.md`
+- [X] T016 [US4] Pruebas E13 (ejecuta en orden los comandos de la guía contra el entorno de prueba) y E14 (cada mensaje de error tiene su entrada) en `tests/infra/test_h1_01_entorno.py`
+- [X] T017 [US4] Guía de una página con los cuatro comandos, direcciones, errores y un lugar para el servidor, la web y la app en `infra/compose/README.md`
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T018 [P] PSScriptAnalyzer sin errores en `infra/compose/entorno.ps1`
-- [ ] T019 [P] Enlazar la guía en `infra/README.md` y agregar la historia a `CHANGELOG.md`
+- [X] T018 [P] PSScriptAnalyzer sin errores en `infra/compose/entorno.ps1`
+- [X] T019 [P] Enlazar la guía en `infra/README.md` y agregar la historia a `CHANGELOG.md`
 - [ ] T020 Una persona valida `specs/006-h1-01-entorno-local/quickstart.md` y se anotan los tiempos (SC-001, SC-002)
 - [ ] T021 Marcar T001 en `specs/005-h1-esqueleto-andante/tasks.md`, abrir el PR con la salida de las pruebas y avisar a `#techstore-avisos`
 

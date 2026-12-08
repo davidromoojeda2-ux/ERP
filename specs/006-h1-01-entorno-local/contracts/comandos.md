@@ -11,7 +11,7 @@
 
 - Sin acción, muestra `estado`.
 - Ninguna acción imprime contraseñas ni tiene una opción para saltar la confirmación.
-- Para las pruebas: `-Proyecto` y `-ArchivoClaves` apuntan a un entorno aparte.
+- Para las pruebas: `-Proyecto`, `-ArchivoClaves` y `-ArchivoCompose` apuntan a un entorno aparte.
 
 ## Mensajes de error
 
@@ -21,6 +21,6 @@ Cada uno tiene su entrada en la guía (H1-01-E14). El script va sin tildes, por 
 |---|---|
 | `DOCKER_APAGADO` | Docker esta apagado. Enciendelo con: powershell -NoProfile -File tools/docker-wsl/docker-wsl.ps1 iniciar |
 | `PUERTO_OCUPADO` | El puerto `<n>` de `<servicio>` lo usa `<programa>`. Cierralo o cambia `<variable>` en infra/compose/.env |
-| `FALTAN_CLAVES` | Hay datos, pero falta infra/compose/.env. Sin ese archivo no se puede entrar a ellos. Restauralo o usa borrar-datos |
+| `FALTAN_CLAVES` | Hay datos, pero falta infra/compose/.env o esta incompleto. Sin ese archivo no se puede entrar a ellos. Restauralo o usa borrar-datos |
 | `SIN_DESCARGA` | No se pudo descargar `<servicio>`. Revisa tu conexion e inicia otra vez |
 | `SERVICIO_NO_SANO` | `<servicio>` no respondio a tiempo. Mira sus registros con: docker logs `<contenedor>` |
