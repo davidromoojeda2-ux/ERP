@@ -13,7 +13,7 @@ Para PowerShell en Windows. Salvo que se diga otra cosa, ejecuta todo desde `D:\
 |---|---|---|
 | Encender Docker | `powershell -NoProfile -ExecutionPolicy Bypass -File tools/docker-wsl/docker-wsl.ps1 iniciar` | ✅ |
 | Probar el backend | `.\gradlew.bat test` en `backend/` | 🕓 |
-| Probar la web | `npm run lint` y `npm test` en `web/` | 🕓 |
+| Probar la web | `npm run lint` y `npm test` en `web/` | ✅ |
 | Probar la app | `.\gradlew.bat testDebugUnitTest ktlintCheck detekt` en `mobile/` | 🕓 |
 | Probar los prototipos | `python tests/prototipos/verificar_prototipos.py` | ✅ |
 | Apagar Docker | `powershell -NoProfile -ExecutionPolicy Bypass -File tools/docker-wsl/docker-wsl.ps1 detener` | ✅ |
@@ -94,7 +94,7 @@ Reporte: `backend/build/reports/tests/test/index.html`.
 
 Las pruebas usan su propia base temporal. Nunca tocan tu PostgreSQL de Windows.
 
-### 3.3 Pruebas de la web 🕓
+### 3.3 Pruebas de la web ✅
 
 En `web/`:
 
@@ -167,7 +167,7 @@ Cada una en su propia terminal:
 | Parte | Carpeta | Comando | Dirección habitual |
 |---|---|---|---|
 | Backend | `backend/` | `.\gradlew.bat bootRun` | `http://localhost:8080` |
-| Web | `web/` | `npx ng serve erp-admin` | `http://localhost:4200` |
+| Web | `web/` | `npm start` | `http://localhost:4200` |
 | App | `mobile/` | `.\gradlew.bat installDebug` | Emulador o celular |
 
 Los puertos son los que traen Spring Boot y Angular; H1 puede cambiarlos.
@@ -176,8 +176,9 @@ Los puertos son los que traen Spring Boot y Angular; H1 puede cambiarlos.
 
 ```powershell
 npm ci                  # instalar dependencias tras clonar o cambiar de rama
-npm run api:generate    # regenerar el cliente desde contrato/
-npx ng build erp-admin  # compilar
+npm run copiar:contrato # traer el contrato de la base
+npm run generate:api    # regenerar el cliente desde contrato/ (usa Java)
+npm run build           # compilar
 ```
 
 ### App y emulador
@@ -268,7 +269,7 @@ No incluyas contraseñas ni datos personales.
 
 | Problema | Qué hacer |
 |---|---|
-| `ng` no se reconoce | Cierra la terminal y abre otra. Si sigue: `npm install -g @angular/cli@21` |
+| `ng` no se reconoce | Cierra la terminal y abre otra. Si sigue: `npm install -g @angular/cli@22` |
 | Las pruebas no encuentran Docker | Enciéndelo (3.1). Si sigue, ejecuta `probar` |
 | Java muestra otra versión | `D:\dev\jdk\use-jdk.ps1 -Version 25` y abre otra terminal |
 | Un puerto está ocupado | `Get-NetTCPConnection -LocalPort 8080 -State Listen` muestra el proceso en `OwningProcess`; luego `Get-Process -Id <número>` |
