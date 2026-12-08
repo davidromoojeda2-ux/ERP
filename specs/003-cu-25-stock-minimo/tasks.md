@@ -6,7 +6,7 @@ description: "Tareas de CU-25: stock mínimo y avisos de stock bajo (Sprint 6)"
 
 **Input**: `specs/003-cu-25-stock-minimo/` ([plan.md](plan.md), [spec.md](spec.md), [research.md](research.md), [data-model.md](data-model.md), [contracts/](contracts/), [quickstart.md](quickstart.md))
 
-**Prerequisites**: Sprint 3 (catálogo de permisos, perfiles, `AuthorizationContext`, registro de dispositivos, `permissionGuard`); Sprint 4 (productos con estado); Sprint 5 (almacenes con tipo, stock, movimientos y kárdex); prototipo `prototipos-v2/web-stock-minimo.html`, aprobado el 2026-12-05.
+**Prerequisites**: Sprint 3 (catálogo de permisos, perfiles, `AuthorizationContext`, registro de dispositivos, `permissionGuard`); Sprint 4 (productos con estado); Sprint 5 (almacenes con tipo, stock, movimientos y kárdex); prototipo `prototipos-v2/web/web-stock-minimo.html`, aprobado el 2026-12-05.
 
 **Tests**: obligatorias por la constitución (principio IV, TDD). Cada prueba lleva en su nombre el ID del escenario (`CU-25-E<n>`), se escribe primero y debe fallar antes de implementar. Las de separaciones (E12 de punta a punta) y ventas quedan escritas con `@Disabled("CU-23")` o `@Disabled("Sprint 9")` y su ID.
 
@@ -230,7 +230,7 @@ description: "Tareas de CU-25: stock mínimo y avisos de stock bajo (Sprint 6)"
 
 - [ ] T086 [P] Prueba de navegador con Playwright (Python) del recorrido web del quickstart (mínimos, conflicto, permisos, Stock bajo, dejar de reponer, Sin movimiento) con capturas, en `tests/e2e/test_cu_25_stock_minimo.py` (agente `qa-engineer`)
 - [ ] T087 [P] Prueba de rendimiento `StockListsPerformanceIT` (`@Tag("perf")`, fuera de la suite rápida): 5 000 productos y 20 000 unidades serializadas, los tres listados < 2 s y `EXPLAIN` sin recorridos completos de tablas grandes (SC-005) en `backend/src/test/java/com/techstore/inventory/application/StockListsPerformanceIT.java`
-- [ ] T088 [P] Comparar las tres pantallas con `prototipos-v2/web-stock-minimo.html` y correr `python tests/prototipos/verificar_prototipos.py`; diferencias justificadas en el PR
+- [ ] T088 [P] Comparar las tres pantallas con `prototipos-v2/web/web-stock-minimo.html` y correr `python tests/prototipos/verificar_prototipos.py`; diferencias justificadas en el PR
 - [ ] T089 [P] Verificar que `docs/02` §2.3, §2.4, §3.2 y §14 coinciden con el código y que `ApplicationModules.verify()` pasa; regenerar `docs/uml/02-componentes.puml` y su SVG si cambió alguna dependencia; `python tools/docs/generar_indice.py --check`
 - [ ] T090 Ejecutar en `backend/` `./gradlew test` (con verificación de módulos y cobertura que falla si `inventory.domain` baja de 80 %, constitución IV), la prueba `perf`, `npm run lint`, `npm test`, `./gradlew testDebugUnitTest ktlintCheck detekt` en `mobile/` y la prueba de navegador; dejar comandos y salida en el PR
 - [ ] T091 Medición en el piloto: SC-001 (desde el movimiento que abrió el aviso hasta `notification_delivery.sent_at`), SC-003 (dos semanas de horas de envío) y SC-004 (dos compradores fijando un mínimo); resultados en el PR, con la consulta y el método de `specs/003-cu-25-stock-minimo/quickstart.md` (Medición)

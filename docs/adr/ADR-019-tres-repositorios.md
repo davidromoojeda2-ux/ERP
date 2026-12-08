@@ -52,7 +52,6 @@ Se elige la **opción 2**.
 - **Vigilar:**
   - Que la copia de `contrato/` sea idéntica a una versión publicada en la base.
   - Que las pruebas E2E de la base corran contra staging después de desplegar la web.
-- **Pendiente:**
-  - Crear los tres repositorios en GitHub, cuando se confirme la cuenta.
-  - Ordenar `prototipos-v2/` en `web/`, `app/` y `compartido/`, cuando se integre `feat/mkt-prototipo-mis-leads`.
+- **Hecho el 2026-12-08:** `prototipos-v2/` ordenada en `web/`, `app/` y `compartido/` (`prototipos-v2/README.md`).
+- **Pendiente:** crear los tres repositorios en GitHub, cuando se confirme la cuenta.
 - **Revisar la decisión** al cerrar el Sprint 4. Si una sola persona sigue llevando las tres partes y los PR enlazados frenan las historias, volver a un solo repositorio.

@@ -128,7 +128,7 @@ web/
 
 tests/e2e/test_rf_cat_catalogo.py                       # Playwright (Python)
 tools/contracts/generar_price_math.py                   # genera price-math.json con decimal de Python
-prototipos-v2/web-catalogo.html                         # T005: cuatro detalles, aprobados el 2026-12-07
+prototipos-v2/web/web-catalogo.html                         # T005: cuatro detalles, aprobados el 2026-12-07
 infra/                                                  # bucket de fotos y variables de MinIO por entorno (sin secretos)
 ```
 
@@ -140,7 +140,7 @@ infra/                                                  # bucket de fotos y vari
 2. **En el Sprint 4:** contrato → migraciones → dominio común → US1 (buscar) y US2 (crear) → US3 (editar) → US4 (precios) y US5 (garantías) → US6 a US9 → US11. Un PR por historia de usuario.
 3. **En el Sprint 5:** el inventario nace con `variant_id` y llama a `CatalogApi.markUsed`; después, US10 (stock, costo y ganancia).
 4. **Después:** CU-25 (Sprint 6) usa `v_variant_ref` y `ProductStatusChanged`; la sincronización (Sprint 8) agrega `row_version`; ventas (Sprint 9) activan la prueba de E21; garantías (Sprint 11), la de E30.
-5. **Prototipo:** `prototipos-v2/web-catalogo.html` aprobado el 2026-12-07. T005 agregó cuatro detalles, aprobados el mismo día (R21); el backend no espera.
+5. **Prototipo:** `prototipos-v2/web/web-catalogo.html` aprobado el 2026-12-07. T005 agregó cuatro detalles, aprobados el mismo día (R21); el backend no espera.
 6. **Documentación:** en esta rama, `docs/02` §2.1, §2.3, §2.4 y §14, `uml/02-componentes`, `uml/04-clases-dominio` y los documentos técnicos de las specs 001 y 003; índice regenerado.
 
 ## Complexity Tracking

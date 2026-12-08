@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=412">
 <title>App, Registro del equipo, ingreso y Mi cuenta (v2)</title>
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="../compartido/styles.css">
 <link rel="stylesheet" href="phone.css">
 <link rel="stylesheet" href="app-ingreso.css">
 <!--
@@ -84,7 +84,7 @@
       <label>Contraseña<input type="password" id="clave" autocomplete="current-password"></label>
       <label class="fila-a">Mostrar contraseña<input class="tog" type="checkbox" role="switch" id="mostrar"></label>
       <button class="btn btn--pri" type="button" data-ir="crear-pin">Iniciar sesión</button>
-      <a href="web-acceso.html?vista=recuperar">Olvidé mi contraseña</a>
+      <a href="../web/web-acceso.html?vista=recuperar">Olvidé mi contraseña</a>
     </div>
   </section>
 
@@ -134,7 +134,7 @@
 
 <nav class="proto" aria-label="Vistas del prototipo"><b>Vistas del prototipo (CU-08)</b><div id="proto-links"></div></nav>
 
-<script src="admin.js"></script>
+<script src="../compartido/admin.js"></script>
 <script>
 const T = { 'registrar': 'Registrar equipo', 'registrar-error': 'Código vencido', 'por-aprobar': 'Por aprobar', 'inicio': 'Equipo aprobado', 'login': 'Ingreso en el navegador', 'crear-pin': 'Crear PIN', 'crear-pin-error': 'PIN fácil de adivinar', 'pin-bloqueado': 'PIN bloqueado', 'mi-cuenta': 'Mi cuenta', 'sin-acceso': 'Equipo sin acceso' };
 abrirVista(Object.fromEntries(Object.entries(T).map(([k, titulo]) => [k, { titulo }])), 'registrar');
