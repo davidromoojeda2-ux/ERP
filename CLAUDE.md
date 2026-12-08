@@ -53,6 +53,16 @@ Una historia de punta a punta: `/historia <id>`.
 - Un agente por conjunto de archivos; cada uno en su rama `feat/<historia>`. Nadie fusiona a `main` sin aprobación humana.
 - Secretos fuera del repo; no leas ni copies archivos `.env` reales.
 
+## Trabajo en paralelo
+- La carpeta principal se queda en `main` y solo sirve para coordinar. Todo cambio, también de documentos, va en su worktree: `git worktree add .claude/worktrees/<id> -b <rama> main`.
+- Antes de empezar y antes de cada PR ejecuta `python tools/git/revisar_paralelo.py`: muestra las ramas abiertas, los archivos que cambian dos a la vez y el siguiente número libre de `specs/`. Usa ese número en `/speckit-specify`, que solo mira su propia carpeta.
+- Si otra rama ya cambia un archivo que necesitas, detente y pregunta. Van en una sola rama a la vez: `contracts/`, cada módulo, los archivos de dependencias y la misma sección de `docs/01` a `04`.
+- `CHANGELOG.md` se une solo: agrega tu línea al final del trabajo y no edites las de otra rama. `docs/indice-spec.md` se regenera, no se une a mano.
+- Migraciones con fecha y hora (`V<yyyyMMddHHmm>__...`), porque el historial de Flyway es uno solo. Si otra más nueva entró antes, renombra la tuya antes de integrar.
+- Máximo dos historias y dos suites con base de datos a la vez. Usa puertos libres y no cierres procesos ni contenedores de otra sesión.
+- No uses `git stash`: todos los worktrees comparten la misma pila. Guarda con un commit en tu rama.
+- Se integra de una en una. Después, cada rama abierta hace `git merge main` y repite sus pruebas.
+
 ## Versionado, CI/CD y avisos
 - **Todo va versionado en git.** Estas reglas valen en los tres repositorios. Ramas `feat/<historia>`, `fix/<id>`, `chore/<tema>` desde `main`; `main` protegida y solo recibe PR aprobados por una persona.
 - **Rama integrada en `main`, rama eliminada.** En cuanto una rama entra en `main`:
