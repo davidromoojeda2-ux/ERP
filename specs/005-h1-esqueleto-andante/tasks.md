@@ -32,13 +32,13 @@ description: "Tareas del esqueleto andante (H1, Sprints 1 y 2)"
 
 ### H1-01 Entorno local (base, `devops-agent`)
 
-- [ ] T001 Cerrar las tareas de `specs/006-h1-01-entorno-local/tasks.md` (spec aprobada el 2026-12-08): PostgreSQL, Keycloak y MongoDB con un comando, en `infra/compose/`
+- [X] T001 Cerrar las tareas de `specs/006-h1-01-entorno-local/tasks.md` (spec aprobada el 2026-12-08): PostgreSQL, Keycloak y MongoDB con un comando, en `infra/compose/`
 
 ### H1-02 Contratos v0 (base, `contract-designer`)
 
-- [ ] T002 [P] Llevar `getMyProfile` y `logoutWeb` de `specs/005-h1-esqueleto-andante/contracts/me.yaml` a `contracts/openapi/admin-api.yaml`, y `getMyMobileProfile` a `contracts/openapi/mobile-api.yaml`, con `info.version: 0.1.0`
-- [ ] T003 [P] Ejemplos de Ana, Luis, Rocío (sin sucursal), `UNAUTHENTICATED`, `SESSION_EXPIRED`, `NO_ACCESS` y `CSRF_INVALID` en `contracts/examples/me/`
-- [ ] T004 Reglas de Spectral en `contracts/.spectral.yaml` (toda operación con `operationId` y `x-permission`, errores `application/problem+json`) y mocks que sirven los ejemplos, con su comando, en `tools/mocks/README.md`
+- [X] T002 [P] Llevar `getMyProfile` y `logoutWeb` de `specs/005-h1-esqueleto-andante/contracts/me.yaml` a `contracts/openapi/admin-api.yaml`, y `getMyMobileProfile` a `contracts/openapi/mobile-api.yaml`, con `info.version: 0.1.0`
+- [X] T003 [P] Ejemplos de Ana, Luis, Rocío (sin sucursal), `UNAUTHENTICATED`, `SESSION_EXPIRED`, `NO_ACCESS` y `CSRF_INVALID` en `contracts/examples/me/`
+- [X] T004 Reglas de Spectral en `contracts/.spectral.yaml` (toda operación con `operationId` y `x-permission`, errores `application/problem+json`) y mocks que sirven los ejemplos, con su comando, en `tools/mocks/README.md`
 
 ### H1-04 Esqueleto del backend (base, `backend-implementer`)
 

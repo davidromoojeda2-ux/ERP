@@ -16,4 +16,10 @@ Alguien que no hizo la historia sigue solo `infra/compose/README.md`:
 3. Detiene e inicia otra vez en 2 minutos o menos.
 4. Ejecuta `borrar-datos`, no confirma y comprueba que los datos siguen; luego confirma.
 
-Anota aquí los tiempos.
+Resultado del 2026-12-08: la persona responsable del proyecto hizo las pruebas y confirmó que todo funciona. No anotó los tiempos.
+
+| Medida | Tiempo | Origen |
+|---|---|---|
+| Primer inicio de la persona, con las imágenes ya descargadas | 35 s | Registros de Docker |
+| Primer inicio con descarga | 1 min 49 s | Ensayo del diseño |
+| Inicios siguientes | 24 s | Ensayo del diseño |
