@@ -128,18 +128,18 @@ Cada prototipo se aprueba la semana antes de su sprint (§3.1). La fecha es el �
 | 5 | Compras y recepción con escáner | 26/03/2027 | Pendiente |
 | 6 | Colaboradores y tipo de sueldo | 23/04/2027 | Pendiente |
 | 7 | Devoluciones, cambios y anulaciones | 07/05/2027 | Pendiente |
-| 8 | Garantías y servicio técnico | 21/05/2027 | Segunda versión, por aprobar |
+| 8 | Garantías y servicio técnico | 21/05/2027 | Rehacer |
 | 9 | Cobro de una separación (CU-23) | 21/05/2027 | Pendiente |
 | 10 | Ventas sin internet que chocan al enviarse (CU-02) | 04/06/2027 | Pendiente; vender sin internet ya va en el 2 |
 | 11 | Panel de marketing | 07/05/2027 | Pendiente |
 | 12 | Contactos y segmentos (CU-24) | 09/04/2027 | Pendiente |
-| 13 | Comisiones y finanzas | 18/06/2027 | «Mis comisiones» de la app, por aprobar; lo demás, pendiente |
-| 14 | Reportes, proyecciones y pago de sueldos | 02/07/2027 | Proyecciones de la app, por aprobar; lo demás, pendiente |
+| 13 | Comisiones y finanzas | 18/06/2027 | Pendiente |
+| 14 | Reportes, proyecciones y pago de sueldos | 02/07/2027 | Pendiente |
 
 - Del 1 al 5 van antes del 7 de enero de 2027, para probarlos con la gente de tienda del 7 al 12 (Sprint 1). La venta va antes que el inventario porque de ella salen la devolución, la separación, la venta sin internet y la voz.
 - Del 11 al 14 no frenan la caja. Pueden esperar a después de ERP 1.0: configurar el bot, comparar cotizaciones, panel de garantías y sugerencias de reposición.
 - Por resolver: el hito H-M1 (26/03) pide contar leads por canal y campaña, pero RF-MKT-15 está en el Sprint 10. Se propone una versión simple del panel, aprobada el 12/03.
-- Garantías ya no ofrece avisar al cliente por WhatsApp, como manda ADR-010 (corregido el 2026-12-08).
+- Por corregir al rehacer garantías: `app-garantia.html` muestra un aviso de vencimiento por WhatsApp, contra ADR-010.
 
 ---
 
