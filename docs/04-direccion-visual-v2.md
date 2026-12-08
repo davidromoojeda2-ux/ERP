@@ -70,7 +70,7 @@ Plantillas para migrar el resto:
 | Plantilla | Para qué | Pantalla modelo |
 |---|---|---|
 | Lista | Elegir a quién o qué atender | Mis leads |
-| Línea de tiempo | Fechas que se cruzan | Campañas |
+| Línea de tiempo | Fechas que se cruzan | Campañas (aprobada el 2026-12-08) |
 | Ficha | Todo sobre una unidad o un cliente | Garantía en la app |
 | Número | Un monto grande y su avance | Comisiones |
 | Paso a paso | Una pregunta por pantalla | Venta en caja |
