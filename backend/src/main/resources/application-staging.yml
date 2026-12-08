@@ -6,3 +6,11 @@ spring:
   flyway:
     # Cuentas ficticias de H1
     locations: classpath:db/migration,classpath:db/seed/h1
+  mongodb:
+    uri: ${TECHSTORE_MONGO_URI}
+
+techstore:
+  web:
+    url: ${TECHSTORE_WEB_URL}
+    issuer: ${TECHSTORE_KEYCLOAK_ISSUER}
+    client-secret: ${TECHSTORE_WEB_CLIENT_SECRET}

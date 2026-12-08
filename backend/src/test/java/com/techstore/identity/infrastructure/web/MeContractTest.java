@@ -2,7 +2,7 @@ package com.techstore.identity.infrastructure.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.techstore.PostgresTestConfig;
+import com.techstore.ContainersTestConfig;
 import com.techstore.identity.H1Data;
 import jakarta.servlet.Filter;
 import java.nio.file.Path;
@@ -33,11 +33,11 @@ import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
- * Las dos respuestas de mis datos, iguales a {@code contracts/examples/me}. Va sin las cadenas de seguridad, que niegan
- * estas rutas hasta H1-06 y H1-07; el permiso del caso de uso sí se aplica.
+ * Las dos respuestas de mis datos, iguales a {@code contracts/examples/me}. Va sin las cadenas de seguridad, que
+ * tienen sus propias pruebas; el permiso del caso de uso sí se aplica.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@Import(PostgresTestConfig.class)
+@Import(ContainersTestConfig.class)
 class MeContractTest {
 
     private static final Path EXAMPLES = Path.of("../contracts/examples/me");

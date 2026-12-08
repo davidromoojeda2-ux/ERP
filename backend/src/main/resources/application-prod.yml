@@ -3,3 +3,11 @@ spring:
     url: ${TECHSTORE_DB_URL}
     username: techstore
     password: ${TECHSTORE_DB_PASSWORD}
+  mongodb:
+    uri: ${TECHSTORE_MONGO_URI}
+
+techstore:
+  web:
+    url: ${TECHSTORE_WEB_URL}
+    issuer: ${TECHSTORE_KEYCLOAK_ISSUER}
+    client-secret: ${TECHSTORE_WEB_CLIENT_SECRET}

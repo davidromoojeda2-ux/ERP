@@ -3,7 +3,7 @@ package com.techstore.identity.infrastructure.persistence;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
-import com.techstore.PostgresTestConfig;
+import com.techstore.ContainersTestConfig;
 import com.techstore.identity.H1Data;
 import java.util.List;
 import javax.sql.DataSource;
@@ -20,7 +20,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 
 /** Restricciones y datos de ejemplo de specs/005, data-model.md. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@Import(PostgresTestConfig.class)
+@Import(ContainersTestConfig.class)
 class IdentitySchemaIT {
 
     @Autowired

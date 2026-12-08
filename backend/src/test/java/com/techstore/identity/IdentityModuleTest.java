@@ -2,7 +2,7 @@ package com.techstore.identity;
 
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
-import com.techstore.PostgresTestConfig;
+import com.techstore.ContainersTestConfig;
 import com.techstore.identity.application.port.in.GetMyProfileUseCase;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,7 +12,7 @@ import org.springframework.security.authentication.AuthenticationCredentialsNotF
 
 /** El módulo arranca solo y exige sus permisos sin depender de {@code channels}. */
 @ApplicationModuleTest
-@Import(PostgresTestConfig.class)
+@Import(ContainersTestConfig.class)
 class IdentityModuleTest {
 
     @Autowired

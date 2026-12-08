@@ -1,0 +1,6 @@
+# Se suma a application.yml en las pruebas. Nadie atiende en ese puerto: equivale a Keycloak apagado.
+techstore:
+  web:
+    url: http://localhost:4200
+    issuer: http://localhost:1/realms/techstore
+    client-secret: secreto-de-prueba

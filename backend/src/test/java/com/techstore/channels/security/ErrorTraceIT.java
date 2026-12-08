@@ -2,7 +2,7 @@ package com.techstore.channels.security;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.techstore.PostgresTestConfig;
+import com.techstore.ContainersTestConfig;
 import com.techstore.shared.error.BusinessException;
 import com.techstore.shared.error.ErrorKind;
 import jakarta.servlet.Filter;
@@ -35,7 +35,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 /** Cada error trae un código para ubicar su registro, sin datos personales ni credenciales (H1-E25, FR-015). */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@Import({PostgresTestConfig.class, ErrorTraceIT.FailingRoutes.class, ErrorTraceIT.FailingController.class})
+@Import({ContainersTestConfig.class, ErrorTraceIT.FailingRoutes.class, ErrorTraceIT.FailingController.class})
 @ExtendWith(OutputCaptureExtension.class)
 class ErrorTraceIT {
 
