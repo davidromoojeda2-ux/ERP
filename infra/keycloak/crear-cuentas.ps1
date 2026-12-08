@@ -63,6 +63,13 @@ if (-not $existe) {
     $cuerpo = [Text.Encoding]::UTF8.GetBytes(($realm | ConvertTo-Json -Depth 20))
     Invoke-RestMethod -Method Post "$url/admin/realms" -Headers $cabecera -ContentType 'application/json' -Body $cuerpo | Out-Null
 }
+# Keycloak crea estas paginas solo y no deja declararlas en el realm. Mi cuenta estara en el ERP (RF-SEC-21)
+foreach ($nombre in 'account', 'account-console') {
+    $cliente = @(Invoke-RestMethod "$url/admin/realms/techstore/clients?clientId=$nombre" -Headers $cabecera)[0]
+    if ($cliente.enabled) {
+        Invoke-RestMethod -Method Put "$url/admin/realms/techstore/clients/$($cliente.id)" -Headers $cabecera -ContentType 'application/json' -Body (@{ clientId = $nombre; enabled = $false } | ConvertTo-Json) | Out-Null
+    }
+}
 
 $guardadas = Invoke-RestMethod "$url/admin/realms/techstore/users?max=100" -Headers $cabecera
 foreach ($c in $cuentas) {

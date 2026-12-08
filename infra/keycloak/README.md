@@ -29,4 +29,4 @@ Las contraseñas y el secreto de la web se generan en `infra/keycloak/.env`, den
 | `techstore-web` | Confidencial, con PKCE | `http://localhost:4200/login/oauth2/code/keycloak` |
 | `techstore-app` | Público, con PKCE | `com.techstore.app:/oauth2redirect` |
 
-Solo `techstore-app` recibe el destinatario `techstore-mobile-api` (ADR-004, control 1). Cinco contraseñas equivocadas bloquean la cuenta un minuto, o más si siguen los intentos.
+Todo cliente nuevo declara `optionalClientScopes: []`: si no, Keycloak le permite pedir sesiones sin vencimiento (`offline_access`). Solo `techstore-app` recibe el destinatario `techstore-mobile-api` (ADR-004, control 1). Cinco contraseñas equivocadas bloquean la cuenta un minuto, o más si siguen los intentos.

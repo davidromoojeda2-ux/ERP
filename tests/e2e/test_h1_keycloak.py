@@ -90,7 +90,7 @@ def canjear(k, cliente, **datos):
 
 
 def clave(k, usuario):
-    return k.valores()[f"TECHSTORE_{usuario.upper()}_PASSWORD"]
+    return k.valores()[f"TECHSTORE_{usuario.upper().replace('-', '_')}_PASSWORD"]
 
 
 def ingresar(k, pagina, cliente, usuario):
@@ -186,6 +186,10 @@ def test_la_web_necesita_su_secreto_y_nadie_ingresa_sin_la_pagina(keycloak):
         estado, error = canjear(keycloak, cliente, grant_type="password", username="ana",
                                 password=clave(keycloak, "ana"))
         assert error["error"] == "unauthorized_client", (estado, error)
+    # Cliente público que Keycloak crea solo en cada realm
+    estado, error = canjear(keycloak, "admin-cli", grant_type="password", username="ana",
+                            password=clave(keycloak, "ana"))
+    assert error["error"] in ("invalid_client", "unauthorized_client"), (estado, error)
 
 
 # ---------- Página de ingreso ----------
@@ -201,6 +205,33 @@ def test_H1_E3_mismo_mensaje_para_usuario_o_contrasena_equivocados(keycloak, pag
         pagina.wait_for_function("u => document.querySelector('#username')?.value === u && document.querySelector('#input-error, #input-error-username, .kc-feedback-text')", arg=usuario)
         mensajes.append(pagina.locator("#input-error, #input-error-username, .kc-feedback-text").first.inner_text())
     assert mensajes[0] and mensajes[0] == mensajes[1]
+
+
+def test_RF_SEC_09_varios_intentos_fallidos_bloquean_la_cuenta(keycloak, pagina):
+    vueltas = escuchar_vuelta(pagina, WEB)
+    pagina.goto(direccion(keycloak, WEB))
+    for intento in ["equivocada-123"] * 5 + [clave(keycloak, "solo-keycloak")]:
+        escribir(pagina, "solo-keycloak", intento)
+        pagina.wait_for_timeout(500)
+        pagina.wait_for_load_state("networkidle")
+    assert pagina.locator("#kc-login").count() == 1 and not vueltas
+
+
+def test_cambiar_la_contrasena_pide_la_actual(keycloak, pagina):
+    """Nadie cambia la contraseña de Ana en un navegador donde ella dejó su sesión."""
+    ingresar(keycloak, pagina, WEB, "ana")
+    escuchar_vuelta(pagina, WEB)
+    pagina.goto(direccion(keycloak, WEB, prompt=None, kc_action="UPDATE_PASSWORD"))
+    assert pagina.locator("#password-new").count() == 0
+    assert pagina.locator("#kc-attempted-username").count() == 1
+
+
+def test_la_consola_de_cuenta_de_keycloak_esta_cerrada(keycloak, pagina):
+    consulta = urllib.parse.urlencode({
+        "client_id": "account-console", "redirect_uri": f"{keycloak.url}/realms/techstore/account/",
+        "response_type": "code", "scope": "openid", "code_challenge": RETO, "code_challenge_method": "S256"})
+    pagina.goto(f"{keycloak.url}/realms/techstore/protocol/openid-connect/auth?{consulta}")
+    assert pagina.locator("#kc-login").count() == 0
 
 
 def test_H1_E20_pedro_no_ingresa(keycloak, pagina):
