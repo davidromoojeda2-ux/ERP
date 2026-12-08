@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 2.3 (reemplaza la dirección visual v1; en 2.1, colores de placa y dibujos por categoría; en 2.2, colores de canal y termómetro del interés; en 2.3, la caja: la boleta como camino, fotochecks y medios de pago) |
+| Versión | 2.4 (reemplaza la dirección visual v1; en 2.1, colores de placa y dibujos por categoría; en 2.2, colores de canal y termómetro del interés; en 2.3, la caja: la boleta como camino, fotochecks y medios de pago; en 2.4, una regla para toda la lista, la repisa del taller y la wincha) |
 | Fecha | 3 de diciembre de 2026 |
 | Prototipos | `prototipos-v2/` (enlaces de Figma en `docs/README.md`) |
 | Documentos relacionados | `01-especificacion-tecnica.md`, `02-diseno-sistema.md` §8 (app) y §9 (web) |
@@ -39,6 +39,14 @@ Las placas de circuito también se fabrican en otros colores: cada categoría pr
 
 **Caja (2.3, `pos-venta.html`):** cada medio de pago lleva su color, siempre con su dibujo y su nombre: efectivo en Máscara, tarjeta en Cobalto, Yape o Plin en Placa violeta y transferencia en Placa petróleo. Vendedores y supervisores se reconocen por su fotocheck, con foto y nombre, nunca por un círculo con iniciales.
 
+**Tiempo y lugar (2.4, por aprobar):** cada pantalla usa un objeto de la tienda para responder su pregunta.
+- **Una regla para toda la lista** (`web-garantias.html`, `web-campanas.html`): una aguja de «hoy» cruza las filas y cada barra llega hasta su fecha. No se repite una regla por fila.
+- **La repisa** (`web-servicio.html`): los equipos están dibujados en el lugar donde se encuentran. Amarillo, con sus días, el que lleva más de 7.
+- **La wincha** (`app-garantia.html`): la garantía se mide con una cinta que sale del equipo, con una marca por mes.
+- **La colilla** (`app-comisiones.html`): cada venta es un corte de papel con lo que ganó el vendedor.
+- **La etiqueta que se llena**: al recibir un equipo o crear una campaña, cada respuesta aparece en la etiqueta de la derecha.
+- En los gráficos, lo vendido va lleno, lo que falta va rayado y la meta es una marca, siempre con su leyenda.
+
 **Tipografía:** una sola familia, **Barlow** (de origen en la señalética vial californiana, legible a distancia). Se usa en dos anchos:
 - **Barlow Semi Condensed** (SemiBold/Bold) para números, IMEI, precios, títulos y días restantes; cabe más dígitos en poco ancho.
 - **Barlow** (Regular/Medium) para el texto corrido y las etiquetas.
@@ -51,13 +59,13 @@ Las placas de circuito también se fabrican en otros colores: cada categoría pr
 ERP web
 ┌────┬───────────────────────────────────────────────────────────┐
 │riel│ Garantías                      [ Escanea o escribe IMEI… ] │
-│verde│ 86 vencen en los próximos 30 días   ▇▇▇▇▇▇▇▇▇▇▆▆▃ (reparto)│
+│verde│ [86 vencen pronto] 1 248 vigentes  7 en el taller          │
 │     ├──────────────────────────────────────────┬────────────────┤
-│     │ tabla: unidad | cliente | regla 12 meses │ ETIQUETA       │
-│     │ ─────────────────────────────────────── │ amarilla con   │
-│     │ cada fila lleva su regla con la marca    │ días restantes │
-│     │ de "hoy"                                 │ (la unidad     │
-│     │                                          │ seleccionada)  │
+│     │ equipo y cliente │hoy  5  10  15  20  25 │ ¿TIENE         │
+│     │ parlante         │▇▇▇ 7 días             │ GARANTÍA?      │
+│     │ celular          │▇▇▇▇▇▇▇▇ 18 días       │ días que le    │
+│     │ laptop           │▇▇▇▇▇▇▇▇▇▇ 22 días     │ quedan y regla │
+│     │                                          │ por meses      │
 └─────┴──────────────────────────────────────────┴────────────────┘
 
 POS tablet (2.3, por aprobar): la barra es la impresora y la boleta es el camino
@@ -76,7 +84,7 @@ POS tablet (2.3, por aprobar): la barra es la impresora y la boleta es el camino
 Todo alineado a la izquierda; los números se alinean a la derecha en tablas y tickets.
 
 ## Principios
-1. **Un solo elemento memorable: la regla de garantía.** Doce marcas, una por mes, con lo transcurrido relleno y una aguja en "hoy". Aparece en la tabla (pequeña) y en la etiqueta (grande). Todo lo demás es sobrio.
+1. **Un solo elemento memorable: la regla de garantía.** Una marca por mes, con lo transcurrido relleno y una aguja en "hoy". Aparece en la ficha del equipo y, en la lista, como una sola regla para todos. Todo lo demás es sobrio.
 2. **El amarillo significa "mira aquí"**, nunca decora. En contingencia, toda la barra superior se vuelve amarilla: el cambio de modo es imposible de ignorar.
 3. **Escanear primero.** El campo de escaneo es el control más grande de cada pantalla operativa.
 4. **El ticket parece un ticket.** El carrito es la vista previa de lo que se imprimirá. En la caja, la boleta crece con cada paso terminado y se corta al entregar.
