@@ -28,7 +28,7 @@ final class Problems {
         return ResponseEntity.status(status)
                 .headers(headers)
                 .contentType(MediaType.APPLICATION_PROBLEM_JSON)
-                .body(new Problem(TYPE, title(status), status.value(), code, traceId));
+                .body(new Problem(TYPE, title(status, code), status.value(), code, traceId));
     }
 
     static String defaultCode(HttpStatusCode status) {
@@ -39,7 +39,10 @@ final class Problems {
         };
     }
 
-    private static String title(HttpStatusCode status) {
+    private static String title(HttpStatusCode status, String code) {
+        if (code.equals("NO_ACCESS")) {
+            return "No tienes acceso al ERP";
+        }
         return switch (status.value()) {
             case 401 -> "Debes ingresar";
             case 403 -> "No tienes permiso";
