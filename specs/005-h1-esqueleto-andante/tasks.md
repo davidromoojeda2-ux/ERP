@@ -42,8 +42,8 @@ description: "Tareas del esqueleto andante (H1, Sprints 1 y 2)"
 
 ### H1-04 Esqueleto del backend (base, `backend-implementer`)
 
-- [ ] T005 Proyecto Gradle con las versiones de research R1, Spotless, Checkstyle, SpotBugs, detección de duplicados, JaCoCo y generación de interfaces desde `contracts/openapi/`, en `backend/build.gradle.kts`, `backend/settings.gradle.kts` y `backend/gradlew.bat`. `gradlew check` falla con complejidad mayor de 10, duplicación mayor de 3 % o cobertura menor de 80 % en dominio y aplicación; clase `backend/src/main/java/com/techstore/TechstoreApplication.java`
-- [ ] T006 Perfiles `local`, `staging` y `prod` sin secretos en `resources/application.yml`, `resources/application-local.yml`, `resources/application-staging.yml` y `resources/application-prod.yml`; `db/seed/h1` solo en las rutas de Flyway de `local` y `staging`
+- [X] T005 Proyecto Gradle con las versiones de research R1, Spotless, Checkstyle, SpotBugs, detección de duplicados, JaCoCo y generación de interfaces desde `contracts/openapi/`, en `backend/build.gradle.kts`, `backend/settings.gradle.kts` y `backend/gradlew.bat`. `gradlew check` falla con complejidad mayor de 10, duplicación mayor de 3 % o cobertura menor de 80 % en dominio y aplicación; clase `backend/src/main/java/com/techstore/TechstoreApplication.java`
+- [X] T006 Perfiles `local`, `staging` y `prod` sin secretos en `resources/application.yml`, `resources/application-local.yml`, `resources/application-staging.yml` y `resources/application-prod.yml`; `db/seed/h1` solo en las rutas de Flyway de `local` y `staging`
 
 ### H1-08 Esqueleto de la web (web, `angular-implementer`)
 
@@ -75,11 +75,11 @@ description: "Tareas del esqueleto andante (H1, Sprints 1 y 2)"
 
 ### H1-04 Reglas, errores y cadena final (base, `backend-implementer`)
 
-- [ ] T018 [P] `ModularityTest`, `ModuleOrderTest`, `LayerRulesTest`, `PermissionDeclaredTest` y `CrossSchemaArchTest` según `docs/02` §11.1, cada una con clases de ejemplo que la incumplen para probar que detecta la falta, en `test/architecture/` y `test/architecture/fixtures/`
-- [ ] T019 [P] Prueba `DefaultDenyIT`: `/health` responde, una ruta no prevista y `/error` se niegan, y todas las rutas del backend caen en un prefijo de ADR-004, en `test/channels/security/DefaultDenyIT.java`
-- [ ] T020 [P] Prueba `H1_E25_…`: un error inesperado responde `Problem` con `traceId`; el registro se encuentra con ese código y no contiene cabeceras, cuerpo, parámetros ni nombres, en `test/channels/security/ErrorTraceIT.java`
-- [ ] T021 Errores de negocio sin Spring en `shared/error/`; `traceId` por solicitud generado en el servidor y `ProblemDetail` en `channels/security/TraceIdFilter.java` y `channels/security/ProblemDetailHandler.java`
-- [ ] T022 Cadena final que niega todo salvo `/health` y el despacho interno de errores (ADR-004, control 2) en `channels/security/DefaultDenySecurityConfig.java`
+- [X] T018 [P] `ModularityTest`, `ModuleOrderTest`, `LayerRulesTest`, `PermissionDeclaredTest` y `CrossSchemaArchTest` según `docs/02` §11.1, cada una con clases de ejemplo que la incumplen para probar que detecta la falta, en `test/architecture/` y `test/architecture/fixtures/`
+- [X] T019 [P] Prueba `DefaultDenyIT`: `/health` responde, una ruta no prevista y `/error` se niegan, y todas las rutas del backend caen en un prefijo de ADR-004, en `test/channels/security/DefaultDenyIT.java`
+- [X] T020 [P] Prueba `H1_E25_…`: un error inesperado responde `Problem` con `traceId`; el registro se encuentra con ese código y no contiene cabeceras, cuerpo, parámetros ni nombres, en `test/channels/security/ErrorTraceIT.java`
+- [X] T021 Errores de negocio sin Spring en `shared/error/`; `traceId` por solicitud generado en el servidor y `ProblemDetail` en `channels/security/TraceIdFilter.java` y `channels/security/ProblemDetailHandler.java`
+- [X] T022 Cadena final que niega todo salvo `/health` y el despacho interno de errores (ADR-004, control 2) en `channels/security/DefaultDenySecurityConfig.java`
 
 ### H1-05 Mis datos (base, `backend-implementer`)
 

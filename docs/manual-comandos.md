@@ -47,7 +47,7 @@ Hay tres lugares donde se prueba:
 
 | Entorno | Para qué | Datos | |
 |---|---|---|---|
-| Testcontainers | Pruebas automáticas del backend | Base vacía que se crea y se borra sola | ✅ Docker · 🕓 backend |
+| Testcontainers | Pruebas automáticas del backend | Base vacía que se crea y se borra sola | ✅ |
 | Entorno local (H1-01) | Usar el sistema en tu PC | Datos de prueba que se conservan | ✅ |
 | Staging | Probar en internet antes de producción | Solo datos ficticios | 🕓 |
 
@@ -77,7 +77,7 @@ docker logs -f <contenedor>   # ver sus mensajes (Ctrl+C para salir)
 
 No uses `docker system prune`: borra cosas de otros proyectos.
 
-### 3.2 Pruebas del backend 🕓
+### 3.2 Backend ✅
 
 En `backend/`, con Docker encendido:
 
@@ -85,6 +85,9 @@ En `backend/`, con Docker encendido:
 .\gradlew.bat test                         # todas, con límites de módulos
 .\gradlew.bat test --tests "*NombreTest"   # una clase; las de reglas de negocio no usan Docker
 .\gradlew.bat test --rerun                 # repetir aunque nada haya cambiado
+.\gradlew.bat check                        # pruebas, formato, complejidad, duplicación y cobertura
+.\gradlew.bat spotlessApply                # corregir el formato
+.\gradlew.bat bootRun                      # arrancar en local, con el entorno de 3.6 iniciado
 ```
 
 Reporte: `backend/build/reports/tests/test/index.html`.
