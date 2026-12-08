@@ -24,7 +24,7 @@ La lista que manda es `docs/02` §2.1 (búscala en `docs/indice-spec.md`). Paque
 - Sin ciclos: cada módulo depende solo de los anteriores en el orden de `docs/02` §2.1, y escuchar un evento también es depender. `inventory` no escucha a `sales`, `purchasing` ni `service`: ellos llaman a `InventoryApi`.
 - Capas según la tabla de `docs/02` §2.2: `application` no usa `infrastructure`, JPA ni HTTP; `web`, `event` y `scheduling` no usan `persistence`.
 - Contrato primero: controladores generados o escritos desde `contracts/openapi/`; eventos según `contracts/events/`.
-- Cada método de un puerto de entrada (`application/port/in`) lleva `@PreAuthorize` con su permiso. Cada caso de uso declara su permiso `recurso:acción` del catálogo de su módulo, lo verifica en la capa de aplicación, filtra por sucursal, audita lo sensible y es idempotente si se puede reintentar. Nunca se comparan nombres de perfil.
+- Cada método de un puerto de entrada (`application/port/in`) lleva `@PreAuthorize` con su permiso, que decide `IdentityPermissionEvaluator` (`identity`). Cada caso de uso declara su permiso `recurso:acción` del catálogo de su módulo, lo verifica en la capa de aplicación, filtra por sucursal, audita lo sensible y es idempotente si se puede reintentar. Nunca se comparan nombres de perfil.
 - Dinero con `Money`/`BigDecimal`, IGV 18 % incluido en el precio; instantes en UTC y fechas de negocio en `America/Lima`.
 - Errores de negocio con `BusinessException` (`shared/error`) y código estable; `channels/security` los traduce al `Problem` del contrato. Nunca registres el mensaje de una excepción. Logs estructurados sin datos personales, PIN ni sueldos.
 - Migraciones Flyway nuevas en `db/migration/<modulo>/`; nunca se edita una ya aplicada.
