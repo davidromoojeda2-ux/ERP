@@ -89,6 +89,8 @@ tasks.test {
     useJUnitPlatform()
     // CrossSchemaArchTest lee el código fuente y las migraciones
     inputs.dir("src/main").withPathSensitivity(PathSensitivity.RELATIVE)
+    // MeContractTest compara las respuestas con los ejemplos del contrato
+    inputs.dir("../contracts/examples").withPathSensitivity(PathSensitivity.RELATIVE)
     finalizedBy(tasks.jacocoTestReport)
 }
 
