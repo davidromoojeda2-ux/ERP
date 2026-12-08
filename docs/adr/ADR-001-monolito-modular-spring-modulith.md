@@ -29,6 +29,13 @@ Se adopta un **monolito modular con Spring Boot y Spring Modulith**, con **arqui
 - Los eventos de dominio se publican con Spring Modulith Events, cuyo registro persistente actúa como outbox transaccional y reintenta a los consumidores que fallan.
 - La lista de módulos que manda es `docs/02` §2.1. Un módulo nuevo se crea con `/nuevo-modulo`.
 
+**Precisiones del 2026-12-08** (detalle en `docs/02` §2.1, §2.2 y §11.1):
+1. **Sin ciclos.** Escuchar un evento también es depender del módulo que lo publica. Los módulos siguen un orden único: hacia abajo se llama a la API pública, hacia arriba se publica un evento y, si hace falta un dato de arriba, se invierte la dependencia con una interfaz en la `api` propia. Se descartó mover los eventos a `shared`: oculta el ciclo a `verify()`, pero no lo quita.
+2. **Stock en la misma transacción.** `sales`, `purchasing` y `service` llaman a `InventoryApi`; `inventory` no escucha sus eventos. Evita descontar dos veces una unidad (RN-01).
+3. **Controladores en su módulo.** `channels` queda con sesión, seguridad y webhooks, y solo usa la `api` de los módulos.
+4. **Spring en `application`, con límite:** transacción, permiso, publicación de eventos y validación de comandos. Nunca JPA ni HTTP.
+5. **Capas verificadas.** ArchUnit comprueba las capas internas desde el esqueleto (H1), no solo los límites entre módulos.
+
 ## Consecuencias
 - Más fácil: transacciones locales en la venta; un solo pipeline y una sola imagen (ADR-015); pruebas de integración por módulo; agentes trabajando en módulos distintos sin pisarse.
 - Más difícil: no hay escala independiente por módulo; los jobs (garantías, outbox, OSE) necesitan un bloqueo distribuido porque corren 2 réplicas; hay que vigilar que la API pública de cada módulo no crezca sin control.

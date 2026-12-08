@@ -26,7 +26,7 @@ Los equipos son de la empresa y con Android: no hace falta iOS en la Fase 1. Com
 
 ## Decisión
 Se construye una **app nativa en Kotlin con Jetpack Compose y Material 3**, multimódulo:
-- Módulos Gradle `:core:designsystem`, `:core:data`, `:core:sync`, `:core:security`, `:core:voice` y uno `:feature:*` por función (POS, inventario, garantías, proyecciones, comisiones).
+- Módulos Gradle `:core:domain` (Kotlin puro, precisión del 2026-12-08, `docs/02` §8), `:core:designsystem`, `:core:data`, `:core:network`, `:core:database`, `:core:sync`, `:core:security`, `:core:voice` y uno `:feature:*` por función (POS, inventario, garantías, proyecciones, comisiones).
 - MVVM con casos de uso, Hilt, Room + SQLCipher, WorkManager, Retrofit/OkHttp con el cliente generado desde `contracts/openapi/` y certificado fijado.
 - Offline-first: las pantallas leen de Room y escriben operaciones sincronizables (ADR-005).
 - Todas las pantallas se arman con `:core:designsystem` y los tokens v2 (RNF-23).

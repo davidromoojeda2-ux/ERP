@@ -1,7 +1,7 @@
 @startuml 08-estado-garantia
 title Máquina de estados - Garantía (seguimiento de plazos)
 
-[*] --> VIGENTE : SaleConfirmed / GoodsReceived /\nServiceOrderClosed\n[endsOn = startsOn + meses;\nexpiringOn = endsOn - umbral]
+[*] --> VIGENTE : SaleConfirmed / GoodsReceived /\nservice cierra la orden pagada\n[endsOn = startsOn + meses;\nexpiringOn = endsOn - umbral]
 
 state VIGENTE : días restantes > umbral (30)
 state POR_VENCER : 0 <= días restantes <= umbral\n(solo lectura: sin avisos ni alertas)
