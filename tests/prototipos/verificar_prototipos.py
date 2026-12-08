@@ -839,7 +839,7 @@ def verificar_app_leads(page, fallas):
     vista = page.locator(".screen").get_attribute("data-vista")
     if vista != parse_qs(urlsplit(inicio).query)["vista"][0]:
         fallas.append(f"se abrió la vista {vista}")
-    cortes = ".screen .uno, .screen .siguen, .screen .turno, .screen .tira, .screen .listas button, .screen .tres button, .screen .datos dd, .screen h1, .screen b, .screen .dialog, .screen .cob, .screen .nav a"
+    cortes = ".screen .uno, .screen .siguen, .screen .turno, .screen .tira, .screen .listas button, .screen .tres button, .screen .datos dd, .screen h1, .screen b, .screen .dialog, .screen .cob, .screen .uno .btn, .screen .filas b, .screen .menu a"
     fallas += [f"contenido cortado en {c}" for c in page.evaluate(
         """(s) => [...document.querySelectorAll(s)].filter((el) => el.offsetParent && (el.scrollHeight > el.clientHeight + 4 && getComputedStyle(el).display !== 'inline' && !['B', 'H1'].includes(el.tagName) || el.scrollWidth > el.clientWidth + 1 && el.clientWidth))
         .map((el) => `${el.tagName} ${el.className}: ${el.textContent.trim().slice(0, 40)}`)""", cortes)]
@@ -880,6 +880,19 @@ def verificar_app_leads(page, fallas):
         page.wait_for_load_state("networkidle")
         if page.locator(".cab h1").inner_text() != "Julia Ccori":
             fallas.append("«Responder» no abre la conversación de ese cliente")
+        page.goto(inicio)
+        page.wait_for_load_state("networkidle")
+        if "128 GB negro" not in page.locator(".uno").inner_text():
+            fallas.append("el inicio no dice qué modelo quiere el cliente")
+        page.click('.uno [aria-label="Llamar a Rosa Medina"]')
+        page.wait_for_load_state("networkidle")
+        if "Llamaste a Rosa" not in page.locator("#charla").inner_text() or page.evaluate("!!L.espera"):
+            fallas.append("llamar desde el inicio no toma el lead, o no queda en la conversación (RN-32)")
+        page.goto(inicio)
+        page.wait_for_load_state("networkidle")
+        page.click('.siguen [data-foco="ines"]')
+        if page.locator('.uno [aria-label^="Llamar"]').count():
+            fallas.append("el inicio deja llamar a quien no aceptó, pasadas 24 horas (RN-33)")
     if vista == "inicio-paso-a-otro" and "luis" in [frente(), *caras()]:
         fallas.append("el lead reasignado sigue con el vendedor (CU-21 3a)")
     if vista == "inicio-sin-internet":
