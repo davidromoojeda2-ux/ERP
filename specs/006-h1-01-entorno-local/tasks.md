@@ -67,8 +67,8 @@ description: "Tareas del entorno local (H1-01)"
 
 - [X] T018 [P] PSScriptAnalyzer sin errores en `infra/compose/entorno.ps1`
 - [X] T019 [P] Enlazar la guía en `infra/README.md` y agregar la historia a `CHANGELOG.md`
-- [ ] T020 Una persona valida `specs/006-h1-01-entorno-local/quickstart.md` y se anotan los tiempos (SC-001, SC-002)
-- [ ] T021 Marcar T001 en `specs/005-h1-esqueleto-andante/tasks.md`, abrir el PR con la salida de las pruebas y avisar a `#techstore-avisos`
+- [X] T020 Una persona valida `specs/006-h1-01-entorno-local/quickstart.md` y se anotan los tiempos (SC-001, SC-002)
+- [X] T021 Marcar T001 en `specs/005-h1-esqueleto-andante/tasks.md`, abrir el PR con la salida de las pruebas y avisar a `#techstore-avisos`
 
 ## Dependencies & Execution Order
 

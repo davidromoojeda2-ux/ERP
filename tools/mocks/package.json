@@ -1,0 +1,16 @@
+{
+  "name": "techstore-contratos",
+  "private": true,
+  "description": "Lint, pruebas y mocks de contracts/",
+  "scripts": {
+    "lint": "spectral lint ../../contracts/openapi/*.yaml --ruleset ../../contracts/.spectral.yaml --fail-severity warn",
+    "test": "npm run lint && node --test contratos.test.mjs",
+    "mock:admin": "prism mock ../../contracts/openapi/admin-api.yaml --port 4010",
+    "mock:mobile": "prism mock ../../contracts/openapi/mobile-api.yaml --port 4011"
+  },
+  "devDependencies": {
+    "@stoplight/prism-cli": "5.16.0",
+    "@stoplight/spectral-cli": "6.17.1",
+    "yaml": "2.9.1"
+  }
+}

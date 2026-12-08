@@ -1,0 +1,32 @@
+# Reglas de los contratos. Se corren con `npm run lint` en tools/mocks.
+extends: ["spectral:oas"]
+rules:
+  info-contact: off
+  operation-description: off
+  operation-operationId: error
+  techstore-permission:
+    description: Toda operación declara su permiso.
+    message: Falta x-permission
+    severity: error
+    given: $.paths[*][get,put,post,delete,patch,options,head]
+    then: { field: x-permission, function: truthy }
+  techstore-permission-format:
+    description: El permiso tiene la forma recurso:acción (ADR-014).
+    message: x-permission debe tener la forma recurso:acción
+    severity: error
+    given: $.paths[*][get,put,post,delete,patch,options,head].x-permission
+    then: { function: pattern, functionOptions: { match: "^[a-z][a-z_]*(:[a-z][a-z_]*)+$" } }
+  techstore-problem-json:
+    description: Todo error responde solo application/problem+json.
+    message: El error debe responder application/problem+json
+    severity: error
+    given: $.paths[*][*].responses[?(@property.match(/^([45]|default)/))]
+    then:
+      field: content
+      function: schema
+      functionOptions:
+        schema:
+          type: object
+          required: [application/problem+json]
+          additionalProperties: false
+          properties: { application/problem+json: {} }
