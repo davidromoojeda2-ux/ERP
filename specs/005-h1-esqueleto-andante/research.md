@@ -75,5 +75,9 @@ Formato: decisión, por qué y alternativas. Versiones consultadas el 2026-12-08
 ## R15. Página de ingreso
 - **Decisión:** tema de Keycloak en español con los tokens v2. Mientras no se aprueben las vistas, se usa la página estándar en español. «Olvidé mi contraseña» queda oculto en H1.
 
-## R16. Fuera de H1
+## R16. Servicio de ingreso caído
+- **Decisión:** antes de enviar a la persona a Keycloak, el BFF comprueba que responde, con un tiempo de espera corto. Si no, vuelve a `/ingreso`, que lo dice y ofrece «Reintentar». La app lo detecta al leer la configuración de Keycloak.
+- **Por qué:** la spec pide que la pantalla lo diga. Sin esto, la persona ve un error del navegador o de Traefik.
+
+## R17. Fuera de H1
 - Observabilidad completa, respaldos, auditoría, esqueleto de sincronización y certificado fijado en la app. La spec no los pide; cada uno necesita su historia.

@@ -20,7 +20,7 @@ Windows con el Docker de WSL2 encendido, JDK 25, Node 24, Android SDK y un equip
 4. **App:** ingresa con Ana (E7), activa el modo avión y ábrela otra vez: datos, hora y "Sin conexión" (E10). Reconecta: se actualiza sola (E11).
 5. **Cierre sin red:** cierra en modo avión; reconecta e ingresa Luis: pide contraseña y no aparece nada de Ana (E15).
 6. **Reloj:** sin red, adelanta el reloj 12 horas: pide ingresar (E17). Ingresa de nuevo, atrásalo 2 horas: también lo pide (R10).
-7. **Desactivar:** con Ana dentro, desactívala con el comando de H1-05: en 60 s o menos el servidor deja de darle datos (E20).
+7. **Desactivar:** con Ana dentro, desactívala con el comando de H1-07: en 60 s o menos el servidor deja de darle datos (E20).
 
 ## Seguridad (E18, E19)
 Responden `401` sin datos: sin credencial; token vencido, alterado, de otro emisor o con otro `aud`; un ID token; la cookie web en `/mobile/me`; un `Bearer` en `/api/me`. Una ruta no prevista se niega con cualquier credencial. Parámetros de usuario o sucursal agregados a mano no cambian la respuesta.

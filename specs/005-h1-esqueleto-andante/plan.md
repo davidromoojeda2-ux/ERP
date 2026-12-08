@@ -13,7 +13,7 @@ Ana ingresa en la web y en la app, y ve su nombre y sus sucursales leídos del s
 - **Web y app:** esqueletos con componentes v2, Inicio y cierre de sesión. La app guarda cifrados los últimos datos.
 - **Staging:** GitHub Actions construye las imágenes; Dokploy las publica por digest con dos copias y vuelve a la anterior si la nueva no arranca.
 
-Las decisiones están en [research.md](research.md) (R1 a R16).
+Las decisiones están en [research.md](research.md) (R1 a R17).
 
 ## Technical Context
 
