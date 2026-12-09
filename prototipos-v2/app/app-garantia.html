@@ -6,68 +6,126 @@
 <title>App, Consulta de garantía (v2)</title>
 <link rel="stylesheet" href="../compartido/styles.css">
 <link rel="stylesheet" href="phone.css">
+<link rel="stylesheet" href="../compartido/admin.css">
+<link rel="stylesheet" href="../compartido/base.css">
+<!--
+  CU-05 y entrada a CU-06. Formas suaves (base.css, docs/04), aprobadas el 2026-12-08. Pantalla modelo de la plantilla «Ficha».
+  El anillo es la regla de garantía en redondo: una parte por mes de la política y pintado lo que queda. Se vacía como una batería.
+  Semáforo (RF-WAR-03, RN-05): vigente en verde, por vencer en amarillo, vencida en rojo, en reclamo en azul; siempre con su palabra.
+  «Registrar reclamo» y «Hacer presupuesto» salen solo con permiso warranty:claim. La pantalla no envía avisos de vencimiento (ADR-010).
+  Vistas con ?vista=. Hoy = 10/06/2027.
+-->
 <style>
-  .content { gap: 14px; }
-  .scan { padding: 6px 6px 6px 14px; }
-  .scan__text--value { font-size: 18px; }
-  .tag { padding: 18px 20px 0; }
-  .tag__big b { font-size: 88px; }
-  .tag__perf { margin: 14px -20px 0; }
-  .hist { background: var(--papel); border-radius: 2px; padding: 4px 16px; }
-  .ev { display: grid; grid-template-columns: 74px 1fr; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--antiestatica); font-size: 14px; }
-  .ev:last-child { border-bottom: 0; }
-  .ev span { font: 500 14px/1.3 var(--cond); color: var(--tinta-suave); }
-  .actions { display: flex; flex-direction: column; gap: 8px; margin-top: auto; }
+  .proto { width: 412px; padding: 16px 20px 28px; font-size: 16px; color: var(--mascara-profunda); }
+  .proto a { display: inline-block; margin: 8px 14px 0 0; }
+  .screen--phone { background: var(--papel); }
+  .screen--phone .menu a { text-decoration: none; }
+  .screen--phone .menu a:not(.on) { color: inherit; }
+  .status { height: 40px; padding: 8px 26px 0; font-size: 16px; background: none; color: var(--tinta); }
+  .busca { flex: none; display: flex; gap: 10px; padding: 10px 18px 0; }
+  .busca .search { flex: 1; min-width: 0; padding: 0 18px; background: var(--antiestatica); }
+  .busca .search input { font-size: 19px; }
+  .busca .bola { width: 56px; height: 56px; }
+  .ficha { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; padding: 18px 22px 12px; }
+  .ficha h1 { font: 600 26px/1.15 var(--sans); text-align: center; }
+  .ficha .anillo { width: 184px; height: 184px; margin: 14px 0 0; }
+  .anillo .mes { stroke: var(--antiestatica); stroke-width: 26; }
+  .anillo .queda { stroke: var(--q); stroke-width: 26; }
+  .ficha .anillo .retrato svg { width: 84px; height: 98px; }
+  .dias { margin-top: 10px; font: 600 50px/1 var(--sans); }
+  .fin { display: flex; align-items: center; gap: 12px; margin-top: 10px; font-size: 19px; }
+  .fin .pildora { background: var(--s); color: var(--t); }
+  .datos { width: 100%; margin: 10px 0 auto; }
+  .datos div { display: flex; align-items: center; gap: 12px; min-height: 45px; border-bottom: 1px solid var(--linea); font-size: 18px; }
+  .datos div:last-child { border-bottom: 0; }
+  .datos svg { width: 24px; height: 24px; flex: none; color: var(--mascara); }
+  .datos dt { color: var(--tinta-suave); }
+  .datos dd { margin-left: auto; font-weight: 600; text-align: right; }
+  .screen--phone .btn { width: 100%; flex: none; font-size: 20px; padding: 17px 20px; }
+  .screen--phone .btn--sut { padding: 9px; }
+  .nada { justify-content: center; gap: 12px; text-align: center; }
+  .nada .bola { width: 112px; height: 112px; margin-bottom: 10px; }
+  .nada .bola svg { width: 56px; height: 56px; }
+  .nada p { font-size: 19px; color: var(--tinta-suave); }
 </style>
 <script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
 </head>
 <body>
-<div class="screen screen--phone">
-  <div class="status"><span>16:20</span><span>Wi-Fi 64 %</span></div>
-  <div class="appbar">
-    <div class="appbar__title"><b>Garantía</b><span>Sucursal Centro</span></div>
-    <span class="conn"><i></i>En línea</span>
-  </div>
+<div class="screen screen--phone"></div>
+<nav class="proto" aria-label="Vistas del prototipo"><b>Vistas del prototipo (CU-05)</b><div id="proto-links"></div></nav>
 
-  <div class="content">
-    <div class="scan">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1A2421" stroke-width="2" stroke-linecap="round"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3"/><path d="M7 8v8M10 8v8M13 8v8M16 8v8"/></svg>
-      <span class="scan__text scan__text--value">352104 11 870990 2</span>
-      <span class="scan__state">Leído</span>
-    </div>
+<script src="../compartido/catalogo-dibujos.js"></script>
+<script src="../compartido/base.js"></script>
+<script>
+const HOY = '2027-06-10';
+const PERMISOS = ['warranty:read', 'warranty:claim'];
+// [palabra, color del anillo, fondo y letra de la etiqueta]
+const ESTADOS = {
+  VIGENTE: ['Vigente', '--mascara', '--mascara-suave', '--mascara'],
+  POR_VENCER: ['Por vencer', '--etiqueta', '--etiqueta', '--mascara-profunda'],
+  VENCIDA: ['Vencida', '--falla', '--falla', '--papel'],
+  EN_RECLAMO: ['En reclamo', '--cobalto', '--cobalto-suave', '--cobalto'],
+};
+const UNIDADES = {
+  'por-vencer': { titulo: 'Por vencer', nombre: 'Galaxy A55 256 GB', imei: '352104 11 870990 2', cliente: 'María Huamán', boleta: 'B001-00012874', inicio: '2026-06-28', fin: '2027-06-28', meses: 12, prov: ['Intcomex', '2027-09-15'] },
+  'vigente': { titulo: 'Vigente', nombre: 'Galaxy A55 256 GB', imei: '352104 11 871204 1', cliente: 'Pedro Rojas', boleta: 'B001-00014210', inicio: '2027-02-12', fin: '2028-02-12', meses: 12, prov: ['Intcomex', '2028-03-20'] },
+  'vencida': { titulo: 'Vencida', nombre: 'Galaxy A55 256 GB', imei: '352104 11 868113 9', cliente: 'Ana Quispe', boleta: 'B001-00011052', inicio: '2026-05-22', fin: '2027-05-22', meses: 12, prov: ['Intcomex', '2027-06-30'] },
+  'reclamo': { titulo: 'En reclamo', nombre: 'Galaxy A55 256 GB', imei: '352104 11 869540 2', cliente: 'Luis Paredes', boleta: 'B001-00013377', inicio: '2026-10-05', fin: '2027-10-05', meses: 12, prov: ['Intcomex', '2027-11-18'], orden: 'OS-2027-0395' },
+};
+const pedida = new URLSearchParams(location.search).get('vista');
+const VISTA = UNIDADES[pedida] || pedida === 'no-encontrada' ? pedida : 'por-vencer';
+const $ = (s) => document.querySelector(s);
+const dia = (iso) => { const [y, m, d] = iso.split('-').map(Number); return Date.UTC(y, m - 1, d) / 864e5; };
+const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const fecha = (iso) => { const [y, m, d] = iso.split('-').map(Number); return `${d} ${MES[m - 1]} ${y}`; };
+const limpio = (s) => s.replace(/[^0-9a-z]/gi, '').toLowerCase();
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// docs/02 §5.2
+const quedan = (u) => dia(u.fin) - dia(HOY);
+const estadoDe = (u) => u.orden ? 'EN_RECLAMO' : quedan(u) < 0 ? 'VENCIDA' : quedan(u) <= 30 ? 'POR_VENCER' : 'VIGENTE';
 
-    <div class="tag">
-      <div class="tag__head"><span class="tag__hole"></span><span class="tag__name">Galaxy A55 256 GB</span></div>
-      <div class="tag__id">IMEI 352104 11 870990 2</div>
-      <div class="tag__big"><b>18</b><span>días de garantía</span></div>
-      <div class="tag__due">Vence el 28 de junio de 2027</div>
-      <div class="ruler ruler--ontag" data-f="0.95"></div>
-      <div class="tag__scale"><span>Vendido el 28/06/2026</span><span>12 meses de tienda</span></div>
-      <div class="tag__kv"><span>Cliente</span><b>María Huamán</b></div>
-      <div class="tag__kv"><span>Comprobante</span><b>B001-00012874</b></div>
-      <div class="tag__perf"></div>
-      <div class="tag__stub"><small>Garantía del proveedor</small><b>Intcomex, vence el 15/09/2027</b></div>
-    </div>
+// Un arco por mes; lo que queda se pinta desde arriba
+function anilloMeses(u) {
+  const r = 97, hueco = 1.1, parte = 100 / u.meses, total = Math.max(0, quedan(u)) / (dia(u.fin) - dia(u.inicio)) * 100;
+  const arco = (clase, desde, largo) => `<circle class="${clase}" cx="112" cy="112" r="${r}" pathLength="100" stroke-dasharray="${largo.toFixed(2)} 100" transform="rotate(${(desde * 3.6 - 90).toFixed(2)} 112 112)"/>`;
+  let s = '';
+  for (let m = 0; m < u.meses; m += 1) {
+    const a = m * parte + hueco / 2, largo = parte - hueco, va = Math.min(largo, total - m * parte);
+    s += arco('mes', a, largo) + (va > 0 ? arco('queda', a, va) : '');
+  }
+  return `<div class="anillo"><svg viewBox="0 0 224 224" aria-hidden="true">${s}</svg><span class="retrato">${foto('cel')}</span></div>`;
+}
 
-    <div class="section-title">Historial <span>sin reclamos</span></div>
-    <div class="hist">
-      <div class="ev"><span>28/06/2026</span><div>Vendido en caja 1 por Jorge Salas</div></div>
-      <div class="ev"><span>10/06/2027</span><div>Aviso de vencimiento enviado por WhatsApp</div></div>
-    </div>
+function ficha(u) {
+  const e = estadoDe(u), [palabra, q, s, t] = ESTADOS[e], n = quedan(u), puede = PERMISOS.includes('warranty:claim');
+  const dato = (i, k, v) => `<div>${linea(ICONOS[i])}<dt>${k}</dt><dd>${v}</dd></div>`;
+  const principal = { EN_RECLAMO: 'Ver orden de servicio', VENCIDA: puede && 'Hacer presupuesto' }[e] ?? (puede && 'Registrar reclamo');
+  return `<main class="ficha" data-estado="${e}" style="--q:var(${q});--s:var(${s});--t:var(${t})"><h1>${u.nombre}</h1>
+    ${anilloMeses(u)}
+    <p class="dias">${n < 0 ? 'Hace ' : ''}${Math.abs(n)} ${Math.abs(n) === 1 ? 'día' : 'días'}</p>
+    <p class="fin"><span class="pildora">${palabra}</span>${n < 0 ? 'El' : 'Hasta el'} ${fecha(u.fin)}</p>
+    <dl class="datos">${dato('persona', 'Cliente', u.cliente)}${dato('vender', 'Vendido', fecha(u.inicio))}${dato('recibo', 'Boleta', u.boleta)}${dato('inventario', 'Proveedor', `${u.prov[0]}, ${fecha(u.prov[1])}`)}${dato('servicio', 'Reclamos', u.orden || 'Ninguno')}</dl>
+    ${principal ? `<button class="btn btn--pri" type="button">${principal}</button>` : ''}
+    ${n >= 0 && !u.orden ? '<button class="btn btn--sut" type="button">Enviar constancia</button>' : ''}</main>`;
+}
 
-    <div class="actions">
-      <span class="btn btn--pri btn--block">Registrar reclamo</span>
-      <span class="btn btn--sec btn--block">Enviar constancia al cliente</span>
-    </div>
-  </div>
-
-  <nav class="nav">
-    <span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16l-1.5 12h-13z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>Vender</span>
-    <span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l9-5 9 5v10l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v10"/></svg>Inventario</span>
-    <span class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12V3h9l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Garantías</span>
-    <span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Proyecciones</span>
-  </nav>
-</div>
-<script src="../compartido/ruler.js"></script>
+ICONOS.recibo = '<path d="M11 6H37V42L30.500 37L24 42L17.500 37L11 42Z"/><path d="M18 16H30M18 25H30"/>';
+ICONOS.escanear = '<path d="M6 15V7H14M34 7H42V15M42 33V41H34M14 41H6V33M15 16V32M21 16V32M27 16V32M33 16V32"/>';
+const u = UNIDADES[VISTA], buscado = new URLSearchParams(location.search).get('q') || '352104 11 999999 9';
+$('.screen').dataset.vista = VISTA;
+$('.screen').innerHTML = `<div class="status"><span>16:20</span><span>Wi-Fi 64 %</span></div>
+  <form class="busca" role="search"><label class="search">${linea(ICONOS.buscar)}<span class="sr">Buscar por IMEI, serie, boleta, DNI o teléfono</span><input id="q" type="search" autocomplete="off" placeholder="IMEI, boleta o DNI" value="${u ? u.imei : esc(buscado)}"></label>${bola('escanear', 'Escanear', '', 'bola--suave')}</form>
+  ${u ? ficha(u) : `<main class="ficha nada"><span class="bola bola--suave">${linea(ICONOS.buscar)}</span><h1>No encontramos esa garantía</h1><p>Prueba con la boleta, el DNI o el teléfono.</p></main>`}
+  ${menuApp('garantias')}`;
+$('.busca').addEventListener('submit', (ev) => {
+  ev.preventDefault();
+  const q = limpio($('#q').value);
+  if (!q) return;
+  const k = Object.keys(UNIDADES).find((x) => [UNIDADES[x].imei, UNIDADES[x].boleta].some((v) => limpio(v) === q));
+  location.search = k ? `?vista=${k}` : `?vista=no-encontrada&q=${encodeURIComponent($('#q').value)}`;
+});
+$('#q').addEventListener('focus', (ev) => ev.target.select());
+$('#proto-links').innerHTML = [...Object.entries(UNIDADES).map(([k, v]) => [k, v.titulo]), ['no-encontrada', 'No encontrada']].map(([k, t]) => `<a href="?vista=${k}"${k === VISTA ? ' aria-current="page"' : ''}>${t}</a>`).join('');
+</script>
 </body>
 </html>

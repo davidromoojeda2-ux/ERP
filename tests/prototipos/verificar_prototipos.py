@@ -33,10 +33,14 @@ class _Silencioso(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+class _Servidor(http.server.ThreadingHTTPServer):
+    request_queue_size = 128  # con 5, el valor de Python, Windows rechaza conexiones cuando una pantalla pide muchos archivos a la vez
+
+
 def levantar_servidor():
     """Servidor estático en un hilo; puerto 0 = el sistema elige uno libre."""
     handler = functools.partial(_Silencioso, directory=str(PROTOTIPOS))
-    servidor = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    servidor = _Servidor(("127.0.0.1", 0), handler)
     threading.Thread(target=servidor.serve_forever, daemon=True).start()
     return servidor, f"http://127.0.0.1:{servidor.server_address[1]}"
 
@@ -69,7 +73,6 @@ PANTALLAS = {
     "pos-contingencia.html": (1280, 800),
     "pos-quien-vendio.html": (1280, 800),
     "app-pin.html": (412, 915),
-    "app-garantia.html": (412, 915),
     "app-proyecciones.html": (412, 915),
     "app-comisiones.html": (412, 915),
 }
@@ -81,7 +84,29 @@ VISTAS_CAMPANAS = (
     "detalle", "detalle-supervisor", "detalle-borrador", "detalle-pausada", "detalle-cerrada",
     "detalle-avisos", "detalle-pausar", "detalle-cerrar", "detalle-eliminar",
 )
+# app-garantia.html (CU-05): una vista por color del semáforo y la búsqueda sin resultado
+GARANTIAS_APP = {  # vista: (estado, días, botón principal)
+    "por-vencer": ("POR_VENCER", "18 días", "Registrar reclamo"),
+    "vigente": ("VIGENTE", "247 días", "Registrar reclamo"),
+    "vencida": ("VENCIDA", "Hace 19 días", "Hacer presupuesto"),
+    "reclamo": ("EN_RECLAMO", "117 días", "Ver orden de servicio"),
+    "no-encontrada": None,
+}
+PANTALLAS.update({f"app-garantia.html?vista={v}": (412, 915) for v in GARANTIAS_APP})
 PANTALLAS.update({f"web-campanas.html?vista={v}": (1440, 900) for v in VISTAS_CAMPANAS})
+
+# Inventario (RF-INV-01 a 07 y 10), con ?vista=
+VISTAS_INVENTARIO = {
+    "web-inventario.html": ((1440, 900), (
+        "stock", "stock-sin-resultados", "stock-vacio", "stock-error", "producto", "producto-sin-costo", "producto-equipos",
+        "ajuste", "ajuste-equipo", "ajuste-imei-malo", "ajuste-enviado", "equipo", "traslados", "traslados-almacenero", "traslado",
+        "traslado-pedir", "conteos", "conteos-ajuste", "conteos-rechazar", "conteos-almacenero", "conteos-cuadra")),
+    "app-inventario.html": ((412, 915), (
+        "inicio", "producto", "unidad", "no-encontrado", "contar-que", "contar", "contar-cantidad", "contar-duda",
+        "contar-sin-internet", "contar-fin", "contar-cuadra", "contar-listo", "enviar-a", "enviar", "enviar-libre", "enviar-listo",
+        "recibir", "recibir-falta", "recibir-listo")),
+}
+PANTALLAS.update({f"{a}?vista={v}": tam for a, (tam, vistas) in VISTAS_INVENTARIO.items() for v in vistas})
 
 # web-stock-minimo.html (CU-25, Sprint 6): Stock mínimo, Stock bajo y Sin movimiento con ?vista=
 VISTAS_STOCK = (
@@ -207,6 +232,85 @@ def verificar_regla(page, fallas):
         ticks = regla.locator(".ruler__tick").count()
         if ticks != 13:
             fallas.append(f"regla de garantía con {ticks} marcas (se esperan 13, una por mes)")
+
+
+def verificar_garantia_app(page, fallas):
+    """CU-05: días y semáforo (RF-WAR-03), una parte del anillo por mes y sin avisos de vencimiento (ADR-010)."""
+    if "app-garantia.html" not in page.url:
+        return
+    vista = page.locator(".screen").get_attribute("data-vista")
+    if GARANTIAS_APP[vista] is None:
+        if page.locator("[data-estado]").count():
+            fallas.append("muestra una garantía que no encontró")
+        return
+    visto = (page.locator(".ficha").get_attribute("data-estado"), page.locator(".dias").inner_text(), page.locator(".btn--pri").inner_text())
+    if visto != GARANTIAS_APP[vista]:
+        fallas.append(f"garantía {visto}, se espera {GARANTIAS_APP[vista]}")
+    if page.locator(".anillo .mes").count() != 12:
+        fallas.append("el anillo no tiene una parte por mes")
+    if "WhatsApp" in page.locator(".screen").inner_text():
+        fallas.append("muestra un aviso al cliente (ADR-010)")
+
+
+def verificar_inventario(page, fallas):
+    """RF-INV-03 a 07: saldos, costo con permiso (RF-CAT-11), conteo a ciegas y aprobación de otra persona (RN-26)."""
+    if "-inventario.html" not in page.url:
+        return
+    url, vista = page.url, page.locator(".screen").get_attribute("data-vista")
+    texto = page.locator(".screen").inner_text()
+
+    def espera(condicion, mensaje):
+        if not condicion:
+            fallas.append(f"inventario: {mensaje}")
+
+    if "app-inventario" in url:
+        if vista in ("contar", "contar-cantidad", "contar-sin-internet"):
+            espera("debe haber" not in texto, "al contar se ve lo que dice el sistema")
+        if vista == "contar":
+            page.click(".btn--pri")
+            espera("Hay 2 diferencias" in page.locator(".screen").inner_text(), "el conteo no da 2 diferencias")
+        elif vista == "contar-que":
+            page.click("[data-cat=aud]")
+            espera(page.locator(".btn--pri").is_disabled(), "deja terminar sin contar nada")
+            for _ in range(2):
+                page.click(".visor")
+            page.click(".btn--pri")
+            espera("Todo cuadra" in page.locator(".screen").inner_text(), "audio completo no cuadra")
+        elif vista == "enviar-a":
+            page.click("[data-a=SIS]")
+            page.click(".visor")
+            espera("San Isidro" in page.locator("h1").inner_text() and "1 producto" in page.locator(".btn--pri").inner_text(), "no envía a la tienda elegida")
+        elif vista == "recibir":
+            for _ in range(2):
+                page.click(".visor")
+            espera(page.locator(".btn--pri").inner_text() == "Recibir 4 productos", "recibir no completa el traslado")
+        else:
+            return
+        page.goto(url)
+        return
+    if vista == "stock":
+        for fila in page.locator(".stock__lista .stock__f").all():
+            espera(sum(map(int, fila.locator(".num").all_inner_texts())) == int(fila.locator(".stock__tot").inner_text()), "el total no es la suma de las tiendas")
+    if vista.startswith("producto") and page.locator("[data-mov]").count():
+        cambios = [int(m.get_attribute("data-mov")) for m in page.locator("[data-mov]").all()][::-1]
+        quedan = list(map(int, page.locator("[data-quedan]").all_inner_texts()))[::-1]
+        espera(quedan == [sum(cambios[:i + 1]) for i in range(len(cambios))], "el saldo no sigue a los movimientos")
+        espera(bool(page.locator("[data-costo]").count()) == (vista == "producto"), "el costo no respeta el permiso")
+    if vista.startswith("conteos"):
+        espera(bool(page.locator("[data-aprobar]").count()) == (vista not in ("conteos-almacenero", "conteos-cuadra")), "el botón de aprobar no respeta el permiso")
+    if vista == "conteos":
+        page.click("[data-aprobar]")
+        espera(page.locator("[data-aprobar]").count() == 0 and page.locator(".segmentos b").inner_text() == "1", "aprobar no cierra el conteo")
+        page.goto(url)
+    elif vista == "ajuste-imei-malo":
+        page.fill("#serie", "356845213304171")
+        page.click("[data-fin]")
+        espera(page.locator(".dialog").count() == 0, "rechaza un IMEI válido")
+        page.goto(url)
+    elif vista == "traslado-pedir":
+        page.click("[data-pedir]")
+        espera(page.locator("[data-est=SOLICITADA] .tras").count() == 2, "el pedido no aparece")
+        page.goto(url)
 
 
 def verificar_ticket(page, fallas):
@@ -1388,6 +1492,8 @@ def main() -> int:
                     fallas.append(f"usa «{signo}» ({motivo})")
 
             verificar_regla(page, fallas)
+            verificar_garantia_app(page, fallas)
+            verificar_inventario(page, fallas)
             verificar_ticket(page, fallas)
             verificar_reparto(page, fallas)
             verificar_comision(page, fallas)

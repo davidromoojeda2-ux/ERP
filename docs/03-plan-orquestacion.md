@@ -124,7 +124,7 @@ Cada prototipo se aprueba la semana antes de su sprint (§3.1). La fecha es el �
 | 1 | Acceso, perfiles y usuarios (CU-08, CU-09 y CU-19) | 29/01/2027 | Hecho, por aprobar |
 | 2 | Venta completa en caja, con descuentos y sin internet (CU-01, CU-02, CU-03, CU-09 y CU-17) | 23/04/2027 | Aprobado el 2026-12-08 |
 | 3 | Abrir y cerrar caja | 23/04/2027 | Pendiente |
-| 4 | Inventario | 26/02/2027 | Pendiente |
+| 4 | Inventario | 26/02/2027 | Aprobado el 2026-12-08 |
 | 5 | Compras y recepción con escáner | 26/03/2027 | Pendiente |
 | 6 | Colaboradores y tipo de sueldo | 23/04/2027 | Pendiente |
 | 7 | Devoluciones, cambios y anulaciones | 07/05/2027 | Pendiente |
@@ -139,7 +139,6 @@ Cada prototipo se aprueba la semana antes de su sprint (§3.1). La fecha es el �
 - Del 1 al 5 van antes del 7 de enero de 2027, para probarlos con la gente de tienda del 7 al 12 (Sprint 1). La venta va antes que el inventario porque de ella salen la devolución, la separación, la venta sin internet y la voz.
 - Del 11 al 14 no frenan la caja. Pueden esperar a después de ERP 1.0: configurar el bot, comparar cotizaciones, panel de garantías y sugerencias de reposición.
 - Por resolver: el hito H-M1 (26/03) pide contar leads por canal y campaña, pero RF-MKT-15 está en el Sprint 10. Se propone una versión simple del panel, aprobada el 12/03.
-- Por corregir al rehacer garantías: `app-garantia.html` muestra un aviso de vencimiento por WhatsApp, contra ADR-010.
 
 ---
 
