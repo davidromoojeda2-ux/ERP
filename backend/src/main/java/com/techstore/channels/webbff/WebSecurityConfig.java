@@ -5,6 +5,7 @@ import com.techstore.identity.api.IdentityPermissions;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.time.Duration;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -12,12 +13,16 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.converter.FormHttpMessageConverter;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.PermissionEvaluator;
 import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.oauth2.client.endpoint.RestClientAuthorizationCodeTokenResponseClient;
+import org.springframework.security.oauth2.client.http.OAuth2ErrorResponseErrorHandler;
 import org.springframework.security.oauth2.client.oidc.authentication.OidcIdTokenDecoderFactory;
 import org.springframework.security.oauth2.client.oidc.authentication.OidcIdTokenValidator;
 import org.springframework.security.oauth2.client.registration.ClientRegistration;
@@ -29,12 +34,14 @@ import org.springframework.security.oauth2.client.web.OAuth2AuthorizationRequest
 import org.springframework.security.oauth2.client.web.OAuth2AuthorizationRequestResolver;
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
 import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
+import org.springframework.security.oauth2.core.http.converter.OAuth2AccessTokenResponseHttpMessageConverter;
 import org.springframework.security.oauth2.jwt.JwtDecoderFactory;
 import org.springframework.security.oauth2.jwt.JwtTimestampValidator;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfException;
+import org.springframework.web.client.RestClient;
 import tools.jackson.databind.json.JsonMapper;
 
 /** Cadena de la web (ADR-004): solo acepta la cookie de sesión y nunca redirige una consulta de {@code /api}. */
@@ -61,8 +68,11 @@ class WebSecurityConfig {
                 .securityContext(context -> context.securityContextRepository(new WebSecurityContextRepository()))
                 .oauth2Login(login -> login.authorizedClientRepository(new NoAuthorizedClients())
                         .authorizationEndpoint(start -> start.authorizationRequestResolver(loginRequests(clients)))
+                        .tokenEndpoint(token -> token.accessTokenResponseClient(codeExchange()))
                         .successHandler((request, response, user) -> response.sendRedirect(web.url() + "/"))
                         .failureHandler((request, response, failure) -> loginFailed(web, response, failure)))
+                // Sesión nueva al ingresar y la anterior borrada: cambiar solo el id la dejaba viva en MongoDB
+                .sessionManagement(session -> session.sessionFixation(fixation -> fixation.newSession()))
                 .csrf(csrf -> csrf.spa().csrfTokenRepository(csrfCookie()))
                 .exceptionHandling(errors -> errors.authenticationEntryPoint(WebSecurityConfig::unauthenticated)
                         .accessDeniedHandler(WebSecurityConfig::denied))
@@ -104,6 +114,21 @@ class WebSecurityConfig {
         resolver.setAuthorizationRequestCustomizer(OAuth2AuthorizationRequestCustomizers.withPkce()
                 .andThen(request -> request.additionalParameters(extra -> extra.put("prompt", "login"))));
         return resolver;
+    }
+
+    private static RestClientAuthorizationCodeTokenResponseClient codeExchange() {
+        OAuth2ErrorResponseErrorHandler errors = new OAuth2ErrorResponseErrorHandler();
+        RestClientAuthorizationCodeTokenResponseClient client = new RestClientAuthorizationCodeTokenResponseClient();
+        client.setRestClient(RestClient.builder()
+                .requestFactory(KeycloakHttp.withReadTimeout(Duration.ofSeconds(5)))
+                .configureMessageConverters(converters -> converters
+                        .addCustomConverter(new FormHttpMessageConverter())
+                        .addCustomConverter(new OAuth2AccessTokenResponseHttpMessageConverter()))
+                .defaultStatusHandler(
+                        HttpStatusCode::isError,
+                        (request, response) -> errors.handleError(request.getURI(), request.getMethod(), response))
+                .build());
+        return client;
     }
 
     private static CookieCsrfTokenRepository csrfCookie() {

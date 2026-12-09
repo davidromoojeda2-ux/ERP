@@ -234,7 +234,7 @@ Necesita GitHub Pro o Team y la cuenta aparte para los PR de agentes.
 Necesita el VPS asegurado y el dominio.
 
 - [ ] T080 [US4] Medir la memoria del VPS con sus servicios actuales y estimar la de staging en `infra/README.md`; si no alcanza, detenerse y avisar para ampliarlo (research R14)
-- [ ] T081 [US4] PostgreSQL, MongoDB y Keycloak de staging, sin puertos públicos salvo Keycloak por Traefik, secretos en Dokploy y cuentas ficticias creadas con `infra/keycloak/crear-cuentas.ps1`, en `infra/dokploy/servicios.yml`
+- [ ] T081 [US4] PostgreSQL, MongoDB y Keycloak de staging, sin puertos públicos salvo Keycloak por Traefik, secretos en Dokploy y cuentas ficticias creadas con `infra/keycloak/crear-cuentas.ps1`, límite por IP en `/oauth2/**` y `/login/oauth2/**`, registro de Traefik sin los parámetros de la dirección, en `infra/dokploy/servicios.yml`
 - [ ] T082 [US4] Rutas de research R4, HTTPS, límite de peticiones y WAF en solo detección (ADR-018) en `infra/dokploy/traefik/`; la consola de administración de Keycloak solo por Tailscale
 - [ ] T083 [US4] Registros sin datos personales: Traefik sin parámetros de la dirección ni cabeceras, WAF sin cuerpos y Keycloak sin usuarios en sus eventos de consola, en `infra/dokploy/traefik/` e `infra/keycloak/realm-techstore.json`
 

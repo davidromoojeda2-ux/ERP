@@ -7,6 +7,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -52,7 +53,7 @@ class TestBrowser {
             real = server + real.substring(WEB.length());
         }
         String origin = "http://localhost:" + URI.create(real).getPort();
-        HttpRequest.Builder request = HttpRequest.newBuilder(URI.create(real));
+        HttpRequest.Builder request = HttpRequest.newBuilder(URI.create(real)).timeout(Duration.ofSeconds(20));
         if (!jar(origin).isEmpty()) {
             request.header(
                     "Cookie",

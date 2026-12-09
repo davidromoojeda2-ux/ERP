@@ -183,6 +183,23 @@ class WebSessionIT {
         assertProblem(logout("otra=1"), 401, "unauthenticated.json");
     }
 
+    /** Una solicitud que empezó antes del cierre guarda su copia después. */
+    @Test
+    void FR_006_aRequestInProgressDoesNotReviveAClosedSession() throws Exception {
+        reviveAfterLogout(sessions);
+    }
+
+    private <S extends Session> void reviveAfterLogout(SessionRepository<S> repository) throws Exception {
+        String ana = login(H1Data.ANA, Duration.ZERO);
+        S inProgress = repository.findById(
+                new String(Base64.getDecoder().decode(ana.substring("SESSION=".length())), StandardCharsets.UTF_8));
+
+        assertThat(logout(ana).statusCode()).isEqualTo(200);
+        repository.save(inProgress);
+
+        assertThat(probe.get("/api/me", "Cookie", ana).statusCode()).isEqualTo(401);
+    }
+
     @Test
     void H1_E13_aDeactivatedUserCanAlsoClose() throws Exception {
         for (UUID sub : List.of(H1Data.PEDRO, H1Data.ONLY_IN_KEYCLOAK)) {

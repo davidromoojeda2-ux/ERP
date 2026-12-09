@@ -6,6 +6,8 @@ import com.techstore.ContainersTestConfig;
 import com.techstore.channels.security.HttpProbe;
 import com.techstore.identity.H1Data;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.util.Base64;
 import java.util.Map;
 import java.util.regex.Matcher;
@@ -18,7 +20,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.session.SessionRepository;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 /** Ingreso completo con un Keycloak real y el realm del repositorio. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -106,6 +111,59 @@ class WebLoginIT {
         String id = new String(Base64.getDecoder().decode(browser.cookie("SESSION")));
         assertThat(sessions.findById(id).getAttributeNames()).containsExactlyInAnyOrder("sub", "id_token");
         assertThat(sessions.findById(id).<String>getAttribute("sub")).isEqualTo(H1Data.ANA.toString());
+    }
+
+    private String sessionId() {
+        return new String(Base64.getDecoder().decode(browser.cookie("SESSION")), StandardCharsets.UTF_8);
+    }
+
+    private Jwt idToken() throws Exception {
+        String token = sessions.findById(sessionId()).getAttribute("id_token");
+        JsonNode claims = JsonMapper.shared().readTree(Base64.getUrlDecoder().decode(token.split("\\.")[1]));
+        return Jwt.withTokenValue(token)
+                .header("alg", "RS256")
+                .claim(
+                        "auth_time",
+                        Instant.ofEpochSecond(claims.get("auth_time").asLong()))
+                .issuedAt(Instant.ofEpochSecond(claims.get("iat").asLong()))
+                .build();
+    }
+
+    @Test
+    void FR_006_loggingInAgainDeletesThePreviousSession() throws Exception {
+        browser.get(typePassword(openLogin()));
+        String previous = sessionId();
+
+        // Sin pasar por /oauth2/start, que ya la cerraría
+        browser.get(typePassword(location(browser.get("/oauth2/authorization/keycloak"))));
+
+        assertThat(sessionId()).isNotEqualTo(previous);
+        assertThat(sessions.findById(previous)).isNull();
+    }
+
+    /** RecentLoginValidator depende de esto: sin contraseña, Keycloak conserva la hora en que se escribió. */
+    @Test
+    void FR_006_keycloakKeepsThePasswordTimeWhenItDoesNotAskForIt() throws Exception {
+        browser.get(typePassword(openLogin()));
+        Instant password = idToken().getClaimAsInstant("auth_time");
+        Thread.sleep(2500);
+
+        String withoutPrompt =
+                location(browser.get("/oauth2/authorization/keycloak")).replace("prompt=login", "x=y");
+        browser.get(location(browser.get(withoutPrompt)));
+
+        assertThat(idToken().getClaimAsInstant("auth_time")).isEqualTo(password);
+        assertThat(idToken().getIssuedAt()).isAfter(password.plusSeconds(1));
+    }
+
+    @Test
+    void FR_006_startingALoginClosesTheWebSession() throws Exception {
+        browser.get(typePassword(openLogin()));
+        assertThat(browser.get("/api/me").statusCode()).isEqualTo(200);
+
+        browser.get("/oauth2/start");
+
+        assertThat(browser.get("/api/me").statusCode()).isEqualTo(401);
     }
 
     @Test
