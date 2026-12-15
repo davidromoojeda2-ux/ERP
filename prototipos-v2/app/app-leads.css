@@ -104,11 +104,11 @@
 .screen--phone .campo__label { font-size: 18px; }
 .screen--phone .campo input { font-size: 22px; padding-block: 14px; }
 .dialog .porque { font-size: 18px; }
-.dialog .datos { gap: 20px 12px; }
-.dialog .datos div { grid-template-columns: 34px minmax(0, 1fr); column-gap: 12px; }
-.dialog .datos svg { width: 32px; height: 32px; }
-.dialog .datos dt { font-size: 16px; }
-.dialog .datos dd { font-size: 19px; white-space: normal; }
+.dialog .datos { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 12px; }
+.dialog .datos div { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 0 12px; align-content: start; min-height: 0; border: 0; }
+.dialog .datos svg { width: 32px; height: 32px; grid-row: span 2; }
+.dialog .datos dt { font-size: 16px; line-height: 1.2; }
+.dialog .datos dd { margin: 0; font-size: 19px; line-height: 1.2; text-align: left; }
 .tres { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; }
 .tres button { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 6px 0; border: 0; background: none; font: 500 18px/1.2 var(--sans); }
 .tres .bola { width: 76px; height: 76px; border-radius: 26px; }
