@@ -1,0 +1,94 @@
+/* Estilos propios de app-inventario.html. Las formas salen de base.css. Texto de 15 px como mínimo. */
+.screen--phone a { color: inherit; text-decoration: none; }
+.screen--phone .menu .on { color: var(--mascara); }
+.screen--phone .banner { flex: none; margin: 0 18px 10px; padding: 13px 18px; font-size: 18px; font-weight: 500; }
+.screen--phone .btn { width: 100%; flex: none; font-size: 20px; padding: 17px 20px; }
+.screen--phone .btn--pri { color: var(--papel); }
+.screen--phone .btn--sut { padding: 9px; color: var(--mascara); }
+.barra { flex: none; display: flex; align-items: center; gap: 14px; padding: 10px 18px; }
+.barra h1 { font: 600 25px/1.15 var(--sans); }
+.titulo { flex: none; padding: 14px 22px 14px; font: 600 34px/1 var(--sans); }
+.busca { flex: none; display: flex; gap: 10px; padding: 0 18px 14px; }
+.busca .search { flex: 1; min-width: 0; padding: 0 18px; background: var(--antiestatica); }
+.busca .search input { font-size: 19px; }
+.busca .bola { width: 56px; height: 56px; }
+.cuerpo { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 4px 22px 18px; }
+.cuerpo > .filas { overflow-y: auto; }
+.pie { flex: none; margin-top: auto; padding-top: 14px; display: flex; flex-direction: column; gap: 4px; }
+
+/* Lo que espera por ti */
+.espera { flex: none; margin: 0 18px 8px; }
+.espera__q { display: flex; align-items: center; gap: 16px; padding: 2px 2px 16px; }
+.espera__q .bola { width: 68px; height: 68px; color: var(--mascara); }
+.espera__q .bola svg { width: 36px; height: 36px; }
+.espera h2 { font: 600 25px/1.15 var(--sans); }
+.espera p { font-size: 18px; color: var(--tinta-suave); }
+.filas > * { min-height: 78px; }
+.filas .txt { flex: 1; min-width: 0; }
+.filas em { flex: none; font: 600 19px/1 var(--sans); }
+.filas .ico, .filas .bola { width: 54px; height: 54px; flex: none; }
+.ico { display: flex; align-items: center; justify-content: center; }
+.filas .ico svg { width: 32px; height: 32px; }
+.filas b { font-size: 19px; }
+.marca { width: 38px; height: 38px; flex: none; border-radius: 50%; border: 1.5px solid var(--contorno); display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600; }
+.marca svg { width: 24px; height: 24px; }
+.marca--si { background: var(--mascara); border-color: var(--mascara); color: var(--papel); }
+
+/* Visor: se toca para simular una lectura */
+.visor { position: relative; flex: none; width: 100%; height: 176px; border: 0; border-radius: var(--r-caja); background: var(--antiestatica); display: flex; align-items: center; justify-content: center; }
+.visor .barras { width: 190px; height: 74px; }
+.visor .esquinas { position: absolute; inset: 20px 50px; width: calc(100% - 100px); height: 136px; fill: none; stroke: var(--mascara); stroke-width: 4; stroke-linecap: round; }
+.visor i { position: absolute; left: 66px; right: 66px; top: 50%; height: 3px; margin-top: -1px; border-radius: 2px; background: var(--falla); }
+.leido { flex: none; display: flex; align-items: center; gap: 14px; min-height: 84px; }
+.leido .ico { width: 56px; height: 56px; flex: none; }
+.leido .ico svg { width: 34px; height: 34px; }
+.leido b { display: block; font-size: 19px; font-weight: 600; line-height: 1.2; }
+.leido small { display: block; font-size: 16px; color: var(--tinta-suave); }
+.leido > div { flex: 1; min-width: 0; }
+.leido > svg { width: 30px; height: 30px; color: var(--mascara); }
+.cifra { text-align: center; padding: 22px 0 4px; }
+.cifra b { display: block; font: 600 108px/1 var(--sans); }
+.cifra span, .pregunta { font-size: 20px; color: var(--tinta-suave); }
+.pregunta { text-align: center; }
+.cuantos { display: flex; align-items: center; justify-content: center; gap: 26px; padding: 26px 0 8px; }
+.cuantos b { min-width: 130px; text-align: center; font: 600 92px/1 var(--sans); }
+.cuantos .bola { width: 72px; height: 72px; }
+.cuantos .bola svg { width: 32px; height: 32px; }
+
+/* Elegir con dibujos grandes */
+.elige { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding-top: 8px; }
+.elige > * { min-height: 138px; border: 0; color: inherit; border-radius: var(--r-caja); background: var(--antiestatica); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; font-size: 20px; font-weight: 600; }
+.elige .ico, .elige .bola { width: 66px; height: 66px; }
+.elige .ico svg, .elige .bola svg { width: 40px; height: 40px; }
+.elige .bola { border-radius: 20px; border: 0; color: var(--mascara); }
+.elige--uno { grid-template-columns: 1fr; }
+.elige .ancho { grid-column: 1 / -1; }
+
+/* Ficha */
+.ficha { align-items: center; text-align: center; }
+.ficha .retrato { width: 128px; height: 128px; background: var(--antiestatica); border-radius: var(--r-caja); }
+.ficha .retrato svg { width: 84px; height: 92px; }
+.ficha h2 { text-wrap: balance; margin-top: 14px; font: 600 25px/1.2 var(--sans); }
+.ficha .sub { font-size: 18px; color: var(--tinta-suave); }
+.ficha .leyenda, .ficha .historia, .ficha .pie { width: 100%; }
+.ficha .leyenda, .ficha .historia { margin-top: 20px; text-align: left; }
+.ficha .pildora { margin-top: 12px; }
+.historia { list-style: none; }
+.historia li { position: relative; display: flex; gap: 16px; padding-bottom: 24px; }
+.historia li:not(:last-child)::before { content: ''; position: absolute; left: 23px; top: 48px; bottom: 0; width: 2px; background: var(--borde); }
+.historia .bola { width: 48px; height: 48px; }
+.historia b { display: block; font-size: 19px; font-weight: 600; line-height: 1.25; }
+.historia small { font-size: 17px; color: var(--tinta-suave); }
+.guia { flex: none; min-height: 84px; display: flex; align-items: center; justify-content: center; font-size: 20px; color: var(--tinta-suave); }
+.listo { align-items: center; justify-content: center; text-align: center; gap: 10px; }
+.listo > .bola { width: 128px; height: 128px; margin-bottom: 16px; }
+.listo > .bola svg { width: 66px; height: 66px; }
+.listo h1 { font: 600 30px/1.2 var(--sans); }
+.listo p { font-size: 20px; color: var(--tinta-suave); }
+.listo .pie { width: 100%; margin-top: 0; padding-top: 40px; }
+
+/* Hoja de abajo */
+.screen--phone .scrim { align-items: flex-end; }
+.screen--phone .dialog { width: 100%; border-radius: var(--r-caja) var(--r-caja) 0 0; padding: 26px 22px 22px; gap: 12px; }
+.screen--phone .dialog h2 { font: 600 27px/1.2 var(--sans); }
+.screen--phone .dialog p { font-size: 19px; color: var(--tinta-suave); margin-bottom: 8px; }

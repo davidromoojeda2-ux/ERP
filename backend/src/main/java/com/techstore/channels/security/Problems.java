@@ -40,15 +40,18 @@ final class Problems {
     }
 
     private static String title(HttpStatusCode status, String code) {
-        if (code.equals("NO_ACCESS")) {
-            return "No tienes acceso al ERP";
-        }
-        return switch (status.value()) {
-            case 401 -> "Debes ingresar";
-            case 403 -> "No tienes permiso";
-            case 404 -> "No se encontró";
-            case 500 -> "Ocurrió un error inesperado";
-            default -> "No se pudo procesar la solicitud";
+        return switch (code) {
+            case "NO_ACCESS" -> "No tienes acceso al ERP";
+            case "SESSION_EXPIRED" -> "Tu sesión venció";
+            case "CSRF_INVALID" -> "No se pudo validar la solicitud";
+            default ->
+                switch (status.value()) {
+                    case 401 -> "Debes ingresar";
+                    case 403 -> "No tienes permiso";
+                    case 404 -> "No se encontró";
+                    case 500 -> "Ocurrió un error inesperado";
+                    default -> "No se pudo procesar la solicitud";
+                };
         };
     }
 }

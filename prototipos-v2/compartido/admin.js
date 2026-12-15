@@ -105,15 +105,16 @@ const HISTORIAL = [
   { f: '08/02 09:12', q: 'Elena Paredes', o: 'Jorge Ramos', c: 'Creó el usuario con Comprador en Miraflores', m: 'Ingreso a la empresa' },
 ];
 
-// Riel: solo los módulos con permiso (RN-23)
-const DESTINOS = { catalogo: 'web-catalogo.html', marketing: 'web-leads.html', usuarios: 'web-usuarios.html', perfiles: 'web-perfiles.html', dispositivos: 'web-usuarios.html?vista=dispositivos' };
+// Riel: solo los módulos con permiso (RN-23). Los dibujos y las piezas están en base.js
+const DESTINOS = { catalogo: 'web-catalogo.html', inventario: 'web-inventario.html', garantias: 'web-garantias.html', servicio: 'web-servicio.html', marketing: 'web-leads.html', usuarios: 'web-usuarios.html', perfiles: 'web-perfiles.html', dispositivos: 'web-usuarios.html?vista=dispositivos' };
+const DIBUJOS = { ventas: 'vender', marketing: 'leads' };   // los demás se llaman como su módulo
 const itemsRiel = (perms, activo, conEnlace = true) => {
-  const item = (m) => { const c = `rail__item${m.grupo ? ' rail__item--sub' : ''}${m.id === activo ? ' rail__item--on' : ''}`; return conEnlace ? (DESTINOS[m.id] ? `<a class="${c}" href="${DESTINOS[m.id]}">${m.n}</a>` : `<div class="${c}">${m.n}</div>`) : `<button class="${c}" type="button" data-mod="${m.id}">${m.n}</button>`; };
+  const item = (m) => { const i = DIBUJOS[m.id] || m.id, on = m.id === activo; return conEnlace ? piezaRiel(i, m.n, DESTINOS[m.id], on) : `<button type="button" data-mod="${m.id}" aria-label="${m.n}" data-nombre="${m.n}"${on ? ' class="on" aria-current="true"' : ''}>${linea(ICONOS[i])}</button>`; };
   const ms = modulosDe(perms), adm = ms.filter((m) => m.grupo);
-  return `<div class="rail__item">Inicio</div>${ms.filter((m) => !m.grupo).map(item).join('')}${adm.length ? `<div class="rail__group">Administración</div>${adm.map(item).join('')}` : ''}`;
+  return `${piezaRiel('inicio', 'Inicio')}${ms.filter((m) => !m.grupo).map(item).join('')}${adm.length ? `<span class="riel__corte" role="separator" aria-label="Administración"></span>${adm.map(item).join('')}` : ''}`;
 };
-const riel = (x, cargo, activo, perms = permsDe(x)) => `<div class="rail__brand"><b>TechStore</b><span>${x.asig[0][1] === '*' ? 'Todas las sucursales' : x.asig[0][1].includes(' ') ? lista(x.asig[0][1].split(' ').map((s) => SUCURSALES[s])) : `Sucursal ${SUCURSALES[x.asig[0][1]]}`}</span></div>${itemsRiel(perms, activo)}
-  <div class="rail__who"><b>${x.n}</b><span>${cargo}</span><a class="rail__salir" href="web-mi-cuenta.html?usuario=${x.u}">Mi cuenta</a><a class="rail__salir" href="web-acceso.html">Cerrar sesión</a></div>`;
+const dondeTrabaja = (x) => { const s = x.asig[0][1]; return s === '*' ? 'Todas las sucursales' : s.includes(' ') ? enSucursales(s) : `Sucursal ${SUCURSALES[s]}`; };
+const riel = (x, cargo, activo, perms = permsDe(x)) => `${marcaRiel(dondeTrabaja(x))}${itemsRiel(perms, activo)}${yoRiel(`${x.n}, ${cargo}`, `web-mi-cuenta.html?usuario=${x.u}`)}`;
 
 // Piezas de diálogo
 const motivo = (ej, v = '') => `<label class="campo"><span class="campo__label">Motivo</span><textarea rows="2" maxlength="300" data-motivo placeholder="${ej}">${v}</textarea></label>`;
@@ -131,7 +132,7 @@ function mostrarDialogo(html, alAceptar) {                 // sin motivo no se p
   $$('[data-cerrar]', d).forEach((b) => b.addEventListener('click', () => { d.hidden = true; }));
 }
 // Páginas de una tabla: devuelve la página y pinta los botones
-const pagina = (xs, n, tam) => ({ filas: xs.slice(n * tam, (n + 1) * tam), pie: xs.length > tam ? `<span class="pag"><button class="btn btn--sec btn--sm" type="button" data-pag="-1"${n ? '' : ' disabled'}>Anterior</button><button class="btn btn--sec btn--sm" type="button" data-pag="1"${(n + 1) * tam < xs.length ? '' : ' disabled'}>Siguiente</button></span>` : '' });
+const pagina = (xs, n, tam) => ({ filas: xs.slice(n * tam, (n + 1) * tam), pie: xs.length > tam ? `<span class="pag">${bola('atras', 'Página anterior', `data-pag="-1"${n ? '' : ' disabled'}`)}${bola('atras', 'Página siguiente', `data-pag="1"${(n + 1) * tam < xs.length ? '' : ' disabled'}`, 'bola--sig')}</span>` : '' });
 
 // Regla de tiempo: total de marcas, transcurrido y cada cuántas va una larga
 const reglaTiempo = (total, van, larga, fin = false) => `<div class="tiempo${fin ? ' tiempo--fin' : ''}" data-marcas="${total}"><span class="tiempo__track"></span><span class="tiempo__fill" style="width:${van / total * 100}%"></span>${

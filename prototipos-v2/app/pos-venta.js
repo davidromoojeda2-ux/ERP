@@ -1,4 +1,4 @@
-// Comportamiento de pos-venta.html. Usa admin.js, catalogo-datos.js, catalogo-dibujos.js, leads-datos.js, leads-piezas.js y pos-dibujos.js.
+// Comportamiento de pos-venta.html. Usa admin.js, catalogo-datos.js, catalogo-dibujos.js, leads-datos.js, leads-piezas.js, base.js y pos-dibujos.js.
 // Montos en céntimos. Hoy = lunes 08/03/2027, 10:20, caja 2 de Centro.
 const DOS = ['ip15', 'magsafe'], PAGANDO = { lleva: DOS, cli: 'maria', paso: 'pago' }, VENDIO = { lleva: DOS, cli: 'maria', paso: 'vendedor', pagos: [['efe', 370000]] };
 const FIN = { ...VENDIO, paso: 'listo', vend: ['dramos'] }, FIN_TAR = { ...FIN, pagos: [['tar', 368800]] };
@@ -75,8 +75,8 @@ const CEN = 0, TOPE = 70000;                                // hasta S/ 700.00 l
 const IMEIS = { ip15: ['356938 07 423441 1', '356938 07 423588 9', '356938 07 423612 7'], lg24: ['403NTLE2K817', '403NTLE2K902'], go4: ['GG0817-CK0044213', 'GG0817-CK0044390'] };
 const CLIENTES = { maria: { n: 'María Huamán Rojas', t: 'DNI', doc: '45871236', tel: '987 410 236' }, andes: { n: 'Estudio Andes S.A.C.', t: 'RUC', doc: '20999000127', dir: 'Jr. Carabaya 450, Lima' } };
 const PASOS = {
-  productos: ['Productos', '<path d="M9 16H39L36 41H12Z"/><path d="M17 16A7 7 0 0 1 31 16"/>'],
-  cliente: ['Cliente', '<circle cx="24" cy="15" r="8"/><path d="M8 42C8 31 15 27 24 27S40 31 40 42"/>'],
+  productos: ['Productos', ICONOS.vender],
+  cliente: ['Cliente', ICONOS.persona],
   pago: ['Pago', '<rect x="5" y="13" width="38" height="22" rx="2"/><circle cx="24" cy="24" r="6"/>'],
   vendedor: ['Vendedor', '<rect x="11" y="13" width="26" height="30" rx="3"/><path d="M24 4V13"/><circle cx="24" cy="24" r="4.5"/><path d="M17 37C17 32 31 32 31 37"/>'],
   listo: ['Entrega', '<path d="M6 16L24 7L42 16V34L24 43L6 34Z"/><path d="M6 16L24 25L42 16M24 25V43"/>'],
@@ -127,16 +127,11 @@ if (cfg.dio) Object.assign(V.items[0], { pct: cfg.dio, aprobo: cfg.aprobo });
 
 // ---------- Piezas ----------
 const boton = (t, acc, clase = 'btn--sec', extra = '') => `<button class="btn ${clase}" type="button" data-acc="${acc}" ${extra}>${t}</button>`;
-const MICRO = '<rect x="17" y="5" width="14" height="24" rx="7"/><path d="M9 22A15 15 0 0 0 39 22M24 37V44"/>';
-const LUPA = '<circle cx="20" cy="20" r="13"/><path d="M30 30L42 42"/>';
-const CAMARA = '<path d="M5 14H14L18 8H30L34 14H43V39H5Z"/><circle cx="24" cy="26" r="8"/>';
-const BARRAS = '<path d="M5 14V5H14M34 5H43V14M43 34V43H34M14 43H5V34M14 15V33M21 15V33M27 15V33M34 15V33"/>';
-const MENOS = '<path d="M10 24H38"/>', MAS = '<path d="M10 24H38M24 10V38"/>';
-const aviso = (t, clase = 'ate') => t ? `<div class="banner banner--${clase} avisa" role="status"><p>${t}</p></div>` : '';
+const aviso = (t, clase = 'falla') => t ? `<div class="banner banner--${clase} avisa" role="status"><p>${t}</p></div>` : '';
 // El teclado sale siempre en el mismo lugar: DNI, RUC, efectivo y PIN. También sirve el teclado físico
-const teclado = () => `<div class="tecl" role="group" aria-label="Teclado">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button type="button" data-tecla="${n}">${n}</button>`).join('')}<span></span><button type="button" data-tecla="0">0</button><button type="button" data-tecla="b" aria-label="Borrar">${trazo('<path d="M17 11H43V37H17L5 24Z"/><path d="M24 18L35 30M35 18L24 30"/>')}</button></div>`;
+const teclado = () => `<div class="tecl" role="group" aria-label="Teclado">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button type="button" data-tecla="${n}">${n}</button>`).join('')}<span></span><button type="button" data-tecla="0">0</button><button type="button" data-tecla="b" aria-label="Borrar">${linea(ICONOS.borrar)}</button></div>`;
 const puntos = (n, mal) => `<div class="ptos${mal ? ' ptos--mal' : ''}" role="img" aria-label="${plural(n, 'número escrito', 'números escritos')}">${Array.from({ length: 6 }, (_, i) => `<i${i < n ? ' class="on"' : ''}></i>`).join('')}</div>`;
-const regla12 = `<div class="ruler ruler--vigente" data-f="0"><div class="ruler__track"></div>${Array.from({ length: 13 }, (_, m) => `<div class="ruler__tick${m % 3 ? '' : ' ruler__tick--q'}" style="left:${m === 12 ? 'calc(100% - 1px)' : `${m / 12 * 100}%`}"></div>`).join('')}<div class="ruler__needle" style="left:0"></div></div>`;
+const regla12 = `<div class="ruler ruler--vigente" role="img" aria-label="Quedan los 12 meses"><div class="ruler__track"></div><div class="ruler__fill" style="width:100%"></div>${Array.from({ length: 13 }, (_, m) => `<div class="ruler__tick" style="left:${(m / 12 * 100).toFixed(2)}%"></div>`).join('')}</div>`;
 const conGarantia = () => V.items.find((i) => i.serie && garantiaDe(i.p).tienda === 12);
 const comisionDe = (i) => { const g = Math.round(Math.round(total() / 1.18) * 2 / 100); return V.vend.length > 1 ? Math.round(g * (i ? 100 - V.parte : V.parte) / 100) : g; };   // 2 % de ejemplo
 
@@ -147,17 +142,17 @@ function cabecera() {
   return `<header class="cab">${q('Caja 2, Centro', 'Lucía Vargas')}<span class="red" role="status"><i></i>${RED.vuelve ? `Volvió internet, enviando ${COLA.length} ventas` : 'En línea'}</span></header>`;
 }
 
-// ---------- Camino: la cabecera es la impresora y de ella baja la boleta. Lo terminado queda impreso, la etiqueta marca el paso actual y debajo va lo que falta ----------
+// ---------- Camino: la boleta a la izquierda. Arriba lo hecho, el paso actual en verde suave y debajo lo que falta ----------
 function camino() {
   const va = ORDEN.indexOf(V.paso), fin = V.paso === 'listo', enProd = V.paso === 'productos', caben = enProd ? 5 : 3;
   const xs = V.items.map((i, n) => [i, n]), ve = xs.length > caben ? xs.slice(1 - caben) : xs, mas = xs.length - ve.length;
   const otros = `Y ${plural(mas, 'producto más', 'productos más')}`;
-  const linea = (i) => `<span>${i.q > 1 ? `${i.q} ` : ''}${nombreV(i.p, i.v)}</span><em>${cifra(neto(i))}</em>`;
+  const renglon = (i) => `<span>${i.q > 1 ? `${i.q} ` : ''}${nombreV(i.p, i.v)}</span><em>${cifra(neto(i))}</em>`;
   const gana = fin && !V.callado;                           // RF-REM-14: discreto y se cierra solo; sin internet es un estimado
-  const parte = (p, txt) => `<button class="pap__p" type="button" data-paso="${p}"${fin ? ' disabled' : ''}>${trazo(CHECK)}<span>${fin ? '' : `<span class="sr">Cambiar ${PASOS[p][0].toLowerCase()}: </span>`}${txt}</span></button>`;
+  const parte = (p, txt) => `<button class="pap__p" type="button" data-paso="${p}"${fin ? ' disabled' : ''}>${linea(ICONOS.listo)}<span>${fin ? '' : `<span class="sr">Cambiar ${PASOS[p][0].toLowerCase()}: </span>`}${txt}</span></button>`;
   const fila = (a, b) => `<span class="pap__l"><span>${a}</span><em>${b}</em></span>`;
   const impreso = {
-    productos: !xs.length ? '' : enProd ? `<div class="pap__x">${mas ? `<button class="pap__m" type="button" data-acc="ver">${otros}</button>` : ''}${ve.map(([i, n]) => `<button class="pap__l" type="button" data-foco="${n}"${n === V.foco ? ' aria-current="true"' : ''}>${linea(i)}</button>`).join('')}</div>` : parte('productos', (mas ? `<span class="pap__m">${otros}</span>` : '') + ve.map(([i]) => `<span class="pap__l">${linea(i)}</span>`).join('')),
+    productos: !xs.length ? '' : enProd ? `<div class="pap__x">${mas ? `<button class="pap__m" type="button" data-acc="ver">${otros}</button>` : ''}${ve.map(([i, n]) => `<button class="pap__l" type="button" data-foco="${n}"${n === V.foco ? ' aria-current="true"' : ''}>${renglon(i)}</button>`).join('')}</div>` : parte('productos', (mas ? `<span class="pap__m">${otros}</span>` : '') + ve.map(([i]) => `<span class="pap__l">${renglon(i)}</span>`).join('')),
     cliente: V.cli ? parte('cliente', `${V.cli.n}<small>${V.cli.t} ${V.cli.doc}</small>`) : va > 1 ? parte('cliente', 'Sin nombre') : '',
     pago: V.pagos.length ? parte('pago', V.pagos.map(([m, c]) => fila(MEDIOS[m][0], cifra(c))).join('') + (vuelto() ? fila('Vuelto', cifra(vuelto())) : '')) : '',
     vendedor: V.vend.length ? parte('vendedor', gana ? `<span class="gano" role="status">${V.vend.map((u, i) => `${nombre(quienEs(u).n)} ${RED.no ? 'ganaría' : 'ganó'} ${S(comisionDe(i))}`).join('<br>')}</span>` : `Vendió ${lista(V.vend.map((u) => nombre(quienEs(u).n)))}`.replace(/^Vendió (.* y )/, 'Vendieron $1')) : '',
@@ -177,7 +172,7 @@ function boleta() {
   const filas = V.items.map((i, n) => `<button class="fila-b" type="button" data-foco="${n}"${listo ? ' disabled' : ''}>${ico(i.p.cat)}<span><b>${nombreV(i.p, i.v)}</b>${i.serie ? `<small>${serieDe(i)}</small>` : i.q > 1 ? `<small>${i.q} a ${S(i.v.pub)}</small>` : ''}${i.pct ? `<small class="menos">${i.pct} % menos</small>` : ''}</span><em data-linea>${cifra(neto(i))}</em></button>`).join('');
   const quien = V.cli ? `${V.cli.n}<small>${V.cli.t} ${V.cli.doc}</small>` : exigeNombre() ? 'Falta el cliente' : 'Sin nombre';
   return `<div class="hoja" id="hoja"${V.ver ? '' : ' hidden'}><section role="dialog" aria-modal="true" aria-label="${V.comp}"><div class="bol"><div class="bol__h"><b>${V.comp}</b>${listo ? `<span>${numero()}</span>` : ''}</div><div class="bol__c">${quien}</div><div class="bol__l">${filas}</div>
-    <div class="bol__t"><span>Total<small>IGV <i data-igv>${cifra(t - Math.round(t / 1.18))}</i></small></span><b>${S(t)}</b></div></div><div class="hoja__a">${listo ? '' : boton('Borrar venta', 'borrar')}${boton('Cerrar', 'cerrar', 'btn--pri')}</div></section></div>`;
+    <div class="bol__t"><span>Total<small>IGV <i data-igv>${cifra(t - Math.round(t / 1.18))}</i></small></span><b>${S(t)}</b></div></div><div class="hoja__a">${listo ? '' : boton('Borrar venta', 'borrar', 'btn--sut btn--quita')}${boton('Cerrar', 'cerrar', 'btn--pri')}</div></section></div>`;
 }
 const porEnviar = () => !RED.no ? '' : `<div class="hoja hoja--d" id="cola"${RED.cola ? '' : ' hidden'}><section role="dialog" aria-modal="true" aria-label="Ventas por enviar"><div class="bol"><div class="bol__h"><b>${COLA.length} ventas por enviar</b></div><div class="bol__c">Se envían solas cuando vuelva internet.</div><div class="bol__l">${COLA.map(([h, q, m]) => `<div class="fila-b"><time>${h}</time><span><b>${q}</b></span><em>${cifra(m)}</em></div>`).join('')}</div><p class="bol__n">Puedes hacer 412 ventas más sin internet.</p></div><div class="hoja__a">${boton('Cerrar', 'cerrar', 'btn--pri')}</div></section></div>`;
 
@@ -199,15 +194,15 @@ function acts(otros = '') {
 const quedan = (n) => n === 1 ? 'Queda 1' : n ? `Quedan ${n}` : 'No queda';
 const enOtras = (v) => { const xs = [[1, 'Miraflores'], [2, 'San Isidro']].filter(([k]) => v.st[k]).map(([k, t]) => `${v.st[k]} en ${t}`); return xs.length ? `Hay ${lista(xs)}` : 'No queda en ninguna tienda'; };
 const ficha = (p, v) => { const n = v.st[CEN]; return `<button class="opc" type="button" data-elige="${p.id}" data-k="${p.v.indexOf(v)}"${n ? '' : ' disabled'}>${ico(p.cat, 'ico--l')}<span><b>${nombreV(p, v)}</b><small>${n ? quedan(n) : enOtras(v)}</small></span><em>${S(v.pub)}</em></button>`; };
-const buscador = () => `<div class="busca">${trazo(LUPA)}<label><span class="sr">Buscar producto</span><input type="text" id="q" value="${esc(V.sub === 'lista' && V.voz === undefined ? V.q : '')}" placeholder="Escribe el producto" autocomplete="off"></label></div>`;
-const sinLector = () => boton(`${trazo(LUPA)}Buscar`, 'a-busca') + boton(`${trazo(MICRO)}Hablar`, 'hablar', 'btn--sec', 'aria-label="Hablar, mantén presionado"');
-const oido = () => `<div class="oido" role="status">${trazo(MICRO)}<p>${V.voz ? `«${V.voz[0].toUpperCase()}${V.voz.slice(1)}»` : 'No te entendí. Mantén «Hablar» y repite.'}</p>${!V.voz ? boton('Hablar', 'hablar') : V.sub === 'lista' ? '' : boton('Deshacer', 'deshacer')}</div>`;
+const buscador = () => `<div class="busca">${linea(ICONOS.buscar)}<label><span class="sr">Buscar producto</span><input type="text" id="q" value="${esc(V.sub === 'lista' && V.voz === undefined ? V.q : '')}" placeholder="Escribe el producto" autocomplete="off"></label></div>`;
+const sinLector = () => boton(`${linea(ICONOS.buscar)}Buscar`, 'a-busca') + boton(`${linea(ICONOS.hablar)}Hablar`, 'hablar', 'btn--sec', 'aria-label="Hablar, mantén presionado"');
+const oido = () => `<div class="oido" role="status">${linea(ICONOS.hablar)}<p>${V.voz ? `«${V.voz[0].toUpperCase()}${V.voz.slice(1)}»` : 'No te entendí. Mantén «Hablar» y repite.'}</p>${!V.voz ? boton('Hablar', 'hablar') : V.sub === 'lista' ? '' : boton('Deshacer', 'deshacer')}</div>`;
 const cifras = (dice, n, mal) => `<div class="monto${mal ? ' monto--mal' : ''}"><b>${n}</b><span role="status">${dice}</span></div>`;
 // Una persona a la vez pone su PIN: vendedor, o supervisor para un descuento o un bloqueo
 const intentos = () => { const q = 5 - V.fallos; return V.fallos ? `PIN incorrecto, te ${q === 1 ? 'queda 1 intento' : `quedan ${q} intentos`}` : ''; };
 const pidePin = (n, baja, quien, botones, otra = '') => `<h1>${nombre(n)}, pon tu PIN${otra}</h1>${baja ? `<p class="baja">${baja}</p>` : ''}<div class="dosc"><div class="solo">${quien}${puntos(V.teclas.length, V.fallos && !V.teclas)}<p class="pide" role="alert">${intentos()}</p></div>${teclado()}</div>${acts(botones)}`;
 // Supervisor: se elige por su fotocheck, que dice hasta cuánto aprueba. Aprueba con su PIN o escaneando su fotocheck (RF-SEC-06)
-const pinJefe = (baja, salir, pct = 0, mas = '') => pidePin(JEFES[V.jefe][0], baja, `<div class="jefes" role="radiogroup" aria-label="Quién aprueba">${JEFES.map(([n, l], k) => `<button type="button" role="radio" aria-checked="${k === V.jefe}" data-jefe="${k}"${pct > l ? ' disabled' : ''}>${fotocheck(n, pct ? `${pct > l ? 'Solo hasta' : 'Hasta'} ${l} %` : '', pct > l ? 'foto--no' : '')}</button>`).join('')}</div>`, `${boton('Cancelar', salir)}${mas}${boton(`${trazo(BARRAS)}Escanear fotocheck`, 'fotocheck-jefe')}`);
+const pinJefe = (baja, salir, pct = 0, mas = '') => pidePin(JEFES[V.jefe][0], baja, `<div class="jefes" role="radiogroup" aria-label="Quién aprueba">${JEFES.map(([n, l], k) => `<button type="button" role="radio" aria-checked="${k === V.jefe}" data-jefe="${k}"${pct > l ? ' disabled' : ''}>${fotocheck(n, pct ? `${pct > l ? 'Solo hasta' : 'Hasta'} ${l} %` : '', pct > l ? 'foto--no' : '')}</button>`).join('')}</div>`, `${boton('Cancelar', salir)}${mas}${boton(`${linea(ICONOS.escanear)}Escanear fotocheck`, 'fotocheck-jefe')}`);
 const campo = (t, k) => `<label class="campo"><span class="campo__label">${t}</span><input type="text" data-campo="${k}" autocomplete="off"></label>`;
 const persona = (x) => `<button type="button" data-quien="${x.u}">${fotocheck(x.n, x.bloqueado ? 'Bloqueado' : '', x.bloqueado ? 'foto--no' : '', x.bloqueado ? 'no' : '')}</button>`;
 const rucValido = (r) => /^(10|15|17|20)\d{9}$/.test(r) && (11 - [...r.slice(0, 10)].reduce((s, d, i) => s + d * [5, 4, 3, 2, 7, 6, 5, 4, 3, 2][i], 0) % 11) % 10 === Number(r[10]);
@@ -221,18 +216,18 @@ const quienAprueba = () => !V.pct ? 'Mueve la regla o toca un límite.' : V.pct 
 const PANTALLAS = {
   productos() {
     const i = V.items[V.foco];
-    if (RED.agotada) return `<div class="vacio">${trazo(CANDADO)}<h1>Espera a que vuelva internet</h1><p class="baja">Esta caja ya usó todas sus boletas sin internet.</p></div>`;
+    if (RED.agotada) return `<div class="vacio"><span class="bola bola--suave">${linea(ICONOS.candado)}</span><h1>Espera a que vuelva internet</h1><p class="baja">Esta caja ya usó todas sus boletas sin internet.</p></div>`;
     if (!i) return `${V.voz === undefined ? '' : oido()}<h1>Escanea el producto</h1><button class="lee" type="button" data-acc="lee" aria-label="Simular el lector">${dibujoLector()}</button><div class="acts">${sinLector()}</div>`;
     const menos = i.pct ? `${i.pct} % menos${i.aprobo ? `, aprobó ${i.aprobo}` : ''}` : i.q > 1 ? `${i.q} a ${S(i.v.pub)}` : '';
-    return `${V.aviso ? aviso(V.aviso) : V.solto ? aviso(`Pasaron 15 minutos y el ${prod(V.solto).n} salió de la venta. Escanéalo otra vez.`) : V.voz !== undefined ? oido() : `<div class="arriba"><h1>¿Algo más?</h1>${sinLector()}</div>`}
+    return `${V.aviso ? aviso(V.aviso) : V.solto ? aviso(`Pasaron 15 minutos y el ${prod(V.solto).n} salió de la venta. Escanéalo otra vez.`, 'ate') : V.voz !== undefined ? oido() : `<div class="arriba"><h1>¿Algo más?</h1>${sinLector()}</div>`}
       <section class="empaque ico--${raizDe(i.p.cat)}" data-producto="${i.p.id}">${dibujo(i.p.cat)}<div class="pega"><h2>${nombreV(i.p, i.v)}</h2><strong>${S(neto(i))}</strong>${menos ? `<p class="pega__m">${menos}</p>` : ''}${barras(i.v.ean)}<p>${i.serie ? serieDe(i) : i.v.ean}</p></div></section>
-      ${acts(`${i.p.serie === 'no' ? `<div class="cant" role="group" aria-label="Cantidad"><button type="button" data-acc="menos" aria-label="Uno menos"${i.q < 2 ? ' disabled' : ''}>${trazo(MENOS)}</button><b data-cant>${i.q}</b><button type="button" data-acc="mas" aria-label="Uno más"${i.q >= i.v.st[CEN] ? ' disabled' : ''}>${trazo(MAS)}</button></div>` : ''}${boton('Descuento', 'descuento')}${boton('Quitar', 'quitar')}`)}`;
+      ${acts(`${i.p.serie === 'no' ? `<div class="cant" role="group" aria-label="Cantidad"><button type="button" data-acc="menos" aria-label="Uno menos"${i.q < 2 ? ' disabled' : ''}>${linea(ICONOS.menos)}</button><b data-cant>${i.q}</b><button type="button" data-acc="mas" aria-label="Uno más"${i.q >= i.v.st[CEN] ? ' disabled' : ''}>${linea(ICONOS.mas)}</button></div>` : ''}${boton('Descuento', 'descuento')}${boton('Quitar', 'quitar')}`)}`;
   },
   busca() { return `<h1>¿Qué lleva?</h1>${buscador()}<div class="cats">${['cel', 'comp', 'acc', 'aud'].map((x) => `<button class="ico--${x}" type="button" data-cat="${x}">${dibujo(x)}${CAT[x].n}</button>`).join('')}</div>${acts(boton('Volver', 'volver'))}`; },
   lista() {
     const q = norm(V.q).split(' ').filter(Boolean), todosP = PRODUCTOS.filter((p) => p.activo).flatMap((p) => p.v.filter((v) => v.pub).map((v) => [p, v]));
     const xs = todosP.filter(([p, v]) => V.q ? q.every((t) => norm(`${nombreV(p, v)} ${v.sku} ${v.ean}`).includes(t)) : raizDe(p.cat) === V.cat).sort((a, b) => !!b[1].st[CEN] - !!a[1].st[CEN]).slice(0, 8);
-    return `${V.voz ? oido() : V.q ? buscador() : ''}${xs.length ? `<h1>${V.voz ? '¿Cuál?' : V.q ? plural(xs.length, 'producto', 'productos') : CAT[V.cat].n}</h1><div class="opcs">${xs.map(([p, v]) => ficha(p, v)).join('')}</div>` : `<div class="vacio">${trazo(LUPA)}<h1>No hay «${esc(V.q)}»</h1><p class="baja">Prueba con la marca o escanea la caja.</p></div>`}${acts(boton('Volver', V.voz ? 'volver' : 'a-busca'))}`;
+    return `${V.voz ? oido() : V.q ? buscador() : ''}${xs.length ? `<h1>${V.voz ? '¿Cuál?' : V.q ? plural(xs.length, 'producto', 'productos') : CAT[V.cat].n}</h1><div class="opcs">${xs.map(([p, v]) => ficha(p, v)).join('')}</div>` : `<div class="vacio"><span class="bola bola--suave">${linea(ICONOS.buscar)}</span><h1>No hay «${esc(V.q)}»</h1><p class="baja">Prueba con la marca o escanea la caja.</p></div>`}${acts(boton('Volver', V.voz ? 'volver' : 'a-busca'))}`;
   },
   imei() {
     const p = prod(V.pide), que = p.serie === 'serie' ? 'Serie' : 'IMEI', otro = (IMEIS[p.id] || ['0000'])[0];
@@ -242,7 +237,7 @@ const PANTALLAS = {
   descuento() {
     const i = V.items[V.foco], marcas = [['Tú', MIO], ...JEFES.map(([n, l]) => [nombre(n), l])];
     return `<h1>¿Cuánto descuento?</h1><div class="queda">${ico(i.p.cat, 'ico--l')}<p>${nombreV(i.p, i.v)}<s id="antes"${V.pct ? '' : ' hidden'}>${S(i.v.pub * i.q)}</s></p><strong id="queda">${S(conPct(i, V.pct))}</strong></div>
-      <div class="dcto"><button type="button" data-mueve="-1" aria-label="Uno por ciento menos">${trazo(MENOS)}</button><div class="reg${V.pct > MIO ? ' reg--pide' : ''}" style="--p:${V.pct / MAXIMO}"><output id="pct">${V.pct} %</output><div class="reg__t" aria-hidden="true">${Array.from({ length: MAXIMO + 1 }, (_, n) => `<i${marcas.some(([, l]) => l === n) ? ' class="lim"' : ''}></i>`).join('')}</div><input type="range" id="regla" min="0" max="${MAXIMO}" value="${V.pct}" aria-label="Descuento" aria-valuetext="${V.pct} %">${marcas.map(([n, l]) => `<button type="button" data-pct="${l}" style="--x:${l / MAXIMO}"><b>${l} %</b>${n}</button>`).join('')}</div><button type="button" data-mueve="1" aria-label="Uno por ciento más">${trazo(MAS)}</button></div>
+      <div class="dcto"><button type="button" data-mueve="-1" aria-label="Uno por ciento menos">${linea(ICONOS.menos)}</button><div class="reg${V.pct > MIO ? ' reg--pide' : ''}" style="--p:${V.pct / MAXIMO}"><output id="pct">${V.pct} %</output><div class="reg__t" aria-hidden="true">${Array.from({ length: MAXIMO + 1 }, (_, n) => `<i${marcas.some(([, l]) => l === n) ? ' class="lim"' : ''}></i>`).join('')}</div><input type="range" id="regla" min="0" max="${MAXIMO}" value="${V.pct}" aria-label="Descuento" aria-valuetext="${V.pct} %">${marcas.map(([n, l]) => `<button type="button" data-pct="${l}" style="--x:${l / MAXIMO}"><b>${l} %</b>${n}</button>`).join('')}</div><button type="button" data-mueve="1" aria-label="Uno por ciento más">${linea(ICONOS.mas)}</button></div>
       <p class="quien" id="aprueba" role="status">${quienAprueba()}</p>${acts(`${boton('Volver', 'volver')}${i.pct ? boton('Quitar descuento', 'sin-pct') : ''}`)}`;
   },
   supervisor() { const i = V.items[V.foco], l = JEFES[0][1]; return pinJefe(`Para dar ${V.pct} % y dejar el ${i.p.n} en ${S(conPct(i, V.pct))}.`, 'descuento', V.pct, V.pct > l ? boton(`Bajar a ${l} %`, 'bajar') : ''); },
@@ -250,7 +245,7 @@ const PANTALLAS = {
   // ---------- Cliente ----------
   cliente() {
     const f = V.comp === 'Factura', mal = f && V.teclas.length === 11 && !rucValido(V.teclas);
-    return `<h1>${f ? '¿Cuál es el RUC?' : '¿Cuál es el DNI?'}</h1><div class="dosc"><div class="docu">${documento(f, V.teclas)}${f ? `<p class="pide" role="alert">${mal ? 'Ese RUC está mal escrito' : ''}</p>` : boton(`${trazo(CAMARA)}Usar la cámara`, 'camara')}</div>${teclado()}</div>
+    return `<h1>${f ? '¿Cuál es el RUC?' : '¿Cuál es el DNI?'}</h1><div class="dosc"><div class="docu">${documento(f, V.teclas)}${f ? `<p class="pide" role="alert">${mal ? 'Ese RUC está mal escrito' : ''}</p>` : boton(`${linea(ICONOS.camara)}Usar la cámara`, 'camara')}</div>${teclado()}</div>
       ${acts(f ? boton('Es boleta', '', 'btn--sec', 'data-comp="Boleta"') : boton('Es factura', '', 'btn--sec', 'data-comp="Factura"') + boton('No tiene DNI', 'sin-dni'))}`;
   },
   camara() { return `<h1>Pon el DNI frente a la cámara</h1><button class="visor" type="button" data-acc="lee-dni" aria-label="Simular la cámara">${documento(false, '')}</button>${acts(boton('Escribir el DNI', 'a-cliente'))}`; },
@@ -308,7 +303,7 @@ const PANTALLAS = {
 
 // ---------- Diálogos ----------
 const DIALOGOS = {
-  borrar: () => mostrarDialogo(caja('¿Borrar esta venta?', `<p>${V.items.length > 1 ? `Se quitan los ${V.items.length} productos.` : 'Se quita el producto.'}</p><div class="dialog__acts"><button class="btn btn--falla" type="button" data-ok>Borrar venta</button><button class="btn btn--sec" type="button" data-cerrar>Seguir vendiendo</button></div>`, 'dialog--falla'), () => { V = nueva(); pintar(); }),
+  borrar: () => mostrarDialogo(caja('¿Borrar esta venta?', `<p>${V.items.length > 1 ? `Se quitan los ${V.items.length} productos.` : 'Se quita el producto.'}</p><div class="dialog__acts"><button class="btn btn--falla" type="button" data-ok>Borrar venta</button><button class="btn btn--sec" type="button" data-cerrar>Seguir vendiendo</button></div>`), () => { V = nueva(); pintar(); }),
   cobrado: () => { const c = yaEntro().reduce((s, [, m]) => s + m, 0); mostrarDialogo(caja(`Ya se cobraron ${S(c)}`, `<p>Para cambiar la venta, primero devuelve ese pago al cliente.</p><div class="dialog__acts"><button class="btn btn--pri" type="button" data-cerrar>Dejar la venta igual</button><button class="btn btn--sec" type="button" data-ok>Ya lo devolví</button></div>`), () => { V.vend = []; sinPagos(); ir('productos'); }); },
   enviar: (correo) => mostrarDialogo(caja(`Enviar la ${V.comp.toLowerCase()} por ${correo ? 'correo' : 'WhatsApp'}`, `<label class="campo"><span class="campo__label">${correo ? 'Correo del cliente' : 'Celular'}</span><input type="text" inputmode="${correo ? 'email' : 'numeric'}" id="destino" value="${!correo && V.cli && V.cli.tel || ''}"></label><div class="dialog__acts"><button class="btn btn--pri" type="button" data-ok${!correo && V.cli && V.cli.tel ? '' : ' disabled'}>Enviar</button><button class="btn btn--sec" type="button" data-cerrar>Cancelar</button></div>`), () => { V.enviada = esc($('#destino').value.trim()); pintar(); }),
 };

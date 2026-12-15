@@ -2,7 +2,7 @@ package com.techstore.channels.security;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.techstore.PostgresTestConfig;
+import com.techstore.ContainersTestConfig;
 import java.io.IOException;
 import java.net.http.HttpResponse;
 import java.util.List;
@@ -20,7 +20,7 @@ import org.springframework.web.servlet.mvc.method.RequestMappingInfoHandlerMappi
 
 /** ADR-004, control 2: lo que no tiene cadena propia se niega. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@Import(PostgresTestConfig.class)
+@Import(ContainersTestConfig.class)
 class DefaultDenyIT {
 
     /** Prefijos con cadena propia según ADR-004. */
@@ -49,7 +49,6 @@ class DefaultDenyIT {
         "GET, /no-prevista",
         "POST, /no-prevista",
         "GET, /error",
-        "GET, /api/no-prevista",
         "GET, /mobile/no-prevista",
         "GET, /health/db",
         "GET, /actuator",

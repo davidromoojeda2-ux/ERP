@@ -6,6 +6,7 @@
 <title>Web, Mi cuenta (v2)</title>
 <link rel="stylesheet" href="../compartido/styles.css">
 <link rel="stylesheet" href="../compartido/admin.css">
+<link rel="stylesheet" href="../compartido/base.css">
 <!--
   Prototipo de CU-08 (RF-SEC-02, 04, 09, 14 y 21), Sprint 3. Cada persona cambia lo suyo sin pedir ayuda.
   Nadie cambia aquí sus perfiles: solo los ve. El código del celular no se apaga si el perfil lo pide (RF-SEC-18).
@@ -13,19 +14,21 @@
 -->
 <style>
   .screen[data-pane="cuenta"] .pane--cuenta { display: flex; }
-  .cuenta { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 400px; border-top: 1px solid var(--borde); min-height: 0; }
-  .cuenta__izq { background: var(--papel); border-right: 1px solid var(--borde); padding: 26px 36px; display: flex; flex-direction: column; gap: 34px; overflow: auto; }
-  .cuenta h2 { font: 600 24px/1.2 var(--cond); margin-bottom: 8px; }
-  .fila-c { display: flex; align-items: center; gap: 18px; min-height: 72px; padding: 10px 0; border-bottom: 1px solid var(--borde); font-size: 18px; font-weight: 600; }
+  .cuenta { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 20px; min-height: 0; }
+  .cuenta__izq, .cuenta__der { border-radius: var(--r-caja); background: var(--papel); }
+  .cuenta__izq { padding: 24px 32px; display: flex; flex-direction: column; gap: 26px; overflow: auto; }
+  .cuenta h2 { font-size: 24px; font-weight: 600; line-height: 1.2; margin-bottom: 6px; }
+  .fila-c { display: flex; align-items: center; gap: 18px; min-height: 72px; padding: 10px 0; border-bottom: 1px solid var(--linea); font-size: 18px; font-weight: 600; }
+  .fila-c:last-child { border-bottom: 0; }
   .fila-c > span { flex: 1; }
   .fila-c small { display: block; font-size: 16px; font-weight: 400; color: var(--tinta-suave); }
   label.fila-c { cursor: pointer; }
   .fila-c .btn { min-width: 112px; }
-  .cuenta__der { padding: 26px 32px; display: flex; flex-direction: column; gap: 24px; font-size: 17px; }
+  .cuenta__der { padding: 24px 28px; display: flex; flex-direction: column; gap: 24px; font-size: 17px; }
   .cuenta__der .kv { font-size: 17px; }
   .reglas { list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 16px; color: var(--tinta-suave); }
   .reglas li { display: flex; align-items: center; gap: 10px; }
-  .reglas li::before { content: ''; width: 14px; height: 14px; border: 2px solid var(--tinta-suave); border-radius: 2px; }
+  .reglas li::before { content: ''; width: 14px; height: 14px; border: 2px solid var(--contorno); border-radius: 50%; }
   .reglas .ok { color: var(--mascara); font-weight: 600; }
   .reglas .ok::before { background: var(--mascara); border-color: var(--mascara); }
   .dialog .perm { margin: 0 -12px; border: 0; min-height: 36px; }
@@ -34,10 +37,10 @@
 </head>
 <body>
 <div class="screen screen--web">
-  <nav class="rail" id="riel" aria-label="Módulos"></nav>
+  <nav class="riel" id="riel" aria-label="Módulos"></nav>
   <main class="main">
     <section class="pane pane--cuenta" aria-label="Mi cuenta">
-      <header class="head"><h1>Mi cuenta</h1></header>
+      <header class="head"><h1>Mi cuenta</h1><div class="head__acts"><a class="btn btn--sec" href="web-acceso.html">Cerrar sesión</a></div></header>
       <div class="cuenta">
         <div class="cuenta__izq">
           <section aria-label="Para entrar" id="entrar"></section>
@@ -53,6 +56,7 @@
 <nav class="proto" aria-label="Vistas del prototipo"><b>Vistas del prototipo (CU-08, Sprint 3)</b><div id="proto-links"></div></nav>
 
 <script src="../compartido/admin.js"></script>
+<script src="../compartido/base.js"></script>
 <script>
 const cfg = abrirVista({
   'cuenta': { pane: 'cuenta', titulo: 'Mi cuenta' },

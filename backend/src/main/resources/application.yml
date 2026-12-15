@@ -32,6 +32,10 @@ management:
       base-path: /
       exposure:
         include: health
+  health:
+    mongodb:
+      # Si MongoDB cae, la app sigue trabajando (ADR-015): el servidor no se da por caído
+      enabled: false
   endpoint:
     health:
       access: read-only

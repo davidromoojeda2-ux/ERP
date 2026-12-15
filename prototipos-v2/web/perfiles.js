@@ -93,7 +93,7 @@ function pintarEditor() {
 }
 const deshacer = () => { P = new Set(base.perms); LIM = [...base.lim]; cfg.rechazo = cfg.conflicto = false; };
 function iniciarEditor() {
-  $('#ed-n').textContent = $('#miga').textContent = base.n;
+  $('#ed-n').textContent = base.n;
   $('#ed-act').innerHTML = `<label class="perm"><input class="tog" type="checkbox" role="switch" data-activo="${base.id}"${base.inactivo ? '' : ' checked'}${base.id === 'admin' || !esAdmin ? ' disabled' : ''}><span>Activo, ${plural(usuariosDe(base.id).length, 'usuario', 'usuarios')}</span></label>`;
   document.addEventListener('change', (e) => {
     const { k, lim } = e.target.dataset;
@@ -124,7 +124,7 @@ function verComo(id = P.has(`${SEL}.ver`) ? SEL : (modulosDe(P)[0] || {}).id) {
   $('.screen').dataset.pane = 'vercomo';
   const m = MOD[id], u = usuariosDe(base.id)[0];
   $('#vc-t').textContent = `Así ve el sistema ${base.n}`;
-  $('#riel').innerHTML = `<div class="rail__brand"><b>TechStore</b><span>Sucursal ${(u && SUCURSALES[u.asig[0][1]]) || 'Centro'}</span></div>${itemsRiel(P, id, false)}<div class="rail__who"><b>${base.n}</b><span>Vista de prueba</span></div>`;
+  $('#riel').innerHTML = `${marcaRiel(`Sucursal ${(u && SUCURSALES[u.asig[0][1]]) || 'Centro'}`)}${itemsRiel(P, id, false)}${yoRiel(`${base.n}, vista de prueba`)}`;
   if (!m) { $('#vc').innerHTML = '<h1>Sin módulos</h1>'; return; }
   const si = todas(m).filter((a) => a !== 'ver' && P.has(`${m.id}.${a}`)), no = todas(m).filter((a) => !P.has(`${m.id}.${a}`));
   $('#vc').innerHTML = `<h1>${m.n}</h1><h2>${si.length ? 'Puede' : 'Solo puede mirar'}</h2>${si.length ? `<div class="vista__btns">${si.map((a) => `<button class="btn btn--sec" type="button" data-boton>${textoAccion(m, a)}</button>`).join('')}</div>` : ''}${no.length ? `<h2>No verá</h2><p>${no.map((a) => textoAccion(m, a)).join(', ')}</p>` : ''}`;
@@ -155,14 +155,14 @@ const DLG = {
     <label class="campo"><span class="campo__label">Copiar permisos de</span><span class="sel"><select><option>Ninguno, empezar vacío</option>${opcionesPerfil(cfg.pane === 'editar' ? base.id : 'cajero')}</select></span></label>${actos('Crear perfil')}`),
   resumen: () => {
     const li = (k) => { const [m, a] = k.split('.'); return `<li data-cambio>${textoAccion(MOD[m], a)} <span>en ${MOD[m].n}</span></li>`; }, us = usuariosDe(base.id);
-    return caja(`Cambios de ${base.n}`, `<div class="rev"><div><h3><i style="background:var(--etiqueta)"></i>Se gana</h3><ul>${ganados().map(li).join('') || '<li><span>Nada</span></li>'}</ul></div>
+    return caja(`Cambios de ${base.n}`, `<div class="rev"><div><h3><i style="background:var(--mascara)"></i>Se gana</h3><ul>${ganados().map(li).join('') || '<li><span>Nada</span></li>'}</ul></div>
       <div><h3><i style="background:var(--falla)"></i>Se pierde</h3><ul>${perdidos().map(li).join('') || '<li><span>Nada</span></li>'}</ul>
         ${limCambiados().length ? `<h3 style="margin-top:18px">Límites</h3><ul>${limCambiados().map((i) => `<li data-cambio>${LIMITES[i][0]}: ${limite(LIM[i], LIMITES[i][1])} <span>(antes ${limite(base.lim[i], LIMITES[i][1])})</span></li>`).join('')}</ul>` : ''}</div>
       <div><h3>Su menú</h3><div class="mini"><span>Inicio</span>${modulosDe(P).map((m) => `<span${base.perms.has(`${m.id}.ver`) ? '' : ' class="nuevo"'}>${m.n}</span>`).join('')}</div></div></div>
     <p>${us.length ? `Cambia para ${plural(us.length, 'usuario', 'usuarios')}: ${lista(us.map((x) => x.n))}.` : 'Nadie usa este perfil todavía.'}</p>${motivo('Por ejemplo, revisan las compras de su tienda', cfg.dlg ? 'Revisan las compras de su tienda' : '')}${actos('Guardar perfil')}`, 'dialog--ancho');
   },
-  desactivar: (p = base) => { const us = usuariosDe(p.id); return caja(`Desactivar ${p.n}`, `<p>${us.length ? `${lista(us.map((x) => x.n))} ${us.length === 1 ? 'perderá' : 'perderán'} estos permisos.` : 'Nadie usa este perfil.'}</p>${motivo('Por ejemplo, ya no se usa')}${actos('Desactivar perfil', 'btn--falla')}`, 'dialog--falla'); },
-  retirar: () => caja('Quitar designación de Ana Torres', `<p>Ya no podrá crear ni asignar perfiles.</p>${motivo('Por ejemplo, terminó la campaña')}${actos('Quitar designación', 'btn--falla')}`, 'dialog--falla'),
+  desactivar: (p = base) => { const us = usuariosDe(p.id); return caja(`Desactivar ${p.n}`, `<p>${us.length ? `${lista(us.map((x) => x.n))} ${us.length === 1 ? 'perderá' : 'perderán'} estos permisos.` : 'Nadie usa este perfil.'}</p>${motivo('Por ejemplo, ya no se usa')}${actos('Desactivar perfil', 'btn--falla')}`); },
+  retirar: () => caja('Quitar designación de Ana Torres', `<p>Ya no podrá crear ni asignar perfiles.</p>${motivo('Por ejemplo, terminó la campaña')}${actos('Quitar designación', 'btn--falla')}`),
   designar: () => caja('Designar a alguien', `<label class="campo"><span class="campo__label">Usuario</span><span class="sel"><select>${USUARIOS.filter((x) => x.asig[0][0] !== 'admin' && !x.designada).map((x) => `<option${x.u === 'hsalas' ? ' selected' : ''}>${x.n}</option>`).join('')}</select></span></label>
     <div class="campo"><span class="campo__label">Con los perfiles podrá</span><div class="togs">${[['Crear', 0], ['Editar', 1], ['Desactivar', 0], ['Asignar', 1]].map(([t, c]) => tog(t, c)).join('')}</div></div>${togSucursales(['SIS'])}${motivo('Por ejemplo, organiza los turnos')}${actos('Designar')}`),
 };

@@ -2,6 +2,8 @@
 const ICONOS = {
   atras: '<path d="M41 24H8M20 12L8 24L20 36"/>',
   mas: '<path d="M24 10V38M10 24H38"/>',
+  menos: '<path d="M10 24H38"/>',
+  hablar: '<rect x="17" y="5" width="14" height="24" rx="7"/><path d="M9 22A15 15 0 0 0 39 22M24 37V44"/>',
   opciones: '<path d="M24 11V11.1M24 24V24.1M24 37V37.1" stroke-width="7"/>',
   listo: '<path d="M11 25L20 34L38 15"/>',
   enviar: '<path d="M7 24L41 8L31 41L23 28Z"/><path d="M23 28L41 8"/>',
@@ -33,6 +35,20 @@ const ICONOS = {
   fecha: '<rect x="7" y="10" width="34" height="31" rx="4"/><path d="M7 20H41M16 5V13M32 5V13"/>',
   meta: '<circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="8"/><path d="M24 24V24.1" stroke-width="5"/>',
   tienda: '<path d="M9 22V41H39V22M6 20L10 8H38L42 20ZM19 41V29H29V41"/>',
+  escanear: '<path d="M6 15V7H14M34 7H42V15M42 33V41H34M14 41H6V33M15 16V32M21 16V32M27 16V32M33 16V32"/>',
+  recibo: '<path d="M11 6H37V42L30.500 37L24 42L17.500 37L11 42Z"/><path d="M18 16H30M18 25H30"/>',
+  catalogo: '<path d="M7 7H23L41 25A4 4 0 0 1 41 30L30 41A4 4 0 0 1 25 41L7 23Z"/><path d="M16.500 16.500V16.600" stroke-width="6"/>',
+  compras: '<path d="M9 35H4V12H29V35H19M29 19H37L44 27V35H41"/><circle cx="14" cy="36" r="4.500"/><circle cx="36" cy="36" r="4.500"/>',
+  cajas: '<path d="M8 22H40L43 41H5ZM12 22V8H29V22M18 15H23M14 30H34"/>',
+  clientes: '<circle cx="17" cy="16" r="7"/><path d="M4 40C4 31 10 28 17 28S30 31 30 40M31 9.500A7 7 0 0 1 31 22.500M36 29C41 30.500 44 34 44 40"/>',
+  finanzas: '<path d="M37 14V8H11A5 5 0 0 0 6 13V35A5 5 0 0 0 11 40H42V14H10"/><path d="M33 27V27.100" stroke-width="6"/>',
+  personal: '<rect x="8" y="11" width="32" height="31" rx="5"/><path d="M19 11V5H29V11M15 36C15 32 19 31 24 31S33 32 33 36"/><circle cx="24" cy="23" r="4.500"/>',
+  auditoria: '<path d="M20 42H10V6H28L37 15V19"/><path d="M17 17H25M17 25H20"/><circle cx="31" cy="31" r="7"/><path d="M36 36L42 42"/>',
+  usuarios: '<circle cx="20" cy="15" r="8"/><path d="M5 41C5 31 12 28 20 28C24 28 27 29 30 31M37 29V41M31 35H43"/>',
+  perfiles: '<circle cx="16" cy="32" r="9"/><path d="M22.500 25.500L41 7M33 15L39 21M27 21L31 25"/>',
+  dispositivos: '<path d="M22 38H9A4 4 0 0 1 5 34V12A4 4 0 0 1 9 8H35A4 4 0 0 1 39 12V13"/><rect x="28" y="19" width="15" height="23" rx="3.500"/>',
+  configuracion: '<path d="M6 14H21M35 14H42M6 34H13M27 34H42"/><circle cx="28" cy="14" r="6"/><circle cx="20" cy="34" r="6"/>',
+  borrar: '<path d="M17 10H42V38H17L5 24Z"/><path d="M24 19L34 29M34 19L24 29"/>',
   sinRed: '<path d="M5 19C16 9 32 9 43 19M12 27C19 21 29 21 36 27M24 36V36.1M8 8L40 42"/>',
 };
 const linea = (d) => `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -52,9 +68,28 @@ const foto = (cat) => {
 };
 // Anillo con la foto al centro. parte: de 0 a 1
 const anillo = (cat, parte, extra = '', clase = '') => `<div class="anillo ${clase}"><svg viewBox="0 0 224 224" aria-hidden="true"><circle class="anillo__fondo" cx="112" cy="112" r="95"/>${parte ? `<circle class="anillo__va" cx="112" cy="112" r="95" pathLength="100" stroke-dasharray="${parte * 100} 100" transform="rotate(-90 112 112)"/>` : ''}</svg><span class="retrato">${foto(cat)}</span>${extra}</div>`;
+// Regla de garantía en redondo: un arco por mes; lo que queda (de 0 a 1) se pinta desde arriba con el color --q
+const anilloMeses = (cat, meses, queda) => {
+  const hueco = 1.1, parte = 100 / meses;
+  const arco = (clase, desde, largo) => `<circle class="${clase}" cx="112" cy="112" r="97" pathLength="100" stroke-dasharray="${largo.toFixed(2)} 100" transform="rotate(${(desde * 3.6 - 90).toFixed(2)} 112 112)"/>`;
+  let s = '';
+  for (let m = 0; m < meses; m += 1) {
+    const a = m * parte + hueco / 2, largo = parte - hueco, va = Math.min(largo, queda * 100 - m * parte);
+    s += arco('mes', a, largo) + (va > 0 ? arco('queda', a, va) : '');
+  }
+  return `<div class="anillo"><svg viewBox="0 0 224 224" aria-hidden="true">${s}</svg><span class="retrato">${foto(cat)}</span></div>`;
+};
 
 // Cada quien ve solo los módulos que tiene asignados (RN-23)
-const MODULOS_APP = [['vender', 'Vender', 'app-mis-leads.html?vista=cobro-duda'], ['leads', 'Leads', 'app-mis-leads.html?vista=inicio'], ['inventario', 'Inventario'], ['garantias', 'Garantías', 'app-garantia.html'], ['comisiones', 'Comisiones', 'app-comisiones.html']];
-const menuApp = (activo) => `<nav class="menu" aria-label="Módulos">${MODULOS_APP.map(([i, n, href]) => i === activo ? `<a class="on" href="${href}" aria-current="page">${n}</a>` : href ? `<a href="${href}" aria-label="${n}">${linea(ICONOS[i])}</a>` : `<span role="img" aria-label="${n}">${linea(ICONOS[i])}</span>`).join('')}</nav>`;
-// Riel del ERP web. modulos: [icono, nombre, enlace]
-const rielWeb = (activo, modulos, yo) => `<nav class="riel" aria-label="Módulos"><span class="riel__marca" role="img" aria-label="TechStore">T</span>${modulos.map(([i, n, href]) => href ? `<a href="${href}" aria-label="${n}" data-nombre="${n}"${i === activo ? ' class="on" aria-current="page"' : ''}>${linea(ICONOS[i])}</a>` : `<span role="img" aria-label="${n}" data-nombre="${n}">${linea(ICONOS[i])}</span>`).join('')}<span class="riel__yo" role="img" aria-label="${yo}" data-nombre="${yo}">${linea(ICONOS.persona)}</span></nav>`;
+const MODULOS_APP = [['vender', 'Vender', 'app-mis-leads.html?vista=cobro-duda'], ['leads', 'Leads', 'app-mis-leads.html?vista=inicio'], ['inventario', 'Inventario', 'app-inventario.html'], ['garantias', 'Garantías', 'app-garantia.html'], ['comisiones', 'Comisiones', 'app-comisiones.html']];
+const menuApp = (activo, modulos = MODULOS_APP) => `<nav class="menu" aria-label="Módulos">${modulos.map(([i, n, href]) => i === activo ? `<a class="on" href="${href}" aria-current="page">${n}</a>` : href ? `<a href="${href}" aria-label="${n}">${linea(ICONOS[i])}</a>` : `<span role="img" aria-label="${n}">${linea(ICONOS[i])}</span>`).join('')}</nav>`;
+// Teclado del PIN. otro: lo que va a la izquierda del cero
+const teclasPin = (otro) => `${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button class="key" type="button">${n}</button>`).join('')}<button class="key key--otro" type="button">${otro}</button><button class="key" type="button">0</button><button class="key key--otro" type="button" aria-label="Borrar">${linea(ICONOS.borrar)}</button>`;
+// Los módulos con pantalla llevan enlace
+const MODULOS_WEB = [['inicio', 'Inicio'], ['inventario', 'Inventario', 'web-inventario.html'], ['vender', 'Ventas y caja'], ['garantias', 'Garantías', 'web-garantias.html'], ['servicio', 'Servicio técnico', 'web-servicio.html'], ['reportes', 'Reportes']];
+// Riel del ERP web. El módulo sin pantalla en el prototipo va sin enlace
+const piezaRiel = (i, n, href, on) => href ? `<a href="${href}" aria-label="${n}" data-nombre="${n}"${on ? ' class="on" aria-current="page"' : ''}>${linea(ICONOS[i])}</a>` : `<span role="img" aria-label="${n}" data-nombre="${n}"${on ? ' class="on"' : ''}>${linea(ICONOS[i])}</span>`;
+const marcaRiel = (donde = '') => `<span class="riel__marca" role="img" aria-label="TechStore${donde && `, ${donde}`}"${donde && ` data-nombre="${donde}"`}>T</span>`;
+const yoRiel = (yo, href) => piezaRiel('persona', yo, href).replace(/^<(a|span)/, '<$1 class="riel__yo"');
+// modulos: [icono, nombre, enlace]
+const rielWeb = (activo, modulos, yo, donde) => `<nav class="riel" aria-label="Módulos">${marcaRiel(donde)}${modulos.map(([i, n, href]) => piezaRiel(i, n, href, i === activo)).join('')}${yoRiel(yo)}</nav>`;

@@ -3,6 +3,7 @@ package com.techstore.channels.security;
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.boot.webmvc.error.ErrorController;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -16,6 +17,8 @@ class ProblemErrorController implements ErrorController {
     ResponseEntity<Object> error(HttpServletRequest request) {
         Integer status = (Integer) request.getAttribute(RequestDispatcher.ERROR_STATUS_CODE);
         HttpStatus known = status == null ? null : HttpStatus.resolve(status);
-        return Problems.of(request, known == null ? HttpStatus.INTERNAL_SERVER_ERROR : known);
+        HttpStatus answer = known == null ? HttpStatus.INTERNAL_SERVER_ERROR : known;
+        String code = (String) request.getAttribute(ErrorCodes.ATTRIBUTE);
+        return Problems.of(request, answer, code == null ? Problems.defaultCode(answer) : code, HttpHeaders.EMPTY);
     }
 }

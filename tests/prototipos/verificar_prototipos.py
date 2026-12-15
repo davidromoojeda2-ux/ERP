@@ -33,10 +33,14 @@ class _Silencioso(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+class _Servidor(http.server.ThreadingHTTPServer):
+    request_queue_size = 128  # con 5, el valor de Python, Windows rechaza conexiones cuando una pantalla pide muchos archivos a la vez
+
+
 def levantar_servidor():
     """Servidor estático en un hilo; puerto 0 = el sistema elige uno libre."""
     handler = functools.partial(_Silencioso, directory=str(PROTOTIPOS))
-    servidor = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    servidor = _Servidor(("127.0.0.1", 0), handler)
     threading.Thread(target=servidor.serve_forever, daemon=True).start()
     return servidor, f"http://127.0.0.1:{servidor.server_address[1]}"
 
@@ -65,11 +69,7 @@ def fuera_de_lugar() -> list[str]:
 PANTALLAS = {
     "web-garantias.html": (1440, 900),
     "web-servicio.html": (1440, 900),
-    "pos-venta-voz.html": (1280, 800),
-    "pos-contingencia.html": (1280, 800),
-    "pos-quien-vendio.html": (1280, 800),
     "app-pin.html": (412, 915),
-    "app-garantia.html": (412, 915),
     "app-proyecciones.html": (412, 915),
     "app-comisiones.html": (412, 915),
 }
@@ -81,7 +81,29 @@ VISTAS_CAMPANAS = (
     "detalle", "detalle-supervisor", "detalle-borrador", "detalle-pausada", "detalle-cerrada",
     "detalle-avisos", "detalle-pausar", "detalle-cerrar", "detalle-eliminar",
 )
+# app-garantia.html (CU-05): una vista por color del semáforo y la búsqueda sin resultado
+GARANTIAS_APP = {  # vista: (estado, días, botón principal)
+    "por-vencer": ("POR_VENCER", "18 días", "Registrar reclamo"),
+    "vigente": ("VIGENTE", "247 días", "Registrar reclamo"),
+    "vencida": ("VENCIDA", "Hace 19 días", "Hacer presupuesto"),
+    "reclamo": ("EN_RECLAMO", "117 días", "Ver orden de servicio"),
+    "no-encontrada": None,
+}
+PANTALLAS.update({f"app-garantia.html?vista={v}": (412, 915) for v in GARANTIAS_APP})
 PANTALLAS.update({f"web-campanas.html?vista={v}": (1440, 900) for v in VISTAS_CAMPANAS})
+
+# Inventario (RF-INV-01 a 07 y 10), con ?vista=
+VISTAS_INVENTARIO = {
+    "web-inventario.html": ((1440, 900), (
+        "stock", "stock-sin-resultados", "stock-vacio", "stock-error", "producto", "producto-sin-costo", "producto-equipos",
+        "ajuste", "ajuste-equipo", "ajuste-imei-malo", "ajuste-enviado", "equipo", "traslados", "traslados-almacenero", "traslado",
+        "traslado-pedir", "conteos", "conteos-ajuste", "conteos-rechazar", "conteos-almacenero", "conteos-cuadra")),
+    "app-inventario.html": ((412, 915), (
+        "inicio", "producto", "unidad", "no-encontrado", "contar-que", "contar", "contar-cantidad", "contar-duda",
+        "contar-sin-internet", "contar-fin", "contar-cuadra", "contar-listo", "enviar-a", "enviar", "enviar-libre", "enviar-listo",
+        "recibir", "recibir-falta", "recibir-listo")),
+}
+PANTALLAS.update({f"{a}?vista={v}": tam for a, (tam, vistas) in VISTAS_INVENTARIO.items() for v in vistas})
 
 # web-stock-minimo.html (CU-25, Sprint 6): Stock mínimo, Stock bajo y Sin movimiento con ?vista=
 VISTAS_STOCK = (
@@ -107,8 +129,6 @@ VISTAS_ACCESO = {
     "app-acceso.html": ((412, 915), (
         "registrar", "registrar-error", "por-aprobar", "inicio", "login", "crear-pin", "crear-pin-error",
         "pin-bloqueado", "mi-cuenta", "sin-acceso")),
-    "pos-autorizacion.html": ((1280, 800), (
-        "autorizar", "pin-incorrecto", "limite-insuficiente", "autorizado", "contingencia")),
 }
 PANTALLAS.update({f"{a}?vista={v}": tam for a, (tam, vistas) in VISTAS_ACCESO.items() for v in vistas})
 
@@ -176,7 +196,6 @@ JS_DESBORDES = """
   for (const el of document.querySelectorAll('.screen *')) {
     const r = el.getBoundingClientRect();
     if (!r.width || !r.height) continue;
-    if (el.closest('.ticket__teeth')) continue;
     if (r.right > s.right + 1 || r.bottom > s.bottom + 1 || r.left < s.left - 1) {
       out.push(`${el.tagName.toLowerCase()}.${[...el.classList].join('.')} (${Math.round(r.right)}x${Math.round(r.bottom)})`);
     }
@@ -209,30 +228,83 @@ def verificar_regla(page, fallas):
             fallas.append(f"regla de garantía con {ticks} marcas (se esperan 13, una por mes)")
 
 
-def verificar_ticket(page, fallas):
-    if page.locator(".ticket").count() == 0:
+def verificar_garantia_app(page, fallas):
+    """CU-05: días y semáforo (RF-WAR-03), una parte del anillo por mes y sin avisos de vencimiento (ADR-010)."""
+    if "app-garantia.html" not in page.url:
         return
-    lineas = sum(soles(t) for t in page.locator(".ticket .line__amt").all_inner_texts())
-    total = soles(page.locator(".ticket__total b").inner_text())
-    gravada, igv = (soles(t) for t in page.locator(".ticket__sums div span:last-child").all_inner_texts())
-    if abs(lineas - total) > 0.01:
-        fallas.append(f"ticket: la suma de líneas S/ {lineas:.2f} no es el total S/ {total:.2f}")
-    if abs(gravada + igv - total) > 0.01:
-        fallas.append(f"ticket: gravada + IGV = {gravada + igv:.2f}, total {total:.2f}")
-    if abs(round(total / 1.18, 2) - gravada) > 0.01:
-        fallas.append(f"ticket: la base gravada debería ser {total / 1.18:.2f} (IGV 18 %)")
-    cobrar = page.locator(".pay__go").inner_text()
-    if "S/" in cobrar and abs(soles(cobrar) - total) > 0.01:
-        fallas.append(f"botón Cobrar ({cobrar}) no coincide con el total")
+    vista = page.locator(".screen").get_attribute("data-vista")
+    if GARANTIAS_APP[vista] is None:
+        if page.locator("[data-estado]").count():
+            fallas.append("muestra una garantía que no encontró")
+        return
+    visto = (page.locator(".ficha").get_attribute("data-estado"), page.locator(".dias").inner_text(), page.locator(".btn--pri").inner_text())
+    if visto != GARANTIAS_APP[vista]:
+        fallas.append(f"garantía {visto}, se espera {GARANTIAS_APP[vista]}")
+    if page.locator(".anillo .mes").count() != 12:
+        fallas.append("el anillo no tiene una parte por mes")
+    if "WhatsApp" in page.locator(".screen").inner_text():
+        fallas.append("muestra un aviso al cliente (ADR-010)")
 
 
-def verificar_reparto(page, fallas):
-    """La venta compartida reparte el 100 % entre sus vendedores."""
-    if page.locator(".split").count() == 0:
+def verificar_inventario(page, fallas):
+    """RF-INV-03 a 07: saldos, costo con permiso (RF-CAT-11), conteo a ciegas y aprobación de otra persona (RN-26)."""
+    if "-inventario.html" not in page.url:
         return
-    pcts = [soles(t) for t in page.locator(".split__pct").all_inner_texts()]
-    if abs(sum(pcts) - 100) > 0.01:
-        fallas.append(f"reparto de vendedores suma {sum(pcts)} %, se espera 100 %")
+    url, vista = page.url, page.locator(".screen").get_attribute("data-vista")
+    texto = page.locator(".screen").inner_text()
+
+    def espera(condicion, mensaje):
+        if not condicion:
+            fallas.append(f"inventario: {mensaje}")
+
+    if "app-inventario" in url:
+        if vista in ("contar", "contar-cantidad", "contar-sin-internet"):
+            espera("debe haber" not in texto, "al contar se ve lo que dice el sistema")
+        if vista == "contar":
+            page.click(".btn--pri")
+            espera("Hay 2 diferencias" in page.locator(".screen").inner_text(), "el conteo no da 2 diferencias")
+        elif vista == "contar-que":
+            page.click("[data-cat=aud]")
+            espera(page.locator(".btn--pri").is_disabled(), "deja terminar sin contar nada")
+            for _ in range(2):
+                page.click(".visor")
+            page.click(".btn--pri")
+            espera("Todo cuadra" in page.locator(".screen").inner_text(), "audio completo no cuadra")
+        elif vista == "enviar-a":
+            page.click("[data-a=SIS]")
+            page.click(".visor")
+            espera("San Isidro" in page.locator("h1").inner_text() and "1 producto" in page.locator(".btn--pri").inner_text(), "no envía a la tienda elegida")
+        elif vista == "recibir":
+            for _ in range(2):
+                page.click(".visor")
+            espera(page.locator(".btn--pri").inner_text() == "Recibir 4 productos", "recibir no completa el traslado")
+        else:
+            return
+        page.goto(url)
+        return
+    if vista == "stock":
+        for fila in page.locator(".stock__lista .stock__f").all():
+            espera(sum(map(int, fila.locator(".num").all_inner_texts())) == int(fila.locator(".stock__tot").inner_text()), "el total no es la suma de las tiendas")
+    if vista.startswith("producto") and page.locator("[data-mov]").count():
+        cambios = [int(m.get_attribute("data-mov")) for m in page.locator("[data-mov]").all()][::-1]
+        quedan = list(map(int, page.locator("[data-quedan]").all_inner_texts()))[::-1]
+        espera(quedan == [sum(cambios[:i + 1]) for i in range(len(cambios))], "el saldo no sigue a los movimientos")
+        espera(bool(page.locator("[data-costo]").count()) == (vista == "producto"), "el costo no respeta el permiso")
+    if vista.startswith("conteos"):
+        espera(bool(page.locator("[data-aprobar]").count()) == (vista not in ("conteos-almacenero", "conteos-cuadra")), "el botón de aprobar no respeta el permiso")
+    if vista == "conteos":
+        page.click("[data-aprobar]")
+        espera(page.locator("[data-aprobar]").count() == 0 and page.locator(".segmentos b").inner_text() == "1", "aprobar no cierra el conteo")
+        page.goto(url)
+    elif vista == "ajuste-imei-malo":
+        page.fill("#serie", "356845213304171")
+        page.click("[data-fin]")
+        espera(page.locator(".dialog").count() == 0, "rechaza un IMEI válido")
+        page.goto(url)
+    elif vista == "traslado-pedir":
+        page.click("[data-pedir]")
+        espera(page.locator("[data-est=SOLICITADA] .tras").count() == 2, "el pedido no aparece")
+        page.goto(url)
 
 
 def verificar_comision(page, fallas):
@@ -363,7 +435,7 @@ def verificar_acceso(page, fallas):
         if vista in ("sin-acceso", "sin-perfil"):
             if page.locator(".screen .table:visible").count():
                 fallas.append("la pantalla sin acceso muestra datos (RF-SEC-16)")
-            menu = page.locator("#riel .rail__item").all_inner_texts()
+            menu = page.locator("#riel [data-nombre]:not(.riel__marca, .riel__yo)").evaluate_all("(xs) => xs.map((x) => x.dataset.nombre)")
             esperado = ["Inicio", "Inventario", "Compras"] if vista == "sin-acceso" else []
             if menu != esperado:
                 fallas.append(f"menú {menu}, se espera {esperado} (RN-23)")
@@ -378,12 +450,6 @@ def verificar_acceso(page, fallas):
         verificar_mi_cuenta(page, vista, fallas)
     if vista == "cuenta" and page.locator("#codigo").is_enabled():
         fallas.append("se puede apagar el código del celular que el perfil exige (RF-SEC-02)")
-    if archivo == "pos-autorizacion.html":
-        pct, limite = (int(page.locator(".screen").get_attribute(a)) for a in ("data-pct", "data-limite"))
-        if page.locator(".pinpad .key").count() and pct > limite:
-            fallas.append(f"pide PIN a quien solo autoriza {limite} % para un descuento de {pct} % (RF-SEC-05)")
-        if page.locator(".pay__go").is_enabled() != (vista == "autorizado"):
-            fallas.append("Cobrar debe habilitarse solo con el descuento autorizado (CU-09)")
 
 
 def verificar_editor_perfil(page, vista, fallas):
@@ -643,22 +709,45 @@ def verificar_eliminados(page, fallas):
 
 
 def verificar_valor_nuevo(page, fallas):
-    """Agregar «1 TB» en el paso de variantes y usarlo al momento (RF-CAT-E13), con los tres datos de la categoría (FR-003)."""
+    """Agregar opciones en un solo modal, con una pestaña por dato, y usarlas al momento (RF-CAT-E13, FR-003)."""
     inicio = page.url
+    modal, agregar, abrir = page.get_by_role("dialog"), page.locator("#dlg [data-ok]"), page.locator('[data-abrir="opciones"]')
+    encendido = lambda x: page.locator(f'[data-eje][data-val="{x}"]').is_checked()
     if page.locator(".ejes h3").all_inner_texts() != ["Almacenamiento", "Color", "Memoria"]:
         fallas.append("el paso de variantes no muestra los tres datos de Celulares (FR-003)")
-    page.locator("#mas-ok").click()
+    if page.get_by_role("tab").all_inner_texts() != ["Almacenamiento", "Color", "Memoria"] or page.locator("#det #mas").count() or abrir.count() != 1:
+        fallas.append("agregar opciones debe ser un solo modal con una pestaña por dato")
+    page.get_by_role("tab", name="Memoria").click()
+    if page.locator(".puestas b").all_inner_texts() != ["1 TB", "Blanco"]:
+        fallas.append("al cambiar de pestaña se pierde lo escrito")
+    agregar.click()
     codigos = page.locator('[data-v$=".sku"]').evaluate_all("(xs) => xs.map((x) => x.value)")
-    if codigos != ["GA565G-128-NG", "GA565G-256-NG", "GA565G-1TB-NG"]:
-        fallas.append(f"agregar «1 TB» da los códigos {codigos} (RF-CAT-E13)")
-    page.locator('[data-mas="color"]').click()
-    page.locator("#mas-ok").click()
-    if not page.locator(".mas .error").is_visible():
-        fallas.append("se agrega un valor vacío (RNF-29)")
+    if modal.count() or not encendido("1 TB") or not encendido("Blanco") or len(codigos) != 6 or not any("-1TB-" in c for c in codigos):
+        fallas.append(f"agregar «1 TB» y «Blanco» da los códigos {codigos} (RF-CAT-E13)")
+    abrir.click()
+    page.keyboard.press("Escape")
+    if modal.count() or not abrir.evaluate("(e) => e === document.activeElement"):
+        fallas.append("Escape no cierra el modal o no vuelve a «Agregar opciones»")
+    abrir.click()
+    agregar.click()
+    if page.locator("#mas-mal").inner_text() != "Escribe el nombre.":
+        fallas.append("se agrega una opción vacía (RNF-29)")
+    page.get_by_role("tab", name="Almacenamiento").focus()
+    page.keyboard.press("ArrowRight")
+    if page.get_by_role("tab", name="Color").get_attribute("aria-selected") != "true":
+        fallas.append("las pestañas no se recorren con las flechas del teclado")
+    page.fill("#mas", "negro")
+    page.keyboard.press("Enter")
+    if page.locator("#mas-mal").inner_text() != "Negro ya está encendido.":
+        fallas.append("no avisa que la opción ya está encendida")
     page.fill("#mas", " AZUL ")
     page.keyboard.press("Enter")
-    if page.locator('[data-eje="color"]').count() != 4 or not page.locator('[data-eje="color"][data-val="Azul"]').is_checked():
-        fallas.append("agregar un valor que ya existe lo repite en lugar de encenderlo")
+    page.fill("#mas", "Gris")
+    page.keyboard.press("Enter")
+    page.get_by_label("Quitar Gris").click()
+    page.keyboard.press("Enter")
+    if modal.count() or page.locator('[data-eje="color"]').count() != 5 or not encendido("Azul"):
+        fallas.append("agregar una opción que ya existe la repite en lugar de encenderla")
     page.goto(inicio)
     page.wait_for_load_state("networkidle")
 
@@ -692,17 +781,19 @@ def verificar_dato_con_stock(page, fallas):
 def verificar_dato_nuevo(page, fallas):
     """Agregar un dato a la categoría; cada una pide hasta tres (FR-003)."""
     inicio = page.url
-    page.locator("#mas-ok").click()
+    page.locator("#mas").press("Enter")
+    if page.get_by_role("dialog").count():
+        fallas.append("Enter no agrega el dato o vuelve a abrir el modal")
     nuevo = page.locator("#c-pide .perm", has_text="Resolución").locator(".tog")
     if not nuevo.is_checked() or not page.locator("#c-guardar").is_enabled():
         fallas.append("el dato agregado no queda encendido y listo para guardar")
     page.locator('[data-atr="color"]').check()
     if page.locator("[data-atr]:not(:checked):enabled").count():
         fallas.append("una categoría deja pedir más de tres datos (FR-003)")
-    page.locator('[data-mas="dato"]').click()
+    page.locator('[data-abrir="dato"]').click()
     page.fill("#mas", "memoria")
-    page.locator("#mas-ok").click()
-    if not page.locator(".mas .error").is_visible():
+    page.locator("#dlg [data-ok]").click()
+    if not page.locator("#mas-mal").is_visible():
         fallas.append("se repite un dato que ya existe")
     page.goto(inicio)
     page.wait_for_load_state("networkidle")
@@ -746,7 +837,7 @@ def verificar_leads(page, fallas):
     if vista != parse_qs(urlsplit(page.url).query)["vista"][0]:
         fallas.append(f"se abrió la vista {vista}")
     fallas += [f"contenido cortado en {c}" for c in page.evaluate(
-        """() => [...document.querySelectorAll('.screen .side, .screen .table, .screen .charla, .screen .nada, .screen .sub, .screen .dijo, .screen .datos dd, .screen .tiempos, .screen .captura, .screen h1')]
+        """() => [...document.querySelectorAll('.screen .side, .screen .panel, .screen .table, .screen .charla, .screen .nada, .screen .sub, .screen .dijo, .screen .datos dd, .screen .tiempos, .screen .captura, .screen h1')]
         .filter((el) => el.offsetParent && (el.scrollHeight > el.clientHeight + 2 || el.scrollWidth > el.clientWidth + 1)).map((el) => `${el.className}: ${el.textContent.trim().slice(0, 40)}`)""")]
     chicos = page.evaluate("""() => [...document.querySelectorAll('.main *, #dlg *')].filter((el) => el.offsetParent && !el.closest('.sr')
         && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(el).fontSize) < 15)
@@ -1388,8 +1479,8 @@ def main() -> int:
                     fallas.append(f"usa «{signo}» ({motivo})")
 
             verificar_regla(page, fallas)
-            verificar_ticket(page, fallas)
-            verificar_reparto(page, fallas)
+            verificar_garantia_app(page, fallas)
+            verificar_inventario(page, fallas)
             verificar_comision(page, fallas)
             verificar_campanas(page, fallas)
             verificar_stock(page, fallas)

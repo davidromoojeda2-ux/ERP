@@ -56,10 +56,12 @@ const enlace = (l) => `?vista=lead&lead=${l.id}&yo=${YO.u}`;
 const lista0 = `?vista=lista&yo=${YO.u}`;
 const CARGO = { cmendoza: 'Responsable de marketing', atorres: 'Supervisora', dramos: 'Vendedor', lvargas: 'Cajera y vendedora' }[YO.u];
 $('#riel').innerHTML = riel(YO, CARGO, 'marketing');
-$('#riel .rail__item--on').outerHTML = `<div class="rail__group">Marketing</div>${SOLO_MIOS ? '' : '<a class="rail__item rail__item--sub" href="web-campanas.html">Campañas</a>'}<a class="rail__item rail__item--sub rail__item--on" href="${lista0}" aria-current="page">Leads</a>`;
+// Marketing son dos pantallas: campañas y leads. Quien atiende ve solo sus leads
+$('#riel .on').outerHTML = `${SOLO_MIOS ? '' : piezaRiel('campanas', 'Campañas', 'web-campanas.html')}${piezaRiel('leads', 'Leads', lista0, true)}`;
+$$('[data-ico]').forEach((el) => { const s = linea(ICONOS[el.dataset.ico]); if (el.matches('.bola')) el.innerHTML = s; else el.outerHTML = s; });
 
 // ---------- Piezas ----------
-const colorEst = (l) => l.est === 'GANADO' || l.est === 'EN_ATENCION' ? 'activo' : l.espera || l.est === 'SEPARADO' ? 'ate' : CERRADOS.includes(l.est) ? 'off' : 'codigo';
+const colorEst = (l) => l.est === 'GANADO' || l.est === 'EN_ATENCION' ? 'activo' : l.est === 'SEPARADO' ? 'activo' : l.espera ? (faltan(l) <= 5 ? 'ate' : 'codigo') : CERRADOS.includes(l.est) ? 'off' : 'codigo';
 function toca(l) {                                         // última columna: qué sigue con este lead
   if (l.espera) return `<div class="toca"><b${faltan(l) <= 5 ? ' class="ya"' : ''}>${faltan(l)} min</b>${regla(l)}</div>`;
   if (l.fin) return `<div>${ESTADOS[l.est]}<span class="sub">${l.est === 'GANADO' ? soles(l.v.pub) : l.fin[1]}</span></div>`;
@@ -68,17 +70,6 @@ function toca(l) {                                         // última columna: q
   return `<div>${CON_BOT.includes(l.est) ? 'Con el bot' : l.fuera ? 'Sin respuesta' : 'Conversando'}<span class="sub">${l.fuera ? `Desde el ${l.desde.slice(0, 5)}` : hace(l.hace)}</span></div>`;
 }
 const kv = (xs) => `<dl class="kv">${xs.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
-
-// Ilustración: un celular que recibe mensajes de los cuatro canales. tipo: 'listo', 'nada' o 'error'
-function placaLeads(tipo) {
-  const pieza = (c, x, y) => `<g transform="translate(${x} ${y})"><rect width="120" height="120" rx="6" class="pieza" style="fill:var(--canal-${c})"/><g transform="translate(16 16) scale(1.83)" class="trazo">${CANALES[c][1]}</g></g>`;
-  const centro = { listo: '<path d="M222 350L250 378L302 322" stroke="#1E4D3B" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
-    nada: '<circle cx="252" cy="340" r="32" class="lupa"/><path d="M276 364L302 390" class="lupa"/>', error: '<path d="M232 322L288 378M288 322L232 378" stroke="#B83A2B" stroke-width="12" stroke-linecap="round"/>',
-    reloj: '<circle cx="260" cy="352" r="46" fill="none" stroke="#1E4D3B" stroke-width="9"/><path d="M260 352V322M260 352L282 364" stroke="#1E4D3B" stroke-width="9" stroke-linecap="round"/>' }[tipo];
-  return `<svg class="placa" viewBox="0 0 520 700" preserveAspectRatio="xMinYMid meet" aria-hidden="true"><g class="pista"><path d="M215 220V140L195 120H160M305 220V140L325 120H360M215 470V560L195 580H160M305 470V560L325 580H360M240 220V77M280 220V107M240 470V613M280 470V583"/>
-    <circle cx="240" cy="70" r="7"/><circle cx="280" cy="100" r="7"/><circle cx="240" cy="620" r="7"/><circle cx="280" cy="590" r="7"/></g><path class="viva" d="M185 345H90L50 305H0"/>${pieza('wsp', 40, 60)}${pieza('ig', 360, 60)}${pieza('msg', 40, 520)}${pieza('tik', 360, 520)}
-    <rect x="185" y="220" width="150" height="250" rx="18" fill="#FFFFFF"/><path d="M242 236H278" stroke="#1A2421" stroke-width="5" stroke-linecap="round"/><path d="M205 266H275M245 292H315M205 430H265" stroke="#C9D1CC" stroke-width="12" stroke-linecap="round"/>${centro}</svg>`;
-}
 
 // ---------- Lista ----------
 const GRUPOS = {
@@ -103,25 +94,24 @@ function pintarFicha(l) {
   $('#ficha').innerHTML = `<div class="quien"><div><h2>${l.n}</h2><span class="side__n">${l.tel}</span></div>${sello(l.canal, 'sello--l')}</div>
     <p class="dice">${esc(l.ult)}</p>${tarjeta(l)}${l.porque ? `<div class="porque">${interes(l)}<p>${l.porque}</p></div>` : ''}
     ${l.fin ? `<p class="side__n">${l.fin[1]}</p>` : datos([['cuando', 'Para cuándo', l.cuando], ['paga', 'Paga con', l.paga]])}
-    <div class="side__acts"><a class="btn btn--pri btn--block" href="${enlace(l)}">${l.espera && mio(l) ? 'Responder' : 'Ver conversación'}</a>${puede('repartir') && !l.fin ? `<button class="btn btn--sec btn--block" type="button" data-abre="repartir">${l.vend ? 'Pasar a otro vendedor' : 'Pasar a un vendedor'}</button>` : ''}</div>`;
+    <div class="side__acts"><a class="btn btn--pri" href="${enlace(l)}">${l.espera && mio(l) ? 'Responder' : 'Ver conversación'}</a>${puede('repartir') && !l.fin ? `<button class="btn btn--sec" type="button" data-abre="repartir">${l.vend ? 'Pasar a otro vendedor' : 'Pasar a un vendedor'}</button>` : ''}</div>`;
 }
-function vacio(t, p, boton, tipo) {
-  $('#l-nada').innerHTML = `<h2>${t}</h2>${p ? `<p>${p}</p>` : ''}${boton}${placaLeads(tipo)}`;
+function vacio(t, p, boton, dibujo) {
+  $('#l-nada').innerHTML = `<div class="vacio"><span class="bola bola--suave">${linea(ICONOS[dibujo])}</span><h2>${t}</h2>${p ? `<p>${p}</p>` : ''}${boton}</div>`;
 }
 function pintarLista() {
   const todos = filtrados(), buscando = !!$('#q').value.trim(), adel = porConfirmar(), enAdel = tab === 'adelantos' && !buscando;
   const orden = (a, b) => (b.espera ? 1 : 0) - (a.espera ? 1 : 0) || (b.int === 'pri') - (a.int === 'pri') || (a.espera ? faltan(a) - faltan(b) : 0);
   const xs = (buscando ? todos : enAdel ? [] : todos.filter(GRUPOS[tab][1])).sort(orden), n = Object.values(F).filter((v) => v.length).length;
-  const boton = (k, t, c) => `<button class="tab${c && !cfg.error && (k === 'responder' || k === 'adelantos') ? ' tab--ate' : ''}" type="button" data-tab="${k}"${k === tab && !buscando ? ' aria-current="true"' : ''}>${t}${cfg.error ? '' : `<b>${c}</b>`}</button>`;
+  const boton = (k, t, c) => `<button class="${c && !cfg.error && (k === 'responder' || k === 'adelantos') ? 'pide' : ''}" type="button" data-tab="${k}"${k === tab && !buscando ? ' aria-current="true"' : ''}>${t}${cfg.error ? '' : `<b>${c}</b>`}</button>`;
   $('#tabs').innerHTML = Object.entries(GRUPOS).filter(([k]) => !(SOLO_MIOS && k === 'bot')).map(([k, [t, f]]) => boton(k, t, todos.filter(f).length)).join('') + (puede('ventas.separar') ? boton('adelantos', 'Adelantos', adel.length) : '');
   $('#filtrar').textContent = n ? plural(n, 'filtro', 'filtros') : 'Filtrar';
-  $('#filtrar').className = `btn btn--sm ${n ? 'btn--ate' : 'btn--sec'}`;
+  $('#filtrar').setAttribute('aria-pressed', String(n > 0));
   $('#filtrar').hidden = enAdel || cfg.error;
   const hay = !cfg.error && (enAdel ? adel.length : xs.length) > 0;
   $('#l-cuerpo').hidden = !hay || enAdel; $('#a-cuerpo').hidden = !hay || !enAdel; $('#l-nada').hidden = hay;
-  $('#pie').hidden = !hay;
-  if (cfg.error) return vacio('No pudimos cargar los leads', 'Revisa tu internet y vuelve a intentar.', '<button class="btn btn--pri" type="button" data-ir="lista">Intentar de nuevo</button>', 'error');
-  if (!hay) return buscando || n || $('#f-suc').value ? vacio('Ningún lead coincide', '', '<button class="btn btn--sec" type="button" id="limpiar">Ver todos</button>', 'nada')
+  if (cfg.error) return vacio('No pudimos cargar los leads', 'Revisa tu internet y vuelve a intentar.', '<button class="btn btn--pri" type="button" data-ir="lista">Intentar de nuevo</button>', 'sinRed');
+  if (!hay) return buscando || n || $('#f-suc').value ? vacio('Ningún lead coincide', '', '<button class="btn btn--sec" type="button" id="limpiar">Ver todos</button>', 'buscar')
     : enAdel ? vacio('No hay adelantos por confirmar', 'Cuando un cliente envíe su pago, saldrá aquí.', '', 'listo')
       : vacio(tab === 'responder' ? 'Nadie espera respuesta' : 'No hay leads aquí', tab === 'responder' ? 'Cuando te toque un lead, saldrá aquí.' : '', tab === 'responder' && todos.some(GRUPOS.atencion[1]) ? '<button class="btn btn--pri" type="button" data-tab="atencion">Ver en atención</button>' : '', 'listo');
   if (enAdel) return pintarAdelantos(adel);
@@ -144,19 +134,19 @@ const PREGUNTAS = [
 ];
 function revisar(l) {
   if (mio(l)) return '<div class="pregunta"><h3>Este cliente es tuyo</h3><p>Otra persona debe confirmar su pago.</p></div>';
-  const avance = `<ol class="avance" aria-label="Pregunta ${Math.min(paso + 1, 3)} de 3">${PREGUNTAS.map((_, i) => `<li${i < paso ? ' class="si"' : i === paso ? ' class="va"' : ''}></li>`).join('')}</ol>`;
-  const atras = paso ? '<button class="link" type="button" data-paso="-1">Volver a la pregunta anterior</button>' : '';
-  if (paso === 3) return `<div class="pregunta">${avance}<h3>Todo coincide</h3><p>El equipo quedará guardado hasta el 11/03.</p><button class="btn btn--pri btn--xl btn--block" type="button" id="confirmar">Confirmar adelanto</button>${atras}</div>`;
-  return `<div class="pregunta">${avance}<h3>${PREGUNTAS[paso][0](l)}</h3><p>${PREGUNTAS[paso][1]}</p><div class="sino"><button class="btn btn--pri btn--xl" type="button" data-paso="1">Sí</button><button class="btn btn--sec btn--xl" type="button" data-abre="rechazar">No</button></div>${atras}</div>`;
+  const avance = `<ol class="avance" aria-label="Pregunta ${Math.min(paso + 1, 3)} de 3">${PREGUNTAS.map((_, i) => `<li${i <= paso ? ' class="si"' : ''}></li>`).join('')}</ol>`;
+  const atras = paso ? '<button class="btn btn--sut" type="button" data-paso="-1">Volver a la pregunta anterior</button>' : '';
+  if (paso === 3) return `<div class="pregunta">${avance}<h3>Todo coincide</h3><p>El equipo quedará guardado hasta el 11/03.</p><button class="btn btn--pri" type="button" id="confirmar">Confirmar adelanto</button>${atras}</div>`;
+  return `<div class="pregunta">${avance}<h3>${PREGUNTAS[paso][0](l)}</h3><p>${PREGUNTAS[paso][1]}</p><div class="sino"><button class="btn btn--pri" type="button" data-paso="1">Sí</button><button class="btn btn--sec" type="button" data-abre="rechazar">No</button></div>${atras}</div>`;
 }
 function pintarAdelantos(xs) {
   const l = xs.find((x) => x.id === sel) || xs[0], a = l.adel, tarde = a.min < 0; sel = l.id;
   $('#a-filas').innerHTML = xs.map((x) => `<div class="table__row fila${x === l ? ' table__row--sel' : ''}" data-lead="${x.id}" tabindex="0"><div class="con-ico">${icoLead(x, 'ico--m')}<div><div class="cell-main">${x.n}</div><span class="sub">${x.adel.min < 0 ? 'Pasaron las 2 horas' : `Quedan ${duracion(x.adel.min)}`}</span></div></div><div class="num-r">${soles(adelanto(x))}</div></div>`).join('');
   $('#a-captura').innerHTML = `<div class="captura captura--${a.medio.toLowerCase()}" role="img" aria-label="Captura del pago que envió el cliente"><header>${a.medio}</header><span class="captura__ok">${trazo('<path d="M12 25L21 34L37 15"/>')}</span><span>Pago enviado</span><b>${soles(a.pago || adelanto(l))}</b><dl><div><dt>De</dt><dd>${a.de}</dd></div><div><dt>Para</dt><dd>TechStore</dd></div><div><dt>Fecha</dt><dd>08/03 ${a.a}</dd></div><div><dt>Operación</dt><dd>${a.op}</dd></div></dl></div>`;
   $('#a-ficha').innerHTML = `${tarjeta(l, `Adelanto del 20 %, ${soles(adelanto(l))}`)}
-    <div class="guarda${tarde ? ' guarda--ya' : ''}"><b>${tarde ? 'Pasaron las 2 horas' : `Se guarda hasta las ${a.hasta}`}</b>${tarde ? '<span>Sigue guardado y la supervisora ya lo sabe.</span>' : reglaTiempo(12, 12 - a.min / 10, 6, a.min <= 30)}</div>
+    <div class="guarda${tarde ? ' guarda--ya' : ''}"><b>${tarde ? 'Pasaron las 2 horas' : `Se guarda hasta las ${a.hasta}`}</b>${tarde ? '<span>Sigue guardado y la supervisora ya lo sabe.</span>' : reglaTiempo(12, a.min / 10, 6, a.min <= 30)}</div>
     ${revisar(l)}<p class="side__acts muted">Lo atiende ${l.vend}</p>`;
-  $('#pie').textContent = `${plural(xs.length, 'adelanto', 'adelantos')} por confirmar`;
+  $('#a-pie').textContent = `${plural(xs.length, 'adelanto', 'adelantos')} por confirmar`;
 }
 function aviso(t, clase = 'info') { $('#avisos').innerHTML = `<div class="banner banner--${clase}" role="status"><p>${t}</p></div>`; }
 
@@ -167,30 +157,30 @@ function turno() {                                          // qué puede hacer 
   if (L.fin) return t(L.est === 'GANADO' ? `Compró el ${L.fin[0]}` : ESTADOS[L.est], `${L.fin[1]}. Si vuelve a escribir, será un lead nuevo.`);
   if (L.espera) {
     const p = !mio(L) ? '' : L.sep ? 'Ya separó, por eso va primero.' : 'Cuando la tomes, el bot deja de responder.';
-    return `<div class="turno__f"><p class="cuenta"><b>${faltan(L)}</b>min</p><div class="turno__m"><h2>${mio(L) ? 'Respóndele' : `${L.vend} debe responder`} antes de las ${hora(AHORA + faltan(L))}</h2>${p ? `<p>${p}</p>` : ''}${regla(L)}</div>${mio(L) ? '<button class="btn btn--pri btn--xl" type="button" id="tomar">Tomar conversación</button>' : ''}</div>`;
+    return `<div class="turno__f"><p class="cuenta${faltan(L) <= 5 ? ' cuenta--ya' : ''}"><b>${faltan(L)}</b>min</p><div class="turno__m"><h2>${mio(L) ? 'Respóndele' : `${L.vend} debe responder`} antes de las ${hora(AHORA + faltan(L))}</h2>${p ? `<p>${p}</p>` : ''}${regla(L)}</div>${mio(L) ? '<button class="btn btn--pri" type="button" id="tomar">Tomar conversación</button>' : ''}</div>`;
   }
   if (CON_BOT.includes(L.est)) return t('Responde el bot', puede('repartir') ? 'Si pasas el lead a un vendedor, el bot deja de responder.' : '');
   if (L.adel && L.adel.min < 0 && !mio(L)) return t('Nadie confirmó su pago en 2 horas', `${L.p.n} sigue guardado. Pide a caja que lo confirme.`);
   if (!mio(L) || !puede('atender')) return t(`Lo atiende ${L.vend}`);
   if (L.fuera && !L.acepta) return t('Ahora no puedes escribirle', `Pasaron más de 24 horas y ${primero(L)} no aceptó recibir mensajes.`);
   if (L.fuera) return t('Elige un mensaje aprobado', 'Pasaron más de 24 horas desde su último mensaje.', `<div class="niveles" role="radiogroup" aria-label="Mensaje">${PLANTILLAS.map(([n], i) => `<button type="button" role="radio" aria-checked="${i === plantilla}" data-plantilla="${i}">${n}</button>`).join('')}</div>
-    <div class="turno__f"><p class="dice" data-texto>${esc(PLANTILLAS[plantilla][1](L))}</p><button class="btn btn--pri btn--xl" type="button" id="enviar">Enviar</button></div>`);
-  return `<div class="turno__f"><label><span class="sr">Mensaje para ${L.n}</span><textarea id="texto" rows="2" maxlength="1000" placeholder="Escribe a ${primero(L)} por ${CANALES[L.canal][0]}"></textarea></label><button class="btn btn--pri btn--xl" type="button" id="enviar" disabled>Enviar</button></div>`;
+    <div class="turno__f"><p class="dice" data-texto>${esc(PLANTILLAS[plantilla][1](L))}</p><button class="btn btn--pri" type="button" id="enviar">Enviar</button></div>`);
+  return `<div class="turno__f"><label><span class="sr">Mensaje para ${L.n}</span><textarea id="texto" rows="2" maxlength="1000" placeholder="Escribe a ${primero(L)} por ${CANALES[L.canal][0]}"></textarea></label><button class="btn btn--pri" type="button" id="enviar" disabled>Enviar</button></div>`;
 }
 function pintarLead() {
   const abierto = !L.fin, atiendo = mio(L) && L.est === 'EN_ATENCION' && puede('atender');
-  $('#volver').href = lista0; $('#miga').textContent = L.n; $('#c-n').textContent = L.n;
+  $('#volver').href = lista0; $('#c-n').textContent = L.n;
   $('#c-est').innerHTML = `<span class="estado estado--${colorEst(L)}">${ESTADOS[L.est]}</span>`;
   $('#c-acc').innerHTML = `${atiendo ? '<button class="btn btn--sec" type="button" data-abre="devolver">Devolver al bot</button>' : ''}${mio(L) && abierto && !L.sep && puede('atender') ? '<button class="btn btn--sec" type="button" data-abre="cerrar">No compró</button>' : ''}${puede('repartir') && abierto ? `<button class="btn btn--sec" type="button" data-abre="repartir">${L.vend ? 'Pasar a otro vendedor' : 'Pasar a un vendedor'}</button>` : ''}`;
   $('#charla').innerHTML = MS.map((m, i) => burbuja(m, MS[i + 1])).join('');
   $('#turno').innerHTML = turno();
-  $('#turno').classList.toggle('turno--ya', !!L.espera || !!(L.adel && L.adel.min < 0));
+  $('#turno').classList.toggle('turno--ya', !!(L.adel && L.adel.min < 0));
   const saldo = L.v.pub - adelanto(L);
   $('#c-ficha').innerHTML = `<div class="quien"><div><span class="side__n">${CANALES[L.canal][0]}</span><h2>${L.tel}</h2></div>${sello(L.canal, 'sello--l')}</div>${tarjeta(L, L.fin || L.sep ? '' : `${stockDe(L) === 1 ? 'Queda 1' : `Quedan ${stockDe(L)}`} en ${SUCURSALES[L.suc]}`)}
-    ${L.sep ? `<div class="tag tag--sep"><div class="tag__head"><i class="tag__hole"></i><span class="tag__name">${L.sep.cod}</span></div><p class="tag__due">Recoge hasta el ${L.sep.hasta}, 23:59</p>${reglaTiempo(3, 3 - L.sep.dias, 1)}<div class="tag__kv"><span>Adelanto</span><b data-adelanto>${soles(adelanto(L))}</b></div><div class="tag__kv"><span>Falta pagar</span><b data-saldo>${soles(saldo)}</b></div></div>` : ''}
+    ${L.sep ? `<div class="sep"><b>${L.sep.cod}</b><p>Recoge hasta el ${L.sep.hasta}, 23:59</p>${reglaTiempo(3, L.sep.dias, 1)}<dl class="kv"><div><dt>Adelanto</dt><dd data-adelanto>${soles(adelanto(L))}</dd></div><div><dt>Falta pagar</dt><dd data-saldo>${soles(saldo)}</dd></div></dl></div>` : ''}
     ${L.porque && !L.sep ? `<div class="porque">${interes(L)}<p>${L.porque}</p></div>` : ''}
     ${datos([['cuando', 'Para cuándo', L.cuando], ['paga', 'Paga con', L.paga], ['pres', 'Presupuesto', L.pres.replace('Hasta ', '')], ['tienda', 'Tienda', SUCURSALES[L.suc]]])}
-    <div class="side__acts"><button class="btn btn--sec btn--block" type="button" data-abre="historial">Ver datos e historial</button></div>`;
+    <div class="side__acts"><button class="btn btn--sec" type="button" data-abre="historial">Ver datos e historial</button></div>`;
   $('#charla').scrollTop = 1e6;
 }
 
@@ -226,7 +216,7 @@ const DIALOGOS = {
   minutos() { mostrarDialogo(caja('Cambios anteriores', hist(HIST_TIEMPOS))); },
   rechazar() {
     const l = LEAD[sel], tarde = l.adel.min < 0;
-    mostrarDialogo(caja('¿Qué no coincide?', `${opciones('mal', [['El monto', 'El monto'], ['El nombre', 'El nombre'], ['La fecha', 'La fecha'], ['No entró a la cuenta', 'No entró a la cuenta']], PREGUNTAS[Math.min(paso, 2)][2])}<p>${tarde ? 'Ya pasaron las 2 horas, así que el equipo vuelve a la venta.' : `El bot le pedirá a ${primero(l)} que revise su pago.`}</p>${actos('Rechazar pago', 'btn--falla')}`, 'dialog--falla'), () => { l.adel = null; paso = 0; aviso(`Pago rechazado. El bot ya le escribió a ${primero(l)}.`); pintarLista(); });
+    mostrarDialogo(caja('¿Qué no coincide?', `${opciones('mal', [['El monto', 'El monto'], ['El nombre', 'El nombre'], ['La fecha', 'La fecha'], ['No entró a la cuenta', 'No entró a la cuenta']], PREGUNTAS[Math.min(paso, 2)][2])}<p>${tarde ? 'Ya pasaron las 2 horas, así que el equipo vuelve a la venta.' : `El bot le pedirá a ${primero(l)} que revise su pago.`}</p>${actos('Rechazar pago', 'btn--falla')}`), () => { l.adel = null; paso = 0; aviso(`Pago rechazado. El bot ya le escribió a ${primero(l)}.`); pintarLista(); });
     const listo = () => { $('#dlg [data-ok]').disabled = !elegido('mal'); };
     $('#dlg .dialog').addEventListener('input', listo); listo();
   },
@@ -248,7 +238,7 @@ function pintarTiempos(foco) {
   $('#t-cuerpo').innerHTML = `${tog('Igual en todas las tiendas', igual, 'id="igual"')}${igual
     ? CLIENTES.map(([d, n, p], i) => `<div class="mins"><span class="mins__d mins__d--${d}">${trazo(DIB[d])}</span><div><h2>${n}</h2><p>${p}</p></div>${minutos('CEN', i)}</div>`).join('')
     : `<div class="mins-t"><span></span>${CLIENTES.map(([d, n]) => `<b><span class="mins__d mins__d--${d}">${trazo(DIB[d])}</span>${n}</b>`).join('')}${Object.keys(MIN).map((s) => `<h2>${SUCURSALES[s]}</h2>${minutos(s, 0)}${minutos(s, 1)}`).join('')}</div>`}
-    <p>El cambio vale para los clientes que lleguen desde ahora.</p><button class="link" type="button" data-abre="minutos">Ver cambios anteriores</button>${placaLeads('reloj')}`;
+    <p>El cambio vale para los clientes que lleguen desde ahora.</p>`;
   const cambio = JSON.stringify(MIN) !== MIN0, mal = Object.keys(MIN).some((s) => malo(s, 0) || malo(s, 1));
   $('#t-estado').textContent = mal ? 'Revisa los minutos en rojo' : cambio ? 'Cambios sin guardar' : 'Sin cambios';
   $('#t-guardar').disabled = !cambio || mal; $('#t-descartar').disabled = !cambio;

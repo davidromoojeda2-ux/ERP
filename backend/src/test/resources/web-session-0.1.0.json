@@ -1,0 +1,20 @@
+{
+  "_id": "8c8ec522-6aaf-46f3-9bef-ada452a0bc39",
+  "created": {
+    "$date": "2026-12-08T23:27:59.515Z"
+  },
+  "accessed": {
+    "$date": "2026-12-08T23:27:59.515Z"
+  },
+  "interval": "PT30M",
+  "principal": null,
+  "expireAt": {
+    "$date": "2026-12-08T23:57:59.515Z"
+  },
+  "attr": {
+    "$binary": {
+      "base64": "rO0ABXNyABFqYXZhLnV0aWwuSGFzaE1hcAUH2sHDFmDRAwACRgAKbG9hZEZhY3RvckkACXRocmVzaG9sZHhwP0AAAAAAAAx3CAAAABAAAAACdAADc3VidAAkMDE5NDAwMDAtMDAwMC03MDAwLTgwMDAtMDAwMDAwMDAwMjAxdAAIaWRfdG9rZW50ABB0b2tlbi1kZS1lamVtcGxveA==",
+      "subType": "00"
+    }
+  }
+}
