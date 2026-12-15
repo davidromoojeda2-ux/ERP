@@ -65,7 +65,7 @@ def borrar_abandonados():
         if m and not en_marcha(m[1]):
             # Otra corrida puede estar borrando lo mismo
             borrar_proyecto(proyecto, check=False)
-    for claves in COMPOSE.glob(".env.prueba-*"):
+    for claves in [*COMPOSE.glob(".env.prueba-*"), *(RAIZ / "infra" / "keycloak").glob(".env.prueba-*")]:
         if not en_marcha(claves.name.rpartition("-")[2]):
             claves.unlink(missing_ok=True)
 

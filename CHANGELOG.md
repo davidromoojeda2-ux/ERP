@@ -17,6 +17,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - Esqueleto de la web (H1-08): proyecto `erp-admin` en Angular 22, cliente generado desde el contrato y `npm run lint` con límites por función, textos, tokens, complejidad y duplicación.
 - Componentes de la web (H1-09): tokens v2, botón, menú lateral y estados de carga, vacío y error, con su catálogo en Storybook y revisión de accesibilidad.
 - Esqueleto de la app (H1-12): variantes `local` y `staging`, límites entre módulos, cliente generado desde el contrato, puertas de calidad y datos sin copia de seguridad.
+- Inicio de la web (H1-10): cada persona ingresa, ve su nombre y sus sucursales, y cierra su sesión. Avisa si no tiene sucursal, si su cuenta no tiene acceso o si el sistema no responde. Probado en navegador con el servidor, Keycloak y las bases reales.
 - Ingreso a la web en el servidor (H1-06): ingreso con Keycloak, sesión de 30 minutos sin uso guardada en MongoDB y común a todas las copias del servidor, y cierre de sesión. El navegador solo recibe una cookie; las cuentas locales creadas antes se rehacen con `crear-cuentas.ps1 -Recrear`.
 - Cuentas de ingreso (H1-03): realm `techstore` de Keycloak y cinco cuentas ficticias con un comando. Antes de ingresar se cerrará la sesión anterior de Keycloak, para que las 12 horas empiecen de cero.
 - Mis datos en el servidor (H1-05): usuarios, sucursales y personas ficticias de ejemplo, y permisos `self:view` y `session:close`; cada persona recibe solo lo suyo. Las rutas siguen cerradas hasta H1-06 y H1-07.

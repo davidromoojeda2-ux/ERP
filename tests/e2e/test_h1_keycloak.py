@@ -10,7 +10,7 @@ import urllib.request
 
 import pytest
 
-from conftest import KEYCLOAK, RAIZ
+from conftest import KEYCLOAK, RAIZ, escribir, mensaje_de_rechazo
 
 APP, WEB = "techstore-app", "techstore-web"
 VUELTA = {APP: "com.techstore.app:/oauth2redirect", WEB: "http://localhost:4200/login/oauth2/code/keycloak"}
@@ -68,13 +68,6 @@ def escuchar_vuelta(pagina, cliente):
     return vueltas
 
 
-def escribir(pagina, usuario, clave):
-    if usuario:
-        pagina.fill("#username", usuario)
-    pagina.fill("#password", clave)
-    pagina.click("#kc-login", no_wait_after=True)
-
-
 def esperar(pagina, vueltas):
     for _ in range(100):
         if vueltas:
@@ -89,14 +82,10 @@ def canjear(k, cliente, **datos):
     return pedir(f"{k.url}/realms/techstore/protocol/openid-connect/token", {"client_id": cliente, **datos})
 
 
-def clave(k, usuario):
-    return k.valores()[f"TECHSTORE_{usuario.upper().replace('-', '_')}_PASSWORD"]
-
-
 def ingresar(k, pagina, cliente, usuario):
     vueltas = escuchar_vuelta(pagina, cliente)
     pagina.goto(direccion(k, cliente))
-    escribir(pagina, usuario, clave(k, usuario))
+    escribir(pagina, usuario, k.clave(usuario))
     return tokens(k, cliente, esperar(pagina, vueltas))
 
 
@@ -184,11 +173,11 @@ def test_la_web_necesita_su_secreto_y_nadie_ingresa_sin_la_pagina(keycloak):
     assert estado == 401
     for cliente in (APP, WEB):
         estado, error = canjear(keycloak, cliente, grant_type="password", username="ana",
-                                password=clave(keycloak, "ana"))
+                                password=keycloak.clave("ana"))
         assert error["error"] == "unauthorized_client", (estado, error)
     # Cliente público que Keycloak crea solo en cada realm
     estado, error = canjear(keycloak, "admin-cli", grant_type="password", username="ana",
-                            password=clave(keycloak, "ana"))
+                            password=keycloak.clave("ana"))
     assert error["error"] in ("invalid_client", "unauthorized_client"), (estado, error)
 
 
@@ -196,21 +185,19 @@ def test_la_web_necesita_su_secreto_y_nadie_ingresa_sin_la_pagina(keycloak):
 
 def test_H1_E3_mismo_mensaje_para_usuario_o_contrasena_equivocados(keycloak, pagina):
     escuchar_vuelta(pagina, WEB)
-    pagina.goto(direccion(keycloak, WEB))
-    assert pagina.get_attribute("html", "lang") == "es"
-    assert pagina.locator("a[href*='registration'], a[href*='reset-credentials']").count() == 0
     mensajes = []
     for usuario in ("nadie", "rocio"):
-        escribir(pagina, usuario, "equivocada-123")
-        pagina.wait_for_function("u => document.querySelector('#username')?.value === u && document.querySelector('#input-error, #input-error-username, .kc-feedback-text')", arg=usuario)
-        mensajes.append(pagina.locator("#input-error, #input-error-username, .kc-feedback-text").first.inner_text())
+        pagina.goto(direccion(keycloak, WEB))
+        assert pagina.get_attribute("html", "lang") == "es"
+        assert pagina.locator("a[href*='registration'], a[href*='reset-credentials']").count() == 0
+        mensajes.append(mensaje_de_rechazo(pagina, usuario))
     assert mensajes[0] and mensajes[0] == mensajes[1]
 
 
 def test_RF_SEC_09_varios_intentos_fallidos_bloquean_la_cuenta(keycloak, pagina):
     vueltas = escuchar_vuelta(pagina, WEB)
     pagina.goto(direccion(keycloak, WEB))
-    for intento in ["equivocada-123"] * 5 + [clave(keycloak, "solo-keycloak")]:
+    for intento in ["equivocada-123"] * 5 + [keycloak.clave("solo-keycloak")]:
         escribir(pagina, "solo-keycloak", intento)
         pagina.wait_for_timeout(500)
         pagina.wait_for_load_state("networkidle")
@@ -237,7 +224,7 @@ def test_la_consola_de_cuenta_de_keycloak_esta_cerrada(keycloak, pagina):
 def test_H1_E20_pedro_no_ingresa(keycloak, pagina):
     vueltas = escuchar_vuelta(pagina, WEB)
     pagina.goto(direccion(keycloak, WEB))
-    escribir(pagina, "pedro", clave(keycloak, "pedro"))
+    escribir(pagina, "pedro", keycloak.clave("pedro"))
     pagina.wait_for_load_state("networkidle")
     assert pagina.locator("#kc-login").count() == 1 and not vueltas
 
@@ -268,7 +255,7 @@ def test_R5_luis_ingresa_aunque_ana_no_cerro_su_sesion(keycloak, pagina, cliente
     # Keycloak propone a Ana y pide su contraseña; Luis elige entrar con otro usuario
     assert pagina.input_value("#kc-attempted-username") == "ana" and not vueltas
     pagina.click("#reset-login")
-    escribir(pagina, "luis", clave(keycloak, "luis"))
+    escribir(pagina, "luis", keycloak.clave("luis"))
     luis = tokens(keycloak, cliente, esperar(pagina, vueltas))
     assert leer(luis["access_token"])["sub"] == sub("202")
     assert leer(luis["id_token"])["sid"] != leer(ana["id_token"])["sid"]
@@ -280,7 +267,7 @@ def test_R5_reingresar_sin_cerrar_conserva_la_hora_anterior(keycloak, pagina):
     time.sleep(10)
     vueltas = escuchar_vuelta(pagina, APP)
     pagina.goto(direccion(keycloak, APP))
-    escribir(pagina, None, clave(keycloak, "ana"))
+    escribir(pagina, None, keycloak.clave("ana"))
     assert tokens(keycloak, APP, esperar(pagina, vueltas))["refresh_expires_in"] <= DOCE_HORAS - 10
 
 
