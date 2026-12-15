@@ -709,29 +709,45 @@ def verificar_eliminados(page, fallas):
 
 
 def verificar_valor_nuevo(page, fallas):
-    """Agregar «1 TB» en el paso de variantes y usarlo al momento (RF-CAT-E13), con los tres datos de la categoría (FR-003)."""
+    """Agregar opciones en un solo modal, con una pestaña por dato, y usarlas al momento (RF-CAT-E13, FR-003)."""
     inicio = page.url
+    modal, agregar, abrir = page.get_by_role("dialog"), page.locator("#dlg [data-ok]"), page.locator('[data-abrir="opciones"]')
+    encendido = lambda x: page.locator(f'[data-eje][data-val="{x}"]').is_checked()
     if page.locator(".ejes h3").all_inner_texts() != ["Almacenamiento", "Color", "Memoria"]:
         fallas.append("el paso de variantes no muestra los tres datos de Celulares (FR-003)")
-    modal, agregar = page.get_by_role("dialog"), page.locator("#dlg [data-ok]")
-    if modal.get_attribute("aria-label") != "Agregar almacenamiento" or page.locator("#det #mas").count():
-        fallas.append("agregar un valor debe abrir un modal, no un campo dentro de la página")
+    if page.get_by_role("tab").all_inner_texts() != ["Almacenamiento", "Color", "Memoria"] or page.locator("#det #mas").count() or abrir.count() != 1:
+        fallas.append("agregar opciones debe ser un solo modal con una pestaña por dato")
+    page.get_by_role("tab", name="Memoria").click()
+    if page.locator(".puestas b").all_inner_texts() != ["1 TB", "Blanco"]:
+        fallas.append("al cambiar de pestaña se pierde lo escrito")
     agregar.click()
     codigos = page.locator('[data-v$=".sku"]').evaluate_all("(xs) => xs.map((x) => x.value)")
-    if codigos != ["GA565G-128-NG", "GA565G-256-NG", "GA565G-1TB-NG"]:
-        fallas.append(f"agregar «1 TB» da los códigos {codigos} (RF-CAT-E13)")
-    page.locator('[data-mas="color"]').click()
+    if modal.count() or not encendido("1 TB") or not encendido("Blanco") or len(codigos) != 6 or not any("-1TB-" in c for c in codigos):
+        fallas.append(f"agregar «1 TB» y «Blanco» da los códigos {codigos} (RF-CAT-E13)")
+    abrir.click()
     page.keyboard.press("Escape")
-    if modal.count() or not page.locator('[data-mas="color"]').evaluate("(e) => e === document.activeElement"):
-        fallas.append("Escape no cierra el modal o no vuelve a «Agregar otro»")
-    page.locator('[data-mas="color"]').click()
+    if modal.count() or not abrir.evaluate("(e) => e === document.activeElement"):
+        fallas.append("Escape no cierra el modal o no vuelve a «Agregar opciones»")
+    abrir.click()
     agregar.click()
-    if not page.locator("#mas-mal").is_visible():
-        fallas.append("se agrega un valor vacío (RNF-29)")
+    if page.locator("#mas-mal").inner_text() != "Escribe el nombre.":
+        fallas.append("se agrega una opción vacía (RNF-29)")
+    page.get_by_role("tab", name="Almacenamiento").focus()
+    page.keyboard.press("ArrowRight")
+    if page.get_by_role("tab", name="Color").get_attribute("aria-selected") != "true":
+        fallas.append("las pestañas no se recorren con las flechas del teclado")
+    page.fill("#mas", "negro")
+    page.keyboard.press("Enter")
+    if page.locator("#mas-mal").inner_text() != "Negro ya está encendido.":
+        fallas.append("no avisa que la opción ya está encendida")
     page.fill("#mas", " AZUL ")
     page.keyboard.press("Enter")
-    if page.locator('[data-eje="color"]').count() != 4 or not page.locator('[data-eje="color"][data-val="Azul"]').is_checked():
-        fallas.append("agregar un valor que ya existe lo repite en lugar de encenderlo")
+    page.fill("#mas", "Gris")
+    page.keyboard.press("Enter")
+    page.get_by_label("Quitar Gris").click()
+    page.keyboard.press("Enter")
+    if modal.count() or page.locator('[data-eje="color"]').count() != 5 or not encendido("Azul"):
+        fallas.append("agregar una opción que ya existe la repite en lugar de encenderla")
     page.goto(inicio)
     page.wait_for_load_state("networkidle")
 
@@ -765,14 +781,16 @@ def verificar_dato_con_stock(page, fallas):
 def verificar_dato_nuevo(page, fallas):
     """Agregar un dato a la categoría; cada una pide hasta tres (FR-003)."""
     inicio = page.url
-    page.locator("#dlg [data-ok]").click()
+    page.locator("#mas").press("Enter")
+    if page.get_by_role("dialog").count():
+        fallas.append("Enter no agrega el dato o vuelve a abrir el modal")
     nuevo = page.locator("#c-pide .perm", has_text="Resolución").locator(".tog")
     if not nuevo.is_checked() or not page.locator("#c-guardar").is_enabled():
         fallas.append("el dato agregado no queda encendido y listo para guardar")
     page.locator('[data-atr="color"]').check()
     if page.locator("[data-atr]:not(:checked):enabled").count():
         fallas.append("una categoría deja pedir más de tres datos (FR-003)")
-    page.locator('[data-mas="dato"]').click()
+    page.locator('[data-abrir="dato"]').click()
     page.fill("#mas", "memoria")
     page.locator("#dlg [data-ok]").click()
     if not page.locator("#mas-mal").is_visible():
