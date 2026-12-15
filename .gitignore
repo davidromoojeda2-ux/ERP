@@ -27,6 +27,8 @@ venv/
 .gradle/
 build/
 out/
+# port/out es código (arquitectura hexagonal), no una salida del editor
+!**/src/**/out/
 *.class
 local.properties
 .kotlin/
