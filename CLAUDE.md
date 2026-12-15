@@ -92,7 +92,7 @@ Una historia de punta a punta: `/historia <id>`.
 
 ## Versiones y paquetes
 - Tecnologías: la última LTS si existe; si no, una versión estable con soporte que cubra la salida a producción (`docs/02` §11.1).
-- Node: solo pnpm (ADR-021), nunca `npm install`. La web usa Tailwind CSS y Angular CDK dentro de `ui`, sin Angular Material (ADR-020).
+- Node: solo pnpm (ADR-021), nunca `npm install`. La web usa SCSS con los tokens v2, y Angular CDK solo dentro de `ui`; sin Angular Material ni Tailwind (ADR-020).
 
 ## Entorno local
 Windows con PowerShell y Git Bash; usa `gradlew.bat` si `./gradlew` no corre. Git está en `D:\dev\git` (si `git` no aparece en el PATH de la sesión, usa `D:\dev\git\cmd\git.exe`). El backend usa el JDK 25 (Temurin) de `D:\dev\jdk\temurin-25`; `D:\dev\jdk\use-jdk.ps1 -Version 25` lo activa en la sesión, en `JAVA_HOME` y en Gradle. El webhook de Slack va en la variable de usuario `TECHSTORE_SLACK_WEBHOOK_URL`, nunca en el repo. Pruebas de navegador: `pip install playwright` y `playwright install chromium`.

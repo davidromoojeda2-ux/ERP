@@ -19,7 +19,7 @@ Decisiones en [research.md](research.md).
 
 **Language/Version**: Java 25 (LTS) en el backend; TypeScript con Angular en la web. Las versiones exactas las fija el esqueleto del Sprint 2.
 
-**Primary Dependencies**: Spring Boot + Spring Modulith (eventos con outbox, `@Scheduled` para el cierre diario), Spring Security (`PermissionEvaluator` propio), Spring Data JPA, Flyway. Web: Angular (standalone, signals), Tailwind CSS y Angular CDK en `ui` (ADR-020), cliente generado desde `contracts/openapi/admin-api.yaml`. Sin dependencias nuevas.
+**Primary Dependencies**: Spring Boot + Spring Modulith (eventos con outbox, `@Scheduled` para el cierre diario), Spring Security (`PermissionEvaluator` propio), Spring Data JPA, Flyway. Web: Angular (standalone, signals), SCSS propio y Angular CDK en `ui` (ADR-020), cliente generado desde `contracts/openapi/admin-api.yaml`. Sin dependencias nuevas.
 
 **Storage**: PostgreSQL, esquema `marketing` (tablas `campaign` y `whatsapp_number`; migraciones Flyway nuevas).
 

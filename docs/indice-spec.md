@@ -76,7 +76,7 @@ No leas este índice completo ni los documentos completos:
 | 682–686 |   7.4 Definición de terminado |
 | 687–708 | 8. Matriz de trazabilidad (extracto) |
 
-### `docs/02-diseno-sistema.md` (843 líneas)
+### `docs/02-diseno-sistema.md` (842 líneas)
 
 | Líneas | Sección |
 |---|---|
@@ -114,30 +114,30 @@ No leas este índice completo ni los documentos completos:
 | 536–550 |   7.2 Gramática inicial |
 | 551–558 |   7.3 UX y privacidad |
 | 559–583 | 8. App Kotlin (POS, inventario, proyecciones) |
-| 584–605 | 9. Web Angular (ERP / back-office) |
-| 606–624 | 10. Integraciones |
-| 625–675 | 11. Despliegue, operación y calidad |
-| 643–655 |   11.1 Buenas prácticas de código (RNF-23, RNF-24) |
-| 656–675 |   11.2 Validación en dos capas (RNF-29) |
-| 676–703 | 12. Registro de decisiones (ADRs en docs/adr/) |
-| 704–807 | 13. Marketing y leads con bots de IA (stream H, ADR-016) |
-| 708–731 |   13.1 Piezas |
-| 732–738 |   13.2 Flujo de un mensaje |
-| 739–746 |   13.3 Bot: salvaguardas y evaluación |
-| 747–751 |   13.4 Asignación y SLA |
-| 752–758 |   13.5 Atribución |
-| 759–767 |   13.6 Pantallas |
-| 768–775 |   13.7 Proyección: canal web y tienda física (fuera del MVP) |
-| 776–785 |   13.8 Seguridad, privacidad y costos |
-| 786–796 |   13.9 Separaciones con adelanto (CU-23) |
-| 797–807 |   13.10 Contactos, clasificación y remarketing (CU-24) |
-| 808–843 | 14. Stock mínimo, avisos de stock bajo y sugerencias (RF-IN… |
-| 811–815 |   14.1 Mínimo y disponible |
-| 816–822 |   14.2 Detección y aviso |
-| 823–826 |   14.3 Push y resumen diario (notifications) |
-| 827–837 |   14.4 Sugerencias (reports, RF-INV-11) |
-| 838–840 |   14.5 Sin movimiento |
-| 841–843 |   14.6 Pantallas y contratos |
+| 584–604 | 9. Web Angular (ERP / back-office) |
+| 605–623 | 10. Integraciones |
+| 624–674 | 11. Despliegue, operación y calidad |
+| 642–654 |   11.1 Buenas prácticas de código (RNF-23, RNF-24) |
+| 655–674 |   11.2 Validación en dos capas (RNF-29) |
+| 675–702 | 12. Registro de decisiones (ADRs en docs/adr/) |
+| 703–806 | 13. Marketing y leads con bots de IA (stream H, ADR-016) |
+| 707–730 |   13.1 Piezas |
+| 731–737 |   13.2 Flujo de un mensaje |
+| 738–745 |   13.3 Bot: salvaguardas y evaluación |
+| 746–750 |   13.4 Asignación y SLA |
+| 751–757 |   13.5 Atribución |
+| 758–766 |   13.6 Pantallas |
+| 767–774 |   13.7 Proyección: canal web y tienda física (fuera del MVP) |
+| 775–784 |   13.8 Seguridad, privacidad y costos |
+| 785–795 |   13.9 Separaciones con adelanto (CU-23) |
+| 796–806 |   13.10 Contactos, clasificación y remarketing (CU-24) |
+| 807–842 | 14. Stock mínimo, avisos de stock bajo y sugerencias (RF-IN… |
+| 810–814 |   14.1 Mínimo y disponible |
+| 815–821 |   14.2 Detección y aviso |
+| 822–825 |   14.3 Push y resumen diario (notifications) |
+| 826–836 |   14.4 Sugerencias (reports, RF-INV-11) |
+| 837–839 |   14.5 Sin movimiento |
+| 840–842 |   14.6 Pantallas y contratos |
 
 ### `docs/03-plan-orquestacion.md` (372 líneas)
 
@@ -531,6 +531,6 @@ Para leer la definición: `Read` en la línea indicada (una fila de tabla o el t
 | `docs/adr/ADR-017-identificacion-cliente-sin-consulta-externa.md` | ADR-017 Identificación del cliente sin consulta externa: va… |
 | `docs/adr/ADR-018-waf-coraza-traefik.md` | ADR-018 WAF gratuito en Traefik: plugin Coraza con el OWASP… |
 | `docs/adr/ADR-019-tres-repositorios.md` | ADR-019 Tres repositorios en una misma carpeta de trabajo… |
-| `docs/adr/ADR-020-tailwind-cdk.md` | ADR-020 Tailwind CSS con Angular CDK en la librería ui, sin… |
+| `docs/adr/ADR-020-estilos-propios-cdk.md` | ADR-020 Estilos propios con los tokens v2 y Angular CDK en… |
 | `docs/adr/ADR-021-pnpm.md` | ADR-021 pnpm como único gestor de paquetes de Node |
 | `docs/adr/ADR-022-almacenamiento-archivos.md` | ADR-022 Archivos en Backblaze B2, con SeaweedFS en desarrol… |
