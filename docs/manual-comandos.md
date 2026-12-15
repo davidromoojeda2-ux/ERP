@@ -12,9 +12,9 @@ Para PowerShell en Windows. Salvo que se diga otra cosa, ejecuta todo desde `D:\
 | Quiero | Comando | |
 |---|---|---|
 | Encender Docker | `powershell -NoProfile -ExecutionPolicy Bypass -File tools/docker-wsl/docker-wsl.ps1 iniciar` | ✅ |
-| Probar el backend | `.\gradlew.bat test` en `backend/` | 🕓 |
+| Probar el backend | `.\gradlew.bat test` en `backend/` | ✅ |
 | Probar la web | `npm run lint` y `npm test` en `web/` | ✅ |
-| Probar la app | `.\gradlew.bat testDebugUnitTest ktlintCheck detekt` en `mobile/` | 🕓 |
+| Probar la app | `.\gradlew.bat testDebugUnitTest ktlintCheck detekt` en `mobile/` | ✅ |
 | Probar los prototipos | `python tests/prototipos/verificar_prototipos.py` | ✅ |
 | Apagar Docker | `powershell -NoProfile -ExecutionPolicy Bypass -File tools/docker-wsl/docker-wsl.ps1 detener` | ✅ |
 
@@ -101,15 +101,18 @@ En `web/`:
 ```powershell
 npm run lint
 npm test
+npm run storybook        # ver los componentes en http://localhost:6006
+npm run test:storybook   # accesibilidad de cada componente; usa Python con Playwright
 ```
 
-### 3.4 Pruebas de la app 🕓
+### 3.4 Pruebas de la app ✅
 
 En `mobile/`:
 
 ```powershell
 .\gradlew.bat testDebugUnitTest ktlintCheck detekt   # sin celular ni emulador
-.\gradlew.bat connectedDebugAndroidTest              # con celular o emulador encendido
+.\gradlew.bat check                                  # además, límites, cobertura y duplicación
+.\gradlew.bat connectedLocalDebugAndroidTest         # con celular o emulador encendido
 ```
 
 ### 3.5 Pruebas en el navegador
@@ -160,7 +163,7 @@ gh run view <id> --log-failed
 
 Si falla, máximo dos intentos en total. Después se detiene y decide una persona.
 
-## 4. Levantar cada parte 🕓
+## 4. Levantar cada parte ✅
 
 Cada una en su propia terminal:
 
@@ -168,7 +171,7 @@ Cada una en su propia terminal:
 |---|---|---|---|
 | Backend | `backend/` | `.\gradlew.bat bootRun` | `http://localhost:8080` |
 | Web | `web/` | `npm start` | `http://localhost:4200` |
-| App | `mobile/` | `.\gradlew.bat installDebug` | Emulador o celular |
+| App | `mobile/` | `.\gradlew.bat installLocalDebug` | Emulador o celular |
 
 Los puertos son los que traen Spring Boot y Angular; H1 puede cambiarlos.
 
@@ -189,7 +192,7 @@ emulator -avd Pixel_9_API_37       # ✅ encender el emulador
 adb devices                        # ✅ celulares y emuladores conectados
 adb reverse tcp:8080 tcp:8080      # ✅ que la app llegue al backend de tu PC
 adb logcat                         # ✅ ver los mensajes del equipo
-.\gradlew.bat assembleDebug        # 🕓 crear el APK de prueba, en mobile/
+.\gradlew.bat assembleLocalDebug   # ✅ crear el APK de prueba, en mobile/
 ```
 
 ## 5. Bases de datos de Windows ✅

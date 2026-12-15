@@ -53,10 +53,10 @@ description: "Tareas del esqueleto andante (H1, Sprints 1 y 2)"
 
 ### H1-12 Esqueleto de la app (app, `android-implementer`)
 
-- [ ] T010 [P] Proyecto Gradle con las versiones de research R1, `minSdk` 29, variantes `local` y `staging`, ktlint, Android Lint y detekt (complejidad ≤ 10, sin colores ni textos literales), duplicación ≤ 3 %, cobertura ≥ 80 % en `:core:domain` y textos en `strings.xml`, en `mobile/settings.gradle.kts`, `mobile/gradle/libs.versions.toml` y `mobile/app/build.gradle.kts`
-- [ ] T011 Módulos `:core:domain` (Kotlin puro), `:core:designsystem`, `:core:network`, `:core:database`, `:core:data`, `:core:security` y `:feature:session`, con una verificación que falla si una feature depende de algo distinto de `:core:domain` y `:core:designsystem`, en `mobile/build-logic/`
-- [ ] T012 Copiar `contracts/openapi/mobile-api.yaml` a `mobile/contrato/` y generar el cliente en `mobile/core/network/build.gradle.kts`
-- [ ] T013 `allowBackup=false` y tráfico sin cifrar permitido solo a `localhost` en la variante `local`, en `mobile/app/src/main/AndroidManifest.xml` y `mobile/app/src/local/res/xml/network_security_config.xml`
+- [X] T010 [P] Proyecto Gradle con las versiones de research R1, `minSdk` 29, variantes `local` y `staging`, ktlint, Android Lint y detekt (complejidad ≤ 10, sin colores ni textos literales), duplicación ≤ 3 %, cobertura ≥ 80 % en `:core:domain` y textos en `strings.xml`, en `mobile/settings.gradle.kts`, `mobile/gradle/libs.versions.toml` y `mobile/app/build.gradle.kts`
+- [X] T011 Módulos `:core:domain` (Kotlin puro), `:core:designsystem`, `:core:network`, `:core:database`, `:core:data`, `:core:security` y `:feature:session`, con una verificación que falla si una feature depende de algo distinto de `:core:domain` y `:core:designsystem`, en `mobile/build-logic/`
+- [X] T012 Copiar `contracts/openapi/mobile-api.yaml` a `mobile/contrato/` y generar el cliente en `mobile/core/network/build.gradle.kts`
+- [X] T013 `allowBackup=false` y tráfico sin cifrar permitido solo a `localhost` en la variante `local`, en `mobile/app/src/main/AndroidManifest.xml` y `mobile/app/src/local/res/xml/network_security_config.xml`
 
 ---
 
@@ -94,9 +94,9 @@ description: "Tareas del esqueleto andante (H1, Sprints 1 y 2)"
 
 ### H1-09 Componentes de la web (web, `angular-implementer`)
 
-- [ ] T031 [P] Tokens v2 de `docs/04-direccion-visual-v2.md` en `web/libs/ui/src/tokens/`
-- [ ] T032 Pruebas y componentes de botón, menú lateral y estados de carga, vacío y error (con código y «Reintentar») en `web/libs/ui/src/`
-- [ ] T033 Historias de Storybook con revisión de accesibilidad (RNF-13) en `web/.storybook/` y `web/libs/ui/src/`
+- [X] T031 [P] Tokens v2 de `docs/04-direccion-visual-v2.md` en `web/libs/ui/src/tokens/`
+- [X] T032 Pruebas y componentes de botón, menú lateral y estados de carga, vacío y error (con código y «Reintentar») en `web/libs/ui/src/`
+- [X] T033 Historias de Storybook con revisión de accesibilidad (RNF-13) en `web/.storybook/` y `web/libs/ui/src/`
 
 ### H1-13 Componentes de la app (app, `android-implementer`)
 
