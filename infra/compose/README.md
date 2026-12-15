@@ -62,4 +62,4 @@ Créalas con la [guía de Keycloak](../keycloak/README.md). Si usas `borrar-dato
 
 ## Servidor, web y app
 
-Se agregan aquí con H1-04, H1-08 y H1-12.
+Se inician aparte: [levantar el proyecto completo](../../docs/manual-comandos.md#1-levantar-el-proyecto-completo).
