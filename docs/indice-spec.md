@@ -165,7 +165,7 @@ No leas este índice completo ni los documentos completos:
 | 347–360 | 8. Métricas de la orquestación |
 | 361–372 | 9. Riesgos de acelerar con agentes y cómo controlarlos |
 
-### `docs/04-direccion-visual-v2.md` (121 líneas)
+### `docs/04-direccion-visual-v2.md` (125 líneas)
 
 | Líneas | Sección |
 |---|---|
@@ -173,10 +173,10 @@ No leas este índice completo ni los documentos completos:
 | 15–17 | Por qué cambiar la v1 |
 | 18–20 | Concepto: el mundo de la etiqueta técnica |
 | 21–48 | Tokens |
-| 49–79 | Formas suaves (2.4, aprobadas el 2026-12-08) |
-| 80–108 | Layout |
-| 109–115 | Principios |
-| 116–121 | Revisión frente al brief (antes de construir) |
+| 49–86 | Formas suaves (2.4, aprobadas el 2026-12-08) |
+| 87–112 | Layout |
+| 113–119 | Principios |
+| 120–125 | Revisión frente al brief (antes de construir) |
 
 ## IDs definidos en `docs/01-especificacion-tecnica.md` (245)
 
