@@ -1,10 +1,12 @@
 """H1-10: ingreso, Inicio y cierre de sesión en la web, con el servidor, Keycloak y las bases reales."""
 import json
+import re
+import time
 
 import pytest
 from playwright.sync_api import expect
 
-from conftest import RAIZ, escribir
+from conftest import RAIZ, escribir, mensaje_de_rechazo
 
 AXE = RAIZ / "web" / "node_modules" / "axe-core" / "axe.min.js"
 REGLAS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]
@@ -62,6 +64,7 @@ def test_H1_E2_ana_ve_su_nombre_y_sus_sucursales(keycloak, erp):
     expect(erp.get_by_role("heading", level=1)).to_have_text("Hola, Ana Torres")
     assert sucursales(erp) == ["Miraflores", "San Isidro"]
     assert not errores
+    assert erp.title() == TEXTOS["home"]["tab"]
     # El navegador solo conserva el token CSRF (ADR-004)
     assert erp.evaluate("[localStorage.length, sessionStorage.length]") == [0, 0]
     assert erp.evaluate("document.cookie.split('; ').map(c => c.split('=')[0])") == ["XSRF-TOKEN"]
@@ -69,12 +72,11 @@ def test_H1_E2_ana_ve_su_nombre_y_sus_sucursales(keycloak, erp):
 
 
 def test_H1_E3_mismo_mensaje_y_nadie_ingresa(erp):
-    erp.goto("/")
     mensajes = []
     for usuario in ("nadie", "luis"):
-        escribir(erp, usuario, "equivocada-123")
-        erp.wait_for_function("u => document.querySelector('#username')?.value === u && document.querySelector('#input-error, #input-error-username')", arg=usuario)
-        mensajes.append(erp.locator("#input-error, #input-error-username").first.inner_text())
+        erp.goto("/")
+        pagina_de_ingreso(erp)
+        mensajes.append(mensaje_de_rechazo(erp, usuario))
     assert mensajes[0] and mensajes[0] == mensajes[1]
     erp.goto("/")
     pagina_de_ingreso(erp)
@@ -98,10 +100,10 @@ def anotar_si_vuelve_guardada(erp):
     erp.evaluate("addEventListener('pageshow', e => { if (e.persisted) sessionStorage.setItem('guardada', 'si'); })")
 
 
-def volvio_guardada(erp):
-    """Sin esto la prueba pasaría aunque el navegador no guarde la página."""
-    erp.goto("/favicon.ico")
-    return erp.evaluate("sessionStorage.getItem('guardada')") == "si"
+def anotado(erp, clave):
+    """Lo que una página anterior dejó anotado en esta pestaña; se lee desde otra página del ERP."""
+    erp.goto("/ingreso?error=SESSION_EXPIRED")
+    return erp.evaluate("clave => sessionStorage.getItem(clave)", clave)
 
 
 def test_H1_E13_tras_cerrar_atras_y_recargar_piden_la_contrasena(keycloak, erp_real):
@@ -121,17 +123,41 @@ def test_H1_E13_tras_cerrar_atras_y_recargar_piden_la_contrasena(keycloak, erp_r
 
 
 def test_H1_E13_atras_hacia_una_pagina_guardada_la_vuelve_a_comprobar(keycloak, erp_real):
-    """Ana deja Inicio abierto, sale a otro sitio y cierra su sesión en otra pestaña."""
+    """Ana deja Inicio abierto y sale a otro sitio; mientras tanto su sesión termina."""
     erp = erp_real
     ingresar(keycloak, erp, "ana")
     anotar_si_vuelve_guardada(erp)
     erp.goto(f"{keycloak.url}/realms/techstore")
-    otra = erp.context.new_page()
-    otra.goto("/")
-    cerrar(otra)
+    erp.context.clear_cookies()
     erp.go_back(wait_until="commit")
     pagina_de_ingreso(erp)
-    assert volvio_guardada(erp)
+    # Sin esto la prueba pasaría aunque el navegador no guarde la página
+    assert anotado(erp, "guardada") == "si"
+
+
+def test_H1_E13_cerrar_en_una_pestana_quita_los_datos_de_las_demas(keycloak, erp):
+    ingresar(keycloak, erp, "ana")
+    otra = erp.context.new_page()
+    otra.goto("/")
+    expect(otra.get_by_role("heading", level=1)).to_have_text("Hola, Ana Torres")
+    cerrar(erp)
+    pagina_de_ingreso(otra)
+
+
+def test_H1_E13_cerrar_una_sesion_que_ya_termino_no_devuelve_los_datos(keycloak, erp):
+    ingresar(keycloak, erp, "ana")
+    # Terminan la del ERP y la de Keycloak; si quedara esa, Keycloak pediría confirmar (research R5)
+    erp.context.clear_cookies(name=re.compile("^(?!XSRF-TOKEN$)"))
+    # Con el servidor lento se nota si los datos reaparecen mientras la página se va
+    erp.route("**/oauth2/start", lambda ruta: (time.sleep(1.5), ruta.continue_()))
+    erp.evaluate("""() => {
+        sessionStorage.setItem('vistas', '0');
+        addEventListener('click', () => setTimeout(() => new MutationObserver(() => {
+            if (document.body.innerText.includes('Ana Torres')) sessionStorage.setItem('vistas', '1');
+        }).observe(document.body, { subtree: true, childList: true, characterData: true }), 0), { once: true });
+    }""")
+    cerrar(erp)
+    assert anotado(erp, "vistas") == "0"
 
 
 def test_FR_010_servidor_caido_y_reintentar(keycloak, erp, servidor):
@@ -145,7 +171,8 @@ def test_FR_010_servidor_caido_y_reintentar(keycloak, erp, servidor):
         # Cerrar tampoco se puede: lo dice en vez de aparentar que cerró
         erp.get_by_role("button", name=TEXTOS["session"]["close"]).click()
         expect(erp.get_by_role("alert")).to_contain_text(TEXTOS["session"]["closeFailed"]["heading"])
-        erp.reload()
+        revisar_accesibilidad(erp, "cierre-fallido")
+        erp.get_by_role("button", name=TEXTOS["session"]["keepOpen"]).click()
         expect(erp.get_by_role("alert")).to_contain_text(TEXTOS["failures"]["unreachable"]["heading"])
     finally:
         servidor.iniciar()

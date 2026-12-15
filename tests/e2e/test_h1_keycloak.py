@@ -10,7 +10,7 @@ import urllib.request
 
 import pytest
 
-from conftest import KEYCLOAK, RAIZ, escribir
+from conftest import KEYCLOAK, RAIZ, escribir, mensaje_de_rechazo
 
 APP, WEB = "techstore-app", "techstore-web"
 VUELTA = {APP: "com.techstore.app:/oauth2redirect", WEB: "http://localhost:4200/login/oauth2/code/keycloak"}
@@ -185,14 +185,12 @@ def test_la_web_necesita_su_secreto_y_nadie_ingresa_sin_la_pagina(keycloak):
 
 def test_H1_E3_mismo_mensaje_para_usuario_o_contrasena_equivocados(keycloak, pagina):
     escuchar_vuelta(pagina, WEB)
-    pagina.goto(direccion(keycloak, WEB))
-    assert pagina.get_attribute("html", "lang") == "es"
-    assert pagina.locator("a[href*='registration'], a[href*='reset-credentials']").count() == 0
     mensajes = []
     for usuario in ("nadie", "rocio"):
-        escribir(pagina, usuario, "equivocada-123")
-        pagina.wait_for_function("u => document.querySelector('#username')?.value === u && document.querySelector('#input-error, #input-error-username, .kc-feedback-text')", arg=usuario)
-        mensajes.append(pagina.locator("#input-error, #input-error-username, .kc-feedback-text").first.inner_text())
+        pagina.goto(direccion(keycloak, WEB))
+        assert pagina.get_attribute("html", "lang") == "es"
+        assert pagina.locator("a[href*='registration'], a[href*='reset-credentials']").count() == 0
+        mensajes.append(mensaje_de_rechazo(pagina, usuario))
     assert mensajes[0] and mensajes[0] == mensajes[1]
 
 

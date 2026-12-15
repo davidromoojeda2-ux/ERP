@@ -45,6 +45,15 @@ def escribir(pagina, usuario, clave):
     pagina.click("#kc-login", no_wait_after=True)
 
 
+def mensaje_de_rechazo(pagina, usuario):
+    """Desde una página de ingreso limpia: si ya hubiera un error, se leería el del intento anterior."""
+    error = pagina.locator("#input-error, #input-error-username, .kc-feedback-text").first
+    assert not error.is_visible()
+    escribir(pagina, usuario, "equivocada-123")
+    error.wait_for()
+    return error.inner_text()
+
+
 @pytest.fixture(scope="session")
 def keycloak():
     for e in entorno_nuevo("-kc"):
