@@ -19,7 +19,7 @@ Las decisiones están en [research.md](research.md) (R1 a R17).
 
 **Language/Version**: Java 25; TypeScript con Angular 22.3; Kotlin 2.5 (R1)
 
-**Primary Dependencies**: Spring Boot 4.2.0, Spring Modulith 2.2.0, Spring Security, `mongodb-spring-session` 4.0.0, ArchUnit 1.5.1; SCSS propio y Angular CDK detrás de `ui` (ADR-020); Compose, Hilt, AppAuth 0.11.1, Room y SQLCipher. Keycloak 26.8
+**Primary Dependencies**: Spring Boot 4.2.0, Spring Modulith 2.2.0, Spring Security, `mongodb-spring-session` 4.0.0, ArchUnit 1.5.1; Angular Material y CDK detrás de `ui` (ADR-008); Compose, Hilt, AppAuth 0.11.1, Room y SQLCipher. Keycloak 26.8
 
 **Storage**: PostgreSQL (esquemas `identity` y `platform`; base aparte para Keycloak), MongoDB para sesiones web, Room con SQLCipher en la app
 

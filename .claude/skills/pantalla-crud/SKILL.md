@@ -1,6 +1,6 @@
 ---
 name: pantalla-crud
-description: Construye una pantalla del ERP web TechStore en Angular (standalone, signals, SCSS) con lista, filtros, detalle o formulario, permisos, estados vacíos y de error, fiel a la dirección visual v2 y al prototipo Figma. Úsala para cualquier pantalla nueva o cambio de pantalla en web/ (por ejemplo /pantalla-crud garantias).
+description: Construye una pantalla del ERP web TechStore en Angular (standalone, signals, Angular Material) con lista, filtros, detalle o formulario, permisos, estados vacíos y de error, fiel a la dirección visual v2 y al prototipo Figma. Úsala para cualquier pantalla nueva o cambio de pantalla en web/ (por ejemplo /pantalla-crud garantias).
 argument-hint: <entidad o pantalla>
 ---
 
@@ -27,7 +27,7 @@ Argumento: entidad o pantalla (`$ARGUMENTS`).
 - Tokens y componentes de `libs/ui` (colores `--mascara`, `--etiqueta`…, Barlow en un solo ancho, formas suaves de `docs/04`). No colores ni fuentes sueltas.
 
 ## Componentes reutilizables (RNF-23, constitución IX)
-- Arma la pantalla con `libs/ui`: `ts-page-header`, `ts-filter-bar`, `ts-data-table`, `ts-form-field`, `ts-money-input`, `ts-serial-input`, `ts-status-badge`, `ts-confirm-dialog`, `ts-empty-state` / `ts-error-state` / `ts-loading`, `ts-action-button`. No uses CDK directo en `pages/` ni en `ui/` de la feature, ni Angular Material ni Tailwind en ninguna parte (ADR-020).
+- Arma la pantalla con `libs/ui`: `ts-page-header`, `ts-filter-bar`, `ts-data-table`, `ts-form-field`, `ts-money-input`, `ts-serial-input`, `ts-status-badge`, `ts-confirm-dialog`, `ts-empty-state` / `ts-error-state` / `ts-loading`, `ts-action-button`. No uses Angular Material ni CDK directo en `pages/` ni en `ui/` de la feature (ADR-008).
 - Antes de crear un componente, busca en `libs/ui`. Si lo que necesitas ya aparece en otra pantalla, extráelo a `libs/ui` (con historia en Storybook, prueba y accesibilidad) en un commit `refactor(ui): ...` separado, y luego úsalo.
 - Lo que queda en la feature es solo lo propio de esa pantalla, sin lógica de negocio en componentes de presentación.
 

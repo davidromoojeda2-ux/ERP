@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | **Reemplazada por [ADR-020](ADR-020-estilos-propios-cdk.md)** el 2026-12-15. Había sido aceptada el 2026-12-05 |
+| Estado | **Aceptada** por la persona responsable del proyecto el 2026-12-05, que eligió Angular Material en lugar de PrimeNG. **Confirmada** el 2026-12-15, al descartar [ADR-020](ADR-020-estilos-propios-cdk.md) |
 | Fecha | Propuesta: 2026-12-04 (con PrimeNG) · Aceptada: 2026-12-05 (con Angular Material) |
 | Archivo | Se llamaba `ADR-008-primeng-libreria-ui.md`; se renombró al cambiar de kit |
 | Requisitos | RNF-13, RNF-23, RNF-24, RF-SEC-16; `docs/02` §9; `docs/04-direccion-visual-v2.md` |
@@ -36,3 +36,13 @@ Se adopta **Angular Material con Angular CDK, siempre envueltos en la librería 
 - Más difícil: alejar el aspecto de Material Design para cumplir la dirección v2; construir y probar los componentes de datos densos sobre CDK.
 - Vigilar: que las pantallas se parezcan a `prototipos-v2/` y no a Material por defecto (comparar capturas en `tests/prototipos/`); que `ui` no se vuelva un simple reexporte sin valor; el tamaño del paquete.
 - Revisar al cierre del Sprint 2, con la primera pantalla real comparada con su prototipo.
+
+## Comparación del 2026-12-15
+Antes de confirmar se compararon el mismo formulario, selector y tabla con Angular Material y con estilos propios (rama `chore/prueba-adr-020` de `techstore-web`, `libs/ui/src/experimento/INFORME.md`):
+- **Peso:** Material suma unos 82 KiB comprimidos en la pantalla de prueba.
+- **Código:** 590 líneas con Material frente a 735 propias.
+- **Aspecto:** Material pidió muchos ajustes, y aun así cambian la etiqueta del campo y el paginador frente al prototipo. Al construir `ts-form-field` y `ts-data-table` se corrige o lo aprueba una persona.
+- **Radio de los campos:** con `--radio-pildora` (`999px`) el `mat-form-field` se desborda; en la prueba se resolvió con `24px`.
+- **Accesibilidad:** sin faltas en ambas opciones.
+
+Material se instala con el primer control que lo necesite. Los componentes de `ui` ya hechos (botón, menú y estados) no se rehacen. Tailwind no se usa.

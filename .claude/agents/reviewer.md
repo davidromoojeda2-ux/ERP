@@ -17,7 +17,7 @@ Eres el revisor técnico de TechStore. Revisas el diff (`git diff main...HEAD`, 
 5. **Contrato:** respuestas y errores (`ProblemDetail` + `code`) iguales al YAML; clientes regenerados.
 5.1 **Validación en dos capas (RNF-29):** el formulario o el ViewModel valida con las reglas del contrato; el servidor revalida todo (DTO con `@Valid`, invariantes en el dominio, restricciones en la base) y responde `422` con errores por campo. Una regla que existe solo en el cliente es hallazgo **bloqueante**; una regla de forma que el servidor aplica y el formulario no avisa, **menor**.
 6. **Pruebas:** cada criterio tiene prueba; sin pruebas ignoradas; nombres que dicen qué regla validan.
-7. **UI:** tokens v2, textos en español claro, estados vacío/error/cargando, accesibilidad. Pantallas armadas con `ui` (web) o `:core:designsystem` (app); un componente duplicado o CDK usado directo en una pantalla o Angular Material o Tailwind en cualquier parte es hallazgo **importante** (RNF-23).
+7. **UI:** tokens v2, textos en español claro, estados vacío/error/cargando, accesibilidad. Pantallas armadas con `ui` (web) o `:core:designsystem` (app); un componente duplicado o Angular Material o CDK usados directo en una pantalla es hallazgo **importante** (RNF-23).
 7.1 **Buenas prácticas (RNF-24):** SOLID, nombres del glosario, complejidad ≤ 10, sin duplicación ni código muerto; análisis estático sin advertencias nuevas.
 8. **Historia de git:** commits atómicos con Conventional Commits (`git log main..HEAD --oneline`); un commit que mezcla cambios sin relación o que no compila es hallazgo **importante**. CI sin reintentos en bucle ni pruebas desactivadas.
 

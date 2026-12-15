@@ -2,10 +2,12 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | **Aceptada** el 2026-12-15 por la persona responsable del proyecto, que pidió la opción más liviana y después retirar Tailwind o dejarlo solo como apoyo; se retiró |
+| Estado | **Descartada** el 2026-12-15 por la persona responsable del proyecto, que volvió a elegir Angular Material. Rige [ADR-008](ADR-008-angular-material-libreria-ui.md). Se había aceptado ese mismo día y no llegó a `main` |
 | Fecha | 2026-12-15 |
 | Requisitos | RNF-12, RNF-13, RNF-14, RNF-23, RNF-24 |
-| Relacionados | Reemplaza a ADR-008. ADR-002 (Angular) |
+| Relacionados | ADR-008 (vigente), ADR-002 (Angular) |
+
+> Se conserva como registro de la alternativa. Nada de lo que sigue se aplica.
 
 ## Contexto
 ADR-008 eligió Angular Material, pero nunca se instaló. Los componentes de `ui` ya hechos (botón, menú, estados) usan SCSS propio con los tokens v2, y la dirección visual v2 («etiqueta técnica», formas suaves) no es Material Design. El ERP tiene decenas de pantallas de datos con tablas densas, filtros y formularios; cada componente debe cumplir WCAG 2.2 AA (RNF-13), usar solo los tokens v2 (RNF-23) y permitir cambiar de kit sin tocar las pantallas.
@@ -19,7 +21,7 @@ ADR-008 eligió Angular Material, pero nunca se instaló. Los componentes de `ui
 | Lo mismo, con Tailwind como apoyo para acomodar | Menos SCSS de distribución en las pantallas | Dos formas de escribir lo mismo; otra dependencia y más reglas de lint para respetar los tokens | Medio |
 | Angular Material + CDK (ADR-008) | Controles completos listos con accesibilidad de base; mantenidos por el equipo de Angular y en la misma versión mayor; Material 3 tematizable con variables CSS y densidad compacta | La opción más pesada; impone Material Design, que hay que tapar para cumplir v2; los datos densos y los campos propios siguen siendo trabajo de `ui` | Medio: sobrescritura de estilos y componentes propios sobre CDK |
 
-## Decisión
+## Propuesta descartada
 - Estilos en SCSS, solo con los tokens v2 de `libs/ui/src/tokens`. Sin Tailwind, Angular Material ni otra librería de componentes.
 - **Angular CDK**, de la misma versión mayor que Angular, se agrega cuando un componente de `ui` lo necesite. Solo se importa en `libs/ui`.
 - Las pantallas usan componentes `ts-*`. La distribución que se repite pasa a `ui`.
@@ -41,5 +43,5 @@ En esa revisión se comparan la variante actual y una rama de prueba con Angular
 ## Consecuencias
 - Más fácil: nada que migrar ni instalar; un solo lugar para cada estilo; cambiar de kit tocando solo `ui`.
 - Más difícil: los controles complejos son trabajo propio y se prueban con teclado y lector de pantalla.
-- El lint ya rechaza Angular Material en toda la web, CDK fuera de `ui` y los valores fuera de los tokens.
+- El lint habría rechazado Angular Material en toda la web, CDK fuera de `ui` y los valores fuera de los tokens.
 - Vigilar: que los controles propios no retrasen las historias ni acumulen deuda de accesibilidad; medir en la revisión, no dar la decisión por cerrada antes.

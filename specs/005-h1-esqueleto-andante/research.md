@@ -5,7 +5,7 @@ Formato: decisión, por qué y alternativas. Versiones consultadas el 2026-12-08
 ## R1. Versiones
 - **Decisión:** Java 25, Spring Boot 4.2.0, Spring Modulith 2.2.0, ArchUnit 1.5.1, Keycloak 26.8.2, Angular y Material 22.3.2, Node 24, Kotlin 2.5.0, Android Gradle Plugin 9.5.3, Hilt 2.61, Room 2.8.5, SQLCipher 4.21.0 y AppAuth 0.11.1. `minSdk` 29 y `compileSdk` 37. PostgreSQL 18.7 y MongoDB 8.0.38 (spec 006). Cada esqueleto confirma que el conjunto compila antes de fijarlo.
 - **Por qué Angular 22:** el soporte de la 21 (LTS) termina en junio de 2027, antes de la salida a producción de julio, y el de la 22, en junio de 2028. ADR-002 dice "LTS vigente": esta es una desviación consciente. Fechas confirmadas en [angular.dev](https://angular.dev/reference/releases) el 2026-12-08 (H1-08). La CLI y `@angular/build` van en 22.3.0, su última versión publicada.
-- **Actualizado el 2026-12-15:** ADR-002 ya fija Angular 22, ADR-020 cambia Material por estilos propios y CDK, y ADR-021 cambia npm por pnpm.
+- **Actualizado el 2026-12-15:** ADR-002 ya fija Angular 22 y ADR-021 cambia npm por pnpm. Angular Material sigue (ADR-008).
 - **Alternativa:** Angular 21. Obliga a migrar durante los sprints finales.
 
 ## R2. Dónde viven usuario y sucursal
