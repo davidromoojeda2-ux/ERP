@@ -83,6 +83,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - Las imágenes de contenedor se construyen solo en GitHub Actions y se publican en `ghcr.io`; Dokploy y el VPS solo las descargan por digest (ADR-015, `docs/02` §11).
 - Documentación uniformizada: especificación v1.5, diseño v1.3 y plan de orquestación v1.1. "Perfil" reemplaza a "rol"; la autenticación del vendedor y la autorización de supervisor sin conexión pasan al Sprint 12 con la contingencia; el bloqueo del vendedor es por caja con sus eventos; mismos comandos de verificación (con detekt) en `CLAUDE.md`, agentes y plan; `/historia` trabaja desde `specs/`.
 - Web con estilos propios y Angular CDK, sin Angular Material ni Tailwind (ADR-020); pnpm reemplaza a npm en `web/` y `tools/mocks/` (ADR-021); MinIO, sin mantenimiento, deja su lugar a Backblaze B2 y SeaweedFS (ADR-022). Regla de versiones en `docs/02` §11.1 y guía para levantar el proyecto completo en `docs/manual-comandos.md`.
+- `app-mis-leads.html` cumple las formas suaves en tres detalles: el modelo exacto se lee en la conversación y en todo el cobro, el aviso de un lead que pasó a otro vendedor deja el amarillo, y en la lista «Separó» lleva su palabra. `verificar_prototipos.py` comprueba los tres.
 
 ## [0.1.0] - 2026-12-03
 ### Agregado

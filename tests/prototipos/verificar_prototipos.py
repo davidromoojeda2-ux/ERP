@@ -1058,6 +1058,15 @@ def verificar_app_leads(page, fallas):
         page.click("#dlg .ops label:last-child")
         if page.locator("#dlg [data-ok]").is_enabled():
             fallas.append("«Otro motivo» se cierra sin decir cuál (RF-MKT-13)")
+    # Formas suaves (docs/04): el modelo exacto no se esconde, el amarillo es solo para lo urgente y un estado lleva su palabra
+    if vista.startswith("cobro") or page.locator(".tira").count():
+        modelo = page.evaluate("((l) => nombreV(l.p, l.v))(L || C)")
+        if modelo not in page.locator(".cob, .tira").first.inner_text():
+            fallas.append(f"no dice el modelo exacto que se cobra: {modelo}")
+    if vista == "inicio-paso-a-otro" and page.locator(".banner--ate").count():
+        fallas.append("avisa en amarillo algo que ya no es urgente")
+    if vista in ("inicio-te-escribio", "inicio-al-dia") and "Separó" not in page.locator('.siguen [data-foco="rosa"]').inner_text():
+        fallas.append("en la lista, quien ya separó solo lleva un dibujo")
     if vista == "cobro-saldo" and page.locator("[data-total]").inner_text().replace("\u00a0", " ") != "S/ 2 879.20":
         fallas.append("a quien ya separó no le cobra el saldo (CU-23)")
     if vista in ("cobro", "cobro-reconocido", "cobro-duda"):

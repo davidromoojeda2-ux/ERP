@@ -53,7 +53,7 @@ const botonesListas = (xs) => `<div class="listas" role="group" aria-label="Resp
 // ---------- Piezas ----------
 const estado = (h) => `<div class="status"><span>${h}</span><span>${cfg.sinRed ? 'Sin internet&emsp;' : 'Wi-Fi '}82 %</span></div>`;
 const queda = (l) => `<span class="pildora${faltan(l) <= 5 ? ' pildora--ya' : ''}">${linea(ICONOS.hora)}${faltan(l)} min<span class="sr"> para responder</span></span>`;
-const franja = (t) => `<div class="banner banner--ate" role="status"><p>${t}</p></div>`;
+const franja = (t, clase = 'banner--ate') => `<div class="banner ${clase}" role="status"><p>${t}</p></div>`;
 const puedeLlamar = (l) => !l.fin && !CON_BOT.includes(l.est) && !(l.fuera && !l.acepta);   // RN-33: sin permiso tampoco se llama
 // Dibujo del producto; mientras el cliente espera, su borde se gasta con los minutos
 const plazo = (l) => `<span class="plazo${l.espera && faltan(l) <= 5 ? ' plazo--ya' : ''}">${l.espera ? `<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="21"/><rect class="va" x="2" y="2" width="60" height="60" rx="21" pathLength="100" stroke-dasharray="${faltan(l) / l.espera[0] * 100} 100"/></svg>` : ''}${ico(l.p.cat)}${sello(l.canal)}</span>`;
@@ -83,8 +83,8 @@ function pintarInicio() {
   const cliente = () => `<div class="uno__q"><span class="retrato">${foto(l.p.cat)}${sello(l.canal)}</span><div><h2>${primero(l)}</h2><p class="uno__h">${nombreV(l.p, l.v)}</p>${l.int === 'pri' ? `<span class="niv">${linea(DIB.separo)}Ya separó</span>` : interes(l)}${l.espera ? queda(l) : `<p class="uno__h">${l.sep ? `Recoge hasta el ${l.sep.hasta}` : l.fuera ? `El ${l.desde.slice(0, 5)}` : hace(l.hace)}</p>`}</div></div>
     <p class="uno__m">${esc(l.ult)}</p>
     <div class="uno__b"><a class="btn btn--pri" href="${conversacion}${l.sep && !l.espera ? '&tomado=1' : ''}">${porContestar(l) && !cfg.sinRed ? 'Responder' : 'Ver conversación'}</a>${puedeLlamar(l) ? bolaA('llamar', `Llamar a ${l.n}`, `${conversacion}&llama=1`, 'bola--lisa') : ''}</div>`;
-  const fila = (x) => `<button type="button" data-foco="${x.id}">${plazo(x)}<span class="txt"><b>${primero(x)}</b><small>${esc(x.ult)}</small></span>${x.espera ? `<em>${faltan(x)} min</em>` : porContestar(x) ? '<span class="punto" role="img" aria-label="Te escribió"></span>' : x.sep ? `<span class="separo" role="img" aria-label="Ya separó">${linea(DIB.separo)}</span>` : ''}</button>`;
-  pantalla.innerHTML = `${estado('10:20')}${aviso ? franja(aviso) : ''}<h1 class="titulo">Leads</h1><main class="uno heroe" data-cliente="${l ? l.id : ''}">${l ? cliente() : `<div class="aldia"><span class="bola bola--pri">${linea(ICONOS.listo)}</span><h2>Nadie te espera</h2><p>Te avisamos cuando te toque un lead.</p></div>`}</main>
+  const fila = (x) => `<button type="button" data-foco="${x.id}">${plazo(x)}<span class="txt"><b>${primero(x)}</b><small>${esc(x.ult)}</small></span>${x.espera ? `<em>${faltan(x)} min</em>` : porContestar(x) ? '<span class="punto" role="img" aria-label="Te escribió"></span>' : x.sep ? `<em class="separo">${linea(DIB.separo)}${ESTADOS.SEPARADO}</em>` : ''}</button>`;
+  pantalla.innerHTML = `${estado('10:20')}${aviso ? franja(aviso, cfg.sinRed ? 'banner--ate' : 'banner--nota') : ''}<h1 class="titulo">Leads</h1><main class="uno heroe" data-cliente="${l ? l.id : ''}">${l ? cliente() : `<div class="aldia"><span class="bola bola--pri">${linea(ICONOS.listo)}</span><h2>Nadie te espera</h2><p>Te avisamos cuando te toque un lead.</p></div>`}</main>
     <section class="siguen" aria-label="Tus otros clientes"><div class="filas">${otros.map(fila).join('')}</div></section>${menuApp('leads')}`;
 }
 
@@ -120,8 +120,9 @@ function turno() {
 }
 function tira() {                                           // qué se vende y el botón para cobrarlo
   const pieza = (dib, clase, texto, monto, boton = '') => `<div class="tira"><div><span class="bola ${clase}">${linea(dib)}</span><p>${monto}${texto}</p>${boton}</div></div>`;
-  if (L.pide) return pieza(DIB.separo, 'bola--ya', 'Esperando su adelanto', `<b>Hasta las ${L.pide}</b>`);
-  return pieza(L.sep ? DIB.separo : TRAZOS[L.p.cat], 'bola--suave', L.sep ? 'Falta pagar' : nombreV(L.p, L.v), `<b data-total>${soles(total(L))}</b>`, L.fin || CON_BOT.includes(L.est) ? '' : `<a class="btn btn--pri" href="?vista=cobro&lead=${L.id}">${L.sep ? 'Cobrar' : 'Vender'}</a>`);
+  const modelo = `<span data-modelo>${nombreV(L.p, L.v)}</span>`;   // siempre a la vista: el dibujo de dos variantes es el mismo
+  if (L.pide) return pieza(DIB.separo, 'bola--ya', `Esperando su adelanto<br>${modelo}`, `<b>Hasta las ${L.pide}</b>`);
+  return pieza(L.sep ? DIB.separo : TRAZOS[L.p.cat], 'bola--suave', L.sep ? `Falta pagar<br>${modelo}` : modelo, `<b data-total>${soles(total(L))}</b>`, L.fin || CON_BOT.includes(L.est) ? '' : `<a class="btn btn--pri" href="?vista=cobro&lead=${L.id}">${L.sep ? 'Cobrar' : 'Vender'}</a>`);
 }
 function pintarLead() {
   const i = desde();
@@ -162,17 +163,18 @@ const DIALOGOS = {
 
 // ---------- Cobro (RF-MKT-12, RN-34): desde el chat ya sabe quién compra; en la caja lo reconoce y solo pregunta si duda ----------
 const C = LEAD[['cobro', 'listo'].includes(cfg.pane) ? cfg.id : 'julia'];
+const modeloC = `<p class="cob__m" data-modelo>${nombreV(C.p, C.v)}</p>`;
 function pintarCobro() {
   const n = primero(C), duda = cfg.modo === 'duda';
   pantalla.innerHTML = `${estado('10:20')}<header class="cab">${bolaA('atras', 'Volver', cfg.modo ? '?vista=inicio' : `?vista=lead&lead=${C.id}`)}<div><h1>${duda ? 'Vender' : 'Cobrar'}</h1></div></header><main class="cob">${anillo(C.p.cat, C.sep ? adelanto(C) / C.v.pub : 0, sello(C.canal, 'sello--l'), duda ? 'anillo--duda' : '')}
-    ${duda ? `<h2>¿Es ${C.n}?</h2><p>Hoy te escribió por este producto.</p><div class="cob__pie sino"><button class="btn btn--pri" type="button" id="si">Sí</button><button class="btn btn--sec" type="button" id="no">No</button></div>`
-    : `<h2>${n} paga</h2><p class="total" data-total>${soles(total(C))}</p>${C.sep ? `<dl class="leyenda"><div><dt>Adelanto</dt><dd>${soles(adelanto(C))}</dd></div><div class="resto"><dt>Falta</dt><dd>${soles(saldo(C))}</dd></div></dl>` : `<p>${cfg.modo === 'reconocido' ? `Hoy te escribió por ${CANALES[C.canal][0]}.` : nombreV(C.p, C.v)}</p>`}
+    ${duda ? `<h2>¿Es ${C.n}?</h2><p>Hoy te escribió por este producto.</p>${modeloC}<div class="cob__pie sino"><button class="btn btn--pri" type="button" id="si">Sí</button><button class="btn btn--sec" type="button" id="no">No</button></div>`
+    : `<h2>${n} paga</h2><p class="total" data-total>${soles(total(C))}</p>${modeloC}${C.sep ? `<dl class="leyenda"><div><dt>Adelanto</dt><dd>${soles(adelanto(C))}</dd></div><div class="resto"><dt>Falta</dt><dd>${soles(saldo(C))}</dd></div></dl>` : cfg.modo === 'reconocido' ? `<p>Hoy te escribió por ${CANALES[C.canal][0]}.</p>` : ''}
       <div class="cob__pie"><button class="btn btn--pri" type="button" id="pagar">Continuar al pago</button>${cfg.modo ? `<button class="btn btn--sec" type="button" id="no">No es ${n}</button>` : ''}</div>`}</main>`;
 }
 function pintarListo(l) {
   const t = l ? total(l) : C.v.pub;
   if (l) { l.est = 'GANADO'; l.espera = null; l.fin = ['08/03', 'Boleta B001-00013094']; }
-  pantalla.innerHTML = `${estado('10:24')}<main class="cob cob--listo">${anillo(C.p.cat, 1, `<span class="bola bola--pri">${linea(ICONOS.listo)}</span>`)}<h1>Venta lista</h1><p class="total" data-total>${soles(t)}</p><p>Boleta B001-00013094</p><div class="cob__pie"><a class="btn btn--pri" href="?vista=inicio">Volver a Mis leads</a></div></main>`;
+  pantalla.innerHTML = `${estado('10:24')}<main class="cob cob--listo">${anillo(C.p.cat, 1, `<span class="bola bola--pri">${linea(ICONOS.listo)}</span>`)}<h1>Venta lista</h1><p class="total" data-total>${soles(t)}</p>${modeloC}<p>Boleta B001-00013094</p><div class="cob__pie"><a class="btn btn--pri" href="?vista=inicio">Volver a Mis leads</a></div></main>`;
 }
 
 // ---------- Eventos ----------
