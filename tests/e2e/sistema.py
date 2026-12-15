@@ -1,6 +1,8 @@
 """Servidor y web de esta carpeta, en puertos libres, contra el entorno de prueba de conftest.py."""
+import ctypes
 import os
 import shutil
+import struct
 import subprocess
 import time
 import urllib.error
@@ -23,6 +25,41 @@ def responde(url):
         return False
 
 
+class Grupo:
+    """Grupo de procesos de Windows: si la prueba termina, aunque sea de golpe, Windows cierra lo que ella abrió."""
+
+    TERMINAR_AL_CERRAR, LIMITES = 0x2000, 9
+
+    def __init__(self):
+        self.api = ctypes.WinDLL("kernel32", use_last_error=True)
+        self.api.CreateJobObjectW.restype = ctypes.c_void_p
+        self.grupo = ctypes.c_void_p(self.api.CreateJobObjectW(None, None))
+        # JOBOBJECT_EXTENDED_LIMIT_INFORMATION de 64 bits; solo se usa LimitFlags
+        limites = bytearray(144)
+        struct.pack_into("<I", limites, 16, self.TERMINAR_AL_CERRAR)
+        self.exigir(self.api.SetInformationJobObject(self.grupo, self.LIMITES, bytes(limites), len(limites)))
+
+    def abrir(self, comando, **opciones):
+        proceso = subprocess.Popen(comando, stdin=subprocess.DEVNULL, stderr=subprocess.STDOUT, **opciones)
+        self.exigir(self.api.AssignProcessToJobObject(self.grupo, ctypes.c_void_p(int(proceso._handle))))
+        return proceso
+
+    @staticmethod
+    def exigir(resultado):
+        if not resultado:
+            raise ctypes.WinError(ctypes.get_last_error())
+
+
+GRUPO = Grupo()
+
+
+def terminar(proceso):
+    if proceso.poll() is None:
+        # Con sus hijos: ng serve y Gradle dejan otros programas abiertos
+        subprocess.run(["taskkill", "/PID", str(proceso.pid), "/T", "/F"], capture_output=True)
+        proceso.wait(30)
+
+
 class Proceso:
     """Un programa propio de la prueba: solo se detiene el que ella inició."""
 
@@ -33,18 +70,15 @@ class Proceso:
 
     def iniciar(self, espera=120):
         with open(self.registro, "ab") as salida:
-            self.proceso = subprocess.Popen(self.comando, cwd=self.carpeta, env=self.env,
-                                            stdin=subprocess.DEVNULL, stdout=salida, stderr=subprocess.STDOUT)
+            self.proceso = GRUPO.abrir(self.comando, cwd=self.carpeta, env=self.env, stdout=salida)
         limite = time.monotonic() + espera
         while not responde(self.listo):
             assert self.proceso.poll() is None and time.monotonic() < limite, self.final()
             time.sleep(0.5)
 
     def detener(self):
-        if self.proceso and self.proceso.poll() is None:
-            # Con sus hijos: ng serve deja otros programas abiertos
-            subprocess.run(["taskkill", "/PID", str(self.proceso.pid), "/T", "/F"], capture_output=True)
-            self.proceso.wait(30)
+        if self.proceso:
+            terminar(self.proceso)
 
     def final(self):
         return Path(self.registro).read_text(encoding="utf-8", errors="replace")[-4000:]
@@ -52,10 +86,13 @@ class Proceso:
 
 def servidor(keycloak, carpeta):
     assert JDK, "Falta el JDK 25 (CLAUDE.md, «Entorno local»)"
-    construir = subprocess.run([str(BACKEND / "gradlew.bat"), "--no-daemon", "-q", "bootJar"], cwd=BACKEND,
-                               env={**os.environ, "JAVA_HOME": JDK}, stdin=subprocess.DEVNULL,
-                               capture_output=True, text=True, errors="replace", timeout=600)
-    assert construir.returncode == 0, construir.stdout + construir.stderr
+    construir = GRUPO.abrir([str(BACKEND / "gradlew.bat"), "--no-daemon", "-q", "bootJar"], cwd=BACKEND,
+                            env={**os.environ, "JAVA_HOME": JDK}, stdout=subprocess.PIPE, text=True, errors="replace")
+    try:
+        salida, _ = construir.communicate(timeout=600)
+    finally:
+        terminar(construir)
+    assert construir.returncode == 0, salida
     jar = max((BACKEND / "build" / "libs").glob("techstore-backend-*.jar"), key=lambda x: x.stat().st_mtime)
     claves, puerto = keycloak.entorno.valores(), puerto_libre()
     proceso = Proceso(
