@@ -8,11 +8,12 @@ Prototipos HTML de TechStore con la dirección visual v2 (`docs/04-direccion-vis
 |---|---|---|
 | `web/` | Pantallas del ERP web y los estilos, datos o código que solo ellas usan | `web-<tema>.html` |
 | `app/` | Pantallas de la app y de la caja, y los estilos, datos o código que solo ellas usan | `app-<tema>.html` (teléfono) y `pos-<tema>.html` (tablet) |
-| `compartido/` | Lo que usan la web y la app, y las piezas comunes: `styles.css`, `admin.css`, `admin.js`, `ruler.js`, catálogo y leads | Sin pantallas HTML |
+| `compartido/` | Lo que usan la web y la app, y las piezas comunes: `styles.css` (colores), `admin.css` y `admin.js`, `base.css` y `base.js` (formas suaves), `ruler.js`, catálogo, inventario y leads | Sin pantallas HTML |
 
 ## Reglas
 - Ningún prototipo va suelto en esta carpeta.
-- Desde una pantalla, lo compartido se enlaza así: `../compartido/styles.css`.
+- Desde una pantalla, lo compartido se enlaza así: `../compartido/styles.css`. Orden: `styles.css`, `admin.css`, catálogo o leads si se usan, `base.css` y, al final, lo propio de la pantalla.
+- Toda pantalla usa las formas suaves: enlaza `base.css` y `base.js`. Cuando una pantalla reemplaza a otra, la anterior se borra en el mismo cambio; queda en el historial de git.
 - Si un archivo de `web/` o `app/` pasa a usarse en las dos, se mueve a `compartido/` en el mismo cambio.
 - Cada pantalla nueva se agrega a `tests/prototipos/verificar_prototipos.py`, solo con su nombre (`web-catalogo.html`). La prueba encuentra la carpeta y falla si un archivo está fuera de lugar.
 

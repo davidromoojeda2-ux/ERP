@@ -6,9 +6,6 @@
 .head .search { flex: 0 1 270px; margin-left: auto; }
 .head .btn { flex: none; font-size: 18px; padding-inline: 24px; }
 .head .der { margin-left: auto; }
-.segmentos a { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: var(--r-pildora); font-size: 17px; font-weight: 500; }
-.segmentos a[aria-current] { background: var(--mascara-suave); color: var(--mascara); font-weight: 600; }
-.segmentos b { min-width: 26px; padding: 4px 7px; border-radius: 13px; background: var(--mascara); color: var(--papel); font: 600 15px/1.2 var(--sans); text-align: center; }
 .ico { display: flex; align-items: center; justify-content: center; flex: none; width: 50px; height: 50px; border-radius: 16px; }
 .ico svg { width: 30px; height: 30px; }
 .banner { flex: none; margin-bottom: 14px; font-size: 18px; background: var(--papel); color: var(--tinta); display: flex; align-items: center; gap: 12px; }
@@ -21,7 +18,6 @@
 .stock__f--t { min-height: 60px; border: 0; font-size: 17px; font-weight: 500; color: var(--tinta-suave); }
 .pag { flex: none; display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: auto; padding: 12px 28px 14px; border-top: 1px solid var(--linea); font-size: 17px; color: var(--tinta-suave); }
 .pag span { margin-right: 8px; }
-.bola--sig svg { transform: scaleX(-1); }
 .stock__lista .stock__f:hover { background: #F4F7F5; }
 .stock__q { display: flex; align-items: center; gap: 16px; min-width: 0; }
 .stock__q b { display: block; font-size: 19px; font-weight: 600; line-height: 1.25; }
@@ -108,13 +104,6 @@
 .dif .pildora { justify-self: end; }
 .acts { flex: none; display: flex; align-items: center; gap: 12px; padding: 18px 28px 24px; font-size: 18px; color: var(--tinta-suave); }
 .acts .btn { min-width: 190px; font-size: 18px; }
-
-.vacio { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; padding-bottom: 50px; }
-.vacio .bola { width: 112px; height: 112px; margin-bottom: 12px; }
-.vacio .bola svg { width: 58px; height: 58px; }
-.vacio h2 { font: 600 30px/1.2 var(--sans); }
-.vacio p { font-size: 18px; color: var(--tinta-suave); margin-bottom: 10px; }
-.vacio .btn { font-size: 18px; padding-inline: 26px; }
 
 /* Hojas */
 .dialog { padding: 30px 34px; gap: 20px; }

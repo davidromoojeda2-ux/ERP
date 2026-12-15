@@ -11,12 +11,11 @@ const tarjeta = (l, sub) => sabe(l) ? `<div class="prod ico--${raizDe(l.p.cat)}"
 const datos = (xs) => `<dl class="datos">${xs.map(([d, k, v]) => `<div>${trazo(DIB[d])}<dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
 const iniciales = (n) => n.split(' ').map((x) => x[0]).slice(0, 2).join('');
 const faltan = (l) => l.espera[0] - l.espera[1];
-const regla = (l) => reglaTiempo(l.espera[0], l.espera[1], 5, faltan(l) <= 5);
+const regla = (l) => reglaTiempo(l.espera[0], faltan(l), 5, faltan(l) <= 5);
 const duracion = (m) => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`;
 const hace = (m) => m ? `Hace ${duracion(m)}` : 'Ahora';
 const primero = (l) => l.n.split(' ')[0];
-const cara = (q) => q === 'b' ? `<span class="cara cara--b">${trazo(DIB.bot)}</span>` : `<span class="cara cara--${q}" aria-hidden="true">${iniciales(q === 'v' ? L.vend || L.antes : L.n)}</span>`;
-const burbuja = ([q, t, h, dato], sig) => q === 'e' ? `<p class="m m--e">${t}</p>` : `<div class="linea linea--${q}${sig && sig[0] === q ? ' linea--sigue' : ''}">${cara(q)}<div class="m m--${q}">${esc(t)}<small>${q === 'b' ? `Bot, ${dato ? dato[0].toLowerCase() + dato.slice(1) : h}` : q === 'v' ? `${(L.vend || L.antes).split(' ')[0]}, ${h}` : h}</small></div></div>`;
+const burbuja = ([q, t, h, dato], sig) => q === 'e' ? `<p class="m m--e">${t}</p>` : `<div class="linea linea--${q}${sig && sig[0] === q ? ' linea--sigue' : ''}"><div class="m m--${q}">${esc(t)}<small>${q === 'b' ? `Bot, ${dato ? dato[0].toLowerCase() + dato.slice(1) : h}` : q === 'v' ? `${(L.vend || L.antes).split(' ')[0]}, ${h}` : h}</small></div></div>`;
 const suceso = (t) => MS.push(['e', `${t}, ${hora(AHORA)}`]);
 const opciones = (nombre, xs, marcado) => `<div class="ops" role="radiogroup">${xs.map(([v, t, s]) => `<label><input type="radio" name="${nombre}" value="${v}"${v === marcado ? ' checked' : ''}>${t}${s ? `<small>${s}</small>` : ''}</label>`).join('')}</div>`;
 const elegido = (n) => ($(`#dlg input[name="${n}"]:checked`) || {}).value;

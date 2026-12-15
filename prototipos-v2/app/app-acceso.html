@@ -6,38 +6,31 @@
 <title>App, Registro del equipo, ingreso y Mi cuenta (v2)</title>
 <link rel="stylesheet" href="../compartido/styles.css">
 <link rel="stylesheet" href="phone.css">
+<link rel="stylesheet" href="../compartido/admin.css">
+<link rel="stylesheet" href="../compartido/base.css">
 <link rel="stylesheet" href="app-ingreso.css">
 <!--
   Prototipo de CU-08 en la app (RF-SEC-01, 07, 08, 14 y 21). Registro del equipo e ingreso en el Sprint 3; PIN en el Sprint 9.
   El ingreso con usuario y contraseña ocurre en el navegador del sistema (AppAuth, ADR-004): la app nunca ve la contraseña.
   El mismo PIN personal de 6 dígitos desbloquea el turno y confirma las ventas (propuesta, por aprobar en la especificación).
   Las tres palabras son la huella de la clave del equipo; el administrador ve las mismas en web-usuarios.html.
-  El desbloqueo diario con PIN está en app-pin.html.
+  El desbloqueo diario con PIN está en app-pin.html. Formas suaves (base.css, docs/04).
 -->
 <style>
-  .url { display: flex; align-items: center; gap: 10px; background: var(--papel); padding: 10px 18px 12px; border-bottom: 1px solid var(--borde); font-size: 16px; }
-  .url span { flex: 1; background: var(--antiestatica); border-radius: 8px; padding: 9px 12px; }
-  .web { flex: 1; display: flex; flex-direction: column; gap: 20px; padding: 40px 28px 28px; }
-  .web h1 { font: 700 44px/1.05 var(--cond); margin-top: 12px; }
-  .web label:not(.fila-a) { display: flex; flex-direction: column; gap: 6px; font-size: 17px; font-weight: 500; color: var(--tinta-suave); }
-  .web input:not(.tog) { width: 100%; padding: 16px 14px; border: 1.5px solid var(--borde); border-radius: 8px; background: var(--papel); font-size: 19px; color: var(--tinta); }
-  .web .btn { font-size: 19px; padding: 18px; }
-  .web a { font-size: 17px; font-weight: 600; color: var(--mascara); text-underline-offset: 3px; }
-
-  /* El mismo interruptor de la web */
-  .tog { appearance: none; position: relative; width: 56px; height: 32px; flex: none; border-radius: 5px; background: var(--papel); border: 2px solid var(--tinta-suave); cursor: pointer; }
-  .tog::before { content: ''; position: absolute; left: 2px; top: 2px; width: 24px; height: 24px; border-radius: 3px; background: var(--tinta-suave); }
-  .tog:checked { background: var(--mascara); border-color: var(--mascara); }
-  .tog:checked::before { transform: translateX(24px); background: var(--papel); }
-  .lista-a { margin: 28px -28px 0; background: var(--papel); border-top: 1px solid var(--borde); }
-  .fila-a { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; min-height: 72px; padding: 10px 28px; border: 0; border-bottom: 1px solid var(--borde); background: none; font-size: 19px; font-weight: 600; text-align: left; cursor: pointer; }
-  .fila-a small { display: block; font-size: 16px; font-weight: 400; color: var(--tinta-suave); }
-  .web .fila-a { min-height: 0; padding: 0; border: 0; font-size: 17px; font-weight: 500; }
-  [data-v="mi-cuenta"] h1 { margin-top: 40px; }
-
-  .proto { width: 412px; padding: 16px 20px 28px; font-size: 14px; color: var(--mascara-profunda); }
-  .proto b { display: block; margin-bottom: 8px; }
-  .proto a { display: inline-block; margin: 0 14px 6px 0; color: inherit; }
+  .url { flex: none; display: flex; align-items: center; gap: 10px; padding: 10px 18px 12px; font-size: 17px; }
+  .url span { flex: 1; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 18px; border-radius: var(--r-pildora); background: var(--antiestatica); }
+  .url svg { width: 20px; height: 20px; }
+  .web { flex: 1; display: flex; flex-direction: column; }
+  .web__f { flex: 1; display: flex; flex-direction: column; gap: 20px; padding: 32px 26px 26px; }
+  .web h1 { margin-top: 12px; }
+  .web .campo__label { font-size: 18px; }
+  .screen--phone .web .campo input { font-size: 20px; padding-block: 15px; }
+  .web .perm { padding: 0; min-height: 0; border: 0; font-size: 18px; }
+  .web .btn { margin-top: 6px; }
+  .web a { align-self: center; font-size: 18px; font-weight: 600; color: var(--mascara); text-decoration: none; padding: 10px; }
+  .lista-a { margin-top: 24px; }
+  .lista-a > *, .lista-a .perm { min-height: 76px; padding: 10px 0; font-size: 20px; font-weight: 500; cursor: pointer; }
+  .lista-a .tog { margin-left: auto; }
 </style>
 <script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
 </head>
@@ -75,14 +68,14 @@
     <div class="p__pie"><button class="btn btn--pri" type="button" data-ir="login">Iniciar sesión</button></div>
   </section>
 
-  <section class="web" data-v="login" style="padding:0;gap:0">
-    <div class="url"><svg width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="#1A2421" stroke-width="2" aria-hidden="true"><rect x="2" y="8" width="12" height="8" rx="1"/><path d="M5 8V5a3 3 0 016 0v3"/></svg><span>acceso.techstore.example</span></div>
-    <div class="web">
+  <section class="web" data-v="login">
+    <div class="url"><span><i data-ico="candado"></i>acceso.techstore.example</span></div>
+    <div class="web__f">
       <div class="p__brand">TechStore</div>
       <h1>Inicia sesión</h1>
-      <label>Usuario<input type="text" value="dramos" autocomplete="username"></label>
-      <label>Contraseña<input type="password" id="clave" autocomplete="current-password"></label>
-      <label class="fila-a">Mostrar contraseña<input class="tog" type="checkbox" role="switch" id="mostrar"></label>
+      <label class="campo"><span class="campo__label">Usuario</span><input type="text" value="dramos" autocomplete="username"></label>
+      <label class="campo"><span class="campo__label">Contraseña</span><input type="password" id="clave" autocomplete="current-password"></label>
+      <label class="perm"><span>Mostrar contraseña</span><input class="tog" type="checkbox" role="switch" id="mostrar"></label>
       <button class="btn btn--pri" type="button" data-ir="crear-pin">Iniciar sesión</button>
       <a href="../web/web-acceso.html?vista=recuperar">Olvidé mi contraseña</a>
     </div>
@@ -94,7 +87,7 @@
     <p>Lo usarás para abrir la app y confirmar tus ventas.</p>
     <div class="dots" data-n="3"></div>
     <div class="nota">6 números que solo tú sepas.</div>
-    <div class="keys" data-ghost="Cancelar"></div>
+    <div class="keys" data-otro="Cancelar"></div>
   </section>
 
   <section class="p" data-v="crear-pin-error">
@@ -102,7 +95,7 @@
     <h1>Elige otro PIN</h1>
     <p>Ese tiene números seguidos o repetidos.</p>
     <div class="dots dots--falla" data-n="6"></div>
-    <div class="keys" data-ghost="Cancelar"></div>
+    <div class="keys" data-otro="Cancelar"></div>
   </section>
 
   <section class="p" data-v="pin-bloqueado">
@@ -116,10 +109,10 @@
     <div class="p__brand">TechStore</div><div class="p__device">Celular de Diego Ramos, Centro</div>
     <h1>Mi cuenta</h1>
     <p>Diego Ramos, vendedor en Centro</p>
-    <div class="lista-a">
-      <button class="fila-a" type="button" data-ir="crear-pin">Cambiar PIN</button>
-      <button class="fila-a" type="button" data-ir="login">Cambiar contraseña</button>
-      <label class="fila-a"><span>Usar mi huella o rostro<small>Para confirmar mis ventas</small></span><input class="tog" type="checkbox" role="switch" checked></label>
+    <div class="lista-a filas">
+      <button type="button" data-ir="crear-pin">Cambiar PIN</button>
+      <button type="button" data-ir="login">Cambiar contraseña</button>
+      <label class="perm"><span>Usar mi huella o rostro<small>Para confirmar mis ventas</small></span><input class="tog" type="checkbox" role="switch" checked></label>
     </div>
     <div class="p__pie"><button class="btn btn--sec" type="button" data-ir="inicio">Cerrar sesión</button></div>
   </section>
@@ -135,6 +128,8 @@
 <nav class="proto" aria-label="Vistas del prototipo"><b>Vistas del prototipo (CU-08)</b><div id="proto-links"></div></nav>
 
 <script src="../compartido/admin.js"></script>
+<script src="../compartido/catalogo-dibujos.js"></script>
+<script src="../compartido/base.js"></script>
 <script>
 const T = { 'registrar': 'Registrar equipo', 'registrar-error': 'Código vencido', 'por-aprobar': 'Por aprobar', 'inicio': 'Equipo aprobado', 'login': 'Ingreso en el navegador', 'crear-pin': 'Crear PIN', 'crear-pin-error': 'PIN fácil de adivinar', 'pin-bloqueado': 'PIN bloqueado', 'mi-cuenta': 'Mi cuenta', 'sin-acceso': 'Equipo sin acceso' };
 abrirVista(Object.fromEntries(Object.entries(T).map(([k, titulo]) => [k, { titulo }])), 'registrar');
@@ -142,7 +137,8 @@ const VISTA = $('.screen').dataset.vista;
 $$('[data-v]').forEach((el) => { el.hidden = el.dataset.v !== VISTA; });
 $('#mostrar').addEventListener('change', (e) => { $('#clave').type = e.target.checked ? 'text' : 'password'; });
 $$('.dots').forEach((d) => { d.innerHTML = Array.from({ length: 6 }, (_, i) => `<i${i < d.dataset.n ? ' class="on"' : ''}></i>`).join(''); });
-$$('.keys').forEach((k) => { k.innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button class="key" type="button">${n}</button>`).join('') + `<button class="key key--ghost" type="button">${k.dataset.ghost}</button><button class="key" type="button">0</button><button class="key key--ghost" type="button" aria-label="Borrar"><svg width="30" height="23" viewBox="0 0 26 20" fill="none" stroke="#1E4D3B" stroke-width="2" stroke-linejoin="round"><path d="M8 2h16v16H8L1 10z"/><path d="M13 7l6 6M19 7l-6 6"/></svg></button>`; });
+$$('.keys').forEach((k) => { k.innerHTML = teclasPin(k.dataset.otro); });
+$$('[data-ico]').forEach((el) => { el.outerHTML = linea(ICONOS[el.dataset.ico]); });
 </script>
 </body>
 </html>

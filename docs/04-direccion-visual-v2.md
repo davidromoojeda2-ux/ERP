@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 2.4 (reemplaza la dirección visual v1; en 2.1, colores de placa y dibujos por categoría; en 2.2, colores de canal y termómetro del interés; en 2.3, la caja: la boleta como camino, fotochecks y medios de pago; en 2.4, formas suaves) |
+| Versión | 2.5 (reemplaza la dirección visual v1; en 2.1, colores de placa y dibujos por categoría; en 2.2, colores de canal y termómetro del interés; en 2.3, la caja: la boleta como camino, fotochecks y medios de pago; en 2.4, formas suaves; en 2.5, formas suaves en todas las pantallas y un solo ancho de letra) |
 | Fecha | 3 de diciembre de 2026 |
 | Prototipos | `prototipos-v2/` (enlaces de Figma en `docs/README.md`) |
 | Documentos relacionados | `01-especificacion-tecnica.md`, `02-diseno-sistema.md` §8 (app) y §9 (web) |
@@ -21,9 +21,9 @@ El vocabulario sale de lo que hay físicamente en la tienda: la **placa verde de
 ## Tokens
 | Nombre | Hex | Uso |
 |---|---|---|
-| Máscara | `#1E4D3B` | Barra lateral, barras superiores, acción principal |
+| Máscara | `#1E4D3B` | Acción principal, lo elegido y lo que se puede tocar |
 | Máscara profunda | `#123328` | Texto sobre amarillo, estados presionados |
-| Etiqueta | `#F5C532` | Lo que requiere atención: escaneo activo, garantía por vencer, modo contingencia |
+| Etiqueta | `#F5C532` | Solo lo urgente (ver «Formas suaves», regla 2) |
 | Antiestática | `#E9EDEA` | Fondo de trabajo (gris frío, no crema) |
 | Papel | `#FFFFFF` | Tablas, ticket |
 | Tinta | `#1A2421` | Texto |
@@ -39,15 +39,22 @@ Las placas de circuito también se fabrican en otros colores: cada categoría pr
 
 **Caja (2.3, `pos-venta.html`):** cada medio de pago lleva su color, siempre con su dibujo y su nombre: efectivo en Máscara, tarjeta en Cobalto, Yape o Plin en Placa violeta y transferencia en Placa petróleo. Vendedores y supervisores se reconocen por su fotocheck, con foto y nombre, nunca por un círculo con iniciales.
 
-**Tipografía:** una sola familia, **Barlow** (de origen en la señalética vial californiana, legible a distancia). Se usa en dos anchos:
-- **Barlow Semi Condensed** (SemiBold/Bold) para números, IMEI, precios, títulos y días restantes; cabe más dígitos en poco ancho.
-- **Barlow** (Regular/Medium) para el texto corrido y las etiquetas.
-- Escala: 12 / 14 / 16 / 20 / 28 / 44 / 72. En la caja, de 16 a 72, y 112 solo para el vuelto y los montos que se escriben.
+**Tipografía:** una sola familia, **Barlow** (de origen en la señalética vial californiana, legible a distancia), en un solo ancho:
+- Regular y Medium para el texto; SemiBold para títulos, precios y lo que hay que leer primero. No se usa Bold.
+- 15 px como mínimo. En la caja, 16 px como mínimo, y 88 px solo para el vuelto y los montos que se escriben.
+- Los números que se comparan en columna llevan cifras del mismo ancho.
 
-**Forma:** radios jerárquicos y no uniformes: 2 px para datos y etiquetas (como etiquetas impresas), 8 px para controles táctiles y 0 px para superficies de layout. Sin sombras decorativas; la separación es por tono de fondo y reglas de 1 px.
+**Forma:** la de «Formas suaves». Sin sombras decorativas; la separación es por tono de fondo, espacio y líneas de 1 px.
 
 ## Formas suaves (2.4, aprobadas el 2026-12-08)
-Pedido del negocio (2026-12-08): menos letras, más orden y contornos redondos, con los mismos colores. La pantalla modelo es `app-mis-leads.html`. Una pantalla usa estas formas cuando enlaza `compartido/base.css` y `compartido/base.js`; las demás siguen con la forma de arriba hasta que se migren.
+Pedido del negocio (2026-12-08): menos letras, más orden y contornos redondos, con los mismos colores. La pantalla modelo es `app-mis-leads.html`.
+
+El 2026-12-15, a pedido del negocio, pasaron a estas formas **todas** las pantallas que faltaban (2.5). Los pasos, los permisos y los montos son los mismos. Tres ajustes acompañan la forma: en garantías, «Avisar al cliente por WhatsApp» pasó a «Enviar constancia» (ADR-010); «Cerrar sesión» está en Mi cuenta, y las partes de Inventario se eligen con pestañas arriba. Toda pantalla enlaza `compartido/base.css` y `compartido/base.js`.
+
+| Estado | Pantallas |
+|---|---|
+| Aprobadas el 2026-12-08 | `app-mis-leads.html`, `app-garantia.html`, `app-inventario.html`, `web-campanas.html` y `web-inventario.html` |
+| Aprobadas con esta forma el 2026-12-15 | Web: garantías, servicio técnico, stock mínimo, catálogo, leads, acceso, perfiles, usuarios y Mi cuenta. App: acceso, PIN, comisiones y proyecciones. Caja: `pos-venta.html` |
 
 | Pieza | Regla |
 |---|---|
@@ -64,58 +71,56 @@ Pedido del negocio (2026-12-08): menos letras, más orden y contornos redondos, 
 4. **Nada importante se esconde por ahorrar letras:** modelo exacto, precio, plazo y estado se quedan.
 5. **Letra:** Barlow en un solo ancho, de 15 px como mínimo.
 6. **Conversación:** cliente en blanco a la izquierda; vendedor en verde y bot en verde suave a la derecha, con su nombre. Sin caras.
+7. **Crear o agregar algo corto abre un modal:** el título dice qué se agrega, lleva uno o pocos campos, el botón de la acción y «Cancelar», y si algo falta lo dice sin cerrarse. Nunca se abre un campo en medio de la página. Si se puede agregar a varios grupos, como almacenamiento, color y memoria, es un solo modal con una pestaña por grupo, y lo escrito se conserva al cambiar de pestaña. Lo largo, como crear un producto, va paso a paso en su propia pantalla.
 
-Plantillas para migrar el resto:
+Plantillas para una pantalla nueva:
 
 | Plantilla | Para qué | Pantalla modelo |
 |---|---|---|
 | Lista | Elegir a quién o qué atender | Mis leads |
 | Línea de tiempo | Fechas que se cruzan | Campañas (aprobada el 2026-12-08) |
 | Ficha | Todo sobre una unidad o un cliente | Garantía en la app (aprobada el 2026-12-08) |
-| Número | Un monto grande y su avance | Comisiones |
-| Paso a paso | Una pregunta por pantalla | Venta en caja |
+| Número | Un monto grande y su avance | Comisiones (aprobada el 2026-12-15) |
+| Paso a paso | Una pregunta por pantalla | Venta en caja (aprobada el 2026-12-15) |
 
-Cada pantalla modelo se aprueba antes de migrar las de su plantilla. En la caja y en las tablas del ERP web se usa menos espacio vacío.
+En la caja y en las tablas del ERP web se usa menos espacio vacío.
 
 ## Layout
 ```
-ERP web
-┌────┬───────────────────────────────────────────────────────────┐
-│riel│ Garantías                      [ Escanea o escribe IMEI… ] │
-│verde│ 86 vencen en los próximos 30 días   ▇▇▇▇▇▇▇▇▇▇▆▆▃ (reparto)│
-│     ├──────────────────────────────────────────┬────────────────┤
-│     │ tabla: unidad | cliente | regla 12 meses │ ETIQUETA       │
-│     │ ─────────────────────────────────────── │ amarilla con   │
-│     │ cada fila lleva su regla con la marca    │ días restantes │
-│     │ de "hoy"                                 │ (la unidad     │
-│     │                                          │ seleccionada)  │
-└─────┴──────────────────────────────────────────┴────────────────┘
+ERP web: fondo gris, menú de dibujos y paneles blancos
+  ╭────╮  Garantías                  ( Escanea o escribe IMEI )
+  │ T  │  86 vencen en los próximos 30 días
+  │ ⌂  │  ╭─────────────────────────────────╮ ╭──────────────╮
+  │ ▣  │  │ unidad    cliente    lo que le  │ │ la unidad    │
+  │(■) │  │                      queda      │ │ elegida y    │
+  │ ◇  │  │ ─────────────────────────────── │ │ su única     │
+  │    │  │ filas con línea fina            │ │ acción verde │
+  │ yo │  │                                 │ │              │
+  ╰────╯  ╰─────────────────────────────────╯ ╰──────────────╯
 
-POS tablet (2.3): la barra es la impresora y la boleta es el camino
-┌──────────────────────────────────────────────────────────────┐
-│ barra verde: caja, cajera, internet (amarilla si no hay)     │
-├─┬────────────────┬───────────────────────────────────────────┤
-│ │ ✓ productos    │ una sola pregunta                         │
-│ │ ✓ cliente      │                                           │
-│ └∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨┘ lo que se toca o se lee, en grande        │
-│ [paso actual    >                                            │
-│   lo que falta     │                                         │
-│ ────────────────                                             │
-│ total grande       [opcional]                 [lo que sigue] │
-└──────────────────────────────────────────────────────────────┘
+POS tablet: la boleta es el camino
+   Caja 2, Centro  cajera                            ● En línea     (toda amarilla si no hay internet)
+  ╭──────────────────╮  una sola pregunta
+  │ ✓ productos      │
+  │ ✓ cliente        │  lo que se toca o se lee, en grande
+  │ (paso actual)    │
+  │   lo que falta   │
+  │ ──────────────── │
+  │ total grande     │  ( opcional )            ( lo que sigue )
+  ╰──────────────────╯
 ```
 Todo alineado a la izquierda; los números se alinean a la derecha en tablas y tickets.
 
 ## Principios
-1. **Un solo elemento memorable: la regla de garantía.** Doce marcas, una por mes, con lo transcurrido relleno y una aguja en "hoy". Aparece en la tabla (pequeña) y en la etiqueta (grande). Todo lo demás es sobrio.
+1. **Un solo elemento memorable: la regla de garantía.** Doce tramos, uno por mes, con lo que queda pintado: se vacía como una batería, sin aguja. En la tabla va pequeña; en la ficha y en la app, la misma idea es un anillo con los días. Todo lo demás es sobrio.
 2. **El amarillo significa "mira aquí"**, nunca decora. En contingencia, toda la barra superior se vuelve amarilla: el cambio de modo es imposible de ignorar.
 3. **Escanear primero.** El campo de escaneo es el control más grande de cada pantalla operativa.
-4. **El ticket parece un ticket.** El carrito es la vista previa de lo que se imprimirá. En la caja, la boleta crece con cada paso terminado y se corta al entregar.
+4. **El ticket parece un ticket.** El carrito es la vista previa de lo que se imprimirá. En la caja, la boleta crece con cada paso terminado.
 5. **Texto en minúscula de oración**, sin etiquetas en mayúsculas, sin "·" para unir metadatos, sin flechas en botones.
 
 ## Revisión frente al brief (antes de construir)
 - *Fondo crema + serif + terracota* → descartado; el fondo es un gris frío antiestático.
 - *Kit de tarjetas SaaS* → reemplazado: no hay fila de 4 KPI; hay una frase con el número clave y una barra de reparto. Paneles separados por reglas y tonos, sin sombras.
 - *Verde oscuro + acento brillante* podría parecerse al patrón "oscuro + acento ácido"; se corrige usando el verde como máscara de circuito sobre fondo claro (no fondo negro) y un amarillo cálido de etiqueta impresa, no un neón.
-- *Monoespaciada para datos* → se usa la semicondensada de la misma familia.
+- *Monoespaciada para datos* → se usa la misma Barlow, con cifras del mismo ancho.
 - *Numeración 01/02/03* → no se usa: la única secuencia real son los estados de la orden de servicio, que se muestran como carriles.

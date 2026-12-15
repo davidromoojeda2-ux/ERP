@@ -6,10 +6,11 @@
 <title>Web, Acceso e inicio de sesión (v2)</title>
 <link rel="stylesheet" href="../compartido/styles.css">
 <link rel="stylesheet" href="../compartido/admin.css">
+<link rel="stylesheet" href="../compartido/base.css">
 <!--
   Prototipo de CU-08 (RF-SEC-01, 02, 09 y 16), Sprint 3. Las pantallas de ingreso son el tema en español de
   Keycloak (ADR-004): HTML simple, sin datos del ERP. "Sin acceso" y "Sin perfil" ya son del ERP web.
-  Elemento propio: la placa. Los equipos que vende la tienda se conectan a TechStore y la única pista amarilla
+  Elemento propio: la placa. Los equipos que vende la tienda se conectan a TechStore y la única pista clara
   sale de la placa y lleva al formulario.
   Reglas: contraseña de 8 caracteres o más (pedido del negocio, 2026-12-07). Propuestas por aprobar: bloqueo de
   15 minutos tras 5 intentos fallidos, enlace de recuperación de 5 minutos, contraseña temporal del administrador
@@ -22,53 +23,55 @@
   .screen[data-pane="erp"] .erp { display: flex; }
   .ingreso, .erp { display: none; flex: 1; min-width: 0; }
 
-  .placa { position: relative; width: 620px; flex: none; background: var(--mascara); color: var(--papel); }
-  .placa svg { position: absolute; inset: 0; }
-  .placa b { position: absolute; left: 56px; top: 52px; font: 700 72px/1 var(--cond); }
-  .placa p { position: absolute; left: 56px; bottom: 44px; font-size: 18px; color: var(--rail-texto); }
+  .placa { position: relative; width: 580px; flex: none; margin: 20px 0 20px 20px; overflow: hidden; border-radius: 32px; background: var(--mascara); color: var(--papel); }
+  .placa svg { position: absolute; left: -20px; top: -20px; }
+  .placa b { position: absolute; left: 44px; top: 40px; font-size: 60px; font-weight: 600; line-height: 1; }
+  .placa p { position: absolute; left: 44px; bottom: 36px; font-size: 18px; color: var(--rail-texto); }
   .pista { fill: none; stroke: var(--rail-texto); stroke-width: 3; opacity: .38; }
   .equipo { fill: var(--mascara); stroke: var(--papel); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
-  .viva { fill: none; stroke: var(--etiqueta); stroke-width: 5; }
+  .viva { fill: none; stroke: var(--mascara-suave); stroke-width: 5; }
   @media (prefers-reduced-motion: no-preference) {
     .screen[data-vista="login"] .viva { stroke-dasharray: 1; animation: pista .5s ease-in-out backwards; }
     @keyframes pista { from { stroke-dashoffset: 1; } }
   }
 
-  .paso { position: relative; flex: 1; display: none; flex-direction: column; align-items: flex-start; gap: 20px; padding: 230px 40px 0 96px; }
-  .paso::before { content: ''; position: absolute; left: 0; top: 251px; width: 50px; height: 5px; background: var(--etiqueta); }
-  .paso::after { content: ''; position: absolute; left: 48px; top: 243px; width: 21px; height: 21px; box-sizing: border-box; border-radius: 50%; border: 5px solid var(--etiqueta); }
+  .paso { flex: 1; display: none; flex-direction: column; align-items: flex-start; justify-content: center; gap: 20px; margin: 20px; padding: 0 90px; border-radius: 32px; background: var(--papel); }
   .paso > * { width: 480px; }
-  .paso h1 { font: 700 48px/1 var(--cond); }
+  .paso h1 { font-size: 44px; font-weight: 600; line-height: 1.1; }
   .paso > p { font-size: 19px; color: var(--tinta-suave); margin-top: -8px; }
-  .paso .campo input { padding: 15px 16px; font-size: 19px; }
+  .paso .campo input { padding-block: 15px; font-size: 19px; }
   .paso .btn { font-size: 19px; padding: 16px 22px; }
   .paso .perm { padding: 0; min-height: 32px; border: 0; justify-content: flex-end; flex-direction: row-reverse; gap: 12px; }
   .pie { display: flex; justify-content: space-between; align-items: center; }
-  .paso--ancho > * { width: 660px; }
+  .paso--ancho { padding: 0 70px; }
+  .paso--ancho > * { width: 640px; }
 
   .reglas { list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 17px; }
   .reglas li { display: flex; align-items: center; gap: 10px; color: var(--tinta-suave); }
-  .reglas li::before { content: ''; width: 16px; height: 16px; border-radius: 2px; border: 2px solid var(--tinta-suave); flex: none; }
+  .reglas li::before { content: ''; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--contorno); flex: none; }
   .reglas .ok { color: var(--tinta); }
   .reglas .ok::before { background: var(--mascara); border-color: var(--mascara); }
 
   .codigo { display: flex; gap: 10px; }
-  .codigo input { width: 68px; height: 82px; text-align: center; border: 2px solid var(--tinta); border-radius: 8px; background: var(--papel); font: 700 42px/1 var(--cond); }
+  .codigo input { width: 68px; height: 82px; padding: 0; text-align: center; border: 1.5px solid var(--contorno); border-radius: 18px; background: var(--papel); font-size: 38px; font-weight: 600; line-height: 1; }
   .codigo input:nth-child(3) { margin-right: 16px; }
   .codigo--falla input { border-color: var(--falla); color: var(--falla); }
-  .enrolar { display: grid; grid-template-columns: 224px 1fr; gap: 36px; align-items: start; }
-  .qr { background: var(--papel); padding: 14px; border-radius: 2px; }
+  .enrolar { display: grid; grid-template-columns: 232px 1fr; gap: 36px; align-items: start; }
+  .qr { padding: 18px; border-radius: var(--r-caja); background: var(--antiestatica); }
   .qr svg { display: block; width: 196px; height: 196px; }
   .enrolar ol { padding-left: 22px; display: flex; flex-direction: column; gap: 14px; font-size: 18px; }
-  .enrolar li::marker { font: 700 19px/1 var(--cond); }
-  .paso--ancho .codigo { margin-top: 10px; }
-  .paso--ancho .codigo input { width: 50px; height: 60px; font-size: 30px; padding: 0; }
-  .paso--ancho .codigo input:nth-child(3) { margin-right: 8px; }
+  .enrolar li::marker { font-weight: 600; }
+  .paso--ancho .codigo { margin-top: 10px; gap: 8px; }
+  .paso--ancho .codigo input { width: 48px; height: 60px; border-radius: 16px; font-size: 28px; }
+  .paso--ancho .codigo input:nth-child(3) { margin-right: 6px; }
   .paso--ancho .btn { width: auto; }
 
-  .sin { flex: 1; padding: 200px 96px 0; display: flex; flex-direction: column; align-items: flex-start; gap: 22px; }
-  .sin h1 { font: 700 48px/1 var(--cond); }
-  .sin p { font-size: 19px; color: var(--tinta-suave); margin-top: -8px; }
+  .sin { flex: 1; margin: 20px; border-radius: var(--r-caja); background: var(--papel); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; }
+  .sin .bola { width: 112px; height: 112px; margin-bottom: 8px; }
+  .sin .bola svg { width: 56px; height: 56px; }
+  .sin h1 { font-size: 34px; font-weight: 600; line-height: 1.2; }
+  .sin p { font-size: 19px; color: var(--tinta-suave); margin-bottom: 8px; }
+  .sin__acts { display: flex; gap: 10px; }
 </style>
 <script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
 </head>
@@ -192,16 +195,18 @@
 
   <!-- ===================== ERP web: sin acceso (RF-SEC-16) ===================== -->
   <div class="erp">
-    <nav class="rail" id="riel" aria-label="Módulos"></nav>
+    <nav class="riel" id="riel" aria-label="Módulos"></nav>
     <main class="sin" data-solo="sin-acceso">
+      <span class="bola bola--suave" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="21" width="28" height="21" rx="4"/><path d="M16 21V14A8 8 0 0 1 32 14V21"/></svg></span>
       <h1>Sin acceso</h1>
       <p>Si necesitas esta página, pídela al administrador.</p>
       <button class="btn btn--pri" type="button">Ir al inicio</button>
     </main>
     <main class="sin" data-solo="sin-perfil">
+      <span class="bola bola--suave" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="15" r="8"/><path d="M9 41C9 31 16 28 24 28S39 31 39 41"/></svg></span>
       <h1>Aún no tienes perfil</h1>
       <p>Pide al administrador que te asigne uno.</p>
-      <button class="btn btn--pri" type="button">Comprobar de nuevo</button>
+      <div class="sin__acts"><button class="btn btn--pri" type="button">Comprobar de nuevo</button><a class="btn btn--sec" href="?vista=login">Cerrar sesión</a></div>
     </main>
   </div>
 </div>
@@ -209,6 +214,7 @@
 <nav class="proto" aria-label="Vistas del prototipo"><b>Vistas del prototipo (CU-08, Sprint 3)</b><div id="proto-links"></div></nav>
 
 <script src="../compartido/admin.js"></script>
+<script src="../compartido/base.js"></script>
 <script>
 const VISTAS = {
   'login': { paso: 'login', titulo: 'Inicio de sesión' },
@@ -271,7 +277,7 @@ revisar();
 
 // ERP: solo los módulos del perfil (denegación por defecto, RN-23)
 $('#riel').innerHTML = VISTA === 'sin-perfil'
-  ? '<div class="rail__brand"><b>TechStore</b><span>Sin sucursal</span></div><div class="rail__who"><b>Rocío Salinas</b><span>Sin perfil</span><a class="rail__salir" href="?vista=login">Cerrar sesión</a></div>'
+  ? `${marcaRiel('Sin sucursal')}${yoRiel('Rocío Salinas, sin perfil')}`
   : riel(USUARIOS.find((x) => x.u === 'phuaman'), 'Almacenero');
 </script>
 </body>

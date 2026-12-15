@@ -12,7 +12,7 @@ const VISTAS = {
   'nuevo': { pane: 'editar', nuevo: true, paso: 'categoria', titulo: 'Crear, 1 categoría' },
   'nuevo-datos': { ...NUEVO, paso: 'datos', titulo: 'Crear, 2 datos' },
   'nuevo-variantes': { ...NUEVO, paso: 'variantes', titulo: 'Crear, 3 variantes' },
-  'nuevo-valor': { ...NUEVO, paso: 'variantes', yo: 'jramos', agrega: ['alm', '1 TB'], titulo: 'Agregar un valor que falta' },
+  'nuevo-valor': { ...NUEVO, paso: 'variantes', yo: 'jramos', dlg: 'opciones', pon: ['color', [['alm', '1 TB']], 'Blanco'], titulo: 'Agregar opciones que faltan' },
   'nuevo-precios': { ...NUEVO, paso: 'precios', titulo: 'Crear, 4 precios' },
   'nuevo-fotos': { ...NUEVO, paso: 'fotos', titulo: 'Crear, 5 fotos y garantía' },
   'nuevo-listo': { pane: 'listo', titulo: 'Producto creado' },
@@ -39,7 +39,7 @@ const VISTAS = {
   'precios-lista': { pane: 'precios', dlg: 'lista', arg: 'may', titulo: 'Ajustar una lista' },
   'categorias': { pane: 'categorias', titulo: 'Categorías' },
   'categoria-nueva': { pane: 'categorias', dlg: 'categoria', titulo: 'Crear categoría' },
-  'categoria-dato': { pane: 'categorias', cat: 'mon', agrega: ['dato', 'Resolución'], titulo: 'Agregar un dato a la categoría' },
+  'categoria-dato': { pane: 'categorias', cat: 'mon', dlg: 'dato', arg: 'Resolución', titulo: 'Agregar un dato a la categoría' },
   'marcas': { pane: 'marcas', titulo: 'Marcas' },
   'garantias': { pane: 'garantias', titulo: 'Garantías' },
   'garantia-editar': { pane: 'garantias', dlg: 'garantia', arg: 'g2', titulo: 'Cambiar una garantía' },
@@ -61,6 +61,7 @@ const puede = (a) => PS.has(a.includes('.') ? a : `catalogo.${a}`);
 const MIS_SUC = YO.asig[0][1] === '*' ? Object.keys(SUCURSALES) : YO.asig[0][1].split(' ');
 let GANA = !!cfg.gana && puede('costos');                  // ver costo y ganancia bajo cada precio
 $('#riel').innerHTML = riel(YO, CARGO, 'catalogo', PS);
+$$('[data-ico]').forEach((el) => { const s = linea(ICONOS[el.dataset.ico]); if (el.matches('.bola')) el.innerHTML = s; else el.outerHTML = s; });
 $$('[data-pide]').forEach((b) => { if (!puede(b.dataset.pide)) b.remove(); });
 const TABS = [['lista', 'Productos', 'ver'], ['precios', 'Precios', 'precios'], ['categorias', 'Categorías', 'editar'], ['marcas', 'Marcas', 'editar'], ['garantias', 'Garantías', 'garantias']].filter(([, , a]) => puede(a));
 $$('.tabs').forEach((t) => t.insertAdjacentHTML('afterbegin', TABS.map(([v, n]) => `<a href="?vista=${v}"${v === cfg.pane ? ' aria-current="page"' : ''}>${n}</a>`).join('')));
@@ -86,9 +87,6 @@ function pintarSub(el, v, k, p, pct) {
   else if (v[k] && (l.mon === 'USD' || !l.igv)) t = `${soles(enSoles(v[k], l, p.imp))}${pct ? ' con IGV' : ''}`;
   el.textContent = t; el.classList.toggle('eq--mal', mal);
 }
-// «Agregar otro» junto a un título: abre un campo en el mismo lugar. AGREGA = atributo abierto, o 'dato' en una categoría
-let [AGREGA, TEXTO] = cfg.agrega || ['', ''];
-const conAgregar = (k, t, ej) => `<div class="mas"><h3>${esc(t)}</h3>${!puede('editar') ? '' : AGREGA !== k ? `<button class="link" type="button" data-mas="${k}" aria-label="Agregar otro, ${esc(t)}">Agregar otro</button>` : `<input class="in" id="mas" type="text" maxlength="40" value="${esc(TEXTO)}" placeholder="${esc(ej)}" aria-label="Agregar a ${esc(t)}"><button class="btn btn--sec btn--sm" type="button" id="mas-ok">Agregar</button><button class="link" type="button" data-mas="">Cancelar</button><span class="error" role="alert"></span>`}</div>`;
 const togGana = () => puede('costos') ? tog('Ver costo y ganancia', GANA, 'data-gana') : '';
 
 // ---------- Lista ----------
@@ -158,7 +156,7 @@ const CUERPO = {
   categoria: () => `<div class="fichas">${HOJAS.map((c) => `<button type="button" data-hoja="${c.id}" class="ficha ico--${raizDe(c.id)}">${dibujo(c.id)}<span>${c.n}</span></button>`).join('')}</div>`,
   datos: () => `${campo('Nombre', `<input type="text" data-f="n" value="${esc(D.n)}" maxlength="120">`, 'n')}<div class="dos">${campo('Marca', selector(`<select data-f="marca">${D.marca ? '' : '<option value="">Elige</option>'}${opciones(MARS, D.marca)}</select>`), 'marca')}${campo('Categoría', selector(`<select data-f="cat">${opciones(CATS, D.cat)}</select>`))}</div>
     ${elegir('Cómo se controla cada unidad', SERIE, D.serie, 'serie')}${elegir('Impuesto', IMPUESTO, D.imp, 'imp')}`,
-  variantes: () => `<div class="ejes">${CAT[D.cat].at.map((a) => `<div>${conAgregar(a, ATRIBUTOS[a][0], `Por ejemplo, ${ATRIBUTOS[a][2] || 'grande'}`)}<div class="valores">${ATRIBUTOS[a][1].map((x) => tog(esc(x), (D.ejes[a] || []).includes(x), `data-eje="${a}" data-val="${esc(x)}"`)).join('')}</div></div>`).join('')}</div>
+  variantes: () => `<div class="ejes">${CAT[D.cat].at.map((a) => `<div><h3>${esc(ATRIBUTOS[a][0])}</h3><div class="valores">${ATRIBUTOS[a][1].map((x) => tog(esc(x), (D.ejes[a] || []).includes(x), `data-eje="${a}" data-val="${esc(x)}"`)).join('')}</div></div>`).join('')}</div>
     ${avisoDato()}<div class="grid grid--var"><div class="grid__h"><span>Variante</span><span>Código</span><span>Código de barras</span><span>Activa</span></div>${D.v.map((v, i) => `<div class="${!cfg.nuevo && !origV(v) ? 'nueva' : ''}" data-var><b>${esc(v.k) || 'Única'}</b><span><input class="in" type="text" data-v="${i}.sku" value="${esc(v.sku)}" aria-label="Código de ${esc(v.k) || 'el producto'}"><span class="error" data-e="sku${i}"></span></span><span><input class="in" type="text" inputmode="numeric" data-v="${i}.ean" value="${v.ean}" placeholder="Escanea la caja" aria-label="Código de barras de ${esc(v.k) || 'el producto'}"><span class="error" data-e="ean${i}"></span></span><input class="tog" type="checkbox" role="switch" data-va="${i}" aria-label="${esc(v.k) || 'Variante'} activa"${v.activa ? ' checked' : ''}></div>`).join('')}</div>`,
   precios: () => `${cfg.nuevo ? '' : togGana()}<div class="grid grid--pre"><div class="grid__h"><span>Variante</span>${Object.values(LISTAS).map((l) => `<span class="num-in">${l.n}, ${l.mon === 'USD' ? 'US$' : 'S/'}</span>`).join('')}</div>${D.v.map((v, i) => `<div><b>${esc(v.k) || 'Única'}${GANA && v.costo ? `<small>Costo S/ ${cifra(v.costo)}</small>` : ''}</b>${Object.entries(LISTAS).map(([k, l]) => `<span>${puede('precios') ? `<input class="in num-in" type="text" inputmode="decimal" data-v="${i}.${k}" value="${cifra(v[k] || 0)}" aria-label="${l.n}, ${esc(v.k) || 'producto'}">` : `<span class="fijo num-in">${cifra(v[k] || 0)}</span>`}<span class="eq" data-eq="${i}.${k}"></span><span class="error" data-e="${k}${i}"></span></span>`).join('')}</div>`).join('')}</div>${puede('precios') ? '' : '<p class="campo__ayuda">Los precios los cambia el Administrador.</p>'}`,
   stock: () => `<div class="grid grid--st" style="--n:${MIS_SUC.length + 1}"><div class="grid__h"><span>Variante</span>${MIS_SUC.map((s) => `<span class="num-in">${SUCURSALES[s]}</span>`).join('')}<span class="num-in">Total</span></div>${D.v.filter((v) => v.activa).map((v) => `<div data-st><b>${esc(v.k) || 'Única'}</b>${MIS_SUC.map((s) => { const n = v.st[Object.keys(SUCURSALES).indexOf(s)]; return `<span class="uni${n ? '' : ' uni--0'}">${n}</span>`; }).join('')}<span class="uni uni--t">${unidades({ v: [v] }, MIS_SUC)}</span></div>`).join('')}</div>`,
@@ -180,12 +178,12 @@ function pintarAviso() {                                   // lo que cambia al e
   $('#descartar').disabled = !n; $('#guardar').disabled = !n || Object.keys(e).length > 0 || !!cfg.conflicto;
 }
 function pintarFicha() {
-  $('#ed-n').textContent = cfg.nuevo ? 'Crear producto' : ORIG.n; $('#miga').textContent = cfg.nuevo ? 'Crear' : ORIG.n;
+  $('#ed-n').textContent = cfg.nuevo ? 'Crear producto' : ORIG.n;
   $('#ed-act').innerHTML = cfg.nuevo ? '' : `<label class="perm"><input class="tog" type="checkbox" role="switch" data-activo="${ORIG.id}"${ORIG.activo ? ' checked' : ''}><span>${ORIG.activo ? 'Activo' : 'Inactivo'}</span></label>`;
   $('#ed-acc').innerHTML = !cfg.nuevo && !ORIG.activo && !unidades(ORIG, Object.keys(SUCURSALES)) && puede('eliminar') ? '<button class="btn btn--sec btn--sm" type="button" data-abrir="eliminar">Eliminar</button>' : '';
   $('#avisos').innerHTML = cfg.conflicto ? '<div class="banner banner--falla" role="alert"><p>Jorge Ramos cambió este producto a las 10:18.</p><button class="btn btn--sec btn--sm" type="button" id="recargar">Cargar su versión</button></div>' : '';
   const i = PASOS.findIndex(([p]) => p === PARTE);
-  $('#det').innerHTML = `<h2>${cfg.nuevo ? PASOS[i][2] : PARTES[PARTE][0]}</h2>${CUERPO[PARTE]()}`;
+  $('#det').innerHTML = `<div class="det__t"><h2>${cfg.nuevo ? PASOS[i][2] : PARTES[PARTE][0]}</h2>${PARTE === 'variantes' && puede('editar') ? '<button class="btn btn--sec btn--sm" type="button" data-abrir="opciones">Agregar opciones</button>' : ''}</div>${CUERPO[PARTE]()}`;
   $('#partes').hidden = !!cfg.nuevo; $('#pasos').hidden = !cfg.nuevo;
   if (cfg.nuevo) {
     $('#pasos').innerHTML = PASOS.map(([, t], j) => `<li class="${j < i ? 'hecho' : ''}"${j === i ? ' aria-current="step"' : ''}><b>${j + 1}</b>${t}</li>`).join('');
@@ -200,7 +198,7 @@ function mover(n) {                                        // no deja avanzar co
   INTENTO = n > 0 && Object.keys(errores()).some((x) => mal.test(x));
   if (INTENTO) { pintarAviso(); $('#det [aria-invalid="true"]').focus(); return; }
   if (!PASOS[i + n]) { location.search = `?vista=${puede('precios') ? 'nuevo-listo' : 'nuevo-sin-precio'}`; return; }
-  PARTE = PASOS[i + n][0]; AGREGA = '';
+  PARTE = PASOS[i + n][0];
   if (PARTE === 'variantes') D.v.forEach((v) => { if (!v.sku) v.sku = codigo(); });
   pintarFicha();
 }
@@ -285,7 +283,7 @@ function aplicar({ k, pct, c, m, entero }) { alcance(k, c, m).forEach(([t, l]) =
 
 // ---------- Categorías, marcas y garantías ----------
 let CSEL = cfg.cat || 'cel', PIDE = new Set(CAT[CSEL].at);       // PIDE = datos encendidos, hasta tres
-const pintarPide = () => { $('#c-pide').innerHTML = `${conAgregar('dato', 'Al crear un producto se pide, hasta tres', 'Por ejemplo, talla')}<div class="togs">${Object.entries(ATRIBUTOS).map(([k, [t]]) => tog(esc(t), PIDE.has(k), `data-atr="${k}"${PIDE.size > 2 && !PIDE.has(k) ? ' disabled' : ''}`)).join('')}</div>`; };
+const pintarPide = () => { $('#c-pide').innerHTML = `<div class="mas"><h3>Al crear un producto se pide, hasta tres</h3>${puede('editar') ? '<button class="link" type="button" data-abrir="dato">Agregar otro</button>' : ''}</div><div class="togs">${Object.entries(ATRIBUTOS).map(([k, [t]]) => tog(esc(t), PIDE.has(k), `data-atr="${k}"${PIDE.size > 2 && !PIDE.has(k) ? ' disabled' : ''}`)).join('')}</div>`; };
 const cuantos = (c) => PRODUCTOS.filter((p) => enFiltro(p, c.id)).length;
 function pintarCategorias() {
   $('#arbol').innerHTML = CATEGORIAS.map((c) => `<button type="button" data-cat="${c.id}" class="${c.padre ? 'hija' : ''}"${c.id === CSEL ? ' aria-current="true"' : ''}>${ico(c.id, 'ico--s')}${c.n}<span class="cuenta">${cuantos(c)}</span></button>`).join('');
@@ -308,41 +306,65 @@ function pintarGarantias() {
 const POR_CORREGIR = FILAS_MAL.filter(([, , , precio]) => puede('precios') || !precio);
 const TOTAL = 248, LISTOS = TOTAL - POR_CORREGIR.length;
 const IMPORTAR = [null,
-  () => '<h2>Sube tu lista de Excel</h2><div class="caida"><span>Suelta aquí el archivo</span><button class="btn btn--pri" type="button" data-ir="importar-revision">Elegir archivo</button></div><button class="link" type="button">Descargar la plantilla</button>',
-  () => `<h2>${LISTOS} listos y ${POR_CORREGIR.length} por corregir</h2><div class="rep" aria-hidden="true"><i style="flex:${LISTOS}"></i><i class="mal" style="flex:${POR_CORREGIR.length}"></i></div>${puede('precios') ? '' : '<div class="banner banner--ate" role="alert"><p>Los precios del archivo no se cargarán: los pone el Administrador.</p></div>'}<section class="table t-imp" aria-label="Filas por corregir"><div class="table__row table__row--head"><span>Fila</span><span>Producto</span><span>Problema</span></div>${POR_CORREGIR.map(([f, n, p]) => `<div class="table__row" data-mal><div class="cell">${f}</div><div class="cell-main">${n}</div><div class="cell">${p}</div></div>`).join('')}</section>${puede('editar') ? tog('Actualizar los productos que ya existen', true) : ''}<div><button class="btn btn--pri" type="button" data-ir="${puede('precios') ? 'importar-listo' : 'importar-comprador-listo'}">Importar ${LISTOS} productos</button><button class="btn btn--sec" type="button" data-ir="importar">Cambiar archivo</button></div>`,
-  () => `<h2>Se importaron ${LISTOS} productos</h2>${puede('precios') ? '' : '<p>Los nuevos se podrán vender cuando el Administrador ponga el precio.</p>'}<p>Corrige las ${POR_CORREGIR.length} filas que faltan y súbelas otra vez.</p><div><button class="btn btn--pri" type="button" data-ir="lista">Ver productos</button><button class="btn btn--sec" type="button">Descargar las ${POR_CORREGIR.length} filas</button></div>`];
+  () => `<div class="vacio caida"><span class="bola bola--suave">${linea(ICONOS.recibo)}</span><h2>Sube tu lista de Excel</h2><p>Suelta aquí el archivo o búscalo en tu computadora.</p><button class="btn btn--pri" type="button" data-ir="importar-revision">Elegir archivo</button><button class="btn btn--sut" type="button">Descargar la plantilla</button></div>`,
+  () => `<div class="rev-imp"><h2>${LISTOS} listos y ${POR_CORREGIR.length} por corregir</h2><div class="rep" aria-hidden="true"><i style="flex:${LISTOS}"></i><i class="mal" style="flex:${POR_CORREGIR.length}"></i></div>${puede('precios') ? '' : '<div class="banner banner--info" role="status"><p>Los precios del archivo no se cargarán: los pone el Administrador.</p></div>'}<section class="table t-imp" aria-label="Filas por corregir"><div class="table__row table__row--head"><span>Fila</span><span>Producto</span><span>Problema</span></div>${POR_CORREGIR.map(([f, n, p]) => `<div class="table__row" data-mal><div class="cell">${f}</div><div class="cell-main">${n}</div><div class="cell">${p}</div></div>`).join('')}</section>${puede('editar') ? tog('Actualizar los productos que ya existen', true) : ''}<div class="acts"><button class="btn btn--pri" type="button" data-ir="${puede('precios') ? 'importar-listo' : 'importar-comprador-listo'}">Importar ${LISTOS} productos</button><button class="btn btn--sec" type="button" data-ir="importar">Cambiar archivo</button></div></div>`,
+  () => `<div class="vacio">${LISTO}<h2>Se importaron ${LISTOS} productos</h2>${puede('precios') ? '' : '<p>Los nuevos se podrán vender cuando el Administrador ponga el precio.</p>'}<p>Corrige las ${POR_CORREGIR.length} filas que faltan y súbelas otra vez.</p><div><button class="btn btn--pri" type="button" data-ir="lista">Ver productos</button><button class="btn btn--sec" type="button">Descargar las ${POR_CORREGIR.length} filas</button></div></div>`];
 
 // ---------- Diálogos ----------
 const DLG = {
-  desactivar: (id = 'ip15') => { const p = PRODUCTOS.find((x) => x.id === id), n = unidades(p, Object.keys(SUCURSALES)); return [caja(`Desactivar ${esc(p.n)}`, `<p>${n ? (n === 1 ? 'Queda 1 unidad y ya no se podrá vender.' : `Quedan ${n} unidades y ya no se podrán vender.`) : 'Ya no aparecerá en las ventas.'}</p>${porque('Por ejemplo, ya no llega de fábrica')}${actos('Desactivar producto', 'btn--falla')}`, 'dialog--falla'), () => { p.activo = false; repintar(); }]; },
-  eliminar: () => [caja(`Eliminar ${esc(ORIG.n)}`, `<p>Nunca se vendió ni tuvo stock, así que se puede eliminar.</p>${porque('Por ejemplo, se creó dos veces')}${actos('Eliminar producto', 'btn--falla')}`, 'dialog--falla'), () => { location.search = '?vista=lista'; }],
+  desactivar: (id = 'ip15') => { const p = PRODUCTOS.find((x) => x.id === id), n = unidades(p, Object.keys(SUCURSALES)); return [caja(`Desactivar ${esc(p.n)}`, `<p>${n ? (n === 1 ? 'Queda 1 unidad y ya no se podrá vender.' : `Quedan ${n} unidades y ya no se podrán vender.`) : 'Ya no aparecerá en las ventas.'}</p>${porque('Por ejemplo, ya no llega de fábrica')}${actos('Desactivar producto', 'btn--falla')}`), () => { p.activo = false; repintar(); }]; },
+  eliminar: () => [caja(`Eliminar ${esc(ORIG.n)}`, `<p>Nunca se vendió ni tuvo stock, así que se puede eliminar.</p>${porque('Por ejemplo, se creó dos veces')}${actos('Eliminar producto', 'btn--falla')}`), () => { location.search = '?vista=lista'; }],
   porcentaje: () => [caja('Cambiar precios por porcentaje', `${elegir('Qué hacer', { sube: 'Subir', baja: 'Bajar' }, 'baja', 'sen')}<div class="dos">${campo('Porcentaje', '<input type="text" inputmode="decimal" id="pc" value="5">')}<div class="campo"><span class="campo__label">Redondeo</span>${tog('A enteros', true, 'id="pc-ent"')}</div></div>${elegir('Lista', { pub: 'Público', may: 'Mayorista', web: 'Web', todas: 'Todas' }, 'pub', 'lis')}
     <div class="dos">${campo('Categoría', selector(`<select id="pc-cat">${opciones(TODAS_CAT, 'cel')}</select>`))}${campo('Marca', selector(`<select id="pc-mar">${opciones(TODAS_MAR, '')}</select>`))}</div><dl class="kv" id="pc-ver" aria-live="polite"></dl>${actos('Ver en la tabla')}`), () => aplicar(leerPorcentaje())],
   cambio: () => [caja('Tipo de cambio de hoy', `${campo('Soles por un dólar', `<input type="text" inputmode="decimal" id="tc" value="${cfg.sinCambio ? '' : cambioTxt(CAMBIO)}">`)}<dl class="kv"><div><dt>Ayer</dt><dd>3.738</dd></div><div><dt>20/02</dt><dd>3.745</dd></div></dl>${actos('Guardar tipo de cambio')}`), () => { const t = $('#tc').value; if (/^\d(\.\d{1,3})?$/.test(t)) { CAMBIO = Math.round(t * 1000); cfg.sinCambio = false; pintarPrecios(); } }],
   lista: (k = 'may') => { const l = LISTAS[k]; return [caja(`Lista ${l.n}`, `${elegir('Moneda', { PEN: 'Soles', USD: 'Dólares' }, l.mon, 'mon')}${tog('Los precios incluyen IGV', l.igv, 'id="l-igv"')}<p>Los montos no se convierten: revísalos después de guardar.</p>${porque('Por ejemplo, pedido de los mayoristas')}${actos('Guardar lista')}`), () => { l.mon = elegido('mon'); l.igv = $('#l-igv').checked; pintarPrecios(); }]; },
+  dato: (v = '') => [caja('Agregar dato', `${campoMas('Nombre', 'talla', v)}<p>También servirá para las demás categorías.</p>${actos('Agregar')}`), agregarDato],
+  opciones: () => [caja('Agregar opciones', `<div class="opciones" id="op"></div><p>También servirán para los demás productos.</p>${actos('Agregar')}`), agregarOpciones],
   categoria: () => [caja('Crear categoría', `${campo('Nombre', '<input type="text" value="Relojes">')}${campo('Está dentro de', selector(`<select><option>Ninguna</option>${opciones(CATS.filter(([k]) => !CAT[k].padre))}</select>`))}${actos('Crear categoría')}`)],
   marca: () => [caja('Crear marca', `${campo('Nombre', '<input type="text">')}${actos('Crear marca')}`)],
   garantia: (id, alarga) => { const g = GARANTIAS.find((x) => x.id === id) || { tienda: 12, fab: 12, alarga: true }; return [caja(id ? `Garantía de ${esc(nombreG(g))}` : 'Crear garantía', `${id ? '' : `${elegir('Para', { Producto: 'Producto', Marca: 'Marca', Categoría: 'Categoría' }, 'Marca', 'para')}${campo('Cuál', selector('<select id="g-cual"></select>'))}`}<div class="dos">${campo('Meses de tienda', `<input type="text" inputmode="numeric" id="g-t" value="${g.tienda}">`)}${campo('Meses del fabricante', `<input type="text" inputmode="numeric" id="g-f" value="${g.fab}">`)}</div>${campo('Marcar por vencer cuando falten (días)', `<input type="text" inputmode="numeric" id="g-d" value="${g.dias || 30}">`)}${tog('Se alarga si se repara', alarga ?? g.alarga, 'id="g-a"')}${id ? porque('Por ejemplo, nuevo acuerdo con la marca') : ''}<p>El cambio vale solo para ventas nuevas.</p>${actos('Guardar garantía')}`), () => { if (id) { Object.assign(g, { tienda: Math.min(Number($('#g-t').value) || 0, 60), fab: Math.min(Number($('#g-f').value) || 0, 60), dias: Math.min(Number($('#g-d').value) || 30, 365), alarga: $('#g-a').checked }); pintarGarantias(); } }]; },
 };
 const cuales = (tipo) => { if ($('#g-cual')) $('#g-cual').innerHTML = opciones(tipo === 'Marca' ? MARS : tipo === 'Producto' ? PRODUCTOS.map((p) => [p.id, p.n]) : CATS); };
-const abrir = (id, ...args) => { mostrarDialogo(...DLG[id](...args)); cuales('Marca'); verPorcentaje(); };
+function abrir(id, ...args) {
+  mostrarDialogo(...DLG[id](...args)); cuales('Marca'); verPorcentaje();
+  if (id === 'opciones') { PON = { a: CAT[D.cat].at[0], xs: [] }; pintarOpciones(); }
+  if ($('#mas')) { $('#mas').focus(); $('#dlg [data-cerrar]').addEventListener('click', () => $(`[data-abrir="${id}"]`).focus()); }
+}
 const repintar = () => { D.activo = ORIG.activo; if (cfg.pane === 'lista') pintarLista(); if (cfg.pane === 'editar') pintarFicha(); };
 
-// ---------- Agregar un valor o un dato sin salir de la pantalla ----------
-const pintarMas = () => { if (cfg.pane === 'editar') pintarFicha(); else pintarPide(); };
-function abrirMas(k) { const antes = AGREGA; AGREGA = k; TEXTO = ''; pintarMas(); (k ? $('#mas') : $(`[data-mas="${antes}"]`)).focus(); }
-function agregar() {
-  const t = $('#mas').value.trim().replace(/\s+/g, ' '), k = AGREGA, igual = (x) => norm(x) === norm(t), error = (m) => { $('.mas .error').textContent = m; $('#mas').setAttribute('aria-invalid', 'true'); $('#mas').focus(); };
-  if (!t) return error('Escribe el nombre.');
-  if (k === 'dato') {
-    if (Object.values(ATRIBUTOS).some(([n]) => igual(n))) return error('Ya está en la lista.');
-    const id = `n${Object.keys(ATRIBUTOS).length}`; ATRIBUTOS[id] = [t, []];
-    if (PIDE.size < 3) { PIDE.add(id); $('#c-guardar').disabled = false; }
-  } else {                                                 // si ya existía, solo se enciende
-    const xs = ATRIBUTOS[k][1]; if (!xs.some(igual)) xs.push(t);
-    eje(k, xs.find(igual), true);
-  }
-  abrirMas('');
+// ---------- Agregar un dato a la categoría, u opciones al producto ----------
+const campoMas = (t, ej, v = '', junto = '') => `<div class="campo"><label class="campo__label" for="mas">${esc(t)}</label><div class="junto"><input type="text" id="mas" maxlength="40" value="${esc(v)}" placeholder="Por ejemplo, ${esc(ej)}" aria-describedby="mas-mal">${junto}</div><span class="error" id="mas-mal" role="alert"></span></div>`;
+const escrito = () => $('#mas').value.trim().replace(/\s+/g, ' ');
+// Con error, el modal sigue abierto y dice qué corregir
+const malMas = (m) => { $('#dlg').hidden = false; $('#mas-mal').textContent = m; $('#mas').setAttribute('aria-invalid', 'true'); $('#mas').focus(); return false; };
+function agregarDato() {
+  const t = escrito();
+  if (!t) return malMas('Escribe el nombre.');
+  if (Object.values(ATRIBUTOS).some(([n]) => norm(n) === norm(t))) return malMas('Ya está en la lista.');
+  const id = `n${Object.keys(ATRIBUTOS).length}`; ATRIBUTOS[id] = [t, []];
+  if (PIDE.size < 3) { PIDE.add(id); $('#c-guardar').disabled = false; }
+  pintarPide(); $('[data-abrir="dato"]').focus();
+}
+// Un solo modal con una pestaña por dato. PON = pestaña abierta (a) y lo que se agregará (xs = [dato, opción])
+let PON = { a: '', xs: [] };
+function pintarOpciones(v) {
+  const at = CAT[D.cat].at, [t, , ej] = ATRIBUTOS[PON.a], solo = at.length < 2;
+  $('#op').innerHTML = `${solo ? '' : `<div class="niveles" role="tablist" aria-label="Qué agregar">${at.map((a) => `<button type="button" role="tab" data-op="${a}" aria-controls="op-campo" aria-selected="${a === PON.a}"${a === PON.a ? '' : ' tabindex="-1"'}>${esc(ATRIBUTOS[a][0])}</button>`).join('')}</div>`}
+    <div id="op-campo"${solo ? '' : ` role="tabpanel" aria-label="${esc(t)}"`}>${campoMas(solo ? t : 'Nombre', ej || 'grande', v, bola('mas', 'Sumar a la lista', 'data-suma', 'bola--suave'))}</div>
+    ${PON.xs.length ? `<ul class="puestas" aria-label="Se agregarán">${PON.xs.map(([a, x], i) => `<li><span>${esc(ATRIBUTOS[a][0])}</span> <b>${esc(x)}</b><button type="button" data-quita="${i}" aria-label="Quitar ${esc(x)}">${linea(ICONOS.cerrar)}</button></li>`).join('')}</ul>` : ''}`;
+}
+function sumar() {                                         // pasa lo escrito a la lista; si ya existía apagada, se enciende
+  const t = escrito(), a = PON.a, igual = (x) => norm(x) === norm(t), ya = (D.ejes[a] || []).find(igual);
+  if (ya) return malMas(`${ya} ya está encendido.`);
+  if (t && !PON.xs.some(([b, x]) => b === a && igual(x))) PON.xs.push([a, ATRIBUTOS[a][1].find(igual) || t]);
+  pintarOpciones(); $('#mas').focus(); return true;
+}
+function abrirPestana(a) { if (sumar()) { PON.a = a; pintarOpciones(); $('#mas').focus(); } }      // lo escrito no se pierde al cambiar
+function agregarOpciones() {
+  if (!sumar()) return;
+  if (!PON.xs.length) { malMas('Escribe el nombre.'); return; }
+  PON.xs.forEach(([a, x]) => { if (!ATRIBUTOS[a][1].includes(x)) ATRIBUTOS[a][1].push(x); eje(a, x, true); });
+  pintarFicha(); $('[data-abrir="opciones"]').focus();
 }
 
 // ---------- Eventos ----------
@@ -353,27 +375,28 @@ document.addEventListener('click', (e) => {
   const d = b.dataset;
   if (b.getAttribute('role') === 'radio') { $$('button', b.parentElement).forEach((x) => x.setAttribute('aria-checked', String(x === b))); verPorcentaje(); }
   if (d.abrir) abrir(d.abrir, d.arg);
-  else if ('mas' in d) abrirMas(d.mas);
-  else if (b.id === 'mas-ok') agregar();
+  else if (d.op) abrirPestana(d.op);
+  else if ('suma' in d) { if (!escrito()) malMas('Escribe el nombre.'); else sumar(); }
+  else if (d.quita) { PON.xs.splice(Number(d.quita), 1); pintarOpciones($('#mas').value); $('#mas').focus(); }
   else if (d.recupera) { const i = ELIMINADOS.findIndex((p) => p.id === d.recupera), [p] = ELIMINADOS.splice(i, 1); delete p.eliminado; PRODUCTOS.push(p); SEL = p.id; pintarLista(); $(`[data-p="${p.id}"]`)?.focus(); }
   else if (d.ficha) location.search = `?vista=editar&producto=${d.ficha}`;
   else if (d.pag) { pag += Number(d.pag); if (cfg.pane === 'lista') pintarLista(); else pintarPrecios(); }
   else if (b.id === 'limpiar') { $('#q').value = ''; $('#f-cat').value = ''; $('#f-mar').value = ''; pintarLista(); $('#q').focus(); }
   else if (d.hoja) { D.cat = d.hoja; D.serie = SIN_SERIE[d.hoja] || 'no'; mover(1); $('[data-f="n"]').focus(); }
   else if (d.paso) mover(Number(d.paso));
-  else if (d.parte) { PARTE = d.parte; AGREGA = ''; pintarFicha(); $(`[data-parte="${PARTE}"]`).focus(); }
+  else if (d.parte) { PARTE = d.parte; pintarFicha(); $(`[data-parte="${PARTE}"]`).focus(); }
   else if (d.serie || d.imp) { if (d.serie) D.serie = d.serie; else D.imp = d.imp; pintarAviso(); }
   else if (d.para) cuales(d.para);
   else if (d.foto) { D.fotos += Number(d.foto); pintarFicha(); }
   else if (b.id === 'descartar' || b.id === 'recargar') { D = structuredClone(ORIG); PROPIA = ORIG_G && { ...ORIG_G }; FUERA.clear(); TOMA = primeros(); VER = 0; cfg.conflicto = false; pintarFicha(); }
   else if (b.id === 'guardar') location.search = '?vista=lista';
   else if (b.id === 'p-guardar') { TODAS.forEach((t) => { t.o = { ...t.v }; }); $('#p-porque input').value = ''; pintarPrecios(); }
-  else if (d.cat) { CSEL = d.cat; PIDE = new Set(CAT[CSEL].at); AGREGA = ''; pintarCategorias(); }
+  else if (d.cat) { CSEL = d.cat; PIDE = new Set(CAT[CSEL].at); pintarCategorias(); }
   else if (b.id === 'c-guardar') { CAT[CSEL].at = [...PIDE]; b.disabled = true; }
 });
 document.addEventListener('input', (e) => {
   const t = e.target, d = t.dataset;
-  if (t.closest('#c-det') && t.id !== 'mas') $('#c-guardar').disabled = false;
+  if (t.closest('#c-det')) $('#c-guardar').disabled = false;
   if (t.id.startsWith('pc')) verPorcentaje();
   if (d.f) { D[d.f] = t.value; pintarAviso(); }
   else if (d.v) {
@@ -397,10 +420,10 @@ document.addEventListener('change', (e) => {
   else if (t.id === 'ver') { VER = Number(t.value); pintarAviso(); }
 });
 const heredar = (si) => { const { tienda, fab, alarga } = garantiaGeneral(D); PROPIA = si ? null : { tipo: 'Producto', de: D.id, tienda, fab, alarga }; };
-document.addEventListener('keydown', (e) => { if (e.target.id === 'mas' && e.key === 'Enter') agregar(); else if (e.target.id === 'mas' && e.key === 'Escape') abrirMas(''); else if (e.key === 'Enter' && e.target.matches('.fila, [data-parte]')) { const s = e.target.dataset.p; e.target.click(); if (s) $(`[data-p="${s}"]`).focus(); } });
+document.addEventListener('keydown', (e) => { if (e.target.id === 'mas' && e.key === 'Enter') { e.preventDefault(); ($('#op') && escrito() ? $('[data-suma]') : $('#dlg [data-ok]')).click(); } else if (e.target.dataset.op && /^Arrow(Left|Right)$/.test(e.key)) { const at = CAT[D.cat].at, a = at[(at.indexOf(PON.a) + (e.key === 'ArrowRight' ? 1 : at.length - 1)) % at.length]; abrirPestana(a); $(`[data-op="${PON.a}"]`).focus(); } else if (e.key === 'Escape' && !$('#dlg').hidden) $('#dlg [data-cerrar]').click(); else if (e.key === 'Enter' && e.target.matches('.fila, [data-parte]')) { const s = e.target.dataset.p; e.target.click(); if (s) $(`[data-p="${s}"]`).focus(); } });
 
 // ---------- Inicio ----------
-$$('[data-placa]').forEach((x) => { x.innerHTML = placa(x.dataset.placa); });
+const LISTO = `<span class="bola bola--suave">${linea(ICONOS.listo)}</span>`;
 const INICIO = {
   lista: () => {
     $('#f-cat').innerHTML = opciones(TODAS_CAT, cfg.cat || ''); $('#f-ina').checked = !!cfg.inactivos; $('#f-mar').innerHTML = opciones(TODAS_MAR, '');
@@ -417,14 +440,15 @@ const INICIO = {
     if (cfg.conflicto) D.n = 'iPhone 15 (caja sellada)';
     pintarFicha();
   },
-  listo: () => { const si = puede('precios'); $('#listo').innerHTML = `<h2>Samsung Galaxy A56 5G ya está en el catálogo</h2><p>${si ? 'Ya se puede vender en todas las tiendas.' : 'Se podrá vender cuando el Administrador ponga el precio.'}</p><div><button class="btn btn--pri" type="button" data-ir="nuevo">Crear otro</button><button class="btn btn--sec" type="button" data-ir="lista">Ver productos</button></div>`; },
+  listo: () => { const si = puede('precios'); $('#listo').innerHTML = `${LISTO}<h2>Samsung Galaxy A56 5G ya está en el catálogo</h2><p>${si ? 'Ya se puede vender en todas las tiendas.' : 'Se podrá vender cuando el Administrador ponga el precio.'}</p><div><button class="btn btn--pri" type="button" data-ir="nuevo">Crear otro</button><button class="btn btn--sec" type="button" data-ir="lista">Ver productos</button></div>`; },
   precios: () => {
     $('#p-cat').innerHTML = opciones(TODAS_CAT, ''); $('#p-mar').innerHTML = opciones(TODAS_MAR, ''); $('#p-gana').innerHTML = togGana();
     ['#p-cat', '#p-mar'].forEach((s) => $(s).addEventListener('input', () => { pag = 0; pintarPrecios(); }));
     if (cfg.aplica) { const [k, pct, c, m] = cfg.aplica; aplicar({ k, pct, c, m, entero: true }); } else pintarPrecios();
   },
   categorias: pintarCategorias, marcas: pintarMarcas, garantias: pintarGarantias,
-  importar: () => { $('#imp').innerHTML = IMPORTAR[cfg.paso](); $('#imp-placa').hidden = cfg.paso === 2; $('#imp-placa').innerHTML = placa(cfg.paso === 1 ? 'hoja' : 'listo'); },
+  importar: () => { $('#imp').innerHTML = IMPORTAR[cfg.paso](); },
 };
 INICIO[cfg.pane]();
 if (cfg.dlg) abrir(cfg.dlg, cfg.arg);
+if (cfg.pon) { PON = { a: cfg.pon[0], xs: cfg.pon[1] }; pintarOpciones(cfg.pon[2]); $('#mas').focus(); }

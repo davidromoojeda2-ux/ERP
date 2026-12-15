@@ -8,7 +8,7 @@
 
 **Input**: User description: "Hito H1 (docs/01 §7.3, Sprints 1 y 2, docs/03 §7): un usuario inicia sesión en la web y en la app y ve datos desde la API en staging."
 
-**Cubre**: hito H1 (`docs/01` §7.3); adelanto parcial de RF-SEC-01 (ingreso), RF-SEC-04 (cada usuario ve solo sus sucursales) y RF-SEC-16 (decide el servidor); RN-23; RNF-08, RNF-09, RNF-13, RNF-14, RNF-16, RNF-18, RNF-22, RNF-23 y RNF-24 en lo que toca a estas pantallas; ADR-001 a ADR-004, ADR-008, ADR-009, ADR-015, ADR-018 y ADR-019. El resto de CU-08 se completa en el Sprint 3. Prototipos: `web-acceso.html` y `app-acceso.html`, por aprobar; la pantalla Inicio no tiene prototipo.
+**Cubre**: hito H1 (`docs/01` §7.3); adelanto parcial de RF-SEC-01 (ingreso), RF-SEC-04 (cada usuario ve solo sus sucursales) y RF-SEC-16 (decide el servidor); RN-23; RNF-08, RNF-09, RNF-13, RNF-14, RNF-16, RNF-18, RNF-22, RNF-23 y RNF-24 en lo que toca a estas pantallas; ADR-001 a ADR-004, ADR-008, ADR-009, ADR-015, ADR-018 y ADR-019. El resto de CU-08 se completa en el Sprint 3. Prototipos: `web-acceso.html` y `app-acceso.html`, aprobados el 2026-12-15; la pantalla Inicio no tiene prototipo.
 
 **Por qué**: hoy no hay código. Este entregable prueba que la web, la app, el ingreso, el servidor y los datos funcionan juntos en un entorno real antes de construir los módulos del negocio. Si algo no encaja, se descubre en enero y no en la salida a producción.
 

@@ -16,12 +16,6 @@
   Vistas con ?vista=. Hoy = 10/06/2027.
 -->
 <style>
-  .proto { width: 412px; padding: 16px 20px 28px; font-size: 16px; color: var(--mascara-profunda); }
-  .proto a { display: inline-block; margin: 8px 14px 0 0; }
-  .screen--phone { background: var(--papel); }
-  .screen--phone .menu a { text-decoration: none; }
-  .screen--phone .menu a:not(.on) { color: inherit; }
-  .status { height: 40px; padding: 8px 26px 0; font-size: 16px; background: none; color: var(--tinta); }
   .busca { flex: none; display: flex; gap: 10px; padding: 10px 18px 0; }
   .busca .search { flex: 1; min-width: 0; padding: 0 18px; background: var(--antiestatica); }
   .busca .search input { font-size: 19px; }
@@ -29,18 +23,11 @@
   .ficha { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; padding: 18px 22px 12px; }
   .ficha h1 { font: 600 26px/1.15 var(--sans); text-align: center; }
   .ficha .anillo { width: 184px; height: 184px; margin: 14px 0 0; }
-  .anillo .mes { stroke: var(--antiestatica); stroke-width: 26; }
-  .anillo .queda { stroke: var(--q); stroke-width: 26; }
   .ficha .anillo .retrato svg { width: 84px; height: 98px; }
   .dias { margin-top: 10px; font: 600 50px/1 var(--sans); }
   .fin { display: flex; align-items: center; gap: 12px; margin-top: 10px; font-size: 19px; }
   .fin .pildora { background: var(--s); color: var(--t); }
   .datos { width: 100%; margin: 10px 0 auto; }
-  .datos div { display: flex; align-items: center; gap: 12px; min-height: 45px; border-bottom: 1px solid var(--linea); font-size: 18px; }
-  .datos div:last-child { border-bottom: 0; }
-  .datos svg { width: 24px; height: 24px; flex: none; color: var(--mascara); }
-  .datos dt { color: var(--tinta-suave); }
-  .datos dd { margin-left: auto; font-weight: 600; text-align: right; }
   .screen--phone .btn { width: 100%; flex: none; font-size: 20px; padding: 17px 20px; }
   .screen--phone .btn--sut { padding: 9px; }
   .nada { justify-content: center; gap: 12px; text-align: center; }
@@ -84,24 +71,14 @@ const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>'
 const quedan = (u) => dia(u.fin) - dia(HOY);
 const estadoDe = (u) => u.orden ? 'EN_RECLAMO' : quedan(u) < 0 ? 'VENCIDA' : quedan(u) <= 30 ? 'POR_VENCER' : 'VIGENTE';
 
-// Un arco por mes; lo que queda se pinta desde arriba
-function anilloMeses(u) {
-  const r = 97, hueco = 1.1, parte = 100 / u.meses, total = Math.max(0, quedan(u)) / (dia(u.fin) - dia(u.inicio)) * 100;
-  const arco = (clase, desde, largo) => `<circle class="${clase}" cx="112" cy="112" r="${r}" pathLength="100" stroke-dasharray="${largo.toFixed(2)} 100" transform="rotate(${(desde * 3.6 - 90).toFixed(2)} 112 112)"/>`;
-  let s = '';
-  for (let m = 0; m < u.meses; m += 1) {
-    const a = m * parte + hueco / 2, largo = parte - hueco, va = Math.min(largo, total - m * parte);
-    s += arco('mes', a, largo) + (va > 0 ? arco('queda', a, va) : '');
-  }
-  return `<div class="anillo"><svg viewBox="0 0 224 224" aria-hidden="true">${s}</svg><span class="retrato">${foto('cel')}</span></div>`;
-}
+const queda = (u) => Math.max(0, quedan(u)) / (dia(u.fin) - dia(u.inicio));
 
 function ficha(u) {
   const e = estadoDe(u), [palabra, q, s, t] = ESTADOS[e], n = quedan(u), puede = PERMISOS.includes('warranty:claim');
   const dato = (i, k, v) => `<div>${linea(ICONOS[i])}<dt>${k}</dt><dd>${v}</dd></div>`;
   const principal = { EN_RECLAMO: 'Ver orden de servicio', VENCIDA: puede && 'Hacer presupuesto' }[e] ?? (puede && 'Registrar reclamo');
   return `<main class="ficha" data-estado="${e}" style="--q:var(${q});--s:var(${s});--t:var(${t})"><h1>${u.nombre}</h1>
-    ${anilloMeses(u)}
+    ${anilloMeses('cel', u.meses, queda(u))}
     <p class="dias">${n < 0 ? 'Hace ' : ''}${Math.abs(n)} ${Math.abs(n) === 1 ? 'día' : 'días'}</p>
     <p class="fin"><span class="pildora">${palabra}</span>${n < 0 ? 'El' : 'Hasta el'} ${fecha(u.fin)}</p>
     <dl class="datos">${dato('persona', 'Cliente', u.cliente)}${dato('vender', 'Vendido', fecha(u.inicio))}${dato('recibo', 'Boleta', u.boleta)}${dato('inventario', 'Proveedor', `${u.prov[0]}, ${fecha(u.prov[1])}`)}${dato('servicio', 'Reclamos', u.orden || 'Ninguno')}</dl>
@@ -109,8 +86,6 @@ function ficha(u) {
     ${n >= 0 && !u.orden ? '<button class="btn btn--sut" type="button">Enviar constancia</button>' : ''}</main>`;
 }
 
-ICONOS.recibo = '<path d="M11 6H37V42L30.500 37L24 42L17.500 37L11 42Z"/><path d="M18 16H30M18 25H30"/>';
-ICONOS.escanear = '<path d="M6 15V7H14M34 7H42V15M42 33V41H34M14 41H6V33M15 16V32M21 16V32M27 16V32M33 16V32"/>';
 const u = UNIDADES[VISTA], buscado = new URLSearchParams(location.search).get('q') || '352104 11 999999 9';
 $('.screen').dataset.vista = VISTA;
 $('.screen').innerHTML = `<div class="status"><span>16:20</span><span>Wi-Fi 64 %</span></div>

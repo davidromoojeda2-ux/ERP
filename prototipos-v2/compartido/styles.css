@@ -1,5 +1,5 @@
 /* TechStore v2 — tokens y componentes (ver docs/04-direccion-visual-v2.md) */
-@import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&display=swap');
 
 :root {
   --mascara: #1E4D3B;
@@ -34,7 +34,6 @@
   --canal-tik: #1A2421;
 
   --sans: 'Barlow', system-ui, sans-serif;
-  --cond: 'Barlow Semi Condensed', 'Barlow', sans-serif;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -46,98 +45,30 @@ body { font-family: var(--sans); color: var(--tinta); font-size: 16px; line-heig
 .screen--tablet { width: 1280px; height: 800px; display: flex; flex-direction: column; }
 .screen--phone { width: 412px; height: 915px; display: flex; flex-direction: column; }
 
-.cond { font-family: var(--cond); }
 .muted { color: var(--tinta-suave); }
-.num { font-family: var(--cond); font-variant-numeric: tabular-nums; }
-
-/* Riel lateral */
-.rail { width: 216px; flex: none; background: var(--mascara); color: var(--papel); display: flex; flex-direction: column; padding: 24px 0; }
-.rail__brand { padding: 0 20px 28px; }
-.rail__brand b { display: block; font-family: var(--cond); font-weight: 700; font-size: 26px; line-height: 1.1; }
-.rail__brand span { font-size: 13px; color: var(--rail-texto); }
-.rail__item { display: flex; align-items: center; gap: 14px; padding: 9px 12px 9px 0; font-size: 15px; color: var(--rail-texto); }
-.rail__item::before { content: ''; width: 4px; height: 22px; background: transparent; }
-.rail__item--on { color: var(--papel); font-weight: 600; }
-.rail__item--on::before { background: var(--etiqueta); }
-.rail__who { margin-top: auto; padding: 0 20px; }
-.rail__who b { display: block; font-weight: 600; font-size: 15px; }
-.rail__who span { font-size: 13px; color: var(--rail-texto); }
+.num { font-variant-numeric: tabular-nums; }
 
 /* Botones */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: 600 16px/1.2 var(--sans); padding: 11px 18px; border-radius: 8px; border: 1.5px solid transparent; white-space: nowrap; }
 .btn--pri { background: var(--mascara); color: var(--papel); }
 .btn--sec { background: var(--papel); color: var(--tinta); border-color: var(--tinta); }
-.btn--ate { background: var(--etiqueta); color: var(--mascara-profunda); }
 .btn--sut { background: transparent; color: var(--mascara); }
 .btn--block { width: 100%; }
-.btn--xl { font-size: 20px; padding: 16px 20px; }
 
 /* Estados impresos */
-.estado { display: inline-block; font: 600 13px/1 var(--cond); padding: 5px 8px; border-radius: 2px; white-space: nowrap; }
-.estado--vigente, .estado--pagado { background: var(--mascara-suave); color: var(--mascara); }
-.estado--porvencer, .estado--contingencia { background: var(--etiqueta); color: var(--mascara-profunda); }
+.estado { display: inline-block; font: 600 13px/1 var(--sans); padding: 5px 8px; border-radius: 2px; white-space: nowrap; }
+.estado--vigente { background: var(--mascara-suave); color: var(--mascara); }
+.estado--porvencer { background: var(--etiqueta); color: var(--mascara-profunda); }
 .estado--vencida { background: var(--falla-suave); color: var(--falla); }
 .estado--reclamo { background: var(--cobalto-suave); color: var(--cobalto); }
 .estado--anulada { background: var(--anulada); color: var(--tinta-suave); }
 
-/* Campo de escaneo: siempre el control más grande */
-.scan { display: flex; align-items: center; gap: 12px; background: var(--papel); border: 2px solid var(--tinta); border-radius: 8px; padding: 8px 8px 8px 16px; }
-.scan svg { flex: none; }
-.scan__text { flex: 1; font-size: 17px; color: var(--tinta-suave); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.scan__text--value { color: var(--tinta); font-family: var(--cond); font-weight: 600; font-size: 20px; }
-.scan__state { flex: none; background: var(--etiqueta); color: var(--mascara-profunda); font: 600 14px/1 var(--cond); padding: 8px 10px; border-radius: 6px; }
-.scan--xl { padding: 12px 12px 12px 20px; }
-.scan--xl .scan__text { font-size: 20px; }
-
-/* Regla de garantía: el elemento memorable (12 meses, aguja en hoy) */
-.ruler { position: relative; height: 18px; }
-.ruler__track { position: absolute; left: 0; right: 0; bottom: 2px; height: 6px; background: var(--antiestatica); }
-.ruler__fill { position: absolute; left: 0; bottom: 2px; height: 6px; }
-.ruler__tick { position: absolute; bottom: 2px; width: 1px; height: 6px; background: var(--tinta-suave); opacity: .5; }
-.ruler__tick--q { height: 16px; opacity: .9; }
-.ruler__needle { position: absolute; top: 0; bottom: 0; width: 3px; background: var(--tinta); }
-.ruler--vigente .ruler__fill { background: var(--mascara); }
+/* Regla de garantía: 12 meses. Pintado lo que queda; se vacía como una batería, igual que el anillo */
+.ruler { position: relative; height: 12px; overflow: hidden; border-radius: 6px; }
+.ruler__track { position: absolute; inset: 0; background: var(--antiestatica); }
+.ruler__fill { position: absolute; inset: 0 auto 0 0; background: var(--mascara); }
+.ruler__tick { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--papel); }
+.table__row--sel .ruler__track { background: var(--papel); }
+.table__row--sel .ruler__tick { background: var(--antiestatica); }
 .ruler--porvencer .ruler__fill { background: var(--etiqueta); }
-.ruler--vencida .ruler__fill { background: var(--falla); }
 .ruler--reclamo .ruler__fill { background: var(--cobalto); }
-.ruler--anulada .ruler__needle { display: none; }
-.ruler--ontag { height: 30px; }
-.ruler--ontag .ruler__track { background: var(--etiqueta-suave); height: 8px; }
-.ruler--ontag .ruler__fill { background: var(--mascara-profunda); height: 8px; }
-.ruler--ontag .ruler__tick { background: var(--mascara-profunda); height: 8px; }
-.ruler--ontag .ruler__tick--q { height: 26px; }
-.ruler--ontag .ruler__needle { background: var(--falla); }
-
-/* Etiqueta amarilla de garantía */
-.tag { background: var(--etiqueta); color: var(--mascara-profunda); border-radius: 2px; padding: 20px 22px 0; }
-.tag__head { display: flex; align-items: center; gap: 10px; }
-.tag__hole { width: 14px; height: 14px; border-radius: 50%; background: var(--antiestatica); border: 1.5px solid var(--mascara-profunda); flex: none; }
-.tag__name { font: 600 18px/1.2 var(--cond); }
-.tag__id { font: 500 15px/1.3 var(--cond); margin: 4px 0 8px 24px; }
-.tag__big { display: flex; align-items: baseline; gap: 10px; }
-.tag__big b { font: 700 96px/0.95 var(--cond); }
-.tag__big span { font: 600 22px/1.1 var(--cond); }
-.tag__due { font-weight: 500; margin: 6px 0 14px; }
-.tag__scale { display: flex; justify-content: space-between; font-size: 12px; font-weight: 500; margin: 6px 0 14px; }
-.tag__kv { display: flex; justify-content: space-between; font-size: 14px; padding: 3px 0; }
-.tag__kv b { font-weight: 600; }
-.tag__perf { border-top: 1.5px dashed var(--mascara-profunda); margin: 14px -22px 0; }
-.tag__stub { padding: 12px 0 18px; }
-.tag__stub small { display: block; font-size: 13px; font-weight: 500; }
-.tag__stub b { font-size: 15px; font-weight: 600; }
-
-/* Tablas */
-.table { background: var(--papel); }
-.table__row { display: grid; align-items: center; column-gap: 20px; padding: 12px 24px 12px 36px; border-bottom: 1px solid var(--borde); }
-.table__row--head { padding-top: 10px; padding-bottom: 10px; font-size: 13px; font-weight: 500; color: var(--tinta-suave); }
-.table__row--sel { background: var(--etiqueta-suave); box-shadow: inset 4px 0 0 var(--etiqueta); }
-.cell-main { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cell-sub { font: 500 14px/1.3 var(--cond); color: var(--tinta-suave); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cell { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-/* Barras superiores de la app */
-.topbar { display: flex; align-items: center; gap: 16px; background: var(--mascara); color: var(--papel); padding: 12px 24px; }
-.topbar__title b { display: block; font: 700 20px/1.15 var(--cond); }
-.topbar__title span { font-size: 13px; color: var(--rail-texto); }
-.conn { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--papel); }
-.conn i { width: 9px; height: 9px; border-radius: 50%; background: #7FD3A4; }

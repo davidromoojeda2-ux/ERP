@@ -36,7 +36,6 @@
   const pantalla = $('.screen');
   pantalla.dataset.vista = VISTA;
   const url = (v, mas = '') => `?vista=${v}&yo=${S.yo}${mas}`;
-  const MODULOS_WEB = [['inicio', 'Inicio'], ['inventario', 'Inventario', url('stock')], ['vender', 'Ventas y caja'], ['garantias', 'Garantías', 'web-garantias.html'], ['servicio', 'Servicio técnico', 'web-servicio.html'], ['reportes', 'Reportes']];
 
   const deMiTienda = (...ts) => !yo.t || ts.includes(yo.t);
   const traslados = () => TRASLADOS.filter((t) => deMiTienda(t.de, t.a));
