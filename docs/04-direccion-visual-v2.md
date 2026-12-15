@@ -71,7 +71,7 @@ El 2026-12-15, a pedido del negocio, pasaron a estas formas **todas** las pantal
 4. **Nada importante se esconde por ahorrar letras:** modelo exacto, precio, plazo y estado se quedan.
 5. **Letra:** Barlow en un solo ancho, de 15 px como mínimo.
 6. **Conversación:** cliente en blanco a la izquierda; vendedor en verde y bot en verde suave a la derecha, con su nombre. Sin caras.
-7. **Crear o agregar algo corto abre un modal:** el título dice qué se agrega, lleva uno o pocos campos, el botón de la acción y «Cancelar», y si algo falta lo dice sin cerrarse. Nunca se abre un campo en medio de la página. Lo largo, como crear un producto, va paso a paso en su propia pantalla.
+7. **Crear o agregar algo corto abre un modal:** el título dice qué se agrega, lleva uno o pocos campos, el botón de la acción y «Cancelar», y si algo falta lo dice sin cerrarse. Nunca se abre un campo en medio de la página. Si se puede agregar a varios grupos, como almacenamiento, color y memoria, es un solo modal con una pestaña por grupo, y lo escrito se conserva al cambiar de pestaña. Lo largo, como crear un producto, va paso a paso en su propia pantalla.
 
 Plantillas para una pantalla nueva:
 
