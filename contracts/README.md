@@ -11,7 +11,7 @@ Contrato primero (constitución II, `CLAUDE.md`): toda operación HTTP o evento 
 ## Reglas
 - Solo el agente `contract-designer` edita esta carpeta, con la skill `/endpoint`.
 - Escrituras reintentables con `Idempotency-Key`; errores `application/problem+json` con `code` estable; montos como string decimal; fechas ISO 8601; paginación por cursor.
-- Lint con Spectral (`.spectral.yaml`) y ejemplos validados antes del PR: `npm test` en [`tools/mocks`](../tools/mocks/README.md).
+- Lint con Spectral (`.spectral.yaml`) y ejemplos validados antes del PR: `pnpm test` en [`tools/mocks`](../tools/mocks/README.md).
 - Cada ejemplo va dentro del YAML, que la web y la app copian solo, y en `examples/`; las pruebas comprueban que sean iguales.
 - Un cambio incompatible necesita la aprobación del `arquitecto` y avisa a quién afecta (web, app, integraciones).
 - Todo cambio sube `info.version` del YAML. La web y la app guardan en `contrato/` una copia sin editar de la versión que usan (ADR-019).

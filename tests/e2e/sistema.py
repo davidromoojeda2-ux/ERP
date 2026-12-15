@@ -109,7 +109,7 @@ def servidor(keycloak, carpeta):
 
 
 def web(puerto_servidor, carpeta):
-    assert (WEB / "node_modules").is_dir(), "Ejecuta `npm ci` en web/"
+    assert (WEB / "node_modules").is_dir(), "Ejecuta `pnpm install --frozen-lockfile` en web/"
     # El mismo proxy del repositorio; solo cambia el puerto del servidor
     original = (WEB / "proxy.conf.json").read_text(encoding="utf-8")
     assert "http://localhost:8080" in original

@@ -1,0 +1,3 @@
+# Ninguna dependencia ejecuta scripts al instalarse
+allowBuilds:
+  '@scarf/scarf': false
