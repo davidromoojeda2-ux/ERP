@@ -69,9 +69,6 @@ def fuera_de_lugar() -> list[str]:
 PANTALLAS = {
     "web-garantias.html": (1440, 900),
     "web-servicio.html": (1440, 900),
-    "pos-venta-voz.html": (1280, 800),
-    "pos-contingencia.html": (1280, 800),
-    "pos-quien-vendio.html": (1280, 800),
     "app-pin.html": (412, 915),
     "app-proyecciones.html": (412, 915),
     "app-comisiones.html": (412, 915),
@@ -132,8 +129,6 @@ VISTAS_ACCESO = {
     "app-acceso.html": ((412, 915), (
         "registrar", "registrar-error", "por-aprobar", "inicio", "login", "crear-pin", "crear-pin-error",
         "pin-bloqueado", "mi-cuenta", "sin-acceso")),
-    "pos-autorizacion.html": ((1280, 800), (
-        "autorizar", "pin-incorrecto", "limite-insuficiente", "autorizado", "contingencia")),
 }
 PANTALLAS.update({f"{a}?vista={v}": tam for a, (tam, vistas) in VISTAS_ACCESO.items() for v in vistas})
 
@@ -201,7 +196,6 @@ JS_DESBORDES = """
   for (const el of document.querySelectorAll('.screen *')) {
     const r = el.getBoundingClientRect();
     if (!r.width || !r.height) continue;
-    if (el.closest('.ticket__teeth')) continue;
     if (r.right > s.right + 1 || r.bottom > s.bottom + 1 || r.left < s.left - 1) {
       out.push(`${el.tagName.toLowerCase()}.${[...el.classList].join('.')} (${Math.round(r.right)}x${Math.round(r.bottom)})`);
     }
@@ -311,32 +305,6 @@ def verificar_inventario(page, fallas):
         page.click("[data-pedir]")
         espera(page.locator("[data-est=SOLICITADA] .tras").count() == 2, "el pedido no aparece")
         page.goto(url)
-
-
-def verificar_ticket(page, fallas):
-    if page.locator(".ticket").count() == 0:
-        return
-    lineas = sum(soles(t) for t in page.locator(".ticket .line__amt").all_inner_texts())
-    total = soles(page.locator(".ticket__total b").inner_text())
-    gravada, igv = (soles(t) for t in page.locator(".ticket__sums div span:last-child").all_inner_texts())
-    if abs(lineas - total) > 0.01:
-        fallas.append(f"ticket: la suma de líneas S/ {lineas:.2f} no es el total S/ {total:.2f}")
-    if abs(gravada + igv - total) > 0.01:
-        fallas.append(f"ticket: gravada + IGV = {gravada + igv:.2f}, total {total:.2f}")
-    if abs(round(total / 1.18, 2) - gravada) > 0.01:
-        fallas.append(f"ticket: la base gravada debería ser {total / 1.18:.2f} (IGV 18 %)")
-    cobrar = page.locator(".pay__go").inner_text()
-    if "S/" in cobrar and abs(soles(cobrar) - total) > 0.01:
-        fallas.append(f"botón Cobrar ({cobrar}) no coincide con el total")
-
-
-def verificar_reparto(page, fallas):
-    """La venta compartida reparte el 100 % entre sus vendedores."""
-    if page.locator(".split").count() == 0:
-        return
-    pcts = [soles(t) for t in page.locator(".split__pct").all_inner_texts()]
-    if abs(sum(pcts) - 100) > 0.01:
-        fallas.append(f"reparto de vendedores suma {sum(pcts)} %, se espera 100 %")
 
 
 def verificar_comision(page, fallas):
@@ -467,7 +435,7 @@ def verificar_acceso(page, fallas):
         if vista in ("sin-acceso", "sin-perfil"):
             if page.locator(".screen .table:visible").count():
                 fallas.append("la pantalla sin acceso muestra datos (RF-SEC-16)")
-            menu = page.locator("#riel .rail__item").all_inner_texts()
+            menu = page.locator("#riel [data-nombre]:not(.riel__marca, .riel__yo)").evaluate_all("(xs) => xs.map((x) => x.dataset.nombre)")
             esperado = ["Inicio", "Inventario", "Compras"] if vista == "sin-acceso" else []
             if menu != esperado:
                 fallas.append(f"menú {menu}, se espera {esperado} (RN-23)")
@@ -482,12 +450,6 @@ def verificar_acceso(page, fallas):
         verificar_mi_cuenta(page, vista, fallas)
     if vista == "cuenta" and page.locator("#codigo").is_enabled():
         fallas.append("se puede apagar el código del celular que el perfil exige (RF-SEC-02)")
-    if archivo == "pos-autorizacion.html":
-        pct, limite = (int(page.locator(".screen").get_attribute(a)) for a in ("data-pct", "data-limite"))
-        if page.locator(".pinpad .key").count() and pct > limite:
-            fallas.append(f"pide PIN a quien solo autoriza {limite} % para un descuento de {pct} % (RF-SEC-05)")
-        if page.locator(".pay__go").is_enabled() != (vista == "autorizado"):
-            fallas.append("Cobrar debe habilitarse solo con el descuento autorizado (CU-09)")
 
 
 def verificar_editor_perfil(page, vista, fallas):
@@ -850,7 +812,7 @@ def verificar_leads(page, fallas):
     if vista != parse_qs(urlsplit(page.url).query)["vista"][0]:
         fallas.append(f"se abrió la vista {vista}")
     fallas += [f"contenido cortado en {c}" for c in page.evaluate(
-        """() => [...document.querySelectorAll('.screen .side, .screen .table, .screen .charla, .screen .nada, .screen .sub, .screen .dijo, .screen .datos dd, .screen .tiempos, .screen .captura, .screen h1')]
+        """() => [...document.querySelectorAll('.screen .side, .screen .panel, .screen .table, .screen .charla, .screen .nada, .screen .sub, .screen .dijo, .screen .datos dd, .screen .tiempos, .screen .captura, .screen h1')]
         .filter((el) => el.offsetParent && (el.scrollHeight > el.clientHeight + 2 || el.scrollWidth > el.clientWidth + 1)).map((el) => `${el.className}: ${el.textContent.trim().slice(0, 40)}`)""")]
     chicos = page.evaluate("""() => [...document.querySelectorAll('.main *, #dlg *')].filter((el) => el.offsetParent && !el.closest('.sr')
         && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(el).fontSize) < 15)
@@ -1494,8 +1456,6 @@ def main() -> int:
             verificar_regla(page, fallas)
             verificar_garantia_app(page, fallas)
             verificar_inventario(page, fallas)
-            verificar_ticket(page, fallas)
-            verificar_reparto(page, fallas)
             verificar_comision(page, fallas)
             verificar_campanas(page, fallas)
             verificar_stock(page, fallas)

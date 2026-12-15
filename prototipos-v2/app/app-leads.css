@@ -57,7 +57,6 @@
 .screen--phone .charla { padding: 14px 18px; gap: 10px; background: var(--antiestatica); }
 .charla .link { align-self: center; flex: none; min-height: 44px; padding: 0 12px; font-size: 17px; text-decoration: none; }
 .charla .linea { max-width: 86%; }
-.charla .cara { display: none; }                            /* el lado y el nombre ya dicen quién habla */
 .charla .m { border-radius: 24px 24px 24px 6px; background: var(--papel); padding: 13px 18px 11px; }
 .charla .m:not(.m--e) { font-size: 20px; }
 .charla .m--b, .charla .m--v { border-radius: 24px 24px 6px 24px; }

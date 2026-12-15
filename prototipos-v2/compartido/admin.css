@@ -20,7 +20,6 @@ button { cursor: pointer; }
 @media (prefers-reduced-motion: no-preference) { .tog::before { transition: transform .12s ease-out; } }
 .perm { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; padding: 0 12px; border-bottom: 1px solid var(--linea); font-size: 17px; cursor: pointer; }
 .perm small { display: block; font-size: 15px; color: var(--tinta-suave); }
-.perm--fija { cursor: default; }
 .gana, .pierde { border-radius: 16px; border-color: transparent; }
 .gana { background: var(--etiqueta); }
 .pierde { background: var(--falla-suave); }

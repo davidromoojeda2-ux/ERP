@@ -1,7 +1,6 @@
 /* Formas suaves (docs/04, «Formas suaves»). Va después de styles.css, admin.css, catalogo.css y leads.css, y antes de los estilos de la pantalla.
    Blanco y gris separan; una caja solo para lo más importante; el amarillo es solo para lo urgente. Colores: los de styles.css. */
 :root {
-  --cond: var(--sans);                /* una sola letra: Barlow */
   --r-caja: 28px;                     /* tarjetas y hojas */
   --r-icono: 18px;                    /* dibujos y fotos */
   --r-pildora: 999px;                 /* botones, etiquetas y campos de escribir */
