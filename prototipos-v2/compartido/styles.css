@@ -89,51 +89,15 @@ body { font-family: var(--sans); color: var(--tinta); font-size: 16px; line-heig
 .scan--xl { padding: 12px 12px 12px 20px; }
 .scan--xl .scan__text { font-size: 20px; }
 
-/* Regla de garantía: el elemento memorable (12 meses, aguja en hoy) */
-.ruler { position: relative; height: 18px; }
-.ruler__track { position: absolute; left: 0; right: 0; bottom: 2px; height: 6px; background: var(--antiestatica); }
-.ruler__fill { position: absolute; left: 0; bottom: 2px; height: 6px; }
-.ruler__tick { position: absolute; bottom: 2px; width: 1px; height: 6px; background: var(--tinta-suave); opacity: .5; }
-.ruler__tick--q { height: 16px; opacity: .9; }
-.ruler__needle { position: absolute; top: 0; bottom: 0; width: 3px; background: var(--tinta); }
-.ruler--vigente .ruler__fill { background: var(--mascara); }
+/* Regla de garantía: 12 meses. Pintado lo que queda; se vacía como una batería, igual que el anillo */
+.ruler { position: relative; height: 12px; overflow: hidden; border-radius: 6px; }
+.ruler__track { position: absolute; inset: 0; background: var(--antiestatica); }
+.ruler__fill { position: absolute; inset: 0 auto 0 0; background: var(--mascara); }
+.ruler__tick { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--papel); }
+.table__row--sel .ruler__track { background: var(--papel); }
+.table__row--sel .ruler__tick { background: var(--antiestatica); }
 .ruler--porvencer .ruler__fill { background: var(--etiqueta); }
-.ruler--vencida .ruler__fill { background: var(--falla); }
 .ruler--reclamo .ruler__fill { background: var(--cobalto); }
-.ruler--anulada .ruler__needle { display: none; }
-.ruler--ontag { height: 30px; }
-.ruler--ontag .ruler__track { background: var(--etiqueta-suave); height: 8px; }
-.ruler--ontag .ruler__fill { background: var(--mascara-profunda); height: 8px; }
-.ruler--ontag .ruler__tick { background: var(--mascara-profunda); height: 8px; }
-.ruler--ontag .ruler__tick--q { height: 26px; }
-.ruler--ontag .ruler__needle { background: var(--falla); }
-
-/* Etiqueta amarilla de garantía */
-.tag { background: var(--etiqueta); color: var(--mascara-profunda); border-radius: 2px; padding: 20px 22px 0; }
-.tag__head { display: flex; align-items: center; gap: 10px; }
-.tag__hole { width: 14px; height: 14px; border-radius: 50%; background: var(--antiestatica); border: 1.5px solid var(--mascara-profunda); flex: none; }
-.tag__name { font: 600 18px/1.2 var(--cond); }
-.tag__id { font: 500 15px/1.3 var(--cond); margin: 4px 0 8px 24px; }
-.tag__big { display: flex; align-items: baseline; gap: 10px; }
-.tag__big b { font: 700 96px/0.95 var(--cond); }
-.tag__big span { font: 600 22px/1.1 var(--cond); }
-.tag__due { font-weight: 500; margin: 6px 0 14px; }
-.tag__scale { display: flex; justify-content: space-between; font-size: 12px; font-weight: 500; margin: 6px 0 14px; }
-.tag__kv { display: flex; justify-content: space-between; font-size: 14px; padding: 3px 0; }
-.tag__kv b { font-weight: 600; }
-.tag__perf { border-top: 1.5px dashed var(--mascara-profunda); margin: 14px -22px 0; }
-.tag__stub { padding: 12px 0 18px; }
-.tag__stub small { display: block; font-size: 13px; font-weight: 500; }
-.tag__stub b { font-size: 15px; font-weight: 600; }
-
-/* Tablas */
-.table { background: var(--papel); }
-.table__row { display: grid; align-items: center; column-gap: 20px; padding: 12px 24px 12px 36px; border-bottom: 1px solid var(--borde); }
-.table__row--head { padding-top: 10px; padding-bottom: 10px; font-size: 13px; font-weight: 500; color: var(--tinta-suave); }
-.table__row--sel { background: var(--etiqueta-suave); box-shadow: inset 4px 0 0 var(--etiqueta); }
-.cell-main { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cell-sub { font: 500 14px/1.3 var(--cond); color: var(--tinta-suave); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cell { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* Barras superiores de la app */
 .topbar { display: flex; align-items: center; gap: 16px; background: var(--mascara); color: var(--papel); padding: 12px 24px; }

@@ -6,6 +6,7 @@
 <title>Web, Usuarios y dispositivos (v2)</title>
 <link rel="stylesheet" href="../compartido/styles.css">
 <link rel="stylesheet" href="../compartido/admin.css">
+<link rel="stylesheet" href="../compartido/base.css">
 <!--
   Prototipo de CU-08 y CU-19 (RF-SEC-01, 02, 04, 07, 09, 11 y 16), Sprint 3. Administración › Usuarios y Dispositivos.
   Un usuario suma los permisos de todos sus perfiles; cada perfil vale en las sucursales que se le marcan.
@@ -16,30 +17,32 @@
 -->
 <style>
   .screen[data-pane="usuarios"] .pane--usuarios, .screen[data-pane="dispositivos"] .pane--dispositivos { display: flex; }
-  .head .sel { width: 220px; flex: none; }
+  .head .search { flex: 0 1 330px; margin-left: auto; }
+  .head .sel { width: 236px; flex: none; }
   .t-us .table__row { grid-template-columns: 160px minmax(0, 1fr) 186px 134px; }
   .t-di .table__row { grid-template-columns: minmax(0, 1fr) 150px 150px 134px; }
   .ficha__t { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   .asig { display: flex; flex-direction: column; }
-  .asig > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--antiestatica); }
+  .asig > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--linea); }
+  .asig > div:last-child { border-bottom: 0; }
   .asig b { display: block; font-size: 17px; font-weight: 600; }
   .asig span { color: var(--tinta-suave); }
   .ses { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
   .acts2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .acts2 .btn { white-space: normal; padding: 10px 8px; }
-  .secreto--codigo b { font-size: 56px; }
+  .acts2 .btn { padding: 10px 8px; }
+  .secreto--codigo b { font-size: 52px; }
   .side .secreto { justify-content: center; }
 </style>
 <script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
 </head>
 <body>
 <div class="screen screen--web">
-  <nav class="rail" id="riel" aria-label="Módulos"></nav>
+  <nav class="riel" id="riel" aria-label="Módulos"></nav>
 
   <main class="main">
     <section class="pane pane--usuarios" aria-label="Usuarios">
       <header class="head"><h1>Usuarios</h1>
-        <label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--tinta)" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="sr">Buscar usuario</span><input id="q" type="search" placeholder="Busca un nombre o un perfil" autocomplete="off"></label>
+        <label class="search"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><circle cx="21" cy="21" r="13"/><path d="M31 31L41 41"/></svg><span class="sr">Buscar usuario</span><input id="q" type="search" placeholder="Busca un nombre o un perfil" autocomplete="off"></label>
         <label class="sel"><span class="sr">Sucursal</span><select id="suc"><option value="">Todas las sucursales</option><option value="CEN">Centro</option><option value="MIR">Miraflores</option><option value="SIS">San Isidro</option></select></label>
         <button class="btn btn--pri" type="button" data-abrir="nuevo">Crear usuario</button>
       </header>
@@ -72,6 +75,7 @@
 <nav class="proto" aria-label="Vistas del prototipo"><b>Vistas del prototipo (CU-08 y CU-19, Sprint 3)</b><div id="proto-links"></div></nav>
 
 <script src="../compartido/admin.js"></script>
+<script src="../compartido/base.js"></script>
 <script>
 const VISTAS = {
   'usuarios': { pane: 'usuarios', sel: 'jramos', titulo: 'Usuarios' },
@@ -158,12 +162,12 @@ const DLG = {
     <div id="as-efecto"></div>${motivo('Por ejemplo, cubre unas vacaciones', cfg.dlg === 'asignar' ? 'Cubre las vacaciones de marzo' : '')}${actos('Guardar perfiles')}`),
   celular: () => caja(`${nombre()} cambió de celular`, `<div class="banner banner--ate"><p>Confirma en persona o por videollamada que es ${persona().n}.</p></div><p>Se cerrarán sus sesiones y conectará su nuevo celular al entrar.</p>${motivo('Por ejemplo, perdió su celular')}${actos('Quitar celular anterior')}`),
   historial: () => { const xs = HISTORIAL.filter((h) => h.o === persona().n); return caja(`Historial de ${persona().n}`, `${xs.length ? historial(xs) : '<p>Sus perfiles no han cambiado.</p>'}<div class="dialog__acts"><button class="btn btn--sec" type="button" data-cerrar>Cerrar</button></div>`); },
-  baja: () => caja(`Dar de baja a ${persona().n}`, `<p>Ya no podrá entrar ni usar su PIN; su historial se conserva.</p>${motivo('Por ejemplo, dejó la empresa')}${actos('Dar de baja', 'btn--falla')}`, 'dialog--falla'),
+  baja: () => caja(`Dar de baja a ${persona().n}`, `<p>Ya no podrá entrar ni usar su PIN; su historial se conserva.</p>${motivo('Por ejemplo, dejó la empresa')}${actos('Dar de baja', 'btn--falla')}`),
   equipo: () => caja('Registrar equipo', `<label class="campo"><span class="campo__label">Sucursal</span><span class="sel"><select><option>Centro</option><option>Miraflores</option><option selected>San Isidro</option></select></span></label>
     <label class="campo"><span class="campo__label">Para qué se usará</span><span class="sel"><select><option selected>Caja</option><option>Depósito</option><option>Celular de una persona</option></select></span></label>
     <label class="campo"><span class="campo__label">Nombre</span><input type="text" value="Caja 2"></label>${actos('Generar código')}`),
   codigo: () => caja('Código para Caja 2 de San Isidro', `<p>Escríbelo en la app del equipo; sirve una sola vez.</p><div class="secreto secreto--codigo"><b>K7M4 92QX</b><button class="btn btn--sec btn--sm" type="button">Copiar</button></div><div>${reglaTiempo(15, 2, 5)}<div class="tiempo__pie"><span>Vence a las 10:33</span><span>15 min</span></div></div><div class="dialog__acts"><button class="btn btn--pri" type="button" data-cerrar>Listo</button><button class="btn btn--sec" type="button" data-cerrar>Anular código</button></div>`),
-  quitar: () => { const d = equipo(); return caja(`Quitar ${d.uso} de ${SUCURSALES[d.s]}`, `${d.lejos ? `<div class="banner banner--ate" data-ventas><p>Si vendió sin internet desde el ${d.ult.replace(' ', ' a las ')}, esas ventas se perderán.</p></div>` : ''}<p>El equipo borrará sus datos y dejará de funcionar.</p>${motivo('Por ejemplo, se perdió en el traslado')}${actos('Quitar equipo', 'btn--falla')}`, 'dialog--falla'); },
+  quitar: () => { const d = equipo(); return caja(`Quitar ${d.uso} de ${SUCURSALES[d.s]}`, `${d.lejos ? `<div class="banner banner--ate" data-ventas><p>Si vendió sin internet desde el ${d.ult.replace(' ', ' a las ')}, esas ventas se perderán.</p></div>` : ''}<p>El equipo borrará sus datos y dejará de funcionar.</p>${motivo('Por ejemplo, se perdió en el traslado')}${actos('Quitar equipo', 'btn--falla')}`); },
 };
 function efecto() {                                        // Qué gana el usuario con el perfil elegido (CU-19, 7a)
   const x = persona(), p = PERFIL[$('#as-perfil').value], antes = permsDe(x), suma = new Set([...antes, ...p.perms]);
