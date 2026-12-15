@@ -696,7 +696,7 @@ El cliente valida para avisar al instante; el servidor valida para decidir. Ning
 | 019 | [Tres repositorios en una misma carpeta de trabajo: base con el backend, web y app](adr/ADR-019-tres-repositorios.md) | Aceptada (2026-12-07) |
 | 020 | [Estilos propios con los tokens v2 y Angular CDK en `ui`, sin Tailwind ni Angular Material](adr/ADR-020-estilos-propios-cdk.md) | Aceptada (2026-12-15) |
 | 021 | [pnpm como único gestor de paquetes de Node](adr/ADR-021-pnpm.md) | Aceptada (2026-12-15) |
-| 022 | [Archivos en Backblaze B2, con SeaweedFS en desarrollo, en lugar de MinIO](adr/ADR-022-almacenamiento-archivos.md) | Propuesta (2026-12-15) |
+| 022 | [Archivos en Backblaze B2, con SeaweedFS en desarrollo, en lugar de MinIO](adr/ADR-022-almacenamiento-archivos.md) | Aceptada (2026-12-15) |
 
 ---
 
