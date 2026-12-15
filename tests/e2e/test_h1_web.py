@@ -96,6 +96,11 @@ def test_H1_E6_rocio_lee_que_avise_al_administrador(keycloak, erp):
     revisar_accesibilidad(erp, "sin-sucursal")
 
 
+def terminar_sesion(erp):
+    """Terminan la del ERP y la de Keycloak; si quedara esa, Keycloak pediría confirmar (research R5)."""
+    erp.context.clear_cookies(name=re.compile("^(?!XSRF-TOKEN$)"))
+
+
 def anotar_si_vuelve_guardada(erp):
     erp.evaluate("addEventListener('pageshow', e => { if (e.persisted) sessionStorage.setItem('guardada', 'si'); })")
 
@@ -146,8 +151,10 @@ def test_H1_E13_cerrar_en_una_pestana_quita_los_datos_de_las_demas(keycloak, erp
 
 def test_H1_E13_cerrar_una_sesion_que_ya_termino_no_devuelve_los_datos(keycloak, erp):
     ingresar(keycloak, erp, "ana")
-    # Terminan la del ERP y la de Keycloak; si quedara esa, Keycloak pediría confirmar (research R5)
-    erp.context.clear_cookies(name=re.compile("^(?!XSRF-TOKEN$)"))
+    otra = erp.context.new_page()
+    otra.goto("/")
+    expect(otra.get_by_role("heading", level=1)).to_have_text("Hola, Ana Torres")
+    terminar_sesion(erp)
     # Con el servidor lento se nota si los datos reaparecen mientras la página se va
     erp.route("**/oauth2/start", lambda ruta: (time.sleep(1.5), ruta.continue_()))
     erp.evaluate("""() => {
@@ -157,7 +164,19 @@ def test_H1_E13_cerrar_una_sesion_que_ya_termino_no_devuelve_los_datos(keycloak,
         }).observe(document.body, { subtree: true, childList: true, characterData: true }), 0), { once: true });
     }""")
     cerrar(erp)
+    pagina_de_ingreso(otra)
     assert anotado(erp, "vistas") == "0"
+
+
+def test_H1_E13_si_se_pierde_la_respuesta_del_cierre_los_datos_se_vuelven_a_comprobar(keycloak, erp):
+    ingresar(keycloak, erp, "ana")
+    erp.route("**/api/logout", lambda ruta: ruta.abort())
+    erp.get_by_role("button", name=TEXTOS["session"]["close"]).click()
+    expect(erp.get_by_role("alert")).to_contain_text(TEXTOS["session"]["closeFailed"]["heading"])
+    assert "Ana Torres" not in erp.inner_text("body")
+    terminar_sesion(erp)
+    erp.get_by_role("button", name=TEXTOS["session"]["keepOpen"]).click()
+    pagina_de_ingreso(erp)
 
 
 def test_FR_010_servidor_caido_y_reintentar(keycloak, erp, servidor):

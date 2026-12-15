@@ -39,9 +39,14 @@ class Keycloak:
 
 def escribir(pagina, usuario, clave):
     """Llena y envía la página de ingreso."""
+    __tracebackhide__ = True
     if usuario:
         pagina.fill("#username", usuario)
-    pagina.fill("#password", clave)
+    try:
+        pagina.fill("#password", clave)
+    except Error:
+        # El error de Playwright repite el valor escrito: la contraseña no debe salir en la salida
+        raise AssertionError("No se pudo escribir la contraseña en la página de ingreso") from None
     pagina.click("#kc-login", no_wait_after=True)
 
 
