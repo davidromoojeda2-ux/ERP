@@ -137,7 +137,7 @@ const VISTA = $('.screen').dataset.vista;
 $$('[data-v]').forEach((el) => { el.hidden = el.dataset.v !== VISTA; });
 $('#mostrar').addEventListener('change', (e) => { $('#clave').type = e.target.checked ? 'text' : 'password'; });
 $$('.dots').forEach((d) => { d.innerHTML = Array.from({ length: 6 }, (_, i) => `<i${i < d.dataset.n ? ' class="on"' : ''}></i>`).join(''); });
-$$('.keys').forEach((k) => { k.innerHTML = teclado(k.dataset.otro); });
+$$('.keys').forEach((k) => { k.innerHTML = teclasPin(k.dataset.otro); });
 $$('[data-ico]').forEach((el) => { el.outerHTML = linea(ICONOS[el.dataset.ico]); });
 </script>
 </body>

@@ -2,6 +2,8 @@
 const ICONOS = {
   atras: '<path d="M41 24H8M20 12L8 24L20 36"/>',
   mas: '<path d="M24 10V38M10 24H38"/>',
+  menos: '<path d="M10 24H38"/>',
+  hablar: '<rect x="17" y="5" width="14" height="24" rx="7"/><path d="M9 22A15 15 0 0 0 39 22M24 37V44"/>',
   opciones: '<path d="M24 11V11.1M24 24V24.1M24 37V37.1" stroke-width="7"/>',
   listo: '<path d="M11 25L20 34L38 15"/>',
   enviar: '<path d="M7 24L41 8L31 41L23 28Z"/><path d="M23 28L41 8"/>',
@@ -82,7 +84,7 @@ const anilloMeses = (cat, meses, queda) => {
 const MODULOS_APP = [['vender', 'Vender', 'app-mis-leads.html?vista=cobro-duda'], ['leads', 'Leads', 'app-mis-leads.html?vista=inicio'], ['inventario', 'Inventario', 'app-inventario.html'], ['garantias', 'Garantías', 'app-garantia.html'], ['comisiones', 'Comisiones', 'app-comisiones.html']];
 const menuApp = (activo, modulos = MODULOS_APP) => `<nav class="menu" aria-label="Módulos">${modulos.map(([i, n, href]) => i === activo ? `<a class="on" href="${href}" aria-current="page">${n}</a>` : href ? `<a href="${href}" aria-label="${n}">${linea(ICONOS[i])}</a>` : `<span role="img" aria-label="${n}">${linea(ICONOS[i])}</span>`).join('')}</nav>`;
 // Teclado del PIN. otro: lo que va a la izquierda del cero
-const teclado = (otro) => `${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button class="key" type="button">${n}</button>`).join('')}<button class="key key--otro" type="button">${otro}</button><button class="key" type="button">0</button><button class="key key--otro" type="button" aria-label="Borrar">${linea(ICONOS.borrar)}</button>`;
+const teclasPin = (otro) => `${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button class="key" type="button">${n}</button>`).join('')}<button class="key key--otro" type="button">${otro}</button><button class="key" type="button">0</button><button class="key key--otro" type="button" aria-label="Borrar">${linea(ICONOS.borrar)}</button>`;
 // Los módulos con pantalla llevan enlace
 const MODULOS_WEB = [['inicio', 'Inicio'], ['inventario', 'Inventario', 'web-inventario.html'], ['vender', 'Ventas y caja'], ['garantias', 'Garantías', 'web-garantias.html'], ['servicio', 'Servicio técnico', 'web-servicio.html'], ['reportes', 'Reportes']];
 // Riel del ERP web. El módulo sin pantalla en el prototipo va sin enlace
