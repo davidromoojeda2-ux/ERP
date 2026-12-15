@@ -5,7 +5,7 @@
 | Estado | Aceptada (decisión fijada por el negocio, `docs/01` §1.3) |
 | Fecha | 2026-12-04 (se registra por escrito; la decisión figura en `docs/02` §12 desde la v1.0) |
 | Requisitos | RF-SEC-16, RNF-13, RNF-14, RNF-23, RNF-24; `docs/02` §9 |
-| Relacionados | ADR-004 (BFF), ADR-008 (Angular Material y CDK envueltos en `ui`), ADR-014 (interfaz según permisos) |
+| Relacionados | ADR-004 (BFF), ADR-020 (estilos propios y CDK en `ui`), ADR-014 (interfaz según permisos) |
 
 ## Contexto
 El ERP web es una aplicación interna con muchas pantallas de datos: listas con filtros, formularios largos con validaciones peruanas (RUC, DNI, IMEI), matrices de permisos y paneles. En la Fase 3 se suma una tienda pública que necesita renderizado en el servidor para SEO. Restricciones:
@@ -24,7 +24,7 @@ El ERP web es una aplicación interna con muchas pantallas de datos: listas con 
 Se usa **Angular 22 con TypeScript** para el ERP de back-office y, en la Fase 3, para la tienda con Angular SSR:
 - Workspace de Angular CLI con el proyecto `erp-admin` (fase 1), `storefront` (fase 3) y las librerías compartidas `ui`, `api-client` y `auth`.
 - Componentes standalone, signals y control de flujo nativo; NgRx SignalStore solo en vistas complejas.
-- Patrón de pantalla contenedor + presentación; las pantallas usan `ui`, nunca el kit de componentes directo (ADR-008).
+- Patrón de pantalla contenedor + presentación; las pantallas usan `ui`, nunca CDK directo (ADR-020).
 - El cliente de API se genera desde `contracts/openapi/` con OpenAPI Generator; no se escribe a mano.
 
 **Versión (2026-12-15):** Angular 22, con soporte hasta junio de 2028. La 21, en fase LTS, lo pierde en junio de 2027, antes de la salida a producción. Se sube a otra versión mayor antes de que venza el soporte de la que se usa.

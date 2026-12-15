@@ -8,7 +8,7 @@
 | 4 | Diagramas UML (PlantUML) | [uml/](uml/) |
 | 5 | Prototipos visuales v2 | Figma: [TechStore – Prototipos Fase 1](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4); fuente HTML/CSS en [../prototipos-v2/](../prototipos-v2/): `web/`, `app/` y `compartido/` |
 | 6 | Dirección visual v2 (skill frontend-design) | [04-direccion-visual-v2.md](04-direccion-visual-v2.md) |
-| 7 | Registros de decisión (ADR-013 Spec Kit, ADR-014 perfiles, ADR-015 despliegue en la nube, ADR-016 marketing, leads con bots de IA, separaciones y remarketing, ADR-019 tres repositorios, ADR-020 estilos propios (descartada), ADR-021 pnpm, ADR-022 almacenamiento de archivos; los ADR 001–012 figuran en §12 del diseño) | [adr/](adr/) |
+| 7 | Registros de decisión (ADR-013 Spec Kit, ADR-014 perfiles, ADR-015 despliegue en la nube, ADR-016 marketing, leads con bots de IA, separaciones y remarketing, ADR-019 tres repositorios, ADR-020 estilos de la web, ADR-021 pnpm, ADR-022 almacenamiento de archivos; los ADR 001–012 figuran en §12 del diseño) | [adr/](adr/) |
 | 8 | Especificaciones por historia (Spec Kit) y constitución | [../specs/](../specs/), [../.specify/memory/constitution.md](../.specify/memory/constitution.md) |
 | 9 | Índice de la especificación (generado: mapa de secciones e IDs con su línea, para leer por partes) | [indice-spec.md](indice-spec.md), se genera con `python tools/docs/generar_indice.py` |
 | 10 | Levantamiento de requisitos (planes, cuestionarios, hallazgos y actas de `/levantar-requisitos`) | [levantamiento/](levantamiento/) |
