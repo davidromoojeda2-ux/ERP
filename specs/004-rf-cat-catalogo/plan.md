@@ -20,11 +20,11 @@ Decisiones en [research.md](research.md).
 
 **Language/Version**: Java 25 (LTS) en el backend; TypeScript con Angular en la web. Las versiones exactas las fija el esqueleto del Sprint 2.
 
-**Primary Dependencies**: Spring Boot + Spring Modulith (outbox, `@ApplicationModuleListener`), Spring Security (`PermissionEvaluator` propio), Spring Data JPA, Flyway. Nuevas en el backend: Apache POI (`poi-ooxml`, lectura por eventos) y Apache Commons CSV para importar (R16), cliente S3 para MinIO (R17) y ShedLock si los sprints anteriores no lo trajeron. Web: Angular (standalone, signals), Angular Material envuelto en `ui` (ADR-008), cliente generado desde `contracts/openapi/admin-api.yaml`.
+**Primary Dependencies**: Spring Boot + Spring Modulith (outbox, `@ApplicationModuleListener`), Spring Security (`PermissionEvaluator` propio), Spring Data JPA, Flyway. Nuevas en el backend: Apache POI (`poi-ooxml`, lectura por eventos) y Apache Commons CSV para importar (R16), cliente S3 (R17, ADR-022) y ShedLock si los sprints anteriores no lo trajeron. Web: Angular (standalone, signals), Angular Material envuelto en `ui` (ADR-008), cliente generado desde `contracts/openapi/admin-api.yaml`.
 
-**Storage**: PostgreSQL con la extensión `pg_trgm`. `catalog`: 13 tablas, función `fn_search_key`, función `fn_refresh_search` y vista `v_variant_ref`. `pricing`: 5 tablas y vistas `v_variant_price` y `v_price_change`. Fotos en MinIO. Migraciones Flyway versionadas y repetibles (`R__` para vistas y `fn_refresh_search`).
+**Storage**: PostgreSQL con la extensión `pg_trgm`. `catalog`: 13 tablas, función `fn_search_key`, función `fn_refresh_search` y vista `v_variant_ref`. `pricing`: 5 tablas y vistas `v_variant_price` y `v_price_change`. Fotos en almacenamiento S3 (ADR-022). Migraciones Flyway versionadas y repetibles (`R__` para vistas y `fn_refresh_search`).
 
-**Testing**: JUnit 5, AssertJ, Testcontainers (PostgreSQL y MinIO), Spring Modulith `ApplicationModuleTest`, `Scenario` y `verify()`, ArchUnit (permiso declarado en cada puerto de entrada; sin consultas a tablas de otro esquema), pruebas de contrato contra el OpenAPI, pruebas de concurrencia (códigos, precios, categoría con productos), rendimiento con `@Tag("perf")` y `EXPLAIN`. Vectores compartidos `price-math.json` y `ean13.json`, que corren en Java y en TypeScript. Web: pruebas de componentes y servicios. Navegador: Playwright para Python (`tests/e2e`). Cada prueba lleva su ID `RF-CAT-E<n>` en el nombre.
+**Testing**: JUnit 5, AssertJ, Testcontainers (PostgreSQL y SeaweedFS), Spring Modulith `ApplicationModuleTest`, `Scenario` y `verify()`, ArchUnit (permiso declarado en cada puerto de entrada; sin consultas a tablas de otro esquema), pruebas de contrato contra el OpenAPI, pruebas de concurrencia (códigos, precios, categoría con productos), rendimiento con `@Tag("perf")` y `EXPLAIN`. Vectores compartidos `price-math.json` y `ean13.json`, que corren en Java y en TypeScript. Web: pruebas de componentes y servicios. Navegador: Playwright para Python (`tests/e2e`). Cada prueba lleva su ID `RF-CAT-E<n>` en el nombre.
 
 **Target Platform**: servidor Linux con Docker en la nube (ADR-015, dos réplicas); navegadores de RNF-14.
 
@@ -99,7 +99,7 @@ backend/src/main/java/com/techstore/catalog/
 │                                    # SpreadsheetReader, SpreadsheetWriter, UserDirectory, Clock
 └── infrastructure/
     ├── persistence/                 # entidades JPA y consultas nativas
-    ├── photos/                      # MinioPhotoStorage, UnlinkedPhotosJob
+    ├── photos/                      # S3PhotoStorage, UnlinkedPhotosJob
     ├── spreadsheet/                 # XlsxReader, CsvReader, XlsxWriter, ImportCleanupJob
     └── web/                         # controladores generados desde el operationId
 backend/src/main/java/com/techstore/pricing/
@@ -128,14 +128,14 @@ web/
 tests/e2e/test_rf_cat_catalogo.py                       # Playwright (Python)
 tools/contracts/generar_price_math.py                   # genera price-math.json con decimal de Python
 prototipos-v2/web/web-catalogo.html                         # T005: cuatro detalles, aprobados el 2026-12-07
-infra/                                                  # bucket de fotos y variables de MinIO por entorno (sin secretos)
+infra/                                                  # bucket de fotos y variables del almacenamiento S3 por entorno (sin secretos)
 ```
 
 **Structure Decision**: monolito modular (backend) + workspace Angular, como en `docs/02` §2 y §9. El cambio vive en `catalog` y `pricing`; `inventory` agrega dos consultas en el Sprint 5 y `audit` dos consumidores.
 
 ## Dependencias y orden
 
-1. **Antes (otras historias):** Sprint 1 (MinIO en `infra/compose`), Sprint 2 (esqueleto, `ui`, `Money`, `ProblemDetail`) y Sprint 3 (catálogo de permisos, perfiles, `AuthorizationContext`, API de usuarios de `identity`, `permissionGuard`, auditoría).
+1. **Antes (otras historias):** Sprint 1 (SeaweedFS en `infra/compose`), Sprint 2 (esqueleto, `ui`, `Money`, `ProblemDetail`) y Sprint 3 (catálogo de permisos, perfiles, `AuthorizationContext`, API de usuarios de `identity`, `permissionGuard`, auditoría).
 2. **En el Sprint 4:** contrato → migraciones → dominio común → US1 (buscar) y US2 (crear) → US3 (editar) → US4 (precios) y US5 (garantías) → US6 a US9 → US11. Un PR por historia de usuario.
 3. **En el Sprint 5:** el inventario nace con `variant_id` y llama a `CatalogApi.markUsed`; después, US10 (stock, costo y ganancia).
 4. **Después:** CU-25 (Sprint 6) usa `v_variant_ref` y `ProductStatusChanged`; la sincronización (Sprint 8) agrega `row_version`; ventas (Sprint 9) activan la prueba de E21; garantías (Sprint 11), la de E30.

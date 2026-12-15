@@ -13,7 +13,7 @@ Guía para comprobar que la historia funciona. Los contratos están en [contract
 cd backend; .\gradlew.bat test --tests "*MKT01*"
 ```
 ```powershell
-cd web; npm run lint; npm test -- --include="**/marketing/campaigns/**"
+cd web; pnpm lint; pnpm ng test --watch=false --include="**/marketing/campaigns/**"
 ```
 ```powershell
 python tests/e2e/test_mkt_01_campanas.py

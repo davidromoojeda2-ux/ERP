@@ -9,7 +9,7 @@ Windows con el Docker de WSL2 encendido, JDK 25, Node 24, Android SDK y un equip
 | Dónde | Comando | Esperado |
 |---|---|---|
 | Base | `gradlew.bat test` en `backend/` | En verde, con `ModularityTest`, `ModuleOrderTest`, `LayerRulesTest` y `PermissionDeclaredTest` |
-| Web | `npm run lint` y `npm test` en `web/` | En verde, incluido el lint de límites |
+| Web | `pnpm lint` y `pnpm test` en `web/` | En verde, incluido el lint de límites |
 | App | `gradlew.bat testDebugUnitTest ktlintCheck detekt` en `mobile/` | En verde |
 | Navegador | `python -m pytest tests/e2e -k H1` | En verde contra local y staging |
 

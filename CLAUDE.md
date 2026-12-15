@@ -85,10 +85,14 @@ Una historia de punta a punta: `/historia <id>`.
 ## Definición de terminado
 - `spec.md`, `plan.md` y `tasks.md` de la historia al día y todas las tareas marcadas.
 - Criterios Gherkin cubiertos por pruebas que pasan; comandos ejecutados y su salida en el PR.
-- Backend: `./gradlew test` con verificación de módulos. Web: `npm run lint`, `npm test`. App: `./gradlew testDebugUnitTest ktlintCheck detekt`.
+- Backend: `./gradlew test` con verificación de módulos. Web: `pnpm lint`, `pnpm test`. App: `./gradlew testDebugUnitTest ktlintCheck detekt`.
 - Si se tocaron pantallas: `python tests/prototipos/verificar_prototipos.py` o la prueba de navegador equivalente.
 - Documentación y diagramas actualizados cuando cambia el comportamiento o el diseño; `python tools/docs/generar_indice.py --check` en verde.
 - Historia en commits atómicos con Conventional Commits, CI en verde (máximo dos intentos) y aviso enviado a `#techstore-avisos`.
+
+## Versiones y paquetes
+- Tecnologías: la última LTS si existe; si no, una versión estable con soporte que cubra la salida a producción (`docs/02` §11.1).
+- Node: solo pnpm (ADR-021), nunca `npm install`. La web usa SCSS con los tokens v2, y Angular CDK solo dentro de `ui`; sin Angular Material ni Tailwind (ADR-020).
 
 ## Entorno local
 Windows con PowerShell y Git Bash; usa `gradlew.bat` si `./gradlew` no corre. Git está en `D:\dev\git` (si `git` no aparece en el PATH de la sesión, usa `D:\dev\git\cmd\git.exe`). El backend usa el JDK 25 (Temurin) de `D:\dev\jdk\temurin-25`; `D:\dev\jdk\use-jdk.ps1 -Version 25` lo activa en la sesión, en `JAVA_HOME` y en Gradle. El webhook de Slack va en la variable de usuario `TECHSTORE_SLACK_WEBHOOK_URL`, nunca en el repo. Pruebas de navegador: `pip install playwright` y `playwright install chromium`.

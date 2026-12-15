@@ -4,13 +4,13 @@ Servidores simulados generados desde `contracts/` (Prism para OpenAPI, WireMock 
 
 ## Uso
 
-En esta carpeta, con Node 24:
+En esta carpeta, con Node 24 y pnpm 12:
 
 ```powershell
-npm ci
-npm test              # lint, ejemplos y mocks
-npm run mock:admin    # API de la web en http://127.0.0.1:4010
-npm run mock:mobile   # API de la app en http://127.0.0.1:4011
+pnpm install --frozen-lockfile
+pnpm test             # lint, ejemplos y mocks
+pnpm mock:admin       # API de la web en http://127.0.0.1:4010
+pnpm mock:mobile      # API de la app en http://127.0.0.1:4011
 ```
 
 Los mocks exigen una credencial, pero aceptan cualquier valor. Sin indicar nada responden con Ana; la cabecera `Prefer` elige otro ejemplo de `contracts/examples/me/`:

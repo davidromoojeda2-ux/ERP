@@ -7,24 +7,156 @@ Para PowerShell en Windows. Salvo que se diga otra cosa, ejecuta todo desde `D:\
 | ✅ | Funciona hoy |
 | 🕓 | Funcionará cuando exista el código de esa parte (hito H1) |
 
-## 1. Lo de todos los días
+## 1. Levantar el proyecto completo
+
+Necesitas tres terminales de PowerShell: una para los servicios, otra para el servidor y otra para la web. Cada una empieza en la carpeta del proyecto:
+
+```powershell
+cd D:\Proyecto-ERP
+```
+
+### La primera vez
+
+Comprueba que tienes Java 25, Node 24 y pnpm 12:
+
+```powershell
+java -version
+node -v
+pnpm -v
+```
+
+Si falta pnpm:
+
+```powershell
+npm install -g pnpm@12
+```
+
+Después sigue los pasos de «Cada día». En el paso 2, además, crea las cuentas de prueba; en el paso 4, instala antes las dependencias.
+
+### Cada día
+
+**Paso 1. Enciende Docker** (terminal 1)
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/docker-wsl/docker-wsl.ps1 iniciar
+```
+
+Listo cuando dice `Docker: ENCENDIDO`.
+
+**Paso 2. Inicia las bases de datos y el ingreso** (terminal 1)
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File infra/compose/entorno.ps1 iniciar
+```
+
+Listo cuando `postgres`, `keycloak` y `mongo` dicen `sano`. La primera vez puede tardar 10 minutos; después, unos 20 segundos.
+
+Solo la primera vez, crea las cuentas de prueba:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File infra/keycloak/crear-cuentas.ps1
+```
+
+**Paso 3. Inicia el servidor** (terminal 2)
+
+```powershell
+cd backend
+```
+
+```powershell
+.\gradlew.bat bootRun
+```
+
+No cierres esta terminal. Listo cuando http://localhost:8080/health muestra `"status":"UP"`. Es normal que Gradle se quede en un porcentaje sin llegar al 100 %.
+
+**Paso 4. Inicia la web** (terminal 3)
+
+```powershell
+cd web
+```
+
+Solo la primera vez, o si cambió `pnpm-lock.yaml`:
+
+```powershell
+pnpm install --frozen-lockfile
+```
+
+```powershell
+pnpm start
+```
+
+No cierres esta terminal. Listo cuando muestra `http://localhost:4200`.
+
+**Paso 5. Ingresa**
+
+Abre http://localhost:4200 con el usuario `ana`. Su contraseña está en `infra/keycloak/.env`, en la línea `TECHSTORE_ANA_PASSWORD`. Hay [otros usuarios de prueba](../infra/keycloak/README.md).
+
+**Paso 6. Abre la app, si la necesitas** (terminal 4)
+
+Por ahora la app es un esqueleto: todavía no ingresa ni muestra datos.
+
+```powershell
+emulator -avd Pixel_9_API_37
+```
+
+Cuando el emulador termine de encender, en otra terminal:
+
+```powershell
+adb reverse tcp:8080 tcp:8080
+```
+
+```powershell
+cd mobile
+```
+
+```powershell
+.\gradlew.bat installLocalDebug
+```
+
+### Apagar todo
+
+1. En las terminales de la web y del servidor, presiona `Ctrl+C`.
+2. Detén las bases. Tus datos se conservan:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File infra/compose/entorno.ps1 detener
+```
+
+3. Apaga Docker, si nadie más lo usa:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/docker-wsl/docker-wsl.ps1 detener
+```
+
+### Resumen
+
+| Parte | Dirección | Cómo saber que funciona |
+|---|---|---|
+| Web | http://localhost:4200 | Aparece la pantalla de ingreso |
+| Servidor | http://localhost:8080/health | Muestra `"status":"UP"` |
+| Keycloak (ingreso) | http://localhost:18080 | Abre su página |
+| PostgreSQL y MongoDB | Puertos 15432 y 27117 | El comando `entorno.ps1 estado` dice `sano` |
+
+Si algo no arranca, mira [Si algo falla](#10-si-algo-falla).
+
+## 2. Pruebas de todos los días
 
 | Quiero | Comando | |
 |---|---|---|
 | Encender Docker | `powershell -NoProfile -ExecutionPolicy Bypass -File tools/docker-wsl/docker-wsl.ps1 iniciar` | ✅ |
 | Probar el backend | `.\gradlew.bat test` en `backend/` | ✅ |
-| Probar la web | `npm run lint` y `npm test` en `web/` | ✅ |
+| Probar la web | `pnpm lint` y `pnpm test` en `web/` | ✅ |
 | Probar la app | `.\gradlew.bat testDebugUnitTest ktlintCheck detekt` en `mobile/` | ✅ |
 | Probar los prototipos | `python tests/prototipos/verificar_prototipos.py` | ✅ |
 | Apagar Docker | `powershell -NoProfile -ExecutionPolicy Bypass -File tools/docker-wsl/docker-wsl.ps1 detener` | ✅ |
 
-## 2. Comprobar las versiones ✅
+## 3. Comprobar las versiones ✅
 
 ```powershell
 java -version
 gradle --version
 node -v
-ng version
+pnpm -v
 docker --version
 psql --version
 mongod --version
@@ -33,7 +165,7 @@ python --version
 specify --version
 ```
 
-Debes ver Java 25, Node 24 y Angular CLI 21. Si Java muestra otra versión:
+Debes ver Java 25, Node 24 y pnpm 12. Angular CLI no se instala aparte: viene con la web y se usa con `pnpm ng`. Si Java muestra otra versión:
 
 ```powershell
 D:\dev\jdk\use-jdk.ps1 -Version 25
@@ -41,7 +173,7 @@ D:\dev\jdk\use-jdk.ps1 -Version 25
 
 Esto cambia Java para todos los proyectos de la PC, no solo para TechStore.
 
-## 3. Entorno de pruebas
+## 4. Entorno de pruebas
 
 Hay tres lugares donde se prueba:
 
@@ -51,7 +183,7 @@ Hay tres lugares donde se prueba:
 | Entorno local (H1-01) | Usar el sistema en tu PC | Datos de prueba que se conservan | ✅ |
 | Staging | Probar en internet antes de producción | Solo datos ficticios | 🕓 |
 
-### 3.1 Docker ✅
+### 4.1 Docker ✅
 
 Docker no se enciende solo al prender la PC.
 
@@ -77,7 +209,7 @@ docker logs -f <contenedor>   # ver sus mensajes (Ctrl+C para salir)
 
 No uses `docker system prune`: borra cosas de otros proyectos.
 
-### 3.2 Backend ✅
+### 4.2 Backend ✅
 
 En `backend/`, con Docker encendido:
 
@@ -87,25 +219,25 @@ En `backend/`, con Docker encendido:
 .\gradlew.bat test --rerun                 # repetir aunque nada haya cambiado
 .\gradlew.bat check                        # pruebas, formato, complejidad, duplicación y cobertura
 .\gradlew.bat spotlessApply                # corregir el formato
-.\gradlew.bat bootRun                      # arrancar en local, con el entorno y las cuentas de 3.6
+.\gradlew.bat bootRun                      # arrancar en local, con el entorno y las cuentas de 4.6
 ```
 
 Reporte: `backend/build/reports/tests/test/index.html`.
 
 Las pruebas usan su propia base temporal. Nunca tocan tu PostgreSQL de Windows.
 
-### 3.3 Pruebas de la web ✅
+### 4.3 Pruebas de la web ✅
 
 En `web/`:
 
 ```powershell
-npm run lint
-npm test
-npm run storybook        # ver los componentes en http://localhost:6006
-npm run test:storybook   # accesibilidad de cada componente; usa Python con Playwright
+pnpm lint
+pnpm test
+pnpm storybook        # ver los componentes en http://localhost:6006
+pnpm test:storybook   # accesibilidad de cada componente; usa Python con Playwright
 ```
 
-### 3.4 Pruebas de la app ✅
+### 4.4 Pruebas de la app ✅
 
 En `mobile/`:
 
@@ -115,7 +247,7 @@ En `mobile/`:
 .\gradlew.bat connectedLocalDebugAndroidTest         # con celular o emulador encendido
 ```
 
-### 3.5 Pruebas en el navegador
+### 4.5 Pruebas en el navegador
 
 ```powershell
 python tests/prototipos/verificar_prototipos.py   # ✅ prototipos
@@ -129,13 +261,13 @@ pip install -r tests/e2e/requirements.txt
 playwright install chromium
 ```
 
-Las de `tests/e2e` necesitan Docker encendido, `npm ci` hecho en `web/` y Edge o Chrome. Levantan su propio servidor y su propia web en puertos libres, sin tocar tu entorno local, y tardan unos 4 minutos.
+Las de `tests/e2e` necesitan Docker encendido, `pnpm install` hecho en `web/` y Edge o Chrome. Levantan su propio servidor y su propia web en puertos libres, sin tocar tu entorno local, y tardan unos 4 minutos.
 
 Las capturas quedan en `tests/prototipos/capturas/` y `test-results/`.
 
-### 3.6 Entorno local con PostgreSQL, Keycloak y MongoDB ✅
+### 4.6 Entorno local con PostgreSQL, Keycloak y MongoDB ✅
 
-Con Docker encendido (3.1):
+Con Docker encendido (4.1):
 
 ```powershell
 # Iniciar (la primera vez descarga y puede tardar hasta 10 minutos)
@@ -152,7 +284,7 @@ powershell -NoProfile -File infra/keycloak/crear-cuentas.ps1
 
 Direcciones, usuarios y errores comunes: [guía del entorno local](../infra/compose/README.md). Usuarios de prueba: [cuentas de ingreso](../infra/keycloak/README.md).
 
-### 3.7 Staging 🕓
+### 4.7 Staging 🕓
 
 No se publica a mano. Cuando un PR aprobado entra en `main`, GitHub Actions publicará el backend y la web.
 
@@ -165,25 +297,17 @@ gh run view <id> --log-failed
 
 Si falla, máximo dos intentos en total. Después se detiene y decide una persona.
 
-## 4. Levantar cada parte ✅
+## 5. Otros comandos de la web y la app ✅
 
-Cada una en su propia terminal:
-
-| Parte | Carpeta | Comando | Dirección habitual |
-|---|---|---|---|
-| Backend | `backend/` | `.\gradlew.bat bootRun` | `http://localhost:8080` |
-| Web | `web/` | `npm start` | `http://localhost:4200` |
-| App | `mobile/` | `.\gradlew.bat installLocalDebug` | Emulador o celular |
-
-Para ingresar en la web, inicia antes el entorno local con sus cuentas (3.6) y el backend. La web envía `/api` y el ingreso al puerto 8080 (`web/proxy.conf.json`).
+Para iniciarlas, sigue la sección 1.
 
 ### Web
 
 ```powershell
-npm ci                  # instalar dependencias tras clonar o cambiar de rama
-npm run copiar:contrato # traer el contrato de la base
-npm run generate:api    # regenerar el cliente desde contrato/ (usa Java)
-npm run build           # compilar
+pnpm install --frozen-lockfile   # tras clonar o cambiar de rama
+pnpm copiar:contrato             # traer el contrato de la base
+pnpm generate:api                # regenerar el cliente desde contrato/ (usa Java)
+pnpm build                       # compilar
 ```
 
 ### App y emulador
@@ -197,7 +321,7 @@ adb logcat                         # ✅ ver los mensajes del equipo
 .\gradlew.bat assembleLocalDebug   # ✅ crear el APK de prueba, en mobile/
 ```
 
-## 5. Bases de datos de Windows ✅
+## 6. Bases de datos de Windows ✅
 
 PostgreSQL (puerto 5432) y MongoDB (puerto 27017) están instalados como servicios de Windows. Son aparte de las bases de prueba.
 
@@ -216,7 +340,7 @@ Start-Service postgresql-x64-18
 Stop-Service postgresql-x64-18
 ```
 
-## 6. Git y los tres repositorios ✅
+## 7. Git y los tres repositorios ✅
 
 | Repositorio | Cómo usar git |
 |---|---|
@@ -252,7 +376,7 @@ git branch -d feat/<historia>
 git push origin --delete feat/<historia>
 ```
 
-## 7. Documentos y diagramas ✅
+## 8. Documentos y diagramas ✅
 
 ```powershell
 python -m http.server 4173 --directory prototipos-v2   # ver prototipos en http://localhost:4173
@@ -261,7 +385,7 @@ python tools/docs/generar_indice.py --check            # comprobar que está al 
 java -jar tools/plantuml/plantuml.jar -charset UTF-8 -Playout=smetana -tsvg -o svg docs/uml/*.puml
 ```
 
-## 8. Avisos de Slack ✅
+## 9. Avisos de Slack ✅
 
 ```powershell
 powershell -NoProfile -File tools/notify/slack-notify.ps1 -Text "Mensaje corto"   # envía de verdad
@@ -270,12 +394,15 @@ powershell -NoProfile -File tools/notify/resumen-sprint.ps1 -DryRun             
 
 No incluyas contraseñas ni datos personales.
 
-## 9. Si algo falla
+## 10. Si algo falla
 
 | Problema | Qué hacer |
 |---|---|
-| `ng` no se reconoce | Cierra la terminal y abre otra. Si sigue: `npm install -g @angular/cli@22` |
-| Las pruebas no encuentran Docker | Enciéndelo (3.1). Si sigue, ejecuta `probar` |
+| `pnpm` no se reconoce | `npm install -g pnpm@12` y abre otra terminal |
+| La web dice que falta un paquete | `pnpm install --frozen-lockfile` en `web/` |
+| La web abre, pero no deja ingresar | Revisa que el servidor (paso 3) y Keycloak (paso 2) estén encendidos |
+| El servidor no arranca y menciona una contraseña | Haz el paso 2 completo, con las cuentas de prueba |
+| Las pruebas no encuentran Docker | Enciéndelo (4.1). Si sigue, ejecuta `probar` |
 | Java muestra otra versión | `D:\dev\jdk\use-jdk.ps1 -Version 25` y abre otra terminal |
 | Un puerto está ocupado | `Get-NetTCPConnection -LocalPort 8080 -State Listen` muestra el proceso en `OwningProcess`; luego `Get-Process -Id <número>` |
 | `adb devices` sale vacío | Enciende el emulador, o activa la depuración USB en el celular |

@@ -1,6 +1,6 @@
 ---
 name: pantalla-crud
-description: Construye una pantalla del ERP web TechStore en Angular (standalone, signals, Angular Material) con lista, filtros, detalle o formulario, permisos, estados vacíos y de error, fiel a la dirección visual v2 y al prototipo Figma. Úsala para cualquier pantalla nueva o cambio de pantalla en web/ (por ejemplo /pantalla-crud garantias).
+description: Construye una pantalla del ERP web TechStore en Angular (standalone, signals, SCSS) con lista, filtros, detalle o formulario, permisos, estados vacíos y de error, fiel a la dirección visual v2 y al prototipo Figma. Úsala para cualquier pantalla nueva o cambio de pantalla en web/ (por ejemplo /pantalla-crud garantias).
 argument-hint: <entidad o pantalla>
 ---
 
@@ -27,7 +27,7 @@ Argumento: entidad o pantalla (`$ARGUMENTS`).
 - Tokens y componentes de `libs/ui` (colores `--mascara`, `--etiqueta`…, Barlow en un solo ancho, formas suaves de `docs/04`). No colores ni fuentes sueltas.
 
 ## Componentes reutilizables (RNF-23, constitución IX)
-- Arma la pantalla con `libs/ui`: `ts-page-header`, `ts-filter-bar`, `ts-data-table`, `ts-form-field`, `ts-money-input`, `ts-serial-input`, `ts-status-badge`, `ts-confirm-dialog`, `ts-empty-state` / `ts-error-state` / `ts-loading`, `ts-action-button`. No uses Angular Material ni CDK directo en `pages/` ni en `ui/` de la feature (ADR-008).
+- Arma la pantalla con `libs/ui`: `ts-page-header`, `ts-filter-bar`, `ts-data-table`, `ts-form-field`, `ts-money-input`, `ts-serial-input`, `ts-status-badge`, `ts-confirm-dialog`, `ts-empty-state` / `ts-error-state` / `ts-loading`, `ts-action-button`. No uses CDK directo en `pages/` ni en `ui/` de la feature, ni Angular Material ni Tailwind en ninguna parte (ADR-020).
 - Antes de crear un componente, busca en `libs/ui`. Si lo que necesitas ya aparece en otra pantalla, extráelo a `libs/ui` (con historia en Storybook, prueba y accesibilidad) en un commit `refactor(ui): ...` separado, y luego úsalo.
 - Lo que queda en la feature es solo lo propio de esa pantalla, sin lógica de negocio en componentes de presentación.
 
@@ -43,12 +43,12 @@ Argumento: entidad o pantalla (`$ARGUMENTS`).
 - Errores `ProblemDetail`: muestra el mensaje según `code`, no el texto crudo del servidor. Un `422` con `errors[]` marca cada `field` con el texto de su `code`; los errores sin campo van arriba del formulario.
 
 ## Pruebas
-- Unitarias (Vitest/Jest) del store y de los componentes con lógica, incluidos los validadores del formulario y un `422` del servidor que se muestra en el campo correcto.
+- Unitarias (Vitest) del store y de los componentes con lógica, incluidos los validadores del formulario y un `422` del servidor que se muestra en el campo correcto.
 - Navegador con Playwright para Python (skill `webapp-testing`): humo de la pantalla, sin errores de consola, captura en `tests/` para el PR.
 - Accesibilidad: foco visible, etiquetas en campos, contraste AA.
 
 ## Criterios de terminado
-- `npm run lint`, `npm test` y las pruebas de navegador pasan.
+- `pnpm lint`, `pnpm test` y las pruebas de navegador pasan.
 - La pantalla coincide con el prototipo (captura lado a lado en el PR).
 - Sin estilos ni componentes duplicados fuera de `libs/ui`; lint de tokens en verde.
 - Menú, ruta y botones probados con al menos dos perfiles (con y sin el permiso).

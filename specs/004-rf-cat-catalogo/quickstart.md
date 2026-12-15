@@ -3,7 +3,7 @@
 Guía para comprobar que la historia funciona. Los contratos están en [contracts/](contracts/), los datos en [data-model.md](data-model.md) y las decisiones en [research.md](research.md).
 
 ## Requisitos previos
-- Sprint 1: PostgreSQL y MinIO en `infra/compose`; credenciales en variables de entorno, nunca en el repo.
+- Sprint 1: PostgreSQL y SeaweedFS (ADR-022) en `infra/compose`; credenciales en variables de entorno, nunca en el repo.
 - Sprint 3: Keycloak, BFF, perfiles con los permisos del catálogo (`docs/02` §3.2), API de usuarios de `identity` y auditoría.
 - Sprint 5, solo para US10: unidades, stock y movimientos con `variant_id`.
 - Datos semilla (`backend/src/test/resources/seed/rf-cat.sql`): los 20 productos del prototipo (19 activos y el Galaxy S24 FE inactivo), sus marcas, precios y garantías; Elena Paredes (Administradora), Jorge Ramos (Comprador, Miraflores y San Isidro) y Ana Torres (Supervisora, solo `product:view`); reloj de prueba (`Clock`) en 22/02/2027, America/Lima, con tipo de cambio 3.742.
@@ -14,7 +14,7 @@ Guía para comprobar que la historia funciona. Los contratos están en [contract
 cd backend; .\gradlew.bat test --tests "*RFCAT*"
 ```
 ```powershell
-cd web; npm run lint; npm test -- --include="**/catalog/**"
+cd web; pnpm lint; pnpm ng test --watch=false --include="**/catalog/**"
 ```
 ```powershell
 python tests/e2e/test_rf_cat_catalogo.py

@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.2.8 (agrega Spec Kit, versionado, avisos, pruebas de navegador y la alineación con perfiles y componentes; en 1.1.1, el árbol del repositorio incluye `tools/docs/`, `.agents/` y las carpetas de `tests/`; en 1.2, el stream H de marketing y leads con bots de IA, ADR-016; en 1.2.1, Angular Material en la librería `ui`, ADR-008; en 1.2.2, WAF Coraza en solo detección en el S2, ADR-018, y Claude como proveedor del LLM del stream H, ADR-016; en 1.2.3, el checklist técnico de la historia incluye la validación en dos capas, RNF-29; en 1.2.4, comprobantes con el modelo genérico y la OSE simulada en S10 y S12, e integración con la OSE real antes de la salida a producción, ADR-007; en 1.2.5, producción con dos servidores y réplica de PostgreSQL armada en S12 y S13 para la salida del S14, ADR-015; en 1.2.6, panel y staging en el VPS existente y primer servidor de producción en S5 para el piloto de marketing del S6, ADR-015; en 1.2.7, tres repositorios, ADR-019; en 1.2.8, orden de los prototipos para ERP 1.0, §3.3) |
-| Fecha | 5 de diciembre de 2026 |
+| Versión | 1.2.9 (agrega Spec Kit, versionado, avisos, pruebas de navegador y la alineación con perfiles y componentes; en 1.1.1, el árbol del repositorio incluye `tools/docs/`, `.agents/` y las carpetas de `tests/`; en 1.2, el stream H de marketing y leads con bots de IA, ADR-016; en 1.2.1, Angular Material en la librería `ui`, ADR-008; en 1.2.2, WAF Coraza en solo detección en el S2, ADR-018, y Claude como proveedor del LLM del stream H, ADR-016; en 1.2.3, el checklist técnico de la historia incluye la validación en dos capas, RNF-29; en 1.2.4, comprobantes con el modelo genérico y la OSE simulada en S10 y S12, e integración con la OSE real antes de la salida a producción, ADR-007; en 1.2.5, producción con dos servidores y réplica de PostgreSQL armada en S12 y S13 para la salida del S14, ADR-015; en 1.2.6, panel y staging en el VPS existente y primer servidor de producción en S5 para el piloto de marketing del S6, ADR-015; en 1.2.7, tres repositorios, ADR-019; en 1.2.8, orden de los prototipos para ERP 1.0, §3.3; en 1.2.9, estilos propios con CDK, pnpm y SeaweedFS, ADR-020 a 022) |
+| Fecha | 15 de diciembre de 2026 |
 | Objetivo | Reducir el tiempo de la Fase 1 trabajando en paralelo (personas + agentes de IA) sin perder calidad ni coherencia arquitectónica. |
 
 ---
@@ -203,7 +203,7 @@ La constitución (`.specify/memory/constitution.md`) resume los principios no ne
 | `spec-writer` | Convierte una necesidad en historia con Gherkin, contrato propuesto y casos borde | Lectura de docs y contratos; escritura en la especificación |
 | `contract-designer` | Propone cambios OpenAPI/eventos coherentes con el estilo existente | Lectura/escritura en `contracts/` |
 | `backend-implementer` | Implementa un caso de uso hexagonal con pruebas | Edición en `backend/`, Gradle, Docker (Testcontainers) |
-| `angular-implementer` | Implementa pantallas desde Figma + contrato | Edición en `web/`, npm, Figma MCP (lectura) |
+| `angular-implementer` | Implementa pantallas desde Figma + contrato | Edición en `web/`, pnpm, Figma MCP (lectura) |
 | `android-implementer` | Implementa features Compose/Room/WorkManager | Edición en `mobile/`, Gradle, emulador |
 | `qa-engineer` | Matriz criterio a prueba, pruebas faltantes, E2E Playwright, resiliencia offline, reporte de bugs | Edición solo en carpetas de prueba |
 | `reviewer` | Revisa PRs: límites de módulos, seguridad, permisos, auditoría, pruebas | Solo lectura + comentarios |
@@ -219,7 +219,7 @@ Definiciones en `.claude/agents/*.md` (creadas el 3 de diciembre de 2026). Los r
 | `/nuevo-modulo <nombre>` | Paquete Modulith con `api/domain/application/infrastructure`, `package-info`, esquema Flyway, prueba de módulo |
 | `/nuevo-caso-uso <módulo> <nombre>` | Puerto de entrada, servicio, comando, prueba unitaria y de integración, permiso y auditoría |
 | `/endpoint <operationId>` | Controlador desde el contrato, mapeo de errores, prueba de contrato |
-| `/pantalla-crud <entidad>` | Lista + filtros + formulario Angular con los componentes `ts-` de la librería `ui` (Angular Material envuelto), permisos y estados vacíos/error |
+| `/pantalla-crud <entidad>` | Lista + filtros + formulario Angular con los componentes `ts-` de la librería `ui` (estilos propios y CDK), permisos y estados vacíos/error |
 | `/feature-android <nombre>` | Módulo Gradle con pantalla Compose, ViewModel, repositorio offline-first y pruebas |
 | `/historia <id>` | Lee la historia (`specs/<NNN>-<id>-<slug>/` y, si existe, el issue), sigue el flujo de Spec Kit, crea rama/worktree, implementa, ejecuta pruebas y abre PR (solo la invoca una persona) |
 | `/adr <número o título>` | Registro de decisión en `docs/adr/` y fila en la tabla de ADRs del diseño |
@@ -233,7 +233,7 @@ Están en `.claude/skills/<nombre>/SKILL.md`, junto con las `speckit-*` de Spec 
 
 ### 5.3 Hooks y guardas automáticas (`.claude/settings.json` + CI)
 - Al editar: formateo (Spotless, ktlint, Prettier).
-- Antes de terminar una tarea (los mismos comandos de la definición de terminado de `CLAUDE.md`): backend `./gradlew test` (incluye `ApplicationModules.verify()` y ArchUnit); web `npm run lint` y `npm test`; app `./gradlew testDebugUnitTest ktlintCheck detekt`; y, si tocó pantallas, las pruebas de navegador de §5.6.
+- Antes de terminar una tarea (los mismos comandos de la definición de terminado de `CLAUDE.md`): backend `./gradlew test` (incluye `ApplicationModules.verify()` y ArchUnit); web `pnpm lint` y `pnpm test`; app `./gradlew testDebugUnitTest ktlintCheck detekt`; y, si tocó pantallas, las pruebas de navegador de §5.6.
 - Bloquear ediciones en `contracts/` fuera del agente autorizado (`contract-designer`) y en archivos de secretos.
 - CI obligatorio para fusionar: pruebas, verificación de módulos, ArchUnit, análisis de dependencias, ZAP (staging), cobertura ≥ 80 % en dominio e índice de la especificación al día (`python tools/docs/generar_indice.py --check`).
 - Imágenes de contenedor: se construyen solo en GitHub Actions y se publican en `ghcr.io` con el SHA del commit (más `vX.Y.Z` en las versiones). Los servidores solo las descargan (ADR-015, `docs/02` §11).
@@ -324,7 +324,7 @@ En CI se ejecuta en la base; una falla bloquea la fusión. Nota para Windows: el
 | Testcontainers + datos semilla realistas (catálogo de 500 productos, 2 000 unidades) | Pruebas de integración fiables desde el día 1 |
 | Spring Modulith (eventos, verificación, documentación de módulos) | Menos infraestructura propia |
 | Keycloak (en vez de construir login/MFA) | ~1 sprint |
-| Librerías de componentes `ui` (Angular Material envuelto) y `:core:designsystem` + plantillas de pantalla (RNF-23) | Pantallas CRUD en horas y sin divergencias visuales |
+| Librerías de componentes `ui` (estilos propios y CDK) y `:core:designsystem` + plantillas de pantalla (RNF-23) | Pantallas CRUD en horas y sin divergencias visuales |
 | Sistema de diseño en Figma con tokens exportados | UI consistente sin rediseñar cada pantalla |
 | Feature flags (p. ej. Togglz/Unleash) | Se integra temprano y se activa cuando está lista |
 | Entorno efímero por PR (opcional, Docker en staging) | Revisión funcional más rápida |
@@ -336,7 +336,7 @@ En CI se ejecuta en la base; una falla bloquea la fusión. Nota para Windows: el
 | Día | Producto / diseño | Plataforma | Backend | Web | Móvil |
 |---|---|---|---|---|---|
 | S1 d1–3 | Talleres de procesos en tienda, personas | Repositorios base, web y app, CLAUDE.md, CI vacío | ADRs 001–006 | Estructura de workspace | Estructura multi-módulo |
-| S1 d4–7 | Validar prototipos Figma con usuarios | docker-compose (Postgres, Keycloak, MongoDB; MinIO llega con el catálogo) | Plantilla de módulo + `/nuevo-caso-uso` | Librería `ui` con tokens v2 y layout | `:core:designsystem` con tema Compose desde tokens v2, navegación |
+| S1 d4–7 | Validar prototipos Figma con usuarios | docker-compose (Postgres, Keycloak, MongoDB; SeaweedFS llega con el catálogo) | Plantilla de módulo + `/nuevo-caso-uso` | Librería `ui` con tokens v2 y layout | `:core:designsystem` con tema Compose desde tokens v2, navegación |
 | S1 d8–10 | Backlog Fase 1 con etiquetas `agent-ready`; **stream H: trámites de Meta y TikTok enviados, ADR-016 aceptado, presupuesto del LLM (Claude) fijado** | Staging en el VPS del panel de Dokploy, con doble factor y acceso por Tailscale (ADR-015) | Contratos v0 (ingreso y datos del usuario) | Shell con login BFF simulado | Login AppAuth contra Keycloak local |
 | S2 | Historias de S3–S4 refinadas | Observabilidad, backups, secretos, WAF Coraza en solo detección en staging (ADR-018) | Modulith + seguridad base + auditoría | Shell real + primera pantalla con componentes `ui` | Room + esqueleto de sincronización (el motor completo avanza desde S5, §3) |
 

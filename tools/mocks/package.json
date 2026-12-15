@@ -1,10 +1,11 @@
 {
   "name": "techstore-contratos",
   "private": true,
+  "packageManager": "pnpm@12.29.0",
   "description": "Lint, pruebas y mocks de contracts/",
   "scripts": {
     "lint": "spectral lint ../../contracts/openapi/*.yaml --ruleset ../../contracts/.spectral.yaml --fail-severity warn",
-    "test": "npm run lint && node --test contratos.test.mjs",
+    "test": "pnpm run lint && node --test contratos.test.mjs",
     "mock:admin": "prism mock ../../contracts/openapi/admin-api.yaml --port 4010",
     "mock:mobile": "prism mock ../../contracts/openapi/mobile-api.yaml --port 4011"
   },

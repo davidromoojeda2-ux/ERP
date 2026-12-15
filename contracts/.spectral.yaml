@@ -1,4 +1,4 @@
-# Reglas de los contratos. Se corren con `npm run lint` en tools/mocks.
+# Reglas de los contratos. Se corren con `pnpm lint` en tools/mocks.
 extends: ["spectral:oas"]
 rules:
   info-contact: off
