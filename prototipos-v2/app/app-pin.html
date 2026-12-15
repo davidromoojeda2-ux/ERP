@@ -6,10 +6,10 @@
 <title>App, PIN de turno (v2)</title>
 <link rel="stylesheet" href="../compartido/styles.css">
 <link rel="stylesheet" href="phone.css">
+<link rel="stylesheet" href="../compartido/admin.css">
+<link rel="stylesheet" href="../compartido/base.css">
 <link rel="stylesheet" href="app-ingreso.css">
-<style>
-  .turno { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--borde); font-size: 16px; color: var(--tinta-suave); }
-</style>
+<!-- Desbloqueo diario del turno (RF-SEC-13). Formas suaves (base.css, docs/04); el registro y el ingreso están en app-acceso.html. -->
 <script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
 </head>
 <body>
@@ -24,16 +24,13 @@
     <div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
     <div class="nota">Te quedan 5 intentos.</div>
 
-    <div class="keys">
-      <span class="key">1</span><span class="key">2</span><span class="key">3</span>
-      <span class="key">4</span><span class="key">5</span><span class="key">6</span>
-      <span class="key">7</span><span class="key">8</span><span class="key">9</span>
-      <span class="key key--ghost">No soy Lucía</span><span class="key">0</span>
-      <span class="key key--ghost"><svg width="30" height="23" viewBox="0 0 26 20" fill="none" stroke="#1E4D3B" stroke-width="2" stroke-linejoin="round"><path d="M8 2h16v16H8L1 10z"/><path d="M13 7l6 6M19 7l-6 6"/></svg></span>
-    </div>
-
-    <div class="turno">Turno tarde, hasta las 22:00</div>
+    <div class="keys"></div>
+    <div class="p__turno">Turno tarde, hasta las 22:00</div>
   </div>
 </div>
+
+<script src="../compartido/catalogo-dibujos.js"></script>
+<script src="../compartido/base.js"></script>
+<script>document.querySelector('.keys').innerHTML = teclado('No soy Lucía');</script>
 </body>
 </html>

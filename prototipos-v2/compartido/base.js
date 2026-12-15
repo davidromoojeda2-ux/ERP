@@ -46,6 +46,7 @@ const ICONOS = {
   perfiles: '<circle cx="16" cy="32" r="9"/><path d="M22.500 25.500L41 7M33 15L39 21M27 21L31 25"/>',
   dispositivos: '<path d="M22 38H9A4 4 0 0 1 5 34V12A4 4 0 0 1 9 8H35A4 4 0 0 1 39 12V13"/><rect x="28" y="19" width="15" height="23" rx="3.500"/>',
   configuracion: '<path d="M6 14H21M35 14H42M6 34H13M27 34H42"/><circle cx="28" cy="14" r="6"/><circle cx="20" cy="34" r="6"/>',
+  borrar: '<path d="M17 10H42V38H17L5 24Z"/><path d="M24 19L34 29M34 19L24 29"/>',
   sinRed: '<path d="M5 19C16 9 32 9 43 19M12 27C19 21 29 21 36 27M24 36V36.1M8 8L40 42"/>',
 };
 const linea = (d) => `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -79,7 +80,9 @@ const anilloMeses = (cat, meses, queda) => {
 
 // Cada quien ve solo los módulos que tiene asignados (RN-23)
 const MODULOS_APP = [['vender', 'Vender', 'app-mis-leads.html?vista=cobro-duda'], ['leads', 'Leads', 'app-mis-leads.html?vista=inicio'], ['inventario', 'Inventario', 'app-inventario.html'], ['garantias', 'Garantías', 'app-garantia.html'], ['comisiones', 'Comisiones', 'app-comisiones.html']];
-const menuApp = (activo) => `<nav class="menu" aria-label="Módulos">${MODULOS_APP.map(([i, n, href]) => i === activo ? `<a class="on" href="${href}" aria-current="page">${n}</a>` : href ? `<a href="${href}" aria-label="${n}">${linea(ICONOS[i])}</a>` : `<span role="img" aria-label="${n}">${linea(ICONOS[i])}</span>`).join('')}</nav>`;
+const menuApp = (activo, modulos = MODULOS_APP) => `<nav class="menu" aria-label="Módulos">${modulos.map(([i, n, href]) => i === activo ? `<a class="on" href="${href}" aria-current="page">${n}</a>` : href ? `<a href="${href}" aria-label="${n}">${linea(ICONOS[i])}</a>` : `<span role="img" aria-label="${n}">${linea(ICONOS[i])}</span>`).join('')}</nav>`;
+// Teclado del PIN. otro: lo que va a la izquierda del cero
+const teclado = (otro) => `${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button class="key" type="button">${n}</button>`).join('')}<button class="key key--otro" type="button">${otro}</button><button class="key" type="button">0</button><button class="key key--otro" type="button" aria-label="Borrar">${linea(ICONOS.borrar)}</button>`;
 // Los módulos con pantalla llevan enlace
 const MODULOS_WEB = [['inicio', 'Inicio'], ['inventario', 'Inventario', 'web-inventario.html'], ['vender', 'Ventas y caja'], ['garantias', 'Garantías', 'web-garantias.html'], ['servicio', 'Servicio técnico', 'web-servicio.html'], ['reportes', 'Reportes']];
 // Riel del ERP web. El módulo sin pantalla en el prototipo va sin enlace
