@@ -28,7 +28,7 @@ Argumento: `operationId` (`$ARGUMENTS`).
 
 ## 3. Clientes
 - La web y la app son repositorios aparte (ADR-019): con el contrato ya integrado en la base, copia el YAML sin editarlo a `web/contrato/` o `mobile/contrato/` y genera desde ahí.
-- Angular: `npm run api:generate` regenera `web/libs/api-client`.
+- Angular: `pnpm copiar:contrato` y `pnpm generate:api` regeneran `web/libs/api-client`.
 - Kotlin: `./gradlew :core:network:openApiGenerate` regenera el cliente Retrofit.
 - No edites a mano el código generado.
 

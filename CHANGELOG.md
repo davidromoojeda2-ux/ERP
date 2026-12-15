@@ -82,6 +82,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - MongoDB alojado en el VPS reemplaza a Redis para las sesiones del BFF y la caché de autorización (ADR-015); la vida máxima de 60 s se comprueba al leer, no con el índice TTL.
 - Las imágenes de contenedor se construyen solo en GitHub Actions y se publican en `ghcr.io`; Dokploy y el VPS solo las descargan por digest (ADR-015, `docs/02` §11).
 - Documentación uniformizada: especificación v1.5, diseño v1.3 y plan de orquestación v1.1. "Perfil" reemplaza a "rol"; la autenticación del vendedor y la autorización de supervisor sin conexión pasan al Sprint 12 con la contingencia; el bloqueo del vendedor es por caja con sus eventos; mismos comandos de verificación (con detekt) en `CLAUDE.md`, agentes y plan; `/historia` trabaja desde `specs/`.
+- Web con Tailwind CSS y Angular CDK, sin Angular Material (ADR-020); pnpm reemplaza a npm en `web/` y `tools/mocks/` (ADR-021); MinIO, sin mantenimiento, deja su lugar a Backblaze B2 y SeaweedFS (ADR-022, propuesta). Regla de versiones en `docs/02` §11.1 y guía para levantar el proyecto completo en `docs/manual-comandos.md`.
 
 ## [0.1.0] - 2026-12-03
 ### Agregado

@@ -99,9 +99,9 @@ Fase 0 de `/speckit-plan`. Cada punto: decisión, por qué y alternativas. Base:
 - **Alternativas:** proceso en segundo plano con consulta de avance (5 000 filas toman segundos, no minutos; se revisa si la prueba de rendimiento pasa de 20 s); un guardado por fila (dejaría la lista a medias si se corta).
 
 ## R17. Fotos
-- **Decisión:** la web reduce cada foto a 1 600 px antes de subirla, lo que además quita la ubicación que guardan los celulares. `uploadProductPhoto` acepta JPG, PNG o WebP de hasta 5 MB, comprueba el tipo por el contenido y guarda el archivo en MinIO por el puerto `PhotoStorage`. El producto enlaza hasta 8 fotos en orden al guardar. `getProductPhoto` la sirve por el BFF, con `nosniff` y caché privada. Un job diario borra las que nadie enlazó en 24 horas.
-- **Por qué:** FR-023; MinIO ya está en la arquitectura (`02-componentes`, `CAT --> S3`). La caché evita volver a bajar la misma foto.
-- **Alternativas:** enlaces firmados de MinIO (expone otro servicio); guardar imágenes en PostgreSQL (hace crecer los respaldos).
+- **Decisión:** la web reduce cada foto a 1 600 px antes de subirla, lo que además quita la ubicación que guardan los celulares. `uploadProductPhoto` acepta JPG, PNG o WebP de hasta 5 MB, comprueba el tipo por el contenido y guarda el archivo en el almacenamiento S3 (ADR-022) por el puerto `PhotoStorage`. El producto enlaza hasta 8 fotos en orden al guardar. `getProductPhoto` la sirve por el BFF, con `nosniff` y caché privada. Un job diario borra las que nadie enlazó en 24 horas.
+- **Por qué:** FR-023; el almacenamiento S3 ya está en la arquitectura (`02-componentes`, `CAT --> S3`). La caché evita volver a bajar la misma foto.
+- **Alternativas:** enlaces firmados de S3 (expone otro servicio); guardar imágenes en PostgreSQL (hace crecer los respaldos).
 
 ## R18. Historial y auditoría
 - **Decisión:** `catalog.change_log` y `pricing.price_change` se escriben en la misma transacción del cambio, con persona, hora, antes, después y motivo. `getProductHistory` junta los cambios del producto, sus precios (vista publicada `pricing.v_price_change`), los de las listas y los de garantía de su marca y su categoría desde que existe el producto (SC-007). Los nombres salen de la API pública de `identity`. Sin motivo, la pantalla dice «Sin motivo» (RF-CAT-E58).

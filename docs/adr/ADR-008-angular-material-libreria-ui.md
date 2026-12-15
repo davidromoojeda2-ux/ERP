@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | **Aceptada** por la persona responsable del proyecto el 2026-12-05, que eligió Angular Material en lugar de PrimeNG |
+| Estado | **Reemplazada por [ADR-020](ADR-020-tailwind-cdk.md)** el 2026-12-15. Había sido aceptada el 2026-12-05 |
 | Fecha | Propuesta: 2026-12-04 (con PrimeNG) · Aceptada: 2026-12-05 (con Angular Material) |
 | Archivo | Se llamaba `ADR-008-primeng-libreria-ui.md`; se renombró al cambiar de kit |
 | Requisitos | RNF-13, RNF-23, RNF-24, RF-SEC-16; `docs/02` §9; `docs/04-direccion-visual-v2.md` |

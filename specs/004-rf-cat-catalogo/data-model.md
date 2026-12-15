@@ -99,7 +99,7 @@ Una variante se vende si está activa, su producto está `ACTIVO` y sin eliminar
 | id | uuid | PK |
 | product_id | uuid nullable | Vacío hasta guardar el producto; sin enlazar en 24 h se borra |
 | position | smallint nullable | 1 a 8, única por producto; la 1 es la principal (FR-023) |
-| object_key | varchar(200) | Archivo en MinIO |
+| object_key | varchar(200) | Archivo en el almacenamiento S3 (ADR-022) |
 | content_type | varchar(20) | `image/jpeg`, `image/png` o `image/webp`, comprobado por contenido |
 | size_bytes | integer | Hasta 5 MB |
 | uploaded_by, uploaded_at | | Solo quien la subió la enlaza |
@@ -195,7 +195,7 @@ Orden de la tabla de precios: primero las variantes activas sin precio Público,
 | Pieza | Sprint | Uso aquí |
 |---|---|---|
 | Permisos, perfiles, contexto de autorización y API de usuarios de `identity` | 3 | Permiso de cada caso de uso y nombres en el historial |
-| MinIO en `infra/compose` | 1 | Fotos |
+| SeaweedFS en `infra/compose` (ADR-022) | 1 | Fotos |
 | `inventory.inventory_unit`, `inventory.stock` e `inventory.movement` con `variant_id` | 5 | US10: stock y costo |
 | `sales` | 9 | Prueba de punta a punta de `quoteForSale` (RF-CAT-E21) |
 | `warranty` | 11 | Copia de la política al vender (RF-CAT-E30) |

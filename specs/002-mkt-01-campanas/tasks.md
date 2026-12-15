@@ -185,7 +185,7 @@ description: "Tareas de MKT-01: campañas con código y enlaces para anuncios"
 - [ ] T066 [P] Prueba de rendimiento `ListCampaignsPerformanceIT` (`@Tag("perf")`, fuera de la suite rápida): 500 campañas, lista con filtros p95 < 1 s (SC-006) en `backend/src/test/java/com/techstore/marketing/application/ListCampaignsPerformanceIT.java`
 - [ ] T067 Validación manual en staging: SC-001 con dos usuarias del negocio (crear y copiar enlaces en < 3 min) y SC-002 abriendo el enlace de WhatsApp en un Android y un iPhone; resultado y capturas en el PR (quickstart, Medición)
 - [ ] T068 [P] Verificar que `docs/02` §2.3, §2.4 y §3.2 coinciden con el código y que `ApplicationModules.verify()` pasa; regenerar `docs/uml/02-componentes.puml` y su SVG si cambió alguna dependencia
-- [ ] T069 Ejecutar `./gradlew test` (con verificación de módulos y reporte de cobertura que falla si `marketing.domain` baja de 80 %, constitución IV), la prueba `perf`, `npm run lint`, `npm test` y la prueba de navegador; dejar comandos y salida en el PR
+- [ ] T069 Ejecutar `./gradlew test` (con verificación de módulos y reporte de cobertura que falla si `marketing.domain` baja de 80 %, constitución IV), la prueba `perf`, `pnpm lint`, `pnpm test` y la prueba de navegador; dejar comandos y salida en el PR
 - [ ] T070 Revisión con `reviewer` (límites de módulo, permisos, auditoría, dinero) antes de abrir el PR; aviso en `#techstore-avisos`
 
 ---

@@ -14,7 +14,7 @@ Guía para comprobar que la historia funciona. Los contratos están en [contract
 cd backend; .\gradlew.bat test --tests "*CU25*"
 ```
 ```powershell
-cd web; npm run lint; npm test -- --include="**/inventory/stock-minimum/**"
+cd web; pnpm lint; pnpm ng test --watch=false --include="**/inventory/stock-minimum/**"
 ```
 ```powershell
 cd mobile; .\gradlew.bat testDebugUnitTest ktlintCheck detekt
