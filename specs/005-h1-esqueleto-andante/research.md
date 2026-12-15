@@ -35,6 +35,7 @@ Formato: decisión, por qué y alternativas. Versiones consultadas el 2026-12-08
   - El plan B funciona: abrir el cierre sin `id_token_hint` pide confirmar solo si había una sesión; si no, sigue directo al ingreso. Después la página sale limpia y las 12 h empiezan de cero.
   - Con `id_token_hint` el cierre no pide confirmar.
 - **En la web (H1-06):** el ingreso empieza siempre en `/oauth2/start`, que cierra la sesión web y la de Keycloak que hubiera y sigue a `/oauth2/authorization/keycloak`. El servidor además rechaza un ingreso si la contraseña se escribió más de 60 s antes: quitar `prompt=login` de la dirección no sirve para entrar con la sesión de otra persona.
+- **En la web (H1-10):** toda pestaña que se queda sin sesión avisa a las demás del mismo navegador; ellas ocultan sus datos y preguntan al servidor cuando alguien las mira. `/ingreso` sin error va a Inicio y no a `/oauth2/start`: un enlace ajeno cerraría la sesión de quien lo abre.
 - Fuente: [foro de Keycloak](https://forum.keycloak.org/t/reauthentication-with-prompt/3616).
 
 ## R6. Duración de las sesiones
