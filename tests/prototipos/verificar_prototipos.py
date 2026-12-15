@@ -713,13 +713,20 @@ def verificar_valor_nuevo(page, fallas):
     inicio = page.url
     if page.locator(".ejes h3").all_inner_texts() != ["Almacenamiento", "Color", "Memoria"]:
         fallas.append("el paso de variantes no muestra los tres datos de Celulares (FR-003)")
-    page.locator("#mas-ok").click()
+    modal, agregar = page.get_by_role("dialog"), page.locator("#dlg [data-ok]")
+    if modal.get_attribute("aria-label") != "Agregar almacenamiento" or page.locator("#det #mas").count():
+        fallas.append("agregar un valor debe abrir un modal, no un campo dentro de la página")
+    agregar.click()
     codigos = page.locator('[data-v$=".sku"]').evaluate_all("(xs) => xs.map((x) => x.value)")
     if codigos != ["GA565G-128-NG", "GA565G-256-NG", "GA565G-1TB-NG"]:
         fallas.append(f"agregar «1 TB» da los códigos {codigos} (RF-CAT-E13)")
     page.locator('[data-mas="color"]').click()
-    page.locator("#mas-ok").click()
-    if not page.locator(".mas .error").is_visible():
+    page.keyboard.press("Escape")
+    if modal.count() or not page.locator('[data-mas="color"]').evaluate("(e) => e === document.activeElement"):
+        fallas.append("Escape no cierra el modal o no vuelve a «Agregar otro»")
+    page.locator('[data-mas="color"]').click()
+    agregar.click()
+    if not page.locator("#mas-mal").is_visible():
         fallas.append("se agrega un valor vacío (RNF-29)")
     page.fill("#mas", " AZUL ")
     page.keyboard.press("Enter")
@@ -758,7 +765,7 @@ def verificar_dato_con_stock(page, fallas):
 def verificar_dato_nuevo(page, fallas):
     """Agregar un dato a la categoría; cada una pide hasta tres (FR-003)."""
     inicio = page.url
-    page.locator("#mas-ok").click()
+    page.locator("#dlg [data-ok]").click()
     nuevo = page.locator("#c-pide .perm", has_text="Resolución").locator(".tog")
     if not nuevo.is_checked() or not page.locator("#c-guardar").is_enabled():
         fallas.append("el dato agregado no queda encendido y listo para guardar")
@@ -767,8 +774,8 @@ def verificar_dato_nuevo(page, fallas):
         fallas.append("una categoría deja pedir más de tres datos (FR-003)")
     page.locator('[data-mas="dato"]').click()
     page.fill("#mas", "memoria")
-    page.locator("#mas-ok").click()
-    if not page.locator(".mas .error").is_visible():
+    page.locator("#dlg [data-ok]").click()
+    if not page.locator("#mas-mal").is_visible():
         fallas.append("se repite un dato que ya existe")
     page.goto(inicio)
     page.wait_for_load_state("networkidle")
