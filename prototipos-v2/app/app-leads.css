@@ -3,6 +3,7 @@
 .screen--phone .btn { font-size: 20px; padding: 18px 20px; width: 100%; flex: none; }
 .screen--phone .btn--pri { color: var(--papel); }
 .screen--phone .btn--sut { color: var(--mascara); padding: 10px; }
+.banner--nota { background: var(--mascara-suave); color: var(--mascara); }   /* para enterarse, sin nada urgente que hacer */
 .screen--phone .banner { margin: 8px 18px 0; padding: 13px 18px; font-size: 18px; line-height: 1.25; font-weight: 500; flex: none; }
 
 /* Inicio: el más urgente en la caja; los demás, en la lista */
@@ -28,8 +29,8 @@
 .siguen .txt { flex: 1; min-width: 0; }
 .siguen em { flex: none; font: 600 18px/1 var(--sans); }
 .punto { flex: none; width: 14px; height: 14px; margin-right: 6px; border-radius: 50%; background: var(--mascara); }
-.separo { flex: none; color: var(--mascara); }
-.separo svg { display: block; width: 26px; height: 26px; }
+.siguen .separo { display: flex; align-items: center; gap: 6px; color: var(--mascara); }
+.separo svg { width: 22px; height: 22px; }
 /* El borde del dibujo se gasta con los minutos */
 .plazo { position: relative; flex: none; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; }
 .plazo > svg { position: absolute; inset: 0; fill: none; stroke: var(--anulada); stroke-width: 3.5; }
@@ -134,6 +135,7 @@
 .cob .anillo { margin-bottom: 30px; }
 .cob h1, .cob h2 { font: 600 30px/1.15 var(--sans); text-wrap: balance; }
 .cob p { font-size: 19px; color: var(--tinta-suave); margin-top: 8px; text-wrap: balance; }
+.cob .cob__m { color: var(--tinta); font-weight: 500; }
 .cob p.total { font: 600 54px/1.1 var(--sans); color: var(--tinta); white-space: nowrap; }
 .cob .leyenda { align-self: stretch; margin-top: 22px; }
 .cob__pie { margin-top: auto; align-self: stretch; display: flex; flex-direction: column; gap: 10px; }
