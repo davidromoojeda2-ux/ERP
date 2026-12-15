@@ -135,8 +135,8 @@ description: "Tareas del esqueleto andante (H1, Sprints 1 y 2)"
 
 Necesita aprobadas las vistas de ingreso. No bloquea el MVP: mientras tanto se usa la página estándar en español.
 
-- [ ] T048 [US1] Tema de Keycloak con los tokens v2 y la vista aprobada de `prototipos-v2/web/web-acceso.html`, sin «Olvidé mi contraseña», en `infra/keycloak/themes/techstore/`
-- [ ] T049 [US1] Prueba de navegador de la página: mismo mensaje en ambos errores (`H1-E3`), teclado, contraste y ancho de teléfono, en `tests/e2e/test_h1_pagina_ingreso.py`
+- [X] T048 [US1] Tema de Keycloak con los tokens v2 y la vista aprobada de `prototipos-v2/web/web-acceso.html`, sin «Olvidé mi contraseña», en `infra/keycloak/themes/techstore/`
+- [X] T049 [US1] Prueba de navegador de la página: mismo mensaje en ambos errores (`H1-E3`), teclado, contraste y ancho de teléfono, en `tests/e2e/test_h1_pagina_ingreso.py`
 
 **Checkpoint**: MVP. Ana y Luis ingresan en la web local y ven solo lo suyo.
 

@@ -11,6 +11,8 @@ import sistema  # noqa: E402
 from entorno_prueba import RAIZ, entorno_nuevo  # noqa: E402
 
 KEYCLOAK = RAIZ / "infra" / "keycloak"
+AXE = RAIZ / "web" / "node_modules" / "axe-core" / "axe.min.js"
+REGLAS_AXE = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]
 
 
 class Keycloak:
