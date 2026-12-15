@@ -1,13 +1,15 @@
 package com.techstore.channels.security;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 
-import com.techstore.PostgresTestConfig;
+import com.techstore.ContainersTestConfig;
 import com.techstore.shared.error.BusinessException;
 import com.techstore.shared.error.ErrorKind;
 import jakarta.servlet.Filter;
 import java.io.IOException;
 import java.net.http.HttpResponse;
+import java.time.Duration;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -35,7 +37,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 /** Cada error trae un código para ubicar su registro, sin datos personales ni credenciales (H1-E25, FR-015). */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@Import({PostgresTestConfig.class, ErrorTraceIT.FailingRoutes.class, ErrorTraceIT.FailingController.class})
+@Import({ContainersTestConfig.class, ErrorTraceIT.FailingRoutes.class, ErrorTraceIT.FailingController.class})
 @ExtendWith(OutputCaptureExtension.class)
 class ErrorTraceIT {
 
@@ -103,7 +105,10 @@ class ErrorTraceIT {
     void FR_015_successfulRequestsAreAlsoRecorded(CapturedOutput output) throws Exception {
         assertThat(new HttpProbe(port).get("/api/pruebas/ok").statusCode()).isEqualTo(200);
 
-        assertThat(output.getAll()).containsPattern("[0-9a-f]{32}.*GET /api/pruebas/ok 200 \\d+ ms");
+        // El registro se escribe justo después de responder
+        await().atMost(Duration.ofSeconds(5))
+                .untilAsserted(() ->
+                        assertThat(output.getAll()).containsPattern("[0-9a-f]{32}.*GET /api/pruebas/ok 200 \\d+ ms"));
     }
 
     @ParameterizedTest

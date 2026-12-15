@@ -34,6 +34,7 @@ Formato: decisión, por qué y alternativas. Versiones consultadas el 2026-12-08
   - Si Ana reingresa sin cerrar, Keycloak conserva la hora anterior y sus 12 h terminan antes. **Se usa el plan B en H1-06 y H1-14.**
   - El plan B funciona: abrir el cierre sin `id_token_hint` pide confirmar solo si había una sesión; si no, sigue directo al ingreso. Después la página sale limpia y las 12 h empiezan de cero.
   - Con `id_token_hint` el cierre no pide confirmar.
+- **En la web (H1-06):** el ingreso empieza siempre en `/oauth2/start`, que cierra la sesión web y la de Keycloak que hubiera y sigue a `/oauth2/authorization/keycloak`. El servidor además rechaza un ingreso si la contraseña se escribió más de 60 s antes: quitar `prompt=login` de la dirección no sirve para entrar con la sesión de otra persona.
 - Fuente: [foro de Keycloak](https://forum.keycloak.org/t/reauthentication-with-prompt/3616).
 
 ## R6. Duración de las sesiones
@@ -45,6 +46,9 @@ Formato: decisión, por qué y alternativas. Versiones consultadas el 2026-12-08
 - **Decisión:** `mongodb-spring-session` 4.0.0. La sesión guarda un principal propio con solo el `sub`, más el `id_token` para el cierre. No guarda tokens de acceso ni de renovación, porque el BFF no llama a Keycloak después del ingreso.
 - **Por qué:** si Keycloak cae, quien ya ingresó en la web sigue trabajando. Un principal propio y pequeño sobrevive a un cambio de versión del servidor (H1-E23); se prueba leyendo con la versión nueva una sesión escrita por la anterior.
 - **Plan B:** Spring Session JDBC en `platform` (ADR-004).
+- **Resultado (2026-12-08):** funciona con Spring Boot 4.2 (`WebSessionStoreIT`); no hace falta el plan B. La sesión guarda dos textos, `sub` e `id_token`, y `WebSessionIT` lee una guardada por la versión 0.1.0.
+- **Corregido sobre la librería (`WebSessions`):** al cambiar de id deja viva la sesión anterior, y una solicitud en curso puede volver a guardar una ya cerrada. Al ingresar se crea una sesión nueva y cada cierre deja una marca de 1 h en `web_session_closed`. Solo se leen clases permitidas.
+- **MongoDB caído:** cada consulta falla en 2 a 5 s y `/health` no depende de MongoDB, porque la app no lo usa. El servidor sí lo necesita para arrancar.
 
 ## R8. Errores que ve la persona
 - **Decisión:** `401 UNAUTHENTICATED` sin credencial válida; `401 SESSION_EXPIRED` con una cookie de una sesión que ya no existe; `403 NO_ACCESS` para quien no está en el ERP o está desactivado, con el mismo texto. Todo error trae `traceId`.
@@ -83,6 +87,7 @@ Formato: decisión, por qué y alternativas. Versiones consultadas el 2026-12-08
 
 ## R16. Servicio de ingreso caído
 - **Decisión:** antes de enviar a la persona a Keycloak, el BFF comprueba que responde, con un tiempo de espera corto. Si no, vuelve a `/ingreso`, que lo dice y ofrece «Reintentar». La app lo detecta al leer la configuración de Keycloak.
+- **Códigos:** la web recibe `/ingreso?error=LOGIN_UNAVAILABLE` si Keycloak no responde y `/ingreso?error=LOGIN_FAILED` si el ingreso falla o se cancela.
 - **Por qué:** la spec pide que la pantalla lo diga. Sin esto, la persona ve un error del navegador o de Traefik.
 
 ## R17. Fuera de H1

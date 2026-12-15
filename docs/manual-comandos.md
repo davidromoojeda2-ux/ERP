@@ -87,7 +87,7 @@ En `backend/`, con Docker encendido:
 .\gradlew.bat test --rerun                 # repetir aunque nada haya cambiado
 .\gradlew.bat check                        # pruebas, formato, complejidad, duplicación y cobertura
 .\gradlew.bat spotlessApply                # corregir el formato
-.\gradlew.bat bootRun                      # arrancar en local, con el entorno de 3.6 iniciado
+.\gradlew.bat bootRun                      # arrancar en local, con el entorno y las cuentas de 3.6
 ```
 
 Reporte: `backend/build/reports/tests/test/index.html`.
