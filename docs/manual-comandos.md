@@ -119,17 +119,19 @@ En `mobile/`:
 
 ```powershell
 python tests/prototipos/verificar_prototipos.py   # ✅ prototipos
-python tests/e2e/test_<historia>.py               # 🕓 una historia completa
+python -m pytest tests/e2e -k H1                  # ✅ ingreso e Inicio, con todo el sistema
 ```
 
 Solo la primera vez en una PC nueva:
 
 ```powershell
-pip install playwright
+pip install -r tests/e2e/requirements.txt
 playwright install chromium
 ```
 
-Las capturas quedan en `tests/prototipos/capturas/`.
+Las de `tests/e2e` necesitan Docker encendido, `npm ci` hecho en `web/` y Edge o Chrome. Levantan su propio servidor y su propia web en puertos libres, sin tocar tu entorno local, y tardan unos 4 minutos.
+
+Las capturas quedan en `tests/prototipos/capturas/` y `test-results/`.
 
 ### 3.6 Entorno local con PostgreSQL, Keycloak y MongoDB ✅
 
@@ -173,7 +175,7 @@ Cada una en su propia terminal:
 | Web | `web/` | `npm start` | `http://localhost:4200` |
 | App | `mobile/` | `.\gradlew.bat installLocalDebug` | Emulador o celular |
 
-Los puertos son los que traen Spring Boot y Angular; H1 puede cambiarlos.
+Para ingresar en la web, inicia antes el entorno local con sus cuentas (3.6) y el backend. La web envía `/api` y el ingreso al puerto 8080 (`web/proxy.conf.json`).
 
 ### Web
 

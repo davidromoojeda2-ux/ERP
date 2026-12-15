@@ -125,11 +125,11 @@ description: "Tareas del esqueleto andante (H1, Sprints 1 y 2)"
 
 ### H1-10 Inicio en la web (web, `angular-implementer`; navegador, `qa-engineer`)
 
-- [ ] T043 [P] [US1] Pruebas de navegador `H1-E1`, `H1-E2`, `H1-E3`, `H1-E4`, `H1-E6` y `H1-E13` (con «Atrás» y recarga), más servidor caído con «Reintentar», en `tests/e2e/test_h1_web.py`
-- [ ] T044 [P] [US1] Pruebas de componente de Inicio en `erp-admin/inicio/pages/inicio.page.spec.ts`
-- [ ] T045 [US1] Proxy de desarrollo de `/api`, `/oauth2` y `/login/oauth2` hacia el backend, con la dirección original reenviada, en `web/proxy.conf.json`
-- [ ] T046 [US1] Sesión en `web/libs/auth/`: `UNAUTHENTICATED` lleva al ingreso (`/oauth2/start`, research R5), la página se vuelve a comprobar al regresar con «Atrás», el cierre usa `endSessionUrl` y nada consulta en segundo plano. Hasta H1-11, `SESSION_EXPIRED`, `NO_ACCESS` y la ruta `/ingreso` muestran el estado de error de `ui` con un texto claro y un botón para volver a entrar
-- [ ] T047 [US1] Datos de Inicio en `erp-admin/inicio/data/` y pantalla con nombre, sucursales, aviso sin sucursal, carga, error y cierre de sesión en `erp-admin/inicio/ui/` y `erp-admin/inicio/pages/`
+- [X] T043 [P] [US1] Pruebas de navegador `H1-E1`, `H1-E2`, `H1-E3`, `H1-E4`, `H1-E6` y `H1-E13` (con «Atrás» y recarga), más servidor caído con «Reintentar», en `tests/e2e/test_h1_web.py`
+- [X] T044 [P] [US1] Pruebas de componente de Inicio en `erp-admin/inicio/pages/inicio.page.spec.ts`
+- [X] T045 [US1] Proxy de desarrollo de `/api`, `/oauth2` y `/login/oauth2` hacia el backend, con la dirección original reenviada, en `web/proxy.conf.json`
+- [X] T046 [US1] Sesión en `web/libs/auth/`: `UNAUTHENTICATED` lleva al ingreso (`/oauth2/start`, research R5), la página se vuelve a comprobar al regresar con «Atrás», el cierre usa `endSessionUrl` y nada consulta en segundo plano. Hasta H1-11, `SESSION_EXPIRED`, `NO_ACCESS` y los errores de `/ingreso` muestran el estado de error de `ui` con un texto claro y un botón para volver a entrar; `/ingreso` sin error sigue a la página de ingreso
+- [X] T047 [US1] Datos de Inicio en `erp-admin/inicio/data/` y pantalla con nombre, sucursales, aviso sin sucursal, carga, error y cierre de sesión en `erp-admin/inicio/ui/` y `erp-admin/inicio/pages/`
 
 ### H1-17 Página de ingreso (base, `angular-implementer`)
 
