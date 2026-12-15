@@ -14,6 +14,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - Orden de los prototipos para ERP 1.0, con la fecha límite para aprobar cada uno (plan v1.2.8, §3.3).
 - Trabajo en paralelo sin pisarse: reglas en `CLAUDE.md`, revisor `tools/git/revisar_paralelo.py` (ramas abiertas, choques y siguiente número de `specs/`) y unión automática de `CHANGELOG.md`.
 - Especificación del esqueleto andante (`specs/005-h1-esqueleto-andante`, hito H1, Sprints 1 y 2), aprobada el 2026-12-07: ingreso en la web y en la app, sucursales del usuario desde el servidor, cierre de sesión y publicación en staging. 4 historias de usuario y 25 escenarios.
+- Esqueleto de la web (H1-08): proyecto `erp-admin` en Angular 22, cliente generado desde el contrato y `npm run lint` con límites por función, textos, tokens, complejidad y duplicación.
 - Ingreso a la web en el servidor (H1-06): ingreso con Keycloak, sesión de 30 minutos sin uso guardada en MongoDB y común a todas las copias del servidor, y cierre de sesión. El navegador solo recibe una cookie; las cuentas locales creadas antes se rehacen con `crear-cuentas.ps1 -Recrear`.
 - Cuentas de ingreso (H1-03): realm `techstore` de Keycloak y cinco cuentas ficticias con un comando. Antes de ingresar se cerrará la sesión anterior de Keycloak, para que las 12 horas empiecen de cero.
 - Mis datos en el servidor (H1-05): usuarios, sucursales y personas ficticias de ejemplo, y permisos `self:view` y `session:close`; cada persona recibe solo lo suyo. Las rutas siguen cerradas hasta H1-06 y H1-07.

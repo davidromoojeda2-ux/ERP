@@ -47,9 +47,9 @@ description: "Tareas del esqueleto andante (H1, Sprints 1 y 2)"
 
 ### H1-08 Esqueleto de la web (web, `angular-implementer`)
 
-- [ ] T007 [P] Confirmar en angular.dev el soporte de la versión 22 y crear el proyecto `erp-admin` con `npm run lint`, `npm test` y `npm run build` en verde, Prettier y los textos en un archivo de traducción es-PE, en `web/package.json` y `web/angular.json`
-- [ ] T008 Copiar `contracts/openapi/admin-api.yaml` a `web/contrato/` y generar el cliente con `npm run generate:api` en `web/libs/api-client/`
-- [ ] T009 Puertas de RNF-24 en `npm run lint`: Stylelint con solo tokens, complejidad ≤ 10, duplicación ≤ 3 %, sin textos escritos en el componente y límites (`data/`, `ui/` y `pages/`; solo `data/` usa `api-client`; Material solo dentro de `ui`), con un ejemplo que debe fallar, en `web/eslint.config.js` y `web/stylelint.config.js`
+- [X] T007 [P] Confirmar en angular.dev el soporte de la versión 22 y crear el proyecto `erp-admin` con `npm run lint`, `npm test` y `npm run build` en verde, Prettier y los textos en un archivo de traducción es-PE, en `web/package.json` y `web/angular.json`
+- [X] T008 Copiar `contracts/openapi/admin-api.yaml` a `web/contrato/` y generar el cliente con `npm run generate:api` en `web/libs/api-client/`
+- [X] T009 Puertas de RNF-24 en `npm run lint`: Stylelint con solo tokens, complejidad ≤ 10, duplicación ≤ 3 %, sin textos escritos en el componente y límites (`data/`, `ui/` y `pages/`; solo `data/` usa `api-client`; Material solo dentro de `ui`), con un ejemplo que debe fallar, en `web/eslint.config.js` y `web/stylelint.config.js`
 
 ### H1-12 Esqueleto de la app (app, `android-implementer`)
 
