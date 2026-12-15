@@ -53,14 +53,14 @@ También se pueden previsualizar con la extensión *PlantUML* de VS Code o Intel
 Concepto «etiqueta técnica»: máscara verde de circuito, amarillo solo para lo urgente, letra Barlow, formas redondeadas y una regla de garantía de 12 meses que se vacía como una batería. Detalle en [04-direccion-visual-v2.md](04-direccion-visual-v2.md).
 
 - Página **v2, Diseño y prototipos**: colección de variables `TechStore v2` y componentes `Botón`, `Estado`, `Riel/Ítem`, `Campo de escaneo`.
-- Pantallas (capturadas desde HTML como capas editables). Desde el 2026-12-15 todas usan formas suaves; las que cambiaron están por aprobar con esa forma ([lista](04-direccion-visual-v2.md#formas-suaves-24-aprobadas-el-2026-12-08)) y su captura de Figma aún muestra la anterior:
+- Pantallas (capturadas desde HTML como capas editables). Desde el 2026-12-15 todas usan formas suaves, aprobadas ese día ([lista](04-direccion-visual-v2.md#formas-suaves-24-aprobadas-el-2026-12-08)) y su captura de Figma aún muestra la anterior:
 
 | Pantalla | Tamaño | Figma | HTML |
 |---|---|---|---|
 | Web, garantías | 1440 × 900 | [11-2](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=11-2) | `web-garantias.html` |
 | Web, servicio técnico | 1440 × 900 | [12-2](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=12-2) | `web-servicio.html` |
 | POS, venta completa (CU-01, CU-02, CU-03, CU-09 y CU-17, Sprints 9, 10, 12 y 13): productos, descuento, cliente, pago, vendedor y entrega, también sin internet | 1280 × 800 | Pendiente de capturar | `pos-venta.html` (62 vistas con `?vista=`), flujo aprobado el 2026-12-08. En Figma quedan las capturas de las pantallas que reemplazó: venta con voz (13-2), sin internet (14-2) y ¿Quién vendió? (18-2) |
-| App, PIN de turno | 412 × 915 | [15-2](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=15-2) (versión anterior, con fondo verde) | `app-pin.html`, con fondo claro por aprobar |
+| App, PIN de turno | 412 × 915 | [15-2](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=15-2) (versión anterior, con fondo verde) | `app-pin.html`, con fondo claro, aprobada el 2026-12-15 |
 | App, consulta de garantía | 412 × 915 | [16-2](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=16-2) | `app-garantia.html` |
 | App, proyecciones | 412 × 915 | [17-2](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=17-2) | `app-proyecciones.html` |
 | App, mis comisiones | 412 × 915 | [19-2](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=19-2) | `app-comisiones.html` |

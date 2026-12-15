@@ -54,7 +54,7 @@ El 2026-12-15, a pedido del negocio, pasaron a estas formas **todas** las pantal
 | Estado | Pantallas |
 |---|---|
 | Aprobadas el 2026-12-08 | `app-mis-leads.html`, `app-garantia.html`, `app-inventario.html`, `web-campanas.html` y `web-inventario.html` |
-| Migradas el 2026-12-15, **por aprobar con esta forma** | Web: garantías, servicio técnico, stock mínimo, catálogo, leads, acceso, perfiles, usuarios y Mi cuenta. App: acceso, PIN, comisiones y proyecciones. Caja: `pos-venta.html` |
+| Aprobadas con esta forma el 2026-12-15 | Web: garantías, servicio técnico, stock mínimo, catálogo, leads, acceso, perfiles, usuarios y Mi cuenta. App: acceso, PIN, comisiones y proyecciones. Caja: `pos-venta.html` |
 
 | Pieza | Regla |
 |---|---|
@@ -80,8 +80,8 @@ Plantillas para una pantalla nueva:
 | Lista | Elegir a quién o qué atender | Mis leads |
 | Línea de tiempo | Fechas que se cruzan | Campañas (aprobada el 2026-12-08) |
 | Ficha | Todo sobre una unidad o un cliente | Garantía en la app (aprobada el 2026-12-08) |
-| Número | Un monto grande y su avance | Comisiones (por aprobar) |
-| Paso a paso | Una pregunta por pantalla | Venta en caja (por aprobar) |
+| Número | Un monto grande y su avance | Comisiones (aprobada el 2026-12-15) |
+| Paso a paso | Una pregunta por pantalla | Venta en caja (aprobada el 2026-12-15) |
 
 En la caja y en las tablas del ERP web se usa menos espacio vacío.
 
