@@ -29,6 +29,7 @@ h2 { font-size: 26px; font-weight: 600; line-height: 1.2; }
 .arriba h1 { margin-right: auto; }
 .avisa { flex: none; min-height: 64px; padding: 8px 10px 8px 24px; font-size: 20px; font-weight: 500; line-height: 1.25; }
 .avisa .btn { min-height: 48px; padding: 6px 22px; }
+.avisa.banner--falla { color: var(--tinta); }
 .acts { display: flex; align-items: center; gap: 12px; margin-top: auto; min-height: 64px; flex: none; }
 .sigue { margin-left: auto; min-width: 250px; font-size: 24px; }
 
@@ -246,6 +247,7 @@ p.quien { display: block; font-size: 24px; font-weight: 600; line-height: 1.2; }
 .gente button, .jefes button { border-radius: var(--r-caja); }
 .gente .foto { min-height: 262px; }
 .gente .foto__r { height: 176px; }
+.gente .foto__m { right: 0; }
 .jefes { display: flex; gap: 20px; }
 .jefes .foto { width: 172px; }
 .jefes .foto__r { height: 160px; }
