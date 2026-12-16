@@ -704,6 +704,7 @@ El cliente valida para avisar al instante; el servidor valida para decidir. Ning
 | 020 | [Estilos propios con los tokens v2 y Angular CDK en `ui`, sin Tailwind ni Angular Material](adr/ADR-020-estilos-propios-cdk.md) | Aceptada (2026-12-15) |
 | 021 | [pnpm como único gestor de paquetes de Node](adr/ADR-021-pnpm.md) | Aceptada (2026-12-15) |
 | 022 | [Archivos en Backblaze B2, con SeaweedFS en desarrollo, en lugar de MinIO](adr/ADR-022-almacenamiento-archivos.md) | Aceptada (2026-12-15) |
+| 023 | [Protección del registro de cambios: punto de control fuera de la base, aviso si deja de revisarse, cuentas separadas, cambio de clave y guardado junto con el cambio](adr/ADR-023-proteccion-registro-cambios.md) | Propuesta (2026-12-16) |
 
 ---
 
