@@ -91,6 +91,18 @@ CREATE TABLE identity.user_profile (
 CREATE INDEX user_profile_profile_id_idx ON identity.user_profile (profile_id);
 CREATE INDEX user_profile_branch_id_user_id_idx ON identity.user_profile (branch_id, user_id);
 
+CREATE FUNCTION identity.only_admin_without_branch() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    IF NEW.branch_id IS NULL
+        AND NOT EXISTS (SELECT 1 FROM identity.profile WHERE id = NEW.profile_id AND code = 'ADMIN') THEN
+        RAISE EXCEPTION 'Este perfil necesita una sucursal' USING ERRCODE = 'check_violation';
+    END IF;
+    RETURN NEW;
+END
+$$;
+CREATE TRIGGER user_profile_branch BEFORE INSERT OR UPDATE ON identity.user_profile
+    FOR EACH ROW EXECUTE FUNCTION identity.only_admin_without_branch();
+
 CREATE TABLE identity.profile_delegation (
     user_id         uuid        NOT NULL REFERENCES identity.app_user (id),
     branch_id       uuid        NOT NULL REFERENCES identity.branch (id),

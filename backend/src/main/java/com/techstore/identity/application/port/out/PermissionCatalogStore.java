@@ -13,14 +13,16 @@ public interface PermissionCatalogStore {
     /** Espera a que termine otro cambio de accesos y no deja empezar ninguno hasta cerrar la transacción (R6). */
     void lock();
 
-    /** Códigos de módulos y permisos vigentes. */
-    Vigent vigent();
+    Stored stored();
 
     /** Agrega o actualiza el módulo y sus permisos, y los deja vigentes. */
     void save(AppModuleDefinition module);
 
-    /** Retira estos permisos y los quita de los perfiles. Devuelve de cuáles. */
-    List<Removed> retirePermissions(Set<String> codes);
+    /** Retira estos permisos: nadie los puede usar, pero se conserva quién los tenía. Devuelve a esos perfiles. */
+    List<Holding> retirePermissions(Set<String> codes);
+
+    /** Perfiles que tienen estos permisos. */
+    List<Holding> holders(Set<String> codes);
 
     void retireModules(Set<String> codes);
 
@@ -33,18 +35,19 @@ public interface PermissionCatalogStore {
     /** Sube la versión de los perfiles que cambiaron, con el sistema como autor. */
     void markChanged(Set<UUID> profileIds);
 
-    /** Lo que había antes de sincronizar. */
-    record Vigent(Set<String> modules, Set<String> permissions) {
+    /** Códigos que había antes de sincronizar; los activos son los que no están retirados. */
+    record Stored(Set<String> activeModules, Set<String> activePermissions, Set<String> allPermissions) {
 
-        public Vigent {
-            modules = Set.copyOf(modules);
-            permissions = Set.copyOf(permissions);
+        public Stored {
+            activeModules = Set.copyOf(activeModules);
+            activePermissions = Set.copyOf(activePermissions);
+            allPermissions = Set.copyOf(allPermissions);
         }
     }
 
     /** Perfil con el nombre que tiene ahora. */
     record ProfileRef(UUID id, String name) {}
 
-    /** Permiso que salió de un perfil. */
-    record Removed(ProfileRef profile, String moduleName, String label) {}
+    /** Permiso que tiene un perfil. */
+    record Holding(ProfileRef profile, String moduleName, String label) {}
 }

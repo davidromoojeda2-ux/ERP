@@ -9,9 +9,9 @@ import com.techstore.identity.api.events.FieldChange;
 import com.techstore.identity.api.events.ProfileChanged;
 import com.techstore.identity.application.port.in.system.SyncPermissionCatalogUseCase;
 import com.techstore.identity.application.port.out.PermissionCatalogStore;
+import com.techstore.identity.application.port.out.PermissionCatalogStore.Holding;
 import com.techstore.identity.application.port.out.PermissionCatalogStore.ProfileRef;
-import com.techstore.identity.application.port.out.PermissionCatalogStore.Removed;
-import com.techstore.identity.application.port.out.PermissionCatalogStore.Vigent;
+import com.techstore.identity.application.port.out.PermissionCatalogStore.Stored;
 import com.techstore.shared.id.Uuid7;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -27,7 +27,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Compara los permisos que declara el código con los guardados (research R4). Lo nuevo llega solo a los perfiles
- * iniciales que declara; lo retirado sale de todos. Repetirlo no cambia nada.
+ * iniciales que declara; lo retirado deja de valer en todos y, si vuelve, lo recuperan quienes lo tenían. Repetirlo no
+ * cambia nada.
  */
 @Service
 public class SyncPermissionCatalog implements SyncPermissionCatalogUseCase {
@@ -50,15 +51,17 @@ public class SyncPermissionCatalog implements SyncPermissionCatalogUseCase {
     public void execute() {
         requireConsistent();
         store.lock();
-        Vigent before = store.vigent();
+        Stored before = store.stored();
         Map<ProfileRef, List<FieldChange>> changes = new LinkedHashMap<>();
 
-        for (Removed removed : store.retirePermissions(without(before.permissions(), permissionCodes()))) {
-            changes.computeIfAbsent(removed.profile(), profile -> new ArrayList<>())
-                    .add(new FieldChange(removed.moduleName() + ": " + removed.label(), GRANTED, null));
+        for (Holding lost : store.retirePermissions(without(before.activePermissions(), permissionCodes()))) {
+            add(changes, lost.profile(), new FieldChange(lost.moduleName() + ": " + lost.label(), GRANTED, null));
         }
-        store.retireModules(without(before.modules(), moduleCodes()));
+        store.retireModules(without(before.activeModules(), moduleCodes()));
         modules.forEach(store::save);
+        for (Holding back : store.holders(returning(before))) {
+            add(changes, back.profile(), new FieldChange(back.moduleName() + ": " + back.label(), null, GRANTED));
+        }
         Map<InitialProfile, ProfileRef> initialProfiles = store.initialProfiles();
         for (AppModuleDefinition module : modules) {
             grantNew(module, before, initialProfiles, changes);
@@ -70,20 +73,19 @@ public class SyncPermissionCatalog implements SyncPermissionCatalogUseCase {
 
     private void grantNew(
             AppModuleDefinition module,
-            Vigent before,
+            Stored before,
             Map<InitialProfile, ProfileRef> initialProfiles,
             Map<ProfileRef, List<FieldChange>> changes) {
-        boolean knownModule = before.permissions().contains(module.view().code());
+        boolean knownModule = before.allPermissions().contains(module.view().code());
         for (PermissionDefinition permission : module.permissions()) {
-            if (before.permissions().contains(permission.code())) {
+            if (before.allPermissions().contains(permission.code())) {
                 continue;
             }
             for (InitialProfile initial : InitialProfile.values()) {
                 ProfileRef profile = initialProfiles.get(initial);
                 if (permission.initialProfiles().contains(initial) && mayReceive(profile, module, knownModule)) {
                     store.grant(profile.id(), permission.code());
-                    changes.computeIfAbsent(profile, key -> new ArrayList<>())
-                            .add(new FieldChange(module.name() + ": " + permission.label(), null, GRANTED));
+                    add(changes, profile, new FieldChange(module.name() + ": " + permission.label(), null, GRANTED));
                 }
             }
         }
@@ -92,6 +94,16 @@ public class SyncPermissionCatalog implements SyncPermissionCatalogUseCase {
     /** Si la tienda le quitó el módulo a ese perfil, una acción nueva no se lo devuelve (RN-24). */
     private boolean mayReceive(ProfileRef profile, AppModuleDefinition module, boolean knownModule) {
         return !knownModule || store.hasPermission(profile.id(), module.view().code());
+    }
+
+    private Set<String> returning(Stored before) {
+        Set<String> codes = permissionCodes();
+        codes.retainAll(without(before.allPermissions(), before.activePermissions()));
+        return codes;
+    }
+
+    private static void add(Map<ProfileRef, List<FieldChange>> changes, ProfileRef profile, FieldChange change) {
+        changes.computeIfAbsent(profile, key -> new ArrayList<>()).add(change);
     }
 
     private void publish(ProfileRef profile, List<FieldChange> changes) {
@@ -129,7 +141,7 @@ public class SyncPermissionCatalog implements SyncPermissionCatalogUseCase {
         return modules.stream()
                 .flatMap(module -> module.permissions().stream())
                 .map(PermissionDefinition::code)
-                .collect(Collectors.toSet());
+                .collect(Collectors.toCollection(HashSet::new));
     }
 
     private static Set<String> without(Set<String> all, Set<String> some) {

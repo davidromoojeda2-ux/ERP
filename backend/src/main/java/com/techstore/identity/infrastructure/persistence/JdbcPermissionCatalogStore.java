@@ -29,14 +29,15 @@ class JdbcPermissionCatalogStore implements PermissionCatalogStore {
     }
 
     @Override
-    public Vigent vigent() {
-        return new Vigent(
-                db.sql("select code from identity.app_module where retired_at is null")
-                        .query(String.class)
-                        .set(),
-                db.sql("select code from identity.permission where retired_at is null")
-                        .query(String.class)
-                        .set());
+    public Stored stored() {
+        return new Stored(
+                codes("select code from identity.app_module where retired_at is null"),
+                codes("select code from identity.permission where retired_at is null"),
+                codes("select code from identity.permission"));
+    }
+
+    private Set<String> codes(String sql) {
+        return db.sql(sql).query(String.class).set();
     }
 
     @Override
@@ -79,27 +80,31 @@ class JdbcPermissionCatalogStore implements PermissionCatalogStore {
     }
 
     @Override
-    public List<Removed> retirePermissions(Set<String> codes) {
+    public List<Holding> retirePermissions(Set<String> codes) {
+        if (!codes.isEmpty()) {
+            db.sql("update identity.permission set retired_at = now() where code in (:codes)")
+                    .param("codes", codes)
+                    .update();
+        }
+        return holders(codes);
+    }
+
+    @Override
+    public List<Holding> holders(Set<String> codes) {
         if (codes.isEmpty()) {
             return List.of();
         }
-        db.sql("update identity.permission set retired_at = now() where code in (:codes)")
-                .param("codes", codes)
-                .update();
         return db.sql("""
-                        with removed as (
-                            delete from identity.profile_permission where permission_code in (:codes)
-                            returning profile_id, permission_code
-                        )
                         select profile.id, profile.name, app_module.name as module_name, permission.label
-                        from removed
-                        join identity.profile on profile.id = removed.profile_id
-                        join identity.permission on permission.code = removed.permission_code
+                        from identity.profile_permission
+                        join identity.profile on profile.id = profile_permission.profile_id
+                        join identity.permission on permission.code = profile_permission.permission_code
                         join identity.app_module on app_module.code = permission.module_code
+                        where permission.code in (:codes)
                         order by profile.name, app_module.menu_order, permission.position
                         """)
                 .param("codes", codes)
-                .query((rs, row) -> new Removed(
+                .query((rs, row) -> new Holding(
                         new ProfileRef(rs.getObject("id", UUID.class), rs.getString("name")),
                         rs.getString("module_name"),
                         rs.getString("label")))

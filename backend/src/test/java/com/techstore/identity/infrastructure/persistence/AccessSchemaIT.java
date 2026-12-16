@@ -194,6 +194,7 @@ class AccessSchemaIT {
                 "update identity.user_profile set user_id = gen_random_uuid()",
                 "update identity.user_profile set profile_id = gen_random_uuid()",
                 "update identity.user_profile set branch_id = gen_random_uuid()",
+                "update identity.user_profile set branch_id = null where branch_id is not null",
                 "insert into identity.user_profile (id, user_id, profile_id, branch_id)"
                         + " select gen_random_uuid(), user_id, profile_id, branch_id from identity.user_profile where branch_id is null",
                 "insert into identity.profile_delegation select user_id, '01940000-0000-7000-8000-000000000101',"

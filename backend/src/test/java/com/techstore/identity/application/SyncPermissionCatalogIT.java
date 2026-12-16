@@ -60,6 +60,10 @@ class SyncPermissionCatalogIT {
     @AfterEach
     void clear() {
         sync(IdentityPermissions.modules());
+        db.sql("""
+                delete from identity.profile_permission using identity.permission
+                where code = permission_code and retired_at is not null
+                """).update();
         db.sql("delete from identity.permission where retired_at is not null").update();
         db.sql("delete from identity.app_module where retired_at is not null").update();
         AccessData.clear(dataSource);
@@ -126,11 +130,15 @@ class SyncPermissionCatalogIT {
     }
 
     @Test
-    void aRetiredModuleLeavesEveryProfile() {
+    void aRetiredModuleLeavesEveryProfileAndComesBackAsTheStoreLeftIt() {
         sync(withSamples());
         db.sql("""
                 insert into identity.profile_permission (profile_id, permission_code)
                 select id, 'sale:view' from identity.profile where name = 'Jefe de tienda'
+                """).update();
+        db.sql("""
+                delete from identity.profile_permission using identity.profile
+                where profile.id = profile_id and name = 'Supervisor' and permission_code = 'sale:void'
                 """).update();
         events.clear();
 
@@ -146,7 +154,13 @@ class SyncPermissionCatalogIT {
 
         events.clear();
         sync(withSamples());
-        assertThat(permissionsOf("Cajero")).as("si vuelve, llega como nuevo").contains("sale:create");
+        assertThat(permissionsOf("Cajero")).contains("sale:create");
+        assertThat(permissionsOf("Jefe de tienda")).containsExactly("sale:view");
+        assertThat(permissionsOf("Supervisor"))
+                .as("la tienda se lo había quitado")
+                .contains("sale:view")
+                .doesNotContain("sale:void");
+        assertThat(eventOf("Jefe de tienda").changes()).containsExactly(new FieldChange("Ventas: Ver", null, "Sí"));
     }
 
     @Test
@@ -221,8 +235,10 @@ class SyncPermissionCatalogIT {
 
     private List<String> permissionsOf(String profile) {
         return db.sql("""
-                        select permission_code from identity.profile_permission
-                        join identity.profile on profile.id = profile_id where name = ?
+                        select permission.code from identity.profile_permission
+                        join identity.profile on profile.id = profile_id
+                        join identity.permission on permission.code = permission_code and retired_at is null
+                        where name = ?
                         """).param(profile).query(String.class).list();
     }
 
