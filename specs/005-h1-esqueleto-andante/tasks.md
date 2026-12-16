@@ -152,11 +152,11 @@ Necesita aprobadas las vistas de ingreso. No bloquea el MVP: mientras tanto se u
 
 Sus pruebas cierran E18, E19 y E20 de US3: ADR-004 las exige desde la primera cadena.
 
-- [ ] T050 [P] [US2] Pruebas `H1_E18_…` con cada credencial rechazada de `quickstart.md` (Seguridad) y un token real de Keycloak que sí entra, en `test/channels/mobileapi/CredentialMatrixIT.java`
-- [ ] T051 [P] [US2] Pruebas `H1_E19_…` (Luis agrega identificadores de Ana o de Surco en ambos canales) y `H1_E20_…` (Pedro no ingresa; un usuario con sesión web o token pierde los datos al desactivarse; una cuenta sin fila en el ERP recibe `NO_ACCESS`) en `test/channels/OwnDataIT.java`
-- [ ] T052 [P] [US2] Prueba de que el servidor no arranca con el perfil `prod` sin la firma del dispositivo en `test/channels/mobileapi/DeviceSignatureGuardTest.java`
-- [ ] T053 [US2] Cadena de `/mobile/**` sin sesión ni cookies, con `aud` fijo en el código (ADR-004, control 1), en `channels/mobileapi/MobileSecurityConfig.java`, y bloqueo de arranque en `channels/mobileapi/DeviceSignatureGuard.java`
-- [ ] T054 [US2] Comando que desactiva una cuenta en `identity` y en Keycloak, que rechaza cualquier entorno distinto de local y staging (plan, Complexity Tracking), en `tools/usuarios/desactivar-usuario.ps1`, con su uso en `infra/README.md`
+- [X] T050 [P] [US2] Pruebas `H1_E18_…` con cada credencial rechazada de `quickstart.md` (Seguridad) y un token real de Keycloak que sí entra, en `test/channels/mobileapi/CredentialMatrixIT.java`
+- [X] T051 [P] [US2] Pruebas `H1_E19_…` (Luis agrega identificadores de Ana o de Surco en ambos canales) y `H1_E20_…` (Pedro no ingresa; un usuario con sesión web o token pierde los datos al desactivarse; una cuenta sin fila en el ERP recibe `NO_ACCESS`) en `test/channels/OwnDataIT.java`
+- [X] T052 [P] [US2] Prueba de que el servidor arranca solo en local y staging sin la firma del dispositivo en `test/channels/mobileapi/DeviceSignatureGuardTest.java`
+- [X] T053 [US2] Cadena de `/mobile/**` sin sesión ni cookies, con `aud` fijo en el código (ADR-004, control 1), en `channels/mobileapi/MobileSecurityConfig.java`, y bloqueo de arranque en `channels/mobileapi/DeviceSignatureGuard.java`
+- [X] T054 [US2] Comando que desactiva una cuenta en `identity` y en Keycloak, que rechaza cualquier entorno distinto de local y staging (plan, Complexity Tracking), en `tools/usuarios/desactivar-usuario.ps1`, con su uso en `infra/README.md`
 
 ### H1-14 Ingreso en la app (app, `android-implementer`)
 

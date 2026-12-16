@@ -181,7 +181,7 @@ La arquitectura está integrada y la spec 006, aprobada (2026-12-08): 12 histori
 
 | Violation | Why Needed | Simpler Alternative Rejected Because |
 |-----------|------------|-------------------------------------|
-| `/mobile/**` sin firma del dispositivo (ADR-004, principio VI) | El registro de dispositivos llega en el Sprint 3; la spec lo acepta solo en local y staging | Adelantarlo alarga el camino más largo. El servidor no arranca con el perfil `prod` mientras falte la firma (R9) |
+| `/mobile/**` sin firma del dispositivo (ADR-004, principio VI) | El registro de dispositivos llega en el Sprint 3; la spec lo acepta solo en local y staging | Adelantarlo alarga el camino más largo. El servidor arranca solo en local y staging mientras falte la firma (R9) |
 | Ingresos sin auditoría (principio VI) | `audit` llega después de H1 | Una auditoría provisional habría que migrarla. H1 solo usa cuentas ficticias |
 | Desactivar una cuenta sin auditoría (principio VI) | H1-E20 necesita desactivar cuentas antes de que exista `audit`, que la spec deja fuera de H1 | El comando rechaza cualquier entorno que no sea local o staging y se retira cuando CU-19 traiga la pantalla |
 | `/health` y las rutas de ingreso fuera de `contracts/` (principio II) | Las define Spring y las fija ADR-004; ningún cliente generado las usa | Describirlas en OpenAPI no agrega ninguna garantía: las cubren `DefaultDenyIT` y `WebLoginIT` |
