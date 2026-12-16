@@ -99,6 +99,19 @@ class AccessSchemaIT {
                 .contains("ana", "rocio", "luis", "pedro")
                 .filteredOn(username -> username.startsWith("p-"))
                 .hasSize(1);
+        List<String> expected = List.of(
+                "Ana Torres: Supervisor en Miraflores",
+                "Ana Torres: Supervisor en San Isidro",
+                "Luis Rojas: Cajero en Miraflores",
+                "Otra Persona: Vendedor en Miraflores",
+                "Pedro Díaz: Almacenero en Miraflores",
+                "Rocío Ñahui: -");
+        assertThat(people(h1)).as("los mismos perfiles que en una base nueva").isEqualTo(expected);
+
+        h1.sql("delete from identity.user_profile where branch_id = '01940000-0000-7000-8000-000000000102'")
+                .update();
+        H1Data.load(fromH1);
+        assertThat(people(h1)).as("no devuelve lo quitado a mano").hasSize(expected.size() - 1);
     }
 
     private static Flyway flyway(DataSource target, String version) {

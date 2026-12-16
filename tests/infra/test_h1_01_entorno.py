@@ -190,7 +190,8 @@ def test_CU_19_iniciar_agrega_las_claves_que_faltan_sin_tocar_lo_demas(iniciado)
     antes = iniciado.valores()
     guardado = iniciado.claves.read_text(encoding="ascii")
     viejo = "".join(x for x in guardado.splitlines(keepends=True) if not x.startswith(DEL_SERVIDOR))
-    iniciado.claves.write_text(viejo, encoding="ascii")
+    # Sin salto final, como puede quedar al editarlo a mano
+    iniciado.claves.write_text(viejo.rstrip("\r\n"), encoding="ascii")
     codigo, salida = iniciado("iniciar")
     assert codigo == 0, salida
     nuevos = iniciado.valores()

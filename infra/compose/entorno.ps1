@@ -65,9 +65,14 @@ function New-ArchivoClave {
 }
 
 function Add-ClaveServidor($valores) {
-    foreach ($k in $clavesServidor) {
+    $faltan = @($clavesServidor | Where-Object { -not $valores[$_] })
+    if (-not $faltan) { return }
+    # Editado a mano puede quedar sin salto final: la clave se pegaria a la ultima linea
+    $salto = if ([IO.File]::ReadAllText($ArchivoClaves) -match '\n\z') { '' } else { "`r`n" }
+    foreach ($k in $faltan) {
         # Add-Content conserva la proteccion del archivo
-        if (-not $valores[$k]) { Add-Content -LiteralPath $ArchivoClaves -Value "$k=$(New-Contrasena 48)" -Encoding ASCII }
+        Add-Content -LiteralPath $ArchivoClaves -Value "$salto$k=$(New-Contrasena 48)" -Encoding ASCII
+        $salto = ''
     }
 }
 
