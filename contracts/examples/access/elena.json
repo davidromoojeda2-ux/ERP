@@ -21,10 +21,10 @@
         "user:view"
       ],
       "limits": {
-        "discountPct": 100,
-        "voidAmount": 999999,
-        "returnAmount": 999999,
-        "poApprovalAmount": 999999
+        "discountPct": 0,
+        "voidAmount": 0,
+        "returnAmount": 0,
+        "poApprovalAmount": 0
       }
     }
   ],

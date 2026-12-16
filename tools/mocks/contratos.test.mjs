@@ -70,7 +70,7 @@ const accesos = [
   [200, 'delegations', 'GET', '/api/profile-delegations', web],
   [200, 'delegation', 'PUT', `/api/users/${id}/profile-delegation`, csrf, { branchIds: [id], actions: ['ASSIGN'], ...motivo }],
   [403, 'forbidden', ...guardar], [403, 'beyond-own-limit', ...guardar], [409, 'profile-version-conflict', ...guardar],
-  [422, 'validation-failed', ...guardar], [428, 'if-match-required', ...guardar],
+  [400, 'bad-request', ...guardar], [422, 'validation-failed', ...guardar], [428, 'if-match-required', ...guardar],
   [404, 'user-not-found', ...quitarCelular], [503, 'identity-provider-unavailable', ...quitarCelular],
 ];
 for (const [estado, nombre, method, ruta, headers, cuerpo] of accesos) {
@@ -114,6 +114,8 @@ test('toda operación de la web dice qué responde sin sesión, sin permiso y si
     for (const [metodo, op] of Object.entries(metodos).filter(([m]) => m !== 'parameters')) {
       for (const estado of ['401', '403', '500']) assert.ok(op.responses[estado], `${metodo} ${ruta} ${estado}`);
       assert.equal(Boolean(op.security[0].csrf), metodo !== 'get', `CSRF en ${metodo} ${ruta}`);
+      if (op.requestBody) for (const estado of ['400', '422']) assert.ok(op.responses[estado], `${metodo} ${ruta} ${estado}`);
+      if (op.parameters?.some((p) => p.in === 'query' || /Cursor|Limit/.test(p.$ref))) assert.ok(op.responses['422'], `${metodo} ${ruta} 422`);
     }
   }
 });

@@ -109,6 +109,7 @@ paths:
         content: { application/json: { schema: { $ref: '#/components/schemas/ProfileCreate' } } }
       responses:
         '201': { $ref: '#/components/responses/Profile' }
+        '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '409': { $ref: '#/components/responses/Conflict' }
@@ -143,6 +144,7 @@ paths:
         content: { application/json: { schema: { $ref: '#/components/schemas/ProfileUpdate' } } }
       responses:
         '200': { $ref: '#/components/responses/Profile' }
+        '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
@@ -163,6 +165,7 @@ paths:
         content: { application/json: { schema: { $ref: '#/components/schemas/ProfileContent' } } }
       responses:
         '200': { $ref: '#/components/responses/ProfilePreview' }
+        '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
@@ -181,6 +184,7 @@ paths:
       requestBody: { $ref: '#/components/requestBodies/Reason' }
       responses:
         '200': { $ref: '#/components/responses/Profile' }
+        '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
@@ -219,6 +223,7 @@ paths:
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
         '500': { $ref: '#/components/responses/InternalError' }
   /api/users:
     get:
@@ -254,6 +259,7 @@ paths:
         content: { application/json: { schema: { $ref: '#/components/schemas/UserCreate' } } }
       responses:
         '201': { $ref: '#/components/responses/UserWithPassword' }
+        '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '409': { $ref: '#/components/responses/Conflict' }
@@ -287,6 +293,7 @@ paths:
         content: { application/json: { schema: { $ref: '#/components/schemas/UserDataUpdate' } } }
       responses:
         '200': { $ref: '#/components/responses/User' }
+        '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
@@ -312,6 +319,7 @@ paths:
         content: { application/json: { schema: { $ref: '#/components/schemas/UserProfilesUpdate' } } }
       responses:
         '200': { $ref: '#/components/responses/User' }
+        '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
@@ -332,6 +340,7 @@ paths:
         content: { application/json: { schema: { $ref: '#/components/schemas/Assignments' } } }
       responses:
         '200': { $ref: '#/components/responses/UserProfilesPreview' }
+        '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
@@ -368,6 +377,7 @@ paths:
         content: { application/json: { schema: { $ref: '#/components/schemas/PhoneRemoval' } } }
       responses:
         '200': { $ref: '#/components/responses/User' }
+        '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
@@ -417,6 +427,7 @@ paths:
       requestBody: { $ref: '#/components/requestBodies/Reason' }
       responses:
         '200': { $ref: '#/components/responses/User' }
+        '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
@@ -456,6 +467,7 @@ paths:
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
         '500': { $ref: '#/components/responses/InternalError' }
   /api/profile-delegations:
     get:
@@ -483,6 +495,7 @@ paths:
         content: { application/json: { schema: { $ref: '#/components/schemas/DelegationUpdate' } } }
       responses:
         '200': { $ref: '#/components/responses/Delegation' }
+        '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
@@ -500,6 +513,7 @@ paths:
       requestBody: { $ref: '#/components/requestBodies/Reason' }
       responses:
         '204': { description: Ya no administra perfiles. Repetirla no cambia nada. }
+        '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
@@ -695,7 +709,7 @@ components:
             history:
               value:
                 items:
-                  - { at: '2027-02-03T15:20:00Z', byName: Beatriz Luna, client: Chrome en Windows, action: profile.updated, denied: false, changes: [{ field: voidAmount, before: '3000', after: '5000' }], reason: Campaña escolar }
+                  - { at: '2027-02-03T15:20:00Z', byName: Beatriz Luna, client: Chrome en Windows, action: profile.updated, denied: false, changes: [{ field: Anulación, before: 'S/ 3 000.00', after: 'S/ 5 000.00' }], reason: Campaña escolar }
                 nextCursor: null
     Forbidden:
       description: >
@@ -749,6 +763,19 @@ components:
                 traceId: '4bf92f3577b34da6a3ce929d0e0e4736'
                 changedBy: Beatriz Luna
                 changedAt: '2027-02-03T15:20:00Z'
+    BadRequest:
+      description: code=BAD_REQUEST. El cuerpo no se puede leer o falta una cabecera obligatoria. Un valor de otro tipo es un 422 con su campo.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          examples:
+            bad-request:
+              value:
+                type: 'about:blank'
+                title: No se pudo procesar la solicitud
+                status: 400
+                code: BAD_REQUEST
+                traceId: '4bf92f3577b34da6a3ce929d0e0e4736'
     Invalid:
       description: code=VALIDATION_FAILED con errors[] por campo.
       content:
@@ -804,7 +831,7 @@ components:
                   - { code: users, name: Usuarios, group: Administración }
                   - { code: profiles, name: Perfiles y permisos, group: Administración }
                 branches:
-                  - { id: '01940000-0000-7000-8000-000000000101', name: Miraflores, permissions: ['profile:view', 'user:view'], limits: { discountPct: 100, voidAmount: 999999, returnAmount: 999999, poApprovalAmount: 999999 } }
+                  - { id: '01940000-0000-7000-8000-000000000101', name: Miraflores, permissions: ['profile:view', 'user:view'], limits: { discountPct: 0, voidAmount: 0, returnAmount: 0, poApprovalAmount: 0 } }
                 delegatedBranches: []
     PermissionCatalog:
       description: Catálogo declarado por el sistema.
@@ -816,7 +843,7 @@ components:
               value:
                 modules:
                   - { code: users, name: Usuarios, group: Administración, permissions: [{ code: 'user:view', action: VIEW, label: Ver, sensitive: true, administratorOnly: false }, { code: 'user:create', action: CREATE, label: Crear, sensitive: true, administratorOnly: false }], limits: [] }
-                  - { code: profiles, name: Perfiles y permisos, group: Administración, permissions: [{ code: 'profile:view', action: VIEW, label: Ver, sensitive: true, administratorOnly: false }, { code: 'profile:delegate', action: OWN, label: Designar quién administra perfiles, sensitive: true, administratorOnly: true }], limits: [] }
+                  - { code: profiles, name: Perfiles y permisos, group: Administración, permissions: [{ code: 'profile:view', action: VIEW, label: Ver, sensitive: true, administratorOnly: false }, { code: 'profile:delegate', action: OWN, label: Designar a otros, sensitive: true, administratorOnly: true }], limits: [] }
                 incompatiblePairs: []
     ProfileList:
       description: Activos primero y luego por nombre.
@@ -1281,9 +1308,9 @@ components:
                   additionalProperties: false
                   required: [field]
                   properties:
-                    field: { type: string, example: voidAmount }
-                    before: { type: [string, 'null'], example: '3000' }
-                    after: { type: [string, 'null'], example: '5000' }
+                    field: { type: string, description: Nombre legible en ese momento, example: Anulación }
+                    before: { type: [string, 'null'], example: 'S/ 3 000.00' }
+                    after: { type: [string, 'null'], example: 'S/ 5 000.00' }
               reason: { type: [string, 'null'], maxLength: 300 }
     ForbiddenProblem:
       allOf:

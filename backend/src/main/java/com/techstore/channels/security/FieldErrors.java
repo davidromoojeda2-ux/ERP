@@ -12,12 +12,17 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.Errors;
 import org.springframework.validation.method.MethodValidationResult;
 import org.springframework.validation.method.ParameterErrors;
 import org.springframework.validation.method.ParameterValidationResult;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.exc.InputCoercionException;
+import tools.jackson.databind.exc.MismatchedInputException;
 
-/** Convierte los errores de Bean Validation en los {@code errors[]} del contrato (RNF-29). */
+/** Convierte los errores de forma y de tipo en los {@code errors[]} del contrato (RNF-29). */
 final class FieldErrors {
 
     private static final String REQUIRED = "REQUIRED";
@@ -39,6 +44,38 @@ final class FieldErrors {
     /** De los parámetros de un controlador con {@code @Validated}, como los que genera el contrato. */
     static List<FieldError> of(ConstraintViolationException error) {
         return toList(error.getConstraintViolations().stream().map(v -> new Found(field(v.getPropertyPath()), v)));
+    }
+
+    /** De un cuerpo con un valor de otro tipo. Vacío si no se puede leer o no es el objeto esperado. */
+    static List<FieldError> of(HttpMessageNotReadableException error) {
+        if (error.getCause() instanceof JacksonException cause
+                && (cause instanceof MismatchedInputException || cause instanceof InputCoercionException)) {
+            String field = path(cause.getPath());
+            return field.isEmpty() ? List.of() : List.of(invalidFormat(field));
+        }
+        return List.of();
+    }
+
+    /** De un parámetro o cabecera con un valor de otro tipo. */
+    static List<FieldError> of(MethodArgumentTypeMismatchException error) {
+        return List.of(invalidFormat(error.getName()));
+    }
+
+    /** {@code assignments[1].profileId}; en un conjunto, sin posición. */
+    private static String path(List<JacksonException.Reference> references) {
+        StringBuilder field = new StringBuilder();
+        for (JacksonException.Reference reference : references) {
+            if (reference.getPropertyName() != null) {
+                field.append(field.isEmpty() ? "" : ".").append(reference.getPropertyName());
+            } else if (reference.from() instanceof List<?>) {
+                field.append('[').append(reference.getIndex()).append(']');
+            }
+        }
+        return field.toString();
+    }
+
+    private static FieldError invalidFormat(String field) {
+        return new FieldError(field, "INVALID_FORMAT", "Revisa cómo está escrito.");
     }
 
     private static Stream<Found> fromBody(Errors errors) {
@@ -92,7 +129,7 @@ final class FieldErrors {
             case "Min" -> new FieldError(field, "OUT_OF_RANGE", "Como mínimo " + rule.get("value") + ".");
             case "Max" -> new FieldError(field, "OUT_OF_RANGE", "Como máximo " + rule.get("value") + ".");
             case "Size" -> size(field, value, (int) rule.get("min"), (int) rule.get("max"));
-            default -> new FieldError(field, "INVALID_FORMAT", "Revisa cómo está escrito.");
+            default -> invalidFormat(field);
         };
     }
 

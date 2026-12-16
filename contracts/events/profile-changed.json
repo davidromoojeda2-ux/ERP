@@ -135,9 +135,9 @@
       "reason": "Campaña escolar",
       "changes": [
         {
-          "field": "voidAmount",
-          "before": "3000",
-          "after": "5000"
+          "field": "Anulación",
+          "before": "S/ 3 000.00",
+          "after": "S/ 5 000.00"
         }
       ]
     }

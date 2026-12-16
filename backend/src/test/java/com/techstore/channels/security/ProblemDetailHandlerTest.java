@@ -15,9 +15,12 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.MockMvc;
@@ -110,7 +113,7 @@ class ProblemDetailHandlerTest {
 
     @Test
     void aMissingParameterIsABadRequest() throws Exception {
-        problem(get("/api/personas"), 400, "BAD_REQUEST");
+        assertExample(get("/api/personas"), "bad-request");
     }
 
     @Test
@@ -120,12 +123,51 @@ class ProblemDetailHandlerTest {
         assertThat(problem(response, 400, "BAD_REQUEST").has("errors")).isFalse();
     }
 
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', textBlock = """
+            {"name":"Cajero","limits":{"discountPct":"abc"}}       | limits.discountPct
+            {"name":"Cajero","limits":{"discountPct":99999999999}} | limits.discountPct
+            {"name":"Cajero","limits":7}                           | limits
+            {"name":"Cajero","limits":{},"branchIds":["miraflores"]} | branchIds
+            {"name":"Cajero","limits":{},"assignments":[{"discountPct":1},{"discountPct":"x"}]} | assignments[1].discountPct
+            """)
+    void FR_039_aValueOfAnotherKindIsAnErrorOfItsField(String body, String field) throws Exception {
+        JsonNode problem = problem(post("/api/perfiles", body, "\"3\""), 422, "VALIDATION_FAILED");
+
+        assertThat(problem.get("errors")).hasSize(1);
+        assertThat(problem.get("errors").get(0).get("field").asString()).isEqualTo(field);
+        assertThat(problem.get("errors").get(0).get("code").asString()).isEqualTo("INVALID_FORMAT");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "[]", "7", "{\"limits\":{\"discountPct\":1,}}"})
+    void aBodyThatIsNotAnObjectIsABadRequest(String body) throws Exception {
+        assertThat(problem(post("/api/perfiles", body, "\"3\""), 400, "BAD_REQUEST")
+                        .has("errors"))
+                .isFalse();
+    }
+
+    @Test
+    void FR_039_parametersOfAnotherKindAreErrorsOfTheirField() throws Exception {
+        JsonNode problem = problem(get("/api/personas?size=muchas"), 422, "VALIDATION_FAILED");
+
+        assertThat(problem.get("errors").get(0).get("field").asString()).isEqualTo("size");
+    }
+
+    @Test
+    void anAddressThatNamesNothingIsNotFound() throws Exception {
+        problem(get("/api/persona/no-es-un-codigo"), 404, "NOT_FOUND");
+    }
+
     @Test
     void theAnswerNeverRepeatsWhatThePersonWrote() throws Exception {
         MockHttpServletResponse response =
                 post("/api/perfiles", "{\"name\":\"clave-secreta-de-ana\",\"limits\":{}}", "\"3\"");
 
         assertThat(response.getContentAsString(StandardCharsets.UTF_8)).doesNotContain("clave-secreta");
+        MockHttpServletResponse otherKind =
+                post("/api/perfiles", "{\"name\":\"Cajero\",\"limits\":{\"discountPct\":\"clave-secreta\"}}", "\"3\"");
+        assertThat(otherKind.getContentAsString(StandardCharsets.UTF_8)).doesNotContain("clave-secreta");
     }
 
     private void assertExample(MockHttpServletResponse response, String name) throws Exception {
@@ -172,7 +214,9 @@ class ProblemDetailHandlerTest {
             String name,
 
             @Pattern(regexp = "^[a-z0-9.-]{3,30}$") String user,
-            @NotNull @Valid Limits limits) {}
+            @NotNull @Valid Limits limits,
+            Set<UUID> branchIds,
+            List<Limits> assignments) {}
 
     @RestController
     static class Controller {
@@ -182,6 +226,9 @@ class ProblemDetailHandlerTest {
 
         @GetMapping("/api/personas")
         void list(@RequestParam @Min(1) @Max(100) int size) {}
+
+        @GetMapping("/api/persona/{id}")
+        void one(@PathVariable UUID id) {}
 
         @GetMapping("/api/regla/{rule}")
         void rule(@PathVariable String rule) {
