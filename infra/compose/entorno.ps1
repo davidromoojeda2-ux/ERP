@@ -114,6 +114,8 @@ function Start-Entorno {
         Stop-ConError "$falla no respondio a tiempo. Mira sus registros con: docker logs $Proyecto-$falla-1"
     }
     # Se copia, no se monta: Docker corre en WSL2 y no ve D:\. Keycloak lo lee sin reiniciar
+    # Antes se borra la copia anterior: si no, seguiria usando un archivo que ya quitaste
+    & $docker exec -u 0 "$Proyecto-keycloak-1" rm -rf /opt/keycloak/themes/techstore 2>&1 | Out-Null
     & $docker cp (Join-Path $PSScriptRoot '..\keycloak\themes\techstore') "$Proyecto-keycloak-1:/opt/keycloak/themes/" 2>&1 | Out-Null
     if ($LASTEXITCODE -ne 0) { Stop-ConError 'No se pudo copiar la pagina de ingreso a Keycloak. Intentalo otra vez' }
     $puerto = (& $docker port "$Proyecto-keycloak-1" 8080) -replace '.*:', ''
