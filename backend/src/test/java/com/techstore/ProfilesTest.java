@@ -1,6 +1,7 @@
 package com.techstore;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
 import java.util.List;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -29,6 +30,26 @@ class ProfilesTest {
             assertThat(locations).contains("classpath:db/migration");
             assertThat(locations.contains("classpath:db/seed/h1")).isEqualTo(loaded);
         });
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"local", "staging", "prod"})
+    void serverKeysHaveNoDefaultValue(String name) {
+        profile(name).run(context -> {
+            for (String key : List.of("techstore.audit.key", "techstore.keycloak-admin.secret")) {
+                assertThatIllegalArgumentException()
+                        .as(key)
+                        .isThrownBy(() -> context.getEnvironment().getRequiredProperty(key));
+            }
+        });
+        profile(name)
+                .withPropertyValues("TECHSTORE_AUDIT_KEY=una", "TECHSTORE_KEYCLOAK_ADMIN_SECRET=otra")
+                .run(context -> {
+                    assertThat(context.getEnvironment().getProperty("techstore.audit.key"))
+                            .isEqualTo("una");
+                    assertThat(context.getEnvironment().getProperty("techstore.keycloak-admin.secret"))
+                            .isEqualTo("otra");
+                });
     }
 
     @ParameterizedTest

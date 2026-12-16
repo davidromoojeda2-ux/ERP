@@ -44,6 +44,17 @@ powershell -NoProfile -File infra/compose/entorno.ps1 borrar-datos
 
 Las contraseñas están en `infra/compose/.env`, dentro de la carpeta principal del proyecto aunque trabajes en un worktree. Se generan solas. No las copies ni las subas a git. Solo se puede entrar desde tu equipo.
 
+## Claves del servidor
+
+El mismo archivo guarda dos claves que usa el servidor. Sin ellas no arranca. Si tu entorno es anterior, `iniciar` las agrega sin tocar tus datos.
+
+| Variable | Para qué sirve |
+|---|---|
+| `TECHSTORE_KEYCLOAK_ADMIN_SECRET` | Administrar las cuentas de ingreso desde el ERP |
+| `TECHSTORE_AUDIT_KEY` | Sellar el registro de cambios, para notar si alguien lo altera. Si la pierdes, el registro anterior ya no se puede comprobar |
+
+En staging y producción cada una tiene al menos 32 caracteres al azar y se guarda con los secretos respaldados del servidor.
+
 ## Si algo falla
 
 | Mensaje | Qué pasa | Qué hacer |

@@ -9,3 +9,9 @@ techstore:
     url: http://localhost:4200
     issuer: http://localhost:1/realms/techstore
     client-secret: secreto-de-prueba
+  audit:
+    key: clave-del-registro-solo-para-pruebas
+  keycloak-admin:
+    secret: secreto-de-administrador-de-prueba
+  # Cada prueba llama a su trabajo cuando lo necesita
+  background-jobs: false
