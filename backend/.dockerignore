@@ -1,0 +1,4 @@
+# A la imagen solo entra el jar
+*
+!build/libs/techstore-backend-*.jar
+**/*-plain.jar

@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from entorno_prueba import COMPOSE, CORRIDA, RAIZ, Entorno, del_proyecto, docker, entorno_nuevo  # noqa: E402, F401
+from entorno_prueba import COMPOSE, CORRIDA, RAIZ, Entorno, borrar_proyecto, del_proyecto, docker, entorno_nuevo  # noqa: E402, F401
 
 
 @pytest.fixture(scope="session", autouse=True)
