@@ -1,5 +1,6 @@
 package com.techstore.identity.application;
 
+import static com.techstore.identity.application.CatalogData.withSamples;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 
@@ -61,14 +62,7 @@ class SyncPermissionCatalogIT {
 
     @AfterEach
     void clear() {
-        sync(IdentityPermissions.modules());
-        db.sql("""
-                delete from identity.profile_permission using identity.permission
-                where code = permission_code and retired_at is not null
-                """).update();
-        db.sql("delete from identity.permission where retired_at is not null").update();
-        db.sql("delete from identity.app_module where retired_at is not null").update();
-        AccessData.clear(dataSource);
+        CatalogData.clear(dataSource);
     }
 
     @Test
@@ -250,12 +244,6 @@ class SyncPermissionCatalogIT {
                 .isThrownBy(() -> useCase(List.of(lonelyPair)).execute());
     }
 
-    private static List<AppModuleDefinition> withSamples() {
-        List<AppModuleDefinition> all = new ArrayList<>(IdentityPermissions.modules());
-        all.addAll(SampleModules.ALL);
-        return all;
-    }
-
     /** Los módulos de muestra, con otra versión de Ventas. */
     private static List<AppModuleDefinition> withSales(UnaryOperator<PermissionDefinition> change) {
         AppModuleDefinition sales = SampleModules.SALES;
@@ -267,7 +255,7 @@ class SyncPermissionCatalogIT {
                 sales.permissions().stream().map(change).toList(),
                 sales.limits(),
                 sales.incompatiblePairs());
-        List<AppModuleDefinition> all = withSamples();
+        List<AppModuleDefinition> all = new ArrayList<>(withSamples());
         all.replaceAll(module -> module.equals(sales) ? changed : module);
         return all;
     }

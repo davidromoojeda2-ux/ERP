@@ -2,27 +2,25 @@ package com.techstore.identity.application;
 
 import com.techstore.identity.application.port.in.GetMyProfileUseCase;
 import com.techstore.identity.application.port.in.MyProfile;
-import com.techstore.identity.application.port.out.AppUsers;
-import com.techstore.identity.application.port.out.CurrentAccount;
-import com.techstore.identity.domain.AppUser;
+import com.techstore.identity.application.port.out.CurrentAccess;
+import com.techstore.identity.application.port.out.CurrentAccess.UserAccess;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class GetMyProfile implements GetMyProfileUseCase {
 
-    private final CurrentAccount account;
-    private final AppUsers users;
+    private final CurrentAccess current;
 
-    GetMyProfile(CurrentAccount account, AppUsers users) {
-        this.account = account;
-        this.users = users;
+    GetMyProfile(CurrentAccess current) {
+        this.current = current;
     }
 
     @Override
     @Transactional(readOnly = true)
     public MyProfile execute() {
-        AppUser user = AppUser.requireActive(account.keycloakSub().flatMap(users::findByKeycloakSub));
-        return new MyProfile(user.id(), user.displayName(), user.activeBranches());
+        UserAccess me = current.current();
+        return new MyProfile(
+                me.user().id(), me.user().displayName(), me.access().branches());
     }
 }

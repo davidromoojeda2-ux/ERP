@@ -9,7 +9,7 @@ import java.util.UUID;
  * @param channel {@code WEB} o {@code APP}
  * @param client navegador o equipo, o {@code null}
  * @param action el permiso que le faltó, o la acción que una regla le impidió
- * @param entityType {@code PROFILE} o {@code USER}, o {@code null} si no apuntaba a nadie
+ * @param entityType {@code PROFILE}, {@code USER} o {@code BRANCH}, o {@code null} si no apuntaba a nada
  * @param code código del rechazo, como en la respuesta
  */
 public record DeniedAttempt(

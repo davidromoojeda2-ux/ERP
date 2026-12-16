@@ -27,4 +27,10 @@ class SecurityContextAccount implements CurrentAccount {
             return Optional.empty();
         }
     }
+
+    /** Nadie entra todavía con código: lo trae la historia 5 (specs/007, T033). Hasta entonces, nada delicado abre. */
+    @Override
+    public boolean strongLogin() {
+        return false;
+    }
 }
