@@ -13,6 +13,7 @@
   Un equipo se registra con un código de un solo uso de 15 minutos y empieza a operar cuando se aprueba.
   Las tres palabras salen de la huella de la clave del equipo: son la misma comprobación, pero se dictan por teléfono.
   Quitar un equipo (revocarlo) borra sus datos locales (docs/02 §4): por eso el aviso de ventas sin enviar.
+  Una persona designada entra aquí solo para asignar, y ve a quienes tienen un perfil en su sucursal (RN-28).
   Las contraseñas y códigos de este prototipo son inventados.
 -->
 <style>
@@ -20,13 +21,17 @@
   .head .search { flex: 0 1 330px; margin-left: auto; }
   .head .sel { width: 236px; flex: none; }
   .t-us .table__row { grid-template-columns: 160px minmax(0, 1fr) 186px 134px; }
+  .screen[data-yo="designada"] .t-us .table__row { grid-template-columns: 200px minmax(0, 1fr) 220px; }
+  .screen[data-yo="designada"] :is(.t-us .table__row > :nth-child(4), #sel-suc, #crear) { display: none; }
+  .ficha__dato { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
   .t-di .table__row { grid-template-columns: minmax(0, 1fr) 150px 150px 134px; }
   .ficha__t { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   .asig { display: flex; flex-direction: column; }
-  .asig > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--linea); }
+  .asig > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 5px 0; border-bottom: 1px solid var(--linea); }
   .asig > div:last-child { border-bottom: 0; }
   .asig b { display: block; font-size: 17px; font-weight: 600; }
   .asig span { color: var(--tinta-suave); }
+  #ficha { gap: 12px; }
   .ses { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
   .acts2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .acts2 .btn { padding: 10px 8px; }
@@ -43,8 +48,8 @@
     <section class="pane pane--usuarios" aria-label="Usuarios">
       <header class="head"><h1>Usuarios</h1>
         <label class="search"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><circle cx="21" cy="21" r="13"/><path d="M31 31L41 41"/></svg><span class="sr">Buscar usuario</span><input id="q" type="search" placeholder="Busca un nombre o un perfil" autocomplete="off"></label>
-        <label class="sel"><span class="sr">Sucursal</span><select id="suc"><option value="">Todas las sucursales</option><option value="CEN">Centro</option><option value="MIR">Miraflores</option><option value="SIS">San Isidro</option></select></label>
-        <button class="btn btn--pri" type="button" data-abrir="nuevo">Crear usuario</button>
+        <label class="sel" id="sel-suc"><span class="sr">Sucursal</span><select id="suc"><option value="">Todas las sucursales</option><option value="CEN">Centro</option><option value="MIR">Miraflores</option><option value="SIS">San Isidro</option></select></label>
+        <button class="btn btn--pri" type="button" id="crear" data-abrir="nuevo">Crear usuario</button>
       </header>
       <div class="body">
         <section class="table t-us" aria-label="Lista de usuarios">
@@ -86,6 +91,10 @@ const VISTAS = {
   'usuario-celular': { pane: 'usuarios', sel: 'atorres', dlg: 'celular', titulo: 'Cambió de celular' },
   'usuario-historial': { pane: 'usuarios', sel: 'jramos', dlg: 'historial', titulo: 'Historial del usuario' },
   'usuario-baja': { pane: 'usuarios', sel: 'jramos', dlg: 'baja', titulo: 'Dar de baja' },
+  'usuario-datos': { pane: 'usuarios', sel: 'jramos', dlg: 'datos', titulo: 'Corregir nombre o correo' },
+  'usuario-reactivado': { pane: 'usuarios', sel: 'jramos', dlg: 'reactivado', titulo: 'Vuelve a la empresa' },
+  'usuarios-designada': { pane: 'usuarios', sel: 'ltorres', yo: 'atorres', titulo: 'Usuarios de una designada' },
+  'asignar-designada': { pane: 'usuarios', sel: 'ltorres', yo: 'atorres', dlg: 'asignar', titulo: 'Asignar como designada' },
   'dispositivos': { pane: 'dispositivos', sel: 'caja3cen', titulo: 'Dispositivos, uno por aprobar' },
   'dispositivo-nuevo': { pane: 'dispositivos', sel: 'caja3cen', dlg: 'equipo', titulo: 'Registrar equipo' },
   'dispositivo-codigo': { pane: 'dispositivos', sel: 'caja3cen', dlg: 'codigo', titulo: 'Código de registro' },
@@ -93,7 +102,12 @@ const VISTAS = {
 };
 const cfg = abrirVista(VISTAS, 'usuarios');
 let SEL = cfg.sel, pag = 0;
-$('#riel').innerHTML = riel(USUARIOS[0], 'Administradora', cfg.pane);
+if (cfg.dlg === 'reactivado') USUARIOS.find((x) => x.u === SEL).ses = [];
+const YO = USUARIOS.find((x) => x.u === (cfg.yo || 'eparedes')), ZONA = YO.designada;
+$('.screen').dataset.yo = ZONA ? 'designada' : 'admin';
+$('#riel').innerHTML = riel(YO, ZONA ? 'Supervisora' : 'Administradora', cfg.pane);
+const enZona = (y) => !ZONA || y === '*' || y.includes(ZONA);
+const puedeAsignar = (p) => !ZONA || !superaA(YO, p);
 
 const TAB = 'Samsung Galaxy Tab A9+', LEN = 'Lenovo Tab M11';
 const EQUIPOS = [
@@ -120,19 +134,23 @@ const orden = (x) => x.baja ? 3 : x.bloqueado ? 0 : faltaCodigo(x) ? 1 : 2;
 
 function pintarUsuarios() {
   const q = norm($('#q').value), s = $('#suc').value;
-  const xs = USUARIOS.filter((x) => norm(`${x.n} ${x.u} ${perfilesDe(x)}`).includes(q) && (!s || x.asig.some(([, y]) => y === '*' || y.includes(s)))).sort((a, b) => orden(a) - orden(b) || a.n.localeCompare(b.n, 'es'));
+  const xs = USUARIOS.filter((x) => x.asig.some(([, y]) => enZona(y)) && norm(`${x.n} ${x.u} ${perfilesDe(x)}`).includes(q) && (!s || x.asig.some(([, y]) => y === '*' || y.includes(s)))).sort((a, b) => orden(a) - orden(b) || a.n.localeCompare(b.n, 'es'));
   const { filas, pie } = pagina(xs, pag, 12);
   $('#filas').innerHTML = filas.map((x) => `<div class="table__row fila${x.u === SEL ? ' table__row--sel' : ''}${x.baja ? ' fila--off' : ''}" data-u="${x.u}" tabindex="0"><div class="cell-main">${x.n}</div><div class="cell">${perfilesDe(x)}</div><div class="cell">${sucursalesDe(x)}</div><div>${estadoUsuario(x)}</div></div>`).join('')
     || '<div class="table__row"><span class="cell" style="grid-column:1/-1">Ningún usuario coincide.</span></div>';
   $('#pie').innerHTML = `${plural(xs.length, 'usuario', 'usuarios')}${pie}`;
-  const x = persona(), yo = x.u === 'eparedes';
-  $('#ficha').innerHTML = `<div class="ficha__t"><h2>${x.n}</h2>${estadoUsuario(x)}</div><p class="side__sub">${x.u}, entró el ${x.ult.replace(' ', ' a las ')}</p>
+  const x = persona(), yo = x.u === YO.u, suyos = `<div class="asig">${x.asig.map(([p, y]) => `<div><div><b>${PERFIL[p].n}</b><span>${y === '*' ? 'Todas las sucursales' : enSucursales(y)}</span></div></div>`).join('')}${x.designada ? `<div><div><b>Arma perfiles</b><span>${enSucursales(x.designada)}</span></div></div>` : ''}</div>
+    <div><h3>Entra a</h3><p>${lista(nombresDe(menuDe(x)))}</p></div>`;
+  if (ZONA) {
+    $('#ficha').innerHTML = `<div class="ficha__t"><h2>${x.n}</h2></div>${suyos}${yo ? '<p>Tus perfiles los cambia el administrador.</p>' : '<div class="side__acts"><button class="btn btn--sec" type="button" data-abrir="asignar">Cambiar perfiles</button></div>'}`;
+    return;
+  }
+  $('#ficha').innerHTML = `<div class="ficha__t"><h2>${x.n}</h2>${estadoUsuario(x)}</div><div class="ficha__dato"><p class="side__sub">${x.u}, entró el ${x.ult.replace(' ', ' a las ')}</p><button class="link" type="button" data-abrir="datos">Corregir datos</button></div>
     ${x.bloqueado ? `<div data-bloqueo><p style="margin-bottom:6px">Falló 5 veces y se desbloquea a las 10:27.</p>${reglaTiempo(15, 8, 5)}<div class="tiempo__pie"><span>${x.bloqueado}</span><span>10:27</span></div></div><button class="btn btn--pri" type="button" id="desbloquear">Desbloquear ahora</button>` : ''}
     ${tog('Cuenta activa', !x.baja, `data-cuenta${yo ? ' disabled' : ''}`)}
-    <div class="asig">${x.asig.map(([p, y]) => `<div><div><b>${PERFIL[p].n}</b><span>${y === '*' ? 'Todas las sucursales' : enSucursales(y)}</span></div></div>`).join('')}${x.designada ? `<div><div><b>Arma perfiles</b><span>${enSucursales(x.designada)}</span></div></div>` : ''}</div>
-    <div><h3>Entra a</h3><p>${lista(nombresDe(permsDe(x)))}</p></div>
+    ${suyos}
     <div class="ses"><h3>${x.ses.length ? plural(x.ses.length, 'sesión abierta', 'sesiones abiertas') : 'Sin sesiones abiertas'}</h3>${x.ses.map((t) => `<span>${t}</span>`).join('')}${x.ses.length ? '<button class="link" type="button" id="cerrar-ses">Cerrar todas</button>' : ''}</div>
-    <div class="side__acts"><button class="btn btn--sec" type="button" data-abrir="asignar">Cambiar perfiles</button><div class="acts2"><button class="btn btn--sec btn--sm" type="button" data-abrir="temporal">Dar contraseña</button>${x.mfa ? '<button class="btn btn--sec btn--sm" type="button" data-abrir="celular">Cambió de celular</button>' : ''}<button class="btn btn--sec btn--sm" type="button" data-abrir="historial">Historial</button></div></div>`;
+    <div class="side__acts"><button class="btn btn--sec" type="button" data-abrir="asignar">Cambiar perfiles</button><div class="acts2">${yo ? '<a class="btn btn--sec btn--sm" href="web-mi-cuenta.html?usuario=eparedes">Ir a Mi cuenta</a>' : '<button class="btn btn--sec btn--sm" type="button" data-abrir="temporal">Dar contraseña</button>'}${x.mfa && !yo ? '<button class="btn btn--sec btn--sm" type="button" data-abrir="celular">Cambió de celular</button>' : ''}<button class="btn btn--sec btn--sm" type="button" data-abrir="historial">Historial</button></div></div>`;
 }
 
 // ---------- Dispositivos ----------
@@ -150,16 +168,20 @@ function pintarEquipos() {
 
 // ---------- Diálogos ----------
 const listo = '<div class="dialog__acts"><button class="btn btn--pri" type="button" data-cerrar>Ya la entregué</button></div>';
-const secreto = (n) => caja(`Contraseña de ${n}`, `<p>Entrégala en persona: vence en 24 horas y no la verás otra vez.</p><div class="secreto"><b>cable-mesa-74-lima</b><button class="btn btn--sec btn--sm" type="button">Copiar</button></div>${listo}`);
+const secreto = (n, antes = '') => caja(`Contraseña de ${n}`, `${antes ? `<p>${antes}</p>` : ''}<p>Entrégala en persona: vence en 24 horas y no la verás otra vez.</p><div class="secreto"><b>cable-mesa-74-lima</b><button class="btn btn--sec btn--sm" type="button">Copiar</button></div>${listo}`);
 const DLG = {
   nuevo: () => caja('Crear usuario', `<div class="dos"><label class="campo"><span class="campo__label">Nombre y apellido</span><input type="text" value="Rocío Salinas"></label><label class="campo"><span class="campo__label">Usuario</span><input type="text" value="rsalinas"></label></div>
     <label class="campo"><span class="campo__label">Correo (opcional, para recuperar su contraseña)</span><input type="text" inputmode="email"></label>
     <label class="campo"><span class="campo__label">Perfil</span><span class="sel"><select>${opcionesPerfil('cajero')}</select></span></label>${togSucursales(['SIS'])}${actos('Crear usuario')}`),
   creado: () => secreto('Rocío'),
   temporal: () => secreto(nombre()),
-  asignar: () => caja(`Perfiles de ${persona().n}`, `<div class="asig">${persona().asig.map(([p, y]) => `<div><div><b>${PERFIL[p].n}</b><span>${y === '*' ? 'Todas las sucursales' : enSucursales(y)}</span></div><button class="link" type="button">Quitar</button></div>`).join('')}</div>
-    <label class="campo"><span class="campo__label">Agregar perfil</span><span class="sel"><select id="as-perfil">${opcionesPerfil(cfg.dlg === 'asignar' ? 'rrhh' : 'cajero')}</select></span></label>${togSucursales(persona().asig[0][1] === '*' ? Object.keys(SUCURSALES) : persona().asig[0][1].split(' '))}
-    <div id="as-efecto"></div>${motivo('Por ejemplo, cubre unas vacaciones', cfg.dlg === 'asignar' ? 'Cubre las vacaciones de marzo' : '')}${actos('Guardar perfiles')}`),
+  reactivado: () => secreto(nombre(), `${persona().n} recupera sus perfiles.`),
+  datos: () => caja(`Corregir datos de ${persona().n}`, `<label class="campo"><span class="campo__label">Nombre y apellido</span><input type="text" maxlength="80" value="${persona().n}"></label>
+    <label class="campo"><span class="campo__label">Correo (opcional, para recuperar su contraseña)</span><input type="text" inputmode="email" value="${persona().u}@ejemplo.pe"></label>
+    <p class="campo__ayuda">Seguirá entrando como ${persona().u}.</p>${motivo('Por ejemplo, el correo estaba mal escrito')}${actos('Guardar datos')}`),
+  asignar: () => caja(`Perfiles de ${persona().n}`, `<div class="asig">${persona().asig.map(([p, y]) => `<div><div><b>${PERFIL[p].n}</b><span>${y === '*' ? 'Todas las sucursales' : enSucursales(y)}</span></div>${enZona(y) && puedeAsignar(PERFIL[p]) && !(persona().u === YO.u && p === 'admin') ? '<button class="link" type="button">Quitar</button>' : ''}</div>`).join('')}</div>
+    <label class="campo"><span class="campo__label">Agregar perfil</span><span class="sel"><select id="as-perfil">${opcionesPerfil(ZONA ? 'cajamir' : cfg.dlg === 'asignar' ? 'rrhh' : 'cajero', puedeAsignar)}</select></span></label>${ZONA ? `<p>Valdrá en ${SUCURSALES[ZONA]}.</p>` : togSucursales(persona().asig[0][1] === '*' ? Object.keys(SUCURSALES) : persona().asig[0][1].split(' '))}
+    <div id="as-efecto"></div>${motivo('Por ejemplo, cubre unas vacaciones', cfg.dlg === 'asignar' && !ZONA ? 'Cubre las vacaciones de marzo' : '')}${actos('Guardar perfiles')}`),
   celular: () => caja(`${nombre()} cambió de celular`, `<div class="banner banner--ate"><p>Confirma en persona o por videollamada que es ${persona().n}.</p></div><p>Se cerrarán sus sesiones y conectará su nuevo celular al entrar.</p>${motivo('Por ejemplo, perdió su celular')}${actos('Quitar celular anterior')}`),
   historial: () => { const xs = HISTORIAL.filter((h) => h.o === persona().n); return caja(`Historial de ${persona().n}`, `${xs.length ? historial(xs) : '<p>Sus perfiles no han cambiado.</p>'}<div class="dialog__acts"><button class="btn btn--sec" type="button" data-cerrar>Cerrar</button></div>`); },
   baja: () => caja(`Dar de baja a ${persona().n}`, `<p>Ya no podrá entrar ni usar su PIN; su historial se conserva.</p>${motivo('Por ejemplo, dejó la empresa')}${actos('Dar de baja', 'btn--falla')}`),
@@ -199,7 +221,7 @@ document.addEventListener('click', (e) => {
 // Apagar un usuario o un equipo pide motivo; el interruptor no cambia hasta confirmar
 document.addEventListener('change', (e) => {
   const t = e.target;
-  if ('cuenta' in t.dataset) { if (t.checked) { persona().baja = false; pintar(); } else { t.checked = true; abrir('baja'); } }
+  if ('cuenta' in t.dataset) { if (t.checked) { persona().baja = false; pintar(); abrir('reactivado'); } else { t.checked = true; abrir('baja'); } }
   if ('equipo' in t.dataset) { t.checked = true; abrir('quitar'); }
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('.fila')) { const { u, d } = e.target.dataset; e.target.click(); $(`[data-${u ? 'u' : 'd'}="${u || d}"]`).focus(); } });

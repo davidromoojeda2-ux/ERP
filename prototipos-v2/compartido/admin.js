@@ -52,7 +52,7 @@ const PERFILES = [
   { id: 'auditor', n: 'Auditor', d: 'Consulta la auditoría y los reportes', def: { auditoria: '*', reportes: 'ver' } },
   { id: 'marketing', n: 'Marketing', d: 'Campañas, leads y remarketing', def: { marketing: 'ver crear editar eliminar exportar repartir tiempos bot remarketing audiencias' } },
   { id: 'jefe', n: 'Jefe de tienda', d: 'Supervisor que además registra ajustes', propio: 'Elena Paredes', lim: [15, 5000, 5000, 0], def: { ...SUPERVISOR, clientes: 'ver crear editar eliminar', inventario: 'ver crear avisos', reportes: 'ver' } },
-  { id: 'cajamir', n: 'Caja de apoyo Miraflores', d: 'Cierra caja y confirma separaciones', propio: 'Ana Torres', def: { ventas: 'ver separar', cajas: 'ver cerrar' } },
+  { id: 'cajamir', n: 'Caja de apoyo Miraflores', d: 'Cierra caja al final del turno', propio: 'Ana Torres', def: { ventas: 'ver', cajas: 'ver cerrar' } },
   { id: 'practicante', n: 'Practicante de ventas', d: 'Solo consulta, campaña de verano', propio: 'Elena Paredes', inactivo: true, def: { ventas: 'ver', clientes: 'ver' } },
 ].map((p) => ({ lim: [0, 0, 0, 0], ...p, perms: permisos(p.def) }));
 const PERFIL = Object.fromEntries(PERFILES.map((p) => [p.id, p]));
@@ -65,6 +65,7 @@ const exigeMfa = (perms) => [...perms].some((k) => { const [m, a] = k.split('.')
 // asig = [perfil, sucursales]; '*' = todas las sucursales
 const USUARIOS = [
   { u: 'eparedes', n: 'Elena Paredes', asig: [['admin', '*']], mfa: true, ult: '22/02 08:55', ses: ['Chrome en Windows, oficina central'] },
+  { u: 'bluna', n: 'Beatriz Luna', asig: [['admin', '*']], mfa: true, ult: '21/02 18:20', ses: [] },
   { u: 'rbenavides', n: 'Raúl Benavides', asig: [['gerente', '*']], mfa: true, ult: '22/02 09:10', ses: ['Edge en Windows, oficina central'] },
   { u: 'scampos', n: 'Silvia Campos', asig: [['contador', '*']], mfa: false, ult: '19/02 17:32', ses: [] },
   { u: 'cmendoza', n: 'Carla Mendoza', asig: [['marketing', '*']], mfa: true, ult: '22/02 09:02', ses: ['Chrome en macOS, oficina central'] },
@@ -84,6 +85,11 @@ const usuariosDe = (id) => USUARIOS.filter((x) => x.asig.some(([p]) => p === id)
 const enSucursales = (s) => s === '*' ? 'todas las sucursales' : lista(s.split(' ').map((k) => SUCURSALES[k]));
 const permsDe = (x) => new Set([...x.asig.flatMap(([p]) => [...PERFIL[p].perms]),
   ...(x.designada ? ['ver', 'crear', 'editar', 'asignar'].map((a) => `perfiles.${a}`) : [])]);
+// Quien asigna perfiles por designación también abre Usuarios, pero no puede dar ese permiso (CU-19, FR-034)
+const menuDe = (x) => { const s = permsDe(x); if (x.designada) s.add('usuarios.ver'); return s; };
+// Por qué una persona designada no puede dar este perfil: solo da lo que tiene, con límites iguales o menores (RN-28)
+const superaA = (x, p) => { const mios = permsDe(x), tope = LIMITES.map((_, i) => Math.max(...x.asig.map(([k]) => PERFIL[k].lim[i])));
+  return [...p.perms].some((k) => !mios.has(k) || k.startsWith('perfiles.')) || p.lim.some((v, i) => v > tope[i]); };
 
 // Nivel de un módulo dentro de un perfil
 const NIVELES = { nada: 'Sin acceso', ver: 'Solo ver', todo: 'Todo', medida: 'A medida' };
@@ -97,8 +103,8 @@ const HISTORIAL = [
   { f: '19/02 16:20', q: 'Elena Paredes', o: 'Jefe de tienda', c: 'Agregó Crear en Inventario', m: 'Los jefes registran sus ajustes' },
   { f: '17/02 11:08', q: 'Ana Torres', o: 'Caja de apoyo Miraflores', c: 'Creó el perfil', m: 'Apoyo en la campaña escolar' },
   { f: '16/02 09:30', q: 'Elena Paredes', o: 'Ana Torres', c: 'La designó para los perfiles de Miraflores', m: 'Organiza los turnos de campaña' },
-  { f: '15/02 18:02', q: 'Raúl Benavides', o: 'Jefe de tienda', c: 'Anulación: de S/ 3 000.00 a S/ 5 000.00', m: 'Equipos de mayor precio' },
-  { f: '15/02 17:58', q: 'Raúl Benavides', o: 'Jorge Ramos', c: 'Agregó San Isidro a Comprador', m: 'Compra para las dos tiendas' },
+  { f: '15/02 18:02', q: 'Beatriz Luna', o: 'Jefe de tienda', c: 'Anulación: de S/ 3 000.00 a S/ 5 000.00', m: 'Equipos de mayor precio' },
+  { f: '15/02 17:58', q: 'Beatriz Luna', o: 'Jorge Ramos', c: 'Agregó San Isidro a Comprador', m: 'Compra para las dos tiendas' },
   { f: '11/02 10:15', q: 'Elena Paredes', o: 'Jefe de tienda', c: 'Agregó Ver en Reportes', m: 'Revisan las ventas del día' },
   { f: '10/02 12:40', q: 'Elena Paredes', o: 'Practicante de ventas', c: 'Desactivó el perfil', m: 'Terminó la campaña de verano' },
   { f: '09/02 15:33', q: 'Elena Paredes', o: 'Jefe de tienda', c: 'Creó el perfil desde Supervisor', m: 'Encargados de Centro y San Isidro' },
@@ -114,7 +120,7 @@ const itemsRiel = (perms, activo, conEnlace = true) => {
   return `${piezaRiel('inicio', 'Inicio')}${ms.filter((m) => !m.grupo).map(item).join('')}${adm.length ? `<span class="riel__corte" role="separator" aria-label="Administración"></span>${adm.map(item).join('')}` : ''}`;
 };
 const dondeTrabaja = (x) => { const s = x.asig[0][1]; return s === '*' ? 'Todas las sucursales' : s.includes(' ') ? enSucursales(s) : `Sucursal ${SUCURSALES[s]}`; };
-const riel = (x, cargo, activo, perms = permsDe(x)) => `${marcaRiel(dondeTrabaja(x))}${itemsRiel(perms, activo)}${yoRiel(`${x.n}, ${cargo}`, `web-mi-cuenta.html?usuario=${x.u}`)}`;
+const riel = (x, cargo, activo, perms = menuDe(x)) => `${marcaRiel(dondeTrabaja(x))}${itemsRiel(perms, activo)}${yoRiel(`${x.n}, ${cargo}`, `web-mi-cuenta.html?usuario=${x.u}`)}`;
 
 // Piezas de diálogo
 const motivo = (ej, v = '') => `<label class="campo"><span class="campo__label">Motivo</span><textarea rows="2" maxlength="300" data-motivo placeholder="${ej}">${v}</textarea></label>`;
@@ -122,7 +128,7 @@ const actos = (ok, clase = 'btn--pri') => `<div class="dialog__acts"><button cla
 const caja = (t, html, clase = '') => `<div class="dialog ${clase}" role="dialog" aria-modal="true" aria-label="${t}"><h2>${t}</h2>${html}</div>`;
 const tog = (texto, on, extra = '', sub = '') => `<label class="perm"><span>${texto}${sub ? `<small>${sub}</small>` : ''}</span><input class="tog" type="checkbox" role="switch"${on ? ' checked' : ''} ${extra}></label>`;
 const togSucursales = (on) => `<div class="campo"><span class="campo__label">Sucursales</span><div class="togs">${Object.entries(SUCURSALES).map(([k, t]) => tog(t, on.includes(k))).join('')}</div></div>`;
-const opcionesPerfil = (v) => PERFILES.filter((p) => !p.inactivo).map((p) => `<option value="${p.id}"${p.id === v ? ' selected' : ''}>${p.n}</option>`).join('');
+const opcionesPerfil = (v, cuales = () => true) => PERFILES.filter((p) => !p.inactivo && cuales(p)).map((p) => `<option value="${p.id}"${p.id === v ? ' selected' : ''}>${p.n}</option>`).join('');
 const historial = (xs) => `<ul class="hist">${xs.map((h) => `<li><time>${h.f}</time><div>${h.c}<small>${h.q}. ${h.m}.</small></div></li>`).join('')}</ul>`;
 function mostrarDialogo(html, alAceptar) {                 // sin motivo no se puede guardar
   const d = $('#dlg'); d.innerHTML = html; d.hidden = false;

@@ -84,7 +84,7 @@ function pintarSesiones() {
 }
 pintarSesiones();
 const lims = LIMITES.map(([t, u], i) => [t, u, Math.max(...YO.asig.map(([p]) => PERFIL[p].lim[i]))]).filter(([, , v]) => v);
-$('#der').innerHTML = `<div><h2>${YO.n}</h2>${YO.asig.map(([p, s]) => `<p>${PERFIL[p].n}, ${enSucursales(s)}</p>`).join('')}</div><div><h2>Entras a</h2><p>${lista(nombresDe(PS))}</p></div>
+$('#der').innerHTML = `<div><h2>${YO.n}</h2>${YO.asig.map(([p, s]) => `<p>${PERFIL[p].n}, ${enSucursales(s)}</p>`).join('')}</div><div><h2>Entras a</h2><p>${lista(nombresDe(menuDe(YO)))}</p></div>
   ${lims.length ? `<div><h2>Puedes autorizar</h2><dl class="kv">${lims.map(([t, u, v]) => `<div><dt>${t}</dt><dd>${limite(v, u)}</dd></div>`).join('')}</dl></div>` : ''}`;
 
 const clave = (id, t, auto) => `<label class="campo"><span class="campo__label">${t}</span><input type="password" id="${id}" autocomplete="${auto}"></label>`;

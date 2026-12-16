@@ -2,6 +2,7 @@
 const EJEMPLO = { id: 'jefe', mod: 'ventas', mas: ['compras.ver', 'reportes.exportar'], menos: ['clientes.eliminar'], lim: [20] };
 const VISTAS = {
   'lista': { pane: 'lista', titulo: 'Lista de perfiles' },
+  'lista-designada': { pane: 'lista', yo: 'atorres', aviso: true, titulo: 'Primer ingreso como designada' },
   'nuevo': { pane: 'lista', dlg: 'nuevo', titulo: 'Crear perfil' },
   'editar': { pane: 'editar', ...EJEMPLO, titulo: 'Editar, con cambios sin guardar' },
   'editar-separacion': { pane: 'editar', id: 'jefe', mod: 'compras', mas: ['compras.ver', 'compras.crear', 'compras.aprobar'], titulo: 'Crea y aprueba a la vez' },
@@ -9,6 +10,7 @@ const VISTAS = {
   'editar-conflicto': { pane: 'editar', id: 'jefe', mod: 'reportes', mas: ['reportes.exportar'], conflicto: true, titulo: 'Otra persona lo cambió' },
   'editar-rechazo': { pane: 'editar', id: 'admin', mod: 'perfiles', menos: todas(MOD.perfiles).map((a) => `perfiles.${a}`), rechazo: true, titulo: 'Rechazo: sin administradores' },
   'editar-designada': { pane: 'editar', id: 'cajamir', mod: 'ventas', yo: 'atorres', mas: ['ventas.imprimir'], titulo: 'Editar como designada' },
+  'editar-solo-ver': { pane: 'editar', id: 'jefe', mod: 'ventas', yo: 'atorres', titulo: 'Perfil que la designada solo mira' },
   'resumen': { pane: 'editar', ...EJEMPLO, dlg: 'resumen', titulo: 'Resumen antes de guardar' },
   'ver-como': { pane: 'editar', ...EJEMPLO, mod: 'clientes', como: true, titulo: 'Ver como este perfil' },
   'desactivar': { pane: 'lista', id: 'jefe', dlg: 'desactivar', titulo: 'Desactivar un perfil con usuarios' },
@@ -25,21 +27,28 @@ const YO = USUARIOS.find((x) => x.u === (cfg.yo || 'eparedes'));
 const MIOS = permsDe(YO), esAdmin = YO.u === 'eparedes';
 // El Administrador otorga cualquier permiso, salvo designar, que es solo del perfil Administrador.
 // Una persona designada da solo los suyos y ninguno de Perfiles: eso sería designar a otra (RN-28).
-const puedoDar = (k) => esAdmin ? (k !== 'perfiles.designar' || base.id === 'admin') : MIOS.has(k) && !k.startsWith('perfiles.');
+const puedoDar = (k) => soloMira() ? false : esAdmin ? (k !== 'perfiles.designar' || base.id === 'admin') : MIOS.has(k) && !k.startsWith('perfiles.');
+// Por qué una persona designada solo puede mirar un perfil (RN-28, FR-032 y FR-033)
+const soloMira = () => esAdmin ? '' : superaA(YO, base) ? 'tiene permisos que tú no tienes' : YO.asig.some(([p]) => p === base.id) ? 'tú usas este perfil'
+  : usuariosDe(base.id).some((x) => x.asig.some(([p, s]) => p === base.id && s !== YO.designada)) ? 'también lo usan en otra sucursal' : '';
 const TOPE = esAdmin ? [100, Infinity, Infinity, Infinity] : PERFIL[YO.asig[0][0]].lim;
 const pintarRiel = () => { $('#riel').innerHTML = riel(YO, esAdmin ? 'Administradora' : 'Supervisora', 'perfiles'); };
 pintarRiel();
-$$('.tabs').forEach((t) => { t.innerHTML = [['lista', 'Perfiles'], ['comparar', 'Comparar'], ['designados', 'Designados'], ['historial', 'Historial']].map(([v, n]) => `<a href="?vista=${v}"${v === cfg.pane ? ' aria-current="page"' : ''}>${n}</a>`).join(''); });
+$$('.tabs').forEach((t) => { t.innerHTML = [['lista', 'Perfiles'], ['comparar', 'Comparar'], ['designados', 'Designados'], ['historial', 'Historial']].filter(([v]) => esAdmin || v !== 'designados').map(([v, n]) => `<a href="?vista=${v}"${v === cfg.pane ? ' aria-current="page"' : ''}>${n}</a>`).join(''); });
 
 // ---------- Lista ----------
 let pag = 0;
 function pintarLista() {
   const q = norm($('#q').value);
-  const xs = PERFILES.filter((p) => norm(`${p.n} ${nombresDe(p.perms).join(' ')}`).includes(q)), { filas, pie } = pagina(xs, pag, 12);
+  const xs = PERFILES.filter((p) => norm(`${p.n} ${nombresDe(p.perms).join(' ')}`).includes(q)), { filas, pie } = pagina(xs, pag, $('#nuevo-encargo .banner') ? 10 : 12);
   $('#filas').innerHTML = filas.map((p) => `<div class="table__row fila${p.inactivo ? ' fila--off' : ''}" data-perfil="${p.id}"><a class="cell-main" href="?vista=editar&amp;perfil=${p.id}">${p.n}</a><div class="cell">${lista(nombresDe(p.perms))}</div><div class="num-r">${usuariosDe(p.id).length}</div>
-    <input class="tog" type="checkbox" role="switch" data-activo="${p.id}" aria-label="${p.n} activo"${p.inactivo ? '' : ' checked'}${p.id === 'admin' ? ' disabled' : ''}></div>`).join('')
+    <input class="tog" type="checkbox" role="switch" data-activo="${p.id}" aria-label="${p.n} activo"${p.inactivo ? '' : ' checked'}${p.id === 'admin' || !MIOS.has('perfiles.desactivar') ? ' disabled' : ''}></div>`).join('')
     || '<div class="table__row"><span class="cell" style="grid-column:1/-1">Ningún perfil coincide.</span></div>';
   $('#pie').innerHTML = `${plural(xs.length, 'perfil', 'perfiles')}${pie}`;
+}
+if (cfg.aviso) {
+  $('#nuevo-encargo').innerHTML = `<div class="banner banner--info" role="status"><p>Ahora administras los perfiles de ${SUCURSALES[YO.designada]}.</p><button class="btn btn--sec btn--sm" type="button">Entendido</button></div>`;
+  $('#nuevo-encargo button').addEventListener('click', () => { $('#nuevo-encargo').replaceChildren(); pag = 0; pintarLista(); });
 }
 
 // ---------- Editor ----------
@@ -74,7 +83,7 @@ function pintarEditor() {
     const k = `${m.id}.${a}`, codigo = m.mfa && m.mfa !== 'todo' && sensible(m, a) ? ' <span class="estado estado--codigo">Pide código</span>' : '';
     return `<label class="perm${clase(k)}"><span>${textoAccion(m, a)}${codigo}</span><input class="tog" type="checkbox" role="switch" data-k="${k}"${P.has(k) ? ' checked' : ''}${puedoDar(k) ? '' : ' disabled'}></label>`;
   };
-  const campo = (i) => `<label class="lim${LIM[i] !== base.lim[i] ? ' lim--cambio' : ''}">${LIMITES[i][0]}<span>${LIMITES[i][1] === 'S/' ? 'S/' : ''}<input type="text" inputmode="numeric" data-lim="${i}" value="${monto(LIM[i])}"${TOPE[i] ? '' : ' disabled'}>${LIMITES[i][1] === '%' ? '%' : ''}</span></label>`;
+  const campo = (i) => `<label class="lim${LIM[i] !== base.lim[i] ? ' lim--cambio' : ''}">${LIMITES[i][0]}<span>${LIMITES[i][1] === 'S/' ? 'S/' : ''}<input type="text" inputmode="numeric" data-lim="${i}" value="${monto(LIM[i])}"${TOPE[i] && !soloMira() ? '' : ' disabled'}>${LIMITES[i][1] === '%' ? '%' : ''}</span></label>`;
   $('#det').innerHTML = `<h2>${m.n}${m.mfa === 'todo' ? '<span class="estado estado--codigo">Pide código del celular</span>' : ''}</h2>
     <div class="niveles" role="radiogroup" aria-label="Nivel de acceso a ${m.n}">${Object.entries(NIVELES).map(([k, t]) => `<button type="button" role="radio" data-nivel="${k}" aria-checked="${k === n}"${puedeNivel(m, k) ? '' : ' disabled'}>${t}</button>`).join('')}</div>
     <div class="togs">${todas(m).map(accion).join('')}</div>${LIMITES_DE[m.id] ? `<div class="lims">${LIMITES_DE[m.id].map(campo).join('')}</div>` : ''}`;
@@ -84,8 +93,8 @@ function pintarEditor() {
   $('#descartar').disabled = c === 0; $('#revisar').disabled = c === 0 || !!cfg.rechazo || !!cfg.conflicto;
   const nuevosMfa = ganados().some((k) => { const [a, b] = k.split('.'); return sensible(MOD[a], b); }), sinMfa = usuariosDe(base.id).filter((x) => !x.mfa);
   $('#avisos').innerHTML = [
-    cfg.yo && '<div class="banner banner--info"><p>Solo puedes dar los permisos que tú tienes.</p></div>',
-    cfg.conflicto && '<div class="banner banner--falla" role="alert"><p>Raúl Benavides cambió este perfil a las 10:18.</p><button class="btn btn--sec btn--sm" type="button">Cargar su versión</button></div>',
+    cfg.yo && `<div class="banner banner--info" data-designada><p>${soloMira() ? `Solo puedes mirarlo: ${soloMira()}.` : 'Solo puedes dar los permisos que tú tienes.'}</p></div>`,
+    cfg.conflicto && '<div class="banner banner--falla" role="alert"><p>Beatriz Luna cambió este perfil a las 10:18.</p><button class="btn btn--sec btn--sm" type="button">Cargar su versión</button></div>',
     cfg.rechazo && '<div class="banner banner--falla" role="alert"><p>No se guardó: nadie podría administrar los perfiles.</p><button class="btn btn--sec btn--sm" type="button" id="restaurar">Deshacer</button></div>',
     ...choques().map(([, , t]) => `<div class="banner banner--ate" data-choque><p>Cuidado: la misma persona podrá ${t}.</p></div>`),
     nuevosMfa && sinMfa.length && `<div class="banner banner--info" data-mfa><p>${lista(sinMfa.map((x) => x.n))} ${sinMfa.length === 1 ? 'necesitará' : 'necesitarán'} un código del celular para entrar.</p></div>`,
@@ -94,7 +103,8 @@ function pintarEditor() {
 const deshacer = () => { P = new Set(base.perms); LIM = [...base.lim]; cfg.rechazo = cfg.conflicto = false; };
 function iniciarEditor() {
   $('#ed-n').textContent = base.n;
-  $('#ed-act').innerHTML = `<label class="perm"><input class="tog" type="checkbox" role="switch" data-activo="${base.id}"${base.inactivo ? '' : ' checked'}${base.id === 'admin' || !esAdmin ? ' disabled' : ''}><span>Activo, ${plural(usuariosDe(base.id).length, 'usuario', 'usuarios')}</span></label>`;
+  if (!esAdmin && superaA(YO, base)) $('.pane--editar [data-abrir="nuevo"]').hidden = true;   // duplicarlo también daría esos permisos
+  $('#ed-act').innerHTML = `<label class="perm"><input class="tog" type="checkbox" role="switch" data-activo="${base.id}"${base.inactivo ? '' : ' checked'}${base.id === 'admin' || !MIOS.has('perfiles.desactivar') || soloMira() ? ' disabled' : ''}><span>Activo, ${plural(usuariosDe(base.id).length, 'usuario', 'usuarios')}</span></label>`;
   document.addEventListener('change', (e) => {
     const { k, lim } = e.target.dataset;
     if (k) marcar(k, e.target.checked);
@@ -152,7 +162,7 @@ function pintarHistorial() {
 // ---------- Diálogos ----------
 const DLG = {
   nuevo: () => caja('Crear perfil', `<label class="campo"><span class="campo__label">Nombre</span><input type="text" value="${cfg.pane === 'editar' ? `Copia de ${base.n}` : 'Cajero de campaña'}" maxlength="60"></label>
-    <label class="campo"><span class="campo__label">Copiar permisos de</span><span class="sel"><select><option>Ninguno, empezar vacío</option>${opcionesPerfil(cfg.pane === 'editar' ? base.id : 'cajero')}</select></span></label>${actos('Crear perfil')}`),
+    <label class="campo"><span class="campo__label">Copiar permisos de</span><span class="sel"><select><option>Ninguno, empezar vacío</option>${opcionesPerfil(cfg.pane === 'editar' ? base.id : 'cajero', (p) => esAdmin || !superaA(YO, p))}</select></span></label>${actos('Crear perfil')}`),
   resumen: () => {
     const li = (k) => { const [m, a] = k.split('.'); return `<li data-cambio>${textoAccion(MOD[m], a)} <span>en ${MOD[m].n}</span></li>`; }, us = usuariosDe(base.id);
     return caja(`Cambios de ${base.n}`, `<div class="rev"><div><h3><i style="background:var(--mascara)"></i>Se gana</h3><ul>${ganados().map(li).join('') || '<li><span>Nada</span></li>'}</ul></div>

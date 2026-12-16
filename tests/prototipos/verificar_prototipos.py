@@ -120,11 +120,12 @@ VISTAS_ACCESO = {
         "mfa-configurar", "mfa-codigo", "mfa-error", "sesion-vencida", "ingreso-caido", "cuenta-sin-acceso",
         "sin-acceso", "sin-perfil")),
     "web-perfiles.html": ((1440, 900), (
-        "lista", "nuevo", "editar", "editar-separacion", "editar-sensible", "editar-conflicto", "editar-rechazo",
+        "lista", "lista-designada", "nuevo", "editar", "editar-solo-ver", "editar-separacion", "editar-sensible", "editar-conflicto", "editar-rechazo",
         "editar-designada", "resumen", "ver-como", "desactivar", "comparar", "designados", "designar", "historial")),
     "web-usuarios.html": ((1440, 900), (
         "usuarios", "usuario-bloqueado", "usuario-nuevo", "usuario-creado", "usuario-asignar", "usuario-celular",
-        "usuario-historial", "usuario-baja", "dispositivos", "dispositivo-nuevo", "dispositivo-codigo", "dispositivo-quitar")),
+        "usuario-historial", "usuario-baja", "usuario-datos", "usuario-reactivado", "usuarios-designada", "asignar-designada",
+        "dispositivos", "dispositivo-nuevo", "dispositivo-codigo", "dispositivo-quitar")),
     "web-mi-cuenta.html": ((1440, 900), ("cuenta", "contrasena", "pin", "celular")),
     "app-acceso.html": ((412, 915), (
         "registrar", "registrar-error", "por-aprobar", "inicio", "login", "crear-pin", "crear-pin-error",
@@ -441,6 +442,8 @@ def verificar_acceso(page, fallas):
                 fallas.append(f"menú {menu}, se espera {esperado} (RN-23)")
     if archivo == "web-perfiles.html" and page.locator(".screen").get_attribute("data-pane") == "editar":
         verificar_editor_perfil(page, vista, fallas)
+    if "designada" in vista or vista == "editar-solo-ver":
+        verificar_designada(page, archivo, vista, fallas)
     if vista == "ver-como":
         verificar_ver_como(page, fallas)
     for pagina, selector in (("lista", '[data-activo="cajero"]'), ("usuarios", "[data-cuenta]"), ("dispositivo-quitar", "[data-equipo]")):
@@ -450,6 +453,35 @@ def verificar_acceso(page, fallas):
         verificar_mi_cuenta(page, vista, fallas)
     if vista == "cuenta" and page.locator("#codigo").is_enabled():
         fallas.append("se puede apagar el código del celular que el perfil exige (RF-SEC-02)")
+
+
+def verificar_designada(page, archivo, vista, fallas):
+    """Persona designada: solo su sucursal, solo lo que ella tiene y nunca su propia cuenta (RN-28; CU-19-E45, E48 y E49)."""
+    pantalla = page.locator(".screen")
+    menu = page.locator("#riel [data-nombre]").evaluate_all("(xs) => xs.map((x) => x.dataset.nombre)")
+    if not {"Usuarios", "Perfiles y permisos"} <= set(menu):
+        fallas.append(f"a la persona designada le falta Usuarios o Perfiles en su menú: {menu} (CU-19-E45)")
+    if archivo == "web-usuarios.html":
+        ajenos = page.evaluate("""() => [...document.querySelectorAll('#filas [data-u]')].map((f) => f.dataset.u)
+            .filter((u) => !USUARIOS.find((x) => x.u === u).asig.some(([, s]) => s === '*' || s.includes('MIR')))""")
+        if ajenos:
+            fallas.append(f"la persona designada ve a gente de otra sucursal: {ajenos} (CU-19-E49)")
+        for selector in ("[data-cuenta]", "#cerrar-ses", '[data-abrir="temporal"]', '[data-abrir="celular"]', '[data-abrir="datos"]', "#crear"):
+            if pantalla.locator(f"{selector}:visible").count():
+                fallas.append(f"la persona designada ve {selector} (CU-19-E49)")
+        if vista == "usuarios-designada":
+            page.locator('[data-u="atorres"]').click()
+            if pantalla.locator('[data-abrir="asignar"]').count():
+                fallas.append("la persona designada puede cambiar sus propios perfiles (CU-19-E50)")
+            page.locator('[data-u="ltorres"]').click()
+        else:
+            de_mas = page.evaluate("() => [...document.querySelectorAll('#as-perfil option')].map((o) => o.value).filter((p) => superaA(YO, PERFIL[p]))")
+            if de_mas:
+                fallas.append(f"la persona designada puede asignar perfiles que la superan: {de_mas} (CU-19-E48)")
+    if vista == "editar-solo-ver" and page.locator(".pane--editar :is(.tog, .niveles [aria-checked=\"false\"], .lim input):enabled").count():
+        fallas.append("se puede cambiar un perfil que la persona designada solo debe mirar (CU-19-E48)")
+    if vista == "lista-designada" and page.locator("#filas .tog:enabled").count():
+        fallas.append("la persona designada puede apagar perfiles sin ese permiso (RN-28)")
 
 
 def verificar_editor_perfil(page, vista, fallas):
