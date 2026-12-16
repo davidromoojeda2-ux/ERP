@@ -6,10 +6,8 @@ import time
 import pytest
 from playwright.sync_api import expect
 
-from conftest import RAIZ, escribir, mensaje_de_rechazo
+from conftest import AXE, RAIZ, REGLAS_AXE, escribir, mensaje_de_rechazo
 
-AXE = RAIZ / "web" / "node_modules" / "axe-core" / "axe.min.js"
-REGLAS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]
 TEXTOS = json.loads((RAIZ / "web/projects/erp-admin/src/i18n/es-PE.json").read_text(encoding="utf-8"))
 CAPTURAS = RAIZ / "test-results" / "h1-10"
 PERSONAS = ("Ana Torres", "Luis Rojas", "Rocío Salinas", "Miraflores", "San Isidro", "Surco")
@@ -42,7 +40,7 @@ def revisar_accesibilidad(erp, nombre):
     erp.add_script_tag(path=str(AXE))
     for ancho, alto in ((1440, 900), (320, 640)):
         erp.set_viewport_size({"width": ancho, "height": alto})
-        faltas = erp.evaluate("reglas => axe.run({ runOnly: reglas })", REGLAS)["violations"]
+        faltas = erp.evaluate("reglas => axe.run({ runOnly: reglas })", REGLAS_AXE)["violations"]
         assert not [(f["id"], [n["target"] for n in f["nodes"]]) for f in faltas]
         assert not erp.evaluate("document.documentElement.scrollWidth > innerWidth")
         CAPTURAS.mkdir(parents=True, exist_ok=True)
@@ -107,7 +105,7 @@ def anotar_si_vuelve_guardada(erp):
 
 def anotado(erp, clave):
     """Lo que una página anterior dejó anotado en esta pestaña; se lee desde otra página del ERP."""
-    erp.goto("/ingreso?error=SESSION_EXPIRED")
+    erp.goto("/sesion/vencida")
     return erp.evaluate("clave => sessionStorage.getItem(clave)", clave)
 
 
@@ -199,11 +197,3 @@ def test_FR_010_servidor_caido_y_reintentar(keycloak, erp, servidor):
     # La sesión vive en MongoDB: sigue valiendo tras reiniciar el servidor
     expect(erp.get_by_role("heading", level=1)).to_have_text("Hola, Ana Torres")
     assert sucursales(erp) == ["Miraflores", "San Isidro"]
-
-
-def test_una_cuenta_que_no_esta_en_el_erp_no_ve_datos(keycloak, erp):
-    erp.goto("/")
-    escribir(erp, "solo-keycloak", keycloak.clave("solo-keycloak"))
-    expect(erp.get_by_role("alert")).to_contain_text(TEXTOS["session"]["notices"]["NO_ACCESS"]["heading"])
-    assert erp.url.endswith("/ingreso?error=NO_ACCESS")
-    revisar_accesibilidad(erp, "sin-acceso")

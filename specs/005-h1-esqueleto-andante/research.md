@@ -87,10 +87,11 @@ Formato: decisión, por qué y alternativas. Versiones consultadas el 2026-12-08
 
 ## R15. Página de ingreso
 - **Decisión:** tema de Keycloak en español con los tokens v2. Mientras no se aprueben las vistas, se usa la página estándar en español. «Olvidé mi contraseña» queda oculto en H1.
+- **Hecho en H1-17:** `infra/keycloak/themes/techstore/`, sobre el tema `base` de Keycloak, con su propia letra y sin pedir nada a otros sitios. `entorno.ps1 iniciar` lo copia al contenedor, porque Docker corre en WSL2 y no puede montar `D:\`. En staging y producción va dentro de la imagen de Keycloak.
 
 ## R16. Servicio de ingreso caído
 - **Decisión:** antes de enviar a la persona a Keycloak, el BFF comprueba que responde, con un tiempo de espera corto. Si no, vuelve a `/ingreso`, que lo dice y ofrece «Reintentar». La app lo detecta al leer la configuración de Keycloak.
-- **Códigos:** la web recibe `/ingreso?error=LOGIN_UNAVAILABLE` si Keycloak no responde y `/ingreso?error=LOGIN_FAILED` si el ingreso falla o se cancela.
+- **Códigos:** la web recibe `/ingreso?error=LOGIN_UNAVAILABLE` si Keycloak no responde y `/ingreso?error=LOGIN_FAILED` si el ingreso falla o se cancela. La sesión vencida se explica en `/sesion/vencida` y la cuenta sin acceso en `/sesion/sin-acceso`, después de cerrar su sesión en el servidor (H1-11). La regla de la sesión vencida va de 0 a 30 min: el servidor no envía las horas que muestra el prototipo.
 - **Por qué:** la spec pide que la pantalla lo diga. Sin esto, la persona ve un error del navegador o de Traefik.
 
 ## R17. Fuera de H1
