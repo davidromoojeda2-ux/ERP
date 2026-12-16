@@ -61,17 +61,17 @@ description: "Tareas de usuarios, perfiles y permisos (CU-19, Sprint 3)"
 
 **Checkpoint**: base lista; cada cambio de acceso ya tiene dónde quedar escrito.
 
-**Falta antes del PR de la base** (revisión de código del 2026-12-16):
-- [ ] Prueba de ShedLock con PostgreSQL y regla de que todo `@Scheduled` lleve `@SchedulerLock`
-- [ ] Índice y orden del historial por `at DESC, seq DESC`: `seq` es el orden de llegada
-- [ ] Al sincronizar, quitar lo que pasó a ser solo del Administrador y lo que quedó sin su `VIEW`
-- [ ] `AccessRulesArchTest`: en `application`, solo quien implementa un puerto del sistema puede usarlo
-- [ ] Un tipo equivocado en el cuerpo responde 422 con su campo; declarar 400 para el JSON ilegible en el contrato
-- [ ] Contrato y datos iguales: límites del Administrador (100 % en los ejemplos, 0 en la base), nombre legible del cambio (`voidAmount` o «Anulación») y texto de `profile:delegate`
-- [ ] `entorno.ps1`: comprobar el salto final antes de agregar claves a `.env`
-- [ ] Semilla de H1: mismas personas y perfiles en una base nueva y en una que ya tenía H1
-- [ ] Renombrar `EventsCarryNoSecretsTest` y probar, con las contraseñas temporales, que no llegan a `event_publication` ni a `audit_entry`
-- [ ] `docs/02` §3.2: un permiso retirado deja de valer, pero se conserva quién lo tenía
+**Corregido tras la revisión de código** (2026-12-16):
+- [x] Prueba de ShedLock con PostgreSQL y regla de que todo `@Scheduled` lleve `@SchedulerLock`
+- [x] Índice y orden del historial por `at DESC, seq DESC`: `seq` es el orden de llegada
+- [x] Al sincronizar, quitar lo que pasó a ser solo del Administrador y lo que quedó sin su `VIEW`
+- [x] `AccessRulesArchTest`: en `application`, solo quien implementa un puerto del sistema puede usarlo
+- [x] Un tipo equivocado en el cuerpo responde 422 con su campo; declarar 400 para el JSON ilegible en el contrato
+- [x] Contrato y datos iguales: límites del Administrador (100 % en los ejemplos, 0 en la base), nombre legible del cambio (`voidAmount` o «Anulación») y texto de `profile:delegate`
+- [x] `entorno.ps1`: comprobar el salto final antes de agregar claves a `.env`
+- [x] Semilla de H1: mismas personas y perfiles en una base nueva y en una que ya tenía H1
+- [x] `EventContractTest` (antes `EventsCarryNoSecretsTest`) dice solo lo que prueba
+- [x] `docs/02` §3.2: un permiso retirado deja de valer, pero se conserva quién lo tenía
 
 **Ajustes al construirla** (2026-12-16):
 - T008: los trabajos se configuran en `channels/background`, no en `shared/scheduling`: `shared` no usa Spring (`LayerRulesTest`).
@@ -142,7 +142,7 @@ description: "Tareas de usuarios, perfiles y permisos (CU-19, Sprint 3)"
 ### Tests for User Story 3 ⚠️
 
 - [ ] T039 [P] [US3] Pruebas de crear: datos válidos, usuario repetido aunque esté de baja, reintento sin duplicar y cada corte entre Keycloak y PostgreSQL (`CU19_E18`, `CU19_E21`, `CU19_E22`) en `test/identity/application/CreateUserIT.java`
-- [ ] T040 [P] [US3] Pruebas de la contraseña temporal: obliga a crear una propia, rechaza las reglas de FR-022, vence a las 24 horas y no aparece en registros (`CU19_E19`, `CU19_E20`) en `test/identity/application/TemporaryPasswordIT.java`
+- [ ] T040 [P] [US3] Pruebas de la contraseña temporal: obliga a crear una propia, rechaza las reglas de FR-022, vence a las 24 horas y no aparece en registros, en `platform.event_publication` ni en `audit.audit_entry` (`CU19_E19`, `CU19_E20`) en `test/identity/application/TemporaryPasswordIT.java`
 - [ ] T041 [P] [US3] Pruebas de asignar: vista previa, varios perfiles y sucursales, quitar, perfil inactivo, dato corregido y versión (`CU19_E23`, `CU19_E24`, `CU19_E25`) en `test/identity/application/UserProfilesIT.java`
 - [ ] T042 [P] [US3] Pruebas de la lista: búsqueda, filtro, orden por atención y Keycloak caído (`CU19_E26`) en `test/identity/application/ListUsersIT.java`
 - [ ] T043 [P] [US3] Pruebas de contrato de las operaciones de usuarios en `test/identity/infrastructure/web/UsersContractTest.java`

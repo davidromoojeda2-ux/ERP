@@ -91,7 +91,7 @@ Se borra al quitar la designación o al dar de baja; lo ocurrido queda en el reg
 | reason | varchar(300)? | |
 | key_id, prev_hash, hash | smallint, char(64), char(64) | HMAC-SHA256 de todos los campos y `prev_hash` (R8) |
 
-Índice `(entity_type, entity_id, seq DESC)`. Disparador que rechaza `UPDATE`, `DELETE` y `TRUNCATE`. Se conserva 5 años como mínimo: nada la borra.
+Índice `(entity_type, entity_id, at DESC, seq DESC)`: el historial va por la hora del cambio, porque `seq` es el orden de llegada y un evento repetido llega tarde. Disparador que rechaza `UPDATE`, `DELETE` y `TRUNCATE`. Se conserva 5 años como mínimo: nada la borra.
 
 ### `audit.audit_head`
 Una sola fila: `seq` y `hash` de la última entrada, y `seal`, su HMAC con la misma clave (vacío solo si no hay entradas). Se bloquea al agregar. Sin el sello, quien borre el final podría corregir esta fila y no se notaría. No se puede borrar.
