@@ -34,13 +34,23 @@ class ProblemDetailHandler extends ResponseEntityExceptionHandler {
 
     private static final Logger LOG = LoggerFactory.getLogger(ProblemDetailHandler.class);
 
+    private final DeniedAttempts denied;
+
+    ProblemDetailHandler(DeniedAttempts denied) {
+        this.denied = denied;
+    }
+
     @ExceptionHandler
     ResponseEntity<Object> business(BusinessException error, HttpServletRequest request) {
+        if (error.kind() == ErrorKind.FORBIDDEN) {
+            denied.record(request, error, error.code());
+        }
         return Problems.of(request, status(error.kind()), error);
     }
 
     @ExceptionHandler
     ResponseEntity<Object> denied(AccessDeniedException error, HttpServletRequest request) {
+        denied.record(request, error, Problems.defaultCode(HttpStatus.FORBIDDEN));
         return Problems.of(request, HttpStatus.FORBIDDEN);
     }
 

@@ -71,6 +71,8 @@ MKT --> EVT : LeadCaptured / LeadAssigned /\nLeadConverted / ContactClassified
 EVT --> MKT : SaleConfirmed /\nSeparationConfirmed / Expired / Completed
 SAL --> EVT : Separation*
 MKT --> PG
+BFF --> AUD : intentos rechazados
+MAPI --> AUD
 NGX --> KC
 BFF ..> KC : OIDC code flow
 MAPI ..> KC : validación JWT (JWKS)
