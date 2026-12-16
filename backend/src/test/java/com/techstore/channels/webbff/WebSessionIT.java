@@ -77,20 +77,7 @@ class WebSessionIT {
     }
 
     private String login(UUID sub, Duration unused) {
-        return login(sessions, sub, unused);
-    }
-
-    private static <S extends Session> String login(SessionRepository<S> repository, UUID sub, Duration unused) {
-        S session = repository.createSession();
-        session.setAttribute("sub", sub.toString());
-        session.setAttribute("id_token", "token-de-" + sub);
-        session.setLastAccessedTime(Instant.now().minus(unused));
-        repository.save(session);
-        return cookie(session.getId());
-    }
-
-    private static String cookie(String id) {
-        return "SESSION=" + Base64.getEncoder().encodeToString(id.getBytes(StandardCharsets.UTF_8));
+        return TestWebSessions.open(sessions, sub, unused);
     }
 
     private HttpResponse<String> logout(String cookies) throws IOException, InterruptedException {
@@ -238,7 +225,7 @@ class WebSessionIT {
         saved.put("expireAt", Date.from(Instant.now().plus(Duration.ofMinutes(30))));
         mongo.save(saved, "web_session");
 
-        assertThat(probe.get("/api/me", "Cookie", cookie(saved.getString("_id")))
+        assertThat(probe.get("/api/me", "Cookie", TestWebSessions.cookie(saved.getString("_id")))
                         .body())
                 .contains("Ana Torres");
     }
