@@ -1,3 +1,6 @@
 # Ninguna dependencia ejecuta scripts al instalarse
 allowBuilds:
   '@scarf/scarf': false
+# Versión sin vulnerabilidades altas de lo que trae Prism (RNF-24). Se quita cuando Prism la actualice
+overrides:
+  'lodash@<4.18.1': 4.18.1
