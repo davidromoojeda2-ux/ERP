@@ -31,7 +31,7 @@ Ana abre el ERP web en staging, ingresa con su usuario y contraseña, y llega a 
 3. **H1-E3** **Dado** la pantalla de ingreso, **Cuando** alguien escribe un usuario que no existe o una contraseña equivocada, **Entonces** recibe el mismo mensaje en ambos casos y no ingresa.
 4. **H1-E4** **Dado** que Luis ingresó, **Cuando** ve Inicio, **Entonces** aparece solo Miraflores.
 5. **H1-E5** **Dado** que en los datos de staging se cambia el nombre de Miraflores, **Cuando** Ana recarga Inicio, **Entonces** ve el nombre nuevo, sin publicar otra versión.
-6. **H1-E6** **Dado** que Rocío ingresó, **Cuando** ve Inicio, **Entonces** lee que aún no tiene una sucursal asignada y que debe avisar al administrador.
+6. **H1-E6** **Dado** que Rocío ingresó, **Cuando** ve Inicio, **Entonces** lee que aún no tiene una sucursal asignada y que debe avisar al administrador. Desde el Sprint 3 lo reemplaza CU-19-E4 («Aún no tienes perfil»), porque las sucursales salen de los perfiles.
 
 ---
 
