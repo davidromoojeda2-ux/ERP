@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | **Aceptada** el 2026-12-05 por la persona responsable del proyecto, con cuatro precisiones de la decisión. La precisión 5 se agregó el 2026-12-07 a su pedido. `security-reviewer` revisa la configuración del realm en el Sprint 3 |
+| Estado | **Aceptada** el 2026-12-05 por la persona responsable del proyecto, con cuatro precisiones de la decisión. La precisión 5 se agregó el 2026-12-07 a su pedido. La precisión 6 (2026-12-16) está por aprobar con el plan de CU-19. `security-reviewer` revisa la configuración del realm en el Sprint 3 |
 | Fecha | Propuesta: 2026-12-04 · Aceptada: 2026-12-05 |
 | Requisitos | RF-SEC-01, RF-SEC-02, RF-SEC-07, RF-SEC-08, RF-SEC-09, RF-SEC-11, RF-SEC-12, RF-SEC-18, RNF-08, RNF-09; `docs/02` §3.1 |
 | Relacionados | ADR-014 (Keycloak solo autentica; perfiles en `identity`), ADR-015 (Keycloak en Dokploy; sesiones del BFF en MongoDB), ADR-003 (app nativa), ADR-005 (sincronización autenticada por el dispositivo), ADR-009 (esquemas del ERP) |
@@ -66,7 +66,7 @@ Se decide:
      `contract-designer` fija los prefijos en `contracts/`; las propuestas de `specs/` sin prefijo lo reciben al pasar ahí.
    - **Qué se valida:** firma, emisor (`iss`), vigencia (`exp` y `nbf`, con 60 s de tolerancia) y destinatario (`aud` = `techstore-mobile-api`). Ni Keycloak agrega ese `aud` ni Spring lo comprueba por defecto (control 1).
    - **Qué se toma del token:** solo el usuario (`sub`). Los roles y scopes de Keycloak no dan permisos: con `sub` se arma el mismo `AuthorizationContext` que usa la web, y el `PermissionEvaluator` es uno solo para ambas (ADR-014).
-   - **Cierre de sesión (RF-SEC-11):** un token ya emitido puede valer hasta 5 min, más la tolerancia. Los dos casos del requisito no esperan ese plazo: el dispositivo perdido se revoca y recibe `401` al instante, y el usuario desactivado en `identity` se rechaza en 60 s como máximo, la vida del `AuthorizationContext`.
+   - **Cierre de sesión (RF-SEC-11):** un token ya emitido puede valer hasta 5 min, más la tolerancia. Los dos casos del requisito no esperan ese plazo: el dispositivo perdido se revoca y recibe `401` al instante, y el usuario desactivado en `identity` se rechaza en la siguiente solicitud, porque sus permisos se leen de PostgreSQL cada vez (ADR-014).
    - **Integraciones (RF-SEC-12, Sprint 10):** tendrán su propia cadena y su propio `aud`; su token no sirve en `/mobile/**`.
    - **Control 1, destinatario del token.** Sin él, un token emitido para otro servicio entra en la API móvil.
      - Backend: un bean `OAuth2TokenValidator<Jwt>` con `new JwtAudienceValidator("techstore-mobile-api")`. Spring Boot lo suma a sus validaciones. Va en el código y no en la configuración, porque el valor es el mismo en todos los entornos y así ninguno puede olvidarlo.
@@ -80,6 +80,12 @@ Se decide:
    - **Comprobado el 2026-12-15 con un Keycloak real** y el realm del repositorio (H1-07, `CredentialMatrixIT`): su token entra y las demás credenciales responden `401`. El validador de `aud` quedó en el `JwtDecoder` propio de `MobileSecurityConfig` y no en un bean suelto, porque el de Spring Boot no limita las consultas de claves a Keycloak.
    - **Excepción temporal de H1** (spec 005, aprobada el 2026-12-07): hasta el registro de dispositivos del Sprint 3, `/mobile/**` funciona sin la firma del dispositivo solo en local y staging, con cuentas ficticias. Mientras falte, el servidor arranca solo con el perfil `local` o `staging` (y `test`, el de las pruebas automáticas), nunca con `prod`, sin perfil o con uno desconocido.
    - **Fuera de `contracts/`:** `/health` y las rutas de ingreso `/oauth2/**` y `/login/oauth2/**`, que define Spring. Las cubren las pruebas de las cadenas.
+6. **Cliente de servicio para administrar cuentas (2026-12-16, plan de CU-19; por aprobar con ese plan).** `identity` crea, desactiva y desbloquea cuentas, da contraseñas temporales, quita el celular y cierra sesiones con la API de administración de Keycloak.
+   - **Permisos:** solo `manage-users`, `view-users`, `query-groups` y `view-events`. No puede cambiar el realm, los clientes ni darse más permisos: recibe `403` (comprobado con Keycloak 26.8.2).
+   - **Riesgo:** quien tenga su clave puede cambiar cualquier contraseña. La clave va en los secretos de cada entorno y la API de administración solo se alcanza desde la red interna.
+   - **Código del celular:** el flujo de ingreso `techstore-ingreso` lo pide a quien tiene el rol `codigo-celular` o ya conectó su celular. El servidor comprueba en el token que se usó (`amr`).
+   - **Quién decide el acceso:** PostgreSQL. Si Keycloak no responde, lo pendiente se reintenta y ningún acceso se abre de más.
+   - Detalle en `specs/007-cu-19-usuarios-perfiles/research.md` R10 a R15.
 
 ## Consecuencias
 - Más fácil: login, MFA y bloqueo sin construirlos; cerrar todas las sesiones de un usuario desde un solo lugar; cumplir ASVS en la web sin tokens en el navegador.

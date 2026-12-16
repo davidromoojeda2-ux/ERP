@@ -292,33 +292,62 @@ package identity {
     offline: boolean
     consume(saleId)
   }
-  class User {
+  class UserAccount <<AggregateRoot>> {
+    id: UserId
     keycloakId: String
-    branches: Set<BranchId>
-    pinHash: String
+    username: Username
+    displayName: String
+    email: String?
+    status: UserStatus
+    sessionsValidFrom: Instant?
+    version: long
+    assign(profile, branches)
+    deactivate()
+    reactivate()
   }
   class Profile <<AggregateRoot>> {
     id: ProfileId
-    name: String
-    system: boolean
+    code: String?
+    name: ProfileName
     status: ProfileStatus
-    version: int
+    version: long
+    change(permissions, limits)
+    deactivate()
   }
   class Permission {
     code: String
     moduleCode: String
     action: Action
     sensitive: boolean
+    administratorOnly: boolean
   }
   class ProfileLimit {
     limitType: LimitType
-    value: BigDecimal
+    value: int
   }
   class UserProfile {
-    branchId: BranchId
-    assignedBy: UserId
+    branchId: BranchId?
+    assignedBy: UserId?
     assignedAt: Instant
   }
+  class ProfileDelegation {
+    branchId: BranchId
+    actions: Set<Permission>
+    delegatedBy: UserId
+  }
+  class SellerCredential {
+    pinHash: String
+  }
+  class TemporaryPassword {
+    issuedAt: Instant
+    expiresAt: Instant
+  }
+  note bottom of UserProfile
+    Sin sucursal solo con el perfil
+    Administrador: vale en todas.
+    Varios perfiles suman acciones y
+    rige el mayor límite (RN-23)
+  end note
   class Device {
     id: DeviceId
     publicKey: String
@@ -432,16 +461,19 @@ Warranty "1" *-- "0..*" Claim
 Claim "1" --> "1" ServiceOrder
 ServiceOrder "*" --> "0..1" InventoryUnit
 ServiceOrder "1" *-- "0..*" PartUsage
-User "1" *-- "0..*" UserProfile : por sucursal
+UserAccount "1" *-- "0..*" UserProfile : por sucursal
 UserProfile "*" --> "1" Profile
 Profile "*" --> "*" Permission
 Profile "1" *-- "0..*" ProfileLimit
-User "1" --> "0..*" Device : opera
+UserAccount "1" --> "0..*" Device : opera
+UserAccount "1" *-- "0..*" ProfileDelegation : designada (RF-SEC-20)
+UserAccount "1" *-- "0..1" TemporaryPassword
+UserAccount "1" --> "0..1" SellerCredential : PIN de vendedor
 Sale "1" *-- "1..*" SaleSeller
 SaleSeller "*" --> "1" Employee
 SaleSeller "1" --> "1" SellerVerification : un solo uso
-SellerVerification "*" --> "1" User
-Employee "0..1" --> "0..1" User : usuario del sistema
+SellerVerification "*" --> "1" UserAccount
+Employee "0..1" --> "0..1" UserAccount : usuario del sistema
 Employee "1" *-- "1..*" PayScheme : historial
 PayScheme "*" --> "0..1" CommissionPolicy : PORCENTAJE / MIXTO
 CommissionEntry "*" --> "1" Employee
