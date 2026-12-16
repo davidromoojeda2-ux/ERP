@@ -15,8 +15,11 @@ import org.junit.jupiter.params.provider.CsvSource;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-/** Lo que se guarda para entregar es lo que dice el contrato, y nada más (FR-037). */
-class EventsCarryNoSecretsTest {
+/**
+ * Los eventos tienen los campos del contrato, y ninguno para un secreto. Que los valores tampoco lo lleven se prueba con
+ * cada caso de uso que maneja contraseñas (FR-037).
+ */
+class EventContractTest {
 
     private static final Path CONTRACTS = Path.of("../contracts/events");
     private static final JsonMapper JSON = new JsonMapper();

@@ -66,7 +66,7 @@ class AccessRulesArchTest {
         String root = ArchitectureClasses.fixtureRoot("access");
 
         assertThat(profileUses(samples, root)).containsExactly("RuleByProfile");
-        assertThat(systemPortUses(samples, root)).containsExactly("ControllerUsesSystemPort");
+        assertThat(systemPortUses(samples, root)).containsExactly("ControllerUsesSystemPort", "UseCaseCallsSystemPort");
         assertThat(PROFILE_CODE.matcher("if (code.equals(\"ADMIN\"))").find()).isTrue();
         assertThat(PROFILE_CODE.matcher("where code = 'GERENTE'").find()).isTrue();
         assertThat(PROFILE_CODE.matcher("\"ADMINISTRADOR\"").find()).isFalse();
@@ -88,21 +88,28 @@ class AccessRulesArchTest {
         return found;
     }
 
-    /** Los llaman listeners, trabajos y el arranque; los cumple la aplicación. */
+    /** Los llaman listeners, trabajos y el arranque. En la aplicación solo los nombra quien los cumple. */
     private static TreeSet<String> systemPortUses(JavaClasses classes, String root) {
         TreeSet<String> found = new TreeSet<>();
         for (JavaClass type : classes) {
             Optional<CodeLocation> origin = CodeLocation.of(type, root);
             boolean allowed = origin.isEmpty()
-                    || origin.get().in("application")
+                    || origin.get().restIn("port.in.system")
+                    || type.getAllRawInterfaces().stream().anyMatch(port -> isSystemPort(port, root))
                     || origin.get().restIn("event", "scheduling", "startup");
             if (!allowed
-                    && targets(type, root)
-                            .anyMatch(target -> target.in("application") && target.restIn("port.in.system"))) {
+                    && type.getDirectDependenciesFromSelf().stream()
+                            .anyMatch(use -> isSystemPort(use.getTargetClass(), root))) {
                 found.add(type.getSimpleName());
             }
         }
         return found;
+    }
+
+    private static boolean isSystemPort(JavaClass type, String root) {
+        return CodeLocation.of(type, root)
+                .filter(location -> location.in("application") && location.restIn("port.in.system"))
+                .isPresent();
     }
 
     private static Stream<CodeLocation> targets(JavaClass type, String root) {
