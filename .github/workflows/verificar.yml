@@ -1,0 +1,138 @@
+# Verificación de cada PR (H1-18). `main` exige un solo resultado: `verificar`.
+# Guía: infra/README.md, «Verificación de cada PR».
+name: Verificar
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verificar-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  TRIVY: ghcr.io/aquasecurity/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+  GITLEAKS: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+
+jobs:
+  servidor:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      # Sin caché: compila desde cero y detecta lo que falte en el repositorio
+      - name: Pruebas, arquitectura y puertas de calidad
+        working-directory: backend
+        run: ./gradlew --no-daemon --continue check bootJar
+      - name: Guardar los informes de la falla
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: informes-servidor
+          path: backend/build/reports/
+          retention-days: 7
+      - name: Imagen sin root y con /health
+        run: |
+          python -m pip install --quiet -r tests/infra/requirements.txt
+          python -m pytest tests/infra/test_h1_18_imagen.py
+      - name: Vulnerabilidades de la imagen y de las librerías del servidor
+        run: |
+          docker build --quiet --tag techstore-backend:verificar backend
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY" image \
+            --scanners vuln --severity HIGH,CRITICAL --exit-code 1 techstore-backend:verificar
+
+  contrato:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: tools/mocks
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: tools/mocks/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - run: pnpm install --frozen-lockfile
+      - name: Lint y ejemplos del contrato
+        run: pnpm test
+
+  documentos:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Índice de la especificación al día
+        run: python3 tools/docs/generar_indice.py --check
+
+  seguridad:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      # Todos los commits, también las uniones (-m): un secreto borrado después sigue en la historia.
+      # gitleaks termina bien aunque no pueda leer el repositorio, así que se exige que haya revisado commits.
+      - name: Secretos
+        # bash explícito: activa pipefail, y sin él un secreto encontrado se perdería en el tee
+        shell: bash
+        run: |
+          docker run --rm -v "$PWD:/repo:ro" "$GITLEAKS" git --redact --verbose --no-banner --no-color \
+            --log-opts="-m HEAD" /repo 2>&1 | tee "$RUNNER_TEMP/gitleaks.txt"
+          grep -qE '\b[1-9][0-9]* commits scanned' "$RUNNER_TEMP/gitleaks.txt"
+      - name: Vulnerabilidades de las herramientas y las pruebas
+        if: ${{ !cancelled() }}
+        run: |
+          docker run --rm -v "$PWD:/repo:ro" -w /repo "$TRIVY" fs --scanners vuln --include-dev-deps \
+            --severity HIGH,CRITICAL --ignorefile .github/trivyignore.yaml --show-suppressed --exit-code 1 .
+
+  verificar:
+    # Con always(): un trabajo omitido contaría como aprobado
+    if: ${{ always() }}
+    needs: [servidor, contrato, documentos, seguridad]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Todo debe haber pasado
+        env:
+          RESULTADOS: ${{ toJSON(needs) }}
+        run: |
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<< "$RESULTADOS"
+          jq -e 'all(.[]; .result == "success")' <<< "$RESULTADOS" > /dev/null
+      - name: Avisar la falla en Slack
+        if: ${{ failure() && contains(needs.*.result, 'failure') }}
+        env:
+          WEBHOOK: ${{ secrets.SLACK_WEBHOOK_URL }}
+          RESULTADOS: ${{ toJSON(needs) }}
+          RAMA: ${{ github.head_ref }}
+          ENLACE: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        shell: bash
+        run: |
+          if [ -z "$WEBHOOK" ]; then
+            echo "::warning::Falta el secreto SLACK_WEBHOOK_URL: no se avisó en Slack"
+            exit 0
+          fi
+          jq -n --argjson r "$RESULTADOS" '{text: (":x: *\(env.GITHUB_REPOSITORY)*: falló la verificación de `\(env.RAMA)` ("
+            + ([$r | to_entries[] | select(.value.result == "failure") | .key] | join(", "))
+            + "), intento \(env.GITHUB_RUN_ATTEMPT). Máximo dos intentos; después decide una persona.\n\(env.ENLACE)")}' |
+            curl --silent --show-error --fail --max-time 10 -H 'Content-Type: application/json' --data @- "$WEBHOOK"

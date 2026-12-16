@@ -1,0 +1,11 @@
+# Vulnerabilidades altas o críticas aceptadas por una persona (RNF-24).
+# Cada una lleva su archivo, su motivo y una fecha: al vencer, la verificación vuelve a fallar.
+vulnerabilities:
+  - id: CVE-2026-73231
+    paths:
+      - tools/mocks/pnpm-lock.yaml
+    expired_at: 2027-03-31
+    statement: >-
+      faker 5.5.3 ejecuta código si recibe una plantilla de un atacante. Lo trae Prism para leer colecciones
+      de Postman, que aquí no hay; los mocks solo leen contracts/ y no se publican. La versión corregida (10.5)
+      no funciona con la última de Prism (5.16.0).
