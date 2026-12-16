@@ -95,19 +95,27 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
       # Todos los commits, también las uniones (-m): un secreto borrado después sigue en la historia.
-      # gitleaks termina bien aunque no pueda leer el repositorio, así que se exige que haya revisado commits.
+      # El PR no puede silenciarlo: se ignoran su configuración, sus comentarios gitleaks:allow y sus .gitattributes (--text).
+      # gitleaks termina bien aunque no lea todo el repositorio, así que se exige que haya revisado cada commit.
       - name: Secretos
         # bash explícito: activa pipefail, y sin él un secreto encontrado se perdería en el tee
         shell: bash
         run: |
-          docker run --rm -v "$PWD:/repo:ro" "$GITLEAKS" git --redact --verbose --no-banner --no-color \
-            --log-opts="-m HEAD" /repo 2>&1 | tee "$RUNNER_TEMP/gitleaks.txt"
-          grep -qE '\b[1-9][0-9]* commits scanned' "$RUNNER_TEMP/gitleaks.txt"
+          if [ -e .gitleaksignore ]; then echo "::error::.gitleaksignore no se permite: oculta secretos"; exit 1; fi
+          printf '[extend]\nuseDefault = true\n' > "$RUNNER_TEMP/gitleaks.toml"
+          docker run --rm -v "$PWD:/repo:ro" -v "$RUNNER_TEMP/gitleaks.toml:/gitleaks.toml:ro" "$GITLEAKS" git \
+            --config /gitleaks.toml --ignore-gitleaks-allow --redact --verbose --no-banner --no-color \
+            --log-opts="-m --text HEAD" /repo 2>&1 | tee "$RUNNER_TEMP/gitleaks.txt"
+          grep -qE "(^| )$(git rev-list --count HEAD) commits scanned" "$RUNNER_TEMP/gitleaks.txt"
+      # También exige que haya leído las dependencias: sin archivos que revisar, Trivy termina bien
       - name: Vulnerabilidades de las herramientas y las pruebas
         if: ${{ !cancelled() }}
+        shell: bash
         run: |
-          docker run --rm -v "$PWD:/repo:ro" -w /repo "$TRIVY" fs --scanners vuln --include-dev-deps \
-            --severity HIGH,CRITICAL --ignorefile .github/trivyignore.yaml --show-suppressed --exit-code 1 .
+          docker run --rm -v "$PWD:/repo:ro" -w /repo "$TRIVY" fs --config /dev/null --scanners vuln --include-dev-deps \
+            --severity HIGH,CRITICAL --ignorefile .github/trivyignore.yaml --show-suppressed --exit-code 1 . |
+            tee "$RUNNER_TEMP/trivy.txt"
+          grep -q 'tools/mocks/pnpm-lock.yaml' "$RUNNER_TEMP/trivy.txt"
 
   verificar:
     # Con always(): un trabajo omitido contaría como aprobado
@@ -136,7 +144,7 @@ jobs:
             echo "::warning::Falta el secreto SLACK_WEBHOOK_URL: no se avisó en Slack"
             exit 0
           fi
-          jq -n --argjson r "$RESULTADOS" '{text: (":x: *\(env.GITHUB_REPOSITORY)*: falló la verificación de `\(env.RAMA)` ("
+          jq -n --argjson r "$RESULTADOS" '{text: (":x: *\(env.GITHUB_REPOSITORY)*: falló la verificación de `\(env.RAMA | gsub("[`<>&]"; ""))` ("
             + ([$r | to_entries[] | select(.value.result == "failure") | .key] | join(", "))
             + "). Máximo dos intentos; después decide una persona.\n\(env.ENLACE)")}' |
             curl --silent --show-error --fail --max-time 10 -H 'Content-Type: application/json' --data @- "$WEBHOOK"

@@ -4,6 +4,8 @@ vulnerabilities:
   - id: CVE-2026-73231
     paths:
       - tools/mocks/pnpm-lock.yaml
+    purls:
+      - pkg:npm/%40faker-js/faker@5.5.3
     expired_at: 2027-03-31
     statement: >-
       faker 5.5.3 ejecuta código si recibe una plantilla de un atacante. Lo trae Prism para leer colecciones

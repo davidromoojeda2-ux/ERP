@@ -37,6 +37,7 @@ No hay comando para volver a activarla, y `crear-cuentas.ps1 -Recrear` solo la r
 - **Si falla por una vulnerabilidad alta o crítica:** actualiza la librería. Puede aparecer sin que cambie el código, porque se publican cada día. Si no hay arreglo, una persona puede aceptarla en [`trivyignore.yaml`](../.github/trivyignore.yaml), con motivo y fecha de vencimiento.
 - **Si falla por un secreto:** cámbialo en su servicio de inmediato. Borrarlo en otro commit no basta, porque sigue en la historia.
 - **Aviso en Slack:** cada falla avisa en `#techstore-avisos` con el secreto `SLACK_WEBHOOK_URL` del repositorio. Sin ese secreto, la verificación funciona igual, pero no avisa.
+- **Java de la imagen:** Trivy no lo revisa. Actualiza su versión en el [`Dockerfile`](../backend/Dockerfile) cada trimestre. El resto de lo que no se revisa está en [research R13](../specs/005-h1-esqueleto-andante/research.md).
 - **Pendiente:** GitHub todavía deja integrar un PR en rojo. `main` se protege en T078.
 
 ## Reglas

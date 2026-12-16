@@ -77,7 +77,12 @@ Formato: decisión, por qué y alternativas. Versiones consultadas el 2026-12-08
 ## R13. Verificaciones y protección de `main`
 - **Decisión:** GitHub Actions corre en cada PR las pruebas, la arquitectura, las puertas de RNF-24, el contrato, las dependencias y la búsqueda de secretos. Las pruebas de Android corren en un emulador en cada PR; las de navegador, después de cada publicación en staging.
 - **En la base (H1-18):** cuatro trabajos (`servidor`, `contrato`, `documentos` y `seguridad`) y uno final, `verificar`, que falla si alguno falla, se cancela o se omite. Compila sin caché, para detectar archivos que falten en el repositorio. La imagen lleva el mismo jar que pasó las pruebas.
-- **Herramientas de seguridad:** Trivy revisa las librerías del servidor y el sistema dentro de la imagen, y las herramientas de Node y Python; gitleaks revisa toda la historia, con las uniones. Corren como imágenes fijadas por digest. La revisión de dependencias de GitHub no sirve aquí: en repositorios privados es de pago. Las librerías que Gradle usa solo para compilar o probar no se revisan.
+- **Herramientas de seguridad:** Trivy revisa las librerías del servidor y el sistema dentro de la imagen, y las herramientas de Node y Python; gitleaks revisa toda la historia, con las uniones. Corren como imágenes fijadas por digest. La revisión de dependencias de GitHub no sirve aquí: en repositorios privados es de pago.
+- **Lo que no se revisa:**
+  - Las librerías que Gradle usa solo para compilar o probar, y las que traen las de Python.
+  - El propio Java de la imagen: se actualiza su digest en `backend/Dockerfile` con cada versión trimestral.
+  - Las imágenes de PostgreSQL, MongoDB y Keycloak.
+  - Los archivos que gitleaks omite, como `pnpm-lock.yaml`.
 - **Comprobado:** la API de GitHub responde `403` al consultar la protección de `main` del repositorio base, porque es privado y su plan no la incluye. **Con el plan actual, H1-E22 no se puede cumplir.** GitHub ofrece estas reglas en repositorios privados desde Pro ([documentación](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets)).
 - **Dos cuentas:** quien abre un PR no puede aprobarlo. Los PR de los agentes deben salir de otra cuenta para que la persona los apruebe.
 - **Alternativa descartada:** repositorio público. Expone el diseño y la seguridad del ERP.
