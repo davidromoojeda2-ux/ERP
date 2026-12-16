@@ -1,0 +1,21 @@
+package com.techstore.identity.api.events;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
+
+/** Lo común a todo cambio de usuarios, perfiles y permisos. */
+public sealed interface AccessEvent permits ProfileChanged, UserProfilesChanged, UserAccountChanged {
+
+    /** Quien lo recibe lo usa para no repetir el efecto. */
+    UUID eventId();
+
+    Instant occurredAt();
+
+    Actor actor();
+
+    /** Motivo que escribió la persona, o {@code null}. */
+    String reason();
+
+    List<FieldChange> changes();
+}

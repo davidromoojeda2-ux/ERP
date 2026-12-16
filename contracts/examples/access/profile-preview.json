@@ -1,0 +1,33 @@
+{
+  "gained": [
+    "user:edit"
+  ],
+  "lost": [],
+  "limits": [
+    {
+      "limit": "voidAmount",
+      "before": 3000,
+      "after": 5000
+    }
+  ],
+  "modules": [
+    {
+      "code": "users",
+      "name": "Usuarios",
+      "group": "Administración"
+    }
+  ],
+  "affectedUsers": [
+    {
+      "id": "01940000-0000-7000-8000-000000000012",
+      "name": "Jorge Ramos"
+    }
+  ],
+  "usersNeedingCode": [
+    {
+      "id": "01940000-0000-7000-8000-000000000012",
+      "name": "Jorge Ramos"
+    }
+  ],
+  "warnings": []
+}

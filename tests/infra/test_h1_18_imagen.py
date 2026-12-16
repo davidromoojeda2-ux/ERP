@@ -44,6 +44,8 @@ def servidor(imagen):
         # Nadie atiende ahí: el servidor arranca sin consultar a Keycloak
         "TECHSTORE_KEYCLOAK_ISSUER": "https://login.invalid/realms/techstore",
         "TECHSTORE_WEB_CLIENT_SECRET": clave,
+        "TECHSTORE_KEYCLOAK_ADMIN_SECRET": secrets.token_hex(32),
+        "TECHSTORE_AUDIT_KEY": secrets.token_hex(32),
     }
     # Las bases todavía se preparan: Docker lo vuelve a iniciar si llega antes que ellas
     contenedor = docker("run", "-d", *ETIQUETA, "--network", PROYECTO, *CERRADO, "--restart", "on-failure:10",

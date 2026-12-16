@@ -1,0 +1,7 @@
+{
+  "type": "about:blank",
+  "title": "El servicio de ingreso no responde",
+  "status": 503,
+  "code": "IDENTITY_PROVIDER_UNAVAILABLE",
+  "traceId": "4bf92f3577b34da6a3ce929d0e0e4736"
+}

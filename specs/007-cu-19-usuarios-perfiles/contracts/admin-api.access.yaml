@@ -478,10 +478,10 @@ components:
       description: code=IDENTITY_PROVIDER_UNAVAILABLE. El servicio de ingreso no responde; se puede reintentar.
       content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
   schemas:
-    Reason: { type: string, minLength: 1, maxLength: 300, pattern: '\S', example: Cubre las vacaciones de marzo }
+    Reason: { type: string, minLength: 1, maxLength: 300, pattern: '^\s*\S[\s\S]*$', example: Cubre las vacaciones de marzo }
     PermissionCode: { type: string, pattern: '^[a-z][a-z_]*(:[a-z][a-z_]*)+$', example: 'sale:void' }
-    ProfileName: { type: string, minLength: 1, maxLength: 60, pattern: '\S', example: Cajero de campaña }
-    DisplayName: { type: string, minLength: 1, maxLength: 80, pattern: '\S', example: Rocío Salinas }
+    ProfileName: { type: string, minLength: 1, maxLength: 60, pattern: '^\s*\S.*$', example: Cajero de campaña }
+    DisplayName: { type: string, minLength: 1, maxLength: 80, pattern: '^\s*\S.*$', example: Rocío Salinas }
     Email: { type: [string, 'null'], format: email, maxLength: 254, example: rsalinas@example.com }
     Limits:
       type: object
@@ -784,7 +784,7 @@ components:
       additionalProperties: false
       required: [identityChecked, reason]
       properties:
-        identityChecked: { type: boolean, const: true, description: Quien lo pide confirmó que es la persona }
+        identityChecked: { type: boolean, description: 'Quien lo pide confirmó que es la persona; con false, 422' }
         reason: { $ref: '#/components/schemas/Reason' }
     DelegatedAction: { type: string, enum: [VIEW, CREATE, EDIT, DEACTIVATE, ASSIGN] }
     DelegationUpdate:

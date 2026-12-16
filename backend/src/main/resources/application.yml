@@ -16,6 +16,17 @@ spring:
       ddl-auto: validate
     properties:
       hibernate.jdbc.time_zone: UTC
+  modulith:
+    events:
+      # Lo entregado se borra: el registro de cambios es audit
+      completion-mode: delete
+      jdbc:
+        schema: platform
+      # Sin noticias en este tiempo, el servidor se apagó a mitad de la entrega
+      staleness:
+        published: 5m
+        processing: 5m
+        resubmitted: 5m
   web:
     resources:
       add-mappings: false
@@ -49,3 +60,6 @@ logging:
     # Su mensaje repite los datos de la fila que falló
     org.hibernate.orm.jdbc.error: "off"
     org.hibernate.engine.jdbc.spi.SqlExceptionHelper: "off"
+    # Registra el mensaje del error de cada evento; BackgroundConfig ya lo registra sin él
+    org.springframework.modulith.events.support: warn
+    org.springframework.modulith.events.core: warn

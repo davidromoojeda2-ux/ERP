@@ -1,0 +1,20 @@
+{
+  "items": [
+    {
+      "at": "2027-02-03T15:20:00Z",
+      "byName": "Beatriz Luna",
+      "client": "Chrome en Windows",
+      "action": "profile.updated",
+      "denied": false,
+      "changes": [
+        {
+          "field": "Anulación",
+          "before": "S/ 3 000.00",
+          "after": "S/ 5 000.00"
+        }
+      ],
+      "reason": "Campaña escolar"
+    }
+  ],
+  "nextCursor": null
+}

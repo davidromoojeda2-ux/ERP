@@ -38,11 +38,16 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-flyway")
     implementation("org.flywaydb:flyway-database-postgresql")
     implementation("org.springframework.modulith:spring-modulith-starter-core")
+    // Entrega asegurada de eventos y trabajos en una sola réplica (specs/007, R9)
+    implementation("org.springframework.modulith:spring-modulith-starter-jdbc")
+    implementation("net.javacrumbs.shedlock:shedlock-spring:7.12.0")
+    implementation("net.javacrumbs.shedlock:shedlock-provider-jdbc-template:7.12.0")
     runtimeOnly("org.postgresql:postgresql")
 
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("org.springframework.boot:spring-boot-testcontainers")
     testImplementation("org.springframework.modulith:spring-modulith-starter-test")
+    testImplementation("org.springframework.modulith:spring-modulith-events-core")
     testImplementation("org.testcontainers:testcontainers-postgresql")
     testImplementation("org.testcontainers:testcontainers-mongodb")
     testImplementation("com.tngtech.archunit:archunit-junit5:1.5.1")
@@ -65,13 +70,18 @@ val generarContratos = listOf("admin", "mobile").map { canal ->
         outputDir = generado.map { it.dir(canal) }
         apiPackage = "contract.$canal.api"
         modelPackage = "contract.$canal.model"
-        // El cierre de sesión lo atiende la cadena de seguridad (ADR-004)
-        globalProperties = mapOf("apis" to "Me", "models" to "", "supportingFiles" to "false")
+        // El cierre de sesión (Session) lo atiende la cadena de seguridad (ADR-004)
+        globalProperties = mapOf(
+            "apis" to if (canal == "admin") "Me,Authorization,Profiles,Users,Delegations,History" else "Me",
+            "models" to "",
+            "supportingFiles" to "false",
+        )
         configOptions = mapOf(
             "interfaceOnly" to "true",
             "skipDefaultInterface" to "true",
             "useTags" to "true",
             "useSpringBoot4" to "true",
+            "useJackson3" to "true",
             "openApiNullable" to "false",
             "documentationProvider" to "none",
             "annotationLibrary" to "none",
@@ -94,8 +104,9 @@ tasks.test {
     useJUnitPlatform()
     // CrossSchemaArchTest lee el código fuente y las migraciones
     inputs.dir("src/main").withPathSensitivity(PathSensitivity.RELATIVE)
-    // MeContractTest compara las respuestas con los ejemplos del contrato
+    // Las pruebas de contrato comparan las respuestas y los eventos con los del contrato
     inputs.dir("../contracts/examples").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.dir("../contracts/events").withPathSensitivity(PathSensitivity.RELATIVE)
     finalizedBy(tasks.jacocoTestReport)
 }
 

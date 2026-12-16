@@ -52,8 +52,9 @@ class IdentitySchemaIT {
                 "update identity.app_user set created_at = null",
                 "update identity.app_user set updated_at = null",
                 "update identity.app_user set version = null",
-                "insert into identity.app_user (id, keycloak_sub, display_name, status)"
-                        + " select gen_random_uuid(), keycloak_sub, 'Otra', 'ACTIVO' from identity.app_user",
+                "insert into identity.app_user (id, keycloak_sub, username, display_name, search_key, status)"
+                        + " select gen_random_uuid(), keycloak_sub, 'otra', 'Otra', 'otra', 'ACTIVO' from identity.app_user"
+                        + " where username = 'ana'",
                 "update identity.branch set name = ' ' where name = 'Surco'",
                 "update identity.branch set name = null",
                 "update identity.branch set name = repeat('a', 81) where name = 'Surco'",
@@ -63,22 +64,10 @@ class IdentitySchemaIT {
                 "update identity.branch set created_at = null",
                 "update identity.branch set updated_at = null",
                 "update identity.branch set version = null",
-                "update identity.user_branch set assigned_at = null",
-                "insert into identity.user_branch (user_id, branch_id) select user_id, branch_id from identity.user_branch",
-                "update identity.user_branch set user_id = gen_random_uuid()",
-                "update identity.user_branch set branch_id = gen_random_uuid()",
             })
     void rejectsInvalidData(String sql) {
         assertThatExceptionOfType(DataIntegrityViolationException.class)
                 .isThrownBy(() -> db.sql(sql).update());
-    }
-
-    @Test
-    void branchOfAssignmentIsIndexed() {
-        assertThat(db.sql("select indexdef from pg_indexes where schemaname = 'identity' and tablename = 'user_branch'")
-                        .query(String.class)
-                        .list())
-                .anyMatch(index -> index.endsWith("(branch_id)"));
     }
 
     @Test
@@ -87,7 +76,7 @@ class IdentitySchemaIT {
                 .update();
         db.sql("update identity.app_user set status = 'INACTIVO' where display_name = 'Luis Rojas'")
                 .update();
-        db.sql("delete from identity.user_branch where user_id = ? and branch_id = ?")
+        db.sql("delete from identity.user_profile where user_id = ? and branch_id = ?")
                 .params(H1Data.id("001"), H1Data.id("102"))
                 .update();
         List<String> changed = snapshot();
@@ -111,7 +100,7 @@ class IdentitySchemaIT {
         return db.sql("""
                         select concat_ws(' ', u.display_name, u.status, coalesce(b.name, '-'))
                         from identity.app_user u
-                        left join identity.user_branch ub on ub.user_id = u.id
+                        left join identity.user_profile ub on ub.user_id = u.id
                         left join identity.branch b on b.id = ub.branch_id
                         order by u.display_name, b.name
                         """).query(String.class).list();

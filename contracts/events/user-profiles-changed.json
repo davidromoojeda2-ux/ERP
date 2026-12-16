@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "UserProfilesChanged",
+  "description": "Cambiaron los perfiles o la designación de una persona. Lo publica identity; lo escuchan audit, identity y, desde el Sprint 8, sync. Nunca lleva contraseñas, códigos ni claves.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "eventId",
+    "occurredAt",
+    "actor",
+    "userId",
+    "userName",
+    "kind",
+    "changes"
+  ],
+  "properties": {
+    "eventId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "UUIDv7. Los consumidores lo usan para no repetir el efecto."
+    },
+    "occurredAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "channel"
+      ],
+      "properties": {
+        "userId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid",
+          "description": "Vacío si lo hizo el sistema o el equipo técnico."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "El nombre de ese momento."
+        },
+        "channel": {
+          "enum": [
+            "WEB",
+            "APP",
+            "SYSTEM"
+          ]
+        },
+        "client": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 60,
+          "examples": [
+            "Chrome en Windows"
+          ]
+        }
+      }
+    },
+    "userId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "userName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "kind": {
+      "enum": [
+        "ASSIGNMENTS",
+        "DELEGATED",
+        "DELEGATION_REVOKED"
+      ],
+      "description": "Perfiles asignados, designación para administrar perfiles o su retiro."
+    },
+    "reason": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 300
+    },
+    "changes": {
+      "type": "array",
+      "description": "Solo lo que cambió, con nombres legibles de ese momento.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "field"
+        ],
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "before": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "after": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "eventId": "01940000-0000-7000-8000-000000000901",
+      "occurredAt": "2027-02-03T15:20:00Z",
+      "actor": {
+        "userId": "01940000-0000-7000-8000-000000000011",
+        "name": "Beatriz Luna",
+        "channel": "WEB",
+        "client": "Chrome en Windows"
+      },
+      "userId": "01940000-0000-7000-8000-000000000012",
+      "userName": "Jorge Ramos",
+      "kind": "ASSIGNMENTS",
+      "reason": "Cubre vacaciones",
+      "changes": [
+        {
+          "field": "Supervisor",
+          "before": null,
+          "after": "Miraflores"
+        }
+      ]
+    }
+  ]
+}

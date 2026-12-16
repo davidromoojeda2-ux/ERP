@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ProfileChanged",
+  "description": "Se creó o cambió un perfil. Lo publica identity; lo escuchan audit, identity y, desde el Sprint 8, sync. Nunca lleva contraseñas, códigos ni claves.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "eventId",
+    "occurredAt",
+    "actor",
+    "profileId",
+    "profileName",
+    "kind",
+    "changes"
+  ],
+  "properties": {
+    "eventId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "UUIDv7. Los consumidores lo usan para no repetir el efecto."
+    },
+    "occurredAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "channel"
+      ],
+      "properties": {
+        "userId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid",
+          "description": "Vacío si lo hizo el sistema o el equipo técnico."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "El nombre de ese momento."
+        },
+        "channel": {
+          "enum": [
+            "WEB",
+            "APP",
+            "SYSTEM"
+          ]
+        },
+        "client": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 60,
+          "examples": [
+            "Chrome en Windows"
+          ]
+        }
+      }
+    },
+    "profileId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "profileName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "kind": {
+      "enum": [
+        "CREATED",
+        "UPDATED",
+        "DEACTIVATED",
+        "ACTIVATED",
+        "CATALOG"
+      ],
+      "description": "CATALOG: llegó o se retiró un módulo o una acción."
+    },
+    "reason": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 300
+    },
+    "changes": {
+      "type": "array",
+      "description": "Solo lo que cambió, con nombres legibles de ese momento.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "field"
+        ],
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "before": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "after": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "eventId": "01940000-0000-7000-8000-000000000901",
+      "occurredAt": "2027-02-03T15:20:00Z",
+      "actor": {
+        "userId": "01940000-0000-7000-8000-000000000011",
+        "name": "Beatriz Luna",
+        "channel": "WEB",
+        "client": "Chrome en Windows"
+      },
+      "profileId": "01940000-0000-7000-8000-000000000303",
+      "profileName": "Supervisor",
+      "kind": "UPDATED",
+      "reason": "Campaña escolar",
+      "changes": [
+        {
+          "field": "Anulación",
+          "before": "S/ 3 000.00",
+          "after": "S/ 5 000.00"
+        }
+      ]
+    }
+  ]
+}

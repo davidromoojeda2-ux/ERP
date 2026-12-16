@@ -1,4 +1,4 @@
-// H1-02: reglas del contrato, ejemplos y mocks (specs/005-h1-esqueleto-andante)
+// Reglas del contrato, ejemplos, eventos y mocks (specs/005 y specs/007)
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -12,7 +12,7 @@ import { parse } from 'yaml';
 const aqui = fileURLToPath(new URL('.', import.meta.url));
 const contratos = join(aqui, '..', '..', 'contracts');
 const leer = (api) => readFileSync(join(contratos, 'openapi', `${api}-api.yaml`), 'utf8');
-const ejemplo = (nombre) => JSON.parse(readFileSync(join(contratos, 'examples', 'me', `${nombre}.json`), 'utf8'));
+const ejemplo = (nombre, carpeta = 'me') => JSON.parse(readFileSync(join(contratos, 'examples', carpeta, `${nombre}.json`), 'utf8'));
 const binario = (paquete, ruta) => join(aqui, 'node_modules', '@stoplight', paquete, ruta);
 const spectral = binario('spectral-cli', 'dist/index.js');
 const prism = binario('prism-cli', 'dist/index.js');
@@ -47,6 +47,41 @@ const casos = [
   ...[...perfiles, ...errores].map((c) => ['mobile', 'GET', '/mobile/me', app, ...c]),
 ];
 
+// CU-19: una operación por cada respuesta con ejemplo
+const id = '01940000-0000-7000-8000-000000000012';
+const etag = { ...csrf, 'If-Match': '"3"' };
+const motivo = { reason: 'Cubre vacaciones' };
+const limites = { discountPct: 15, voidAmount: 3000 };
+const guardar = ['PUT', `/api/profiles/${id}`, etag, { name: 'Supervisor', permissions: ['user:view'], limits: limites, ...motivo }];
+const crear = ['POST', '/api/users', { ...csrf, 'Idempotency-Key': id }, { displayName: 'Jorge Ramos', username: 'jramos',
+  assignment: { profileId: id, allBranches: false, branchIds: [id] } }];
+const quitarCelular = ['POST', `/api/users/${id}/remove-phone`, csrf, { identityChecked: true, ...motivo }];
+const accesos = [
+  [200, 'elena', 'GET', '/api/me/authorization', web],
+  [200, 'catalog', 'GET', '/api/permission-catalog', web],
+  [200, 'profiles', 'GET', '/api/profiles', web],
+  [200, 'supervisor', ...guardar],
+  [200, 'profile-preview', 'POST', `/api/profiles/${id}/preview`, csrf, { permissions: ['user:edit'], limits: limites }],
+  [200, 'users', 'GET', '/api/users?q=jorge', web],
+  [200, 'jorge', 'GET', `/api/users/${id}`, web],
+  [201, 'user-created', ...crear],
+  [200, 'user-profiles-preview', 'POST', `/api/users/${id}/profiles/preview`, csrf, { assignments: [] }],
+  [200, 'history', 'GET', `/api/profiles/${id}/history`, web],
+  [200, 'delegations', 'GET', '/api/profile-delegations', web],
+  [200, 'delegation', 'PUT', `/api/users/${id}/profile-delegation`, csrf, { branchIds: [id], actions: ['ASSIGN'], ...motivo }],
+  [403, 'forbidden', ...guardar], [403, 'beyond-own-limit', ...guardar], [409, 'profile-version-conflict', ...guardar],
+  [400, 'bad-request', ...guardar], [422, 'validation-failed', ...guardar], [428, 'if-match-required', ...guardar],
+  [404, 'user-not-found', ...quitarCelular], [503, 'identity-provider-unavailable', ...quitarCelular],
+];
+for (const [estado, nombre, method, ruta, headers, cuerpo] of accesos) {
+  test(`el mock de ${method} ${ruta} responde ${estado} ${nombre}`, async () => {
+    const r = await fetch(mocks.admin.url + ruta, { method, body: cuerpo && JSON.stringify(cuerpo),
+      headers: { ...headers, 'Content-Type': 'application/json', Prefer: `code=${estado}, example=${nombre}` } });
+    assert.equal(r.status, estado);
+    assert.deepEqual(await r.json(), ejemplo(nombre, 'access'));
+  });
+}
+
 for (const [api, method, ruta, headers, estado, nombre] of casos) {
   test(`el mock de ${method} ${ruta} responde ${estado} ${nombre}`, async () => {
     const r = await fetch(mocks[api].url + ruta, { method, headers: { ...headers, Prefer: `code=${estado}, example=${nombre}` } });
@@ -66,11 +101,34 @@ test('sin pedir un ejemplo, el mock responde con Ana; sin credencial, 401', asyn
 test('cada archivo de ejemplo se usa en algún mock', () => {
   const usados = new Set(casos.map((c) => `${c[5]}.json`));
   assert.deepEqual(readdirSync(join(contratos, 'examples', 'me')).sort(), [...usados].sort());
+  assert.deepEqual(readdirSync(join(contratos, 'examples', 'access')).sort(), accesos.map((c) => `${c[1]}.json`).sort());
 });
 
 test('los esquemas que comparten la web y la app son iguales', () => {
   const [admin, mobile] = ['admin', 'mobile'].map((a) => parse(leer(a)).components.schemas);
   for (const nombre of ['MyProfile', 'BranchRef', 'Problem']) assert.deepEqual(admin[nombre], mobile[nombre]);
+});
+
+test('toda operación de la web dice qué responde sin sesión, sin permiso y si falla', () => {
+  for (const [ruta, metodos] of Object.entries(parse(leer('admin')).paths)) {
+    for (const [metodo, op] of Object.entries(metodos).filter(([m]) => m !== 'parameters')) {
+      for (const estado of ['401', '403', '500']) assert.ok(op.responses[estado], `${metodo} ${ruta} ${estado}`);
+      assert.equal(Boolean(op.security[0].csrf), metodo !== 'get', `CSRF en ${metodo} ${ruta}`);
+      if (op.requestBody) for (const estado of ['400', '422']) assert.ok(op.responses[estado], `${metodo} ${ruta} ${estado}`);
+      if (op.parameters?.some((p) => p.in === 'query' || /Cursor|Limit/.test(p.$ref))) assert.ok(op.responses['422'], `${metodo} ${ruta} 422`);
+    }
+  }
+});
+
+test('cada evento tiene los campos comunes y un ejemplo completo', () => {
+  const archivos = readdirSync(join(contratos, 'events')).filter((f) => f.endsWith('.json'));
+  assert.deepEqual(archivos, ['profile-changed.json', 'user-account-changed.json', 'user-profiles-changed.json']);
+  for (const archivo of archivos) {
+    const { properties, required, examples: [muestra] } = JSON.parse(readFileSync(join(contratos, 'events', archivo), 'utf8'));
+    for (const campo of ['eventId', 'occurredAt', 'actor', 'kind', 'changes']) assert.ok(required.includes(campo), `${archivo} ${campo}`);
+    assert.deepEqual(Object.keys(muestra).sort(), Object.keys(properties).sort());
+    assert.ok(properties.kind.enum.includes(muestra.kind));
+  }
 });
 
 // Cada regla se prueba con un contrato que la incumple
@@ -81,8 +139,10 @@ const faltas = {
   'techstore-problem-json': (t) => t.replace('application/problem+json', 'application/json'),
   'oas3-valid-media-example': (t) => t.replace('displayName: Ana Torres', 'displayName: ""'),
 };
-for (const [regla, romper] of Object.entries(faltas)) {
-  test(`el lint detecta la falta de ${regla}`, () => {
+const casosDeFalta = [...Object.entries(faltas),
+  ['techstore-permission-format', (t) => t.replace("['user:view', 'profile:assign']", "['user:view', 'Cajero']")]];
+for (const [i, [regla, romper]] of casosDeFalta.entries()) {
+  test(`el lint detecta la falta ${i + 1}: ${regla}`, () => {
     const texto = leer('admin').replaceAll('\r\n', '\n');
     const roto = romper(texto);
     assert.notEqual(roto, texto);

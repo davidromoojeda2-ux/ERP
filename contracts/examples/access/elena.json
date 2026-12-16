@@ -1,0 +1,32 @@
+{
+  "administrator": true,
+  "modules": [
+    {
+      "code": "users",
+      "name": "Usuarios",
+      "group": "Administración"
+    },
+    {
+      "code": "profiles",
+      "name": "Perfiles y permisos",
+      "group": "Administración"
+    }
+  ],
+  "branches": [
+    {
+      "id": "01940000-0000-7000-8000-000000000101",
+      "name": "Miraflores",
+      "permissions": [
+        "profile:view",
+        "user:view"
+      ],
+      "limits": {
+        "discountPct": 0,
+        "voidAmount": 0,
+        "returnAmount": 0,
+        "poApprovalAmount": 0
+      }
+    }
+  ],
+  "delegatedBranches": []
+}

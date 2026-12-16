@@ -17,6 +17,7 @@ from pymongo.errors import OperationFailure
 from conftest import COMPOSE, RAIZ, del_proyecto, docker
 
 SERVICIOS = ("postgres", "keycloak", "mongo")
+DEL_SERVIDOR = ("TECHSTORE_KEYCLOAK_ADMIN_SECRET", "TECHSTORE_AUDIT_KEY")
 
 
 def git(*args):
@@ -169,17 +170,37 @@ def test_H1_01_E7_ninguna_contrasena_en_git_ni_en_pantalla(entorno):
         assert git("check-ignore", str(archivo)).returncode == 0
     contrasenas = entorno.contrasenas()
     assert len(set(contrasenas.values())) == 6 and all(len(v) == 32 for v in contrasenas.values())
+    del_servidor = {k: entorno.valores()[k] for k in DEL_SERVIDOR}
+    assert len(set(del_servidor.values())) == 2 and all(len(v) == 48 for v in del_servidor.values())
+    contrasenas |= del_servidor
     salidas += [docker("logs", entorno.contenedor(s), check=False) for s in SERVICIOS]
     visibles = [k for k, v in contrasenas.items() if any(v in s for s in salidas)]
     assert not visibles, f"contraseñas visibles: {visibles}"
     plantilla = (COMPOSE / ".env.example").read_text(encoding="utf-8")
-    assert not re.search(r"_PASSWORD=\S", plantilla)
+    assert not re.search(r"_(PASSWORD|SECRET|KEY)=\S", plantilla)
     assert set(re.findall(r"^(\w+)=", plantilla, re.M)) == set(entorno.valores())
 
 
 def test_H1_01_E7_archivo_legible_solo_por_la_persona(iniciado):
     reglas = subprocess.run(["icacls", str(iniciado.claves)], capture_output=True, text=True, encoding="cp850").stdout
     assert reglas.count(":(") == 1, reglas
+
+
+def test_CU_19_iniciar_agrega_las_claves_que_faltan_sin_tocar_lo_demas(iniciado):
+    antes = iniciado.valores()
+    guardado = iniciado.claves.read_text(encoding="ascii")
+    viejo = "".join(x for x in guardado.splitlines(keepends=True) if not x.startswith(DEL_SERVIDOR))
+    # Sin salto final, como puede quedar al editarlo a mano
+    iniciado.claves.write_text(viejo.rstrip("\r\n"), encoding="ascii")
+    codigo, salida = iniciado("iniciar")
+    assert codigo == 0, salida
+    nuevos = iniciado.valores()
+    assert {k: v for k, v in nuevos.items() if k not in DEL_SERVIDOR} == {
+        k: v for k, v in antes.items() if k not in DEL_SERVIDOR}
+    assert all(len(nuevos[k]) == 48 and nuevos[k] not in salida for k in DEL_SERVIDOR)
+    codigo, salida = iniciado("iniciar")
+    assert codigo == 0 and iniciado.valores() == nuevos, salida
+    test_H1_01_E7_archivo_legible_solo_por_la_persona(iniciado)
 
 
 def test_H1_01_E8_puertos_cerrados_a_la_red(iniciado):

@@ -16,6 +16,8 @@ $servicios = [ordered]@{
 }
 $contrasenas = 'TECHSTORE_PG_ADMIN_PASSWORD', 'TECHSTORE_PG_ERP_PASSWORD', 'TECHSTORE_PG_KEYCLOAK_PASSWORD',
     'TECHSTORE_KEYCLOAK_ADMIN_PASSWORD', 'TECHSTORE_MONGO_ADMIN_PASSWORD', 'TECHSTORE_MONGO_ERP_PASSWORD'
+# Las usa el servidor, no los tres servicios: se pueden agregar a un entorno que ya tiene datos (CU-19)
+$clavesServidor = 'TECHSTORE_KEYCLOAK_ADMIN_SECRET', 'TECHSTORE_AUDIT_KEY'
 $etiqueta = "label=com.docker.compose.project=$Proyecto"
 
 $conexion = @{ DOCKER_HOST = 'tcp://localhost:2376'; DOCKER_TLS_VERIFY = '1'; DOCKER_CERT_PATH = 'D:\dev\docker\certs'; DOCKER_CONFIG = 'D:\dev\docker\config' }
@@ -54,11 +56,24 @@ function Show-Estado($estado) {
 function New-ArchivoClave {
     $lineas = @('# Contrasenas locales generadas por entorno.ps1. No las copies ni las subas a git.')
     foreach ($k in $contrasenas) { $lineas += "$k=$(New-Contrasena)" }
+    foreach ($k in $clavesServidor) { $lineas += "$k=$(New-Contrasena 48)" }
     foreach ($s in $servicios.Values) {
         $puerto = [Environment]::GetEnvironmentVariable($s.Variable)
         $lineas += "$($s.Variable)=$(if ($puerto) { $puerto } else { $s.Puerto })"
     }
     New-ArchivoProtegido $ArchivoClaves $lineas
+}
+
+function Add-ClaveServidor($valores) {
+    $faltan = @($clavesServidor | Where-Object { -not $valores[$_] })
+    if (-not $faltan) { return }
+    # Editado a mano puede quedar sin salto final: la clave se pegaria a la ultima linea
+    $salto = if ([IO.File]::ReadAllText($ArchivoClaves) -match '\n\z') { '' } else { "`r`n" }
+    foreach ($k in $faltan) {
+        # Add-Content conserva la proteccion del archivo
+        Add-Content -LiteralPath $ArchivoClaves -Value "$salto$k=$(New-Contrasena 48)" -Encoding ASCII
+        $salto = ''
+    }
 }
 
 function Assert-PuertoLibre($valores, $estado) {
@@ -92,6 +107,7 @@ function Start-Entorno {
         New-ArchivoClave
         $valores = Read-Clave $ArchivoClaves
     }
+    Add-ClaveServidor $valores
     Assert-PuertoLibre $valores (Get-EstadoServicio)
 
     # Una contrasena del ambiente ganaria a la del archivo

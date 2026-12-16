@@ -121,7 +121,7 @@ class ErrorTraceIT {
     @CsvSource({
         "GET, /api/pruebas/sin-permiso, 403, FORBIDDEN",
         "DELETE, /api/pruebas/ok, 405, METHOD_NOT_ALLOWED",
-        "GET, /api/pruebas/negocio/Ana, 400, BAD_REQUEST",
+        "GET, /api/pruebas/negocio/Ana, 404, NOT_FOUND",
         "GET, /api//pruebas, 400, BAD_REQUEST"
     })
     void frameworkErrorsUseTheSameFormat(String method, String path, int status, String code, CapturedOutput output)

@@ -3,7 +3,6 @@ package com.techstore.identity;
 import java.util.UUID;
 import javax.sql.DataSource;
 import org.springframework.core.io.ClassPathResource;
-import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
 
 /** Datos de ejemplo de H1 (specs/005, data-model.md). */
@@ -22,9 +21,7 @@ public final class H1Data {
     }
 
     public static void clear(DataSource dataSource) {
-        JdbcClient.create(dataSource)
-                .sql("truncate identity.user_branch, identity.app_user, identity.branch")
-                .update();
+        AccessData.clear(dataSource);
     }
 
     public static void load(DataSource dataSource) {

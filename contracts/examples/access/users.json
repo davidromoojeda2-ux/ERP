@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "id": "01940000-0000-7000-8000-000000000012",
+      "displayName": "Jorge Ramos",
+      "username": "jramos",
+      "status": "PHONE_PENDING",
+      "lastLoginAt": null,
+      "profiles": [
+        {
+          "profileId": "01940000-0000-7000-8000-000000000302",
+          "name": "Supervisor",
+          "active": true,
+          "allBranches": false,
+          "branches": [
+            {
+              "id": "01940000-0000-7000-8000-000000000101",
+              "name": "Miraflores"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "page": 0,
+  "size": 12,
+  "total": 1
+}

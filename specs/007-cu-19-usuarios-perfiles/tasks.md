@@ -31,11 +31,11 @@ description: "Tareas de usuarios, perfiles y permisos (CU-19, Sprint 3)"
 
 **Purpose**: contrato primero, dependencias, claves y módulos de ejemplo.
 
-- [ ] T001 Incorporar las 27 operaciones y los esquemas de `specs/007-cu-19-usuarios-perfiles/contracts/admin-api.access.yaml` a `contracts/openapi/admin-api.yaml`, con ejemplos en `contracts/examples/` y `info.version` 0.2.0; ampliar `contracts/.spectral.yaml` para comprobar cada permiso cuando `x-permission` es una lista (agente `contract-designer`)
-- [ ] T002 [P] Esquemas JSON de los tres eventos según `specs/007-cu-19-usuarios-perfiles/contracts/events.md` en `contracts/events/profile-changed.json`, `contracts/events/user-profiles-changed.json` y `contracts/events/user-account-changed.json` (agente `contract-designer`)
-- [ ] T003 Generar las interfaces nuevas del servidor: ampliar `apis` del generador y agregar `spring-modulith-starter-jdbc`, `shedlock-spring` y `shedlock-provider-jdbc-template` en `backend/build.gradle.kts`
-- [ ] T004 [P] Claves `TECHSTORE_KEYCLOAK_ADMIN_SECRET` y `TECHSTORE_AUDIT_KEY`: generarlas en `infra/compose/entorno.ps1` y documentarlas, sin valores, en `infra/compose/README.md` y `infra/README.md`; el servidor no arranca si faltan (agente `devops-agent`)
-- [ ] T005 [P] Módulos de ejemplo con las acciones y límites de los escenarios (Catálogo, Inventario, Compras, Ventas, Clientes, Finanzas y Personal) en `test/fixtures/SampleModules.java`, y una prueba de que no llegan al `jar` en `test/architecture/SampleModulesNotShippedTest.java`
+- [x] T001 Incorporar las 27 operaciones y los esquemas de `specs/007-cu-19-usuarios-perfiles/contracts/admin-api.access.yaml` a `contracts/openapi/admin-api.yaml`, con ejemplos en `contracts/examples/` y `info.version` 0.2.0; ampliar `contracts/.spectral.yaml` para comprobar cada permiso cuando `x-permission` es una lista (agente `contract-designer`)
+- [x] T002 [P] Esquemas JSON de los tres eventos según `specs/007-cu-19-usuarios-perfiles/contracts/events.md` en `contracts/events/profile-changed.json`, `contracts/events/user-profiles-changed.json` y `contracts/events/user-account-changed.json` (agente `contract-designer`)
+- [x] T003 Generar las interfaces nuevas del servidor: ampliar `apis` del generador y agregar `spring-modulith-starter-jdbc`, `shedlock-spring` y `shedlock-provider-jdbc-template` en `backend/build.gradle.kts`
+- [x] T004 [P] Claves `TECHSTORE_KEYCLOAK_ADMIN_SECRET` y `TECHSTORE_AUDIT_KEY`: generarlas en `infra/compose/entorno.ps1` y documentarlas, sin valores, en `infra/compose/README.md` y `infra/README.md`; el servidor no arranca si faltan (agente `devops-agent`)
+- [x] T005 [P] Módulos de ejemplo con las acciones y límites de los escenarios (Catálogo, Inventario, Compras, Ventas, Clientes, Finanzas y Personal) en `test/fixtures/SampleModules.java`, y una prueba de que no llegan al `jar` en `test/architecture/SampleModulesNotShippedTest.java`
 
 ---
 
@@ -45,21 +45,39 @@ description: "Tareas de usuarios, perfiles y permisos (CU-19, Sprint 3)"
 
 **⚠️ CRITICAL**: ninguna historia empieza antes de terminar esta fase. Va en su propio PR.
 
-- [ ] T006 [P] Pruebas de los errores comunes: 422 con `errors[]`, 409 con quién y cuándo, 403 con `limit` y 428 sin `If-Match` (FR-030, FR-039) en `test/channels/security/ProblemDetailHandlerTest.java`
-- [ ] T007 Errores por campo en `shared/error/BusinessException.java` y `shared/error/FieldError.java`, y su traducción en `channels/security/ProblemDetailHandler.java` (research R20)
-- [ ] T008 [P] Migración `migration/platform/V<fecha>__platform_events_and_locks.sql` con `event_publication` y `shedlock`; trabajo que vuelve a entregar lo pendiente cada minuto y configuración de ShedLock en `shared/scheduling/SchedulingConfig.java` (research R9)
-- [ ] T009 [P] Pruebas del registro: cadena correcta, fila alterada, fila borrada y final borrado detectados, `UPDATE`, `DELETE` y `TRUNCATE` rechazados, evento repetido y veinte altas a la vez sin saltos (`CU19_E56`) en `test/audit/AuditTrailIT.java`
-- [ ] T010 Migración `migration/audit/V<fecha>__audit_entry.sql` según `data-model.md` `audit_entry.seq`, `audit_entry.event_id`, `audit_entry.channel`, `audit_entry.outcome`, `audit_entry.reason`, `audit_entry.prev_hash` y `audit_entry.hash`, con el índice, el disparador y `audit_head`
-- [ ] T011 Módulo `audit` (skill `nuevo-modulo`): `AuditEntry`, `AuditChain` (HMAC, R8), `RecordEntry`, `RecordDenied`, `VerifyAuditTrail` con su trabajo nocturno y `AuditApi` en `audit/`
-- [ ] T012 [P] Pruebas de migración sobre una base con datos de H1: usuarios con `username`, `user_branch` eliminada y perfiles repartidos, en `test/identity/infrastructure/persistence/AccessSchemaIT.java`
-- [ ] T013 Migración `migration/identity/V<fecha>__identity_access.sql` según `data-model.md` `app_user.username`, `app_user.email`, `app_user.search_key`, `app_user.creation_key`, `app_user.creation_hash`, `app_user.version`, `app_module.code`, `permission.code`, `permission.action`, `profile.code`, `profile.name_key`, `profile.status`, `profile_permission.permission_code`, `profile_limit.limit_type`, `profile_limit.value`, `user_profile.branch_id`, `profile_delegation.permission_code` y `temporary_password.expires_at`, con los doce perfiles y sus límites, y la vista `identity.v_user_access`
-- [ ] T014 [P] Pruebas del catálogo: módulo nuevo llega a los perfiles iniciales y no a los de la tienda, acción retirada sale de los perfiles, dos réplicas a la vez y cambio registrado como del sistema (FR-006, FR-009) en `test/identity/application/SyncPermissionCatalogIT.java`
-- [ ] T015 Catálogo declarado por el código: `identity/api/AppModuleDefinition.java`, `identity/api/PermissionDefinition.java`, `identity/api/LimitType.java`, `identity/api/InitialProfile.java`, los módulos Usuarios y Perfiles y permisos con los permisos de FR-038, todos delicados (FR-024), en `identity/api/IdentityPermissions.java`, y `identity/application/SyncPermissionCatalog.java` (research R4)
-- [ ] T016 Eventos `ProfileChanged`, `UserProfilesChanged` y `UserAccountChanged` en `identity/api/events/`, y el consumidor de `audit` en `audit/infrastructure/event/IdentityEventsListener.java`, con una prueba de que ninguno lleva contraseñas en `test/identity/api/events/EventsCarryNoSecretsTest.java`
-- [ ] T017 Datos de ejemplo: la semilla de H1 pasa a perfiles y sucursales en `backend/src/main/resources/db/seed/h1/R__h1_datos_ejemplo.sql`, y las personas de la especificación en `backend/src/test/resources/seed/cu-19.sql`; ajustar las pruebas de H1 que usaban `user_branch`
-- [ ] T018 Reglas de arquitectura: cada puerto de entrada declara un permiso que existe en el catálogo, `audit` solo usa `identity.api` y nadie compara códigos de perfil fuera de `identity/domain`, en `test/architecture/PermissionDeclaredTest.java` y `test/architecture/AccessRulesArchTest.java` (SC-003)
+- [x] T006 [P] Pruebas de los errores comunes: 422 con `errors[]`, 409 con quién y cuándo, 403 con `limit` y 428 sin `If-Match` (FR-030, FR-039) en `test/channels/security/ProblemDetailHandlerTest.java`
+- [x] T007 Errores por campo en `shared/error/BusinessException.java` y `shared/error/FieldError.java`, y su traducción en `channels/security/ProblemDetailHandler.java` (research R20)
+- [x] T008 [P] Migración `migration/platform/V<fecha>__platform_events_and_locks.sql` con `event_publication` y `shedlock`; trabajo que vuelve a entregar lo pendiente cada minuto y configuración de ShedLock en `shared/scheduling/SchedulingConfig.java` (research R9)
+- [x] T009 [P] Pruebas del registro: cadena correcta, fila alterada, fila borrada y final borrado detectados, `UPDATE`, `DELETE` y `TRUNCATE` rechazados, evento repetido y veinte altas a la vez sin saltos (`CU19_E56`) en `test/audit/AuditTrailIT.java`
+- [x] T010 Migración `migration/audit/V<fecha>__audit_entry.sql` según `data-model.md` `audit_entry.seq`, `audit_entry.event_id`, `audit_entry.channel`, `audit_entry.outcome`, `audit_entry.reason`, `audit_entry.prev_hash` y `audit_entry.hash`, con el índice, el disparador y `audit_head`
+- [x] T011 Módulo `audit` (skill `nuevo-modulo`): `AuditEntry`, `AuditChain` (HMAC, R8), `RecordEntry`, `RecordDenied`, `VerifyAuditTrail` con su trabajo nocturno y `AuditApi` en `audit/`
+- [x] T012 [P] Pruebas de migración sobre una base con datos de H1: usuarios con `username`, `user_branch` eliminada y perfiles repartidos, en `test/identity/infrastructure/persistence/AccessSchemaIT.java`
+- [x] T013 Migración `migration/identity/V<fecha>__identity_access.sql` según `data-model.md` `app_user.username`, `app_user.email`, `app_user.search_key`, `app_user.creation_key`, `app_user.creation_hash`, `app_user.version`, `app_module.code`, `permission.code`, `permission.action`, `profile.code`, `profile.name_key`, `profile.status`, `profile_permission.permission_code`, `profile_limit.limit_type`, `profile_limit.value`, `user_profile.branch_id`, `profile_delegation.permission_code` y `temporary_password.expires_at`, con los doce perfiles y sus límites, y la vista `identity.v_user_access`
+- [x] T014 [P] Pruebas del catálogo: módulo nuevo llega a los perfiles iniciales y no a los de la tienda, acción retirada sale de los perfiles, dos réplicas a la vez y cambio registrado como del sistema (FR-006, FR-009) en `test/identity/application/SyncPermissionCatalogIT.java`
+- [x] T015 Catálogo declarado por el código: `identity/api/AppModuleDefinition.java`, `identity/api/PermissionDefinition.java`, `identity/api/LimitType.java`, `identity/api/InitialProfile.java`, los módulos Usuarios y Perfiles y permisos con los permisos de FR-038, todos delicados (FR-024), en `identity/api/IdentityPermissions.java`, y `identity/application/SyncPermissionCatalog.java` (research R4)
+- [x] T016 Eventos `ProfileChanged`, `UserProfilesChanged` y `UserAccountChanged` en `identity/api/events/`, y el consumidor de `audit` en `audit/infrastructure/event/IdentityEventsListener.java`, con una prueba de que ninguno lleva contraseñas en `test/identity/api/events/EventsCarryNoSecretsTest.java`
+- [x] T017 Datos de ejemplo: la semilla de H1 pasa a perfiles y sucursales en `backend/src/main/resources/db/seed/h1/R__h1_datos_ejemplo.sql`, y las personas de la especificación en `backend/src/test/resources/seed/cu-19.sql`; ajustar las pruebas de H1 que usaban `user_branch`
+- [x] T018 Reglas de arquitectura: cada puerto de entrada declara un permiso que existe en el catálogo, `audit` solo usa `identity.api` y nadie compara códigos de perfil fuera de `identity/domain`, en `test/architecture/PermissionDeclaredTest.java` y `test/architecture/AccessRulesArchTest.java` (SC-003)
 
 **Checkpoint**: base lista; cada cambio de acceso ya tiene dónde quedar escrito.
+
+**Corregido tras la revisión de código** (2026-12-16):
+- [x] Prueba de ShedLock con PostgreSQL y regla de que todo `@Scheduled` lleve `@SchedulerLock`
+- [x] Índice y orden del historial por `at DESC, seq DESC`: `seq` es el orden de llegada
+- [x] Al sincronizar, quitar lo que pasó a ser solo del Administrador y lo que quedó sin su `VIEW`
+- [x] `AccessRulesArchTest`: en `application`, solo quien implementa un puerto del sistema puede usarlo
+- [x] Un tipo equivocado en el cuerpo responde 422 con su campo; declarar 400 para el JSON ilegible en el contrato
+- [x] Contrato y datos iguales: límites del Administrador (100 % en los ejemplos, 0 en la base), nombre legible del cambio (`voidAmount` o «Anulación») y texto de `profile:delegate`
+- [x] `entorno.ps1`: comprobar el salto final antes de agregar claves a `.env`
+- [x] Semilla de H1: mismas personas y perfiles en una base nueva y en una que ya tenía H1
+- [x] `EventContractTest` (antes `EventsCarryNoSecretsTest`) dice solo lo que prueba
+- [x] `docs/02` §3.2: un permiso retirado deja de valer, pero se conserva quién lo tenía
+
+**Ajustes al construirla** (2026-12-16):
+- T008: los trabajos se configuran en `channels/background`, no en `shared/scheduling`: `shared` no usa Spring (`LayerRulesTest`).
+- T010: `audit_head` lleva además `seal` (`data-model.md`).
+- T011, T015 y T016: lo que hace el sistema sin una persona va en `application/port/in/system`, sin permiso (`docs/02` §2.2).
+- T011: `AuditApi.recordDenied` ya existe; quien lo llama con cada 403 llega con la historia 1 (R8).
 
 ---
 
@@ -124,7 +142,7 @@ description: "Tareas de usuarios, perfiles y permisos (CU-19, Sprint 3)"
 ### Tests for User Story 3 ⚠️
 
 - [ ] T039 [P] [US3] Pruebas de crear: datos válidos, usuario repetido aunque esté de baja, reintento sin duplicar y cada corte entre Keycloak y PostgreSQL (`CU19_E18`, `CU19_E21`, `CU19_E22`) en `test/identity/application/CreateUserIT.java`
-- [ ] T040 [P] [US3] Pruebas de la contraseña temporal: obliga a crear una propia, rechaza las reglas de FR-022, vence a las 24 horas y no aparece en registros (`CU19_E19`, `CU19_E20`) en `test/identity/application/TemporaryPasswordIT.java`
+- [ ] T040 [P] [US3] Pruebas de la contraseña temporal: obliga a crear una propia, rechaza las reglas de FR-022, vence a las 24 horas y no aparece en registros, en `platform.event_publication` ni en `audit.audit_entry` (`CU19_E19`, `CU19_E20`) en `test/identity/application/TemporaryPasswordIT.java`
 - [ ] T041 [P] [US3] Pruebas de asignar: vista previa, varios perfiles y sucursales, quitar, perfil inactivo, dato corregido y versión (`CU19_E23`, `CU19_E24`, `CU19_E25`) en `test/identity/application/UserProfilesIT.java`
 - [ ] T042 [P] [US3] Pruebas de la lista: búsqueda, filtro, orden por atención y Keycloak caído (`CU19_E26`) en `test/identity/application/ListUsersIT.java`
 - [ ] T043 [P] [US3] Pruebas de contrato de las operaciones de usuarios en `test/identity/infrastructure/web/UsersContractTest.java`
@@ -271,6 +289,14 @@ description: "Tareas de usuarios, perfiles y permisos (CU-19, Sprint 3)"
 - [ ] T094 [P] Teclado y contraste de todas las pantallas nuevas (SC-008, RNF-13) en `tests/e2e/`
 - [ ] T095 Recorrido de `quickstart.md` en staging, con la prueba de tiempo con personas (SC-001) y su resultado anotado en `specs/007-cu-19-usuarios-perfiles/quickstart.md`
 - [ ] T096 Documentos al día: `docs/02-diseno-sistema.md`, `docs/manual-comandos.md`, `tests/README.md`, `CHANGELOG.md` y `docs/indice-spec.md`
+
+### Antes de producción (revisión de seguridad del 2026-12-16; cada una necesita la decisión de una persona)
+
+- [ ] T097 Guardar fuera de PostgreSQL la última posición y huella revisadas del registro, y dar error si baja o cambia: hoy se puede recortar el final reponiendo una copia antigua
+- [ ] T098 Avisar si pasan 26 horas sin una revisión correcta del registro o si un evento lleva más de 10 minutos sin entregarse
+- [ ] T099 Separar el usuario de la base que aplica migraciones del que usa el servidor, sin permiso para cambiar ni borrar `audit.audit_entry`
+- [ ] T100 Elegir la clave del registro según `key_id`, para poder cambiarla
+- [ ] T101 Decidir si la entrada del registro se guarda en la misma transacción del cambio, en lugar de llegar por un evento (R8 y R9)
 
 ---
 

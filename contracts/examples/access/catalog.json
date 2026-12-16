@@ -1,0 +1,49 @@
+{
+  "modules": [
+    {
+      "code": "users",
+      "name": "Usuarios",
+      "group": "Administración",
+      "permissions": [
+        {
+          "code": "user:view",
+          "action": "VIEW",
+          "label": "Ver",
+          "sensitive": true,
+          "administratorOnly": false
+        },
+        {
+          "code": "user:create",
+          "action": "CREATE",
+          "label": "Crear",
+          "sensitive": true,
+          "administratorOnly": false
+        }
+      ],
+      "limits": []
+    },
+    {
+      "code": "profiles",
+      "name": "Perfiles y permisos",
+      "group": "Administración",
+      "permissions": [
+        {
+          "code": "profile:view",
+          "action": "VIEW",
+          "label": "Ver",
+          "sensitive": true,
+          "administratorOnly": false
+        },
+        {
+          "code": "profile:delegate",
+          "action": "OWN",
+          "label": "Designar a otros",
+          "sensitive": true,
+          "administratorOnly": true
+        }
+      ],
+      "limits": []
+    }
+  ],
+  "incompatiblePairs": []
+}

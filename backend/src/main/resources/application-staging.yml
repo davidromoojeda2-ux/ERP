@@ -14,3 +14,7 @@ techstore:
     url: ${TECHSTORE_WEB_URL}
     issuer: ${TECHSTORE_KEYCLOAK_ISSUER}
     client-secret: ${TECHSTORE_WEB_CLIENT_SECRET}
+  audit:
+    key: ${TECHSTORE_AUDIT_KEY}
+  keycloak-admin:
+    secret: ${TECHSTORE_KEYCLOAK_ADMIN_SECRET}

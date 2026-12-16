@@ -1,5 +1,6 @@
 package com.techstore.channels.webbff;
 
+import com.techstore.shared.config.ServerSecret;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Objects;
@@ -21,7 +22,7 @@ record WebProperties(String url, String issuer, String clientSecret) {
     WebProperties {
         Objects.requireNonNull(url, "Falta techstore.web.url");
         Objects.requireNonNull(issuer, "Falta techstore.web.issuer");
-        Objects.requireNonNull(clientSecret, "Falta techstore.web.client-secret");
+        ServerSecret.requirePresent("TECHSTORE_WEB_CLIENT_SECRET", clientSecret);
     }
 
     String keycloak(String endpoint) {

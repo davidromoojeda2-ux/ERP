@@ -106,7 +106,7 @@ class LayerRulesTest {
         if (!target.module().equals(origin.module())) {
             return true; // Los límites entre módulos los revisa ModularityTest
         }
-        boolean entry = origin.restIn("web", "event", "scheduling");
+        boolean entry = origin.restIn("web", "event", "scheduling", "startup");
         if (target.in("application")) {
             return target.restIn(entry ? "port.in" : "port");
         }
