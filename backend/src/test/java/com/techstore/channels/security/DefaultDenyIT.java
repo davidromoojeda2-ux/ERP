@@ -49,7 +49,8 @@ class DefaultDenyIT {
         "GET, /no-prevista",
         "POST, /no-prevista",
         "GET, /error",
-        "GET, /mobile/no-prevista",
+        "GET, /sync/no-prevista",
+        "POST, /webhooks/no-prevista",
         "GET, /health/db",
         "GET, /actuator",
         "GET, /login"

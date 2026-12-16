@@ -1,4 +1,9 @@
 # Se suma a application.yml en las pruebas. Nadie atiende en ese puerto: equivale a Keycloak apagado.
+spring:
+  profiles:
+    # DeviceSignatureGuard no deja arrancar sin un perfil conocido
+    default: test
+
 techstore:
   web:
     url: http://localhost:4200

@@ -16,7 +16,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /** Navegador mínimo: guarda cookies por servidor y no sigue redirecciones. La web (puerto 4200) es el servidor probado. */
-class TestBrowser {
+public class TestBrowser {
 
     static final String WEB = "http://localhost:4200";
 
@@ -27,15 +27,15 @@ class TestBrowser {
     /** Todo lo que el servidor del ERP envió al navegador. */
     final List<String> received = new ArrayList<>();
 
-    TestBrowser(int port) {
+    public TestBrowser(int port) {
         server = "http://localhost:" + port;
     }
 
-    HttpResponse<String> get(String url) throws IOException, InterruptedException {
+    public HttpResponse<String> get(String url) throws IOException, InterruptedException {
         return send(url, null);
     }
 
-    HttpResponse<String> post(String url, Map<String, String> form) throws IOException, InterruptedException {
+    public HttpResponse<String> post(String url, Map<String, String> form) throws IOException, InterruptedException {
         return send(url, form);
     }
 
