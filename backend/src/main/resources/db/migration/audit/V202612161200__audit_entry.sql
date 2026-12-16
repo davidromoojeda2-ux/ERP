@@ -22,7 +22,8 @@ CREATE TABLE audit.audit_entry (
     -- Un intento rechazado puede no apuntar a nadie, como abrir una lista sin permiso
     CHECK (outcome = 'DENIED' OR (entity_type IS NOT NULL AND entity_id IS NOT NULL))
 );
-CREATE INDEX audit_entry_entity_type_entity_id_seq_idx ON audit.audit_entry (entity_type, entity_id, seq DESC);
+-- El historial va por la hora del cambio: seq es el orden de llegada y un evento repetido llega tarde
+CREATE INDEX audit_entry_entity_type_entity_id_at_seq_idx ON audit.audit_entry (entity_type, entity_id, at DESC, seq DESC);
 
 -- Última entrada. Se bloquea al agregar. Su sello impide ocultar que borraron el final
 CREATE TABLE audit.audit_head (
