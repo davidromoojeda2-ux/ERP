@@ -1,4 +1,5 @@
 """H1-17: página de ingreso con la vista aprobada de prototipos-v2/web/web-acceso.html (specs/005, T049)."""
+import re
 import urllib.parse
 
 import pytest
@@ -49,6 +50,8 @@ def test_vista_aprobada(ingreso):
     expect(ingreso.get_by_role("heading", level=1)).to_have_text("Inicia sesión")
     expect(ingreso.get_by_label("Usuario")).to_be_focused()
     expect(ingreso.get_by_label("Contraseña", exact=True)).to_have_attribute("autocomplete", "current-password")
+    # Al mostrarla es un campo de texto: el navegador no debe corregirla ni aprenderla
+    expect(ingreso.locator("#password")).to_have_attribute("spellcheck", "false")
     expect(ingreso.get_by_role("button", name="Iniciar sesión")).to_be_visible()
     expect(ingreso.get_by_text("Nunca des tu contraseña ni tu código.")).to_be_visible()
     # La recuperación llega en el Sprint 3
@@ -140,8 +143,35 @@ def test_quien_ya_ingreso_puede_entrar_con_otra_cuenta(keycloak, ingreso):
     expect(ingreso.get_by_label("Usuario")).to_have_value("")
 
 
-def test_las_demas_paginas_usan_el_mismo_diseno(keycloak, ingreso):
-    """Cierre por confirmar (research R5, plan B) y error: son las otras que se ven en H1."""
+def test_H1_E20_con_su_contrasena_la_cuenta_desactivada_lee_que_hacer(keycloak, ingreso):
+    """Solo quien sabe la contraseña lo lee: con otra, el aviso es el de siempre (FR-002)."""
+    escribir(ingreso, "pedro", keycloak.clave("pedro"))
+    expect(ingreso.get_by_role("alert")).to_have_text("Tu cuenta no tiene acceso. Pide al administrador que la active.")
+
+
+def test_al_volver_con_atras_la_contrasena_esta_oculta(keycloak, ingreso):
+    """Otra persona escribiría la suya a la vista de todos."""
+    ingreso.fill("#password", "inventada-123")
+    ingreso.get_by_role("switch", name="Mostrar contraseña").check()
+    ingreso.goto(f"{keycloak.url}/realms/techstore")
+    ingreso.go_back()
+    expect(ingreso.get_by_role("switch", name="Mostrar contraseña")).not_to_be_checked()
+    expect(ingreso.locator("#password")).to_have_attribute("type", "password")
+    expect(ingreso.locator("#password")).to_have_value("")
+
+
+def test_pagina_vencida(ingreso):
+    """Keycloak la muestra cuando el formulario ya no corresponde al paso en que va el ingreso."""
+    accion = ingreso.locator("#kc-form-login").get_attribute("action")
+    ingreso.goto(re.sub(r"execution=[^&]+", "execution=otro", accion))
+    expect(ingreso.get_by_role("heading", level=1)).to_have_text("Esta página venció")
+    revisar(ingreso, "vencida")
+    ingreso.get_by_role("link", name="Volver a entrar").click()
+    expect(ingreso.locator("#kc-login")).to_be_visible()
+
+
+def test_cierre_por_confirmar(keycloak, ingreso):
+    """Aparece si el cierre no lleva la credencial de la sesión (research R5, plan B)."""
     ingresar(keycloak, ingreso, WEB, "ana")
     salida = urllib.parse.urlencode({"client_id": WEB, "post_logout_redirect_uri": "http://localhost:4200/ingreso"})
     escuchar_vuelta(ingreso, WEB)

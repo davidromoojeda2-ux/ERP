@@ -6,10 +6,18 @@ const ajustar = (interruptor) => {
 
 for (const interruptor of interruptores) {
   interruptor.addEventListener('change', () => ajustar(interruptor));
+  // Quien vuelve con «Atrás» puede ser otra persona: la contraseña empieza oculta y vacía
+  window.addEventListener('pageshow', (evento) => {
+    interruptor.checked = false;
+    ajustar(interruptor);
+    if (evento.persisted) campoDe(interruptor).value = '';
+  });
 }
 
 for (const formulario of document.forms) {
-  const boton = formulario.querySelector('button[type="submit"]');
+  // Las páginas que aún vienen de Keycloak usan <input type="submit">
+  const boton = formulario.querySelector('[type="submit"]');
+  if (!boton) continue;
 
   formulario.addEventListener('submit', () => {
     // Como texto, el navegador guardaría la contraseña entre sus sugerencias
@@ -20,6 +28,5 @@ for (const formulario of document.forms) {
   // Al volver con «Atrás» la página puede reaparecer como quedó
   window.addEventListener('pageshow', () => {
     boton.disabled = false;
-    interruptores.forEach(ajustar);
   });
 }

@@ -19,7 +19,8 @@
                            autocapitalize="none" spellcheck="false" <#if falla>aria-invalid="true" aria-describedby="input-error"</#if>></label>
             </#if>
             <label class="campo"><span>${msg("password")}</span>
-                <input id="password" name="password" type="password" autocomplete="current-password" <#if usernameHidden??>autofocus</#if>
+                <input id="password" name="password" type="password" autocomplete="current-password"
+                       autocapitalize="none" autocorrect="off" spellcheck="false" <#if usernameHidden??>autofocus</#if>
                        <#if falla>aria-invalid="true" aria-describedby="input-error"</#if>></label>
             <label class="opcion"><input id="mostrar" type="checkbox" role="switch" data-mostrar="password"><span>${msg("showPassword")}</span></label>
             <input type="hidden" id="id-hidden-input" name="credentialId" <#if auth.selectedCredential?has_content>value="${auth.selectedCredential}"</#if>>
