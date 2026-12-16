@@ -216,8 +216,8 @@ H1-18 no espera a US1: empieza al cerrar H1-04.
 
 ### H1-18 Verificaciones de la base (base, `devops-agent`)
 
-- [ ] T073 [US4] Verificación de cada PR con un único resultado `verificar`: `gradlew check` con las pruebas de arquitectura y las puertas de RNF-24, lint y ejemplos del contrato, índice de documentos, dependencias vulnerables y búsqueda de secretos, en `.github/workflows/verificar.yml`; permisos mínimos y acciones fijadas por SHA
-- [ ] T074 [P] [US4] Imagen del servidor sin usuario root y con `/health` en `backend/Dockerfile`
+- [X] T073 [US4] Verificación de cada PR con un único resultado `verificar`: `gradlew check` con las pruebas de arquitectura y las puertas de RNF-24, lint y ejemplos del contrato, índice de documentos, dependencias vulnerables y búsqueda de secretos, en `.github/workflows/verificar.yml`; permisos mínimos y acciones fijadas por SHA
+- [X] T074 [P] [US4] Imagen del servidor sin usuario root y con `/health` en `backend/Dockerfile`
 
 ### H1-19 Verificaciones de web y app (web y app, `devops-agent`)
 
@@ -226,7 +226,7 @@ Necesita GitHub Pro o Team y la cuenta aparte para los PR de agentes.
 - [ ] T075 [US4] Prueba `H1-E22` que abre tres PR de prueba (prueba rota, límite violado y secreto falso), comprueba que GitHub no deja integrarlos, los cierra y borra sus ramas, en `tests/e2e/test_h1_publicacion.py`; la lanza una persona, porque escribe en GitHub
 - [ ] T076 [P] [US4] Verificación de la web (lint con las puertas de RNF-24, pruebas, build, cliente generado sin diferencias, dependencias y secretos) en `web/.github/workflows/verificar.yml`
 - [ ] T077 [P] [US4] Verificación de la app (`testDebugUnitTest`, ktlint, detekt, Android Lint, duplicación, cobertura, pruebas `androidTest` en un emulador con Android 10, límites de módulos, dependencias y secretos) en `mobile/.github/workflows/verificar.yml`
-- [ ] T078 [US4] Proteger `main` en los tres repositorios (resultado `verificar` y una aprobación, sin excepciones) con la confirmación de una persona, y documentarlo en `infra/README.md`
+- [ ] T078 [US4] Proteger `main` en los tres repositorios (resultado `verificar`, rama al día con `main` y una aprobación, del dueño si cambia `.github/`, sin excepciones) con la confirmación de una persona, y documentarlo en `infra/README.md`
 - [ ] T079 [US4] Ejecutar la prueba `H1-E22` de `tests/e2e/test_h1_publicacion.py` y dejar los enlaces de los PR en `specs/005-h1-esqueleto-andante/quickstart.md`
 
 ### H1-20 Servicios de staging (base, `devops-agent`)
@@ -241,8 +241,8 @@ Necesita el VPS asegurado y el dominio.
 ### H1-21 Publicar el servidor (base, `devops-agent`)
 
 - [ ] T084 [US4] Prueba `H1-E24` que publica en staging una imagen que no arranca y comprueba que sigue el digest anterior, que la web responde y que salió el aviso, en `tests/e2e/test_h1_publicacion.py`
-- [ ] T085 [US4] Dos copias del servidor, con la nueva en marcha antes de detener la anterior, `/health` y vuelta atrás automática, en `infra/dokploy/backend.yml`
-- [ ] T086 [US4] Al integrar en `main`: construir, subir a `ghcr.io`, publicar por digest a través de Tailscale, confirmar la versión en marcha y avisar a Slack si salió bien o mal, en `.github/workflows/publicar.yml`
+- [ ] T085 [US4] Dos copias del servidor, con la nueva en marcha antes de detener la anterior, `/health` y vuelta atrás automática, en `infra/dokploy/backend.yml`. Antes, `/health` deja de depender de PostgreSQL, como ya pasa con MongoDB: hoy una caída de 30 s marca enfermas las dos copias. Con límite de memoria (Java usa el 75 % de él) y más de 30 s para apagarse
+- [ ] T086 [US4] Al integrar en `main`: construir, subir a `ghcr.io`, publicar por digest a través de Tailscale, confirmar la versión en marcha y avisar a Slack si salió bien o mal, en `.github/workflows/publicar.yml`; los secretos de publicar, en un entorno de GitHub limitado a `main`, para que un PR no pueda leerlos, y se publica la misma imagen que se revisó
 - [ ] T087 [US4] Ejecutar la prueba `H1-E24` de `tests/e2e/test_h1_publicacion.py` y dejar el resultado en `specs/005-h1-esqueleto-andante/quickstart.md`
 
 ### H1-22 Publicar la web y la app (web y app, `devops-agent`)
