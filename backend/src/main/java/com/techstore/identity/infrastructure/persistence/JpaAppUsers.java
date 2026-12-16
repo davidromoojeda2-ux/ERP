@@ -10,18 +10,13 @@ import org.springframework.stereotype.Component;
 class JpaAppUsers implements AppUsers {
 
     private final AppUserRepository users;
-    private final BranchRepository branches;
 
-    JpaAppUsers(AppUserRepository users, BranchRepository branches) {
+    JpaAppUsers(AppUserRepository users) {
         this.users = users;
-        this.branches = branches;
     }
 
     @Override
     public Optional<AppUser> findByKeycloakSub(UUID keycloakSub) {
-        return users.findByKeycloakSub(keycloakSub)
-                .map(user -> user.toDomain(branches.findByUser(user.id()).stream()
-                        .map(BranchEntity::toDomain)
-                        .toList()));
+        return users.findByKeycloakSub(keycloakSub).map(AppUserEntity::toDomain);
     }
 }
