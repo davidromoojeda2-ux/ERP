@@ -9,6 +9,7 @@ import com.techstore.identity.AccessData;
 import com.techstore.identity.api.AppModuleDefinition;
 import com.techstore.identity.api.IdentityPermissions;
 import com.techstore.identity.api.IncompatiblePair;
+import com.techstore.identity.api.PermissionDefinition;
 import com.techstore.identity.api.events.Actor;
 import com.techstore.identity.api.events.FieldChange;
 import com.techstore.identity.api.events.ProfileChanged;
@@ -18,6 +19,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.UnaryOperator;
 import java.util.stream.IntStream;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.AfterEach;
@@ -182,6 +184,42 @@ class SyncPermissionCatalogIT {
     }
 
     @Test
+    void RN_28_whatBecomesOnlyOfTheAdministratorLeavesTheOtherProfiles() {
+        sync(withSamples());
+        events.clear();
+
+        sync(withSales(permission -> permission.code().equals("sale:void")
+                ? new PermissionDefinition("sale:void", permission.action(), "Anular", true, true, Set.of())
+                : permission));
+
+        assertThat(permissionsOf("Supervisor")).contains("sale:view").doesNotContain("sale:void");
+        assertThat(eventOf("Supervisor").changes()).containsExactly(new FieldChange("Ventas: Anular", "Sí", null));
+        assertThat(events).extracting(ProfileChanged::profileName).containsExactly("Supervisor");
+    }
+
+    @Test
+    void RN_24_noActionRemainsWithoutItsPermissionToSee() {
+        sync(withSamples());
+        db.sql("""
+                insert into identity.profile_permission (profile_id, permission_code)
+                select id, unnest(array['sale:view', 'sale:create'])
+                from identity.profile where name = 'Jefe de tienda'
+                """).update();
+        events.clear();
+
+        sync(withSales(permission -> permission.code().equals("sale:view")
+                ? new PermissionDefinition(
+                        "pos:view", permission.action(), "Ver", false, false, permission.initialProfiles())
+                : permission));
+
+        assertThat(permissionsOf("Jefe de tienda")).isEmpty();
+        assertThat(eventOf("Jefe de tienda").changes())
+                .containsExactlyInAnyOrder(
+                        new FieldChange("Ventas: Ver", "Sí", null), new FieldChange("Ventas: Crear", "Sí", null));
+        assertThat(permissionsOf("Cajero")).contains("pos:view", "sale:create").doesNotContain("sale:view");
+    }
+
+    @Test
     void twoServersStartingAtOnceDoItOnlyOnce() {
         CompletableFuture<?>[] servers = IntStream.range(0, 2)
                 .mapToObj(i -> CompletableFuture.runAsync(() -> sync(withSamples())))
@@ -215,6 +253,22 @@ class SyncPermissionCatalogIT {
     private static List<AppModuleDefinition> withSamples() {
         List<AppModuleDefinition> all = new ArrayList<>(IdentityPermissions.modules());
         all.addAll(SampleModules.ALL);
+        return all;
+    }
+
+    /** Los módulos de muestra, con otra versión de Ventas. */
+    private static List<AppModuleDefinition> withSales(UnaryOperator<PermissionDefinition> change) {
+        AppModuleDefinition sales = SampleModules.SALES;
+        AppModuleDefinition changed = new AppModuleDefinition(
+                sales.code(),
+                sales.name(),
+                sales.menuGroup(),
+                sales.menuOrder(),
+                sales.permissions().stream().map(change).toList(),
+                sales.limits(),
+                sales.incompatiblePairs());
+        List<AppModuleDefinition> all = withSamples();
+        all.replaceAll(module -> module.equals(sales) ? changed : module);
         return all;
     }
 

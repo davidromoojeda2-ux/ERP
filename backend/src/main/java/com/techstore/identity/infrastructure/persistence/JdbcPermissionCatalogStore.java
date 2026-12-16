@@ -4,6 +4,8 @@ import com.techstore.identity.api.AppModuleDefinition;
 import com.techstore.identity.api.InitialProfile;
 import com.techstore.identity.api.PermissionDefinition;
 import com.techstore.identity.application.port.out.PermissionCatalogStore;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -102,13 +104,42 @@ class JdbcPermissionCatalogStore implements PermissionCatalogStore {
                         join identity.app_module on app_module.code = permission.module_code
                         where permission.code in (:codes)
                         order by profile.name, app_module.menu_order, permission.position
+                        """).param("codes", codes).query((rs, row) -> holding(rs)).list();
+    }
+
+    @Override
+    public List<Holding> removeNotAllowed() {
+        return db.sql("""
+                        with removed as (
+                            delete from identity.profile_permission as held
+                            using identity.profile, identity.permission
+                            where profile.id = held.profile_id and permission.code = held.permission_code
+                                and permission.retired_at is null
+                                and (permission.administrator_only and profile.code is distinct from :administrator
+                                    or not exists (
+                                        select 1 from identity.profile_permission as seen
+                                        join identity.permission as view on view.code = seen.permission_code
+                                        where seen.profile_id = held.profile_id and view.action = 'VIEW'
+                                            and view.module_code = permission.module_code and view.retired_at is null
+                                    ))
+                            returning profile.id, profile.name, permission.module_code, permission.label,
+                                permission.position
+                        )
+                        select removed.id, removed.name, app_module.name as module_name, removed.label
+                        from removed
+                        join identity.app_module on app_module.code = removed.module_code
+                        order by removed.name, app_module.menu_order, removed.position
                         """)
-                .param("codes", codes)
-                .query((rs, row) -> new Holding(
-                        new ProfileRef(rs.getObject("id", UUID.class), rs.getString("name")),
-                        rs.getString("module_name"),
-                        rs.getString("label")))
+                .param("administrator", InitialProfile.ADMIN.name())
+                .query((rs, row) -> holding(rs))
                 .list();
+    }
+
+    private static Holding holding(ResultSet rs) throws SQLException {
+        return new Holding(
+                new ProfileRef(rs.getObject("id", UUID.class), rs.getString("name")),
+                rs.getString("module_name"),
+                rs.getString("label"));
     }
 
     @Override

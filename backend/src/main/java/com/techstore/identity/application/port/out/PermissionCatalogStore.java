@@ -24,6 +24,12 @@ public interface PermissionCatalogStore {
     /** Perfiles que tienen estos permisos. */
     List<Holding> holders(Set<String> codes);
 
+    /**
+     * Quita lo que un perfil ya no puede tener: lo que solo es del Administrador (RN-28) y las acciones de un módulo que
+     * no puede ver (RN-24). Devuelve lo que quitó.
+     */
+    List<Holding> removeNotAllowed();
+
     void retireModules(Set<String> codes);
 
     Map<InitialProfile, ProfileRef> initialProfiles();

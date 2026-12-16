@@ -27,8 +27,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Compara los permisos que declara el código con los guardados (research R4). Lo nuevo llega solo a los perfiles
- * iniciales que declara; lo retirado deja de valer en todos y, si vuelve, lo recuperan quienes lo tenían. Repetirlo no
- * cambia nada.
+ * iniciales que declara; lo retirado deja de valer en todos y, si vuelve, lo recuperan quienes lo tenían. Después
+ * quita lo que un perfil ya no puede tener. Repetirlo no cambia nada.
  */
 @Service
 public class SyncPermissionCatalog implements SyncPermissionCatalogUseCase {
@@ -54,9 +54,8 @@ public class SyncPermissionCatalog implements SyncPermissionCatalogUseCase {
         Stored before = store.stored();
         Map<ProfileRef, List<FieldChange>> changes = new LinkedHashMap<>();
 
-        for (Holding lost : store.retirePermissions(without(before.activePermissions(), permissionCodes()))) {
-            add(changes, lost.profile(), new FieldChange(lost.moduleName() + ": " + lost.label(), GRANTED, null));
-        }
+        store.retirePermissions(without(before.activePermissions(), permissionCodes()))
+                .forEach(lost -> addLost(changes, lost));
         store.retireModules(without(before.activeModules(), moduleCodes()));
         modules.forEach(store::save);
         for (Holding back : store.holders(returning(before))) {
@@ -66,6 +65,7 @@ public class SyncPermissionCatalog implements SyncPermissionCatalogUseCase {
         for (AppModuleDefinition module : modules) {
             grantNew(module, before, initialProfiles, changes);
         }
+        store.removeNotAllowed().forEach(lost -> addLost(changes, lost));
 
         store.markChanged(changes.keySet().stream().map(ProfileRef::id).collect(Collectors.toSet()));
         changes.forEach(this::publish);
@@ -100,6 +100,10 @@ public class SyncPermissionCatalog implements SyncPermissionCatalogUseCase {
         Set<String> codes = permissionCodes();
         codes.retainAll(without(before.allPermissions(), before.activePermissions()));
         return codes;
+    }
+
+    private static void addLost(Map<ProfileRef, List<FieldChange>> changes, Holding lost) {
+        add(changes, lost.profile(), new FieldChange(lost.moduleName() + ": " + lost.label(), GRANTED, null));
     }
 
     private static void add(Map<ProfileRef, List<FieldChange>> changes, ProfileRef profile, FieldChange change) {
