@@ -284,6 +284,29 @@ powershell -NoProfile -File infra/keycloak/crear-cuentas.ps1
 
 Direcciones, usuarios y errores comunes: [guía del entorno local](../infra/compose/README.md). Usuarios de prueba: [cuentas de ingreso](../infra/keycloak/README.md).
 
+#### Cuando cambia la configuración del ingreso
+
+Keycloak guarda su propia copia de la configuración. Si cambian los archivos de `infra/keycloak/`, porque los editaste o porque llegaron con `git pull`, hay que cargarlos otra vez:
+
+| Qué cambió | Qué ejecutar |
+|---|---|
+| `themes/techstore/`: colores, textos o forma de la página de ingreso | `entorno.ps1 iniciar` y recarga la página |
+| `realm-techstore.json`: direcciones permitidas, duración de la sesión o diseño asignado | `crear-cuentas.ps1 -Recrear` |
+| Los dos | Primero `entorno.ps1 iniciar` y después `crear-cuentas.ps1 -Recrear` |
+
+```powershell
+# Ver si el último git pull trajo cambios; si no muestra nada, no hagas nada
+git diff --stat ORIG_HEAD HEAD -- infra/keycloak
+# Copiar el diseño de la página de ingreso; no borra nada
+powershell -NoProfile -File infra/compose/entorno.ps1 iniciar
+# Cargar la configuración y rehacer las cuentas ficticias
+powershell -NoProfile -File infra/keycloak/crear-cuentas.ps1 -Recrear
+```
+
+- Si el `git pull` dijo «Already up to date», no hace falta el primer comando.
+- `-Recrear` cierra las sesiones abiertas y conserva las contraseñas. Después, entra otra vez desde `http://localhost:4200`.
+- No cambies la configuración en el panel de Keycloak (`http://localhost:18080`): `-Recrear` la borra y nadie más la recibe. Cambia el archivo, en una rama y con un PR.
+
 ### 4.7 Staging 🕓
 
 No se publica a mano. Cuando un PR aprobado entra en `main`, GitHub Actions publicará el backend y la web.
@@ -401,6 +424,7 @@ No incluyas contraseñas ni datos personales.
 | `pnpm` no se reconoce | `npm install -g pnpm@12` y abre otra terminal |
 | La web dice que falta un paquete | `pnpm install --frozen-lockfile` en `web/` |
 | La web abre, pero no deja ingresar | Revisa que el servidor (paso 3) y Keycloak (paso 2) estén encendidos |
+| La página de ingreso sale con fondo negro, sin el diseño de la tienda | Ejecuta `entorno.ps1 iniciar` y luego `crear-cuentas.ps1 -Recrear` (4.6) |
 | El servidor no arranca y menciona una contraseña | Haz el paso 2 completo, con las cuentas de prueba |
 | Las pruebas no encuentran Docker | Enciéndelo (4.1). Si sigue, ejecuta `probar` |
 | Java muestra otra versión | `D:\dev\jdk\use-jdk.ps1 -Version 25` y abre otra terminal |
