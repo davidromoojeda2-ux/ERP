@@ -16,3 +16,6 @@ Infraestructura y operación de TechStore, según ADR-015: todo corre en la nube
 - Imágenes mínimas, usuario no root, versiones fijadas.
 - CI/CD: máximo dos intentos; nunca se desactivan pruebas para que pase.
 - Antes de un PR: `docker compose config` válido y health checks en verde en local.
+
+## Tareas futuras
+- [ ] **Simulacro: falla una actualización de Keycloak** ([guion](backup/simulacro-keycloak.md)). En staging, cuando haya respaldos automáticos y antes del Sprint 14 (RNF-07). No ejecutar todavía.
