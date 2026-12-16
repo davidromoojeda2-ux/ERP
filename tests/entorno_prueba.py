@@ -15,12 +15,13 @@ SCRIPT = COMPOSE / "entorno.ps1"
 PREFIJO = "techstore-prueba"
 CORRIDA = f"{PREFIJO}-{os.getpid()}"
 DOCKER = shutil.which("docker") or r"D:\dev\docker\bin\docker.exe"
+# En Windows, el Docker de WSL2; en GitHub Actions, el del propio equipo
 CONEXION = {
     "DOCKER_HOST": "tcp://localhost:2376",
     "DOCKER_TLS_VERIFY": "1",
     "DOCKER_CERT_PATH": r"D:\dev\docker\certs",
     "DOCKER_CONFIG": r"D:\dev\docker\config",
-}
+} if os.name == "nt" else {}
 
 
 def docker(*args, check=True):
@@ -41,7 +42,7 @@ def del_proyecto(proyecto):
 def borrar_proyecto(proyecto, check=True):
     contenedores, volumenes = del_proyecto(proyecto)
     if contenedores:
-        docker("rm", "-f", *contenedores, check=check)
+        docker("rm", "-f", "-v", *contenedores, check=check)
     if volumenes:
         docker("volume", "rm", *volumenes, check=check)
     for red in docker("network", "ls", "-q", "--filter", f"label=com.docker.compose.project={proyecto}").split():

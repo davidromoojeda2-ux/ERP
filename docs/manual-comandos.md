@@ -220,6 +220,8 @@ En `backend/`, con Docker encendido:
 .\gradlew.bat check                        # pruebas, formato, complejidad, duplicación y cobertura
 .\gradlew.bat spotlessApply                # corregir el formato
 .\gradlew.bat bootRun                      # arrancar en local, con el entorno y las cuentas de 4.6
+.\gradlew.bat bootJar                      # construir el jar que lleva la imagen
+python -m pytest ../tests/infra/test_h1_18_imagen.py   # probar la imagen del servidor, después de bootJar
 ```
 
 Reporte: `backend/build/reports/tests/test/index.html`.
@@ -387,6 +389,16 @@ Para ver si varias sesiones pueden trabajar a la vez sin pisarse (solo lee, no c
 ```powershell
 python tools/git/revisar_paralelo.py
 ```
+
+Cada PR de la base se verifica solo en GitHub. Para ver el resultado y, si falla, el motivo:
+
+```powershell
+gh pr checks
+gh run list --limit 5
+gh run view <id> --log-failed
+```
+
+Qué revisa y qué hacer si falla: [verificación de cada PR](../infra/README.md#verificación-de-cada-pr).
 
 Primero se integra la base; después, la web y la app. Solo una persona aprueba el paso a `main`.
 
