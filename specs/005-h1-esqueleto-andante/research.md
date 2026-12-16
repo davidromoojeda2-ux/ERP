@@ -59,7 +59,7 @@ Formato: decisión, por qué y alternativas. Versiones consultadas el 2026-12-08
 ## R9. Cadenas de seguridad
 - **Decisión:** las de ADR-004, con sus controles y pruebas: `aud` fijo `techstore-mobile-api`, inventario de rutas, token real de Keycloak con Testcontainers y cadena final que niega todo.
 - **Firma del dispositivo:** el servidor se niega a arrancar con el perfil `prod` mientras no exista (supuesto de la spec). Una prueba lo comprueba.
-- **En la app (H1-07):** el servidor guarda 5 min las claves de Keycloak y las sigue usando hasta 15 min si este se cae. Spring no limita cuántas veces las pide, así que cada token falso con una clave inventada habría sido una llamada a Keycloak; ahora son unas pocas cada 30 s. Si todavía no tiene claves responde `500` y no `401`, para que la app no pida ingresar por una falla del servidor.
+- **En la app (H1-07):** el servidor guarda 5 min las claves de Keycloak y las sigue usando hasta 15 min si este se cae. Spring no limita cuántas veces las pide, así que cada token falso con una clave inventada habría sido una llamada a Keycloak; ahora son unas pocas cada 30 s. Si todavía no tiene claves responde `500` y no `401`, para que la app no pida ingresar por una falla del servidor. Queda un caso raro: si Keycloak rota su clave justo con el límite agotado, un token bueno recibe `401` hasta 30 s; conviene que la app (H1-14) intente renovar el token ante un `401` antes de pedir el ingreso.
 - **CSRF:** cookie `XSRF-TOKEN` y cabecera `X-XSRF-TOKEN`, que Angular maneja solo. El cierre de sesión la exige.
 
 ## R10. Doce horas en la app sin confiar en el reloj

@@ -94,7 +94,8 @@ class MobileSecurityConfig {
             try {
                 return keys.get(selector, context);
             } catch (RateLimitReachedException limited) {
-                // Si ya hay claves, ninguna es la del token y se rechaza; si no hay, vuelve a fallar
+                // Si no hay claves, vuelve a fallar. Si las hay, se rechaza: puede ser un token bueno recién rotada
+                // la clave, que entra en la siguiente ventana; un 500 por cada token falso sería peor
                 keys.get(ANY_KEY, context);
                 return List.of();
             }
