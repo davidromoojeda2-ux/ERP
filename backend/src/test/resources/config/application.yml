@@ -3,6 +3,10 @@ spring:
   profiles:
     # DeviceSignatureGuard no deja arrancar sin un perfil conocido
     default: test
+  datasource:
+    hikari:
+      # Al terminar la corrida la base se apaga primero: sin esto cada contexto espera 30 s
+      connection-timeout: 5000
 
 techstore:
   web:

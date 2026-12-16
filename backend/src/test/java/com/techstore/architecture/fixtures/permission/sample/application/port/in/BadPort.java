@@ -11,6 +11,9 @@ public interface BadPort {
     @PreAuthorize("hasRole('ADMIN') or hasPermission(null, 'sale:create')")
     void byProfile();
 
+    @PreAuthorize("hasPermission(null, 'sale:invented')")
+    void notInTheCatalog();
+
     @PreAuthorize("hasPermission(null, 'commission:read:self')")
     void declared();
 }

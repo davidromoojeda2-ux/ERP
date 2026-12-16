@@ -1,0 +1,37 @@
+package com.techstore.identity;
+
+import javax.sql.DataSource;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
+
+/** Personas y perfiles de los escenarios de CU-19 ({@code seed/cu-19.sql}). */
+public final class AccessData {
+
+    private AccessData() {}
+
+    /** Deja solo los perfiles iniciales, como recién instalado: hoy solo el Administrador tiene permisos. */
+    public static void clear(DataSource dataSource) {
+        JdbcClient db = JdbcClient.create(dataSource);
+        db.sql("""
+                truncate identity.user_profile, identity.profile_delegation, identity.temporary_password,
+                    identity.app_user, identity.branch
+                """).update();
+        db.sql("""
+                delete from identity.profile_permission using identity.profile
+                where profile.id = profile_id and code is distinct from 'ADMIN'
+                """).update();
+        db.sql(
+                        "delete from identity.profile_limit using identity.profile where profile.id = profile_id and code is null")
+                .update();
+        db.sql("delete from identity.profile where code is null").update();
+        db.sql("update identity.profile set status = 'ACTIVO' where status <> 'ACTIVO'")
+                .update();
+    }
+
+    public static void load(DataSource dataSource) {
+        ResourceDatabasePopulator script = new ResourceDatabasePopulator(new ClassPathResource("seed/cu-19.sql"));
+        script.setSqlScriptEncoding("UTF-8");
+        script.execute(dataSource);
+    }
+}
