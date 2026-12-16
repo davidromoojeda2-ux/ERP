@@ -49,8 +49,13 @@ def pasar_31_minutos(keycloak):
 
 def poner_estado(keycloak, nombre, estado):
     clave = keycloak.entorno.valores()["TECHSTORE_PG_ERP_PASSWORD"]
-    with psycopg.connect(host="127.0.0.1", port=keycloak.entorno.pg, user="techstore", password=clave,
-                         dbname="techstore") as base:
+    try:
+        base = psycopg.connect(host="127.0.0.1", port=keycloak.entorno.pg, user="techstore", password=clave,
+                               dbname="techstore")
+    except psycopg.OperationalError:
+        # El error repetiría la contraseña en la salida de la prueba
+        raise AssertionError("No se pudo abrir la base del ERP") from None
+    with base:
         cambio = base.execute("UPDATE identity.app_user SET status = %s WHERE display_name = %s", (estado, nombre))
         assert cambio.rowcount == 1
 
@@ -90,25 +95,28 @@ def test_H1_E16_tras_30_minutos_sin_uso_lee_que_su_sesion_vencio(keycloak, erp):
     expect(erp.get_by_role("heading", level=1)).to_have_text("Hola, Luis Rojas")
 
 
-def test_H1_E16_atras_no_devuelve_los_datos(keycloak, erp):
+def test_H1_E16_atras_no_devuelve_los_datos(keycloak, erp_real):
+    """En Edge o Chrome, que sí muestran la página guardada."""
+    erp = erp_real
     ingresar(keycloak, erp, "ana")
     pasar_31_minutos(keycloak)
     erp.reload()
     ve_el_aviso(erp, "SESSION_EXPIRED", "/sesion/vencida")
     erp.go_back(wait_until="commit")
-    erp.wait_for_timeout(1000)
-    assert not [p for p in PERSONAS if p in erp.inner_text("body")]
+    confirmar_cierre(erp)
+    pagina_de_ingreso(erp)
 
 
 def test_H1_E20_al_desactivar_la_cuenta_pierde_el_acceso(keycloak, erp):
+    """Y no lo recupera sola si la activan: en esa caja puede haber ya otra persona."""
     ingresar(keycloak, erp, "luis")
     poner_estado(keycloak, "Luis Rojas", "INACTIVO")
     try:
         erp.reload()
-        boton = ve_el_aviso(erp, "NO_ACCESS", "/sesion/sin-acceso")
+        ve_el_aviso(erp, "NO_ACCESS", "/sesion/sin-acceso")
     finally:
         poner_estado(keycloak, "Luis Rojas", "ACTIVO")
-    boton.click()
+    erp.goto("/")
     confirmar_cierre(erp)
     pagina_de_ingreso(erp)
 
@@ -128,7 +136,8 @@ def test_una_cuenta_que_no_esta_en_el_erp_puede_entrar_con_otra(keycloak, erp):
 def test_FR_010_servicio_de_ingreso_caido_y_reintentar(keycloak, erp, ingreso_caido):
     erp.goto("/")
     boton = ve_el_aviso(erp, "LOGIN_UNAVAILABLE", "/ingreso?error=LOGIN_UNAVAILABLE", "ingreso-caido")
-    boton.click()
+    with erp.expect_request("**/oauth2/start"):
+        boton.click()
     boton = ve_el_aviso(erp, "LOGIN_UNAVAILABLE", "/ingreso?error=LOGIN_UNAVAILABLE")
     ingreso_caido()
     time.sleep(6)
