@@ -229,7 +229,7 @@ paths:
       x-permission: ['user:view', 'profile:assign']
       security: [{ webSession: [] }]
       parameters:
-        - { name: q, in: query, description: 'Nombre, usuario o perfil, sin distinguir tildes ni mayúsculas', schema: { type: string, maxLength: 80 } }
+        - { name: q, in: query, description: 'Nombre, usuario o perfil, sin distinguir tildes ni mayúsculas. Sin user:view no busca por usuario, porque tampoco lo muestra', schema: { type: string, maxLength: 80, pattern: '^[^\x00-\x1F\x7F]*$' } }
         - { name: branchId, in: query, schema: { type: string, format: uuid } }
         - { name: page, in: query, schema: { type: integer, minimum: 0, default: 0 } }
         - { name: size, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 12 } }
@@ -929,10 +929,10 @@ components:
         detail: { type: string }
         code: { type: string, description: Estable. Cada respuesta indica los suyos. }
         traceId: { type: string, description: Código que la persona da al equipo (H1-E25). }
-    Reason: { type: string, minLength: 1, maxLength: 300, pattern: '^\s*\S[\s\S]*$', example: Cubre las vacaciones de marzo }
+    Reason: { type: string, minLength: 1, maxLength: 300, description: 'Sin caracteres de control, salvo saltos de línea y tabulaciones', pattern: '^(?=[\s\S]*\S)[^\x00-\x08\x0B\x0C\x0E-\x1F\x7F]+$', example: Cubre las vacaciones de marzo }
     PermissionCode: { type: string, pattern: '^[a-z][a-z_]*(:[a-z][a-z_]*)+$', example: 'sale:void' }
-    ProfileName: { type: string, minLength: 1, maxLength: 60, pattern: '^\s*\S.*$', example: Cajero de campaña }
-    DisplayName: { type: string, minLength: 1, maxLength: 80, pattern: '^\s*\S.*$', example: Rocío Salinas }
+    ProfileName: { type: string, minLength: 1, maxLength: 60, pattern: '^(?=.*\S)[^\x00-\x1F\x7F]+$', example: Cajero de campaña }
+    DisplayName: { type: string, minLength: 1, maxLength: 80, pattern: '^(?=.*\S)[^\x00-\x1F\x7F]+$', example: Rocío Salinas }
     Email: { type: [string, 'null'], format: email, maxLength: 254, example: rsalinas@example.com }
     Limits:
       type: object
@@ -1085,7 +1085,7 @@ components:
         active: { type: boolean }
         permissions: { type: array, items: { $ref: '#/components/schemas/PermissionCode' } }
         limits: { $ref: '#/components/schemas/Limits' }
-        users: { type: array, items: { $ref: '#/components/schemas/NamedRef' } }
+        users: { type: array, description: 'Quienes lo tienen. Una persona designada recibe solo a las de sus sucursales (FR-034)', items: { $ref: '#/components/schemas/NamedRef' } }
         blockedActions: { type: array, items: { $ref: '#/components/schemas/BlockedAction' } }
         grantablePermissions: { type: array, description: Los que quien mira puede encender o apagar aquí, items: { $ref: '#/components/schemas/PermissionCode' } }
         grantableLimits: { $ref: '#/components/schemas/Limits' }
@@ -1107,8 +1107,8 @@ components:
         lost: { type: array, items: { $ref: '#/components/schemas/PermissionCode' } }
         limits: { type: array, items: { $ref: '#/components/schemas/LimitChange' } }
         modules: { type: array, description: Menú que resulta, items: { $ref: '#/components/schemas/MenuModule' } }
-        affectedUsers: { type: array, items: { $ref: '#/components/schemas/NamedRef' } }
-        usersNeedingCode: { type: array, description: Todavía no conectaron su celular, items: { $ref: '#/components/schemas/NamedRef' } }
+        affectedUsers: { type: array, description: 'Una persona designada recibe solo a las de sus sucursales (FR-034)', items: { $ref: '#/components/schemas/NamedRef' } }
+        usersNeedingCode: { type: array, description: 'Todavía no conectaron su celular. Una persona designada recibe solo a las de sus sucursales (FR-034)', items: { $ref: '#/components/schemas/NamedRef' } }
         warnings: { type: array, description: label de cada par incompatible, items: { type: string } }
     Assignment:
       type: object
