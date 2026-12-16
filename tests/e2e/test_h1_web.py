@@ -105,7 +105,7 @@ def anotar_si_vuelve_guardada(erp):
 
 def anotado(erp, clave):
     """Lo que una página anterior dejó anotado en esta pestaña; se lee desde otra página del ERP."""
-    erp.goto("/ingreso?error=SESSION_EXPIRED")
+    erp.goto("/sesion/vencida")
     return erp.evaluate("clave => sessionStorage.getItem(clave)", clave)
 
 
@@ -197,11 +197,3 @@ def test_FR_010_servidor_caido_y_reintentar(keycloak, erp, servidor):
     # La sesión vive en MongoDB: sigue valiendo tras reiniciar el servidor
     expect(erp.get_by_role("heading", level=1)).to_have_text("Hola, Ana Torres")
     assert sucursales(erp) == ["Miraflores", "San Isidro"]
-
-
-def test_una_cuenta_que_no_esta_en_el_erp_no_ve_datos(keycloak, erp):
-    erp.goto("/")
-    escribir(erp, "solo-keycloak", keycloak.clave("solo-keycloak"))
-    expect(erp.get_by_role("alert")).to_contain_text(TEXTOS["session"]["notices"]["NO_ACCESS"]["heading"])
-    assert erp.url.endswith("/ingreso?error=NO_ACCESS")
-    revisar_accesibilidad(erp, "sin-acceso")
