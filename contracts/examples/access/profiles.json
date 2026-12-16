@@ -1,0 +1,22 @@
+[
+  {
+    "id": "01940000-0000-7000-8000-000000000302",
+    "name": "Supervisor",
+    "initial": true,
+    "active": true,
+    "modules": [
+      {
+        "code": "users",
+        "name": "Usuarios",
+        "group": "Administración"
+      }
+    ],
+    "userCount": 1,
+    "blockedActions": [
+      {
+        "action": "DEACTIVATE",
+        "code": "PROFILE_USED_ELSEWHERE"
+      }
+    ]
+  }
+]

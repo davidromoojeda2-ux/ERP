@@ -17,4 +17,4 @@ Contrato primero (constitución II, `CLAUDE.md`): toda operación HTTP o evento 
 - Todo cambio sube `info.version` del YAML. La web y la app guardan en `contrato/` una copia sin editar de la versión que usan (ADR-019).
 - Desde esa copia se generan los clientes `web/libs/api-client` y el de `mobile/`; no se escriben a mano.
 
-Versión 0.1.0: datos propios y cierre de sesión (`specs/005-h1-esqueleto-andante`).
+Versión 0.1.0: datos propios y cierre de sesión (`specs/005-h1-esqueleto-andante`). Versión 0.2.0 de `admin-api.yaml`: usuarios, perfiles, designaciones e historial (`specs/007-cu-19-usuarios-perfiles`), con sus tres eventos.

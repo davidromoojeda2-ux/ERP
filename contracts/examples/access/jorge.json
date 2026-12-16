@@ -1,0 +1,48 @@
+{
+  "id": "01940000-0000-7000-8000-000000000012",
+  "displayName": "Jorge Ramos",
+  "username": "jramos",
+  "email": "jramos@example.com",
+  "status": "ACTIVE",
+  "lock": null,
+  "phoneConnected": true,
+  "lastLoginAt": "2027-02-04T13:05:00Z",
+  "sessions": [
+    {
+      "channel": "WEB",
+      "client": "Chrome en Windows",
+      "startedAt": "2027-02-04T13:05:00Z"
+    }
+  ],
+  "profiles": [
+    {
+      "profileId": "01940000-0000-7000-8000-000000000302",
+      "name": "Supervisor",
+      "active": true,
+      "allBranches": false,
+      "branches": [
+        {
+          "id": "01940000-0000-7000-8000-000000000101",
+          "name": "Miraflores"
+        }
+      ]
+    }
+  ],
+  "delegation": null,
+  "modules": [
+    {
+      "code": "users",
+      "name": "Usuarios",
+      "group": "Administración"
+    }
+  ],
+  "allowedActions": [
+    "EDIT_DATA",
+    "ASSIGN",
+    "GIVE_PASSWORD",
+    "REMOVE_PHONE",
+    "CLOSE_SESSIONS",
+    "DEACTIVATE",
+    "VIEW_HISTORY"
+  ]
+}

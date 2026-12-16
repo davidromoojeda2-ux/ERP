@@ -1,0 +1,10 @@
+{
+  "newModules": [
+    {
+      "code": "profiles",
+      "name": "Perfiles y permisos",
+      "group": "Administración"
+    }
+  ],
+  "needsCode": true
+}

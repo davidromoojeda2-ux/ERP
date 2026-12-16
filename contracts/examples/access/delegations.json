@@ -1,0 +1,20 @@
+[
+  {
+    "user": {
+      "id": "01940000-0000-7000-8000-000000000012",
+      "name": "Jorge Ramos"
+    },
+    "branches": [
+      {
+        "id": "01940000-0000-7000-8000-000000000101",
+        "name": "Miraflores"
+      }
+    ],
+    "actions": [
+      "VIEW",
+      "ASSIGN"
+    ],
+    "delegatedBy": "Elena Paredes",
+    "delegatedAt": "2027-02-03T15:20:00Z"
+  }
+]

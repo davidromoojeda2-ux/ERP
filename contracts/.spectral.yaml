@@ -11,11 +11,19 @@ rules:
     given: $.paths[*][get,put,post,delete,patch,options,head]
     then: { field: x-permission, function: truthy }
   techstore-permission-format:
-    description: El permiso tiene la forma recurso:acción (ADR-014).
+    description: El permiso tiene la forma recurso:acción (ADR-014). Con una lista basta tener uno.
     message: x-permission debe tener la forma recurso:acción
     severity: error
     given: $.paths[*][get,put,post,delete,patch,options,head].x-permission
-    then: { function: pattern, functionOptions: { match: "^[a-z][a-z_]*(:[a-z][a-z_]*)+$" } }
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          type: [string, array]
+          pattern: "^[a-z][a-z_]*(:[a-z][a-z_]*)+$"
+          minItems: 2
+          uniqueItems: true
+          items: { type: string, pattern: "^[a-z][a-z_]*(:[a-z][a-z_]*)+$" }
   techstore-problem-json:
     description: Todo error responde solo application/problem+json.
     message: El error debe responder application/problem+json

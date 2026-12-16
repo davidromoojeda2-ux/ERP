@@ -1,0 +1,9 @@
+{
+  "type": "about:blank",
+  "title": "No se pudo procesar la solicitud",
+  "status": 409,
+  "code": "PROFILE_VERSION_CONFLICT",
+  "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
+  "changedBy": "Beatriz Luna",
+  "changedAt": "2027-02-03T15:20:00Z"
+}

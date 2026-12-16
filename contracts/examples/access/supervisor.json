@@ -1,0 +1,37 @@
+{
+  "id": "01940000-0000-7000-8000-000000000302",
+  "name": "Supervisor",
+  "initial": true,
+  "administrator": false,
+  "active": true,
+  "permissions": [
+    "user:view"
+  ],
+  "limits": {
+    "discountPct": 15,
+    "voidAmount": 3000,
+    "returnAmount": 3000,
+    "poApprovalAmount": 0
+  },
+  "users": [
+    {
+      "id": "01940000-0000-7000-8000-000000000012",
+      "name": "Jorge Ramos"
+    }
+  ],
+  "blockedActions": [],
+  "grantablePermissions": [
+    "user:view",
+    "user:edit"
+  ],
+  "grantableLimits": {
+    "discountPct": 100,
+    "voidAmount": 999999,
+    "returnAmount": 999999,
+    "poApprovalAmount": 999999
+  },
+  "lastChange": {
+    "byName": "Beatriz Luna",
+    "at": "2027-02-03T15:20:00Z"
+  }
+}

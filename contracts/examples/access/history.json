@@ -1,0 +1,20 @@
+{
+  "items": [
+    {
+      "at": "2027-02-03T15:20:00Z",
+      "byName": "Beatriz Luna",
+      "client": "Chrome en Windows",
+      "action": "profile.updated",
+      "denied": false,
+      "changes": [
+        {
+          "field": "voidAmount",
+          "before": "3000",
+          "after": "5000"
+        }
+      ],
+      "reason": "Campaña escolar"
+    }
+  ],
+  "nextCursor": null
+}
