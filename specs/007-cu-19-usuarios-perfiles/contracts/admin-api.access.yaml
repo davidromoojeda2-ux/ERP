@@ -784,7 +784,7 @@ components:
       additionalProperties: false
       required: [identityChecked, reason]
       properties:
-        identityChecked: { type: boolean, const: true, description: Quien lo pide confirmó que es la persona }
+        identityChecked: { type: boolean, description: 'Quien lo pide confirmó que es la persona; con false, 422' }
         reason: { $ref: '#/components/schemas/Reason' }
     DelegatedAction: { type: string, enum: [VIEW, CREATE, EDIT, DEACTIVATE, ASSIGN] }
     DelegationUpdate:
