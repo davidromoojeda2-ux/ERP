@@ -19,7 +19,7 @@ powershell -NoProfile -File tools/usuarios/desactivar-usuario.ps1 -Usuario ana
 
 La corta primero en el ERP, en su siguiente solicitud, y después cierra sus sesiones e impide su ingreso en Keycloak. Si Keycloak falla, repite el comando.
 
-En staging indica además `-Entorno staging`, `-ServidorDocker`, `-Contenedor` (el de PostgreSQL) y `-ArchivoClaves`, un archivo fuera de git con `TECHSTORE_KEYCLOAK_URL` y `TECHSTORE_KEYCLOAK_ADMIN_PASSWORD`. Falta probarlo contra el servidor real (H1-20).
+En staging indica además `-Entorno staging`, `-ServidorDocker`, `-Contenedor` (el de PostgreSQL) y `-ArchivoClaves`, un archivo fuera de git con `TECHSTORE_KEYCLOAK_URL` (con `https://`) y `TECHSTORE_KEYCLOAK_ADMIN_PASSWORD`. Falta probarlo contra el servidor real (H1-20).
 
 No hay comando para volver a activarla, y `crear-cuentas.ps1 -Recrear` solo la repone en Keycloak. En local, empieza de cero con `entorno.ps1 borrar-datos`. Se retira cuando CU-19 traiga la pantalla.
 

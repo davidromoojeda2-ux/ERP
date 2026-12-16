@@ -46,6 +46,11 @@ def estados(k):
     return sql(k, "select keycloak_sub, status, version from identity.app_user order by 1"), usuarios(k)
 
 
+def sesiones(k, usuario):
+    _, abiertas = pedir(f"{k.url}/admin/realms/techstore/users/{usuarios(k)[usuario][0]}/sessions", token=clave_admin(k))
+    return len(abiertas)
+
+
 def mis_datos(servidor, token):
     return pedir(f"http://localhost:{servidor.puerto}/mobile/me", token=token)
 
@@ -67,6 +72,7 @@ def test_H1_E20_desactivar_corta_la_sesion_abierta_y_el_ingreso(cuentas, servido
     estado, datos = mis_datos(servidor, rocio["access_token"])
     assert (estado, datos["displayName"]) == (200, "Rocío Salinas")
     antes = usuarios(cuentas)
+    assert sesiones(cuentas, "rocio") > 0
 
     codigo, salida = desactivar(cuentas, "rocio", *extra, entorno=entorno)
     assert codigo == 0, salida
@@ -77,6 +83,8 @@ def test_H1_E20_desactivar_corta_la_sesion_abierta_y_el_ingreso(cuentas, servido
     estado, error = canjear(cuentas, APP, grant_type="refresh_token", refresh_token=rocio["refresh_token"])
     assert (estado, error["error"]) == (400, "invalid_grant")
     assert usuarios(cuentas) == {**antes, "rocio": (sub("203"), False)}
+    # Una cuenta deshabilitada ya no renueva: solo esto nota una sesión que reviviría al habilitarla
+    assert sesiones(cuentas, "rocio") == 0
 
     vueltas = escuchar_vuelta(pagina, APP)
     pagina.goto(direccion(cuentas, APP))
@@ -103,6 +111,31 @@ def test_staging_pide_sus_datos(cuentas):
     """Sin ellos usaría el entorno local de la persona."""
     codigo, salida = desactivar(cuentas, "rocio", *de_prueba(cuentas), entorno="staging")
     assert codigo != 0 and "-ServidorDocker" in salida
+
+
+def test_staging_exige_https(cuentas, tmp_path):
+    """La clave del administrador no puede viajar sin cifrar."""
+    claves = tmp_path / "sin-cifrar.env"
+    claves.write_text("TECHSTORE_KEYCLOAK_URL=http://keycloak.invalid\nTECHSTORE_KEYCLOAK_ADMIN_PASSWORD=relleno\n",
+                      encoding="ascii")
+    _, _, *resto = como_staging(cuentas, tmp_path)
+    codigo, salida = desactivar(cuentas, "rocio", "-ArchivoClaves", str(claves), *resto, entorno="staging")
+    assert codigo != 0 and "https://" in salida
+
+
+def test_no_deja_la_consola_apuntando_a_staging(cuentas, tmp_path):
+    """Llamado desde una consola abierta, sus siguientes docker irían al servidor de staging."""
+    extra = " ".join(a if a.startswith("-") else f"'{a}'" for a in como_staging(cuentas, tmp_path))
+    consola = {**CONEXION, **os.environ, "DOCKER_HOST": "tcp://antes:1"}
+    consola.pop("DOCKER_TLS_VERIFY", None)
+    r = subprocess.run(
+        ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command",
+         f"& '{COMANDO}' -Usuario solo-keycloak -Entorno staging {extra}; "
+         "Write-Output \"DESPUES=$env:DOCKER_HOST,$env:DOCKER_TLS_VERIFY.\""],
+        env=consola, stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="cp850", errors="replace",
+        timeout=120)
+    # Llegó a la base de datos y la consola quedó como estaba
+    assert "no esta en el ERP" in r.stdout and "DESPUES=tcp://antes:1,." in r.stdout, r.stdout + r.stderr
 
 
 @pytest.mark.parametrize("usuario, motivo", [("nadie", "No existe"), ("solo-keycloak", "no esta en el ERP")])

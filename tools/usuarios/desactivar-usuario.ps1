@@ -23,16 +23,26 @@ if ($Entorno -eq 'local') {
 $claves = Read-Clave $ArchivoClaves
 $url = if ($Entorno -eq 'local') { "http://localhost:$($claves.TECHSTORE_KEYCLOAK_PORT)" } else { $claves.TECHSTORE_KEYCLOAK_URL }
 if (-not $url -or -not $claves.TECHSTORE_KEYCLOAK_ADMIN_PASSWORD) { Stop-ConError "Falta $ArchivoClaves o esta incompleto" }
+# La clave del administrador viaja a esta direccion
+if ($url -notmatch '^(https://|http://localhost[:/])') { Stop-ConError 'TECHSTORE_KEYCLOAK_URL debe empezar con https://' }
 
-$env:DOCKER_HOST = $ServidorDocker
+$conexion = @{ DOCKER_HOST = $ServidorDocker }
 if ($ServidorDocker -eq 'tcp://localhost:2376') {
-    $conexion = @{ DOCKER_TLS_VERIFY = '1'; DOCKER_CERT_PATH = 'D:\dev\docker\certs'; DOCKER_CONFIG = 'D:\dev\docker\config' }
-    foreach ($k in $conexion.Keys) { if (-not (Test-Path "env:$k")) { Set-Item "env:$k" $conexion[$k] } }
+    $local = @{ DOCKER_TLS_VERIFY = '1'; DOCKER_CERT_PATH = 'D:\dev\docker\certs'; DOCKER_CONFIG = 'D:\dev\docker\config' }
+    foreach ($k in $local.Keys) { if (-not (Test-Path "env:$k")) { $conexion[$k] = $local[$k] } }
 }
 $docker = Get-Programa 'docker.exe' 'D:\dev\docker\bin\docker.exe'
 
 function Invoke-Sql($sub, $sql) {
-    $salida = $sql | & $docker exec -i $Contenedor psql -h 127.0.0.1 -U techstore -d techstore -qtA -v ON_ERROR_STOP=1 -v "sub=$sub"
+    # La consola que llama queda como estaba: si no, sus siguientes docker irian a staging
+    $antes = @{}
+    foreach ($k in $conexion.Keys) { $antes[$k] = [Environment]::GetEnvironmentVariable($k) }
+    try {
+        foreach ($k in $conexion.Keys) { [Environment]::SetEnvironmentVariable($k, $conexion[$k]) }
+        $salida = $sql | & $docker exec -i $Contenedor psql -h 127.0.0.1 -U techstore -d techstore -qtA -v ON_ERROR_STOP=1 -v "sub=$sub"
+    } finally {
+        foreach ($k in $antes.Keys) { [Environment]::SetEnvironmentVariable($k, $antes[$k]) }
+    }
     if ($LASTEXITCODE -ne 0) { Stop-ConError "No se pudo usar la base de datos en $Contenedor. No se cambio Keycloak" }
     "$salida".Trim()
 }
