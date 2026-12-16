@@ -23,7 +23,7 @@ Decisiones de la fase 0. Lo de Keycloak se comprobó el 2026-12-16 con un Keyclo
 
 ## R4. Catálogo de permisos declarado en el código
 - **Decisión:** cada módulo publica un bean `AppModuleDefinition` (código, nombre, grupo y orden en el menú, permisos, límites y pares incompatibles). Cada permiso dice su acción, si es sensible y a qué perfiles iniciales llega de fábrica (`InitialProfile`).
-- **Al arrancar:** `SyncPermissionCatalog` compara con la base bajo un bloqueo (hay dos réplicas). Agrega lo nuevo y se lo da solo a los perfiles iniciales que declara; marca como retirado lo que ya no existe y lo saca de los perfiles. Cada cambio publica `ProfileChanged` con «el sistema» como autor (FR-009, casos límite).
+- **Al arrancar:** `SyncPermissionCatalog` compara con la base bajo un bloqueo (hay dos réplicas). Agrega lo nuevo y se lo da solo a los perfiles iniciales que declara; marca como retirado lo que ya no existe, y deja de valer en todos los perfiles. Se conserva quién lo tenía: si vuelve, cada perfil queda como lo dejó la tienda. Cada cambio publica `ProfileChanged` con «el sistema» como autor (FR-009, casos límite).
 - **Límites:** `DISCOUNT_PCT`, `VOID_AMOUNT` y `RETURN_AMOUNT` los declarará `sales`; `PO_APPROVAL_AMOUNT`, `purchasing`. Se guardan desde ahora con los valores del prototipo aprobado, pero se muestran cuando exista su módulo (FR-010).
 - **Módulos de esta historia:** Usuarios y Perfiles y permisos. El menú muestra Usuarios con `user:view` o con `profile:assign`, para la persona designada (E45).
 - **Pruebas:** Compras, Finanzas y los demás módulos de los escenarios se declaran en `src/test` (`SampleModules`) y no llegan al servidor publicado.
@@ -55,7 +55,7 @@ Reglas de dominio puras, sin Spring, en `identity/domain/policy`; las usan los c
 ## R8. Registro que no se puede cambiar
 - **Decisión:** una sola tabla, `audit.audit_entry`. El historial por perfil y por persona se lee de ahí, así no hay dos versiones de lo ocurrido.
   - **Inalterable:** un disparador de la base rechaza `UPDATE`, `DELETE` y `TRUNCATE`. Cada fila lleva un HMAC-SHA256 que incluye el de la fila anterior; la clave va en `TECHSTORE_AUDIT_KEY`, fuera de la base. Quien altere la base por fuera no puede recalcular la cadena (E56).
-  - **En orden:** la fila única `audit.audit_head` se bloquea al agregar y guarda la última posición; así también se nota si borran el final.
+  - **En orden:** la fila única `audit.audit_head` se bloquea al agregar y guarda la última posición con su propio sello; así también se nota si borran el final.
   - **Revisión:** `VerifyAuditTrail` recorre la cadena cada noche y registra un error si algo no coincide.
 - **Cómo llega un cambio:** por los eventos de R9. El historial se actualiza un instante después de guardar; la pantalla lo vuelve a pedir al abrirlo.
 - **Intentos rechazados (FR-037):** el manejador común de errores llama a `AuditApi.recordDenied` con cada 403 por permiso o por las reglas de R7, en una transacción propia, porque la del cambio se deshizo. Vale para todos los módulos que lleguen.

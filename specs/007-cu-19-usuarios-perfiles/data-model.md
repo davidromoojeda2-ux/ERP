@@ -46,7 +46,7 @@ Esquema `identity`, salvo donde se indica. UUIDv7, `timestamptz` en UTC. Nombres
 | `profile_permission` | profile_id + permission_code (PK) | Con cualquier acción de un módulo está también su `VIEW` (RN-24) |
 | `profile_limit` | profile_id + limit_type (PK), value | `DISCOUNT_PCT` 0 a 100; `VOID_AMOUNT`, `RETURN_AMOUNT`, `PO_APPROVAL_AMOUNT` 0 a 999 999; enteros. Sin fila vale 0 |
 
-Índice `profile_permission (permission_code)`.
+Índice `profile_permission (permission_code)`. Puede guardar permisos retirados: quien lea o cambie un perfil usa solo los que tienen `retired_at` vacío.
 
 ### `identity.user_profile` (reemplaza a `user_branch`)
 
@@ -54,7 +54,7 @@ Esquema `identity`, salvo donde se indica. UUIDv7, `timestamptz` en UTC. Nombres
 |---|---|---|
 | id | uuid | |
 | user_id, profile_id | uuid | |
-| branch_id | uuid? | Vacío solo con el perfil Administrador: vale en todas (FR-018) |
+| branch_id | uuid? | Vacío solo con el perfil Administrador: vale en todas (FR-018). Lo exige un disparador |
 | assigned_by, assigned_at | uuid?, timestamptz | |
 
 Único `(user_id, profile_id, branch_id) NULLS NOT DISTINCT`. Índices `(profile_id)` y `(branch_id, user_id)`.
@@ -85,7 +85,7 @@ Se borra al quitar la designación o al dar de baja; lo ocurrido queda en el reg
 | actor_id, actor_name | uuid?, varchar(120) | El nombre de ese momento; «Sistema» o «Equipo técnico» sin id |
 | channel, client | varchar(10), varchar(60) | `WEB/APP/SYSTEM`; «Chrome en Windows» |
 | action | varchar(60) | `profile.updated`, `user.deactivated`… |
-| entity_type, entity_id, entity_label | varchar(20), uuid?, varchar(120) | `PROFILE`, `USER` |
+| entity_type, entity_id, entity_label | varchar(20)?, uuid?, varchar(120)? | `PROFILE`, `USER`. Vacíos solo en un intento rechazado que no apuntaba a nadie |
 | outcome | `DONE/DENIED` | |
 | detail | text | JSON con antes, después y `code` del rechazo; es el texto que entra al HMAC |
 | reason | varchar(300)? | |
@@ -94,7 +94,9 @@ Se borra al quitar la designación o al dar de baja; lo ocurrido queda en el reg
 Índice `(entity_type, entity_id, seq DESC)`. Disparador que rechaza `UPDATE`, `DELETE` y `TRUNCATE`. Se conserva 5 años como mínimo: nada la borra.
 
 ### `audit.audit_head`
-Una sola fila: `seq` y `hash` de la última entrada. Se bloquea al agregar.
+Una sola fila: `seq` y `hash` de la última entrada, y `seal`, su HMAC con la misma clave (vacío solo si no hay entradas). Se bloquea al agregar. Sin el sello, quien borre el final podría corregir esta fila y no se notaría. No se puede borrar.
+
+Si alguien repone una copia antigua de las dos tablas, la cadena sigue siendo válida: por eso la revisión de cada noche deja el número de entradas en los registros del servidor, fuera de la base.
 
 ### Esquema `platform`
 `event_publication` (registro de Spring Modulith) y `shedlock` (R9).

@@ -16,15 +16,19 @@ La lista que manda es `docs/02` §2.1 (búscala en `docs/indice-spec.md`). Paque
     ├── persistence/      entidades JPA, repositorios, mapeadores
     ├── event/            listeners, que solo llaman a un puerto de entrada
     ├── scheduling/       jobs, que solo llaman a un puerto de entrada
+    ├── startup/          lo que corre al arrancar, que solo llama a un puerto de entrada
     └── web/              controladores REST del módulo
 ```
 
 ## Reglas
 - Un módulo usa solo la API pública de otro o reacciona a sus eventos (outbox de Spring Modulith). `channels` depende de los módulos; ningún módulo depende de `channels`.
 - Sin ciclos: cada módulo depende solo de los anteriores en el orden de `docs/02` §2.1, y escuchar un evento también es depender. `inventory` no escucha a `sales`, `purchasing` ni `service`: ellos llaman a `InventoryApi`.
-- Capas según la tabla de `docs/02` §2.2: `application` no usa `infrastructure`, JPA ni HTTP; `web`, `event` y `scheduling` no usan `persistence`.
+- Capas según la tabla de `docs/02` §2.2: `application` no usa `infrastructure`, JPA ni HTTP; `web`, `event`, `scheduling` y `startup` no usan `persistence`.
 - Contrato primero: controladores generados o escritos desde `contracts/openapi/`; eventos según `contracts/events/`.
 - Cada método de un puerto de entrada (`application/port/in`) lleva `@PreAuthorize` con su permiso, que decide `IdentityPermissionEvaluator` (`identity`). Cada caso de uso declara su permiso `recurso:acción` del catálogo de su módulo, lo verifica en la capa de aplicación, filtra por sucursal, audita lo sensible y es idempotente si se puede reintentar. Nunca se comparan nombres de perfil.
+- Lo que hace el sistema sin una persona detrás va en `application/port/in/system`, sin `@PreAuthorize`; solo lo llaman `event`, `scheduling` y `startup`.
+- Cada módulo declara sus permisos como `AppModuleDefinition` (`identity::api`), los publica como bean y los agrega a `PermissionDeclaredTest`. Llegan a la base al arrancar; nunca en una migración.
+- Los cambios que se auditan se publican como eventos que escucha `audit`; un intento rechazado se registra con `AuditApi`.
 - Dinero con `Money`/`BigDecimal`, IGV 18 % incluido en el precio; instantes en UTC y fechas de negocio en `America/Lima`.
 - Errores de negocio con `BusinessException` (`shared/error`) y código estable; `channels/security` los traduce al `Problem` del contrato. Nunca registres el mensaje de una excepción. Logs estructurados sin datos personales, PIN ni sueldos.
 - Migraciones Flyway nuevas en `db/migration/<modulo>/`; nunca se edita una ya aplicada.
@@ -34,7 +38,7 @@ La lista que manda es `docs/02` §2.1 (búscala en `docs/indice-spec.md`). Paque
 - TDD: cada escenario Gherkin y cada RN tiene su prueba, nombrada con su ID.
 
 ## Calidad (`docs/02` §11.1, RNF-24)
-Spotless, Checkstyle, SpotBugs, ArchUnit (`LayerRulesTest`, `ModuleOrderTest`, `PermissionDeclaredTest`, `CrossSchemaArchTest`) y `ApplicationModules.verify()`. Complejidad ≤ 10, duplicación ≤ 3 %, cobertura ≥ 80 % en dominio y aplicación.
+Spotless, Checkstyle, SpotBugs, ArchUnit (`LayerRulesTest`, `ModuleOrderTest`, `PermissionDeclaredTest`, `AccessRulesArchTest`, `CrossSchemaArchTest`) y `ApplicationModules.verify()`. Complejidad ≤ 10, duplicación ≤ 3 %, cobertura ≥ 80 % en dominio y aplicación.
 
 ## Antes de terminar
 Las pruebas con Testcontainers usan Docker en WSL2: antes ejecuta `tools/docker-wsl/docker-wsl.ps1 iniciar` y sigue `D:\claude-kit\ORQUESTACION.md`, sección "Docker 6. Reglas para los agentes".

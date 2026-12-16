@@ -57,6 +57,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - ADR-001 a ADR-012 redactados en `docs/adr/` y enlazados en `docs/02` §12 (diseño v1.6.1): 001 a 003 registran decisiones ya fijadas por el negocio; 004, 005, 006, 008, 009, 010 y 012 quedan en "Propuesta"; 011 espera la validación del contador; 007 (OSE/PSE) queda "Pendiente" hasta el Sprint 7, con los criterios para elegir.
 - Guion del simulacro de restauración de Keycloak en `infra/backup/simulacro-keycloak.md` (RNF-07), como tarea futura: todavía no se ejecuta.
 - Verificación de cada PR de la base en GitHub Actions (H1-18), con un solo resultado, `verificar`: pruebas y puertas de calidad del servidor, contrato, índice de documentos, vulnerabilidades altas y secretos en toda la historia. Imagen del servidor sin usuario root y con `/health`. Diseño v1.7.23.
+- Base del servidor para usuarios y perfiles (CU-19, T001 a T018): contrato 0.2.0 de la web con 27 operaciones y tres eventos, doce perfiles iniciales con sus límites, permisos declarados en el código que llegan solos a la base al arrancar, entrega asegurada de eventos y registro de cambios encadenado que se revisa cada noche. Todavía sin pantallas ni operaciones en marcha.
 
 ### Cambiado
 - Skills obligatorias por agente: cada tarea abre las skills de su agente, también cuando se hace sin lanzarlo o se rehace, y la entrega dice cuáles se usaron (`CLAUDE.md`). `ux-designer` suma las skills de crítica, textos y accesibilidad.

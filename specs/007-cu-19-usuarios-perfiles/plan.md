@@ -108,9 +108,10 @@ backend/src/main/java/com/techstore/audit/
 └── infrastructure/                  # event/, persistence/, scheduling/, web/
 backend/src/main/java/com/techstore/channels/
 ├── security/                        # ProblemDetailHandler: 422 por campo y registro de los 403
+├── background/                      # trabajos en una sola réplica (ShedLock) y entrega de lo pendiente
 ├── webbff/                          # LoginFacts en la sesión, MongoOpenSessions, SessionCutoffFilter
 └── mobileapi/                       # SessionCutoffFilter y LoginFacts desde el token
-backend/src/main/java/com/techstore/shared/             # FieldError en BusinessException; SchedulingConfig con ShedLock
+backend/src/main/java/com/techstore/shared/             # FieldError en BusinessException; Uuid7
 backend/src/main/resources/db/migration/{platform,identity,audit}/
 backend/src/test/java/com/techstore/                     # identity/, audit/, channels/, architecture/, fixtures SampleModules
 
