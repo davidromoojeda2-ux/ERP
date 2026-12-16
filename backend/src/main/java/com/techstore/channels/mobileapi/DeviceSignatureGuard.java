@@ -8,11 +8,14 @@ import org.springframework.core.env.Profiles;
 import org.springframework.stereotype.Component;
 
 /**
- * El servidor no arranca en producción mientras {@code /mobile/**} no exija la firma del dispositivo (ADR-004, excepción
- * de H1). Actúa antes de crear nada, así que tampoco toca la base. Se quita cuando llegue esa firma (RF-SEC-07).
+ * El servidor arranca solo en local y staging mientras {@code /mobile/**} no exija la firma del dispositivo (ADR-004,
+ * excepción de H1): sin perfil, o con uno desconocido, tampoco. Actúa antes de crear nada, así que tampoco toca la base. Se quita cuando llegue esa firma (RF-SEC-07).
  */
 @Component
 class DeviceSignatureGuard implements BeanFactoryPostProcessor, EnvironmentAware {
+
+    /** {@code test} es el de las pruebas automáticas ({@code src/test/resources/config}). */
+    private static final Profiles ALLOWED = Profiles.of("(local | staging | test) & !prod");
 
     private Environment environment;
 
@@ -23,9 +26,9 @@ class DeviceSignatureGuard implements BeanFactoryPostProcessor, EnvironmentAware
 
     @Override
     public void postProcessBeanFactory(ConfigurableListableBeanFactory beans) {
-        if (environment.acceptsProfiles(Profiles.of("prod"))) {
+        if (!environment.acceptsProfiles(ALLOWED)) {
             throw new IllegalStateException(
-                    "La app todavía no envía la firma del dispositivo: este servidor no puede usarse en producción");
+                    "La app todavía no envía la firma del dispositivo: este servidor solo arranca en local o staging");
         }
     }
 }
