@@ -29,7 +29,9 @@ Se elige **perfiles y permisos en el módulo `identity`**, con Keycloak limitado
 - Un permiso sensible agrega al usuario al grupo de Keycloak que exige TOTP.
 - El Administrador puede designar a otros usuarios para administrar perfiles, por sucursal (RF-SEC-20). La designación no se puede volver a delegar, y un designado nunca otorga más de lo que tiene (RN-28), lo que evita la escalada de privilegios.
 
-Aceptada por la persona responsable del proyecto el 3 de diciembre de 2026, incluida la regla de que solo el Administrador designa a quién más administra perfiles. ADR-004 (Keycloak + BFF) sigue en "Propuesta"; si cambiara el proveedor de identidad, esta decisión se mantiene porque Keycloak solo autentica.
+**Precisión del 2026-12-16, aprobada ese día con el plan de CU-19:** el contexto de autorización se lee de PostgreSQL en cada solicitud, sin caché. Reemplaza lo que esta decisión dice de la caché y su invalidación: un cambio rige en la solicitud siguiente. Motivo y condición para revisarlo en `specs/007-cu-19-usuarios-perfiles/research.md` R2.
+
+Aceptada por la persona responsable del proyecto el 3 de diciembre de 2026, incluida la regla de que solo el Administrador designa a quién más administra perfiles. ADR-004 (Keycloak + BFF) se aceptó después, el 2026-12-05; si cambiara el proveedor de identidad, esta decisión se mantiene porque Keycloak solo autentica.
 
 ## Consecuencias
 - Más fácil: cambiar permisos sin desplegar; probar automáticamente que todo puerto de entrada declara su permiso; armar menú y botones desde una sola respuesta; auditar cada cambio.

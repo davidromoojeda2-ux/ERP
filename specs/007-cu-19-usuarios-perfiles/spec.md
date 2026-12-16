@@ -8,7 +8,7 @@
 
 **Input**: User description: "Usuarios, perfiles y permisos (CU-19, Sprint 3), según los prototipos aprobados web-usuarios.html, web-perfiles.html y las vistas de web-acceso.html que hacen falta para entrar con ellos."
 
-**Cubre**: CU-19 completo. De CU-08, el ingreso con contraseña temporal, con código del celular y con la cuenta bloqueada. RF-SEC-02 (menos recordar el equipo), RF-SEC-03, RF-SEC-04, RF-SEC-05 (solo fijar los límites), RF-SEC-09, RF-SEC-10 (en los cambios de usuarios y perfiles), RF-SEC-11 y RF-SEC-15 a RF-SEC-20; RN-23 a RN-26 y RN-28; RNF-10, RNF-13, RNF-22, RNF-23 y RNF-29; ADR-014; diseño en `docs/02` §3.1 y §3.2. Prototipos: `prototipos-v2/web/web-perfiles.html` (15 vistas), `web-usuarios.html` (las 9 vistas de usuarios) y `web-acceso.html` (`login-bloqueado`, `contrasena-nueva`, `mfa-configurar`, `mfa-codigo`, `mfa-error`, `sin-acceso` y `sin-perfil`).
+**Cubre**: CU-19 completo. De CU-08, el ingreso con contraseña temporal, con código del celular y con la cuenta bloqueada. RF-SEC-02 (menos recordar el equipo), RF-SEC-03, RF-SEC-04, RF-SEC-05 (solo fijar los límites), RF-SEC-09, RF-SEC-10 (en los cambios de usuarios y perfiles), RF-SEC-11 y RF-SEC-15 a RF-SEC-20; RN-23 a RN-26 y RN-28; RNF-10, RNF-13, RNF-22, RNF-23 y RNF-29; ADR-014; diseño en `docs/02` §3.1 y §3.2. Prototipos: `prototipos-v2/web/web-perfiles.html` (17 vistas), `web-usuarios.html` (las 13 vistas de usuarios) y `web-acceso.html` (`login-bloqueado`, `contrasena-nueva`, `mfa-configurar`, `mfa-codigo`, `mfa-error`, `sin-acceso` y `sin-perfil`).
 
 **Por qué**: hoy quien tiene cuenta entra y no hay forma de decidir qué puede hacer. Antes de construir catálogo, inventario o ventas, el Administrador necesita decidir quién entra a qué, sin llamar a un técnico, y saber quién dio cada acceso.
 
@@ -308,7 +308,7 @@ Confirmado al aprobar esta especificación (2026-12-16):
 7. **Acceso delicado con la sesión abierta** (FR-025): espera al siguiente ingreso con código, como dice CU-19 7a.
 8. **Sucursales nuevas** (FR-018): solo el Administrador entra automáticamente.
 
-Ajustes de los prototipos antes de construir esas pantallas:
+Ajustes de los prototipos antes de construir esas pantallas, hechos el 2026-12-16 (dos vistas nuevas en `web-perfiles.html` y cuatro en `web-usuarios.html`):
 
 - Agregar la ventana para corregir nombre y correo.
 - Agregar la vista de Usuarios de una persona designada, y Usuarios en su menú.

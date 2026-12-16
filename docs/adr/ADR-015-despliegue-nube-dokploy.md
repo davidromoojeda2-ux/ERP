@@ -157,14 +157,13 @@ Fuentes (consultadas el 2026-12-05): hostinger.com/pricing/vps-hosting; hostinge
 Por decisión del negocio del 3 de diciembre de 2026, **MongoDB alojado en el VPS reemplaza a Redis** en todos sus usos. PostgreSQL sigue siendo la única base de los datos de negocio (ADR-009); MongoDB no guarda datos de negocio ni personales más allá de la sesión.
 - **Qué guarda:**
   - Las sesiones del BFF web, con Spring Session sobre la extensión `mongodb/mongo-spring-session`, mantenida por MongoDB.
-  - La caché del `AuthorizationContext` (`docs/02` §3.2).
   - Los contadores del límite de peticiones si se hacen en la aplicación.
-- **Vida máxima de 60 s de la caché** (RF-SEC-17, RNF-22): un índice TTL no basta, porque borra con hasta 60 s o más de retraso. Cada documento lleva `expiresAt` y la versión del perfil, y la aplicación descarta al leer lo vencido o de otra versión. `ProfileChanged` y `UserProfilesChanged` borran el documento al instante. El índice TTL solo limpia.
+- **Sin caché de permisos** (precisión aprobada el 2026-12-16 con el plan de CU-19): se leen de PostgreSQL en cada solicitud (ADR-014). Si una medición obliga a volver a ella, un índice TTL no basta: borra con 60 s o más de retraso, así que cada documento llevaría `expiresAt` y la versión del perfil, comprobados al leer.
 - **Despliegue:** contenedor MongoDB gestionado por Dokploy en el VPS de producción y otro en staging. Escucha solo en la red interna de Docker, sin puerto publicado. Tiene autenticación SCRAM, un usuario por aplicación con el mínimo privilegio y TLS cuando cruce nodos. Los respaldos programados de Dokploy van a S3.
 - **Alta disponibilidad:**
   - Fase 1: una sola instancia.
   - Antes del Sprint 14, con el segundo nodo: replica set de 3 miembros, como recomienda MongoDB, con keyfile entre miembros. Si solo hay dos nodos con datos, se agrega un único árbitro en el panel de Dokploy.
-  - Mientras haya una sola instancia, su caída cierra las sesiones web: los usuarios vuelven a iniciar sesión y la caché se reconstruye desde PostgreSQL. La app Android no usa MongoDB.
+  - Mientras haya una sola instancia, su caída cierra las sesiones web: los usuarios vuelven a iniciar sesión. La app Android no usa MongoDB.
 - **Desarrollo:** el docker-compose local incluye MongoDB en lugar de Redis (`docs/03` §7, S1 d4–7).
 
 ### Tienda: sin servidor local por ahora

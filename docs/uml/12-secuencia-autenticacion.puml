@@ -17,11 +17,18 @@ WEB -> BE : GET /api/me (sin sesión)
 BE --> WEB : 401
 WEB -> BE : GET /oauth2/authorization/keycloak
 BE --> Usuario : redirección a Keycloak (code + PKCE, state)
-Usuario -> KC : usuario + contraseña + TOTP (si el perfil lo exige)
+Usuario -> KC : usuario + contraseña
+opt contraseña temporal
+  KC --> Usuario : crear una contraseña propia
+end
+opt con accesos delicados (grupo codigo-celular) o celular ya conectado
+  KC --> Usuario : conectar el celular (primera vez)\no escribir el código
+end
+note right of KC : 5 fallos seguidos, de contraseña o de código:\n15 minutos sin entrar y el mismo mensaje\nexista o no la cuenta
 KC --> BE : código de autorización (callback)
 BE -> KC : intercambiar código (cliente confidencial)
 KC --> BE : id_token, access_token, refresh_token
-BE -> IDN : cargar AuthorizationContext\n(permisos, sucursales, límites)
+BE -> IDN : registrar ingreso\n(hora, si hubo código, navegador)
 BE --> WEB : Set-Cookie SESSION (HttpOnly, Secure, SameSite=Strict)\n+ token CSRF
 note right of WEB : Los tokens nunca llegan al navegador
 
@@ -42,7 +49,13 @@ Usuario -> APP : define/ingresa PIN de turno (12 h)
 APP -> BE : POST /mobile/sales (Bearer, Idempotency-Key, X-Device-Signature)
 BE -> BE : validar JWT (firma JWKS, iss, exp, nbf,\naud = techstore-mobile-api)\ny la firma del dispositivo
 note right of BE : OAuth2 Resource Server en /mobile/**.\nDel token solo se usa sub;\nlos permisos salen de identity (ADR-004)
+BE -> IDN : ¿el ingreso sigue valiendo? (sessions_valid_from)
+opt sesiones cerradas, contraseña nueva, celular quitado o baja
+  IDN --> BE : no
+  BE --> APP : 401 (entrar otra vez)
+end
 BE -> IDN : hasPermission(branch, "sale:create")
+note right of IDN : Lee perfiles de PostgreSQL en cada solicitud.\nSin código del celular, los permisos\ndelicados no cuentan (RF-SEC-18)
 alt sin permiso o sucursal no asignada
   IDN --> BE : denegado
   BE -> AUD : registrar intento denegado

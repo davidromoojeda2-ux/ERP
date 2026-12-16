@@ -1,0 +1,297 @@
+---
+description: "Tareas de usuarios, perfiles y permisos (CU-19, Sprint 3)"
+---
+
+# Tasks: Usuarios, perfiles y permisos (CU-19, Sprint 3)
+
+**Input**: `specs/007-cu-19-usuarios-perfiles/` ([plan.md](plan.md), [spec.md](spec.md), [research.md](research.md), [data-model.md](data-model.md), [contracts/](contracts/), [quickstart.md](quickstart.md))
+
+**Prerequisites**: H1 en `main` (specs/005): ingreso web con Keycloak, API de la app, página de ingreso y librerías `ui` y `auth`. Prototipos aprobados `web-perfiles.html`, `web-usuarios.html` y `web-acceso.html`.
+
+**Tests**: obligatorias por la constitución (principio IV, TDD). Cada prueba lleva en su nombre el ID del escenario (`CU-19-E<n>`; en métodos de Java, `CU19_E<n>_…`), se escribe primero y debe fallar antes de implementar.
+
+**Organization**: un PR por parte, en el orden del plan: Base, US1, US5, US3, US2, US4, US6, US7 y US8. Cada parte integra primero la base y después `techstore-web`, con commits atómicos e id `CU-19`. Antes de cada PR corren `reviewer` y `security-reviewer`. Agentes: `contract-designer` (contratos), `backend-implementer` (backend), `angular-implementer` (web), `devops-agent` (Keycloak e infraestructura), `qa-engineer` (navegador y rendimiento).
+
+## Format: `[ID] [P?] [Story] Description`
+
+- **[P]**: se puede hacer en paralelo (otros archivos, sin dependencias pendientes)
+- **[Story]**: historia de usuario de `spec.md` (US1…US8)
+
+## Path Conventions
+
+- Backend: `backend/src/main/java/com/techstore/<módulo>/…` (abreviado `identity/…`, `audit/…`, `channels/…`, `shared/…`); pruebas en `backend/src/test/java/com/techstore/…` (abreviado `test/…`); migraciones en `backend/src/main/resources/db/migration/<módulo>/` (abreviado `migration/<módulo>/`), con nombre `V<yyyyMMddHHmm>__…`
+- Web (repositorio `techstore-web`): `web/projects/erp-admin/src/app/…` (abreviado `web/app/…`) y librerías en `web/libs/`
+- Keycloak: `infra/keycloak/`
+- Navegador: `tests/e2e/`
+- Contrato: `contracts/` (solo lo edita `contract-designer`)
+
+---
+
+## Phase 1: Setup (Shared Infrastructure)
+
+**Purpose**: contrato primero, dependencias, claves y módulos de ejemplo.
+
+- [ ] T001 Incorporar las 27 operaciones y los esquemas de `specs/007-cu-19-usuarios-perfiles/contracts/admin-api.access.yaml` a `contracts/openapi/admin-api.yaml`, con ejemplos en `contracts/examples/` y `info.version` 0.2.0; ampliar `contracts/.spectral.yaml` para comprobar cada permiso cuando `x-permission` es una lista (agente `contract-designer`)
+- [ ] T002 [P] Esquemas JSON de los tres eventos según `specs/007-cu-19-usuarios-perfiles/contracts/events.md` en `contracts/events/profile-changed.json`, `contracts/events/user-profiles-changed.json` y `contracts/events/user-account-changed.json` (agente `contract-designer`)
+- [ ] T003 Generar las interfaces nuevas del servidor: ampliar `apis` del generador y agregar `spring-modulith-starter-jdbc`, `shedlock-spring` y `shedlock-provider-jdbc-template` en `backend/build.gradle.kts`
+- [ ] T004 [P] Claves `TECHSTORE_KEYCLOAK_ADMIN_SECRET` y `TECHSTORE_AUDIT_KEY`: generarlas en `infra/compose/entorno.ps1` y documentarlas, sin valores, en `infra/compose/README.md` y `infra/README.md`; el servidor no arranca si faltan (agente `devops-agent`)
+- [ ] T005 [P] Módulos de ejemplo con las acciones y límites de los escenarios (Catálogo, Inventario, Compras, Ventas, Clientes, Finanzas y Personal) en `test/fixtures/SampleModules.java`, y una prueba de que no llegan al `jar` en `test/architecture/SampleModulesNotShippedTest.java`
+
+---
+
+## Phase 2: Foundational (Blocking Prerequisites)
+
+**Purpose**: errores por campo, entrega de eventos, registro, tablas, catálogo y perfiles iniciales.
+
+**⚠️ CRITICAL**: ninguna historia empieza antes de terminar esta fase. Va en su propio PR.
+
+- [ ] T006 [P] Pruebas de los errores comunes: 422 con `errors[]`, 409 con quién y cuándo, 403 con `limit` y 428 sin `If-Match` (FR-030, FR-039) en `test/channels/security/ProblemDetailHandlerTest.java`
+- [ ] T007 Errores por campo en `shared/error/BusinessException.java` y `shared/error/FieldError.java`, y su traducción en `channels/security/ProblemDetailHandler.java` (research R20)
+- [ ] T008 [P] Migración `migration/platform/V<fecha>__platform_events_and_locks.sql` con `event_publication` y `shedlock`; trabajo que vuelve a entregar lo pendiente cada minuto y configuración de ShedLock en `shared/scheduling/SchedulingConfig.java` (research R9)
+- [ ] T009 [P] Pruebas del registro: cadena correcta, fila alterada, fila borrada y final borrado detectados, `UPDATE`, `DELETE` y `TRUNCATE` rechazados, evento repetido y veinte altas a la vez sin saltos (`CU19_E56`) en `test/audit/AuditTrailIT.java`
+- [ ] T010 Migración `migration/audit/V<fecha>__audit_entry.sql` según `data-model.md` `audit_entry.seq`, `audit_entry.event_id`, `audit_entry.channel`, `audit_entry.outcome`, `audit_entry.reason`, `audit_entry.prev_hash` y `audit_entry.hash`, con el índice, el disparador y `audit_head`
+- [ ] T011 Módulo `audit` (skill `nuevo-modulo`): `AuditEntry`, `AuditChain` (HMAC, R8), `RecordEntry`, `RecordDenied`, `VerifyAuditTrail` con su trabajo nocturno y `AuditApi` en `audit/`
+- [ ] T012 [P] Pruebas de migración sobre una base con datos de H1: usuarios con `username`, `user_branch` eliminada y perfiles repartidos, en `test/identity/infrastructure/persistence/AccessSchemaIT.java`
+- [ ] T013 Migración `migration/identity/V<fecha>__identity_access.sql` según `data-model.md` `app_user.username`, `app_user.email`, `app_user.search_key`, `app_user.creation_key`, `app_user.creation_hash`, `app_user.version`, `app_module.code`, `permission.code`, `permission.action`, `profile.code`, `profile.name_key`, `profile.status`, `profile_permission.permission_code`, `profile_limit.limit_type`, `profile_limit.value`, `user_profile.branch_id`, `profile_delegation.permission_code` y `temporary_password.expires_at`, con los doce perfiles y sus límites, y la vista `identity.v_user_access`
+- [ ] T014 [P] Pruebas del catálogo: módulo nuevo llega a los perfiles iniciales y no a los de la tienda, acción retirada sale de los perfiles, dos réplicas a la vez y cambio registrado como del sistema (FR-006, FR-009) en `test/identity/application/SyncPermissionCatalogIT.java`
+- [ ] T015 Catálogo declarado por el código: `identity/api/AppModuleDefinition.java`, `identity/api/PermissionDefinition.java`, `identity/api/LimitType.java`, `identity/api/InitialProfile.java`, los módulos Usuarios y Perfiles y permisos con los permisos de FR-038, todos delicados (FR-024), en `identity/api/IdentityPermissions.java`, y `identity/application/SyncPermissionCatalog.java` (research R4)
+- [ ] T016 Eventos `ProfileChanged`, `UserProfilesChanged` y `UserAccountChanged` en `identity/api/events/`, y el consumidor de `audit` en `audit/infrastructure/event/IdentityEventsListener.java`, con una prueba de que ninguno lleva contraseñas en `test/identity/api/events/EventsCarryNoSecretsTest.java`
+- [ ] T017 Datos de ejemplo: la semilla de H1 pasa a perfiles y sucursales en `backend/src/main/resources/db/seed/h1/R__h1_datos_ejemplo.sql`, y las personas de la especificación en `backend/src/test/resources/seed/cu-19.sql`; ajustar las pruebas de H1 que usaban `user_branch`
+- [ ] T018 Reglas de arquitectura: cada puerto de entrada declara un permiso que existe en el catálogo, `audit` solo usa `identity.api` y nadie compara códigos de perfil fuera de `identity/domain`, en `test/architecture/PermissionDeclaredTest.java` y `test/architecture/AccessRulesArchTest.java` (SC-003)
+
+**Checkpoint**: base lista; cada cambio de acceso ya tiene dónde quedar escrito.
+
+---
+
+## Phase 3: User Story 1 - Cada persona entra solo a lo suyo (Priority: P1) 🎯 MVP
+
+**Goal**: menú, botones y datos según los perfiles de cada persona, decididos en el servidor.
+
+**Independent Test**: con perfiles cargados, entrar como Elena, Jorge y Rocío, abrir direcciones ajenas y enviar solicitudes sin permiso.
+
+### Tests for User Story 1 ⚠️
+
+- [ ] T019 [P] [US1] Pruebas de dominio: suma de acciones, mayor límite, permiso solo en su sucursal, perfil inactivo y Administrador en sucursales nuevas (`CU19_E6`, `CU19_E7`, FR-001, FR-018) en `test/identity/domain/access/EffectiveAccessTest.java`
+- [ ] T020 [P] [US1] Pruebas de integración: sin permiso y sin cambio, sin datos de otra sucursal, sin perfil y el cambio rige en la solicitud siguiente, en la web y con el token de la app (`CU19_E2`, `CU19_E4`, `CU19_E5`, FR-003, FR-004) en `test/identity/infrastructure/security/AccessDecisionIT.java`
+- [ ] T021 [P] [US1] Prueba de contrato de `getMyAuthorization` en `test/identity/infrastructure/web/MyAuthorizationContractTest.java`
+
+### Implementation for User Story 1
+
+- [ ] T022 [US1] `AuthorizationContext` y `BranchGrants` en `identity/api/`, `EffectiveAccess` en `identity/domain/access/` y su lectura una vez por solicitud en `identity/infrastructure/security/IdentityPermissionEvaluator.java`, con permiso por sucursal y en alguna sucursal (research R2, R3)
+- [ ] T023 [US1] `getMyAuthorization` en `identity/application/GetMyAuthorization.java` y `identity/infrastructure/web/MyAuthorizationController.java`; `getMe` toma las sucursales de los perfiles en `identity/application/GetMyProfile.java`
+- [ ] T024 [US1] Registrar cada 403 con `AuditApi.recordDenied` desde `channels/security/ProblemDetailHandler.java` (FR-037), con su prueba `CU19_E32` en `test/channels/security/DeniedAttemptsIT.java`
+- [ ] T025 [P] [US1] Librería de autorización: estado con el refresco de research R17, `permissionGuard` y `*hasPermission` en `web/libs/auth/src/lib/`, con pruebas de que un 403 no borra un formulario
+- [ ] T026 [US1] Menú por módulos en `web/app/shell.ts`, «Sin acceso» en `web/app/sin-acceso/` y «Aún no tienes perfil» con «Comprobar de nuevo» en `web/app/sesion/` (FR-002, FR-005), con pruebas `CU-19-E1`, `CU-19-E3` y `CU-19-E4`
+- [ ] T027 [US1] Prueba de navegador del menú, la dirección ajena y la persona sin perfil (`CU-19-E1`, `CU-19-E3`, `CU-19-E4`) en `tests/e2e/test_cu19_menu.py`
+
+**Checkpoint**: el resultado principal funciona con perfiles cargados por datos de ejemplo.
+
+---
+
+## Phase 4: User Story 5 - Pedir un código del celular en los accesos delicados (Priority: P1)
+
+**Goal**: ningún acceso delicado funciona con solo la contraseña.
+
+**Independent Test**: dar un perfil delicado a una persona sin celular, conectarlo, entrar con códigos buenos, malos y repetidos, y cambiar de celular.
+
+### Tests for User Story 5 ⚠️
+
+- [ ] T028 [P] [US5] Pruebas con un Keycloak real y el realm del repositorio: los casos de la tabla de research R10, el ingreso con código en la app y los 403 del cliente de servicio de R11 (`CU19_E33`, `CU19_E34`) en `test/identity/infrastructure/keycloak/RealmLoginFlowIT.java`
+- [ ] T029 [P] [US5] Pruebas de que un permiso delicado no entra al contexto sin ingreso con código, en la web y en la app, y de la excepción del primer ingreso (`CU19_E35`, FR-025, SC-007) en `test/channels/StrongLoginIT.java`
+- [ ] T030 [P] [US5] Pruebas de quitar el celular: motivo e identidad obligatorios, sesiones cerradas y código viejo sin efecto (`CU19_E36`) en `test/identity/application/RemoveUserPhoneIT.java`
+
+### Implementation for User Story 5
+
+- [ ] T031 [US5] Realm: flujo `techstore-ingreso`, rol y grupo `codigo-celular`, política de códigos, `amr` en los tokens, bloqueo de 15 minutos con sus eventos (R15, FR-023) y cliente `techstore-identity` con sus cuatro permisos y el alcance `kc-admin-api`, en `infra/keycloak/realm-techstore.json` e `infra/keycloak/README.md` (research R10, R11, FR-024; agente `devops-agent`)
+- [ ] T032 [US5] Puerto `identity/application/port/out/AccountProvider.java` y `identity/infrastructure/keycloak/KeycloakAccounts.java`, con 5 s de espera y 503 `IDENTITY_PROVIDER_UNAVAILABLE` (research R11)
+- [ ] T033 [US5] `identity/api/LoginFacts.java` y `RegisterLogin`: hora, código y navegador guardados en la sesión (`channels/webbff/WebSecurityContextRepository.java`) o leídos del token (`channels/mobileapi/MobileSecurityConfig.java`), y `data-model.md` `app_user.phone_connected_at` y `app_user.last_login_at` al día
+- [ ] T034 [US5] Corte de sesiones según `data-model.md` `app_user.sessions_valid_from`: `identity/api/SessionValidity.java` y `channels/security/SessionCutoffFilter.java`, en la web y en la app (research R14)
+- [ ] T035 [US5] `KeycloakSyncListener` mueve a cada persona dentro o fuera del grupo cuando crean su cuenta o cambian sus accesos, en `identity/infrastructure/event/KeycloakSyncListener.java`, con prueba de reintento si Keycloak no responde
+- [ ] T036 [US5] `removeUserPhone` en `identity/application/RemoveUserPhone.java` y `identity/infrastructure/web/UsersController.java` (FR-026); `identity/application/AccessChange.java` niega estas operaciones a quien no es Administrador hasta US6 y US7
+- [ ] T037 [US5] Páginas «Conecta tu celular» y «Escribe el código» en `infra/keycloak/themes/techstore/login/`, fieles a `web-acceso.html`, con teclado y contraste (agente `devops-agent`)
+- [ ] T038 [US5] Cuentas de ejemplo con celular conectado o por conectar en `infra/keycloak/crear-cuentas.ps1`, y prueba de navegador con códigos calculados (`CU-19-E33`, `CU-19-E34`) en `tests/e2e/test_cu19_ingreso.py`
+
+**Checkpoint**: Administración ya se puede abrir con seguridad.
+
+---
+
+## Phase 5: User Story 3 - Crear un usuario y darle sus perfiles (Priority: P1)
+
+**Goal**: Elena crea cuentas, entrega una contraseña temporal y decide dónde vale cada perfil.
+
+**Independent Test**: crear a Rocío, entrar con su contraseña temporal, cambiarla, agregarle un segundo perfil y quitárselo.
+
+### Tests for User Story 3 ⚠️
+
+- [ ] T039 [P] [US3] Pruebas de crear: datos válidos, usuario repetido aunque esté de baja, reintento sin duplicar y cada corte entre Keycloak y PostgreSQL (`CU19_E18`, `CU19_E21`, `CU19_E22`) en `test/identity/application/CreateUserIT.java`
+- [ ] T040 [P] [US3] Pruebas de la contraseña temporal: obliga a crear una propia, rechaza las reglas de FR-022, vence a las 24 horas y no aparece en registros (`CU19_E19`, `CU19_E20`) en `test/identity/application/TemporaryPasswordIT.java`
+- [ ] T041 [P] [US3] Pruebas de asignar: vista previa, varios perfiles y sucursales, quitar, perfil inactivo, dato corregido y versión (`CU19_E23`, `CU19_E24`, `CU19_E25`) en `test/identity/application/UserProfilesIT.java`
+- [ ] T042 [P] [US3] Pruebas de la lista: búsqueda, filtro, orden por atención y Keycloak caído (`CU19_E26`) en `test/identity/application/ListUsersIT.java`
+- [ ] T043 [P] [US3] Pruebas de contrato de las operaciones de usuarios en `test/identity/infrastructure/web/UsersContractTest.java`
+
+### Implementation for User Story 3
+
+- [ ] T044 [US3] Dominio de `UserAccount`, `Username`, `Assignment` y `TemporaryPassword` en `identity/domain/user/` según `data-model.md` `app_user.username`, `app_user.display_name`, `app_user.email`, `user_profile.branch_id` y `temporary_password.expires_at`, con el generador de R13
+- [ ] T045 [US3] `AccessLock` (R6): un cambio de accesos a la vez y contexto releído, en `identity/application/port/out/AccessLock.java` y dentro de `identity/application/AccessChange.java`
+- [ ] T046 [US3] `createUser` con el orden de research R12 (FR-015, FR-021) en `identity/application/CreateUser.java`, y el trabajo que vence contraseñas en `identity/infrastructure/scheduling/ExpireTemporaryPasswordsJob.java`
+- [ ] T047 [US3] `previewUserProfiles`, `replaceUserProfiles` y `updateUserData` en `identity/application/`, con motivo, `If-Match` y evento (FR-016, FR-017, FR-036)
+- [ ] T048 [US3] `listUsers` y `getUser` (estado con bloqueo, módulos, último ingreso; FR-019) en `identity/application/ListUsers.java` e `identity/application/GetUser.java`; `listProfiles` en `identity/application/ListProfiles.java`
+- [ ] T049 [US3] Comandos `--techstore.admin=crear` y `recuperar` en `identity/infrastructure/cli/AdminAccountCommand.java`, con su prueba en `test/identity/infrastructure/cli/AdminAccountCommandIT.java` y el procedimiento en `docs/operacion/recuperar-administrador.md` (research R18)
+- [ ] T050 [P] [US3] Página «Crea tu contraseña» en `infra/keycloak/themes/techstore/login/`, con las reglas que faltan a la vista (FR-021, FR-022)
+- [ ] T051 [P] [US3] Componentes `page-header`, `filter-bar`, `data-table`, `paginator`, `side-panel`, `form-field`, `dialog` (Angular CDK), `badge`, `switch`, `secret-box` y `action-button` en `web/libs/ui/`, con Storybook, pruebas y teclado (SC-008)
+- [ ] T052 [US3] Pantalla Usuarios: lista, ficha, crear, contraseña visible una vez, cambiar perfiles y corregir datos en `web/app/usuarios/` (skill `pantalla-crud`), con pruebas de cada error en su campo (FR-039)
+- [ ] T053 [US3] Prueba de navegador de crear a Rocío, su primer ingreso y sus perfiles (`CU-19-E18` a `CU-19-E26`, `CU-19-E35`) en `tests/e2e/test_cu19_usuarios.py`
+
+**Checkpoint**: una persona nueva trabaja sin ayuda de un técnico.
+
+---
+
+## Phase 6: User Story 2 - Crear y cambiar un perfil (Priority: P1)
+
+**Goal**: Elena arma perfiles por partes y ve el efecto antes de guardar.
+
+**Independent Test**: crear un perfil vacío y otro copiado, cambiarlos, revisar el resumen y comprobar el efecto en una persona que lo usa.
+
+### Tests for User Story 2 ⚠️
+
+- [ ] T054 [P] [US2] Pruebas de dominio: «Ver» con el resto, límites, nombre sin tildes ni mayúsculas, copia independiente y diferencias (`CU19_E9`, `CU19_E10`, `CU19_E11`, `CU19_E16`) en `test/identity/domain/profile/ProfileTest.java`
+- [ ] T055 [P] [US2] Pruebas de integración: los doce iniciales, resumen con personas y código, motivo, efecto en la solicitud siguiente, apagar y encender (`CU19_E8`, `CU19_E13`, `CU19_E14`, `CU19_E17`, `CU19_E37`) en `test/identity/application/ProfilesIT.java`
+- [ ] T056 [P] [US2] Pruebas de contrato de las operaciones de perfiles y del catálogo en `test/identity/infrastructure/web/ProfilesContractTest.java`
+
+### Implementation for User Story 2
+
+- [ ] T057 [US2] Dominio de `Profile`, `ProfileName`, `Limits` y `ProfileDiff` (FR-007, FR-008, FR-010) en `identity/domain/profile/` según `data-model.md` `profile.name`, `profile.status`, `profile_permission.permission_code` y `profile_limit.value`
+- [ ] T058 [US2] `createProfile`, `getProfile`, `updateProfile`, `previewProfileChange`, `deactivateProfile` y `activateProfile` (FR-011, FR-013, FR-036) en `identity/application/`, e `identity/infrastructure/web/ProfilesController.java`
+- [ ] T059 [US2] `getPermissionCatalog` en `identity/application/GetPermissionCatalog.java`
+- [ ] T060 [P] [US2] Componentes `level-picker`, `banner` y `tabs` en `web/libs/ui/`, con Storybook, pruebas y teclado
+- [ ] T061 [US2] Pantalla Perfiles y permisos: lista, crear, un módulo a la vez, límites, revisar cambios, descartar y apagar en `web/app/perfiles/`, con pruebas de componentes con todos los módulos del prototipo (`CU-19-E11` a `CU-19-E16`)
+- [ ] T062 [US2] Prueba de navegador con los módulos que existen (`CU-19-E8`, `CU-19-E9`, `CU-19-E11`, `CU-19-E14`, `CU-19-E15`, `CU-19-E17`) en `tests/e2e/test_cu19_perfiles.py`
+
+**Checkpoint**: la tienda reparte los permisos a su manera.
+
+---
+
+## Phase 7: User Story 4 - Evitar errores que dejan la tienda sin control (Priority: P1)
+
+**Goal**: siempre queda una Administradora, se avisan los riesgos y los cambios no se pisan.
+
+**Independent Test**: intentar cada caso desde la pantalla y enviando la solicitud directo al servidor.
+
+### Tests for User Story 4 ⚠️
+
+- [ ] T063 [P] [US4] Pruebas de `AdministratorPolicy` (`CU19_E27`, `CU19_E28`, `CU19_E29`) en `test/identity/domain/policy/AdministratorPolicyTest.java`
+- [ ] T064 [P] [US4] Pruebas de concurrencia: dos Administradoras que se quitan el perfil a la vez y dos guardados del mismo perfil (`CU19_E31`, FR-030) en `test/identity/application/ConcurrentAccessChangesIT.java`
+
+### Implementation for User Story 4
+
+- [ ] T065 [US4] `identity/domain/policy/AdministratorPolicy.java`, aplicada en asignar, dar de baja, editar y desactivar perfiles (RN-25, FR-027)
+- [ ] T066 [US4] Pares incompatibles declarados en el catálogo y devueltos por `previewProfileChange` (`CU19_E30`, FR-012) en `identity/domain/access/PermissionCatalog.java`
+- [ ] T067 [US4] Choque de versión en las dos pantallas, con quién, a qué hora y «Cargar esa versión», y avisos de riesgo, en `web/app/perfiles/` y `web/app/usuarios/`
+- [ ] T068 [US4] Prueba de navegador y de solicitudes directas (`CU-19-E27` a `CU-19-E32`) en `tests/e2e/test_cu19_perfiles.py`
+
+**Checkpoint**: ningún error de administración deja la tienda fuera del sistema.
+
+---
+
+## Phase 8: User Story 6 - Cuidar las cuentas: bloqueo, contraseña, sesiones y baja (Priority: P1)
+
+**Goal**: Elena ayuda a quien no puede entrar y corta el acceso de quien se va.
+
+**Independent Test**: bloquear una cuenta, desbloquearla, dar una contraseña temporal, cerrar sesiones, dar de baja y reactivar.
+
+### Tests for User Story 6 ⚠️
+
+- [ ] T069 [P] [US6] Pruebas del bloqueo con Keycloak real: 5 fallos, también de código, mismo mensaje con un usuario que no existe y desbloqueo (`CU19_E38`, `CU19_E39`) en `test/identity/infrastructure/keycloak/LockoutIT.java`
+- [ ] T070 [P] [US6] Pruebas de contraseña, sesiones en dos navegadores y app, baja y reactivación, con Keycloak caído incluido (`CU19_E40` a `CU19_E43`) en `test/identity/application/AccountCareIT.java`
+- [ ] T071 [P] [US6] Pruebas de `SensitiveAccountPolicy` y de las acciones sobre uno mismo (`CU19_E44`, FR-028, FR-029) en `test/identity/domain/policy/SensitiveAccountPolicyTest.java`
+
+### Implementation for User Story 6
+
+- [ ] T072 [US6] Hora del bloqueo, hora en que podrá entrar y desbloqueo en `identity/infrastructure/keycloak/KeycloakAccounts.java` (research R15, FR-023)
+- [ ] T073 [US6] `giveTemporaryPassword`, `unlockUser`, `closeUserSessions`, `deactivateUser` y `reactivateUser` en `identity/application/`, con el orden de research R11 (FR-020, FR-021, FR-023)
+- [ ] T074 [US6] `identity/domain/policy/SensitiveAccountPolicy.java` y `allowedActions` en la ficha; la puerta de T036 se abre aquí para usuarios
+- [ ] T075 [US6] Sesiones abiertas de la persona: `identity/api/OpenSessions.java`, implementada en `channels/webbff/MongoOpenSessions.java`, más las de la app desde Keycloak
+- [ ] T076 [P] [US6] Aviso «Espera 15 minutos» en la página de ingreso y la de código, igual exista o no la cuenta, en `infra/keycloak/themes/techstore/login/`
+- [ ] T077 [US6] Ficha completa: bloqueo, contraseña, cambió de celular, sesiones, baja y reactivar en `web/app/usuarios/`
+- [ ] T078 [US6] Prueba de navegador (`CU-19-E36`, `CU-19-E38` a `CU-19-E44`) en `tests/e2e/test_cu19_usuarios.py`; borrar `tools/usuarios/desactivar-usuario.ps1` y `tests/e2e/test_h1_desactivar_usuario.py`, que esta pantalla reemplaza
+
+**Checkpoint**: parte P1 completa; el sistema se puede usar con personas reales.
+
+---
+
+## Phase 9: User Story 7 - Designar a quien ayuda con los perfiles (Priority: P2)
+
+**Goal**: Ana administra los perfiles de Miraflores sin dar más de lo que tiene.
+
+**Independent Test**: designar a Ana, hacer cada cosa permitida y cada cosa prohibida, también directo al servidor, y retirarle el encargo.
+
+### Tests for User Story 7 ⚠️
+
+- [ ] T079 [P] [US7] Pruebas de `NoEscalationPolicy` con una tabla de casos, incluidos perfiles que se usan en otra sucursal (`CU19_E46`, `CU19_E47`, `CU19_E48`, `CU19_E50`, SC-004) en `test/identity/domain/policy/NoEscalationPolicyTest.java`
+- [ ] T080 [P] [US7] Pruebas de designar, aviso, lista recortada, retirar y baja de una persona designada (`CU19_E45`, `CU19_E49`, `CU19_E51`) en `test/identity/application/DelegationIT.java`
+
+### Implementation for User Story 7
+
+- [ ] T081 [US7] `identity/domain/policy/NoEscalationPolicy.java` y `Delegation` en `identity/domain/user/` según `data-model.md` `profile_delegation.permission_code` y `app_user.delegation_notice`; la puerta de T036 se retira (RN-28, FR-032, FR-033)
+- [ ] T082 [US7] `saveProfileDelegation`, `revokeProfileDelegation`, `listProfileDelegations` y `dismissDelegationNotice` en `identity/application/`, `identity/infrastructure/web/DelegationsController.java` e `identity/infrastructure/web/MyAuthorizationController.java` (FR-031, FR-035, FR-036)
+- [ ] T083 [US7] `blockedActions`, `grantablePermissions` y `grantableLimits` en las respuestas de perfiles, y los campos que no ve quien solo asigna en `identity/application/ListUsers.java` e `identity/application/GetUser.java` (FR-034)
+- [ ] T084 [US7] Designados, aviso al entrar, botones apagados con su razón y Usuarios recortado en `web/app/perfiles/`, `web/app/usuarios/` y `web/app/shell.ts`
+- [ ] T085 [US7] Prueba de navegador y de solicitudes directas (`CU-19-E45` a `CU-19-E51`) en `tests/e2e/test_cu19_perfiles.py`
+
+**Checkpoint**: otra persona ayuda sin poder excederse.
+
+---
+
+## Phase 10: User Story 8 - Comparar, probar y ver quién cambió qué (Priority: P2)
+
+**Goal**: decidir con más información y saber quién dio cada acceso.
+
+**Independent Test**: comparar dos perfiles con diferencias conocidas, abrir «Ver como este perfil» con cambios sin guardar y revisar el historial después de varios cambios.
+
+### Tests for User Story 8 ⚠️
+
+- [ ] T086 [P] [US8] Pruebas del historial: orden, antes y después, motivo, cambios del sistema y solo lo que la persona puede ver (`CU19_E54`, `CU19_E55`, SC-005) en `test/audit/application/ListHistoryIT.java`
+
+### Implementation for User Story 8
+
+- [ ] T087 [US8] `listProfileHistory` y `listUserHistory` en `audit/application/ListHistory.java` y `audit/infrastructure/web/HistoryController.java`, con la visibilidad de `IdentityApi`
+- [ ] T088 [P] [US8] Componente `history-panel` en `web/libs/ui/`, con Storybook y pruebas
+- [ ] T089 [US8] Comparar, «Ver como este perfil» e historiales en `web/app/perfiles/` y `web/app/usuarios/`, con pruebas `CU-19-E52` y `CU-19-E53` (FR-014)
+- [ ] T090 [US8] Prueba de navegador (`CU-19-E52` a `CU-19-E55`) en `tests/e2e/test_cu19_perfiles.py`
+
+**Checkpoint**: CU-19 completo.
+
+---
+
+## Phase 11: Polish & Cross-Cutting Concerns
+
+- [ ] T091 [P] Rendimiento con 300 personas y 50 perfiles (SC-006) y tiempo de armar el contexto (research R2) con `@Tag("perf")` en `test/identity/AccessPerformanceTest.java`
+- [ ] T092 [P] 50 cambios seguidos que rigen en 60 segundos o menos (SC-002) en `tests/e2e/test_cu19_usuarios.py`
+- [ ] T093 [P] Barrido de las 27 operaciones sin sesión, sin permiso y desde otra sucursal (SC-003, SC-004) en `test/channels/EveryOperationDeniedIT.java`
+- [ ] T094 [P] Teclado y contraste de todas las pantallas nuevas (SC-008, RNF-13) en `tests/e2e/`
+- [ ] T095 Recorrido de `quickstart.md` en staging, con la prueba de tiempo con personas (SC-001) y su resultado anotado en `specs/007-cu-19-usuarios-perfiles/quickstart.md`
+- [ ] T096 Documentos al día: `docs/02-diseno-sistema.md`, `docs/manual-comandos.md`, `tests/README.md`, `CHANGELOG.md` y `docs/indice-spec.md`
+
+---
+
+## Dependencies & Execution Order
+
+- **Setup** → **Foundational** → US1 → US5 → US3 → US2 → US4 → US6 → US7 → US8 → **Polish**. Las tareas T091 a T094 se pueden adelantar con la historia que las hace posibles.
+- US1 solo necesita la base. US5 necesita US1 (el contexto). US3 necesita US5 (cliente de Keycloak y corte de sesiones). US2 necesita los componentes de US3. US4 cierra reglas de US2 y US3. US6 necesita US3. US7 necesita US2 y US6. US8 necesita US2 y US3.
+- Dentro de cada historia: pruebas que fallan → dominio → casos de uso → controladores → web → navegador. Entre repositorios: primero la base en `main`, después `techstore-web` con el contrato copiado.
+
+## Parallel Example: User Story 3
+
+```text
+Juntas, antes de implementar: T039, T040, T041, T042 y T043 (archivos de prueba distintos).
+Después, en paralelo: T050 (página de Keycloak) y T051 (componentes de ui), mientras avanza T044 → T048.
+```
+
+Límite del proyecto: dos historias y dos suites con base de datos a la vez.
+
+## Implementation Strategy
+
+1. **MVP**: Setup, Foundational y US1. Con perfiles cargados por datos de ejemplo, cada persona ve solo lo suyo.
+2. **Parte P1**: US5, US3, US2, US4 y US6. Con esto el Administrador trabaja solo y las cuentas están protegidas.
+3. **Parte P2**: US7 y US8. Si el Sprint 3 no alcanza, pasan al Sprint 4 sin bloquear el catálogo.
+4. Cada parte se demuestra en staging antes de empezar la siguiente.
