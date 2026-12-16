@@ -39,4 +39,6 @@ Spotless, Checkstyle, SpotBugs, ArchUnit (`LayerRulesTest`, `ModuleOrderTest`, `
 ## Antes de terminar
 Las pruebas con Testcontainers usan Docker en WSL2: antes ejecuta `tools/docker-wsl/docker-wsl.ps1 iniciar` y sigue `D:\claude-kit\ORQUESTACION.md`, sección "Docker 6. Reglas para los agentes".
 
+GitHub Actions repite esto en cada PR y además construye la imagen (`Dockerfile`, `infra/README.md`).
+
 `./gradlew check` (o `gradlew.bat check` en Windows) en verde: incluye las pruebas, la verificación de módulos y las puertas de calidad.

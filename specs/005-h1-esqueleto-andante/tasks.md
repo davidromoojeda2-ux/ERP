@@ -216,8 +216,8 @@ H1-18 no espera a US1: empieza al cerrar H1-04.
 
 ### H1-18 Verificaciones de la base (base, `devops-agent`)
 
-- [ ] T073 [US4] Verificación de cada PR con un único resultado `verificar`: `gradlew check` con las pruebas de arquitectura y las puertas de RNF-24, lint y ejemplos del contrato, índice de documentos, dependencias vulnerables y búsqueda de secretos, en `.github/workflows/verificar.yml`; permisos mínimos y acciones fijadas por SHA
-- [ ] T074 [P] [US4] Imagen del servidor sin usuario root y con `/health` en `backend/Dockerfile`
+- [X] T073 [US4] Verificación de cada PR con un único resultado `verificar`: `gradlew check` con las pruebas de arquitectura y las puertas de RNF-24, lint y ejemplos del contrato, índice de documentos, dependencias vulnerables y búsqueda de secretos, en `.github/workflows/verificar.yml`; permisos mínimos y acciones fijadas por SHA
+- [X] T074 [P] [US4] Imagen del servidor sin usuario root y con `/health` en `backend/Dockerfile`
 
 ### H1-19 Verificaciones de web y app (web y app, `devops-agent`)
 
