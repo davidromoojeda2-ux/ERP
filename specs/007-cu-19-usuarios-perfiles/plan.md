@@ -1,6 +1,6 @@
 # Implementation Plan: Usuarios, perfiles y permisos (CU-19, Sprint 3)
 
-**Branch**: `feat/cu-19-plan` (este plan); una rama `feat/cu-19-<parte>` por PR | **Date**: 2026-12-16 | **Spec**: [spec.md](spec.md)
+**Branch**: `feat/cu-19-plan` (este plan); una rama `feat/cu-19-<parte>` por PR | **Date**: 2026-12-16 | **Spec**: [spec.md](spec.md) | **Aprobado**: 2026-12-16 por la persona responsable del proyecto
 
 **Input**: Feature specification from `specs/007-cu-19-usuarios-perfiles/spec.md` (aprobada el 2026-12-16 con los prototipos `web-perfiles.html`, `web-usuarios.html` y `web-acceso.html`)
 

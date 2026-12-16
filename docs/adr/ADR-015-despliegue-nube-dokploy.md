@@ -158,7 +158,7 @@ Por decisión del negocio del 3 de diciembre de 2026, **MongoDB alojado en el VP
 - **Qué guarda:**
   - Las sesiones del BFF web, con Spring Session sobre la extensión `mongodb/mongo-spring-session`, mantenida por MongoDB.
   - Los contadores del límite de peticiones si se hacen en la aplicación.
-- **Sin caché de permisos** (precisión del 2026-12-16, por aprobar con el plan de CU-19): se leen de PostgreSQL en cada solicitud (ADR-014). Si una medición obliga a volver a ella, un índice TTL no basta: borra con 60 s o más de retraso, así que cada documento llevaría `expiresAt` y la versión del perfil, comprobados al leer.
+- **Sin caché de permisos** (precisión aprobada el 2026-12-16 con el plan de CU-19): se leen de PostgreSQL en cada solicitud (ADR-014). Si una medición obliga a volver a ella, un índice TTL no basta: borra con 60 s o más de retraso, así que cada documento llevaría `expiresAt` y la versión del perfil, comprobados al leer.
 - **Despliegue:** contenedor MongoDB gestionado por Dokploy en el VPS de producción y otro en staging. Escucha solo en la red interna de Docker, sin puerto publicado. Tiene autenticación SCRAM, un usuario por aplicación con el mínimo privilegio y TLS cuando cruce nodos. Los respaldos programados de Dokploy van a S3.
 - **Alta disponibilidad:**
   - Fase 1: una sola instancia.
