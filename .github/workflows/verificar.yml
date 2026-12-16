@@ -102,7 +102,14 @@ jobs:
         shell: bash
         run: |
           if [ -e .gitleaksignore ]; then echo "::error::.gitleaksignore no se permite: oculta secretos"; exit 1; fi
-          printf '[extend]\nuseDefault = true\n' > "$RUNNER_TEMP/gitleaks.toml"
+          cat > "$RUNNER_TEMP/gitleaks.toml" <<'FIN'
+          [extend]
+          useDefault = true
+          # «Keycloak: `infra/keycloak/`» es una carpeta, no una clave
+          [[allowlists]]
+          targetRules = ["generic-api-key"]
+          regexes = ['^infra/keycloak/[a-z./-]*$']
+          FIN
           docker run --rm -v "$PWD:/repo:ro" -v "$RUNNER_TEMP/gitleaks.toml:/gitleaks.toml:ro" "$GITLEAKS" git \
             --config /gitleaks.toml --ignore-gitleaks-allow --redact --verbose --no-banner --no-color \
             --log-opts="-m --text HEAD" /repo 2>&1 | tee "$RUNNER_TEMP/gitleaks.txt"
