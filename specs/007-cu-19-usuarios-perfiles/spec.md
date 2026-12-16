@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: Pendiente de aprobación. Los prototipos que usa están aprobados desde el 2026-12-15.
+**Status**: Aprobada por la persona responsable del proyecto el 2026-12-16, con los ocho supuestos de Assumptions. Los prototipos que usa están aprobados desde el 2026-12-15.
 
 **Input**: User description: "Usuarios, perfiles y permisos (CU-19, Sprint 3), según los prototipos aprobados web-usuarios.html, web-perfiles.html y las vistas de web-acceso.html que hacen falta para entrar con ellos."
 
@@ -297,11 +297,11 @@ Antes de decidir, Elena compara dos perfiles y mira el sistema como lo vería es
 
 ## Assumptions
 
-Por confirmar al aprobar esta especificación:
+Confirmado al aprobar esta especificación (2026-12-16):
 
 1. **Alcance en dos partes.** Aquí va lo que el Administrador hace con personas y perfiles, y el código del celular, porque sin él Administración quedaría protegida solo con contraseña. Registrar equipos (RF-SEC-07), Mi cuenta (RF-SEC-21), recuperar la contraseña por correo y recordar el equipo 7 días van en la especificación siguiente, también del Sprint 3.
 2. **Los módulos aparecen cuando se construyen** (FR-009). Al terminar esta parte, la pantalla de perfiles mostrará pocos módulos, sobre todo los de Administración; Catálogo llega en el Sprint 4 y así sucesivamente. El prototipo los muestra todos.
-3. **Motivo** (FR-036): obligatorio cuando el cambio afecta a alguien que ya trabaja con ese acceso. Crear y reactivar no lo piden, como en los prototipos. RF-SEC-17 lo pide para todo cambio; al aprobar se precisa ahí.
+3. **Motivo** (FR-036): obligatorio cuando el cambio afecta a alguien que ya trabaja con ese acceso. Crear y reactivar no lo piden, como en los prototipos. RF-SEC-17 quedó precisado así en `docs/01` v1.7.15.
 4. **Solo el Administrador maneja las cuentas con accesos delicados** (FR-028). No estaba escrito: sin esta regla, quien puede dar contraseñas entraría con la cuenta de la Administradora.
 5. **Personas designadas** (FR-033 y FR-034): solo cambian perfiles que no usa otra sucursal, y entran a Usuarios únicamente para asignar. Sin lo primero, Ana cambiaría permisos en San Isidro; sin lo segundo, no tendría dónde asignar.
 6. **Corregir nombre y correo** (FR-016): los prototipos no tienen esa pantalla y un correo mal escrito enviaría la recuperación a otra persona.
@@ -319,7 +319,7 @@ Ajustes de los prototipos antes de construir esas pantallas:
 Dependencias y cambios en lo ya construido:
 
 - El ingreso, la sesión de 30 minutos y la página de ingreso existen desde H1.
-- Con esta parte, quien no tiene perfil ve «Aún no tienes perfil» en lugar del aviso de sucursal de H1-E6, y las sucursales salen de los perfiles (FR-005). Al aprobar, se anota en la especificación 005.
+- Con esta parte, quien no tiene perfil ve «Aún no tienes perfil» en lugar del aviso de sucursal de H1-E6, y las sucursales salen de los perfiles (FR-005). Está anotado en la especificación 005.
 - El sistema empieza con una Administradora creada en la instalación, con contraseña temporal; conecta su celular en el primer ingreso.
 - Fijar los límites se hace aquí; aplicarlos en ventas y compras llega con esos módulos (Sprints 7 y 9).
 - El plan divide el trabajo en un PR por historia de usuario.

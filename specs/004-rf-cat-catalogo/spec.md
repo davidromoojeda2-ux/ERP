@@ -314,7 +314,7 @@ Confirmado al aprobar esta especificación (2026-12-07):
 
 Dependencias:
 
-- Usuarios, perfiles y permisos existen desde el Sprint 3 (CU-08, CU-19). Sus prototipos todavía esperan aprobación.
+- Usuarios, perfiles y permisos existen desde el Sprint 3 (CU-08, CU-19). Su especificación es la 007, aprobada el 2026-12-16.
 - El catálogo es uno para toda la empresa: productos, precios y garantías no cambian por sucursal.
 - El inventario guardará stock, unidades y mínimos por variante. `docs/02` §2.4 hoy dice «producto»; el plan de esta historia lo precisa.
 - Antes de que exista inventario, ningún producto tiene movimientos y la confirmación de desactivar no muestra unidades. Las pruebas con ventas llegan con el Sprint 9.

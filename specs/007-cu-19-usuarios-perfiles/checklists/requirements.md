@@ -32,4 +32,5 @@
 ## Notes
 
 - Los permisos `recurso:acción` se nombran porque son una decisión del proyecto (ADR-014), no un detalle de implementación.
-- Los ocho supuestos del inicio de la sección Assumptions esperan la aprobación de una persona. `/speckit-plan` no empieza antes.
+- Los ocho supuestos del inicio de la sección Assumptions quedaron confirmados al aprobar.
+- Aprobada por la persona responsable del proyecto el 2026-12-16; sigue `/speckit-plan`.
