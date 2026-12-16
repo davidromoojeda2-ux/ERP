@@ -35,11 +35,15 @@ def pedir(url, datos=None, token=None):
         return e.code, json.loads(e.read())
 
 
-def usuarios(k):
+def clave_admin(k):
     _, admin = pedir(f"{k.url}/realms/master/protocol/openid-connect/token", {
         "grant_type": "password", "client_id": "admin-cli", "username": "admin",
         "password": k.entorno.valores()["TECHSTORE_KEYCLOAK_ADMIN_PASSWORD"]})
-    _, lista = pedir(f"{k.url}/admin/realms/techstore/users", token=admin["access_token"])
+    return admin["access_token"]
+
+
+def usuarios(k):
+    _, lista = pedir(f"{k.url}/admin/realms/techstore/users", token=clave_admin(k))
     return {u["username"]: (u["id"], u["enabled"]) for u in lista}
 
 
