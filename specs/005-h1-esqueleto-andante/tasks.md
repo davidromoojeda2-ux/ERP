@@ -190,9 +190,9 @@ Necesita aprobadas las vistas de ingreso de `prototipos-v2/app/app-acceso.html`.
 
 Necesita aprobadas las vistas `sesion-vencida`, `cuenta-sin-acceso` e `ingreso-caido` de `prototipos-v2/web/web-acceso.html`.
 
-- [ ] T065 [P] [US3] Pruebas de navegador `H1-E16`, cuenta sin acceso (desactivada y sin fila en el ERP) y servicio de ingreso caído en `tests/e2e/test_h1_avisos_sesion.py`
-- [ ] T066 [US3] Páginas de sesión vencida y cuenta sin acceso, ambas con salida a ingresar con otra cuenta, en `erp-admin/sesion/pages/`, y su enlace con `SESSION_EXPIRED` y `NO_ACCESS` en `web/libs/auth/`
-- [ ] T067 [US3] Página `/ingreso` con la vista `ingreso-caido` para el servicio de ingreso caído, con «Reintentar», en `erp-admin/ingreso/pages/ingreso.page.ts`
+- [X] T065 [P] [US3] Pruebas de navegador `H1-E16`, cuenta sin acceso (desactivada y sin fila en el ERP) y servicio de ingreso caído en `tests/e2e/test_h1_avisos_sesion.py`
+- [X] T066 [US3] Páginas de sesión vencida y cuenta sin acceso, ambas con salida a ingresar con otra cuenta, en `erp-admin/sesion/pages/`, y su enlace con `SESSION_EXPIRED` y `NO_ACCESS` en `web/libs/auth/`
+- [X] T067 [US3] Página `/ingreso` con la vista `ingreso-caido` para el servicio de ingreso caído, con «Reintentar», en `erp-admin/ingreso/pages/ingreso.page.ts`
 
 ### H1-16 Cierre de sesión en la app (app, `android-implementer`)
 

@@ -90,7 +90,7 @@ Formato: decisión, por qué y alternativas. Versiones consultadas el 2026-12-08
 
 ## R16. Servicio de ingreso caído
 - **Decisión:** antes de enviar a la persona a Keycloak, el BFF comprueba que responde, con un tiempo de espera corto. Si no, vuelve a `/ingreso`, que lo dice y ofrece «Reintentar». La app lo detecta al leer la configuración de Keycloak.
-- **Códigos:** la web recibe `/ingreso?error=LOGIN_UNAVAILABLE` si Keycloak no responde y `/ingreso?error=LOGIN_FAILED` si el ingreso falla o se cancela.
+- **Códigos:** la web recibe `/ingreso?error=LOGIN_UNAVAILABLE` si Keycloak no responde y `/ingreso?error=LOGIN_FAILED` si el ingreso falla o se cancela. La sesión vencida se explica en `/sesion/vencida` y la cuenta sin acceso en `/sesion/sin-acceso` (H1-11).
 - **Por qué:** la spec pide que la pantalla lo diga. Sin esto, la persona ve un error del navegador o de Traefik.
 
 ## R17. Fuera de H1
