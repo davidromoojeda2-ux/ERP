@@ -42,7 +42,7 @@ def del_proyecto(proyecto):
 def borrar_proyecto(proyecto, check=True):
     contenedores, volumenes = del_proyecto(proyecto)
     if contenedores:
-        docker("rm", "-f", *contenedores, check=check)
+        docker("rm", "-f", "-v", *contenedores, check=check)
     if volumenes:
         docker("volume", "rm", *volumenes, check=check)
     for red in docker("network", "ls", "-q", "--filter", f"label=com.docker.compose.project={proyecto}").split():

@@ -34,6 +34,8 @@ jobs:
       # Sin caché: compila desde cero y detecta lo que falte en el repositorio
       - name: Pruebas, arquitectura y puertas de calidad
         working-directory: backend
+        # Menor que el del trabajo: un paso vencido cuenta como falla y avisa; un trabajo vencido, como cancelado
+        timeout-minutes: 20
         run: ./gradlew --no-daemon --continue check bootJar
       - name: Guardar los informes de la falla
         if: failure()
@@ -49,8 +51,10 @@ jobs:
       - name: Vulnerabilidades de la imagen y de las librerías del servidor
         run: |
           docker build --quiet --tag techstore-backend:verificar backend
-          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY" image \
-            --scanners vuln --severity HIGH,CRITICAL --exit-code 1 techstore-backend:verificar
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+            -v "$PWD/.github/trivyignore.yaml:/trivyignore.yaml:ro" "$TRIVY" image \
+            --scanners vuln --severity HIGH,CRITICAL --ignorefile /trivyignore.yaml --show-suppressed \
+            --exit-code 1 techstore-backend:verificar
 
   contrato:
     runs-on: ubuntu-24.04
@@ -134,5 +138,5 @@ jobs:
           fi
           jq -n --argjson r "$RESULTADOS" '{text: (":x: *\(env.GITHUB_REPOSITORY)*: falló la verificación de `\(env.RAMA)` ("
             + ([$r | to_entries[] | select(.value.result == "failure") | .key] | join(", "))
-            + "), intento \(env.GITHUB_RUN_ATTEMPT). Máximo dos intentos; después decide una persona.\n\(env.ENLACE)")}' |
+            + "). Máximo dos intentos; después decide una persona.\n\(env.ENLACE)")}' |
             curl --silent --show-error --fail --max-time 10 -H 'Content-Type: application/json' --data @- "$WEBHOOK"
