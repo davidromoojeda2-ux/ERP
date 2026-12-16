@@ -1,0 +1,84 @@
+/* Página de ingreso de TechStore. Medidas de prototipos-v2/web/web-acceso.html y, en el celular, de app/app-acceso.html.
+   Keycloak no puede usar los tokens de la web: si cambian en docs/04, cámbialos también aquí. En rem para respetar el zoom. */
+@font-face { font-family: Barlow; font-weight: 400; font-display: swap; src: url('../fonts/barlow-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: Barlow; font-weight: 500; font-display: swap; src: url('../fonts/barlow-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: Barlow; font-weight: 600; font-display: swap; src: url('../fonts/barlow-latin-600-normal.woff2') format('woff2'); }
+
+:root {
+  --mascara: #1e4d3b;
+  --mascara-profunda: #123328;
+  --mascara-suave: #dcebe2;
+  --pista: #b9cec4;
+  --antiestatica: #e9edea;
+  --papel: #fff;
+  --contorno: #77837d;
+  --tinta: #1a2421;
+  --tinta-suave: #55605b;
+  --falla: #b83a2b;
+  --falla-suave: #f5deda;
+  --cobalto: #2d5ba6;
+  --cobalto-suave: #dfe7f4;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { display: flex; gap: 1.25rem; min-height: 100vh; padding: 1.25rem; background: var(--antiestatica); color: var(--tinta); font: 400 1.1875rem/1.4 Barlow, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; }
+
+/* El dibujo se ancla a la derecha: la pista clara siempre llega al borde del formulario */
+.placa { position: relative; flex: none; width: min(580px, 40vw); overflow: hidden; border-radius: 32px; background: var(--mascara); color: var(--papel); }
+.placa svg { position: absolute; right: -20px; top: 50%; translate: 0 -50%; width: auto; height: min(900px, 100% + 40px); }
+.placa b { position: absolute; z-index: 1; left: 2.75rem; top: 2.5rem; font-size: 3.75rem; font-weight: 600; line-height: 1; }
+.placa p { position: absolute; left: 2.75rem; right: 1rem; bottom: 2.25rem; font-size: 1.125rem; color: var(--pista); }
+.pista { fill: none; stroke: var(--pista); stroke-width: 3; opacity: .38; }
+.equipo { fill: var(--mascara); stroke: var(--papel); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.memoria { fill: none; stroke: var(--papel); stroke-width: 2.5; }
+.dato { fill: var(--papel); }
+.viva { fill: none; stroke: var(--mascara-suave); stroke-width: 5; }
+
+.paso { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.25rem; padding: 2.5rem; border-radius: 32px; background: var(--papel); }
+.paso > * { width: 100%; max-width: 480px; }
+.marca { display: none; }
+h1 { font-size: 2.75rem; font-weight: 600; line-height: 1.1; text-wrap: balance; }
+.paso > p:not(.marca, .aviso), #kc-error-message, #kc-info-message { margin-top: -.5rem; color: var(--tinta-suave); }
+form { display: flex; flex-direction: column; align-items: stretch; gap: 1.25rem; }
+
+.campo { display: flex; flex-direction: column; gap: .375rem; font-size: 1rem; font-weight: 500; color: var(--tinta-suave); }
+.campo input { width: 100%; padding: .9375rem 1.125rem; border: 1.5px solid var(--contorno); border-radius: 18px; background: var(--papel); font-size: 1.1875rem; font-weight: 400; color: var(--tinta); }
+.campo input[readonly] { border-color: transparent; background: var(--antiestatica); }
+.campo input[aria-invalid="true"] { border-color: var(--falla); }
+
+/* Interruptor: a la derecha y verde, encendido */
+.opcion { display: flex; align-items: center; gap: .75rem; align-self: flex-start; min-height: 2rem; font-size: 1.0625rem; cursor: pointer; }
+.opcion input { appearance: none; position: relative; flex: none; width: 54px; height: 32px; border: 2px solid var(--contorno); border-radius: 999px; background: var(--papel); cursor: pointer; }
+.opcion input::before { content: ''; position: absolute; left: 4px; top: 4px; width: 20px; height: 20px; border-radius: 50%; background: var(--contorno); }
+.opcion input:checked { border-color: var(--mascara); background: var(--mascara); }
+.opcion input:checked::before { transform: translateX(22px); background: var(--papel); }
+
+.boton { display: flex; align-items: center; justify-content: center; min-height: 3.5rem; padding: 1rem 1.375rem; border: 0; border-radius: 999px; background: var(--mascara); color: var(--papel); font-weight: 600; line-height: 1.2; text-decoration: none; cursor: pointer; }
+.boton:active { background: var(--mascara-profunda); }
+.boton:disabled { opacity: .45; cursor: default; }
+.enlace, #kc-error-message a, #kc-info-message a { align-self: flex-start; font-size: 1.0625rem; font-weight: 600; color: var(--mascara); text-underline-offset: 3px; }
+
+.aviso { padding: .75rem 1.125rem; border-radius: 20px; font-size: 1.0625rem; }
+/* En tinta: el rojo sobre su fondo suave queda en 4,4:1 y RNF-13 pide 4,5:1 */
+.aviso--falla { background: var(--falla-suave); }
+.aviso--info { background: var(--cobalto-suave); color: var(--cobalto); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .opcion input::before { transition: transform .12s ease-out; }
+  [data-page-id="login-login"] .viva { stroke-dasharray: 1; animation: pista .5s ease-in-out backwards; }
+  @keyframes pista { from { stroke-dashoffset: 1; } }
+}
+
+/* Celular, también desde la app: solo el formulario */
+@media (max-width: 899px) {
+  body { padding: 0; background: var(--papel); }
+  .placa { display: none; }
+  .paso { justify-content: flex-start; padding: 2rem 1.625rem 1.625rem; border-radius: 0; }
+  .marca { display: block; font-size: 1.625rem; font-weight: 600; line-height: 1; color: var(--mascara); }
+  h1 { margin-top: .75rem; font-size: 2.375rem; line-height: 1.12; }
+  .campo { font-size: 1.125rem; }
+  .campo input, .boton { font-size: 1.25rem; }
+  .opcion, .enlace { font-size: 1.125rem; }
+}

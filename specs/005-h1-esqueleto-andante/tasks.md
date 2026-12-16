@@ -135,8 +135,8 @@ description: "Tareas del esqueleto andante (H1, Sprints 1 y 2)"
 
 Necesita aprobadas las vistas de ingreso. No bloquea el MVP: mientras tanto se usa la página estándar en español.
 
-- [ ] T048 [US1] Tema de Keycloak con los tokens v2 y la vista aprobada de `prototipos-v2/web/web-acceso.html`, sin «Olvidé mi contraseña», en `infra/keycloak/themes/techstore/`
-- [ ] T049 [US1] Prueba de navegador de la página: mismo mensaje en ambos errores (`H1-E3`), teclado, contraste y ancho de teléfono, en `tests/e2e/test_h1_pagina_ingreso.py`
+- [X] T048 [US1] Tema de Keycloak con los tokens v2 y la vista aprobada de `prototipos-v2/web/web-acceso.html`, sin «Olvidé mi contraseña», en `infra/keycloak/themes/techstore/`
+- [X] T049 [US1] Prueba de navegador de la página: mismo mensaje en ambos errores (`H1-E3`), teclado, contraste y ancho de teléfono, en `tests/e2e/test_h1_pagina_ingreso.py`
 
 **Checkpoint**: MVP. Ana y Luis ingresan en la web local y ven solo lo suyo.
 
@@ -234,7 +234,7 @@ Necesita GitHub Pro o Team y la cuenta aparte para los PR de agentes.
 Necesita el VPS asegurado y el dominio.
 
 - [ ] T080 [US4] Medir la memoria del VPS con sus servicios actuales y estimar la de staging en `infra/README.md`; si no alcanza, detenerse y avisar para ampliarlo (research R14)
-- [ ] T081 [US4] PostgreSQL, MongoDB y Keycloak de staging, sin puertos públicos salvo Keycloak por Traefik, secretos en Dokploy y cuentas ficticias creadas con `infra/keycloak/crear-cuentas.ps1`, límite por IP en `/oauth2/**` y `/login/oauth2/**`, registro de Traefik sin los parámetros de la dirección, en `infra/dokploy/servicios.yml`
+- [ ] T081 [US4] PostgreSQL, MongoDB y Keycloak de staging, sin puertos públicos salvo Keycloak por Traefik, secretos en Dokploy y cuentas ficticias creadas con `infra/keycloak/crear-cuentas.ps1`, la página de ingreso de `infra/keycloak/themes/techstore` dentro de la imagen de Keycloak y comprobada en staging, porque si falta Keycloak muestra la suya sin avisar, límite por IP en `/oauth2/**` y `/login/oauth2/**`, registro de Traefik sin los parámetros de la dirección, en `infra/dokploy/servicios.yml`
 - [ ] T082 [US4] Rutas de research R4, HTTPS, límite de peticiones y WAF en solo detección (ADR-018) en `infra/dokploy/traefik/`; la consola de administración de Keycloak solo por Tailscale
 - [ ] T083 [US4] Registros sin datos personales: Traefik sin parámetros de la dirección ni cabeceras, WAF sin cuerpos y Keycloak sin usuarios en sus eventos de consola, en `infra/dokploy/traefik/` e `infra/keycloak/realm-techstore.json`
 

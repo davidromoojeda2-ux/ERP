@@ -6,10 +6,8 @@ import time
 import pytest
 from playwright.sync_api import expect
 
-from conftest import RAIZ, escribir, mensaje_de_rechazo
+from conftest import AXE, RAIZ, REGLAS_AXE, escribir, mensaje_de_rechazo
 
-AXE = RAIZ / "web" / "node_modules" / "axe-core" / "axe.min.js"
-REGLAS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]
 TEXTOS = json.loads((RAIZ / "web/projects/erp-admin/src/i18n/es-PE.json").read_text(encoding="utf-8"))
 CAPTURAS = RAIZ / "test-results" / "h1-10"
 PERSONAS = ("Ana Torres", "Luis Rojas", "Rocío Salinas", "Miraflores", "San Isidro", "Surco")
@@ -42,7 +40,7 @@ def revisar_accesibilidad(erp, nombre):
     erp.add_script_tag(path=str(AXE))
     for ancho, alto in ((1440, 900), (320, 640)):
         erp.set_viewport_size({"width": ancho, "height": alto})
-        faltas = erp.evaluate("reglas => axe.run({ runOnly: reglas })", REGLAS)["violations"]
+        faltas = erp.evaluate("reglas => axe.run({ runOnly: reglas })", REGLAS_AXE)["violations"]
         assert not [(f["id"], [n["target"] for n in f["nodes"]]) for f in faltas]
         assert not erp.evaluate("document.documentElement.scrollWidth > innerWidth")
         CAPTURAS.mkdir(parents=True, exist_ok=True)

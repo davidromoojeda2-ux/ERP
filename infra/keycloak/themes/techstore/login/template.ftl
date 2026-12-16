@@ -1,0 +1,41 @@
+<#macro registrationLayout bodyClass="" displayInfo=false displayMessage=true displayRequiredFields=false>
+<!DOCTYPE html>
+<html lang="${lang}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>${title!}</title>
+    <link rel="icon" type="image/svg+xml" href="${url.resourcesPath}/img/favicon.svg">
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="${url.resourcesPath}/fonts/barlow-latin-600-normal.woff2">
+    <link rel="stylesheet" href="${url.resourcesPath}/css/ingreso.css">
+    <script type="module" src="${url.resourcesPath}/js/ingreso.js"></script>
+    <#-- De la plantilla base: avisa si el ingreso terminó o empezó de nuevo en otra pestaña -->
+    <script type="module">
+        <#outputformat "JavaScript">
+        import { startSessionPolling, checkAuthSession } from ${(url.resourcesPath + "/js/authChecker.js")?c};
+        startSessionPolling(${url.ssoLoginInOtherTabsUrl?c});
+        <#if authenticationSession??>
+        checkAuthSession(${authenticationSession.authSessionIdHash?c});
+        </#if>
+        </#outputformat>
+    </script>
+</head>
+<body data-page-id="login-${pageId}">
+    <#include "placa.ftl">
+    <main class="paso">
+        <p class="marca">${realm.displayName!}</p>
+        <h1 id="kc-page-title"><#nested "header"></h1>
+        <#if displayMessage && message?has_content && (message.type != 'warning' || !isAppInitiatedAction??)>
+            <@aviso tipo=message.type>${kcSanitize(message.summary)?no_esc}</@aviso>
+        </#if>
+        <#nested "form">
+        <#if displayInfo><#nested "info"></#if>
+    </main>
+</body>
+</html>
+</#macro>
+
+<#macro aviso tipo="error" id="">
+    <p class="aviso aviso--${(tipo == 'error')?then('falla', 'info')}" role="${(tipo == 'error')?then('alert', 'status')}"<#if id?has_content> id="${id}"</#if>><#nested></p>
+</#macro>

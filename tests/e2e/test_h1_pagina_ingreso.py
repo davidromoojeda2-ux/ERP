@@ -1,0 +1,189 @@
+"""H1-17: página de ingreso con la vista aprobada de prototipos-v2/web/web-acceso.html (specs/005, T049)."""
+import re
+import urllib.parse
+
+import pytest
+from playwright.sync_api import expect
+
+from conftest import AXE, RAIZ, REGLAS_AXE, escribir
+from test_h1_keycloak import WEB, direccion, escuchar_vuelta, esperar, ingresar
+
+CAPTURAS = RAIZ / "test-results" / "h1-17"
+TAMANOS = {"escritorio": (1440, 900), "laptop": (1024, 700), "celular": (412, 915), "angosto": (320, 640)}
+RECHAZO = "El usuario o la contraseña no coinciden."
+
+
+@pytest.fixture
+def ingreso(keycloak, pagina):
+    """La página limpia. Falla si el navegador anota un error o pide algo fuera de Keycloak."""
+    problemas = []
+    pagina.on("console", lambda m: problemas.append(m.text) if m.type == "error" else None)
+    pagina.on("pageerror", lambda e: problemas.append(str(e)))
+    pagina.on("requestfailed", lambda r: problemas.append(f"{r.url}: {r.failure}"))
+    pagina.on("request", lambda r: None if r.url.startswith((keycloak.url, "data:")) else problemas.append(r.url))
+    pagina.set_viewport_size({"width": 1440, "height": 900})
+    pagina.goto(direccion(keycloak, WEB))
+    yield pagina
+    assert not problemas
+
+
+def rechazar(pagina, usuario="nadie"):
+    escribir(pagina, usuario, "equivocada-123")
+    expect(pagina.get_by_role("alert")).to_be_visible()
+
+
+def revisar(pagina, nombre):
+    """Sin faltas de WCAG 2.2 AA, incluido el contraste, ni contenido que se salga (RNF-13)."""
+    pagina.evaluate("document.fonts.ready")
+    pagina.add_script_tag(path=str(AXE))
+    CAPTURAS.mkdir(parents=True, exist_ok=True)
+    for tamano, (ancho, alto) in TAMANOS.items():
+        pagina.set_viewport_size({"width": ancho, "height": alto})
+        pagina.screenshot(path=CAPTURAS / f"{nombre}-{tamano}.png", animations="disabled", full_page=True)
+        faltas = pagina.evaluate("reglas => axe.run({ runOnly: reglas })", REGLAS_AXE)["violations"]
+        assert not [(f["id"], [n["target"] for n in f["nodes"]]) for f in faltas], tamano
+        assert not pagina.evaluate("document.documentElement.scrollWidth > innerWidth"), tamano
+
+
+def test_vista_aprobada(ingreso):
+    expect(ingreso).to_have_title("Inicia sesión en TechStore")
+    expect(ingreso.get_by_role("heading", level=1)).to_have_text("Inicia sesión")
+    expect(ingreso.get_by_label("Usuario")).to_be_focused()
+    expect(ingreso.get_by_label("Contraseña", exact=True)).to_have_attribute("autocomplete", "current-password")
+    # Al mostrarla es un campo de texto: el navegador no debe corregirla ni aprenderla
+    expect(ingreso.locator("#password")).to_have_attribute("spellcheck", "false")
+    expect(ingreso.get_by_role("button", name="Iniciar sesión")).to_be_visible()
+    expect(ingreso.get_by_text("Nunca des tu contraseña ni tu código.")).to_be_visible()
+    # La recuperación llega en el Sprint 3
+    expect(ingreso.get_by_text("Olvidé")).to_have_count(0)
+    assert ingreso.evaluate("document.fonts.ready.then(() => document.fonts.check('600 16px Barlow'))")
+    assert ingreso.evaluate("[...document.fonts].some(f => f.family === 'Barlow' && f.status === 'loaded')")
+
+
+def test_H1_E3_mismo_aviso_en_ambos_errores(keycloak, ingreso):
+    avisos = []
+    for usuario in ("nadie", "rocio"):
+        ingreso.goto(direccion(keycloak, WEB))
+        expect(ingreso.get_by_role("alert")).to_have_count(0)
+        rechazar(ingreso, usuario)
+        avisos.append(ingreso.get_by_role("alert").inner_text())
+        for campo in ("Usuario", "Contraseña"):
+            expect(ingreso.get_by_label(campo, exact=True)).to_have_attribute("aria-invalid", "true")
+        expect(ingreso.get_by_label("Usuario")).to_have_value(usuario)
+        expect(ingreso.get_by_label("Contraseña", exact=True)).to_have_value("")
+    assert avisos == [RECHAZO, RECHAZO]
+
+
+def test_FR_002_una_contrasena_equivocada_no_revela_una_cuenta_desactivada(ingreso):
+    rechazar(ingreso, "pedro")
+    expect(ingreso.get_by_role("alert")).to_have_text(RECHAZO)
+
+
+def test_se_usa_solo_con_el_teclado(keycloak, ingreso):
+    vueltas = escuchar_vuelta(ingreso, WEB)
+    ingreso.keyboard.type("ana")
+    orden = []
+    for _ in range(3):
+        ingreso.keyboard.press("Tab")
+        orden.append(ingreso.evaluate("document.activeElement.id"))
+        assert ingreso.evaluate("getComputedStyle(document.activeElement).outlineStyle") == "solid"
+    assert orden == ["password", "mostrar", "kc-login"]
+    ingreso.focus("#password")
+    ingreso.evaluate("clave => document.activeElement.value = clave", keycloak.clave("ana"))
+    ingreso.keyboard.press("Enter")
+    assert esperar(ingreso, vueltas)["code"]
+
+
+def test_mostrar_contrasena(keycloak, ingreso):
+    clave, mostrar = ingreso.get_by_label("Contraseña", exact=True), ingreso.get_by_role("switch", name="Mostrar contraseña")
+    clave.fill("equivocada-123")
+    expect(clave).to_have_attribute("type", "password")
+    mostrar.check()
+    expect(clave).to_have_attribute("type", "text")
+    mostrar.uncheck()
+    expect(clave).to_have_attribute("type", "password")
+
+
+def test_la_contrasena_visible_se_oculta_al_enviar(ingreso):
+    """Como texto, el navegador la guardaría entre sus sugerencias."""
+    ingreso.get_by_role("switch", name="Mostrar contraseña").check()
+    ingreso.evaluate("""() => document.forms[0].addEventListener('submit', (e) => {
+        e.preventDefault(); document.body.dataset.tipo = document.getElementById('password').type; })""")
+    ingreso.click("#kc-login")
+    assert ingreso.evaluate("document.body.dataset.tipo") == "password"
+
+
+@pytest.mark.parametrize("vista", ["login", "login-error"])
+def test_RNF_13_contraste_y_tamanos(ingreso, vista):
+    if vista == "login-error":
+        rechazar(ingreso, "jramos")
+    revisar(ingreso, vista)
+
+
+def test_en_el_celular_queda_el_formulario(ingreso):
+    """La app abre esta misma página en el navegador del equipo (prototipo app-acceso.html)."""
+    expect(ingreso.locator(".placa")).to_be_visible()
+    ingreso.set_viewport_size({"width": 412, "height": 915})
+    expect(ingreso.locator(".placa")).to_be_hidden()
+    expect(ingreso.get_by_text("TechStore", exact=True).locator("visible=true")).to_have_count(1)
+    boton = ingreso.locator("#kc-login").bounding_box()
+    assert boton["height"] >= 48 and boton["width"] > 340
+    assert boton["y"] + boton["height"] < 915
+
+
+def test_quien_ya_ingreso_puede_entrar_con_otra_cuenta(keycloak, ingreso):
+    ingresar(keycloak, ingreso, WEB, "ana")
+    escuchar_vuelta(ingreso, WEB)
+    ingreso.goto(direccion(keycloak, WEB))
+    expect(ingreso.get_by_label("Usuario")).to_have_value("ana")
+    expect(ingreso.get_by_label("Contraseña", exact=True)).to_be_focused()
+    expect(ingreso.get_by_text("Escribe tu contraseña para seguir.")).to_be_visible()
+    revisar(ingreso, "otra-vez")
+    ingreso.get_by_role("link", name="Entrar con otra cuenta").click()
+    expect(ingreso.get_by_label("Usuario")).to_have_value("")
+
+
+def test_H1_E20_con_su_contrasena_la_cuenta_desactivada_lee_que_hacer(keycloak, ingreso):
+    """Solo quien sabe la contraseña lo lee: con otra, el aviso es el de siempre (FR-002)."""
+    escribir(ingreso, "pedro", keycloak.clave("pedro"))
+    expect(ingreso.get_by_role("alert")).to_have_text("Tu cuenta no tiene acceso. Pide al administrador que la active.")
+
+
+def test_al_volver_con_atras_la_contrasena_esta_oculta(keycloak, ingreso):
+    """Otra persona escribiría la suya a la vista de todos."""
+    ingreso.fill("#password", "inventada-123")
+    ingreso.get_by_role("switch", name="Mostrar contraseña").check()
+    ingreso.goto(f"{keycloak.url}/realms/techstore")
+    ingreso.go_back()
+    expect(ingreso.get_by_role("switch", name="Mostrar contraseña")).not_to_be_checked()
+    expect(ingreso.locator("#password")).to_have_attribute("type", "password")
+    expect(ingreso.locator("#password")).to_have_value("")
+
+
+def test_pagina_vencida(ingreso):
+    """Keycloak la muestra cuando el formulario ya no corresponde al paso en que va el ingreso."""
+    accion = ingreso.locator("#kc-form-login").get_attribute("action")
+    ingreso.goto(re.sub(r"execution=[^&]+", "execution=otro", accion))
+    expect(ingreso.get_by_role("heading", level=1)).to_have_text("Esta página venció")
+    revisar(ingreso, "vencida")
+    ingreso.get_by_role("link", name="Volver a entrar").click()
+    expect(ingreso.locator("#kc-login")).to_be_visible()
+
+
+def test_cierre_por_confirmar(keycloak, ingreso):
+    """Aparece si el cierre no lleva la credencial de la sesión (research R5, plan B)."""
+    ingresar(keycloak, ingreso, WEB, "ana")
+    salida = urllib.parse.urlencode({"client_id": WEB, "post_logout_redirect_uri": "http://localhost:4200/ingreso"})
+    escuchar_vuelta(ingreso, WEB)
+    ingreso.goto(f"{keycloak.url}/realms/techstore/protocol/openid-connect/logout?{salida}")
+    expect(ingreso.get_by_role("heading", level=1)).to_have_text("Cierra la sesión anterior")
+    expect(ingreso.get_by_role("button", name="Cerrar sesión")).to_be_visible()
+    revisar(ingreso, "cerrar")
+
+
+def test_direccion_no_permitida(keycloak, pagina):
+    pagina.goto(direccion(keycloak, WEB, redirect_uri="https://otro.example/"))
+    expect(pagina.get_by_role("heading", level=1)).to_have_text("No se pudo abrir esta página")
+    expect(pagina.locator("#kc-login")).to_have_count(0)
+    revisar(pagina, "error")
+    expect(pagina.get_by_text("redirect_uri")).to_have_count(0)

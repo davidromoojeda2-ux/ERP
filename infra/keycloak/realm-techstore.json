@@ -11,6 +11,7 @@
   "internationalizationEnabled": true,
   "supportedLocales": ["es"],
   "defaultLocale": "es",
+  "loginTheme": "techstore",
   "passwordPolicy": "length(8) and notContainsUsername(undefined) and maxAuthAge(0)",
   "bruteForceProtected": true,
   "failureFactor": 5,
