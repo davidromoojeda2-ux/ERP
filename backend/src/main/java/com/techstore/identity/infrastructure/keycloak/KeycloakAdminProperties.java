@@ -1,5 +1,6 @@
 package com.techstore.identity.infrastructure.keycloak;
 
+import com.techstore.shared.config.ServerSecret;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
@@ -10,12 +11,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @ConfigurationProperties("techstore.keycloak-admin")
 record KeycloakAdminProperties(String secret) {
 
-    private static final int MIN_LENGTH = 32;
-
     KeycloakAdminProperties {
-        if (secret == null || secret.strip().length() < MIN_LENGTH) {
-            throw new IllegalStateException("TECHSTORE_KEYCLOAK_ADMIN_SECRET falta o tiene menos de 32 caracteres");
-        }
+        ServerSecret.requireStrong("TECHSTORE_KEYCLOAK_ADMIN_SECRET", secret);
     }
 
     /** Sin el secreto, por si alguien lo escribe en un registro. */

@@ -2,7 +2,9 @@ package com.techstore;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 
+import com.techstore.shared.config.ServerSecret;
 import java.util.List;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -50,6 +52,24 @@ class ProfilesTest {
                     assertThat(context.getEnvironment().getProperty("techstore.keycloak-admin.secret"))
                             .isEqualTo("otra");
                 });
+    }
+
+    /** Como los enlaza Spring Boot: una variable que falta llega como su propio nombre entre llaves. */
+    @ParameterizedTest
+    @ValueSource(strings = {"local", "staging", "prod"})
+    void aMissingServerKeyIsNotTakenAsAKey(String name) {
+        profile(name).run(context -> {
+            for (String key :
+                    List.of("techstore.audit.key", "techstore.keycloak-admin.secret", "techstore.web.client-secret")) {
+                String bound = Binder.get(context.getEnvironment())
+                        .bind(key, Bindable.of(String.class))
+                        .get();
+                assertThatIllegalStateException()
+                        .as(key)
+                        .isThrownBy(() -> ServerSecret.requirePresent(key, bound))
+                        .withMessage("Falta " + key);
+            }
+        });
     }
 
     @ParameterizedTest
