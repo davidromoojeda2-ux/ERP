@@ -10,12 +10,12 @@ Infraestructura y operación de TechStore, según ADR-015: todo corre en la nube
 | `observability/` | OpenTelemetry, Prometheus, Grafana, Loki; paneles y alertas (`docs/02` §11) | S2 |
 | `backup/` | WAL-G o pgBackRest, PITR y runbook de restauración (RTO 4 h) | S2 |
 
-## Tareas futuras
-- [ ] **Simulacro: falla una actualización de Keycloak** ([guion](backup/simulacro-keycloak.md)). En staging, cuando haya respaldos automáticos y antes del Sprint 14 (RNF-07). No ejecutar todavía.
-
 ## Reglas
 - Las imágenes se construyen solo en GitHub Actions y se publican en `ghcr.io` con el SHA del commit y `vX.Y.Z`, nunca `latest`. Dokploy las descarga por digest; nunca construye.
 - Secretos con sops/age o el gestor del entorno. Nada de `.env` reales en el repositorio.
 - Imágenes mínimas, usuario no root, versiones fijadas.
 - CI/CD: máximo dos intentos; nunca se desactivan pruebas para que pase.
 - Antes de un PR: `docker compose config` válido y health checks en verde en local.
+
+## Tareas futuras
+- [ ] **Simulacro: falla una actualización de Keycloak** ([guion](backup/simulacro-keycloak.md)). En staging, cuando haya respaldos automáticos y antes del Sprint 14 (RNF-07). No ejecutar todavía.
