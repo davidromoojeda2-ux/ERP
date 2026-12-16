@@ -59,6 +59,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - Verificación de cada PR de la base en GitHub Actions (H1-18), con un solo resultado, `verificar`: pruebas y puertas de calidad del servidor, contrato, índice de documentos, vulnerabilidades altas y secretos en toda la historia. Imagen del servidor sin usuario root y con `/health`. Diseño v1.7.23.
 - Base del servidor para usuarios y perfiles (CU-19, T001 a T018): contrato 0.2.0 de la web con 27 operaciones y tres eventos, doce perfiles iniciales con sus límites, permisos declarados en el código que llegan solos a la base al arrancar, entrega asegurada de eventos y registro de cambios encadenado que se revisa cada noche. Todavía sin pantallas ni operaciones en marcha.
 - Accesos de cada persona en el servidor (CU-19, historia 1, T019 a T024): permisos y límites por sucursal leídos una vez por solicitud, `getMyAuthorization` para armar el menú y cada rechazo por falta de permiso en el registro de auditoría.
+- Menú de la web según los perfiles de cada persona (CU-19, historia 1, T025 a T027): páginas «Sin acceso» y «Aún no tienes perfil», botones por permiso y cambios que llegan en menos de un minuto sin volver a entrar. Mientras falten las pantallas de los módulos, el menú muestra solo Inicio.
 
 ### Cambiado
 - Skills obligatorias por agente: cada tarea abre las skills de su agente, también cuando se hace sin lanzarlo o se rehace, y la entrega dice cuáles se usaron (`CLAUDE.md`). `ux-designer` suma las skills de crítica, textos y accesibilidad.

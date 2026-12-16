@@ -98,9 +98,9 @@ description: "Tareas de usuarios, perfiles y permisos (CU-19, Sprint 3)"
 - [x] T022 [US1] `AuthorizationContext` y `BranchGrants` en `identity/api/`, `EffectiveAccess` en `identity/domain/access/` y su lectura una vez por solicitud en `identity/infrastructure/security/IdentityPermissionEvaluator.java`, con permiso por sucursal y en alguna sucursal (research R2, R3)
 - [x] T023 [US1] `getMyAuthorization` en `identity/application/GetMyAuthorization.java` y `identity/infrastructure/web/MyAuthorizationController.java`; `getMe` toma las sucursales de los perfiles en `identity/application/GetMyProfile.java`
 - [x] T024 [US1] Registrar cada 403 con `AuditApi.recordDenied` desde `channels/security/ProblemDetailHandler.java` (FR-037), con su prueba `CU19_E32` en `test/channels/security/DeniedAttemptsIT.java`
-- [ ] T025 [P] [US1] Librería de autorización: estado con el refresco de research R17, `permissionGuard` y `*hasPermission` en `web/libs/auth/src/lib/`, con pruebas de que un 403 no borra un formulario
-- [ ] T026 [US1] Menú por módulos en `web/app/shell.ts`, «Sin acceso» en `web/app/sin-acceso/` y «Aún no tienes perfil» con «Comprobar de nuevo» en `web/app/sesion/` (FR-002, FR-005), con pruebas `CU-19-E1`, `CU-19-E3` y `CU-19-E4`
-- [ ] T027 [US1] Prueba de navegador del menú, la dirección ajena y la persona sin perfil (`CU-19-E1`, `CU-19-E3`, `CU-19-E4`) en `tests/e2e/test_cu19_menu.py`
+- [x] T025 [P] [US1] Librería de autorización: estado con el refresco de research R17, `permissionGuard` y `*hasPermission` en `web/libs/auth/src/lib/`, con pruebas de que un 403 no borra un formulario
+- [x] T026 [US1] Menú por módulos en `web/app/shell.ts`, «Sin acceso» en `web/app/sin-acceso/` y «Aún no tienes perfil» con «Comprobar de nuevo» en `web/app/sesion/` (FR-002, FR-005), con pruebas `CU-19-E1`, `CU-19-E3` y `CU-19-E4`
+- [x] T027 [US1] Prueba de navegador del menú, la dirección ajena y la persona sin perfil (`CU-19-E1`, `CU-19-E3`, `CU-19-E4`) en `tests/e2e/test_cu19_menu.py`
 
 **Ajustes al construir el servidor** (2026-12-16):
 - T022: la lectura única va en `identity/infrastructure/security/RequestAccess.java`; el evaluador la usa, y los demás módulos por `identity.api.CurrentAuthorization`.
@@ -109,6 +109,12 @@ description: "Tareas de usuarios, perfiles y permisos (CU-19, Sprint 3)"
 - T024: lo arma `channels/security/DeniedAttempts.java`. La acción es el permiso que faltó o, si lo impidió una regla, la operación del contrato. El equipo sale de una lista cerrada, no del texto que envía el navegador.
 - T024: un token CSRF equivocado también responde 403, pero no se registra: no es falta de permiso (FR-037). La descripción del 403 en el contrato dice lo contrario y se corrige con el próximo cambio de `admin-api.yaml`.
 - Pruebas con módulos de ejemplo (`CatalogData`): todavía no hay ninguno construido.
+
+**Ajustes al construir la web** (2026-12-16):
+- T025: va en `web/libs/auth/src/` (`access.ts`, `permission-guard.ts`, `has-permission.ts`), sin carpeta `lib/`, como el resto de la librería. Las salidas por sesión perdida ocurren una sola vez aunque fallen varias consultas a la vez.
+- T026: `web/app/modules.ts` une cada módulo del servidor con su dirección y su pantalla. Un módulo sin pantalla no sale en el menú y su dirección muestra «Sin acceso»: es el caso de Usuarios y Perfiles hasta T052 y T061. `CU-19-E1` y `CU-19-E2` se prueban con módulos de ejemplo en `shell.spec.ts`.
+- T026: «Aún no tienes perfil» y el cierre de sesión viven en `web/app/shell.html`, que quita la pantalla entera. «Sin acceso» está en `web/app/sin-acceso/pages/sin-permiso.page.ts`: `sesion/pages/sin-acceso.page.ts` ya existía y es para la cuenta desactivada (H1-E20).
+- T027: reemplaza en el navegador la prueba de `H1-E6`. Mientras no haya un módulo con pantalla, `/perfiles` dice «Sin acceso» a cualquiera: T052 debe repetir `CU-19-E1` a `CU-19-E3` en el navegador con una persona que tenga el permiso y otra que no.
 
 **Checkpoint**: el resultado principal funciona con perfiles cargados por datos de ejemplo.
 
