@@ -49,12 +49,21 @@ jobs:
           python -m pip install --quiet -r tests/infra/requirements.txt
           python -m pytest tests/infra/test_h1_18_imagen.py
       - name: Vulnerabilidades de la imagen y de las librerías del servidor
+        shell: bash
         run: |
           docker build --quiet --tag techstore-backend:verificar backend
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+            -v "$RUNNER_TEMP/trivy-cache:/root/.cache" \
             -v "$PWD/.github/trivyignore.yaml:/trivyignore.yaml:ro" "$TRIVY" image \
             --scanners vuln --severity HIGH,CRITICAL --ignorefile /trivyignore.yaml --show-suppressed \
             --exit-code 1 techstore-backend:verificar
+          # Revisa también las dependencias de compilación y pruebas en backend/pom.xml reutilizando ~/.m2/repository
+          docker run --rm -v "$PWD:/repo:ro" -v "$HOME/.m2/repository:/root/.m2/repository:ro" \
+            -v "$RUNNER_TEMP/trivy-cache:/root/.cache" -w /repo "$TRIVY" fs --config /dev/null \
+            --scanners vuln --include-dev-deps --skip-dirs backend/target --severity HIGH,CRITICAL \
+            --ignorefile .github/trivyignore.yaml --show-suppressed --exit-code 1 backend |
+            tee "$RUNNER_TEMP/trivy-backend.txt"
+          grep -q 'pom.xml' "$RUNNER_TEMP/trivy-backend.txt"
 
   contrato:
     runs-on: ubuntu-24.04
@@ -115,8 +124,7 @@ jobs:
             --log-opts="-m --text HEAD" /repo 2>&1 | tee "$RUNNER_TEMP/gitleaks.txt"
           grep -qE "(^| )$(git rev-list --count HEAD) commits scanned" "$RUNNER_TEMP/gitleaks.txt"
       # También exige que haya leído las dependencias: sin archivos que revisar, Trivy termina bien.
-      # Las librerías de backend/ ya se revisan dentro de la imagen en `servidor` (research R13);
-      # omitir `backend` aquí evita el bloqueo 429 de Maven Central al resolver los BOM de Spring Boot sin caché ~/.m2.
+      # `backend` (imagen y `backend/pom.xml` con `--include-dev-deps`) se revisa en `servidor`, donde `~/.m2/repository` ya está poblado.
       - name: Vulnerabilidades de las herramientas y las pruebas
         if: ${{ !cancelled() }}
         shell: bash
