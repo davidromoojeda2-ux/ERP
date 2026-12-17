@@ -10,7 +10,7 @@ Guía para comprobar que la historia funciona. Los contratos están en [contract
 
 ## Pruebas automáticas
 ```powershell
-cd backend; .\gradlew.bat test --tests "*MKT01*"
+cd backend; mvn test -Dtest="*MKT01*"
 ```
 ```powershell
 cd web; pnpm lint; pnpm ng test --watch=false --include="**/marketing/campaigns/**"
