@@ -55,7 +55,7 @@ GRUPO = Grupo()
 
 def terminar(proceso):
     if proceso.poll() is None:
-        # Con sus hijos: ng serve y Gradle dejan otros programas abiertos
+        # Con sus hijos: ng serve y Maven dejan otros programas abiertos
         subprocess.run(["taskkill", "/PID", str(proceso.pid), "/T", "/F"], capture_output=True)
         proceso.wait(30)
 

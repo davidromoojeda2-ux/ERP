@@ -154,6 +154,7 @@ Si algo no arranca, mira [Si algo falla](#10-si-algo-falla).
 
 ```powershell
 java -version
+mvn -version
 gradle --version
 node -v
 pnpm -v
