@@ -34,6 +34,6 @@ Argumentos: `<modulo> <NombreCasoUso>` (`$ARGUMENTS`).
 
 ## Criterios de terminado
 - Todos los escenarios Gherkin tienen una prueba que pasa.
-- `./gradlew test` y la verificación de módulos en verde; cobertura de dominio ≥ 80 %.
+- `mvn verify` y la verificación de módulos en verde; cobertura de dominio ≥ 80 %.
 - Permiso, filtro de sucursal y auditoría presentes (o justificado por qué no aplican).
 - PR con RF/CU/RN, qué se probó y qué quedó fuera.
