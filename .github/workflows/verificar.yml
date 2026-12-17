@@ -114,12 +114,15 @@ jobs:
             --config /gitleaks.toml --ignore-gitleaks-allow --redact --verbose --no-banner --no-color \
             --log-opts="-m --text HEAD" /repo 2>&1 | tee "$RUNNER_TEMP/gitleaks.txt"
           grep -qE "(^| )$(git rev-list --count HEAD) commits scanned" "$RUNNER_TEMP/gitleaks.txt"
-      # También exige que haya leído las dependencias: sin archivos que revisar, Trivy termina bien
+      # También exige que haya leído las dependencias: sin archivos que revisar, Trivy termina bien.
+      # Las librerías de backend/ ya se revisan dentro de la imagen en `servidor` (research R13);
+      # omitir `backend` aquí evita el bloqueo 429 de Maven Central al resolver los BOM de Spring Boot sin caché ~/.m2.
       - name: Vulnerabilidades de las herramientas y las pruebas
         if: ${{ !cancelled() }}
         shell: bash
         run: |
           docker run --rm -v "$PWD:/repo:ro" -w /repo "$TRIVY" fs --config /dev/null --scanners vuln --include-dev-deps \
+            --skip-dirs backend \
             --severity HIGH,CRITICAL --ignorefile .github/trivyignore.yaml --show-suppressed --exit-code 1 . |
             tee "$RUNNER_TEMP/trivy.txt"
           grep -q 'tools/mocks/pnpm-lock.yaml' "$RUNNER_TEMP/trivy.txt"
