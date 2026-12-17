@@ -17,6 +17,6 @@ class SampleModulesNotShippedTest {
         assertThat(SampleModules.class.getProtectionDomain().getCodeSource().getLocation())
                 .as("compilado con las pruebas")
                 .asString()
-                .contains("/test/");
+                .contains("/test-classes/");
     }
 }
