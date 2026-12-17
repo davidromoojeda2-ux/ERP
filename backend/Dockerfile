@@ -1,10 +1,10 @@
-# Imagen del servidor (ADR-015). Se construye en GitHub Actions después de `gradlew check bootJar`,
+# Imagen del servidor (ADR-015). Se construye en GitHub Actions después de `mvn -B verify`,
 # con el mismo jar que pasó las pruebas: `docker build backend`.
 ARG JAVA=eclipse-temurin:25-jre-alpine@sha256:69c2a26e9894016e274c880fa542956d005b3755f84db765145185e87405bd89
 
 FROM ${JAVA} AS capas
 WORKDIR /jar
-COPY build/libs/techstore-backend-*.jar techstore.jar
+COPY target/techstore-backend-*.jar techstore.jar
 RUN java -Djarmode=tools -jar techstore.jar extract --layers --destination capas
 
 FROM ${JAVA}

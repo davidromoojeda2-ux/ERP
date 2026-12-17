@@ -36,13 +36,13 @@ jobs:
         working-directory: backend
         # Menor que el del trabajo: un paso vencido cuenta como falla y avisa; un trabajo vencido, como cancelado
         timeout-minutes: 20
-        run: ./gradlew --no-daemon --continue check bootJar
+        run: mvn -B verify
       - name: Guardar los informes de la falla
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: informes-servidor
-          path: backend/build/reports/
+          path: backend/target/site/
           retention-days: 7
       - name: Imagen sin root y con /health
         run: |

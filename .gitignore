@@ -23,9 +23,10 @@ __pycache__/
 .venv/
 venv/
 
-# Java / Gradle / Android
+# Java / Gradle / Maven / Android
 .gradle/
 build/
+target/
 out/
 # port/out es código (arquitectura hexagonal), no una salida del editor
 !**/src/**/out/

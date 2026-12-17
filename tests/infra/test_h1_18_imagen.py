@@ -1,6 +1,6 @@
 """H1-18: imagen del servidor, sin usuario root y con /health (specs/005-h1-esqueleto-andante, T074).
 
-Usa el jar que ya construyó `gradlew bootJar`: la imagen lleva el mismo que pasó las pruebas.
+Usa el jar que ya construyó `mvn package`: la imagen lleva el mismo que pasó las pruebas.
 """
 import json
 import secrets

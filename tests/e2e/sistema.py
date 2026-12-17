@@ -86,14 +86,14 @@ class Proceso:
 
 def servidor(keycloak, carpeta):
     assert JDK, "Falta el JDK 25 (CLAUDE.md, «Entorno local»)"
-    construir = GRUPO.abrir([str(BACKEND / "gradlew.bat"), "--no-daemon", "-q", "bootJar"], cwd=BACKEND,
+    construir = GRUPO.abrir(["mvn.cmd" if os.name == "nt" else "mvn", "-B", "-q", "package", "-DskipTests"], cwd=BACKEND,
                             env={**os.environ, "JAVA_HOME": JDK}, stdout=subprocess.PIPE, text=True, errors="replace")
     try:
         salida, _ = construir.communicate(timeout=600)
     finally:
         terminar(construir)
     assert construir.returncode == 0, salida
-    jar = max((BACKEND / "build" / "libs").glob("techstore-backend-*.jar"), key=lambda x: x.stat().st_mtime)
+    jar = max((BACKEND / "target").glob("techstore-backend-*.jar"), key=lambda x: x.stat().st_mtime)
     claves, puerto = keycloak.entorno.valores(), puerto_libre()
     proceso = Proceso(
         [str(Path(JDK) / "bin" / "java.exe"), "-jar", str(jar)], carpeta, carpeta / "servidor.log",
