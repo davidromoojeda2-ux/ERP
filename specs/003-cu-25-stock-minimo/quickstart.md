@@ -11,7 +11,7 @@ Guía para comprobar que la historia funciona. Los contratos están en [contract
 
 ## Pruebas automáticas
 ```powershell
-cd backend; .\gradlew.bat test --tests "*CU25*"
+cd backend; mvn test -Dtest="*CU25*"
 ```
 ```powershell
 cd web; pnpm lint; pnpm ng test --watch=false --include="**/inventory/stock-minimum/**"

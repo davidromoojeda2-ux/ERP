@@ -64,10 +64,10 @@ cd backend
 ```
 
 ```powershell
-.\gradlew.bat bootRun
+mvn spring-boot:run
 ```
 
-No cierres esta terminal. Listo cuando http://localhost:8080/health muestra `"status":"UP"`. Es normal que Gradle se quede en un porcentaje sin llegar al 100 %.
+No cierres esta terminal. Listo cuando http://localhost:8080/health muestra `"status":"UP"`.
 
 **Paso 4. Inicia la web** (terminal 3)
 
@@ -144,7 +144,7 @@ Si algo no arranca, mira [Si algo falla](#10-si-algo-falla).
 | Quiero | Comando | |
 |---|---|---|
 | Encender Docker | `powershell -NoProfile -ExecutionPolicy Bypass -File tools/docker-wsl/docker-wsl.ps1 iniciar` | ✅ |
-| Probar el backend | `.\gradlew.bat test` en `backend/` | ✅ |
+| Probar el backend | `mvn test` en `backend/` | ✅ |
 | Probar la web | `pnpm lint` y `pnpm test` en `web/` | ✅ |
 | Probar la app | `.\gradlew.bat testDebugUnitTest ktlintCheck detekt` en `mobile/` | ✅ |
 | Probar los prototipos | `python tests/prototipos/verificar_prototipos.py` | ✅ |
@@ -154,6 +154,7 @@ Si algo no arranca, mira [Si algo falla](#10-si-algo-falla).
 
 ```powershell
 java -version
+mvn -version
 gradle --version
 node -v
 pnpm -v
@@ -214,17 +215,16 @@ No uses `docker system prune`: borra cosas de otros proyectos.
 En `backend/`, con Docker encendido:
 
 ```powershell
-.\gradlew.bat test                         # todas, con límites de módulos
-.\gradlew.bat test --tests "*NombreTest"   # una clase; las de reglas de negocio no usan Docker
-.\gradlew.bat test --rerun                 # repetir aunque nada haya cambiado
-.\gradlew.bat check                        # pruebas, formato, complejidad, duplicación y cobertura
-.\gradlew.bat spotlessApply                # corregir el formato
-.\gradlew.bat bootRun                      # arrancar en local, con el entorno y las cuentas de 4.6
-.\gradlew.bat bootJar                      # construir el jar que lleva la imagen
-python -m pytest ../tests/infra/test_h1_18_imagen.py   # probar la imagen del servidor, después de bootJar
+mvn test                                   # todas, con límites de módulos
+mvn test -Dtest="*NombreTest"              # una clase; las de reglas de negocio no usan Docker
+mvn verify                                 # pruebas, formato, complejidad, duplicación y cobertura
+mvn spotless:apply                         # corregir el formato
+mvn spring-boot:run                        # arrancar en local, con el entorno y las cuentas de 4.6
+mvn package -DskipTests                    # construir el jar que lleva la imagen
+python -m pytest ../tests/infra/test_h1_18_imagen.py   # probar la imagen del servidor, después de package
 ```
 
-Reporte: `backend/build/reports/tests/test/index.html`.
+Reporte: `backend/target/surefire-reports/`.
 
 Las pruebas usan su propia base temporal. Nunca tocan tu PostgreSQL de Windows.
 

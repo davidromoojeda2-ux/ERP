@@ -33,7 +33,7 @@ description: "Tareas de usuarios, perfiles y permisos (CU-19, Sprint 3)"
 
 - [x] T001 Incorporar las 27 operaciones y los esquemas de `specs/007-cu-19-usuarios-perfiles/contracts/admin-api.access.yaml` a `contracts/openapi/admin-api.yaml`, con ejemplos en `contracts/examples/` y `info.version` 0.2.0; ampliar `contracts/.spectral.yaml` para comprobar cada permiso cuando `x-permission` es una lista (agente `contract-designer`)
 - [x] T002 [P] Esquemas JSON de los tres eventos según `specs/007-cu-19-usuarios-perfiles/contracts/events.md` en `contracts/events/profile-changed.json`, `contracts/events/user-profiles-changed.json` y `contracts/events/user-account-changed.json` (agente `contract-designer`)
-- [x] T003 Generar las interfaces nuevas del servidor: ampliar `apis` del generador y agregar `spring-modulith-starter-jdbc`, `shedlock-spring` y `shedlock-provider-jdbc-template` en `backend/build.gradle.kts`
+- [x] T003 Generar las interfaces nuevas del servidor: ampliar `apis` del generador y agregar `spring-modulith-starter-jdbc`, `shedlock-spring` y `shedlock-provider-jdbc-template` en `backend/pom.xml`
 - [x] T004 [P] Claves `TECHSTORE_KEYCLOAK_ADMIN_SECRET` y `TECHSTORE_AUDIT_KEY`: generarlas en `infra/compose/entorno.ps1` y documentarlas, sin valores, en `infra/compose/README.md` y `infra/README.md`; el servidor no arranca si faltan (agente `devops-agent`)
 - [x] T005 [P] Módulos de ejemplo con las acciones y límites de los escenarios (Catálogo, Inventario, Compras, Ventas, Clientes, Finanzas y Personal) en `test/fixtures/SampleModules.java`, y una prueba de que no llegan al `jar` en `test/architecture/SampleModulesNotShippedTest.java`
 

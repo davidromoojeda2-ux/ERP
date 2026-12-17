@@ -3,7 +3,8 @@
 Formato: decisión, por qué y alternativas. Versiones consultadas el 2026-12-08.
 
 ## R1. Versiones
-- **Decisión:** Java 25, Spring Boot 4.2.0, Spring Modulith 2.2.0, ArchUnit 1.5.1, Keycloak 26.8.2, Angular y Material 22.3.2, Node 24, Kotlin 2.5.0, Android Gradle Plugin 9.5.3, Hilt 2.61, Room 2.8.5, SQLCipher 4.21.0 y AppAuth 0.11.1. `minSdk` 29 y `compileSdk` 37. PostgreSQL 18.7 y MongoDB 8.0.38 (spec 006). Cada esqueleto confirma que el conjunto compila antes de fijarlo.
+- **Decisión:** Java 25, Spring Boot 4.2.0, Spring Modulith 2.2.0, ArchUnit 1.5.1, Lombok, Keycloak 26.8.2, Angular y Material 22.3.2, Node 24, Kotlin 2.5.0, Android Gradle Plugin 9.5.3, Hilt 2.61, Room 2.8.5, SQLCipher 4.21.0 y AppAuth 0.11.1. `minSdk` 29 y `compileSdk` 37. PostgreSQL 18.7 y MongoDB 8.0.38 (spec 006). Cada esqueleto confirma que el conjunto compila antes de fijarlo.
+- **Actualizado el 2026-12-17:** El backend pasa de Gradle a **Maven** (`backend/pom.xml`) e incorpora **Lombok** (`org.projectlombok:lombok` con procesador de anotaciones y `backend/lombok.config`); `mobile/` conserva Gradle.
 - **Por qué Angular 22:** el soporte de la 21 (LTS) termina en junio de 2027, antes de la salida a producción de julio, y el de la 22, en junio de 2028. ADR-002 dice "LTS vigente": esta es una desviación consciente. Fechas confirmadas en [angular.dev](https://angular.dev/reference/releases) el 2026-12-08 (H1-08). La CLI y `@angular/build` van en 22.3.0, su última versión publicada.
 - **Actualizado el 2026-12-15:** ADR-002 ya fija Angular 22, ADR-020 cambia Material por estilos propios y CDK, y ADR-021 cambia npm por pnpm.
 - **Alternativa:** Angular 21. Obliga a migrar durante los sprints finales.
@@ -77,9 +78,9 @@ Formato: decisión, por qué y alternativas. Versiones consultadas el 2026-12-08
 ## R13. Verificaciones y protección de `main`
 - **Decisión:** GitHub Actions corre en cada PR las pruebas, la arquitectura, las puertas de RNF-24, el contrato, las dependencias y la búsqueda de secretos. Las pruebas de Android corren en un emulador en cada PR; las de navegador, después de cada publicación en staging.
 - **En la base (H1-18):** cuatro trabajos (`servidor`, `contrato`, `documentos` y `seguridad`) y uno final, `verificar`, que falla si alguno falla, se cancela o se omite. Compila sin caché, para detectar archivos que falten en el repositorio. La imagen lleva el mismo jar que pasó las pruebas.
-- **Herramientas de seguridad:** Trivy revisa las librerías del servidor y el sistema dentro de la imagen, y las herramientas de Node y Python; gitleaks revisa toda la historia, con las uniones. Corren como imágenes fijadas por digest. La revisión de dependencias de GitHub no sirve aquí: en repositorios privados es de pago.
+- **Herramientas de seguridad:** Trivy revisa las librerías del servidor y el sistema dentro de la imagen, `backend/pom.xml` (incluidas dependencias de compilación y pruebas, reutilizando `~/.m2/repository` tras compilar) y las herramientas de Node y Python; gitleaks revisa toda la historia, con las uniones. Corren como imágenes fijadas por digest. La revisión de dependencias de GitHub no sirve aquí: en repositorios privados es de pago.
 - **Lo que no se revisa:**
-  - Las librerías que Gradle usa solo para compilar o probar, y las que traen las de Python.
+  - Las librerías que Gradle usa solo para compilar o probar en `mobile/`, y las transitivas que traen las de Python.
   - El propio Java de la imagen: se actualiza su digest en `backend/Dockerfile` con cada versión trimestral.
   - Las imágenes de PostgreSQL, MongoDB y Keycloak.
   - Los archivos que gitleaks omite, como `pnpm-lock.yaml`.

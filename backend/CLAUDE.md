@@ -1,6 +1,6 @@
 # backend/, reglas para agentes
 
-Monolito modular con Spring Boot 4.x y Spring Modulith (ADR-001), Java 25 (LTS) con toolchain de Gradle, Gradle 9, PostgreSQL con un esquema por módulo (ADR-009), Flyway y Testcontainers. Lo hace el agente `backend-implementer` con las skills `/nuevo-modulo`, `/nuevo-caso-uso` y `/endpoint`. Las reglas de la raíz (`CLAUDE.md`) también aplican.
+Monolito modular con Spring Boot 4.x y Spring Modulith (ADR-001), Java 25 (LTS), Maven (`pom.xml`), Lombok (`lombok.config`), PostgreSQL con un esquema por módulo (ADR-009), Flyway y Testcontainers. Lo hace el agente `backend-implementer` con las skills `/nuevo-modulo`, `/nuevo-caso-uso` y `/endpoint`. Las reglas de la raíz (`CLAUDE.md`) también aplican.
 
 ## Módulos
 La lista que manda es `docs/02` §2.1 (búscala en `docs/indice-spec.md`). Paquete base `com.techstore`; `shared` guarda `Money`, ids UUIDv7, errores y eventos base, y `channels` guarda la entrada común (sesión del BFF, token de la app, webhooks), sin controladores de negocio. Las fases 2 a 4 agregan `documents`, `ai`, `forecasting` y `ecommerce`.
@@ -45,4 +45,4 @@ Las pruebas con Testcontainers usan Docker en WSL2: antes ejecuta `tools/docker-
 
 GitHub Actions repite esto en cada PR y además construye la imagen (`Dockerfile`, `infra/README.md`).
 
-`./gradlew check` (o `gradlew.bat check` en Windows) en verde: incluye las pruebas, la verificación de módulos y las puertas de calidad.
+`mvn verify` en verde: incluye las pruebas, la verificación de módulos y las puertas de calidad.

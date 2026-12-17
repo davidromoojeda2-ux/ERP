@@ -33,7 +33,7 @@ Argumento: nombre del módulo en minúsculas (`$ARGUMENTS`). Debe existir en la 
    - Claves `uuid` (UUIDv7 generado en la aplicación), `created_at timestamptz`, `version bigint` para bloqueo optimista, `row_version` si la tabla se replica a dispositivos.
 5. Prueba `backend/src/test/java/com/techstore/<modulo>/<Modulo>ModuleTest.java` con `@ApplicationModuleTest` y una prueba global `ModularityTest` que llame `ApplicationModules.of(TechstoreApplication.class).verify()` (créala si no existe). `ModuleOrderTest` y `LayerRulesTest` (`docs/02` §11.1) valen para todos los módulos: no se copian por módulo.
 6. Si el módulo publica eventos, agrega su esquema JSON en `contracts/events/<Evento>.json` y regístralo en la tabla de eventos de §2.3 del diseño.
-7. Ejecuta `./gradlew test` (en Windows `gradlew.bat test`) y deja la verificación de módulos en verde.
+7. Ejecuta `mvn test` y deja la verificación de módulos en verde.
 
 ## Criterios de terminado
 - `ApplicationModules.verify()` pasa; no hay dependencias cíclicas ni accesos a paquetes internos de otro módulo.
