@@ -80,7 +80,7 @@ Formato: decisión, por qué y alternativas. Versiones consultadas el 2026-12-08
 - **En la base (H1-18):** cuatro trabajos (`servidor`, `contrato`, `documentos` y `seguridad`) y uno final, `verificar`, que falla si alguno falla, se cancela o se omite. Compila sin caché, para detectar archivos que falten en el repositorio. La imagen lleva el mismo jar que pasó las pruebas.
 - **Herramientas de seguridad:** Trivy revisa las librerías del servidor y el sistema dentro de la imagen, y las herramientas de Node y Python; gitleaks revisa toda la historia, con las uniones. Corren como imágenes fijadas por digest. La revisión de dependencias de GitHub no sirve aquí: en repositorios privados es de pago.
 - **Lo que no se revisa:**
-  - Las librerías que Gradle usa solo para compilar o probar, y las que traen las de Python.
+  - Las librerías que Maven y Gradle usan solo para compilar o probar, y las que traen las de Python.
   - El propio Java de la imagen: se actualiza su digest en `backend/Dockerfile` con cada versión trimestral.
   - Las imágenes de PostgreSQL, MongoDB y Keycloak.
   - Los archivos que gitleaks omite, como `pnpm-lock.yaml`.
