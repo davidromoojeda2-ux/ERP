@@ -35,7 +35,7 @@ description: "Tareas de CU-17: autenticar al vendedor en cada venta"
 - [ ] T002 [P] Incorporar el recurso de pull `branch_sellers`, `SALE_CREATED.sellerAttestations[]` y las operaciones `SELLER_PIN_ATTEMPT` y `SELLER_UNLOCK` desde `contracts/sync-and-events.md` a `contracts/openapi/sync-api.yaml`
 - [ ] T003 [P] Crear los esquemas de `SellerVerified`, `SellerVerificationFailed`, `SellerLocked`, `SellerUnlocked` y `DeviceSessionStarted` (si CU-08 aún no lo define), y el cambio de `SaleConfirmed` (`attributionStatus` por vendedor), en `contracts/events/`
 - [ ] T004 [P] Crear el vector de prueba de la huella del carrito (JSON del carrito, JSON canónico RFC 8785 y SHA-256 base64url esperado) en `contracts/examples/sale-draft-hash.json` (research R4)
-- [ ] T005 [P] Agregar la librería JCS RFC 8785 al catálogo de versiones y a `backend/build.gradle.kts` (plan, Complexity Tracking)
+- [ ] T005 [P] Agregar la librería JCS RFC 8785 a `backend/pom.xml` (plan, Complexity Tracking)
 - [ ] T006 [P] Agregar `argon2kt`, `androidx.biometric` y la librería JCS a `mobile/gradle/libs.versions.toml` y a los módulos `:core:security` y `:core:domain` (JCS, sin Android)
 - [ ] T007 Regenerar los clientes desde el contrato: Kotlin en `mobile/core/network/` y el stub del servidor en `backend/` (skill `endpoint`)
 

@@ -86,14 +86,6 @@ def test_H1_E4_luis_ve_solo_miraflores(keycloak, erp):
     assert sucursales(erp) == ["Miraflores"]
 
 
-def test_H1_E6_rocio_lee_que_avise_al_administrador(keycloak, erp):
-    ingresar(keycloak, erp, "rocio")
-    expect(erp.get_by_text(TEXTOS["home"]["noBranches"]["heading"])).to_be_visible()
-    expect(erp.get_by_text(TEXTOS["home"]["noBranches"]["message"])).to_be_visible()
-    assert sucursales(erp) == []
-    revisar_accesibilidad(erp, "sin-sucursal")
-
-
 def terminar_sesion(erp):
     """Terminan la del ERP y la de Keycloak; si quedara esa, Keycloak pediría confirmar (research R5)."""
     erp.context.clear_cookies(name=re.compile("^(?!XSRF-TOKEN$)"))

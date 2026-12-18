@@ -15,9 +15,9 @@ Decisiones en [research.md](research.md).
 
 ## Technical Context
 
-**Language/Version**: Java 25 (LTS) en el backend; Kotlin 2.x en la app. Las versiones exactas las fija el esqueleto del Sprint 2.
+**Language/Version**: Java 25 (LTS) con Maven en el backend (ADR-023); Kotlin 2.x en la app. Las versiones exactas las fija el esqueleto del Sprint 2.
 
-**Primary Dependencies**: Spring Boot + Spring Modulith (eventos con outbox), Spring Security (`Argon2PasswordEncoder`, `PermissionEvaluator`), librería JCS RFC 8785 para la JVM. App: Jetpack Compose, Hilt, Room + SQLCipher, WorkManager, AndroidX Biometric, Android Keystore, `argon2kt`, CameraX + ML Kit (fotocheck QR).
+**Primary Dependencies**: Spring Boot + Spring Modulith (eventos con outbox), Spring Security (`Argon2PasswordEncoder`, `PermissionEvaluator`), Lombok, librería JCS RFC 8785 para la JVM. App: Jetpack Compose, Hilt, Room + SQLCipher, WorkManager, AndroidX Biometric, Android Keystore, `argon2kt`, CameraX + ML Kit (fotocheck QR).
 
 **Storage**: PostgreSQL (esquemas `identity`, `sales`, `sync`, `audit`; migraciones Flyway nuevas). Room + SQLCipher en la app.
 

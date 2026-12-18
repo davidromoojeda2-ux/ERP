@@ -42,7 +42,7 @@ description: "Tareas del esqueleto andante (H1, Sprints 1 y 2)"
 
 ### H1-04 Esqueleto del backend (base, `backend-implementer`)
 
-- [X] T005 Proyecto Gradle con las versiones de research R1, Spotless, Checkstyle, SpotBugs, detección de duplicados, JaCoCo y generación de interfaces desde `contracts/openapi/`, en `backend/build.gradle.kts`, `backend/settings.gradle.kts` y `backend/gradlew.bat`. `gradlew check` falla con complejidad mayor de 10, duplicación mayor de 3 % o cobertura menor de 80 % en dominio y aplicación; clase `backend/src/main/java/com/techstore/TechstoreApplication.java`
+- [X] T005 Proyecto Maven con las versiones de research R1, Lombok (`backend/lombok.config`), Spotless, Checkstyle, SpotBugs, detección de duplicados, JaCoCo y generación de interfaces desde `contracts/openapi/`, en `backend/pom.xml`. `mvn verify` falla con complejidad mayor de 10, duplicación mayor de 3 % o cobertura menor de 80 % en dominio y aplicación; clase `backend/src/main/java/com/techstore/TechstoreApplication.java`
 - [X] T006 Perfiles `local`, `staging` y `prod` sin secretos en `resources/application.yml`, `resources/application-local.yml`, `resources/application-staging.yml` y `resources/application-prod.yml`; `db/seed/h1` solo en las rutas de Flyway de `local` y `staging`
 
 ### H1-08 Esqueleto de la web (web, `angular-implementer`)
@@ -216,7 +216,7 @@ H1-18 no espera a US1: empieza al cerrar H1-04.
 
 ### H1-18 Verificaciones de la base (base, `devops-agent`)
 
-- [X] T073 [US4] Verificación de cada PR con un único resultado `verificar`: `gradlew check` con las pruebas de arquitectura y las puertas de RNF-24, lint y ejemplos del contrato, índice de documentos, dependencias vulnerables y búsqueda de secretos, en `.github/workflows/verificar.yml`; permisos mínimos y acciones fijadas por SHA
+- [X] T073 [US4] Verificación de cada PR con un único resultado `verificar`: `mvn -B verify` con las pruebas de arquitectura y las puertas de RNF-24, lint y ejemplos del contrato, índice de documentos, dependencias vulnerables y búsqueda de secretos, en `.github/workflows/verificar.yml`; permisos mínimos y acciones fijadas por SHA
 - [X] T074 [P] [US4] Imagen del servidor sin usuario root y con `/health` en `backend/Dockerfile`
 
 ### H1-19 Verificaciones de web y app (web y app, `devops-agent`)

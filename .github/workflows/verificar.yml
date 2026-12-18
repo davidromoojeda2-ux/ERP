@@ -36,25 +36,34 @@ jobs:
         working-directory: backend
         # Menor que el del trabajo: un paso vencido cuenta como falla y avisa; un trabajo vencido, como cancelado
         timeout-minutes: 20
-        run: ./gradlew --no-daemon --continue check bootJar
+        run: mvn -B verify
       - name: Guardar los informes de la falla
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: informes-servidor
-          path: backend/build/reports/
+          path: backend/target/site/
           retention-days: 7
       - name: Imagen sin root y con /health
         run: |
           python -m pip install --quiet -r tests/infra/requirements.txt
           python -m pytest tests/infra/test_h1_18_imagen.py
       - name: Vulnerabilidades de la imagen y de las librerías del servidor
+        shell: bash
         run: |
           docker build --quiet --tag techstore-backend:verificar backend
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+            -v "$RUNNER_TEMP/trivy-cache:/root/.cache" \
             -v "$PWD/.github/trivyignore.yaml:/trivyignore.yaml:ro" "$TRIVY" image \
             --scanners vuln --severity HIGH,CRITICAL --ignorefile /trivyignore.yaml --show-suppressed \
             --exit-code 1 techstore-backend:verificar
+          # Revisa también las dependencias de compilación y pruebas en backend/pom.xml reutilizando ~/.m2/repository
+          docker run --rm -v "$PWD:/repo:ro" -v "$HOME/.m2/repository:/root/.m2/repository:ro" \
+            -v "$RUNNER_TEMP/trivy-cache:/root/.cache" -w /repo "$TRIVY" fs --config /dev/null \
+            --scanners vuln --include-dev-deps --skip-dirs backend/target --severity HIGH,CRITICAL \
+            --ignorefile .github/trivyignore.yaml --show-suppressed --exit-code 1 backend |
+            tee "$RUNNER_TEMP/trivy-backend.txt"
+          grep -q 'pom.xml' "$RUNNER_TEMP/trivy-backend.txt"
 
   contrato:
     runs-on: ubuntu-24.04
@@ -114,12 +123,14 @@ jobs:
             --config /gitleaks.toml --ignore-gitleaks-allow --redact --verbose --no-banner --no-color \
             --log-opts="-m --text HEAD" /repo 2>&1 | tee "$RUNNER_TEMP/gitleaks.txt"
           grep -qE "(^| )$(git rev-list --count HEAD) commits scanned" "$RUNNER_TEMP/gitleaks.txt"
-      # También exige que haya leído las dependencias: sin archivos que revisar, Trivy termina bien
+      # También exige que haya leído las dependencias: sin archivos que revisar, Trivy termina bien.
+      # `backend` (imagen y `backend/pom.xml` con `--include-dev-deps`) se revisa en `servidor`, donde `~/.m2/repository` ya está poblado.
       - name: Vulnerabilidades de las herramientas y las pruebas
         if: ${{ !cancelled() }}
         shell: bash
         run: |
           docker run --rm -v "$PWD:/repo:ro" -w /repo "$TRIVY" fs --config /dev/null --scanners vuln --include-dev-deps \
+            --skip-dirs backend \
             --severity HIGH,CRITICAL --ignorefile .github/trivyignore.yaml --show-suppressed --exit-code 1 . |
             tee "$RUNNER_TEMP/trivy.txt"
           grep -q 'tools/mocks/pnpm-lock.yaml' "$RUNNER_TEMP/trivy.txt"

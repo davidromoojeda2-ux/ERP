@@ -19,9 +19,9 @@ Decisiones en [research.md](research.md).
 
 ## Technical Context
 
-**Language/Version**: Java 25 (LTS) en el backend; TypeScript con Angular en la web; Kotlin en la app. Las versiones exactas las fija el esqueleto del Sprint 2.
+**Language/Version**: Java 25 (LTS) con Maven en el backend (ADR-023); TypeScript con Angular en la web; Kotlin en la app. Las versiones exactas las fija el esqueleto del Sprint 2.
 
-**Primary Dependencies**: Spring Boot + Spring Modulith (eventos con outbox, `@ApplicationModuleListener`, reenvío de publicaciones pendientes), Spring Security (`PermissionEvaluator` propio), Spring Data JPA, Flyway. Nuevas en el backend, si los sprints anteriores no las trajeron: ShedLock (`shedlock-spring` + proveedor JDBC, ya previsto en `docs/02` §5.2 y §14.3), `spring-boot-starter-mail` con plantillas Thymeleaf, `google-auth-library-oauth2-http` para el token de FCM (R10, R11). Web: Angular (standalone, signals), Angular Material envuelto en `ui` (ADR-008), cliente generado desde `contracts/openapi/admin-api.yaml`. App: Firebase Cloud Messaging (`firebase-messaging`), Room, WorkManager, Hilt.
+**Primary Dependencies**: Spring Boot + Spring Modulith (eventos con outbox, `@ApplicationModuleListener`, reenvío de publicaciones pendientes), Spring Security (`PermissionEvaluator` propio), Spring Data JPA, Flyway, Lombok. Nuevas en el backend, si los sprints anteriores no las trajeron: ShedLock (`shedlock-spring` + proveedor JDBC, ya previsto en `docs/02` §5.2 y §14.3), `spring-boot-starter-mail` con plantillas Thymeleaf, `google-auth-library-oauth2-http` para el token de FCM (R10, R11). Web: Angular (standalone, signals), Angular Material envuelto en `ui` (ADR-008), cliente generado desde `contracts/openapi/admin-api.yaml`. App: Firebase Cloud Messaging (`firebase-messaging`), Room, WorkManager, Hilt.
 
 **Storage**: PostgreSQL. `inventory`: tablas `stock_minimum` y `low_stock_alert`, columna `stock.separated` si falta, vista `v_alert_available`, función `fn_stale_stock` e índices de `movement`. `notifications`: tablas `push_token` y `notification_delivery`. `catalog`: vista `v_variant_ref` si falta. `platform`: `shedlock` si falta. Migraciones Flyway versionadas y repetibles (`R__` para vista y función).
 

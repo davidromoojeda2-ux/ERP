@@ -33,7 +33,7 @@ description: "Tareas de usuarios, perfiles y permisos (CU-19, Sprint 3)"
 
 - [x] T001 Incorporar las 27 operaciones y los esquemas de `specs/007-cu-19-usuarios-perfiles/contracts/admin-api.access.yaml` a `contracts/openapi/admin-api.yaml`, con ejemplos en `contracts/examples/` y `info.version` 0.2.0; ampliar `contracts/.spectral.yaml` para comprobar cada permiso cuando `x-permission` es una lista (agente `contract-designer`)
 - [x] T002 [P] Esquemas JSON de los tres eventos según `specs/007-cu-19-usuarios-perfiles/contracts/events.md` en `contracts/events/profile-changed.json`, `contracts/events/user-profiles-changed.json` y `contracts/events/user-account-changed.json` (agente `contract-designer`)
-- [x] T003 Generar las interfaces nuevas del servidor: ampliar `apis` del generador y agregar `spring-modulith-starter-jdbc`, `shedlock-spring` y `shedlock-provider-jdbc-template` en `backend/build.gradle.kts`
+- [x] T003 Generar las interfaces nuevas del servidor: ampliar `apis` del generador y agregar `spring-modulith-starter-jdbc`, `shedlock-spring` y `shedlock-provider-jdbc-template` en `backend/pom.xml`
 - [x] T004 [P] Claves `TECHSTORE_KEYCLOAK_ADMIN_SECRET` y `TECHSTORE_AUDIT_KEY`: generarlas en `infra/compose/entorno.ps1` y documentarlas, sin valores, en `infra/compose/README.md` y `infra/README.md`; el servidor no arranca si faltan (agente `devops-agent`)
 - [x] T005 [P] Módulos de ejemplo con las acciones y límites de los escenarios (Catálogo, Inventario, Compras, Ventas, Clientes, Finanzas y Personal) en `test/fixtures/SampleModules.java`, y una prueba de que no llegan al `jar` en `test/architecture/SampleModulesNotShippedTest.java`
 
@@ -89,18 +89,32 @@ description: "Tareas de usuarios, perfiles y permisos (CU-19, Sprint 3)"
 
 ### Tests for User Story 1 ⚠️
 
-- [ ] T019 [P] [US1] Pruebas de dominio: suma de acciones, mayor límite, permiso solo en su sucursal, perfil inactivo y Administrador en sucursales nuevas (`CU19_E6`, `CU19_E7`, FR-001, FR-018) en `test/identity/domain/access/EffectiveAccessTest.java`
-- [ ] T020 [P] [US1] Pruebas de integración: sin permiso y sin cambio, sin datos de otra sucursal, sin perfil y el cambio rige en la solicitud siguiente, en la web y con el token de la app (`CU19_E2`, `CU19_E4`, `CU19_E5`, FR-003, FR-004) en `test/identity/infrastructure/security/AccessDecisionIT.java`
-- [ ] T021 [P] [US1] Prueba de contrato de `getMyAuthorization` en `test/identity/infrastructure/web/MyAuthorizationContractTest.java`
+- [x] T019 [P] [US1] Pruebas de dominio: suma de acciones, mayor límite, permiso solo en su sucursal, perfil inactivo y Administrador en sucursales nuevas (`CU19_E6`, `CU19_E7`, FR-001, FR-018) en `test/identity/domain/access/EffectiveAccessTest.java`
+- [x] T020 [P] [US1] Pruebas de integración: sin permiso y sin cambio, sin datos de otra sucursal, sin perfil y el cambio rige en la solicitud siguiente, en la web y con el token de la app (`CU19_E2`, `CU19_E4`, `CU19_E5`, FR-003, FR-004) en `test/identity/infrastructure/security/AccessDecisionIT.java`
+- [x] T021 [P] [US1] Prueba de contrato de `getMyAuthorization` en `test/identity/infrastructure/web/MyAuthorizationContractTest.java`
 
 ### Implementation for User Story 1
 
-- [ ] T022 [US1] `AuthorizationContext` y `BranchGrants` en `identity/api/`, `EffectiveAccess` en `identity/domain/access/` y su lectura una vez por solicitud en `identity/infrastructure/security/IdentityPermissionEvaluator.java`, con permiso por sucursal y en alguna sucursal (research R2, R3)
-- [ ] T023 [US1] `getMyAuthorization` en `identity/application/GetMyAuthorization.java` y `identity/infrastructure/web/MyAuthorizationController.java`; `getMe` toma las sucursales de los perfiles en `identity/application/GetMyProfile.java`
-- [ ] T024 [US1] Registrar cada 403 con `AuditApi.recordDenied` desde `channels/security/ProblemDetailHandler.java` (FR-037), con su prueba `CU19_E32` en `test/channels/security/DeniedAttemptsIT.java`
-- [ ] T025 [P] [US1] Librería de autorización: estado con el refresco de research R17, `permissionGuard` y `*hasPermission` en `web/libs/auth/src/lib/`, con pruebas de que un 403 no borra un formulario
-- [ ] T026 [US1] Menú por módulos en `web/app/shell.ts`, «Sin acceso» en `web/app/sin-acceso/` y «Aún no tienes perfil» con «Comprobar de nuevo» en `web/app/sesion/` (FR-002, FR-005), con pruebas `CU-19-E1`, `CU-19-E3` y `CU-19-E4`
-- [ ] T027 [US1] Prueba de navegador del menú, la dirección ajena y la persona sin perfil (`CU-19-E1`, `CU-19-E3`, `CU-19-E4`) en `tests/e2e/test_cu19_menu.py`
+- [x] T022 [US1] `AuthorizationContext` y `BranchGrants` en `identity/api/`, `EffectiveAccess` en `identity/domain/access/` y su lectura una vez por solicitud en `identity/infrastructure/security/IdentityPermissionEvaluator.java`, con permiso por sucursal y en alguna sucursal (research R2, R3)
+- [x] T023 [US1] `getMyAuthorization` en `identity/application/GetMyAuthorization.java` y `identity/infrastructure/web/MyAuthorizationController.java`; `getMe` toma las sucursales de los perfiles en `identity/application/GetMyProfile.java`
+- [x] T024 [US1] Registrar cada 403 con `AuditApi.recordDenied` desde `channels/security/ProblemDetailHandler.java` (FR-037), con su prueba `CU19_E32` en `test/channels/security/DeniedAttemptsIT.java`
+- [x] T025 [P] [US1] Librería de autorización: estado con el refresco de research R17, `permissionGuard` y `*hasPermission` en `web/libs/auth/src/lib/`, con pruebas de que un 403 no borra un formulario
+- [x] T026 [US1] Menú por módulos en `web/app/shell.ts`, «Sin acceso» en `web/app/sin-acceso/` y «Aún no tienes perfil» con «Comprobar de nuevo» en `web/app/sesion/` (FR-002, FR-005), con pruebas `CU-19-E1`, `CU-19-E3` y `CU-19-E4`
+- [x] T027 [US1] Prueba de navegador del menú, la dirección ajena y la persona sin perfil (`CU-19-E1`, `CU-19-E3`, `CU-19-E4`) en `tests/e2e/test_cu19_menu.py`
+
+**Ajustes al construir el servidor** (2026-12-16):
+- T022: la lectura única va en `identity/infrastructure/security/RequestAccess.java`; el evaluador la usa, y los demás módulos por `identity.api.CurrentAuthorization`.
+- T022: `strongLogin` es siempre falso hasta T033, así que los accesos delicados, también Usuarios y Perfiles, todavía no abren (FR-025).
+- T023: `delegatedBranches` va vacío hasta T082.
+- T024: lo arma `channels/security/DeniedAttempts.java`. La acción es el permiso que faltó o, si lo impidió una regla, la operación del contrato. El equipo sale de una lista cerrada, no del texto que envía el navegador.
+- T024: un token CSRF equivocado también responde 403, pero no se registra: no es falta de permiso (FR-037). La descripción del 403 en el contrato dice lo contrario y se corrige con el próximo cambio de `admin-api.yaml`.
+- Pruebas con módulos de ejemplo (`CatalogData`): todavía no hay ninguno construido.
+
+**Ajustes al construir la web** (2026-12-16):
+- T025: va en `web/libs/auth/src/` (`access.ts`, `permission-guard.ts`, `has-permission.ts`), sin carpeta `lib/`, como el resto de la librería. Las salidas por sesión perdida ocurren una sola vez aunque fallen varias consultas a la vez.
+- T026: `web/app/modules.ts` une cada módulo del servidor con su dirección y su pantalla. Un módulo sin pantalla no sale en el menú y su dirección muestra «Sin acceso»: es el caso de Usuarios y Perfiles hasta T052 y T061. `CU-19-E1` y `CU-19-E2` se prueban con módulos de ejemplo en `shell.spec.ts`.
+- T026: «Aún no tienes perfil» y el cierre de sesión viven en `web/app/shell.html`, que quita la pantalla entera. «Sin acceso» está en `web/app/sin-acceso/pages/sin-permiso.page.ts`: `sesion/pages/sin-acceso.page.ts` ya existía y es para la cuenta desactivada (H1-E20).
+- T027: reemplaza en el navegador la prueba de `H1-E6`. Mientras no haya un módulo con pantalla, `/perfiles` dice «Sin acceso» a cualquiera: T052 debe repetir `CU-19-E1` a `CU-19-E3` en el navegador con una persona que tenga el permiso y otra que no.
 
 **Checkpoint**: el resultado principal funciona con perfiles cargados por datos de ejemplo.
 
@@ -150,7 +164,7 @@ description: "Tareas de usuarios, perfiles y permisos (CU-19, Sprint 3)"
 ### Implementation for User Story 3
 
 - [ ] T044 [US3] Dominio de `UserAccount`, `Username`, `Assignment` y `TemporaryPassword` en `identity/domain/user/` según `data-model.md` `app_user.username`, `app_user.display_name`, `app_user.email`, `user_profile.branch_id` y `temporary_password.expires_at`, con el generador de R13
-- [ ] T045 [US3] `AccessLock` (R6): un cambio de accesos a la vez y contexto releído, en `identity/application/port/out/AccessLock.java` y dentro de `identity/application/AccessChange.java`
+- [ ] T045 [US3] `AccessLock` (R6): un cambio de accesos a la vez y contexto releído, en `identity/application/port/out/AccessLock.java` y dentro de `identity/application/AccessChange.java`. La lectura única de `RequestAccess` ya pasó al comprobar el permiso: tras el bloqueo hace falta otra, por JDBC, con su prueba de dos cambios a la vez
 - [ ] T046 [US3] `createUser` con el orden de research R12 (FR-015, FR-021) en `identity/application/CreateUser.java`, y el trabajo que vence contraseñas en `identity/infrastructure/scheduling/ExpireTemporaryPasswordsJob.java`
 - [ ] T047 [US3] `previewUserProfiles`, `replaceUserProfiles` y `updateUserData` en `identity/application/`, con motivo, `If-Match` y evento (FR-016, FR-017, FR-036)
 - [ ] T048 [US3] `listUsers` y `getUser` (estado con bloqueo, módulos, último ingreso; FR-019) en `identity/application/ListUsers.java` e `identity/application/GetUser.java`; `listProfiles` en `identity/application/ListProfiles.java`
@@ -250,7 +264,7 @@ description: "Tareas de usuarios, perfiles y permisos (CU-19, Sprint 3)"
 
 ### Implementation for User Story 7
 
-- [ ] T081 [US7] `identity/domain/policy/NoEscalationPolicy.java` y `Delegation` en `identity/domain/user/` según `data-model.md` `profile_delegation.permission_code` y `app_user.delegation_notice`; la puerta de T036 se retira (RN-28, FR-032, FR-033)
+- [ ] T081 [US7] `identity/domain/policy/NoEscalationPolicy.java` y `Delegation` en `identity/domain/user/` según `data-model.md` `profile_delegation.permission_code` y `app_user.delegation_notice`; la puerta de T036 se retira (RN-28, FR-032, FR-033). `RequestAccess` suma las designaciones, como ya hace `v_user_access`, y `AccessDecisionIT` las compara
 - [ ] T082 [US7] `saveProfileDelegation`, `revokeProfileDelegation`, `listProfileDelegations` y `dismissDelegationNotice` en `identity/application/`, `identity/infrastructure/web/DelegationsController.java` e `identity/infrastructure/web/MyAuthorizationController.java` (FR-031, FR-035, FR-036)
 - [ ] T083 [US7] `blockedActions`, `grantablePermissions` y `grantableLimits` en las respuestas de perfiles, y los campos que no ve quien solo asigna en `identity/application/ListUsers.java` e `identity/application/GetUser.java` (FR-034)
 - [ ] T084 [US7] Designados, aviso al entrar, botones apagados con su razón y Usuarios recortado en `web/app/perfiles/`, `web/app/usuarios/` y `web/app/shell.ts`
@@ -297,6 +311,7 @@ description: "Tareas de usuarios, perfiles y permisos (CU-19, Sprint 3)"
 - [ ] T099 Separar el usuario de la base que aplica migraciones del que usa el servidor, sin permiso para cambiar ni borrar `audit.audit_entry`
 - [ ] T100 Elegir la clave del registro según `key_id`, para poder cambiarla
 - [ ] T101 Decidir si la entrada del registro se guarda en la misma transacción del cambio, en lugar de llegar por un evento (R8 y R9)
+- [ ] T102 Frenar a quien repite solicitudes rechazadas: cada 403 agrega una fila que no se borra y espera turno en `audit.audit_head`. Límite por usuario en Traefik (`docs/02` §3.4), tiempo máximo de espera y decidir si las repeticiones se juntan en una entrada (precisa FR-037)
 
 ---
 
