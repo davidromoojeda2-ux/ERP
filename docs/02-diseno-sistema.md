@@ -705,6 +705,7 @@ El cliente valida para avisar al instante; el servidor valida para decidir. Ning
 | 021 | [pnpm como único gestor de paquetes de Node](adr/ADR-021-pnpm.md) | Aceptada (2026-12-15) |
 | 022 | [Archivos en Backblaze B2, con SeaweedFS en desarrollo, en lugar de MinIO](adr/ADR-022-almacenamiento-archivos.md) | Aceptada (2026-12-15) |
 | 023 | [Maven como herramienta de construcción del backend y uso de Lombok](adr/ADR-023-maven-lombok-backend.md) | Aceptada (2026-12-17) |
+| 024 | [Protección del registro de cambios: punto de control fuera de la base, aviso si deja de revisarse, cuentas separadas, cambio de clave y guardado junto con el cambio](adr/ADR-024-proteccion-registro-cambios.md) | Propuesta (2026-12-18) |
 
 ---
 
