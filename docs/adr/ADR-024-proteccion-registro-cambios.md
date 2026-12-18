@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | **Propuesta** (2026-12-18). La parte 5 (T101) necesita la decisión de la persona responsable del proyecto |
+| Estado | **Aceptada** el 2026-12-18 por la persona responsable del proyecto (incluida la opción B en la parte 5, T101) |
 | Fecha | 2026-12-18 |
 | Requisitos | RNF-08, RNF-10, RNF-16, FR-037 de `specs/007`, tareas T097 a T101 de `specs/007-cu-19-usuarios-perfiles/tasks.md` |
 | Relacionados | ADR-009 (esquema por módulo), ADR-015 (despliegue y observabilidad), ADR-022 (bucket `auditoria` con bloqueo de objetos), research R8 y R9 de `specs/007` |
@@ -42,7 +42,7 @@ flowchart LR
 | Métrica en Prometheus con alerta si baja | Barata y fuera de producción | No sirve para saber si cambió la huella en una posición. Prometheus no guarda años. Todavía no existe | Medio |
 | **Objeto en el bucket `auditoria` de B2 con bloqueo de objetos** | Ya decidido en ADR-022. En modo `compliance` nadie lo borra ni lo reemplaza antes de que venza, ni la cuenta dueña. Está fuera del servidor y de la base | Depende de internet. SeaweedFS (desarrollo) todavía no está instalado. Falta probar que su bloqueo responda igual que el de B2 | Bajo |
 
-### Decisión propuesta
+### Decisión
 - Puerto `AuditCheckpoints` en `audit/application/port/out/` con `latest()` y `save(Checkpoint)`. Adaptador S3 en `audit/infrastructure/checkpoint/`.
 - `Checkpoint` guarda `seq`, `hash`, `reviewedAt`, `keyId` y `seal`. El sello es el HMAC de los cuatro datos anteriores: un objeto inventado en el bucket no pasa.
 - Un objeto por revisión, `checkpoints/<reviewedAt ISO UTC>-<seq>.json`, con retención de 5 años en modo `compliance`. El nombre se ordena solo, así que el último es el mayor del prefijo.
@@ -62,7 +62,7 @@ flowchart LR
 | El propio servidor se vigila y escribe un error | Sin otra pieza | Si el servidor o sus trabajos se detienen, tampoco avisa |
 | **Métricas por OpenTelemetry y reglas de alerta en Grafana, con «sin datos» como alerta** | Es lo previsto en RNF-16 y `docs/02` §11. La alerta salta también si el servidor deja de informar | Necesita la observabilidad del VPS del panel, que todavía no existe |
 
-### Decisión propuesta
+### Decisión
 - Tres métricas, con Micrometer y envío OTLP al colector del VPS del panel, sin abrir otro punto de `management` (hoy solo `/health`):
   | Métrica | De dónde sale | Alerta |
   |---|---|---|
@@ -82,7 +82,7 @@ flowchart LR
 | **Cuenta dueña para migrar y cuenta de trabajo sin dueño** | Sin ser dueña, la cuenta de trabajo no puede apagar ni quitar disparadores, cambiar tablas ni vaciarlas | Un paso más al publicar, y permisos que mantener en cada migración |
 | Además, seguridad por filas (RLS) | Otra barrera | No agrega nada sobre `GRANT` para una tabla de solo agregar |
 
-### Decisión propuesta
+### Decisión
 - `techstore_owner`: dueña de la base y de los esquemas; solo la usa Flyway. No es superusuaria.
 - `techstore_app`: la usa el servidor. `NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS`. Permisos:
   | Objeto | Permiso |
@@ -109,7 +109,7 @@ flowchart LR
 | Volver a sellar todo con la clave nueva | Una sola clave viva | Exige `UPDATE` sobre el registro, justo lo que se prohíbe. Quien lo haga podría alterar de paso |
 | **Llavero: cada entrada se comprueba con la clave de su `key_id`** | Lo ya sellado no se toca. La columna `key_id` ya existe | Hay que guardar las claves retiradas, solo para comprobar |
 
-### Decisión propuesta
+### Decisión
 - Configuración: `techstore.audit.keys` (id → clave, desde `TECHSTORE_AUDIT_KEYS`) y `techstore.audit.current-key-id`. Si solo está `TECHSTORE_AUDIT_KEY`, es la clave 1: nada cambia en los entornos de hoy. Toda clave pasa por `ServerSecret.requireStrong`.
 - `Seal.of(keyId, text)` y `Seal.currentKeyId()`. `AuditChain.follows` usa el `key_id` de cada entrada.
 - Migración: `audit.audit_head.key_id smallint NOT NULL DEFAULT 1`. El sello de la cabecera incluye ese `key_id`.
@@ -121,7 +121,7 @@ flowchart LR
   2. Pasarla a vigente.
 - Hacerlo antes de producción cuesta menos: con pocas entradas, el procedimiento se prueba de punta a punta en staging.
 
-## 5. ¿El registro se guarda junto con el cambio? (T101) — necesita decisión
+## 5. Guardar el registro junto con el cambio (T101)
 
 ### Opciones
 | Opción | A favor | En contra |
@@ -130,7 +130,7 @@ flowchart LR
 | **B. En la misma transacción, solo en `identity`** (usuarios, perfiles, permisos, designaciones) | Nunca hay un cambio de accesos sin su entrada. Son pocos cambios y delicados | Si el registro falla, el cambio no se puede hacer. La fila `audit_head` queda bloqueada hasta el fin de la transacción del cambio |
 | C. En la misma transacción en todos los módulos | Una sola regla | Ventas, stock y caja quedarían en fila tras `audit_head` |
 
-### Propuesta: B
+### Decisión: B
 - `audit` escucha los eventos de `identity` con `@EventListener`, que corre en el mismo hilo y la misma transacción, en lugar de `@ApplicationModuleListener`.
   - No se invierte la dependencia entre módulos: `identity` sigue sin conocer a `audit`.
   - El oyente que lleva el cambio a Keycloak (R11) sigue por evento con reintento.
@@ -156,9 +156,6 @@ Todo antes de salir a producción. Ninguna tarea frena las pantallas de usuarios
 |---|---|---|---|
 | 1 | **T099** Cuentas separadas | Nada | `infra/compose/compose.yml`, `entorno.ps1`, `application-*.yml`, migración `platform/V<fecha>__app_role.sql`, `DatabaseRolesIT` |
 | 2 | **T100** Llavero de claves | Nada | `audit/infrastructure/seal/`, `audit/domain/AuditChain.java`, migración `audit/V<fecha>__audit_head_key.sql`, pruebas de cadena |
-| 3 | **T101** Misma transacción (si se aprueba B) | Nada | `audit/infrastructure/event/IdentityEventsListener.java`, `JdbcAuditTrail` (`lock_timeout`), research R8 y R9 |
+| 3 | **T101** Misma transacción (opción B) | Nada | `audit/infrastructure/event/IdentityEventsListener.java`, `JdbcAuditTrail` (`lock_timeout`), research R8 y R9 |
 | 4 | **T097** Punto de control en B2 | T100 (el sello lleva `keyId`); SeaweedFS en `compose.yml` y el SDK de S3 en `backend/pom.xml` (los comparte con el catálogo, spec 004) | `audit/application/VerifyAuditTrail.java`, `audit/infrastructure/checkpoint/`, `AuditReviewJob.java` |
 | 5 | **T098** Métricas y alertas | T097; colector OTLP del VPS del panel para las alertas reales | `audit/infrastructure/metrics/`, `channels/background/`, `infra/observability/alertas/` |
-
-> [!WARNING]
-> La rama `feat/cu-19-us1` está cambiando ahora los módulos `audit` e `identity` y `specs/007` (`tasks.md`, `data-model.md`). Según las reglas de trabajo en paralelo, la implementación empieza cuando esa rama esté en `main`. Esta propuesta solo agrega archivos nuevos y una fila en `docs/02` §12.
