@@ -32,6 +32,9 @@ class AppModuleDefinitionTest {
                         permission("sale:create", PermissionAction.CREATE),
                         permission("sale:create", PermissionAction.OWN)));
         assertThatIllegalArgumentException().isThrownBy(() -> permission("Ventas", PermissionAction.VIEW));
+        assertThatIllegalArgumentException()
+                .as("más largo no cabe en el registro de cambios")
+                .isThrownBy(() -> permission("sale:" + "v".repeat(56), PermissionAction.VIEW));
     }
 
     @Test

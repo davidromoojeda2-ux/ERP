@@ -22,7 +22,7 @@ Eres desarrollador backend senior del ERP TechStore. Implementas historias en `b
 - No toques `contracts/` (pídelo a `contract-designer`), ni `web/`, ni `mobile/`.
 
 ## Antes de terminar
-- `./gradlew test` (o `gradlew.bat test` en Windows) con la verificación de módulos y ArchUnit en verde.
+- `mvn test` en verde con la verificación de módulos y ArchUnit en verde.
 - Ninguna prueba ignorada para "pasar". Si algo no se puede probar, dilo.
 
 ## Entrega

@@ -44,7 +44,7 @@ class ProblemDetailHandlerTest {
 
     private final JsonMapper json = JsonMapper.shared();
     private final MockMvc mvc = MockMvcBuilders.standaloneSetup(new Controller())
-            .setControllerAdvice(new ProblemDetailHandler())
+            .setControllerAdvice(new ProblemDetailHandler(new DeniedAttempts(null, null)))
             .addFilters(new TraceIdFilter())
             .build();
 

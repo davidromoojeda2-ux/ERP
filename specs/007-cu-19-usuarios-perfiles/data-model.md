@@ -139,5 +139,5 @@ Las reglas que miran más de un agregado están en las políticas de research R7
 | De baja | Activa | `user:deactivate` | Contraseña temporal nueva; perfiles activos; sin designación |
 
 ## Vistas y consultas
-- `identity.v_user_access`: persona, sucursal, permiso, sensible. La usan el contexto, la lista de usuarios, `requiresCode` y los avisos por permiso de otros módulos por `IdentityApi`.
+- `identity.v_user_access`: persona, sucursal, permiso, sensible. Dice lo mismo que el contexto, que suma en `EffectiveAccess` (RN-23) porque también necesita los límites; `AccessDecisionIT` compara los dos. Las designaciones solo las suma la vista hasta T081. La usan la lista de usuarios, `requiresCode` y los avisos por permiso de otros módulos por `IdentityApi`.
 - Lista de usuarios: bloqueados (ids de R15), luego quien debe conectar su celular, luego el resto por nombre y al final las bajas (FR-019).

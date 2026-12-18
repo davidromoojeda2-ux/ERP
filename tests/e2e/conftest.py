@@ -8,7 +8,7 @@ from playwright.sync_api import Error, sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import sistema  # noqa: E402
-from entorno_prueba import RAIZ, entorno_nuevo  # noqa: E402
+from entorno_prueba import RAIZ, docker, entorno_nuevo  # noqa: E402
 
 KEYCLOAK = RAIZ / "infra" / "keycloak"
 AXE = RAIZ / "web" / "node_modules" / "axe-core" / "axe.min.js"
@@ -37,6 +37,11 @@ class Keycloak:
 
     def clave(self, usuario):
         return self.valores()[f"TECHSTORE_{usuario.upper().replace('-', '_')}_PASSWORD"]
+
+
+def sql(k, consulta):
+    return docker("exec", k.entorno.contenedor("postgres"), "psql", "-h", "127.0.0.1", "-U", "techstore", "-d",
+                  "techstore", "-qtA", "-c", consulta)
 
 
 def escribir(pagina, usuario, clave):

@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | **Propuesta** (2026-12-16). La parte 5 (T101) necesita la decisión de la persona responsable del proyecto |
-| Fecha | 2026-12-16 |
+| Estado | **Propuesta** (2026-12-18). La parte 5 (T101) necesita la decisión de la persona responsable del proyecto |
+| Fecha | 2026-12-18 |
 | Requisitos | RNF-08, RNF-10, RNF-16, FR-037 de `specs/007`, tareas T097 a T101 de `specs/007-cu-19-usuarios-perfiles/tasks.md` |
 | Relacionados | ADR-009 (esquema por módulo), ADR-015 (despliegue y observabilidad), ADR-022 (bucket `auditoria` con bloqueo de objetos), research R8 y R9 de `specs/007` |
 
@@ -157,7 +157,7 @@ Todo antes de salir a producción. Ninguna tarea frena las pantallas de usuarios
 | 1 | **T099** Cuentas separadas | Nada | `infra/compose/compose.yml`, `entorno.ps1`, `application-*.yml`, migración `platform/V<fecha>__app_role.sql`, `DatabaseRolesIT` |
 | 2 | **T100** Llavero de claves | Nada | `audit/infrastructure/seal/`, `audit/domain/AuditChain.java`, migración `audit/V<fecha>__audit_head_key.sql`, pruebas de cadena |
 | 3 | **T101** Misma transacción (si se aprueba B) | Nada | `audit/infrastructure/event/IdentityEventsListener.java`, `JdbcAuditTrail` (`lock_timeout`), research R8 y R9 |
-| 4 | **T097** Punto de control en B2 | T100 (el sello lleva `keyId`); SeaweedFS en `compose.yml` y el SDK de S3 en `build.gradle.kts` (los comparte con el catálogo, spec 004) | `audit/application/VerifyAuditTrail.java`, `audit/infrastructure/checkpoint/`, `AuditReviewJob.java` |
+| 4 | **T097** Punto de control en B2 | T100 (el sello lleva `keyId`); SeaweedFS en `compose.yml` y el SDK de S3 en `backend/pom.xml` (los comparte con el catálogo, spec 004) | `audit/application/VerifyAuditTrail.java`, `audit/infrastructure/checkpoint/`, `AuditReviewJob.java` |
 | 5 | **T098** Métricas y alertas | T097; colector OTLP del VPS del panel para las alertas reales | `audit/infrastructure/metrics/`, `channels/background/`, `infra/observability/alertas/` |
 
 > [!WARNING]

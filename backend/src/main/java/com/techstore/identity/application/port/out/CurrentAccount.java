@@ -8,4 +8,7 @@ public interface CurrentAccount {
 
     /** El {@code sub} autenticado, o vacío si no hay una sesión válida. */
     Optional<UUID> keycloakSub();
+
+    /** Si entró con contraseña y código del celular. Sin él no funcionan los accesos delicados (FR-025). */
+    boolean strongLogin();
 }

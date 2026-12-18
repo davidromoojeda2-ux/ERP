@@ -18,9 +18,9 @@ Decisiones en [research.md](research.md).
 
 ## Technical Context
 
-**Language/Version**: Java 25 (LTS) en el backend; TypeScript con Angular en la web. Las versiones exactas las fija el esqueleto del Sprint 2.
+**Language/Version**: Java 25 (LTS) con Maven en el backend (ADR-023); TypeScript con Angular en la web. Las versiones exactas las fija el esqueleto del Sprint 2.
 
-**Primary Dependencies**: Spring Boot + Spring Modulith (outbox, `@ApplicationModuleListener`), Spring Security (`PermissionEvaluator` propio), Spring Data JPA, Flyway. Nuevas en el backend: Apache POI (`poi-ooxml`, lectura por eventos) y Apache Commons CSV para importar (R16), cliente S3 (R17, ADR-022) y ShedLock si los sprints anteriores no lo trajeron. Web: Angular (standalone, signals), Angular Material envuelto en `ui` (ADR-008), cliente generado desde `contracts/openapi/admin-api.yaml`.
+**Primary Dependencies**: Spring Boot + Spring Modulith (outbox, `@ApplicationModuleListener`), Spring Security (`PermissionEvaluator` propio), Spring Data JPA, Flyway, Lombok. Nuevas en el backend: Apache POI (`poi-ooxml`, lectura por eventos) y Apache Commons CSV para importar (R16), cliente S3 (R17, ADR-022) y ShedLock si los sprints anteriores no lo trajeron. Web: Angular (standalone, signals), Angular Material envuelto en `ui` (ADR-008), cliente generado desde `contracts/openapi/admin-api.yaml`.
 
 **Storage**: PostgreSQL con la extensión `pg_trgm`. `catalog`: 13 tablas, función `fn_search_key`, función `fn_refresh_search` y vista `v_variant_ref`. `pricing`: 5 tablas y vistas `v_variant_price` y `v_price_change`. Fotos en almacenamiento S3 (ADR-022). Migraciones Flyway versionadas y repetibles (`R__` para vistas y `fn_refresh_search`).
 

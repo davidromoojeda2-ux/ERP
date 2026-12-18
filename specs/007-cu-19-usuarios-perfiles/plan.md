@@ -17,9 +17,9 @@ Decisiones en [research.md](research.md).
 
 ## Technical Context
 
-**Language/Version**: Java 25 y Spring Boot 4.2.0; TypeScript con Angular 22.3; Keycloak 26.8.2.
+**Language/Version**: Java 25 y Spring Boot 4.2.0 con Maven (ADR-023); TypeScript con Angular 22.3; Keycloak 26.8.2.
 
-**Primary Dependencies**: ya están Spring Security (`oauth2Login`, Resource Server), Spring Session MongoDB, Spring Data JPA, Flyway y Spring Modulith 2.2.0. Nuevas en el backend: `spring-modulith-starter-jdbc` (entrega asegurada de eventos) y ShedLock con JDBC (trabajos en una sola réplica). Nueva en la web: Angular CDK, solo dentro de `ui` (ADR-020). Keycloak se llama con el `RestClient` de Spring, sin su librería de administración.
+**Primary Dependencies**: ya están Spring Security (`oauth2Login`, Resource Server), Spring Session MongoDB, Spring Data JPA, Flyway, Lombok y Spring Modulith 2.2.0. Nuevas en el backend: `spring-modulith-starter-jdbc` (entrega asegurada de eventos) y ShedLock con JDBC (trabajos en una sola réplica). Nueva en la web: Angular CDK, solo dentro de `ui` (ADR-020). Keycloak se llama con el `RestClient` de Spring, sin su librería de administración.
 
 **Storage**: PostgreSQL. `identity`: amplía `app_user`, crea 8 tablas y 1 vista y elimina `user_branch`. `audit`: 2 tablas. `platform`: 2 tablas técnicas. MongoDB: las sesiones web de H1, con tres datos más. Ver [data-model.md](data-model.md).
 

@@ -31,7 +31,7 @@ techstore/                        repositorio base
 │   ├── openapi/                  admin-api.yaml, mobile-api.yaml, sync-api.yaml
 │   ├── events/                   esquemas JSON de eventos de dominio
 │   └── examples/                 ejemplos y vectores de prueba usados por mocks y pruebas de contrato
-├── backend/                      Spring Boot + Modulith (Gradle)
+├── backend/                      Spring Boot + Modulith (Maven + Lombok)
 │   └── CLAUDE.md                 reglas hexagonales, pruebas, migraciones
 ├── web/                          REPOSITORIO APARTE techstore-web: workspace Angular (erp-admin, libs/ui, libs/api-client, libs/auth)
 │   ├── CLAUDE.md
@@ -202,7 +202,7 @@ La constitución (`.specify/memory/constitution.md`) resume los principios no ne
 | `disenador-sistema` | Diseño detallado: modelo de dominio y de datos, eventos, estados, secuencias y UML; `data-model.md` de cada historia | Lectura de todo; escritura en `docs/02`, `docs/uml/` y `specs/` |
 | `spec-writer` | Convierte una necesidad en historia con Gherkin, contrato propuesto y casos borde | Lectura de docs y contratos; escritura en la especificación |
 | `contract-designer` | Propone cambios OpenAPI/eventos coherentes con el estilo existente | Lectura/escritura en `contracts/` |
-| `backend-implementer` | Implementa un caso de uso hexagonal con pruebas | Edición en `backend/`, Gradle, Docker (Testcontainers) |
+| `backend-implementer` | Implementa un caso de uso hexagonal con pruebas | Edición en `backend/`, Maven, Docker (Testcontainers) |
 | `angular-implementer` | Implementa pantallas desde Figma + contrato | Edición en `web/`, pnpm, Figma MCP (lectura) |
 | `android-implementer` | Implementa features Compose/Room/WorkManager | Edición en `mobile/`, Gradle, emulador |
 | `qa-engineer` | Matriz criterio a prueba, pruebas faltantes, E2E Playwright, resiliencia offline, reporte de bugs | Edición solo en carpetas de prueba |
@@ -233,7 +233,7 @@ Están en `.claude/skills/<nombre>/SKILL.md`, junto con las `speckit-*` de Spec 
 
 ### 5.3 Hooks y guardas automáticas (`.claude/settings.json` + CI)
 - Al editar: formateo (Spotless, ktlint, Prettier).
-- Antes de terminar una tarea (los mismos comandos de la definición de terminado de `CLAUDE.md`): backend `./gradlew test` (incluye `ApplicationModules.verify()` y ArchUnit); web `pnpm lint` y `pnpm test`; app `./gradlew testDebugUnitTest ktlintCheck detekt`; y, si tocó pantallas, las pruebas de navegador de §5.6.
+- Antes de terminar una tarea (los mismos comandos de la definición de terminado de `CLAUDE.md`): backend `mvn test` (incluye `ApplicationModules.verify()` y ArchUnit); web `pnpm lint` y `pnpm test`; app `./gradlew testDebugUnitTest ktlintCheck detekt`; y, si tocó pantallas, las pruebas de navegador de §5.6.
 - Bloquear ediciones en `contracts/` fuera del agente autorizado (`contract-designer`) y en archivos de secretos.
 - CI obligatorio para fusionar: pruebas, verificación de módulos, ArchUnit, análisis de dependencias, ZAP (staging), cobertura ≥ 80 % en dominio e índice de la especificación al día (`python tools/docs/generar_indice.py --check`).
 - Imágenes de contenedor: se construyen solo en GitHub Actions y se publican en `ghcr.io` con el SHA del commit (más `vX.Y.Z` en las versiones). Los servidores solo las descargan (ADR-015, `docs/02` §11).

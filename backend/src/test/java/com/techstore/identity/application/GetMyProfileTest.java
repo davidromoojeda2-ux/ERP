@@ -1,85 +1,41 @@
 package com.techstore.identity.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import com.techstore.identity.application.port.in.MyProfile;
+import com.techstore.identity.application.port.out.CurrentAccess.UserAccess;
 import com.techstore.identity.domain.AppUser;
 import com.techstore.identity.domain.Branch;
 import com.techstore.identity.domain.Status;
-import com.techstore.shared.error.BusinessException;
-import com.techstore.shared.error.ErrorKind;
-import java.util.List;
+import com.techstore.identity.domain.access.EffectiveAccess;
+import com.techstore.identity.domain.access.Grants;
+import com.techstore.identity.domain.access.Limits;
 import java.util.Map;
-import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 class GetMyProfileTest {
 
-    private static final UUID ANA_SUB = UUID.randomUUID();
-    private static final UUID LUIS_SUB = UUID.randomUUID();
+    private static final AppUser LUIS = new AppUser(UUID.randomUUID(), "Luis Rojas", Status.ACTIVO);
 
-    private static Branch branch(String name, Status status) {
-        return new Branch(UUID.randomUUID(), name, status);
-    }
-
-    private static AppUser user(String name, Status status, Branch... branches) {
-        return new AppUser(UUID.randomUUID(), name, status, List.of(branches));
-    }
-
-    private static MyProfile profileOf(UUID sub, Map<UUID, AppUser> users) {
-        return new GetMyProfile(() -> Optional.ofNullable(sub), s -> Optional.ofNullable(users.get(s))).execute();
+    private static MyProfile profileWith(Map<Branch, Grants> grants) {
+        return new GetMyProfile(() -> new UserAccess(LUIS, new EffectiveAccess(false, grants))).execute();
     }
 
     @Test
-    void H1_E4_returnsOnlyTheOwnData() {
-        AppUser ana = user("Ana Torres", Status.ACTIVO, branch("San Isidro", Status.ACTIVO));
-        AppUser luis = user("Luis Rojas", Status.ACTIVO, branch("Miraflores", Status.ACTIVO));
+    void FR_005_branchesComeFromTheirProfiles() {
+        Branch miraflores = new Branch(UUID.randomUUID(), "Miraflores", Status.ACTIVO);
 
-        assertThat(profileOf(LUIS_SUB, Map.of(ANA_SUB, ana, LUIS_SUB, luis)))
-                .isEqualTo(new MyProfile(luis.id(), "Luis Rojas", luis.branches()));
-    }
+        MyProfile profile = profileWith(Map.of(miraflores, new Grants(Set.of(), new Limits(0, 0, 0, 0))));
 
-    @Test
-    void FR_003_returnsActiveBranchesInSpanishOrder() {
-        AppUser ana = user(
-                "Ana Torres",
-                Status.ACTIVO,
-                branch("Surco", Status.ACTIVO),
-                branch("Ñaña", Status.ACTIVO),
-                branch("Barranco", Status.INACTIVO),
-                branch("Óvalo", Status.ACTIVO),
-                branch("ate", Status.ACTIVO),
-                branch("Nasca", Status.ACTIVO));
-
-        assertThat(profileOf(ANA_SUB, Map.of(ANA_SUB, ana)).branches())
-                .extracting(Branch::name)
-                .containsExactly("ate", "Nasca", "Ñaña", "Óvalo", "Surco");
+        assertThat(profile.userId()).isEqualTo(LUIS.id());
+        assertThat(profile.displayName()).isEqualTo("Luis Rojas");
+        assertThat(profile.branches()).containsExactly(miraflores);
     }
 
     @Test
     void H1_E6_mayHaveNoBranches() {
-        AppUser rocio = user("Rocío Salinas", Status.ACTIVO);
-
-        assertThat(profileOf(ANA_SUB, Map.of(ANA_SUB, rocio)).branches()).isEmpty();
-    }
-
-    @Test
-    void H1_E20_inactiveOrUnknownUsersHaveNoAccess() {
-        AppUser pedro = user("Pedro Díaz", Status.INACTIVO, branch("Miraflores", Status.ACTIVO));
-
-        assertNoAccess(ANA_SUB, Map.of(ANA_SUB, pedro));
-        assertNoAccess(ANA_SUB, Map.of());
-        assertNoAccess(null, Map.of());
-    }
-
-    private static void assertNoAccess(UUID sub, Map<UUID, AppUser> users) {
-        assertThatExceptionOfType(BusinessException.class)
-                .isThrownBy(() -> profileOf(sub, users))
-                .satisfies(error -> {
-                    assertThat(error.kind()).isEqualTo(ErrorKind.FORBIDDEN);
-                    assertThat(error.code()).isEqualTo("NO_ACCESS");
-                });
+        assertThat(profileWith(Map.of()).branches()).isEmpty();
     }
 }

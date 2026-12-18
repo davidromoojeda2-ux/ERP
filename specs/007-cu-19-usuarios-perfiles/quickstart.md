@@ -10,10 +10,10 @@ Guía para comprobar que CU-19 funciona. Contratos en [contracts/](contracts/), 
 
 ## Pruebas automáticas
 ```powershell
-cd backend; .\gradlew.bat test --tests "*CU19*"
+cd backend; mvn test -Dtest="*CU19*"
 ```
 ```powershell
-cd backend; .\gradlew.bat test
+cd backend; mvn test
 ```
 ```powershell
 cd web; pnpm lint; pnpm test

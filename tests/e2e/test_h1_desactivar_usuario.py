@@ -6,8 +6,8 @@ import urllib.request
 
 import pytest
 
-from conftest import RAIZ, escribir
-from entorno_prueba import CONEXION, docker
+from conftest import RAIZ, escribir, sql
+from entorno_prueba import CONEXION
 from test_h1_keycloak import APP, canjear, clave_admin, direccion, escuchar_vuelta, ingresar, pedir, sub, usuarios
 
 COMANDO = RAIZ / "tools" / "usuarios" / "desactivar-usuario.ps1"
@@ -35,11 +35,6 @@ def como_staging(k, tmp_path):
                       encoding="ascii")
     return ("-ArchivoClaves", str(claves), "-Contenedor", k.entorno.contenedor("postgres"),
             "-ServidorDocker", os.environ.get("DOCKER_HOST", CONEXION["DOCKER_HOST"]))
-
-
-def sql(k, consulta):
-    return docker("exec", k.entorno.contenedor("postgres"), "psql", "-h", "127.0.0.1", "-U", "techstore", "-d",
-                  "techstore", "-qtA", "-c", consulta)
 
 
 def estados(k):

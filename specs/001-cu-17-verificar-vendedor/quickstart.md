@@ -9,7 +9,7 @@ Guía para comprobar que la historia funciona. Los contratos están en [contract
 
 ## Pruebas automáticas
 ```powershell
-cd backend; .\gradlew.bat test --tests "*CU17*"
+cd backend; mvn test -Dtest="*CU17*"
 ```
 ```powershell
 cd mobile; .\gradlew.bat :feature:pos:testDebugUnitTest :core:security:testDebugUnitTest ktlintCheck detekt
