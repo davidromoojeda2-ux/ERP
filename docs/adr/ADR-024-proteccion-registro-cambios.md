@@ -1,4 +1,4 @@
-# ADR-023 Protección del registro de cambios: punto de control fuera de la base, aviso si deja de revisarse, cuentas separadas, cambio de clave y guardado junto con el cambio
+# ADR-024 Protección del registro de cambios: punto de control fuera de la base, aviso si deja de revisarse, cuentas separadas, cambio de clave y guardado junto con el cambio
 
 | Campo | Valor |
 |---|---|

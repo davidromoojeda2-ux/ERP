@@ -534,4 +534,4 @@ Para leer la definición: `Read` en la línea indicada (una fila de tabla o el t
 | `docs/adr/ADR-020-estilos-propios-cdk.md` | ADR-020 Estilos propios con los tokens v2 y Angular CDK en… |
 | `docs/adr/ADR-021-pnpm.md` | ADR-021 pnpm como único gestor de paquetes de Node |
 | `docs/adr/ADR-022-almacenamiento-archivos.md` | ADR-022 Archivos en Backblaze B2, con SeaweedFS en desarrol… |
-| `docs/adr/ADR-023-proteccion-registro-cambios.md` | ADR-023 Protección del registro de cambios: punto de contro… |
+| `docs/adr/ADR-024-proteccion-registro-cambios.md` | ADR-024 Protección del registro de cambios: punto de contro… |
