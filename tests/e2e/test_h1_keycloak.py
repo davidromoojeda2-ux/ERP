@@ -107,21 +107,24 @@ def leer(token):
 
 # ---------- Realm y cuentas ----------
 
-def test_FR_014_realm_sin_usuarios_ni_secretos():
+def test_FR_014_realm_sin_personas_ni_secretos():
     texto = (KEYCLOAK / "realm-techstore.json").read_text(encoding="utf-8")
     realm = json.loads(texto)
-    assert "users" not in realm and '"secret"' not in texto and "privateKey" not in texto
+    # La única cuenta es la de servicio con que el servidor administra las demás (CU-19, research R11)
+    assert [u["username"] for u in realm["users"]] == ["service-account-techstore-identity"]
+    assert "credentials" not in realm["users"][0] and '"secret"' not in texto and "privateKey" not in texto
 
 
 def test_cuentas_con_los_identificadores_de_data_model(keycloak):
     assert usuarios(keycloak) == {
         "ana": (sub("201"), True), "luis": (sub("202"), True), "rocio": (sub("203"), True),
-        "pedro": (sub("204"), False), "solo-keycloak": (sub("205"), True)}
+        "pedro": (sub("204"), False), "solo-keycloak": (sub("205"), True),
+        "elena": (sub("206"), True), "beatriz": (sub("207"), True)}
 
 
 def test_FR_014_contrasenas_fuera_de_git(keycloak):
     secretos = keycloak.valores()
-    assert len(secretos) == len(set(secretos.values())) == 6
+    assert len(secretos) == len(set(secretos.values())) == 9
     r = subprocess.run(["git", "-C", str(RAIZ), "check-ignore", "-q", str(keycloak.claves)])
     assert r.returncode == 0
     permisos = subprocess.run(["icacls", str(keycloak.claves)], capture_output=True, text=True, errors="replace").stdout
