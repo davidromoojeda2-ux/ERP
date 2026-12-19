@@ -7,6 +7,8 @@ spring:
     hikari:
       # Al terminar la corrida la base se apaga primero: sin esto cada contexto espera 30 s
       connection-timeout: 5000
+      # Todos los contextos comparten una base de 100 conexiones: cada uno abre solo las que usa
+      minimum-idle: 1
 
 techstore:
   web:
