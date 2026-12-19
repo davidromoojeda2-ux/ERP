@@ -14,7 +14,12 @@ public interface RemoveUserPhoneUseCase {
     record AssignedBranch(UUID id, String name) {}
 
     record AssignedProfile(
-            UUID profileId, String name, boolean active, boolean allBranches, List<AssignedBranch> branches) {}
+            UUID profileId, String name, boolean active, boolean allBranches, List<AssignedBranch> branches) {
+
+        public AssignedProfile {
+            branches = List.copyOf(branches);
+        }
+    }
 
     record UserSummary(
             UUID id,
@@ -26,7 +31,13 @@ public interface RemoveUserPhoneUseCase {
             Instant lastLoginAt,
             long version,
             List<AssignedProfile> profiles,
-            List<MenuModule> modules) {}
+            List<MenuModule> modules) {
+
+        public UserSummary {
+            profiles = List.copyOf(profiles);
+            modules = List.copyOf(modules);
+        }
+    }
 
     @PreAuthorize("hasPermission(null, 'user:edit')")
     UserSummary execute(RemoveUserPhoneCommand command);

@@ -8,6 +8,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.time.Instant;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
@@ -60,7 +61,7 @@ class WebSecurityContextRepository implements SecurityContextRepository {
     public void saveContext(SecurityContext context, HttpServletRequest request, HttpServletResponse response) {
         Authentication login = context.getAuthentication();
         if (login != null && login.getPrincipal() instanceof OidcUser user) {
-            UUID sub = UUID.fromString(user.getSubject());
+            UUID sub = UUID.fromString(Objects.requireNonNull(user.getSubject()));
             // RecentLoginValidator ya rechazó un ingreso sin auth_time
             Instant authTime = user.getIdToken().getClaimAsInstant("auth_time");
             List<String> amr = user.getIdToken().getClaimAsStringList("amr");
