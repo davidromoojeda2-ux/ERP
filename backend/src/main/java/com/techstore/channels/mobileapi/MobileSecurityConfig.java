@@ -82,10 +82,8 @@ class MobileSecurityConfig {
 
     private static JwtAuthenticationToken toAuthentication(Jwt jwt, RegisterLogin registerLogin) {
         UUID sub = UUID.fromString(jwt.getSubject());
+        // Sin auth_time no se usa la hora del token: al renovarlo parecería un ingreso nuevo
         Instant authTime = jwt.getClaimAsInstant("auth_time");
-        if (authTime == null) {
-            authTime = jwt.getIssuedAt();
-        }
         List<String> amr = jwt.getClaimAsStringList("amr");
         boolean otpInToken = amr != null && amr.contains("otp");
         boolean strong = registerLogin.register(new LoginFacts(sub, authTime, otpInToken, false));

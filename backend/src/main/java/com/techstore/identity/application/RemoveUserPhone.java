@@ -48,9 +48,10 @@ class RemoveUserPhone implements RemoveUserPhoneUseCase {
             throw new BusinessException(ErrorKind.CONFLICT, "PHONE_NOT_CONNECTED");
         }
 
-        // Primero Keycloak: si falla (503), PostgreSQL queda intacto (research R11)
-        accounts.removePhone(target.keycloakSub());
+        // Primero Keycloak: si falla (503), PostgreSQL queda intacto (research R11). El celular va al final: si se
+        // quitara antes y fallara el cierre, repetir diría que no tiene celular y sus sesiones seguirían abiertas
         accounts.closeSessions(target.keycloakSub());
+        accounts.removePhone(target.keycloakSub());
 
         return writer.record(target.id(), actor.userId(), command.reason().trim());
     }

@@ -9,6 +9,7 @@ import com.techstore.shared.error.BusinessException;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.Objects;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
 
@@ -35,31 +36,22 @@ class RegisterLoginService implements RegisterLogin {
         if (found.isEmpty()) {
             return false;
         }
+        Instant authTime = facts.authTime();
+        if (authTime == null) {
+            return facts.otpInToken();
+        }
         LoginState state = found.get();
-        Instant authTime = facts.authTime() != null ? facts.authTime() : Instant.now();
+        boolean newLogin = state.lastLoginAt() == null || authTime.isAfter(state.lastLoginAt());
 
         Instant connectedAt = state.phoneConnectedAt();
-        if (connectedAt == null && shouldQueryProvider(facts, state, authTime)) {
+        // Sin código, la fecha guardada puede ser de un celular que ya no está: se pregunta otra vez
+        if ((facts.checkProvider() || newLogin) && (connectedAt == null || !facts.otpInToken())) {
             connectedAt = safePhoneConnectedAt(facts);
         }
-
-        boolean strong = facts.otpInToken() || isFirstConnectionLogin(connectedAt, authTime);
-
-        boolean needsUpdate = state.lastLoginAt() == null
-                || authTime.isAfter(state.lastLoginAt())
-                || (state.phoneConnectedAt() == null && connectedAt != null);
-        if (needsUpdate) {
+        if (newLogin || !Objects.equals(connectedAt, state.phoneConnectedAt())) {
             users.recordLogin(state.id(), authTime, connectedAt);
         }
-        return strong;
-    }
-
-    private static boolean shouldQueryProvider(LoginFacts facts, LoginState state, Instant authTime) {
-        if (facts.checkProvider()) {
-            return true;
-        }
-        // En la app solo pregunta una vez si llega un ingreso nuevo y aún no tenemos la fecha
-        return state.lastLoginAt() == null || authTime.isAfter(state.lastLoginAt());
+        return facts.otpInToken() || isFirstConnectionLogin(connectedAt, authTime);
     }
 
     private Instant safePhoneConnectedAt(LoginFacts facts) {

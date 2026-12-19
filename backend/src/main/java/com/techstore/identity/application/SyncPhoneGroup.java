@@ -4,6 +4,7 @@ import com.techstore.identity.application.port.in.system.SyncPhoneGroupUseCase;
 import com.techstore.identity.application.port.out.AccountProvider;
 import com.techstore.identity.application.port.out.PhoneRequirements;
 import com.techstore.identity.application.port.out.PhoneRequirements.Target;
+import com.techstore.shared.error.BusinessException;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -38,8 +39,17 @@ public class SyncPhoneGroup implements SyncPhoneGroupUseCase {
     }
 
     private void sync(List<Target> targets) {
+        BusinessException failure = null;
         for (Target target : targets) {
-            accounts.setPhoneRequired(target.keycloakSub(), target.requiresCode());
+            try {
+                accounts.setPhoneRequired(target.keycloakSub(), target.requiresCode());
+            } catch (BusinessException unavailable) {
+                failure = unavailable;
+            }
+        }
+        // Una cuenta con problemas no deja sin código a las demás; el evento queda pendiente y se reintenta
+        if (failure != null) {
+            throw failure;
         }
     }
 }

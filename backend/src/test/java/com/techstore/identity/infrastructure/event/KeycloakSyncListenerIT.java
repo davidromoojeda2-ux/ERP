@@ -1,6 +1,10 @@
 package com.techstore.identity.infrastructure.event;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
@@ -18,7 +22,10 @@ import com.techstore.shared.id.Uuid7;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -31,6 +38,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.modulith.events.FailedEventPublications;
 import org.springframework.modulith.events.ResubmissionOptions;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /** Sincronización del grupo {@code codigo-celular} en Keycloak con reintento ante fallos (T035, research R9 y R11). */
@@ -132,6 +140,42 @@ class KeycloakSyncListenerIT {
 
         await().atMost(Duration.ofSeconds(10)).until(() -> pendingForListener() == 0);
         verify(accounts, org.mockito.Mockito.times(2)).setPhoneRequired(ELENA_SUB, true);
+    }
+
+    @Test
+    void oneFailureDoesNotStopTheOthersNorHoldsATransactionOpen() {
+        UUID supervisor = db.sql("select id from identity.profile where code = 'SUPERVISOR'")
+                .query(UUID.class)
+                .single();
+        db.sql("""
+                insert into identity.user_profile (id, user_id, profile_id, branch_id)
+                select uuidv7(), id, ?, '01940000-0000-7000-8000-000000000104'::uuid
+                from identity.app_user where id in (?, ?)
+                """).params(supervisor, ELENA, MARCO).update();
+        Set<UUID> synced = ConcurrentHashMap.newKeySet();
+        List<Boolean> openTransactions = new CopyOnWriteArrayList<>();
+        doAnswer(call -> {
+                    openTransactions.add(TransactionSynchronizationManager.isActualTransactionActive());
+                    synced.add(call.getArgument(0));
+                    throw new BusinessException(ErrorKind.UNAVAILABLE, "IDENTITY_PROVIDER_UNAVAILABLE");
+                })
+                .when(accounts)
+                .setPhoneRequired(any(), anyBoolean());
+
+        transaction.executeWithoutResult(status -> events.publishEvent(new ProfileChanged(
+                Uuid7.next(),
+                Instant.now(),
+                Actor.system(),
+                supervisor,
+                "Supervisor",
+                ProfileChanged.Kind.UPDATED,
+                "Ajuste",
+                List.of())));
+
+        await().atMost(Duration.ofSeconds(10)).until(() -> synced.containsAll(List.of(ELENA_SUB, MARCO_SUB)));
+        assertThat(openTransactions).isNotEmpty().containsOnly(false);
+        // Sigue pendiente: el trabajo de cada minuto la vuelve a entregar
+        assertThat(pendingForListener()).isEqualTo(1);
     }
 
     private int pendingForListener() {
