@@ -15,12 +15,12 @@ class KeycloakAdminPropertiesTest {
     @ValueSource(strings = {"", "                                        ", "corto"})
     void theServerDoesNotStartWithoutASecret(String secret) {
         assertThatIllegalStateException()
-                .isThrownBy(() -> new KeycloakAdminProperties(secret))
+                .isThrownBy(() -> new KeycloakAdminProperties(null, secret))
                 .withMessageContaining("TECHSTORE_KEYCLOAK_ADMIN_SECRET");
     }
 
     @Test
     void theSecretIsNeverWritten() {
-        assertThat(new KeycloakAdminProperties("x".repeat(32))).hasToString("KeycloakAdminProperties[]");
+        assertThat(new KeycloakAdminProperties(null, "x".repeat(32))).hasToString("KeycloakAdminProperties[]");
     }
 }

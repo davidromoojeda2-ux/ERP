@@ -44,7 +44,7 @@ class RemoveUserPhone implements RemoveUserPhoneUseCase {
                 .orElseThrow(() -> new BusinessException(ErrorKind.NOT_FOUND, "USER_NOT_FOUND"));
 
         if (target.phoneConnectedAt() == null
-                && accounts.phoneConnectedAt(target.keycloakSub()).isEmpty()) {
+                && accounts.phonesConnectedAt(target.keycloakSub()).isEmpty()) {
             throw new BusinessException(ErrorKind.CONFLICT, "PHONE_NOT_CONNECTED");
         }
 

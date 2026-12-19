@@ -5,8 +5,12 @@ import com.techstore.shared.error.BusinessException;
 import com.techstore.shared.error.ErrorKind;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Optional;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
@@ -24,6 +28,7 @@ import tools.jackson.databind.JsonNode;
 @Component
 class KeycloakAccounts implements AccountProvider {
 
+    private static final Logger LOG = LoggerFactory.getLogger(KeycloakAccounts.class);
     private static final String CLIENT_ID = "techstore-identity";
     private static final String PHONE_GROUP = "codigo-celular";
     private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(2);
@@ -43,38 +48,47 @@ class KeycloakAccounts implements AccountProvider {
         factory.setConnectTimeout(CONNECT_TIMEOUT);
         factory.setReadTimeout(READ_TIMEOUT);
         this.http = RestClient.builder().requestFactory(factory).build();
-        this.tokenUrl = issuer + "/protocol/openid-connect/token";
-        this.adminBaseUrl = adminBaseUrl(issuer);
+        int realm = issuer.indexOf("/realms/");
+        if (realm < 0) {
+            throw new IllegalArgumentException("techstore.web.issuer no apunta a un realm de Keycloak");
+        }
+        String server = properties.url().isEmpty() ? issuer.substring(0, realm) : properties.url();
+        this.tokenUrl = server + issuer.substring(realm) + "/protocol/openid-connect/token";
+        this.adminBaseUrl = server + "/admin" + issuer.substring(realm);
         this.properties = properties;
     }
 
     @Override
-    public Optional<Instant> phoneConnectedAt(UUID keycloakSub) {
-        JsonNode credentials = getJson("/users/" + keycloakSub + "/credentials");
-        Instant earliest = null;
-        for (JsonNode credential : credentials) {
-            if ("otp".equals(credential.path("type").asString())) {
-                long createdMillis = credential.path("createdDate").asLong(0L);
-                if (createdMillis > 0L) {
-                    Instant created = Instant.ofEpochMilli(createdMillis);
-                    if (earliest == null || created.isBefore(earliest)) {
-                        earliest = created;
-                    }
-                }
-            }
-        }
-        return Optional.ofNullable(earliest);
+    public List<Instant> phonesConnectedAt(UUID keycloakSub) {
+        return phones(keycloakSub).stream().map(Phone::connectedAt).toList();
     }
 
     @Override
     public void removePhone(UUID keycloakSub) {
-        JsonNode credentials = getJson("/users/" + keycloakSub + "/credentials");
-        for (JsonNode credential : credentials) {
+        phones(keycloakSub).forEach(phone -> delete(keycloakSub, phone));
+    }
+
+    @Override
+    public void removeExtraPhones(UUID keycloakSub) {
+        phones(keycloakSub).stream().skip(1).forEach(phone -> delete(keycloakSub, phone));
+    }
+
+    /** Del primero al último. Sin fecha cuenta como el más antiguo: nunca como recién conectado. */
+    private List<Phone> phones(UUID keycloakSub) {
+        List<Phone> phones = new ArrayList<>();
+        for (JsonNode credential : getJson("/users/" + keycloakSub + "/credentials")) {
             if ("otp".equals(credential.path("type").asString())) {
-                String credentialId = credential.path("id").asString();
-                sendWithoutBody("DELETE", "/users/" + keycloakSub + "/credentials/" + credentialId);
+                Instant connectedAt =
+                        Instant.ofEpochMilli(credential.path("createdDate").asLong(0L));
+                phones.add(new Phone(credential.path("id").asString(), connectedAt));
             }
         }
+        phones.sort(Comparator.comparing(Phone::connectedAt));
+        return phones;
+    }
+
+    private void delete(UUID keycloakSub, Phone phone) {
+        sendWithoutBody("DELETE", "/users/" + keycloakSub + "/credentials/" + phone.id());
     }
 
     @Override
@@ -84,9 +98,29 @@ class KeycloakAccounts implements AccountProvider {
 
     @Override
     public void setPhoneRequired(UUID keycloakSub, boolean required) {
-        String groupId = phoneGroupId();
-        String path = "/users/" + keycloakSub + "/groups/" + groupId;
-        sendWithoutBody(required ? "PUT" : "DELETE", path);
+        String path = "/users/" + keycloakSub + "/groups/" + phoneGroupId();
+        try {
+            sendWithoutBody(required ? "PUT" : "DELETE", path);
+        } catch (BusinessException failure) {
+            if (!(failure.getCause() instanceof HttpClientErrorException.NotFound) || exists(keycloakSub)) {
+                // El grupo pudo crearse de nuevo con otro identificador
+                phoneGroupId = null;
+                throw failure;
+            }
+            LOG.warn("La cuenta {} ya no existe en Keycloak: no hay a quién pedirle el código", keycloakSub);
+        }
+    }
+
+    private boolean exists(UUID keycloakSub) {
+        try {
+            getJson("/users/" + keycloakSub);
+            return true;
+        } catch (BusinessException failure) {
+            if (failure.getCause() instanceof HttpClientErrorException.NotFound) {
+                return false;
+            }
+            throw failure;
+        }
     }
 
     private String phoneGroupId() {
@@ -162,14 +196,6 @@ class KeycloakAccounts implements AccountProvider {
         return cachedToken.value();
     }
 
-    private static String adminBaseUrl(String issuer) {
-        int marker = issuer.indexOf("/realms/");
-        if (marker < 0) {
-            throw new IllegalArgumentException("techstore.web.issuer no apunta a un realm de Keycloak");
-        }
-        return issuer.substring(0, marker) + "/admin" + issuer.substring(marker);
-    }
-
     private static BusinessException unavailable() {
         return new BusinessException(ErrorKind.UNAVAILABLE, "IDENTITY_PROVIDER_UNAVAILABLE");
     }
@@ -184,6 +210,8 @@ class KeycloakAccounts implements AccountProvider {
     private interface TokenAction<T> {
         T run(String token);
     }
+
+    private record Phone(String id, Instant connectedAt) {}
 
     private record CachedToken(String value, Instant expiresAt) {}
 }

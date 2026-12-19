@@ -21,7 +21,7 @@ import com.techstore.shared.error.ErrorKind;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Optional;
+import java.util.List;
 import java.util.UUID;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.AfterEach;
@@ -163,7 +163,7 @@ class RemoveUserPhoneIT {
     void R11_keycloakFailureLeavesDatabaseUntouchedAndPhoneNotConnectedReturns409() throws Exception {
         String elena = webSession(ELENA_SUB);
 
-        when(accounts.phoneConnectedAt(MARCO)).thenReturn(Optional.empty());
+        when(accounts.phonesConnectedAt(MARCO)).thenReturn(List.of());
         HttpResponse<String> noPhone =
                 postRemovePhone(elena, MARCO, "{\"identityChecked\":true,\"reason\":\"No tiene\"}");
         assertThat(noPhone.statusCode()).isEqualTo(409);

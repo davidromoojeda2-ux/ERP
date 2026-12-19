@@ -12,9 +12,9 @@ import com.techstore.identity.H1Data;
 import com.techstore.identity.application.CatalogData;
 import com.techstore.identity.application.port.out.AccountProvider;
 import java.net.http.HttpResponse;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.AfterEach;
@@ -169,8 +169,12 @@ class StrongLoginIT {
 
         // Al volver a entrar con código del celular, Personal aparece y responde
         String strongCookie = openWebSession(JORGE, true, Instant.now());
-        String strongToken =
-                new TestTokens(issuer).changed(JORGE, claims -> claims.claim("amr", List.of("pwd", "otp")));
+        when(accounts.phonesConnectedAt(JORGE)).thenReturn(List.of(Instant.now().minus(Duration.ofDays(30))));
+        String strongToken = new TestTokens(issuer)
+                .changed(
+                        JORGE,
+                        claims -> claims.claim("amr", List.of("pwd", "otp"))
+                                .claim("auth_time", Instant.now().getEpochSecond()));
 
         assertThat(probe.get("/api/me/authorization", "Cookie", strongCookie).body())
                 .contains("\"staff\"");
@@ -185,7 +189,7 @@ class StrongLoginIT {
     void R10_firstTimePhoneConnectionInAppCountsAsStrongLoginWithin30Minutes() throws Exception {
         Instant connectedAt = Instant.now().minusSeconds(10);
         Instant authTime = Instant.now();
-        when(accounts.phoneConnectedAt(SILVIA)).thenReturn(Optional.of(connectedAt));
+        when(accounts.phonesConnectedAt(SILVIA)).thenReturn(List.of(connectedAt));
 
         // Primer ingreso: amr solo trae pwd, pero la credencial del celular se creó justo antes de auth_time
         String firstLoginToken = new TestTokens(issuer)

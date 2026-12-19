@@ -214,6 +214,7 @@ class RealmLoginFlowIT {
         JsonNode accessClaims = claimsOf(tokens.get("access_token").asString());
         assertThat(accessClaims.get("aud").asString()).isEqualTo("techstore-mobile-api");
         assertThat(amrOf(tokens.get("access_token").asString())).contains("pwd", "otp");
+        assertThat(accessClaims.get("auth_time").asLong()).isPositive();
         assertThat(accessClaims.has("realm_access")).isFalse();
         assertThat(accessClaims.has("resource_access")).isFalse();
     }

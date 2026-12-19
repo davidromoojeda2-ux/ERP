@@ -43,6 +43,7 @@ No hay comando para volver a activarla, y `crear-cuentas.ps1 -Recrear` solo la r
 ## Reglas
 - Las imágenes se construyen solo en GitHub Actions y se publican en `ghcr.io` con el SHA del commit y `vX.Y.Z`, nunca `latest`. Dokploy las descarga por digest; nunca construye.
 - Secretos con sops/age o el gestor del entorno. Nada de `.env` reales en el repositorio. El servidor no arranca sin `TECHSTORE_KEYCLOAK_ADMIN_SECRET` y `TECHSTORE_AUDIT_KEY` ([qué son](compose/README.md#claves-del-servidor)).
+- Traefik no publica `/admin` de Keycloak. El servidor administra las cuentas por la red interna: `TECHSTORE_KEYCLOAK_ADMIN_URL`, por ejemplo `http://keycloak:8080`.
 - Imágenes mínimas, usuario no root, versiones fijadas.
 - CI/CD: máximo dos intentos; nunca se desactivan pruebas para que pase.
 - Antes de un PR: `docker compose config` válido y health checks en verde en local.

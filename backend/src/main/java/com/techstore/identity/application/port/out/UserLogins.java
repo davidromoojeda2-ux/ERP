@@ -12,4 +12,7 @@ public interface UserLogins {
     Optional<LoginState> findByKeycloakSub(UUID keycloakSub);
 
     void recordLogin(UUID userId, Instant lastLoginAt, Instant phoneConnectedAt);
+
+    /** Desde ahora solo valen los ingresos posteriores a {@code at}. */
+    void closeSessions(UUID userId, Instant at);
 }

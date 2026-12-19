@@ -1,14 +1,17 @@
 package com.techstore.identity.application.port.out;
 
 import java.time.Instant;
-import java.util.Optional;
+import java.util.List;
 import java.util.UUID;
 
 /** Administración de cuentas en el proveedor de identidad (research R11). */
 public interface AccountProvider {
 
-    /** Cuándo conectó su celular en el proveedor, o vacío si aún no lo conecta. */
-    Optional<Instant> phoneConnectedAt(UUID keycloakSub);
+    /** Cuándo conectó cada celular, del primero al último. Vacío si aún no conecta ninguno. */
+    List<Instant> phonesConnectedAt(UUID keycloakSub);
+
+    /** Deja solo el primer celular que conectó. */
+    void removeExtraPhones(UUID keycloakSub);
 
     /** Borra el celular conectado para que deba conectar uno nuevo (FR-026). */
     void removePhone(UUID keycloakSub);
