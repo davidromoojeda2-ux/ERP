@@ -30,15 +30,28 @@ def equivocado(secreto):
     return next(c for c in ("111111", "222222", "333333", "444444", "555555", "666666") if c not in cercanos)
 
 
+def pausa(pagina):
+    """Como una persona. Dos fallos en menos de un segundo bloquean por 60 segundos, por otra regla de Keycloak."""
+    pagina.wait_for_timeout(1200)
+
+
 def esperar_codigo_nuevo(margen=8):
     """Cada código sirve una vez: empieza uno nuevo, con tiempo para escribirlo."""
     time.sleep(30 - time.time() % 30 + 1)
     assert 30 - time.time() % 30 > margen
 
 
+def bloqueo_elena(keycloak):
+    return f"{keycloak.url}/admin/realms/techstore/attack-detection/brute-force/users/{sub('206')}"
+
+
 @pytest.fixture
 def secreto_elena(keycloak):
-    return keycloak.valores()["TECHSTORE_ELENA_OTP_SECRET"].encode()
+    """Sin fallos de otra prueba."""
+    borrar(bloqueo_elena(keycloak), clave_admin(keycloak))
+    yield keycloak.valores()["TECHSTORE_ELENA_OTP_SECRET"].encode()
+    print("Intentos de elena:", pedir(bloqueo_elena(keycloak), token=clave_admin(keycloak)))
+    borrar(bloqueo_elena(keycloak), clave_admin(keycloak))
 
 
 @pytest.fixture
@@ -112,6 +125,7 @@ def test_CU_19_E34_pide_el_codigo_y_rechaza_uno_incorrecto_vencido_o_ya_usado(ke
     expect(ingreso.get_by_label("Número 1 de 6")).to_have_attribute("aria-invalid", "true")
     revisar(ingreso, "cu-19-codigo-error")
     # Keycloak tolera el código anterior, por si el celular está un poco atrasado; más viejo, no
+    pausa(ingreso)
     teclear(ingreso, codigo(secreto_elena, time.time() - 90))
     with ingreso.expect_navigation():
         ingreso.keyboard.press("Enter")
@@ -136,30 +150,26 @@ def test_CU_19_E34_pide_el_codigo_y_rechaza_uno_incorrecto_vencido_o_ya_usado(ke
 
 
 def test_FR_023_cinco_codigos_incorrectos_bloquean_la_cuenta_sin_decirlo(keycloak, ingreso, secreto_elena):  # noqa: F811
-    admin, clave = f"{keycloak.url}/admin/realms/techstore", clave_admin(keycloak)
-    bloqueo = f"{admin}/attack-detection/brute-force/users/{sub('206')}"
-    borrar(bloqueo, clave)
     vueltas = escuchar_vuelta(ingreso, WEB)
     escribir(ingreso, "elena", keycloak.clave("elena"))
-    try:
-        for _ in range(5):
-            # Con menos de un segundo entre intentos Keycloak bloquea antes, por otra regla
-            ingreso.wait_for_timeout(1200)
-            teclear(ingreso, equivocado(secreto_elena))
-            with ingreso.expect_navigation():
-                ingreso.keyboard.press("Enter")
-            expect(ingreso.get_by_role("alert")).to_have_text(INCORRECTO)
-        esperar_codigo_nuevo()
-        teclear(ingreso, codigo(secreto_elena))
+    for _ in range(5):
+        pausa(ingreso)
+        teclear(ingreso, equivocado(secreto_elena))
         with ingreso.expect_navigation():
             ingreso.keyboard.press("Enter")
         expect(ingreso.get_by_role("alert")).to_have_text(INCORRECTO)
-        assert not vueltas
-        assert pedir(bloqueo, token=clave)[1]["disabled"]
-        _, eventos = pedir(f"{admin}/events?type=USER_DISABLED_BY_TEMPORARY_LOCKOUT&user={sub('206')}", token=clave)
-        assert eventos
-    finally:
-        borrar(bloqueo, clave_admin(keycloak))
+    esperar_codigo_nuevo()
+    teclear(ingreso, codigo(secreto_elena))
+    with ingreso.expect_navigation():
+        ingreso.keyboard.press("Enter")
+    expect(ingreso.get_by_role("alert")).to_have_text(INCORRECTO)
+    assert not vueltas
+    clave = clave_admin(keycloak)
+    _, estado = pedir(bloqueo_elena(keycloak), token=clave)
+    assert estado["disabled"] and estado["failedLoginNotBefore"] - estado["lastFailure"] // 1000 == 900
+    _, eventos = pedir(f"{keycloak.url}/admin/realms/techstore/events?type=USER_DISABLED_BY_TEMPORARY_LOCKOUT"
+                       f"&user={sub('206')}", token=clave)
+    assert eventos
 
 
 def test_las_casillas_aceptan_pegar_corregir_y_no_envian_un_codigo_incompleto(keycloak, ingreso):  # noqa: F811
