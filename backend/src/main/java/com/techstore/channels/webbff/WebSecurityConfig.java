@@ -1,7 +1,10 @@
 package com.techstore.channels.webbff;
 
 import com.techstore.channels.security.ErrorCodes;
+import com.techstore.channels.security.SessionCutoffFilter;
 import com.techstore.identity.api.IdentityPermissions;
+import com.techstore.identity.api.RegisterLogin;
+import com.techstore.identity.api.SessionValidity;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -58,6 +61,8 @@ class WebSecurityConfig {
             WebProperties web,
             ClientRegistrationRepository clients,
             PermissionEvaluator permissions,
+            RegisterLogin registerLogin,
+            SessionValidity sessionValidity,
             JsonMapper json) {
         return http.securityMatcher("/api/**", "/oauth2/**", "/login/oauth2/**")
                 .authorizeHttpRequests(requests -> requests.requestMatchers(WebLogoutHandler.LOGOUT)
@@ -65,7 +70,8 @@ class WebSecurityConfig {
                                 permissions.hasPermission(user.get(), null, IdentityPermissions.SESSION_CLOSE)))
                         .anyRequest()
                         .authenticated())
-                .securityContext(context -> context.securityContextRepository(new WebSecurityContextRepository()))
+                .securityContext(
+                        context -> context.securityContextRepository(new WebSecurityContextRepository(registerLogin)))
                 .oauth2Login(login -> login.authorizedClientRepository(new NoAuthorizedClients())
                         .authorizationEndpoint(start -> start.authorizationRequestResolver(loginRequests(clients)))
                         .tokenEndpoint(token -> token.accessTokenResponseClient(codeExchange()))
@@ -79,6 +85,7 @@ class WebSecurityConfig {
                 .logout(AbstractHttpConfigurer::disable)
                 .requestCache(AbstractHttpConfigurer::disable)
                 .addFilterBefore(new LoginAvailabilityFilter(web), OAuth2AuthorizationRequestRedirectFilter.class)
+                .addFilterBefore(new SessionCutoffFilter(sessionValidity), AuthorizationFilter.class)
                 .addFilterAfter(new WebLogoutHandler(web, json), AuthorizationFilter.class)
                 .build();
     }

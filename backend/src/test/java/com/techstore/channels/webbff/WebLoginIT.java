@@ -106,10 +106,11 @@ class WebLoginIT {
         assertThat(me.statusCode()).isEqualTo(200);
         assertThat(me.body()).contains("Ana Torres", "Miraflores", "San Isidro").doesNotContain("Surco");
 
-        // Ningún token llega al navegador; la sesión guarda solo el sub y el id_token (research R7)
+        // Ningún token llega al navegador; la sesión guarda solo datos simples (research R7, R14)
         assertThat(String.join("\n", browser.received)).doesNotContain("eyJ");
         String id = new String(Base64.getDecoder().decode(browser.cookie("SESSION")));
-        assertThat(sessions.findById(id).getAttributeNames()).containsExactlyInAnyOrder("sub", "id_token");
+        assertThat(sessions.findById(id).getAttributeNames())
+                .containsExactlyInAnyOrder("sub", "id_token", "login_at", "strong");
         assertThat(sessions.findById(id).<String>getAttribute("sub")).isEqualTo(H1Data.ANA.toString());
     }
 

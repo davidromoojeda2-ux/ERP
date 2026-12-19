@@ -28,9 +28,11 @@ class SecurityContextAccount implements CurrentAccount {
         }
     }
 
-    /** Nadie entra todavía con código: lo trae la historia 5 (specs/007, T033). Hasta entonces, nada delicado abre. */
     @Override
     public boolean strongLogin() {
-        return false;
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return trust.isAuthenticated(authentication)
+                && authentication.getAuthorities().stream()
+                        .anyMatch(authority -> "AUTH_STRONG".equals(authority.getAuthority()));
     }
 }

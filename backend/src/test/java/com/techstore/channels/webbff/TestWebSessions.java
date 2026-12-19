@@ -23,7 +23,7 @@ public final class TestWebSessions {
         return cookie(session.getId());
     }
 
-    static String cookie(String id) {
+    public static String cookie(String id) {
         return "SESSION=" + Base64.getEncoder().encodeToString(id.getBytes(StandardCharsets.UTF_8));
     }
 }

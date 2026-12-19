@@ -33,7 +33,7 @@ public final class TestTokens {
         return changed(sub, claims -> {});
     }
 
-    String changed(UUID sub, Consumer<JwtClaimsSet.Builder> change) {
+    public String changed(UUID sub, Consumer<JwtClaimsSet.Builder> change) {
         return signed(KeycloakTestConfig.SIGNING_KEY, KEY_ID, sub, change);
     }
 
