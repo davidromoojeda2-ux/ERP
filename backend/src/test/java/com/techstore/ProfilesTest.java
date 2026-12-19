@@ -23,14 +23,15 @@ class ProfilesTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"local, true", "staging, true", "prod, false"})
-    void sampleDataIsOnlyLoadedInLocalAndStaging(String name, boolean loaded) {
+    @CsvSource({"local, true, true", "staging, true, false", "prod, false, false"})
+    void sampleDataIsOnlyLoadedWhereItBelongs(String name, boolean people, boolean administrators) {
         profile(name).run(context -> {
             List<String> locations = Binder.get(context.getEnvironment())
                     .bind("spring.flyway.locations", Bindable.listOf(String.class))
                     .get();
             assertThat(locations).contains("classpath:db/migration");
-            assertThat(locations.contains("classpath:db/seed/h1")).isEqualTo(loaded);
+            assertThat(locations.contains("classpath:db/seed/h1")).isEqualTo(people);
+            assertThat(locations.contains("classpath:db/seed/local")).isEqualTo(administrators);
         });
     }
 
