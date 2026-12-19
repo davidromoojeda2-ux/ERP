@@ -8,24 +8,51 @@
   "rememberMe": false,
   "editUsernameAllowed": false,
   "loginWithEmailAllowed": false,
+  "duplicateEmailsAllowed": true,
   "internationalizationEnabled": true,
   "supportedLocales": ["es"],
   "defaultLocale": "es",
   "loginTheme": "techstore",
+  "browserFlow": "techstore-ingreso",
   "passwordPolicy": "length(8) and notContainsUsername(undefined) and maxAuthAge(0)",
+  "otpPolicyType": "totp",
+  "otpPolicyAlgorithm": "HmacSHA1",
+  "otpPolicyInitialCounter": 0,
+  "otpPolicyDigits": 6,
+  "otpPolicyLookAheadWindow": 1,
+  "otpPolicyPeriod": 30,
+  "otpPolicyCodeReusable": false,
   "bruteForceProtected": true,
   "failureFactor": 5,
-  "waitIncrementSeconds": 60,
+  "waitIncrementSeconds": 900,
   "maxFailureWaitSeconds": 900,
+  "eventsEnabled": true,
+  "eventsExpiration": 86400,
+  "enabledEventTypes": ["USER_DISABLED_BY_TEMPORARY_LOCKOUT"],
   "ssoSessionIdleTimeout": 43200,
   "ssoSessionMaxLifespan": 43200,
   "accessTokenLifespan": 300,
   "revokeRefreshToken": true,
   "refreshTokenMaxReuse": 0,
+  "roles": {
+    "realm": [
+      {
+        "name": "codigo-celular",
+        "description": "Exige código del celular al ingresar (FR-024)"
+      }
+    ]
+  },
+  "groups": [
+    {
+      "name": "codigo-celular",
+      "path": "/codigo-celular",
+      "realmRoles": ["codigo-celular"]
+    }
+  ],
   "clientScopes": [
     {
       "name": "basic",
-      "description": "Solo el sub y la hora de ingreso",
+      "description": "Solo el sub, la hora de ingreso y si hubo código",
       "protocol": "openid-connect",
       "attributes": { "include.in.token.scope": "false", "display.on.consent.screen": "false" },
       "protocolMappers": [
@@ -45,6 +72,16 @@
             "jsonType.label": "long",
             "id.token.claim": "true",
             "access.token.claim": "true"
+          }
+        },
+        {
+          "name": "amr",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-amr-mapper",
+          "config": {
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "false"
           }
         }
       ]
@@ -66,10 +103,50 @@
           }
         }
       ]
+    },
+    {
+      "name": "kc-admin-api",
+      "description": "Destinatario y permisos mínimos de administración para techstore-identity (research R11)",
+      "protocol": "openid-connect",
+      "attributes": { "include.in.token.scope": "true", "display.on.consent.screen": "false" },
+      "protocolMappers": [
+        {
+          "name": "kc-admin-api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-admin-api-audience-mapper",
+          "config": {
+            "access.token.claim": "true",
+            "introspection.token.claim": "true",
+            "lightweight.claim": "false"
+          }
+        },
+        {
+          "name": "realm-management-roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-client-role-mapper",
+          "config": {
+            "usermodel.clientRoleMapping.clientId": "realm-management",
+            "claim.name": "resource_access.${client_id}.roles",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "userinfo.token.claim": "false"
+          }
+        }
+      ]
     }
   ],
   "defaultDefaultClientScopes": ["basic"],
   "defaultOptionalClientScopes": [],
+  "clientScopeMappings": {
+    "realm-management": [
+      {
+        "client": "techstore-identity",
+        "roles": ["manage-users", "view-users", "query-groups", "view-events"]
+      }
+    ]
+  },
   "clients": [
     {
       "clientId": "admin-cli",
@@ -116,6 +193,173 @@
       },
       "defaultClientScopes": ["basic", "techstore-mobile-api"],
       "optionalClientScopes": []
+    },
+    {
+      "clientId": "techstore-identity",
+      "name": "TechStore cuentas",
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "fullScopeAllowed": false,
+      "defaultClientScopes": ["basic", "kc-admin-api"],
+      "optionalClientScopes": []
+    }
+  ],
+  "users": [
+    {
+      "username": "service-account-techstore-identity",
+      "enabled": true,
+      "serviceAccountClientId": "techstore-identity",
+      "clientRoles": {
+        "realm-management": ["manage-users", "view-users", "query-groups", "view-events"]
+      }
+    }
+  ],
+  "authenticatorConfig": [
+    {
+      "alias": "amr-contrasena",
+      "config": {
+        "default.reference.value": "pwd",
+        "default.reference.maxAge": "43200"
+      }
+    },
+    {
+      "alias": "amr-codigo",
+      "config": {
+        "default.reference.value": "otp",
+        "default.reference.maxAge": "43200"
+      }
+    },
+    {
+      "alias": "rol-codigo-celular",
+      "config": {
+        "condUserRole": "codigo-celular",
+        "negate": "false"
+      }
+    },
+    {
+      "alias": "sin-rol-codigo-celular",
+      "config": {
+        "condUserRole": "codigo-celular",
+        "negate": "true"
+      }
+    }
+  ],
+  "authenticationFlows": [
+    {
+      "alias": "techstore-ingreso",
+      "description": "Contraseña y código del celular para accesos delicados o celular ya conectado (research R10)",
+      "providerId": "basic-flow",
+      "topLevel": true,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "auth-cookie",
+          "authenticatorFlow": false,
+          "requirement": "ALTERNATIVE",
+          "priority": 10,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticatorFlow": true,
+          "requirement": "ALTERNATIVE",
+          "priority": 20,
+          "flowAlias": "techstore-ingreso-formulario",
+          "userSetupAllowed": false
+        }
+      ]
+    },
+    {
+      "alias": "techstore-ingreso-formulario",
+      "description": "Usuario, contraseña y código condicional",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "auth-username-password-form",
+          "authenticatorConfig": "amr-contrasena",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 10,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticatorFlow": true,
+          "requirement": "CONDITIONAL",
+          "priority": 20,
+          "flowAlias": "techstore-codigo-obligatorio",
+          "userSetupAllowed": false
+        },
+        {
+          "authenticatorFlow": true,
+          "requirement": "CONDITIONAL",
+          "priority": 30,
+          "flowAlias": "techstore-codigo-conectado",
+          "userSetupAllowed": false
+        }
+      ]
+    },
+    {
+      "alias": "techstore-codigo-obligatorio",
+      "description": "Obliga a conectar o escribir el código a quien está en el grupo codigo-celular",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "conditional-user-role",
+          "authenticatorConfig": "rol-codigo-celular",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 10,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticator": "auth-otp-form",
+          "authenticatorConfig": "amr-codigo",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 20,
+          "userSetupAllowed": false
+        }
+      ]
+    },
+    {
+      "alias": "techstore-codigo-conectado",
+      "description": "Sigue pidiendo el código si la persona ya conectó su celular aunque salga del grupo",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "conditional-user-role",
+          "authenticatorConfig": "sin-rol-codigo-celular",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 10,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticator": "conditional-user-configured",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 20,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticator": "auth-otp-form",
+          "authenticatorConfig": "amr-codigo",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 30,
+          "userSetupAllowed": false
+        }
+      ]
     }
   ],
   "components": {
