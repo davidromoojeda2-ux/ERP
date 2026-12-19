@@ -33,6 +33,14 @@ Si creaste las cuentas antes de H1-17, usa `-Recrear` una vez para que aparezca.
 | `rocio` | Sin sucursal |
 | `pedro` | Cuenta desactivada: no entra |
 | `solo-keycloak` | Entra, pero no está en el ERP |
+| `elena` | Administradora con su celular conectado: pide el código |
+| `beatriz` | Administradora que conecta su celular al entrar |
+
+`elena` y `beatriz` solo están en el ERP local. Para entrar como `elena`, agrega a tu app de códigos la clave que muestra este comando:
+
+```powershell
+powershell -NoProfile -File infra/keycloak/crear-cuentas.ps1 -VerClaveCelular
+```
 
 Las contraseñas y el secreto de la web se generan en `infra/keycloak/.env`, dentro de la carpeta principal del proyecto. No los copies ni los subas a git.
 
