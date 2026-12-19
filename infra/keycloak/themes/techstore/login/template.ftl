@@ -23,7 +23,7 @@
 </head>
 <body data-page-id="login-${pageId}">
     <#include "placa.ftl">
-    <main class="paso">
+    <main class="paso<#if pageId == 'login-config-totp'> paso--ancho</#if>">
         <p class="marca">${realm.displayName!}</p>
         <h1 id="kc-page-title"><#nested "header"></h1>
         <#if displayMessage && message?has_content && (message.type != 'warning' || !isAppInitiatedAction??)>
@@ -38,4 +38,10 @@
 
 <#macro aviso tipo="error" id="">
     <p class="aviso aviso--${(tipo == 'error')?then('falla', 'info')}" role="${(tipo == 'error')?then('alert', 'status')}"<#if id?has_content> id="${id}"</#if>><#nested></p>
+</#macro>
+
+<#-- Las casillas las dibuja ingreso.js, que guarda el código en el campo oculto -->
+<#macro codigo campo falla=false>
+    <input type="hidden" id="${campo}" name="${campo}" value="">
+    <div class="codigo" role="group" aria-label="${msg("codigoDe6")}" data-codigo="${campo}"<#if falla> data-error="input-error"</#if>></div>
 </#macro>

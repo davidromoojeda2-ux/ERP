@@ -14,12 +14,75 @@ for (const interruptor of interruptores) {
   });
 }
 
+// Las seis casillas llenan el campo oculto que Keycloak espera
+for (const grupo of document.querySelectorAll('[data-codigo]')) {
+  const destino = document.getElementById(grupo.dataset.codigo);
+  const casillas = Array.from({ length: 6 }, (_, i) => {
+    const casilla = document.createElement('input');
+    casilla.type = 'text';
+    casilla.inputMode = 'numeric';
+    // La primera acepta los seis números: así los completan el celular y los gestores de contraseñas
+    if (i) casilla.maxLength = 1;
+    casilla.autocomplete = i ? 'off' : 'one-time-code';
+    casilla.setAttribute('aria-label', `Número ${i + 1} de 6`);
+    if (grupo.dataset.error) {
+      casilla.setAttribute('aria-invalid', 'true');
+      casilla.setAttribute('aria-describedby', grupo.dataset.error);
+    }
+    return casilla;
+  });
+  grupo.append(...casillas);
+
+  const repartir = (texto, desde) => {
+    const numeros = [...texto.replace(/\D/g, '')].slice(0, 6 - desde);
+    casillas[desde].value = '';
+    numeros.forEach((numero, i) => { casillas[desde + i].value = numero; });
+    destino.value = casillas.map((casilla) => casilla.value).join('');
+    if (numeros.length) casillas[Math.min(desde + numeros.length, 5)].focus();
+  };
+
+  casillas.forEach((casilla, i) => {
+    // Escribir sobre un número lo reemplaza
+    casilla.addEventListener('focus', () => casilla.select());
+    casilla.addEventListener('input', () => repartir(casilla.value, i));
+    casilla.addEventListener('keydown', (evento) => {
+      if (evento.key === 'Backspace' && !casilla.value && i) casillas[i - 1].focus();
+    });
+    casilla.addEventListener('paste', (evento) => {
+      evento.preventDefault();
+      repartir(evento.clipboardData.getData('text'), 0);
+    });
+  });
+
+  // Enviarlo incompleto gastaría uno de los cinco intentos
+  destino.form.addEventListener('submit', (evento) => {
+    const vacia = casillas.find((casilla) => !casilla.value);
+    if (!vacia) return;
+    evento.preventDefault();
+    vacia.focus();
+  });
+  casillas[0].focus();
+}
+
+const reloj = document.querySelector('[data-reloj]');
+if (reloj) {
+  const actualizar = () => {
+    const van = Math.floor(Date.now() / 1000) % 30;
+    const faltan = 30 - van;
+    reloj.style.setProperty('--van', `${(van / 30) * 100}%`);
+    reloj.querySelector('p').textContent = `Cambia en ${faltan} segundo${faltan === 1 ? '' : 's'}`;
+  };
+  actualizar();
+  setInterval(actualizar, 1000);
+}
+
 for (const formulario of document.forms) {
   // Las páginas que aún vienen de Keycloak usan <input type="submit">
   const boton = formulario.querySelector('[type="submit"]');
   if (!boton) continue;
 
-  formulario.addEventListener('submit', () => {
+  formulario.addEventListener('submit', (evento) => {
+    if (evento.defaultPrevented) return;
     // Como texto, el navegador guardaría la contraseña entre sus sugerencias
     for (const interruptor of interruptores) campoDe(interruptor).type = 'password';
     // Un segundo clic mandaría la misma solicitud dos veces
