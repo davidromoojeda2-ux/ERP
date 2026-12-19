@@ -6,7 +6,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /** Navegador y equipo en palabras, de una lista cerrada: lo que no está en ella no se nombra. */
-final class ClientName {
+public final class ClientName {
 
     // Varios navegadores dicen ser también los de abajo: rige el primero
     private static final List<Name> BROWSERS = List.of(
@@ -31,7 +31,7 @@ final class ClientName {
     private ClientName() {}
 
     /** @return por ejemplo «Chrome en Windows», o {@code null} si no se reconoce nada */
-    static String of(String userAgent) {
+    public static String of(String userAgent) {
         String name = Stream.of(find(BROWSERS, userAgent), find(SYSTEMS, userAgent))
                 .flatMap(Optional::stream)
                 .collect(Collectors.joining(" en "));
