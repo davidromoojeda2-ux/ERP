@@ -26,7 +26,7 @@ import tools.jackson.databind.JsonNode;
  * Cliente HTTP mínimo hacia la API de administración de Keycloak (research R11). Ninguna llamada espera más de 5 s.
  */
 @Component
-class KeycloakAccounts implements AccountProvider {
+final class KeycloakAccounts implements AccountProvider {
 
     private static final Logger LOG = LoggerFactory.getLogger(KeycloakAccounts.class);
     private static final String CLIENT_ID = "techstore-identity";

@@ -37,38 +37,42 @@ class RegisterLoginService implements RegisterLogin {
 
     @Override
     public boolean register(LoginFacts facts) {
-        LoginState state = users.findByKeycloakSub(facts.keycloakSub()).orElse(null);
-        Instant authTime = facts.authTime();
-        if (state == null || authTime == null) {
-            return false;
-        }
-        boolean newLogin = state.lastLoginAt() == null || authTime.isAfter(state.lastLoginAt());
-        Instant phone = state.phoneConnectedAt();
-        // También con código: pudo escribirlo justo antes de que le quitaran el celular
-        if (facts.checkProvider() || newLogin || (phone == null && facts.otpInToken())) {
-            Optional<List<Instant>> phones = phonesInKeycloak(facts.keycloakSub());
-            if (phones.isEmpty()) {
-                // Un fallo de Keycloak nunca abre un acceso delicado (SC-007). Sin registrarlo, se pregunta otra vez
-                return false;
-            }
-            if (phones.get().size() > 1) {
-                removeHiddenPhones(state.id(), facts.keycloakSub());
-                return false;
-            }
-            phone = phones.get().stream().findFirst().orElse(null);
-            if (newLogin || !Objects.equals(phone, state.phoneConnectedAt())) {
-                users.recordLogin(state.id(), authTime, phone);
-            }
-        }
-        return phone != null && (facts.otpInToken() || isFirstConnectionLogin(phone, authTime));
+        return facts.authTime() != null
+                && users.findByKeycloakSub(facts.keycloakSub())
+                        .flatMap(state -> phone(facts, state))
+                        .filter(phone -> facts.otpInToken() || isFirstConnectionLogin(phone, facts.authTime()))
+                        .isPresent();
     }
 
-    private Optional<List<Instant>> phonesInKeycloak(UUID keycloakSub) {
+    private Optional<Instant> phone(LoginFacts facts, LoginState state) {
+        // También con código: pudo escribirlo justo antes de que le quitaran el celular
+        boolean unknown = state.phoneConnectedAt() == null && facts.otpInToken();
+        return facts.checkProvider() || unknown || isNewLogin(facts, state)
+                ? confirmedPhone(facts, state)
+                : Optional.ofNullable(state.phoneConnectedAt());
+    }
+
+    private Optional<Instant> confirmedPhone(LoginFacts facts, LoginState state) {
+        List<Instant> phones;
         try {
-            return Optional.of(accounts.phonesConnectedAt(keycloakSub));
+            phones = accounts.phonesConnectedAt(facts.keycloakSub());
         } catch (BusinessException unavailable) {
+            // Un fallo de Keycloak nunca abre un acceso delicado (SC-007). Sin registrarlo, se pregunta otra vez
             return Optional.empty();
         }
+        if (phones.size() > 1) {
+            removeHiddenPhones(state.id(), facts.keycloakSub());
+            return Optional.empty();
+        }
+        Optional<Instant> phone = phones.stream().findFirst();
+        if (isNewLogin(facts, state) || !Objects.equals(phone.orElse(null), state.phoneConnectedAt())) {
+            users.recordLogin(state.id(), facts.authTime(), phone.orElse(null));
+        }
+        return phone;
+    }
+
+    private static boolean isNewLogin(LoginFacts facts, LoginState state) {
+        return state.lastLoginAt() == null || facts.authTime().isAfter(state.lastLoginAt());
     }
 
     /**

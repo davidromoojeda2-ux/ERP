@@ -129,7 +129,7 @@ class JdbcUserPhoneStore implements UserPhoneStore {
                 .list();
 
         return map.values().stream()
-                .map(a -> new AssignedProfile(a.id, a.name, a.active, a.allBranches, List.copyOf(a.branches)))
+                .map(a -> new AssignedProfile(a.id, a.name, a.active, a.allBranches, a.branches))
                 .toList();
     }
 
