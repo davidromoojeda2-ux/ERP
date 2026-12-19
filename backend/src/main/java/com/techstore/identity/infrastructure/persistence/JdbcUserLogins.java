@@ -41,12 +41,20 @@ class JdbcUserLogins implements UserLogins {
                                 when last_login_at is null or ? > last_login_at then ?
                                 else last_login_at
                             end,
-                            phone_connected_at = coalesce(?, phone_connected_at)
+                            phone_connected_at = ?
                         where id = ?
                         """)
                 .param(Timestamp.from(lastLoginAt))
                 .param(Timestamp.from(lastLoginAt))
                 .param(phoneConnectedAt == null ? null : Timestamp.from(phoneConnectedAt))
+                .param(userId)
+                .update();
+    }
+
+    @Override
+    public void closeSessions(UUID userId, Instant at) {
+        db.sql("update identity.app_user set sessions_valid_from = ? where id = ?")
+                .param(Timestamp.from(at))
                 .param(userId)
                 .update();
     }
