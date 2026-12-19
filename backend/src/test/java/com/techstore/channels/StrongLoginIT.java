@@ -238,6 +238,12 @@ class StrongLoginIT {
         HttpResponse<String> appExpired = probe.get("/mobile/ejemplo/stock-us5", "Authorization", "Bearer " + appToken);
         assertThat(appExpired.statusCode()).isEqualTo(401);
         assertThat(appExpired.body()).contains("\"code\":\"SESSION_EXPIRED\"");
+
+        // Sin la hora del ingreso tampoco vale, aunque el token sea nuevo: al renovarlo parecería un ingreso posterior
+        String withoutLoginTime = new TestTokens(issuer).valid(JORGE);
+        assertThat(probe.get("/mobile/ejemplo/stock-us5", "Authorization", "Bearer " + withoutLoginTime)
+                        .statusCode())
+                .isEqualTo(401);
     }
 
     private String openWebSession(UUID sub, boolean strong, Instant loginAt) {

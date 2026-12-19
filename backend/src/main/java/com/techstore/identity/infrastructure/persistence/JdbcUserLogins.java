@@ -41,7 +41,7 @@ class JdbcUserLogins implements UserLogins {
                                 when last_login_at is null or ? > last_login_at then ?
                                 else last_login_at
                             end,
-                            phone_connected_at = coalesce(phone_connected_at, ?)
+                            phone_connected_at = coalesce(?, phone_connected_at)
                         where id = ?
                         """)
                 .param(Timestamp.from(lastLoginAt))

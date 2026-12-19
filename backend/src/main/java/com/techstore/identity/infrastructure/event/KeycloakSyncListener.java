@@ -6,8 +6,12 @@ import com.techstore.identity.api.events.UserProfilesChanged;
 import com.techstore.identity.application.port.in.system.SyncPhoneGroupUseCase;
 import org.springframework.modulith.events.ApplicationModuleListener;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Propagation;
 
-/** Sincroniza el grupo {@code codigo-celular} en Keycloak ante cambios de acceso (T035, research R10 y R11). */
+/**
+ * Sincroniza el grupo {@code codigo-celular} en Keycloak ante cambios de acceso (T035, research R10). Sin
+ * transacción: ninguna llamada a Keycloak retiene una conexión a la base (R11).
+ */
 @Component
 class KeycloakSyncListener {
 
@@ -17,7 +21,7 @@ class KeycloakSyncListener {
         this.syncPhoneGroup = syncPhoneGroup;
     }
 
-    @ApplicationModuleListener
+    @ApplicationModuleListener(propagation = Propagation.NOT_SUPPORTED)
     void on(ProfileChanged event) {
         if (event.kind() == ProfileChanged.Kind.CATALOG) {
             syncPhoneGroup.syncAll();
@@ -26,12 +30,12 @@ class KeycloakSyncListener {
         }
     }
 
-    @ApplicationModuleListener
+    @ApplicationModuleListener(propagation = Propagation.NOT_SUPPORTED)
     void on(UserProfilesChanged event) {
         syncPhoneGroup.syncUser(event.userId());
     }
 
-    @ApplicationModuleListener
+    @ApplicationModuleListener(propagation = Propagation.NOT_SUPPORTED)
     void on(UserAccountChanged event) {
         if (event.kind() == UserAccountChanged.Kind.CREATED || event.kind() == UserAccountChanged.Kind.REACTIVATED) {
             syncPhoneGroup.syncUser(event.userId());

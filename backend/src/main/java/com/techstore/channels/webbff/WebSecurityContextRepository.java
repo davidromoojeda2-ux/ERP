@@ -59,10 +59,8 @@ class WebSecurityContextRepository implements SecurityContextRepository {
         Authentication login = context.getAuthentication();
         if (login != null && login.getPrincipal() instanceof OidcUser user) {
             UUID sub = UUID.fromString(user.getSubject());
+            // RecentLoginValidator ya rechazó un ingreso sin auth_time
             Instant authTime = user.getIdToken().getClaimAsInstant("auth_time");
-            if (authTime == null) {
-                authTime = Instant.now();
-            }
             List<String> amr = user.getIdToken().getClaimAsStringList("amr");
             boolean otpInToken = amr != null && amr.contains("otp");
             boolean strong = registerLogin.register(new LoginFacts(sub, authTime, otpInToken, true));

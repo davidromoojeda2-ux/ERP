@@ -53,8 +53,7 @@ public class SessionCutoffFilter extends OncePerRequestFilter {
 
     private static Instant loginAt(HttpServletRequest request, Authentication auth) {
         if (auth instanceof JwtAuthenticationToken jwt) {
-            Instant authTime = jwt.getToken().getClaimAsInstant("auth_time");
-            return authTime != null ? authTime : jwt.getToken().getIssuedAt();
+            return jwt.getToken().getClaimAsInstant("auth_time");
         }
         HttpSession session = request.getSession(false);
         return session == null ? null : (Instant) session.getAttribute(LOGIN_AT);
