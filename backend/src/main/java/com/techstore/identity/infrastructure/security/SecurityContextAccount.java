@@ -35,4 +35,11 @@ class SecurityContextAccount implements CurrentAccount {
                 && authentication.getAuthorities().stream()
                         .anyMatch(authority -> "AUTH_STRONG".equals(authority.getAuthority()));
     }
+
+    /** Cada canal lo deja en los detalles de la autenticación. */
+    @Override
+    public String client() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return authentication != null && authentication.getDetails() instanceof String client ? client : null;
+    }
 }

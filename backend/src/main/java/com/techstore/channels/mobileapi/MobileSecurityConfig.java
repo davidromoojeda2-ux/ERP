@@ -88,7 +88,9 @@ class MobileSecurityConfig {
         boolean otpInToken = amr != null && amr.contains("otp");
         boolean strong = registerLogin.register(new LoginFacts(sub, authTime, otpInToken, false));
         List<GrantedAuthority> authorities = strong ? List.of(new SimpleGrantedAuthority("AUTH_STRONG")) : List.of();
-        return new JwtAuthenticationToken(jwt, authorities);
+        JwtAuthenticationToken login = new JwtAuthenticationToken(jwt, authorities);
+        login.setDetails("App");
+        return login;
     }
 
     @Bean
