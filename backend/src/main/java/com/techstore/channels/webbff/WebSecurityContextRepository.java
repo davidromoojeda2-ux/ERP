@@ -48,8 +48,10 @@ class WebSecurityContextRepository implements SecurityContextRepository {
             boolean strong = Boolean.TRUE.equals(session.getAttribute(STRONG));
             List<GrantedAuthority> authorities =
                     strong ? List.of(new SimpleGrantedAuthority(STRONG_AUTHORITY)) : List.of();
-            context.setAuthentication(
-                    new PreAuthenticatedAuthenticationToken(new WebPrincipal(sub), null, authorities));
+            PreAuthenticatedAuthenticationToken login =
+                    new PreAuthenticatedAuthenticationToken(new WebPrincipal(sub), null, authorities);
+            login.setDetails(session.getAttribute(CLIENT));
+            context.setAuthentication(login);
         }
         return context;
     }

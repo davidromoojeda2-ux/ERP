@@ -11,4 +11,7 @@ public interface CurrentAccount {
 
     /** Si entró con contraseña y código del celular. Sin él no funcionan los accesos delicados (FR-025). */
     boolean strongLogin();
+
+    /** Navegador o equipo, como «Chrome en Windows», o {@code null} si no se reconoce (FR-037). */
+    String client();
 }

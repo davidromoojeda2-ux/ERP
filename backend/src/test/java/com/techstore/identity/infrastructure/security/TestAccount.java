@@ -16,4 +16,9 @@ record TestAccount(UUID sub) implements CurrentAccount {
     public boolean strongLogin() {
         return false;
     }
+
+    @Override
+    public String client() {
+        return null;
+    }
 }

@@ -6,6 +6,7 @@ import com.techstore.identity.api.events.Actor;
 import com.techstore.identity.api.events.FieldChange;
 import com.techstore.identity.api.events.UserAccountChanged;
 import com.techstore.identity.application.port.in.RemoveUserPhoneUseCase.UserSummary;
+import com.techstore.identity.application.port.out.CurrentAccount;
 import com.techstore.identity.application.port.out.UserPhoneStore;
 import com.techstore.shared.id.Uuid7;
 import java.time.Instant;
@@ -21,11 +22,17 @@ class PhoneRemovalWriter {
 
     private final UserPhoneStore store;
     private final CurrentAuthorization current;
+    private final CurrentAccount account;
     private final ApplicationEventPublisher events;
 
-    PhoneRemovalWriter(UserPhoneStore store, CurrentAuthorization current, ApplicationEventPublisher events) {
+    PhoneRemovalWriter(
+            UserPhoneStore store,
+            CurrentAuthorization current,
+            CurrentAccount account,
+            ApplicationEventPublisher events) {
         this.store = store;
         this.current = current;
+        this.account = account;
         this.events = events;
     }
 
@@ -37,7 +44,7 @@ class PhoneRemovalWriter {
         events.publishEvent(new UserAccountChanged(
                 Uuid7.next(),
                 now,
-                new Actor(actorId, actorName, Actor.Channel.WEB, null),
+                new Actor(actorId, actorName, Actor.Channel.WEB, account.client()),
                 updated.id(),
                 updated.displayName(),
                 UserAccountChanged.Kind.PHONE_REMOVED,

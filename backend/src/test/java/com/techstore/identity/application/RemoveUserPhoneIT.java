@@ -100,7 +100,7 @@ class RemoveUserPhoneIT {
 
         assertThat(response.statusCode()).isEqualTo(200);
         assertThat(response.headers().firstValue("etag")).isPresent();
-        assertThat(response.body()).contains("\"phoneConnected\":false");
+        assertThat(response.body()).contains("\"phoneConnected\":false", "\"status\":\"ACTIVE\"");
 
         verify(accounts).removePhone(ANA_SUB);
         verify(accounts).closeSessions(ANA_SUB);
@@ -115,11 +115,25 @@ class RemoveUserPhoneIT {
 
         await().atMost(Duration.ofSeconds(10))
                 .untilAsserted(() -> assertThat(db.sql("""
-                                        select action || '|' || entity_id || '|' || reason
+                                        select action || '|' || entity_id || '|' || reason || '|' || client
                                         from audit.audit_entry
                                         where action = 'user.phone_removed'
                                         """).query(String.class).list())
-                        .containsExactly("user.phone_removed|" + ANA + "|Perdió su celular en un taxi"));
+                        .containsExactly(
+                                "user.phone_removed|" + ANA + "|Perdió su celular en un taxi|Chrome en Windows"));
+    }
+
+    @Test
+    void CU19_E36_someoneWithSensitiveAccessIsLeftWaitingForANewPhone() throws Exception {
+        db.sql(
+                        "insert into identity.user_profile (id, user_id, profile_id) select uuidv7(), ?, id from identity.profile where code = 'ADMIN'")
+                .param(ANA)
+                .update();
+
+        HttpResponse<String> response = postRemovePhone(
+                webSession(ELENA_SUB), ANA, "{\"identityChecked\":true,\"reason\":\"Cambió de celular\"}");
+
+        assertThat(response.body()).contains("\"status\":\"PHONE_PENDING\"");
     }
 
     @Test
@@ -208,6 +222,7 @@ class RemoveUserPhoneIT {
         session.setAttribute("id_token", "token-de-" + sub);
         session.setAttribute("login_at", Instant.now().minusSeconds(5));
         session.setAttribute("strong", true);
+        session.setAttribute("client", "Chrome en Windows");
         repository.save(session);
         return TestWebSessions.cookie(session.getId());
     }

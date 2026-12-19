@@ -65,7 +65,9 @@ class JdbcUserPhoneStore implements UserPhoneStore {
 
     private UserSummary loadSummary(UUID userId) {
         var row = db.sql("""
-                        select id, display_name, username, email, status, last_login_at, version
+                        select id, display_name, username, email, status, last_login_at, version,
+                               exists (select 1 from identity.v_user_access a where a.user_id = app_user.id and a.sensitive)
+                                   as needs_phone
                         from identity.app_user
                         where id = ?
                         """)
@@ -79,19 +81,19 @@ class JdbcUserPhoneStore implements UserPhoneStore {
                             rs.getString("email"),
                             rs.getString("status"),
                             lastLogin == null ? null : lastLogin.toInstant(),
-                            rs.getLong("version"));
+                            rs.getLong("version"),
+                            rs.getBoolean("needs_phone"));
                 })
                 .single();
 
         List<AssignedProfile> profiles = loadProfiles(userId);
         List<MenuModule> modules = loadModules(userId);
-        String apiStatus = "INACTIVO".equals(row.status()) ? "INACTIVE" : "ACTIVE";
         return new UserSummary(
                 row.id(),
                 row.displayName(),
                 row.username(),
                 row.email(),
-                apiStatus,
+                row.apiStatus(),
                 false,
                 row.lastLoginAt(),
                 row.version(),
@@ -161,7 +163,17 @@ class JdbcUserPhoneStore implements UserPhoneStore {
             String email,
             String status,
             Instant lastLoginAt,
-            long version) {}
+            long version,
+            boolean needsPhone) {
+
+        /** Acaba de quedar sin celular: si tiene accesos delicados, le falta conectar uno. */
+        String apiStatus() {
+            if ("INACTIVO".equals(status)) {
+                return "INACTIVE";
+            }
+            return needsPhone ? "PHONE_PENDING" : "ACTIVE";
+        }
+    }
 
     private static final class ProfileAccumulator {
         final UUID id;
