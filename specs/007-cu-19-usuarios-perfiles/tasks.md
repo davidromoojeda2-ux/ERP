@@ -245,7 +245,7 @@ description: "Tareas de usuarios, perfiles y permisos (CU-19, Sprint 3)"
 - [ ] T075 [US6] Sesiones abiertas de la persona: `identity/api/OpenSessions.java`, implementada en `channels/webbff/MongoOpenSessions.java`, más las de la app desde Keycloak
 - [ ] T076 [P] [US6] Aviso «Espera 15 minutos» en la página de ingreso y la de código, igual exista o no la cuenta, en `infra/keycloak/themes/techstore/login/`
 - [ ] T077 [US6] Ficha completa: bloqueo, contraseña, cambió de celular, sesiones, baja y reactivar en `web/app/usuarios/`
-- [ ] T078 [US6] Prueba de navegador (`CU-19-E36`, `CU-19-E38` a `CU-19-E44`) en `tests/e2e/test_cu19_usuarios.py`; borrar `tools/usuarios/desactivar-usuario.ps1` y `tests/e2e/test_h1_desactivar_usuario.py`, que esta pantalla reemplaza
+- [ ] T078 [US6] Prueba de navegador (`CU-19-E36`, `CU-19-E38` a `CU-19-E44`) en `tests/e2e/test_cu19_usuarios.py`; borrar `tools/usuarios/desactivar-usuario.ps1` y `tests/e2e/test_h1_desactivar_usuario.py`, que esta pantalla reemplaza, y quitar la carpeta `tools/usuarios/` del mapa de `README.md` y del árbol de `docs/03` §2
 
 **Checkpoint**: parte P1 completa; el sistema se puede usar con personas reales.
 
