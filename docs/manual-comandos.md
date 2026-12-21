@@ -311,7 +311,7 @@ powershell -NoProfile -File infra/keycloak/crear-cuentas.ps1 -Recrear
 
 ### 4.7 Staging 🕓
 
-No se publica a mano. Cuando un PR aprobado entra en `main`, GitHub Actions publicará el backend y la web.
+No se publica a mano. Cuando un PR aprobado entra en `develop`, GitHub Actions publicará en staging el backend y la web; producción se publica desde `main`, en cada versión (ADR-025).
 
 Para ver el resultado:
 
@@ -375,13 +375,13 @@ Stop-Service postgresql-x64-18
 
 ```powershell
 git status
-git pull                                                          # en la carpeta principal, que siempre está en main
-git worktree add .claude/worktrees/<id> -b feat/<historia> main   # una carpeta por historia
+git pull                                                             # en la carpeta principal, que siempre está en develop
+git worktree add .claude/worktrees/<id> -b feat/<historia> develop   # una carpeta por historia
 cd .claude/worktrees/<id>
 git add <archivos>
 git commit -m "feat(sales): descripción corta"
 git push -u origin feat/<historia>
-gh pr create
+gh pr create                                                         # va a develop, la rama por defecto
 ```
 
 Para ver si varias sesiones pueden trabajar a la vez sin pisarse (solo lee, no cambia nada):

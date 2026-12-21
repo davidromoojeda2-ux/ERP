@@ -25,7 +25,7 @@ Lista los entregables y su versión/fecha: `docs/01..04`, `docs/README.md`, `doc
 | Specs | `spec.md`, `plan.md`, `tasks.md`, `data-model.md` y `contracts/` de cada carpeta coinciden entre sí y con `docs/` (rutas, nombres de campos, sprints) |
 | Versiones | Cada documento cambiado tiene versión y fecha nuevas y su entrada en `CHANGELOG.md`; `docs/README.md` lista lo que existe |
 | Agentes y skills | Cada skill citada en un agente existe; tablas de `CLAUDE.md`, `docs/03` §5 y `docs/README.md` cuentan lo mismo |
-| Ramas integradas | En los tres repositorios (base, `git -C web` y `git -C mobile`), `git branch --merged main` solo muestra `main`; si aparece otra rama, se borra junto con su worktree, primero los de la web y la app (regla de `CLAUDE.md`) |
+| Ramas integradas | En los tres repositorios (base, `git -C web` y `git -C mobile`), `git branch --merged develop` solo muestra `develop` y `main` (ADR-025); si aparece otra rama, se borra junto con su worktree, primero los de la web y la app (regla de `CLAUDE.md`) |
 | Copias del contrato | Cada YAML de `web/contrato/` y `mobile/contrato/` es idéntico al de `contracts/openapi/` con la misma `info.version` (ADR-019) |
 | Índice de la especificación | `python tools/docs/generar_indice.py --check` pasa; si falla, regenéralo en un commit `docs: ...` propio |
 
@@ -42,9 +42,9 @@ Lee las secciones donde se cruzan los temas (seguridad ↔ casos de uso, offline
 - Si la corrección cambia comportamiento o una decisión de negocio, márcala "decide una persona" y no la apliques sin aprobación.
 
 ## 5. Normalizar
-1. Rama `chore/<tema>` desde `main` (o sobre la rama abierta que corrige, avisando). En `specs/<carpeta>` trabaja en la rama de esa historia.
+1. Rama `chore/<tema>` desde `develop` (o sobre la rama abierta que corrige, avisando). En `specs/<carpeta>` trabaja en la rama de esa historia.
 2. Un commit por tipo de inconsistencia (`docs: ...`, `docs(spec): ...`, `docs(design): ...`, `chore(skills): ...`), con el porqué en el cuerpo.
 3. Regenera los SVG de cada `.puml` tocado: `java -jar tools/plantuml/plantuml.jar -charset UTF-8 -Playout=smetana -tsvg -o svg docs/uml/<archivo>.puml`.
 4. Sube versión y fecha de cada documento cambiado y agrega la línea en `CHANGELOG.md` (sección "Cambiado").
 5. Repite las revisiones mecánicas del paso 2 para confirmar que no quedan restos.
-6. Aviso a `#techstore-avisos` con el número de hallazgos, ramas y decisiones pendientes. No fusiones a `main`.
+6. Aviso a `#techstore-avisos` con el número de hallazgos, ramas y decisiones pendientes. No fusiones a `develop` ni a `main`.
