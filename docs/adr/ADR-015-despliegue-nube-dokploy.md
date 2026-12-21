@@ -11,7 +11,7 @@
 El diseño vigente (`docs/02` §1, §4 y §11; `uml/03-despliegue.puml`) pone todo el servidor en la nube y deja la tienda sin servidor: solo la app Android trabaja sin conexión. La revisión del 3 de diciembre de 2026 encontró cuatro puntos débiles:
 
 1. **No hay ADR de despliegue.** "Solo nube" se adoptó sin compararlo con un servidor local o un modelo híbrido.
-2. **Un solo VPS es punto único de falla** (`docs/analisis-mejoras-plan-v1.1.md` §4.5). La réplica o la base gestionada son condicionales ("si el presupuesto lo permite") y la meta es 99,5 % en horario comercial (RNF-04).
+2. **Un solo VPS es punto único de falla** (análisis del plan v1.1, §4.5; en el historial de git). La réplica o la base gestionada son condicionales ("si el presupuesto lo permite") y la meta es 99,5 % en horario comercial (RNF-04).
 3. **No hay balanceador de carga.** Nginx es un proxy inverso de una sola instancia del backend; ningún documento prevé réplicas ni balanceo.
 4. **El ERP web de la tienda depende de internet.** La PC de la tienda solo abre el ERP desde la nube; sin conexión no hay recepciones, consultas de stock ni garantías desde la web.
 

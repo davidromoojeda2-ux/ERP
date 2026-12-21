@@ -12,7 +12,6 @@
 | 8 | Especificaciones por historia (Spec Kit) y constitución | [../specs/](../specs/), [../.specify/memory/constitution.md](../.specify/memory/constitution.md) |
 | 9 | Índice de la especificación (generado: mapa de secciones e IDs con su línea, para leer por partes) | [indice-spec.md](indice-spec.md), se genera con `python tools/docs/generar_indice.py` |
 | 10 | Levantamiento de requisitos (planes, cuestionarios, hallazgos y actas de `/levantar-requisitos`) | [levantamiento/](levantamiento/) |
-| — | Análisis del plan v1.1 (antecedente) | [analisis-mejoras-plan-v1.1.md](analisis-mejoras-plan-v1.1.md) |
 
 ## Diagramas UML
 
