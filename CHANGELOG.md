@@ -95,6 +95,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - Web con estilos propios y Angular CDK, sin Angular Material ni Tailwind (ADR-020); pnpm reemplaza a npm en `web/` y `tools/mocks/` (ADR-021); MinIO, sin mantenimiento, deja su lugar a Backblaze B2 y SeaweedFS (ADR-022). Regla de versiones en `docs/02` §11.1 y guía para levantar el proyecto completo en `docs/manual-comandos.md`.
 - `app-mis-leads.html` cumple las formas suaves en tres detalles: el modelo exacto se lee en la conversación y en todo el cobro, el aviso de un lead que pasó a otro vendedor deja el amarillo, y en la lista «Separó» lleva su palabra. `verificar_prototipos.py` comprueba los tres.
 - Prototipos de perfiles y usuarios con lo que pidió la especificación 007: corregir nombre y correo, lo que ve una persona designada en Usuarios y en Perfiles, el perfil que solo puede mirar y la contraseña temporal al reactivar. `verificar_prototipos.py` comprueba las seis vistas nuevas.
+- Estructura de carpetas más clara: mapa en `README.md` de la raíz con dónde va cada cosa nueva; los simuladores y la revisión del contrato pasan de `tools/mocks/` a `contracts/mocks/`, y la instalación de Docker de `tools/docker-wsl/` a `infra/docker-wsl/`. `tools/` queda para las herramientas del equipo (plan v1.2.10, §2).
 
 ## [0.1.0] - 2026-12-03
 ### Agregado
