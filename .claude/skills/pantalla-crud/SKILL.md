@@ -24,7 +24,7 @@ Argumento: entidad o pantalla (`$ARGUMENTS`).
 - Límites (`docs/02` §9, los verifica el lint): solo `data/` usa `api-client`; `ui/` no importa `data/`; una función no importa otra.
 - Componentes `standalone`, `ChangeDetectionStrategy.OnPush`, control de flujo `@if/@for`, `inject()`.
 - Formularios (RNF-29, `docs/02` §11.2): Reactive Forms tipados con las reglas de forma del contrato (obligatorios, rangos, longitudes, patrones) y los validadores compartidos (RUC, DNI, IMEI) de `libs/ui`. El error aparece junto al campo al salir de él y un formulario inválido no se envía. Es ayuda al usuario: el servidor revalida todo, así que no omitas ninguna regla del servidor ni inventes una que el servidor no tenga.
-- Tokens y componentes de `libs/ui` (colores `--mascara`, `--etiqueta`…, Barlow en un solo ancho, formas suaves de `docs/04`). No colores ni fuentes sueltas.
+- Tokens y componentes de `libs/ui` (colores `--grafito`, `--etiqueta`…, Barlow en un solo ancho, formas suaves de `docs/04`). No colores ni fuentes sueltas.
 
 ## Componentes reutilizables (RNF-23, constitución IX)
 - Arma la pantalla con `libs/ui`: `ts-page-header`, `ts-filter-bar`, `ts-data-table`, `ts-form-field`, `ts-money-input`, `ts-serial-input`, `ts-status-badge`, `ts-confirm-dialog`, `ts-empty-state` / `ts-error-state` / `ts-loading`, `ts-action-button`. No uses CDK directo en `pages/` ni en `ui/` de la feature, ni Angular Material ni Tailwind en ninguna parte (ADR-020).

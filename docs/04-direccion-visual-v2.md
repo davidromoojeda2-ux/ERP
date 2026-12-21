@@ -1,8 +1,8 @@
-# Dirección visual v2 — TechStore (skill frontend-design)
+# Dirección visual v2 — Tech Solutions (skill frontend-design)
 
 | Campo | Valor |
 |---|---|
-| Versión | 2.5 (reemplaza la dirección visual v1; en 2.1, colores de placa y dibujos por categoría; en 2.2, colores de canal y termómetro del interés; en 2.3, la caja: la boleta como camino, fotochecks y medios de pago; en 2.4, formas suaves; en 2.5, formas suaves en todas las pantallas y un solo ancho de letra) |
+| Versión | 2.6 (reemplaza la dirección visual v1; en 2.1, colores de placa y dibujos por categoría; en 2.2, colores de canal y termómetro del interés; en 2.3, la caja: la boleta como camino, fotochecks y medios de pago; en 2.4, formas suaves; en 2.5, formas suaves en todas las pantallas y un solo ancho de letra; en 2.6, la marca Tech Solutions: logo, gris grafito en lugar del verde y el amarillo de la marca) |
 | Fecha | 3 de diciembre de 2026 |
 | Prototipos | `prototipos-v2/` (enlaces de Figma en `docs/README.md`) |
 | Documentos relacionados | `01-especificacion-tecnica.md`, `02-diseno-sistema.md` §8 (app) y §9 (web) |
@@ -16,28 +16,41 @@
 La v1 era el kit genérico de SaaS: barra lateral de pizarra oscura, Inter, tarjetas idénticas redondeadas con sombra, cuatro KPI en fila y metadatos unidos con "·". Funcionaba, pero podría ser cualquier producto.
 
 ## Concepto: el mundo de la etiqueta técnica
-El vocabulario sale de lo que hay físicamente en la tienda: la **placa verde de circuito** (máscara de soldadura), la **etiqueta amarilla** de precio y advertencia, la **etiqueta de serie/IMEI** pegada en la caja y la **regla de corte** del mostrador del técnico.
+El vocabulario sale de lo que hay físicamente en la tienda: la **carcasa gris** de los equipos, la **etiqueta amarilla** de precio y advertencia, la **etiqueta de serie/IMEI** pegada en la caja y la **regla de corte** del mostrador del técnico. La **placa verde de circuito** se queda como color de la categoría Celulares.
+
+## Marca (2.6, aprobada el 2026-12-21)
+El negocio se llama **Tech Solutions**: es el nombre que ven las personas en pantallas, documentos, avisos y comprobantes. TechStore queda solo como nombre interno del código (paquetes, repositorios y el realm de ingreso).
+
+- **Ícono:** un celular derecho con su canto a la vista: marco gris grafito, pantalla amarilla, cámara arriba y barra de inicio abajo. Se lee como un objeto que se toma con la mano.
+- **Nombre:** «TECH» en Barlow SemiBold y «SOLUTIONS» en Barlow Regular, en una línea y del mismo gris. En negativo, TECH va en blanco y SOLUTIONS en amarillo.
+- **Archivos:** `prototipos-v2/compartido/marca/` (logo, negativo, ícono, ícono en una tinta, ícono de app, favicon y PDF para imprenta). Se generan desde `tools/marca/marca.html` con `python tools/marca/exportar_marca.py`; no se editan a mano.
+- **Variantes:** sobre blanco o gris claro, el logo en color; sobre grafito, el negativo; para grabar, bordar o sellar, el ícono en una tinta; en la app y como favicon, el ícono solo.
+- **Espacio y tamaño:** alrededor del logo queda libre al menos el ancho de la pantalla del celular. El logo completo se usa desde 140 px de ancho; por debajo va solo el ícono, que se reconoce desde 16 px.
+- **No se hace:** cambiar los colores, inclinar o deformar el ícono, separar el canto del celular, poner el logo en color sobre amarillo ni escribir el nombre con otra letra.
 
 ## Tokens
 | Nombre | Hex | Uso |
 |---|---|---|
-| Máscara | `#1E4D3B` | Acción principal, lo elegido y lo que se puede tocar |
-| Máscara profunda | `#123328` | Texto sobre amarillo, estados presionados |
-| Etiqueta | `#F5C532` | Solo lo urgente (ver «Formas suaves», regla 2) |
-| Antiestática | `#E9EDEA` | Fondo de trabajo (gris frío, no crema) |
+| Grafito | `#4A4A4C` | Acción principal, lo elegido y lo que se puede tocar (con texto blanco, 8,8 a 1) |
+| Grafito profundo | `#2E2E30` | Texto sobre amarillo, estados presionados |
+| Grafito suave | `#E6E6E7` | Fondo de lo secundario y de lo elegido en listas |
+| Etiqueta | `#F4C711` | El amarillo de la marca: solo lo urgente (ver «Formas suaves», regla 2) y el logo |
+| Antiestática | `#ECECED` | Fondo de trabajo (gris neutro, no crema) |
 | Papel | `#FFFFFF` | Tablas, ticket |
-| Tinta | `#1A2421` | Texto |
+| Tinta | `#1F1F21` | Texto |
+| Tinta suave | `#5B5B5F` | Texto secundario (6,8 a 1 sobre blanco) |
 | Falla | `#B83A2B` | Vencida, errores |
 | Cobalto | `#2D5BA6` | En reclamo / en servicio |
+| Placa verde | `#1E4D3B` | Categoría Celulares y pago en efectivo |
 | Placa petróleo | `#146C78` | Categoría Computadoras |
 | Placa cobre | `#8A5A33` | Categoría Accesorios |
 | Placa violeta | `#68478D` | Categoría Audio |
 
-Las placas de circuito también se fabrican en otros colores: cada categoría principal lleva uno (Celulares usa Máscara). Solo identifican la categoría, siempre con su dibujo y su nombre, y nunca indican un estado.
+Las placas de circuito también se fabrican en otros colores: cada categoría principal lleva uno (Celulares usa Placa verde). Solo identifican la categoría, siempre con su dibujo y su nombre, y nunca indican un estado.
 
-**Leads (2.2, `web-leads.html`):** cada canal lleva el color con que la gente lo reconoce, siempre con su dibujo: WhatsApp `#1B7F45`, Messenger `#2563C9`, Instagram `#B32C77`, TikTok `#1A2421` y formulario `#55605B`. El interés se lee en un termómetro, siempre con su palabra: caliente `#B4471F`, tibio `#94661A` y frío `#2D5BA6`. En una conversación, el cliente va en cobalto, el vendedor en máscara y el bot en antiestática con su dibujo.
+**Leads (2.2, `web-leads.html`):** cada canal lleva el color con que la gente lo reconoce, siempre con su dibujo: WhatsApp `#1B7F45`, Messenger `#2563C9`, Instagram `#B32C77`, TikTok `#1F1F21` y formulario `#5B5B5F`. El interés se lee en un termómetro, siempre con su palabra: caliente `#B4471F`, tibio `#94661A` y frío `#2D5BA6`. En una conversación, el cliente va en cobalto, el vendedor en grafito y el bot en antiestática con su dibujo.
 
-**Caja (2.3, `pos-venta.html`):** cada medio de pago lleva su color, siempre con su dibujo y su nombre: efectivo en Máscara, tarjeta en Cobalto, Yape o Plin en Placa violeta y transferencia en Placa petróleo. Vendedores y supervisores se reconocen por su fotocheck, con foto y nombre, nunca por un círculo con iniciales.
+**Caja (2.3, `pos-venta.html`):** cada medio de pago lleva su color, siempre con su dibujo y su nombre: efectivo en Placa verde, tarjeta en Cobalto, Yape o Plin en Placa violeta y transferencia en Placa petróleo. Vendedores y supervisores se reconocen por su fotocheck, con foto y nombre, nunca por un círculo con iniciales.
 
 **Tipografía:** una sola familia, **Barlow** (de origen en la señalética vial californiana, legible a distancia), en un solo ancho:
 - Regular y Medium para el texto; SemiBold para títulos, precios y lo que hay que leer primero. No se usa Bold.
@@ -58,19 +71,19 @@ El 2026-12-15, a pedido del negocio, pasaron a estas formas **todas** las pantal
 
 | Pieza | Regla |
 |---|---|
-| Botones, etiquetas y campos de escribir | Píldora. Un solo botón verde largo por pantalla |
+| Botones, etiquetas y campos de escribir | Píldora. Un solo botón grafito largo por pantalla |
 | Tarjetas y hojas | Radio de 28 px, sin contorno ni sombra |
 | Dibujos y fotos | Radio de 16 a 18 px; línea fina de un solo grosor |
 | Botones de solo dibujo | Círculo de 52 px o más, con nombre para el lector de pantalla |
 | Listas | Filas con línea fina, sin una caja por fila |
-| Campos de un formulario | Contorno `#77837D`, para que se vea dónde escribir |
+| Campos de un formulario | Contorno `#7A7A7E` (4,3 a 1 sobre blanco), para que se vea dónde escribir |
 
 1. **Una caja por pantalla:** solo lo más importante va en caja. Lo demás es lista, y el espacio separa.
 2. **Amarillo solo para lo urgente:** 5 minutos o menos, sin internet, un pago por llegar, una garantía por vencer, una campaña en su última semana o la línea de hoy.
 3. **Dibujo sin palabra solo si todos lo conocen:** volver, llamar, buscar, enviar, agregar y más opciones. Lo que cobra, borra o cierra lleva su palabra. El menú de la app muestra el nombre solo del módulo abierto.
 4. **Nada importante se esconde por ahorrar letras:** modelo exacto, precio, plazo y estado se quedan.
 5. **Letra:** Barlow en un solo ancho, de 15 px como mínimo.
-6. **Conversación:** cliente en blanco a la izquierda; vendedor en verde y bot en verde suave a la derecha, con su nombre. Sin caras.
+6. **Conversación:** cliente en blanco a la izquierda; vendedor en grafito y bot en grafito suave a la derecha, con su nombre. Sin caras.
 7. **Crear o agregar algo corto abre un modal:** el título dice qué se agrega, lleva uno o pocos campos, el botón de la acción y «Cancelar», y si algo falta lo dice sin cerrarse. Nunca se abre un campo en medio de la página. Si se puede agregar a varios grupos, como almacenamiento, color y memoria, es un solo modal con una pestaña por grupo, y lo escrito se conserva al cambiar de pestaña. Lo largo, como crear un producto, va paso a paso en su propia pantalla.
 
 Plantillas para una pantalla nueva:
@@ -94,7 +107,7 @@ ERP web: fondo gris, menú de dibujos y paneles blancos
   │ ▣  │  │ unidad    cliente    lo que le  │ │ la unidad    │
   │(■) │  │                      queda      │ │ elegida y    │
   │ ◇  │  │ ─────────────────────────────── │ │ su única     │
-  │    │  │ filas con línea fina            │ │ acción verde │
+  │    │  │ filas con línea fina            │ │ acción gris  │
   │ yo │  │                                 │ │              │
   ╰────╯  ╰─────────────────────────────────╯ ╰──────────────╯
 
@@ -121,6 +134,6 @@ Todo alineado a la izquierda; los números se alinean a la derecha en tablas y t
 ## Revisión frente al brief (antes de construir)
 - *Fondo crema + serif + terracota* → descartado; el fondo es un gris frío antiestático.
 - *Kit de tarjetas SaaS* → reemplazado: no hay fila de 4 KPI; hay una frase con el número clave y una barra de reparto. Paneles separados por reglas y tonos, sin sombras.
-- *Verde oscuro + acento brillante* podría parecerse al patrón "oscuro + acento ácido"; se corrige usando el verde como máscara de circuito sobre fondo claro (no fondo negro) y un amarillo cálido de etiqueta impresa, no un neón.
+- *Oscuro + acento brillante* podría parecerse al patrón "oscuro + acento ácido"; se corrige usando el grafito de la marca sobre fondo claro (no fondo negro) y el amarillo cálido de etiqueta impresa, no un neón, solo para lo urgente.
 - *Monoespaciada para datos* → se usa la misma Barlow, con cifras del mismo ancho.
 - *Numeración 01/02/03* → no se usa: la única secuencia real son los estados de la orden de servicio, que se muestran como carriles.
