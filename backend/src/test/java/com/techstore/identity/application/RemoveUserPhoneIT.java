@@ -31,10 +31,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
+import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.session.Session;
 import org.springframework.session.SessionRepository;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 /**
  * Quitar el celular de una persona: identidad y motivo obligatorios, primero Keycloak y luego PostgreSQL, sesiones
@@ -67,6 +69,9 @@ class RemoveUserPhoneIT {
 
     @MockitoBean
     AccountProvider accounts;
+
+    @MockitoSpyBean
+    PhoneRemovalWriter writer;
 
     private HttpProbe probe;
 
@@ -196,6 +201,23 @@ class RemoveUserPhoneIT {
                         .query(Boolean.class)
                         .single())
                 .isTrue();
+    }
+
+    @Test
+    void R11_databaseFailureAfterKeycloakStillClosesSessionsInTheErp() throws Exception {
+        String anaSession = webSession(ANA_SUB);
+        doThrow(new DataAccessResourceFailureException("sin base"))
+                .when(writer)
+                .record(ANA, ELENA, "Perdió su celular");
+
+        HttpResponse<String> failed = postRemovePhone(
+                webSession(ELENA_SUB), ANA, "{\"identityChecked\":true,\"reason\":\"Perdió su celular\"}");
+
+        assertThat(failed.statusCode()).isEqualTo(500);
+        verify(accounts).removePhone(ANA_SUB);
+        // Repetir diría «no tiene celular» (409): el corte en el ERP ya tuvo que quedar hecho
+        assertThat(probe.get("/api/me/authorization", "Cookie", anaSession).statusCode())
+                .isEqualTo(401);
     }
 
     private HttpResponse<String> postRemovePhone(String cookie, UUID targetUserId, String json) throws Exception {
