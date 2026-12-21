@@ -76,7 +76,7 @@ No leas este índice completo ni los documentos completos:
 | 682–686 |   7.4 Definición de terminado |
 | 687–708 | 8. Matriz de trazabilidad (extracto) |
 
-### `docs/02-diseno-sistema.md` (851 líneas)
+### `docs/02-diseno-sistema.md` (852 líneas)
 
 | Líneas | Sección |
 |---|---|
@@ -119,27 +119,27 @@ No leas este índice completo ni los documentos completos:
 | 631–681 | 11. Despliegue, operación y calidad |
 | 649–661 |   11.1 Buenas prácticas de código (RNF-23, RNF-24) |
 | 662–681 |   11.2 Validación en dos capas (RNF-29) |
-| 682–711 | 12. Registro de decisiones (ADRs en docs/adr/) |
-| 712–815 | 13. Marketing y leads con bots de IA (stream H, ADR-016) |
-| 716–739 |   13.1 Piezas |
-| 740–746 |   13.2 Flujo de un mensaje |
-| 747–754 |   13.3 Bot: salvaguardas y evaluación |
-| 755–759 |   13.4 Asignación y SLA |
-| 760–766 |   13.5 Atribución |
-| 767–775 |   13.6 Pantallas |
-| 776–783 |   13.7 Proyección: canal web y tienda física (fuera del MVP) |
-| 784–793 |   13.8 Seguridad, privacidad y costos |
-| 794–804 |   13.9 Separaciones con adelanto (CU-23) |
-| 805–815 |   13.10 Contactos, clasificación y remarketing (CU-24) |
-| 816–851 | 14. Stock mínimo, avisos de stock bajo y sugerencias (RF-IN… |
-| 819–823 |   14.1 Mínimo y disponible |
-| 824–830 |   14.2 Detección y aviso |
-| 831–834 |   14.3 Push y resumen diario (notifications) |
-| 835–845 |   14.4 Sugerencias (reports, RF-INV-11) |
-| 846–848 |   14.5 Sin movimiento |
-| 849–851 |   14.6 Pantallas y contratos |
+| 682–712 | 12. Registro de decisiones (ADRs en docs/adr/) |
+| 713–816 | 13. Marketing y leads con bots de IA (stream H, ADR-016) |
+| 717–740 |   13.1 Piezas |
+| 741–747 |   13.2 Flujo de un mensaje |
+| 748–755 |   13.3 Bot: salvaguardas y evaluación |
+| 756–760 |   13.4 Asignación y SLA |
+| 761–767 |   13.5 Atribución |
+| 768–776 |   13.6 Pantallas |
+| 777–784 |   13.7 Proyección: canal web y tienda física (fuera del MVP) |
+| 785–794 |   13.8 Seguridad, privacidad y costos |
+| 795–805 |   13.9 Separaciones con adelanto (CU-23) |
+| 806–816 |   13.10 Contactos, clasificación y remarketing (CU-24) |
+| 817–852 | 14. Stock mínimo, avisos de stock bajo y sugerencias (RF-IN… |
+| 820–824 |   14.1 Mínimo y disponible |
+| 825–831 |   14.2 Detección y aviso |
+| 832–835 |   14.3 Push y resumen diario (notifications) |
+| 836–846 |   14.4 Sugerencias (reports, RF-INV-11) |
+| 847–849 |   14.5 Sin movimiento |
+| 850–852 |   14.6 Pantallas y contratos |
 
-### `docs/03-plan-orquestacion.md` (372 líneas)
+### `docs/03-plan-orquestacion.md` (375 líneas)
 
 | Líneas | Sección |
 |---|---|
@@ -151,19 +151,19 @@ No leas este índice completo ni los documentos completos:
 | 119–144 |   3.3 Orden de los prototipos para ERP 1.0 |
 | 145–194 | 4. Definición de "historia lista para agente" |
 | 178–194 |   4.1 Especificación en el repositorio con Spec Kit (ADR-013) |
-| 195–317 | 5. Agentes y herramientas |
+| 195–320 | 5. Agentes y herramientas |
 | 197–215 |   5.1 Subagentes especializados (.claude/agents/) |
 | 216–233 |   5.2 Comandos/skills de andamiaje |
 | 234–242 |   5.3 Hooks y guardas automáticas (.claude/settings.json + CI) |
-| 243–253 |   5.3.1 Versionado y commits |
-| 254–258 |   5.3.2 Avisos |
-| 259–266 |   5.4 Servidores MCP útiles para el desarrollo |
-| 267–291 |   5.5 Orquestación de sesiones paralelas |
-| 292–317 |   5.6 Pruebas de navegador con Playwright (Python) |
-| 318–333 | 6. Aceleradores técnicos |
-| 334–346 | 7. Plan de arranque (Sprints 1–2) |
-| 347–360 | 8. Métricas de la orquestación |
-| 361–372 | 9. Riesgos de acelerar con agentes y cómo controlarlos |
+| 243–254 |   5.3.1 Versionado y commits |
+| 255–259 |   5.3.2 Avisos |
+| 260–267 |   5.4 Servidores MCP útiles para el desarrollo |
+| 268–294 |   5.5 Orquestación de sesiones paralelas |
+| 295–320 |   5.6 Pruebas de navegador con Playwright (Python) |
+| 321–336 | 6. Aceleradores técnicos |
+| 337–349 | 7. Plan de arranque (Sprints 1–2) |
+| 350–363 | 8. Métricas de la orquestación |
+| 364–375 | 9. Riesgos de acelerar con agentes y cómo controlarlos |
 
 ### `docs/04-direccion-visual-v2.md` (126 líneas)
 
@@ -536,3 +536,4 @@ Para leer la definición: `Read` en la línea indicada (una fila de tabla o el t
 | `docs/adr/ADR-022-almacenamiento-archivos.md` | ADR-022 Archivos en Backblaze B2, con SeaweedFS en desarrol… |
 | `docs/adr/ADR-023-maven-lombok-backend.md` | ADR-023 Maven como herramienta de construcción del backend… |
 | `docs/adr/ADR-024-proteccion-registro-cambios.md` | ADR-024 Protección del registro de cambios: punto de contro… |
+| `docs/adr/ADR-025-rama-develop.md` | ADR-025 Rama develop para integrar cada historia y main sol… |
