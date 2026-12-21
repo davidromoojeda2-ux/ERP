@@ -19,7 +19,6 @@
 |---|---|---|
 | `01-casos-de-uso.puml` | Casos de uso | Actores y casos de uso de la Fase 1 |
 | `02-componentes.puml` | Componentes | Módulos Spring Modulith, canales, eventos, infraestructura |
-| `03-despliegue.puml` | Despliegue | Antecedente, reemplazado por `14-despliegue-nube.puml` (ADR-015): sucursal, VPS único con Nginx, backups |
 | `04-clases-dominio.puml` | Clases | Modelo de dominio: catálogo, inventario, ventas, garantías, servicio, identidad (perfiles, permisos, verificación del vendedor), remuneraciones |
 | `05-secuencia-venta-pos.puml` | Secuencia | Venta con IMEI en línea, autenticación del vendedor, comisión ganada, garantía y comprobante |
 | `06-secuencia-sincronizacion-offline.puml` | Secuencia | Venta en contingencia con PIN del vendedor verificado localmente y sincronización idempotente |
