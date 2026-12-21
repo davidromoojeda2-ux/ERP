@@ -98,6 +98,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - Prototipos de perfiles y usuarios con lo que pidió la especificación 007: corregir nombre y correo, lo que ve una persona designada en Usuarios y en Perfiles, el perfil que solo puede mirar y la contraseña temporal al reactivar. `verificar_prototipos.py` comprueba las seis vistas nuevas.
 - Estructura de carpetas más clara: mapa en `README.md` de la raíz con dónde va cada cosa nueva; los simuladores y la revisión del contrato pasan de `tools/mocks/` a `contracts/mocks/`, y la instalación de Docker de `tools/docker-wsl/` a `infra/docker-wsl/`. `tools/` queda para las herramientas del equipo (plan v1.2.10, §2).
 - La revisión de secretos del CI ya no falla sin una fuga cuando un commit no tiene nada que leer (solo borra archivos, solo agrega archivos vacíos o solo cambia permisos): exige que gitleaks haya leído todos los commits que sí tienen algo que leer (ERP#40).
+- Limpieza de archivos que no aportaban: `.gitkeep` de carpetas con archivos, `.agents/` y `skills-lock.json` (copias de `.claude/skills/frontend-design` y `webapp-testing`), el análisis del plan v1.1 y el diagrama `uml/03-despliegue.puml`, ambos antecedentes, y `tools/scaffold/`, que solo anunciaba generadores. Git conserva su historia (especificación v1.7.17, diseño v1.7.26, plan v1.2.11).
 
 ## [0.1.0] - 2026-12-03
 ### Agregado
