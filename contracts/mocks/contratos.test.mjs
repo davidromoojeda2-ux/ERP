@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
 
 const aqui = fileURLToPath(new URL('.', import.meta.url));
-const contratos = join(aqui, '..', '..', 'contracts');
+const contratos = join(aqui, '..');
 const leer = (api) => readFileSync(join(contratos, 'openapi', `${api}-api.yaml`), 'utf8');
 const ejemplo = (nombre, carpeta = 'me') => JSON.parse(readFileSync(join(contratos, 'examples', carpeta, `${nombre}.json`), 'utf8'));
 const binario = (paquete, ruta) => join(aqui, 'node_modules', '@stoplight', paquete, ruta);

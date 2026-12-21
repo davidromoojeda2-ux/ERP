@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.2.9 (agrega Spec Kit, versionado, avisos, pruebas de navegador y la alineación con perfiles y componentes; en 1.1.1, el árbol del repositorio incluye `tools/docs/`, `.agents/` y las carpetas de `tests/`; en 1.2, el stream H de marketing y leads con bots de IA, ADR-016; en 1.2.1, Angular Material en la librería `ui`, ADR-008; en 1.2.2, WAF Coraza en solo detección en el S2, ADR-018, y Claude como proveedor del LLM del stream H, ADR-016; en 1.2.3, el checklist técnico de la historia incluye la validación en dos capas, RNF-29; en 1.2.4, comprobantes con el modelo genérico y la OSE simulada en S10 y S12, e integración con la OSE real antes de la salida a producción, ADR-007; en 1.2.5, producción con dos servidores y réplica de PostgreSQL armada en S12 y S13 para la salida del S14, ADR-015; en 1.2.6, panel y staging en el VPS existente y primer servidor de producción en S5 para el piloto de marketing del S6, ADR-015; en 1.2.7, tres repositorios, ADR-019; en 1.2.8, orden de los prototipos para ERP 1.0, §3.3; en 1.2.9, estilos propios con CDK, pnpm y SeaweedFS, ADR-020 a 022) |
-| Fecha | 15 de diciembre de 2026 |
+| Versión | 1.2.11 (agrega Spec Kit, versionado, avisos, pruebas de navegador y la alineación con perfiles y componentes; en 1.1.1, el árbol del repositorio incluye `tools/docs/`, `.agents/` y las carpetas de `tests/`; en 1.2, el stream H de marketing y leads con bots de IA, ADR-016; en 1.2.1, Angular Material en la librería `ui`, ADR-008; en 1.2.2, WAF Coraza en solo detección en el S2, ADR-018, y Claude como proveedor del LLM del stream H, ADR-016; en 1.2.3, el checklist técnico de la historia incluye la validación en dos capas, RNF-29; en 1.2.4, comprobantes con el modelo genérico y la OSE simulada en S10 y S12, e integración con la OSE real antes de la salida a producción, ADR-007; en 1.2.5, producción con dos servidores y réplica de PostgreSQL armada en S12 y S13 para la salida del S14, ADR-015; en 1.2.6, panel y staging en el VPS existente y primer servidor de producción en S5 para el piloto de marketing del S6, ADR-015; en 1.2.7, tres repositorios, ADR-019; en 1.2.8, orden de los prototipos para ERP 1.0, §3.3; en 1.2.9, estilos propios con CDK, pnpm y SeaweedFS, ADR-020 a 022; en 1.2.10, mapa de carpetas en `README.md`, simuladores del contrato en `contracts/mocks/` y Docker en `infra/docker-wsl/`, §2; en 1.2.11, el árbol de §2 sin `.agents/` ni `tools/scaffold/`) |
+| Fecha | 21 de diciembre de 2026 |
 | Objetivo | Reducir el tiempo de la Fase 1 trabajando en paralelo (personas + agentes de IA) sin perder calidad ni coherencia arquitectónica. |
 
 ---
@@ -26,11 +26,13 @@ Tres repositorios en una misma carpeta de trabajo (ADR-019): `techstore` es la b
 
 ```text
 techstore/                        repositorio base
+├── README.md                     mapa de carpetas y dónde va cada cosa nueva
 ├── CLAUDE.md                     reglas globales para agentes (arquitectura, convenciones, DoD)
 ├── contracts/
 │   ├── openapi/                  admin-api.yaml, mobile-api.yaml, sync-api.yaml
 │   ├── events/                   esquemas JSON de eventos de dominio
-│   └── examples/                 ejemplos y vectores de prueba usados por mocks y pruebas de contrato
+│   ├── examples/                 ejemplos y vectores de prueba usados por mocks y pruebas de contrato
+│   └── mocks/                    Prism/WireMock, lint de Spectral y pruebas de los ejemplos
 ├── backend/                      Spring Boot + Modulith (Maven + Lombok)
 │   └── CLAUDE.md                 reglas hexagonales, pruebas, migraciones
 ├── web/                          REPOSITORIO APARTE techstore-web: workspace Angular (erp-admin, libs/ui, libs/api-client, libs/auth)
@@ -41,19 +43,18 @@ techstore/                        repositorio base
 │   └── contrato/                 copia de mobile-api.yaml y sync-api.yaml, sin editar
 ├── specs/                        una carpeta por historia: spec.md, plan.md, tasks.md (Spec Kit, §4.1)
 ├── prototipos-v2/                prototipos HTML/CSS v2 capturados a Figma
-├── infra/                        docker-compose, Keycloak realm export, Dokploy/Traefik, observabilidad
-├── tests/                        pruebas de navegador con Playwright (Python): prototipos/ y e2e/
+├── infra/                        Docker en WSL (docker-wsl/), docker-compose, Keycloak realm export, respaldos, Dokploy/Traefik, observabilidad
+├── tests/                        pruebas del sistema con pytest y Playwright (Python): prototipos/, infra/ y e2e/
 ├── tools/
 │   ├── docs/                     generar_indice.py: índice de la especificación (docs/indice-spec.md)
+│   ├── git/                      revisar_paralelo.py: ramas abiertas, archivos en dos ramas y siguiente número de specs/
 │   ├── notify/                   avisos a Slack y resumen de sprint
 │   ├── plantuml/                 plantuml.jar (no versionado)
-│   ├── scaffold/                 generadores (módulo, caso de uso, pantalla, feature Android)
-│   └── mocks/                    Prism/WireMock a partir de contracts/
+│   └── usuarios/                 baja temporal de cuentas, hasta la pantalla de CU-19 US6
 ├── .claude/
 │   ├── agents/                   subagentes especializados (ver §5)
-│   ├── skills/                   /historia, /nuevo-modulo, /nuevo-caso-uso, /pantalla-crud, /feature-android, /speckit-*…
+│   ├── skills/                   /historia, /nuevo-modulo, /nuevo-caso-uso, /pantalla-crud, /feature-android, /speckit-*…; frontend-design y webapp-testing copiadas de anthropics/skills (6e83444)
 │   └── settings.json             hooks de avisos, formato, pruebas y verificación de módulos
-├── .agents/                      skills de terceros instaladas (frontend-design, webapp-testing), fijadas en skills-lock.json
 ├── .specify/                     constitución y plantillas de Spec Kit (ADR-013)
 └── docs/                         especificación, diseño, dirección visual, ADRs, UML, índice
 ```
@@ -101,7 +102,7 @@ S13 Comisiones depende de S9 (vendedor en la venta) y S10 (devoluciones); S14 Li
 **Adelantos posibles sin romper dependencias:**
 - El stream D construye el **motor de sincronización** (Room, cola, WorkManager, idempotencia) desde S5 con datos de catálogo, no espera a S12. En S12 solo se agregan venta offline y numeración de contingencia.
 - El **parser de voz** es una librería Kotlin pura con pruebas; se desarrolla en paralelo desde S7 con el conjunto de 200 frases.
-- Los **comprobantes** se construyen en S10 y S12 con el modelo genérico de ADR-007: XML firmado en el backend con un certificado de prueba y la OSE simulada de `tools/mocks/`. La integración con la OSE real es una historia aparte, apenas estén la OSE, el certificado y la validación del contador, y debe quedar probada antes de la salida a producción (S14).
+- Los **comprobantes** se construyen en S10 y S12 con el modelo genérico de ADR-007: XML firmado en el backend con un certificado de prueba y la OSE simulada de `contracts/mocks/`. La integración con la OSE real es una historia aparte, apenas estén la OSE, el certificado y la validación del contador, y debe quedar probada antes de la salida a producción (S14).
 - La **producción con alta disponibilidad** de ADR-015 también es requisito del S14: el primer servidor de producción se arma en S5 para el piloto de marketing del S6; la compra del segundo se aprueba antes del S12, y en S12 y S13 el stream A arma el clúster, la réplica de PostgreSQL y los respaldos a B2, con el simulacro de caída y la prueba de restauración.
 - El **motor de garantías** (cálculo de plazos y estados) es dominio puro: se implementa con TDD desde S6 sin esperar a ventas.
 - El **motor de remuneraciones** (esquemas fijo, porcentaje y mixto; tasas por precedencia; tramos; prorrateo; complemento a la RMV) también es dominio puro: se implementa con TDD desde S7 con tablas de ejemplos validadas por el contador. Así en S13 solo se conecta a los eventos de venta.
@@ -241,11 +242,12 @@ Están en `.claude/skills/<nombre>/SKILL.md`, junto con las `speckit-*` de Spec 
 - **CI con tope de dos intentos:** los workflows no usan reintentos automáticos en bucle. Si un job falla, se permite un segundo intento (corrección o reintento manual justificado); si vuelve a fallar, el último paso del workflow (`if: failure()`) publica en Slack con el secreto `SLACK_WEBHOOK_URL` del repositorio y el trabajo se escala a una persona.
 
 ### 5.3.1 Versionado y commits
-- Git desde el 3 de diciembre de 2026 y tres repositorios desde el 7 (ADR-019), cada uno con `main` protegida; solo se fusiona por PR con aprobación humana y CI en verde.
+- Git desde el 3 de diciembre de 2026 y tres repositorios desde el 7 (ADR-019), cada uno con `develop` y `main` protegidas; solo se fusiona por PR con CI en verde; con aprobación humana a `main` y, a `develop`, solo si toca rutas críticas (ADR-026).
+- **Flujo con `develop`** (ADR-025, desde el 21 de diciembre de 2026): cada rama nace de `develop` y entra a `develop` por PR; en cada versión, un PR de `develop` a `main` con su etiqueta. Un arreglo urgente sale de `main`, entra a `main` y vuelve a `develop` por PR.
 - Ramas: `feat/<historia>`, `fix/<id>`, `chore/<tema>` (los cambios solo de documentación van en `chore/<tema>` con commits `docs: ...`).
-- **Rama integrada, rama eliminada** (regla del 4 de diciembre de 2026). Al entrar en `main`, la rama se borra en local y en el remoto, junto con su worktree. Si la historia tiene worktrees de la web o la app, esos se borran antes que el de la base (ADR-019).
-  - Antes se comprueba con `git merge-base --is-ancestor <rama> main`.
-  - Una rama con trabajo propio que no está en `main` no se borra sin que lo decida una persona.
+- **Rama integrada, rama eliminada** (regla del 4 de diciembre de 2026). Al entrar en `develop`, la rama se borra en local y en el remoto, junto con su worktree. Si la historia tiene worktrees de la web o la app, esos se borran antes que el de la base (ADR-019).
+  - Antes se comprueba con `git merge-base --is-ancestor <rama> develop`.
+  - Una rama con trabajo propio que no está en `develop` ni en `main` no se borra sin que lo decida una persona.
   - Al pasar cada repositorio a GitHub, se activa "Automatically delete head branches".
 - **Commits atómicos** con Conventional Commits: un cambio lógico por commit, que compila y pasa sus pruebas; sin mezclar refactor, formato y funcionalidad. Ejemplo: `feat(sales): exigir verificación del vendedor al confirmar (CU-17)`.
 - Versiones con SemVer y etiqueta `vX.Y.Z`: `MINOR` por cada incremento de sprint con funcionalidad, `PATCH` por correcciones, `MAJOR` cuando cambie un contrato público de forma incompatible. Cada versión agrega su entrada en `CHANGELOG.md`.
@@ -281,7 +283,9 @@ Todo aviso va a Slack `#techstore-avisos`, esté o no conectado el responsable; 
                          ▼
           CI + reviewer agent + revisión humana obligatoria
                          ▼
-                     main → staging
+               develop → staging
+                         ▼  PR por versión
+                   main → producción
 ```
 Reglas:
 - **Un agente por conjunto de archivos**: nunca dos agentes en el mismo módulo a la vez (evita conflictos).

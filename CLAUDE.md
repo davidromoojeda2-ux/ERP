@@ -2,6 +2,8 @@
 
 ERP omnicanal para una tienda de tecnología en Perú. Fase 1: sistema interno (ERP web Angular, app Kotlin para POS, inventario y proyecciones, backend Spring Boot + Spring Modulith). El e-commerce viene después.
 
+Mapa de carpetas y dónde va cada cosa nueva: [README.md](README.md).
+
 ## Documentos que mandan
 - `docs/01-especificacion-tecnica.md`: requisitos (RF, RNF), casos de uso (CU), reglas (RN), calendario.
 - `docs/02-diseno-sistema.md`: módulos, eventos, datos, seguridad, offline, ADRs.
@@ -56,26 +58,31 @@ Una historia de punta a punta: `/historia <id>`.
 - Vistas con componentes reutilizables: `ui` en la web y `:core:designsystem` en la app, solo con tokens v2; lo repetido pasa a la librería. Buenas prácticas y puertas de calidad de RNF-24 (`docs/02` §11.1).
 - Cada venta exige la autenticación de cada vendedor atribuido (RF-SEC-13); el PIN nunca se dicta por voz ni se guarda en claro.
 - La app es offline-first: lee de Room y escribe operaciones sincronizables.
-- Un agente por conjunto de archivos; cada uno en su rama `feat/<historia>`. Nadie fusiona a `main` sin aprobación humana.
+- Un agente por conjunto de archivos; cada uno en su rama `feat/<historia>`. A `main` nada entra sin aprobación humana; a `develop`, solo lo que toca rutas críticas (`.github/CODEOWNERS`, ADR-026).
 - Secretos fuera del repo; no leas ni copies archivos `.env` reales.
 
 ## Trabajo en paralelo
-- La carpeta principal se queda en `main` y solo sirve para coordinar. Todo cambio, también de documentos, va en su worktree: `git worktree add .claude/worktrees/<id> -b <rama> main`.
+- La carpeta principal se queda en `develop` y solo sirve para coordinar. Todo cambio, también de documentos, va en su worktree: `git worktree add .claude/worktrees/<id> -b <rama> develop`.
 - Antes de empezar y antes de cada PR ejecuta `python tools/git/revisar_paralelo.py`: muestra las ramas abiertas, los archivos que cambian dos a la vez y el siguiente número libre de `specs/`. Usa ese número en `/speckit-specify`, que solo mira su propia carpeta.
 - Si otra rama ya cambia un archivo que necesitas, detente y pregunta. Van en una sola rama a la vez: `contracts/`, cada módulo, los archivos de dependencias y la misma sección de `docs/01` a `04`.
 - `CHANGELOG.md` se une solo: agrega tu línea al final del trabajo y no edites las de otra rama. `docs/indice-spec.md` se regenera, no se une a mano.
 - Migraciones con fecha y hora (`V<yyyyMMddHHmm>__...`), porque el historial de Flyway es uno solo. Si otra más nueva entró antes, renombra la tuya antes de integrar.
 - Máximo dos historias y dos suites con base de datos a la vez. Usa puertos libres y no cierres procesos ni contenedores de otra sesión.
 - No uses `git stash`: todos los worktrees comparten la misma pila. Guarda con un commit en tu rama.
-- Se integra de una en una. Después, cada rama abierta hace `git merge main` y repite sus pruebas.
+- Se integra de una en una. Después, cada rama abierta hace `git merge develop` y repite sus pruebas.
 
 ## Versionado, CI/CD y avisos
-- **Todo va versionado en git.** Estas reglas valen en los tres repositorios. Ramas `feat/<historia>`, `fix/<id>`, `chore/<tema>` desde `main`; `main` protegida y solo recibe PR aprobados por una persona.
-- **Rama integrada en `main`, rama eliminada.** En cuanto una rama entra en `main`:
+- **Todo va versionado en git.** Estas reglas valen en los tres repositorios.
+- **Flujo con `develop` (ADR-025).**
+  - Ramas `feat/<historia>`, `fix/<id>`, `chore/<tema>` desde `develop`; cada una entra a `develop` por PR con `verificar` en verde. Si no toca rutas críticas se integra sola (`gh pr merge --auto`, ADR-026); si toca alguna (`.github/`, `contracts/`, `infra/`, la seguridad del backend, `CLAUDE.md`, la constitución, `docs/adr/`; lista en `.github/CODEOWNERS`), necesita además la aprobación del dueño.
+  - En cada versión, un PR de `develop` a `main` y la etiqueta `vX.Y.Z` en `main`.
+  - Arreglo urgente de lo ya publicado: `fix/<id>` desde `main`, PR a `main` y después PR de `main` a `develop`. Tras cada versión también se trae `main` a `develop` por PR.
+  - `develop` y `main` protegidas: solo reciben PR con `verificar` en verde; `main` siempre con aprobación de una persona y `develop` con la del dueño del código cuando hay rutas críticas.
+- **Rama integrada en `develop`, rama eliminada.** En cuanto una rama entra en `develop` (o en `main`, si era un arreglo urgente):
   - Borra la rama local y la remota (`git push origin --delete <rama>`, o el borrado automático de GitHub).
   - Borra también su worktree, si tiene uno. Si dentro hay worktrees de `web/` o `mobile/`, bórralos antes: al quitar el de la base, git elimina sin avisar lo que tengan sin guardar.
-  - Antes de borrar, comprueba que está en `main` con `git merge-base --is-ancestor <rama> main`. Si su trabajo vive en otra rama, primero fusiónala ahí.
-  - No borres nunca una rama con commits que no estén en `main` ni en otra rama sin preguntarle a una persona.
+  - Antes de borrar, comprueba que está integrada con `git merge-base --is-ancestor <rama> develop`. Si su trabajo vive en otra rama, primero fusiónala ahí.
+  - No borres nunca una rama con commits que no estén en `develop`, en `main` ni en otra rama sin preguntarle a una persona.
 - Versiones con SemVer y etiquetas `vX.Y.Z`; cada versión agrega su entrada en `CHANGELOG.md`.
 - **Commits atómicos.** Un commit = un cambio lógico que compila y pasa sus pruebas; no mezcles refactor, formato y funcionalidad. Mensajes con Conventional Commits (`feat(sales): ...`, `fix(sync): ...`, `docs: ...`, `test: ...`, `chore: ...`) e id de historia cuando exista. Un PR por historia; si crece, divídelo.
 - **CI/CD: máximo dos intentos.** Si un pipeline falla, haz como mucho dos intentos en total (el original y una corrección o reintento justificado). Si el segundo también falla: detente, no reintentes en bucle, deja el diagnóstico en el PR y avisa en Slack para que decida una persona. Nunca desactives pruebas ni verificaciones para que pase.

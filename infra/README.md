@@ -29,16 +29,19 @@ No hay comando para volver a activarla, y `crear-cuentas.ps1 -Recrear` solo la r
 | Trabajo | Qué revisa | Cómo repetirlo en tu equipo |
 |---|---|---|
 | `servidor` | `mvn -B verify` desde cero, la [imagen](../backend/Dockerfile) sin root y con `/health`, y sus vulnerabilidades | En `backend/`, `mvn -B verify`; luego, en la raíz, `python -m pytest tests/infra/test_h1_18_imagen.py` |
-| `contrato` | Lint, ejemplos y mocks del contrato | `pnpm test` en `tools/mocks/` |
+| `contrato` | Lint, ejemplos y mocks del contrato | `pnpm test` en `contracts/mocks/` |
 | `documentos` | Índice de la especificación al día | `python tools/docs/generar_indice.py --check` |
 | `seguridad` | Secretos en toda la historia y vulnerabilidades de las herramientas | Mira los comandos en el workflow |
 
 - **Si falla `servidor`:** mira el motivo con `gh run view <id> --log-failed`. Si fue Maven, la ejecución guarda además `informes-servidor` por 7 días.
 - **Si falla por una vulnerabilidad alta o crítica:** actualiza la librería. Puede aparecer sin que cambie el código, porque se publican cada día. Si no hay arreglo, una persona puede aceptarla en [`trivyignore.yaml`](../.github/trivyignore.yaml), con motivo y fecha de vencimiento.
 - **Si falla por un secreto:** cámbialo en su servicio de inmediato. Borrarlo en otro commit no basta, porque sigue en la historia.
+- **Cuántos commits revisa gitleaks:** gitleaks termina bien aunque no haya leído el repositorio, así que el paso exige que haya revisado todos los commits que tienen algo que leer. gitleaks solo lee los cambios de líneas en archivos que no se borran, y no cuenta los commits sin ninguno: los que solo borran archivos, solo agregan archivos vacíos (`.gitkeep`) o solo cambian permisos o nombres. Lo borrado ya se leyó en el commit que lo agregó. Por eso la cuenta se compara con los commits de `git log -m --text` que cambian alguna línea de un archivo que no se borra, y no con todos los commits. Así ya no falla sin una fuga, como pasó en el PR ERP#40. Sigue fallando si gitleaks deja alguno de esos commits sin leer o no lee el repositorio.
 - **Aviso en Slack:** cada falla avisa en `#techstore-avisos` con el secreto `SLACK_WEBHOOK_URL` del repositorio. Sin ese secreto, la verificación funciona igual, pero no avisa.
 - **Java de la imagen:** Trivy no lo revisa. Actualiza su versión en el [`Dockerfile`](../backend/Dockerfile) cada trimestre. El resto de lo que no se revisa está en [research R13](../specs/005-h1-esqueleto-andante/research.md).
-- **Pendiente:** GitHub todavía deja integrar un PR en rojo. `main` se protege en T078.
+- **Integración automática (ADR-026):** el workflow [`integrar-automatico.yml`](../.github/workflows/integrar-automatico.yml) corre en cada PR hacia `develop`. Lee las rutas críticas de [`CODEOWNERS`](../.github/CODEOWNERS) tal como están en `develop`, para que un PR no pueda quitarse de la lista, y las compara con los archivos del PR. Si no toca ninguna, activa `gh pr merge --auto --merge` y GitHub integra el PR en cuanto `verificar` pasa. Si toca alguna, quita la integración automática y el PR espera la aprobación del dueño del código. Los PR hacia `main` siempre esperan la aprobación de una persona. Los PR en borrador o desde un fork no se integran solos.
+- **Protección de ramas:** la integración automática solo es segura con `develop` y `main` protegidas (T078). La configura una persona con los comandos del PR que agregó ADR-026: `develop` exige `verificar` y la revisión de los dueños del código; `main`, `verificar` y una aprobación. El repositorio debe tener activa «Allow auto-merge».
+- **Pendiente:** hasta aplicar esa protección, GitHub deja integrar un PR en rojo y el workflow no puede activar la integración automática.
 
 ## Reglas
 - Las imágenes se construyen solo en GitHub Actions y se publican en `ghcr.io` con el SHA del commit y `vX.Y.Z`, nunca `latest`. Dokploy las descarga por digest; nunca construye.

@@ -64,6 +64,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 
 ### Cambiado
 - `mvn verify` corre también las pruebas de integración (`*IT`), que se saltaba sin avisar, en tu equipo y en GitHub. Ahora tarda unos 6 minutos.
+- Flujo con `develop` en los tres repositorios (ADR-025): cada historia nace de `develop` y entra ahí por PR; en cada versión, un PR de `develop` a `main`. `revisar_paralelo.py` compara contra `develop`.
 - Skills obligatorias por agente: cada tarea abre las skills de su agente, también cuando se hace sin lanzarlo o se rehace, y la entrega dice cuáles se usaron (`CLAUDE.md`). `ux-designer` suma las skills de crítica, textos y accesibilidad.
 - Arquitectura sin ciclos y con capas verificadas (ADR-001, precisiones del 2026-12-08; diseño v1.7.19): orden único de dependencias entre módulos; `sales`, `purchasing` y `service` mueven el stock con `InventoryApi`; `service` usa `WarrantyApi` y `compensation` usa `FinanceApi`; controladores en cada módulo; pruebas de arquitectura comunes desde H1; tabla de patrones; `:core:domain` en la app y límites por función en la web. Se ajustan las tareas de las specs 001 a 004, los diagramas 02, 08, 09 y 18, las skills y los agentes.
 - `prototipos-v2/` ordenada en `web/`, `app/` (app y caja) y `compartido/`; `verificar_prototipos.py` falla si un prototipo queda fuera de su carpeta (ADR-019).
@@ -97,6 +98,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - Web con estilos propios y Angular CDK, sin Angular Material ni Tailwind (ADR-020); pnpm reemplaza a npm en `web/` y `tools/mocks/` (ADR-021); MinIO, sin mantenimiento, deja su lugar a Backblaze B2 y SeaweedFS (ADR-022). Regla de versiones en `docs/02` §11.1 y guía para levantar el proyecto completo en `docs/manual-comandos.md`.
 - `app-mis-leads.html` cumple las formas suaves en tres detalles: el modelo exacto se lee en la conversación y en todo el cobro, el aviso de un lead que pasó a otro vendedor deja el amarillo, y en la lista «Separó» lleva su palabra. `verificar_prototipos.py` comprueba los tres.
 - Prototipos de perfiles y usuarios con lo que pidió la especificación 007: corregir nombre y correo, lo que ve una persona designada en Usuarios y en Perfiles, el perfil que solo puede mirar y la contraseña temporal al reactivar. `verificar_prototipos.py` comprueba las seis vistas nuevas.
+- Estructura de carpetas más clara: mapa en `README.md` de la raíz con dónde va cada cosa nueva; los simuladores y la revisión del contrato pasan de `tools/mocks/` a `contracts/mocks/`, y la instalación de Docker de `tools/docker-wsl/` a `infra/docker-wsl/`. `tools/` queda para las herramientas del equipo (plan v1.2.10, §2).
+- La revisión de secretos del CI ya no falla sin una fuga cuando un commit no tiene nada que leer (solo borra archivos, solo agrega archivos vacíos o solo cambia permisos): exige que gitleaks haya leído todos los commits que sí tienen algo que leer (ERP#40).
+- Limpieza de archivos que no aportaban: `.gitkeep` de carpetas con archivos, `.agents/` y `skills-lock.json` (copias de `.claude/skills/frontend-design` y `webapp-testing`), el análisis del plan v1.1 y el diagrama `uml/03-despliegue.puml`, ambos antecedentes, y `tools/scaffold/`, que solo anunciaba generadores. Git conserva su historia (especificación v1.7.17, diseño v1.7.26, plan v1.2.11).
 
 ## [0.1.0] - 2026-12-03
 ### Agregado
@@ -105,3 +109,4 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - Prototipos v2 (ERP web, POS y app) verificados con Playwright para Python y capturados a Figma, incluidas las pantallas "¿Quién vendió?" y "Mis comisiones".
 - Agentes y skills de desarrollo en `.claude/`, reglas en `CLAUDE.md`.
 - Reglas de versionado, commits atómicos, tope de dos intentos en CI/CD y avisos por Slack (`#techstore-avisos`) con hooks de Claude Code.
+- ADR-026: los PR no críticos hacia `develop` se integran solos con `verificar` en verde; los críticos (`.github/CODEOWNERS`) y los de `main`, con aprobación.
