@@ -108,3 +108,4 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - Agentes y skills de desarrollo en `.claude/`, reglas en `CLAUDE.md`.
 - Reglas de versionado, commits atómicos, tope de dos intentos en CI/CD y avisos por Slack (`#techstore-avisos`) con hooks de Claude Code.
 - ADR-026: los PR no críticos hacia `develop` se integran solos con `verificar` en verde; los críticos (`.github/CODEOWNERS`) y los de `main`, con aprobación.
+- Marca Tech Solutions: logo (celular con su canto y nombre en Barlow) en `prototipos-v2/compartido/marca/`, dirección visual 2.6 con gris grafito para la acción y el amarillo de la marca para lo urgente, aplicada a prototipos, ERP web (menú, colores, título y favicon) y app (nombre e ícono). La pantalla de ingreso de Keycloak va después de CU-19 US5.
