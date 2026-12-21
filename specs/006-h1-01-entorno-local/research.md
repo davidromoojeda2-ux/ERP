@@ -28,7 +28,7 @@
 
 ## R7. Iniciar sin dejar nada a medias
 - **Decisión:** en orden: Docker responde, contraseñas, puertos libres (salvo que ya los use este entorno), descarga y `up --wait` con 5 min de máximo. Los cuatro primeros fallan antes de crear contenedores.
-- **Docker apagado:** el script lo dice y da el comando de `tools/docker-wsl`; no lo enciende por su cuenta.
+- **Docker apagado:** el script lo dice y da el comando de `infra/docker-wsl`; no lo enciende por su cuenta.
 - **Un servicio no queda sano:** nombra el servicio, da el comando para ver sus registros y lo deja para revisarlo. Termina con error.
 - **Salud:** PostgreSQL por TCP, porque durante la preparación solo atiende por socket; MongoDB con el usuario del ERP; Keycloak con `/health/ready` desde `bash`, porque su imagen no trae `curl`.
 

@@ -1,13 +1,13 @@
 # Entorno local
 
-PostgreSQL, Keycloak y MongoDB en tu equipo. Necesitas el Docker de `tools/docker-wsl` ya instalado. Ejecuta todo desde la carpeta del proyecto.
+PostgreSQL, Keycloak y MongoDB en tu equipo. Necesitas el Docker de `infra/docker-wsl` ya instalado. Ejecuta todo desde la carpeta del proyecto.
 
 ## Uso diario
 
 Enciende Docker:
 
 ```powershell
-powershell -NoProfile -File tools/docker-wsl/docker-wsl.ps1 iniciar
+powershell -NoProfile -File infra/docker-wsl/docker-wsl.ps1 iniciar
 ```
 
 Inicia los tres servicios. La primera vez descarga las imágenes y puede tardar hasta 10 minutos:

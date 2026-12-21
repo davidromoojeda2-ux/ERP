@@ -41,7 +41,7 @@ La lista que manda es `docs/02` §2.1 (búscala en `docs/indice-spec.md`). Paque
 Spotless, Checkstyle, SpotBugs, ArchUnit (`LayerRulesTest`, `ModuleOrderTest`, `PermissionDeclaredTest`, `AccessRulesArchTest`, `CrossSchemaArchTest`) y `ApplicationModules.verify()`. Complejidad ≤ 10, duplicación ≤ 3 %, cobertura ≥ 80 % en dominio y aplicación.
 
 ## Antes de terminar
-Las pruebas con Testcontainers usan Docker en WSL2: antes ejecuta `tools/docker-wsl/docker-wsl.ps1 iniciar` y sigue `D:\claude-kit\ORQUESTACION.md`, sección "Docker 6. Reglas para los agentes".
+Las pruebas con Testcontainers usan Docker en WSL2: antes ejecuta `infra/docker-wsl/docker-wsl.ps1 iniciar` y sigue `D:\claude-kit\ORQUESTACION.md`, sección "Docker 6. Reglas para los agentes".
 
 GitHub Actions repite esto en cada PR y además construye la imagen (`Dockerfile`, `infra/README.md`).
 

@@ -278,7 +278,7 @@ def test_H1_01_E12_borra_solo_este_entorno(iniciado, detenido):
 def test_H1_01_E13_la_guia_funciona_en_orden(entorno):
     guia = (COMPOSE / "README.md").read_text(encoding="utf-8")
     bloques = re.findall(r"```powershell\n(.*?)\n```", guia, re.S)
-    assert "tools/docker-wsl/docker-wsl.ps1 iniciar" in bloques[0]
+    assert "infra/docker-wsl/docker-wsl.ps1 iniciar" in bloques[0]
     acciones = [m.group(1) for b in bloques if (m := re.search(r"infra/compose/entorno\.ps1 (\S+)", b))]
     assert acciones == ["iniciar", "estado", "detener", "borrar-datos"]
     entorno.limpiar()

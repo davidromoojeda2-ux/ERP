@@ -38,7 +38,7 @@ Después sigue los pasos de «Cada día». En el paso 2, además, crea las cuent
 **Paso 1. Enciende Docker** (terminal 1)
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File tools/docker-wsl/docker-wsl.ps1 iniciar
+powershell -NoProfile -ExecutionPolicy Bypass -File infra/docker-wsl/docker-wsl.ps1 iniciar
 ```
 
 Listo cuando dice `Docker: ENCENDIDO`.
@@ -125,7 +125,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File infra/compose/entorno.ps1 de
 3. Apaga Docker, si nadie más lo usa:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File tools/docker-wsl/docker-wsl.ps1 detener
+powershell -NoProfile -ExecutionPolicy Bypass -File infra/docker-wsl/docker-wsl.ps1 detener
 ```
 
 ### Resumen
@@ -143,12 +143,12 @@ Si algo no arranca, mira [Si algo falla](#10-si-algo-falla).
 
 | Quiero | Comando | |
 |---|---|---|
-| Encender Docker | `powershell -NoProfile -ExecutionPolicy Bypass -File tools/docker-wsl/docker-wsl.ps1 iniciar` | ✅ |
+| Encender Docker | `powershell -NoProfile -ExecutionPolicy Bypass -File infra/docker-wsl/docker-wsl.ps1 iniciar` | ✅ |
 | Probar el backend | `mvn test` en `backend/` | ✅ |
 | Probar la web | `pnpm lint` y `pnpm test` en `web/` | ✅ |
 | Probar la app | `.\gradlew.bat testDebugUnitTest ktlintCheck detekt` en `mobile/` | ✅ |
 | Probar los prototipos | `python tests/prototipos/verificar_prototipos.py` | ✅ |
-| Apagar Docker | `powershell -NoProfile -ExecutionPolicy Bypass -File tools/docker-wsl/docker-wsl.ps1 detener` | ✅ |
+| Apagar Docker | `powershell -NoProfile -ExecutionPolicy Bypass -File infra/docker-wsl/docker-wsl.ps1 detener` | ✅ |
 
 ## 3. Comprobar las versiones ✅
 
@@ -190,13 +190,13 @@ Docker no se enciende solo al prender la PC.
 
 ```powershell
 # Encender
-powershell -NoProfile -ExecutionPolicy Bypass -File tools/docker-wsl/docker-wsl.ps1 iniciar
+powershell -NoProfile -ExecutionPolicy Bypass -File infra/docker-wsl/docker-wsl.ps1 iniciar
 # Ver si está encendido
-powershell -NoProfile -ExecutionPolicy Bypass -File tools/docker-wsl/docker-wsl.ps1 estado
+powershell -NoProfile -ExecutionPolicy Bypass -File infra/docker-wsl/docker-wsl.ps1 estado
 # Comprobar Docker y Testcontainers con un PostgreSQL temporal
-powershell -NoProfile -ExecutionPolicy Bypass -File tools/docker-wsl/docker-wsl.ps1 probar
+powershell -NoProfile -ExecutionPolicy Bypass -File infra/docker-wsl/docker-wsl.ps1 probar
 # Apagar y liberar memoria
-powershell -NoProfile -ExecutionPolicy Bypass -File tools/docker-wsl/docker-wsl.ps1 detener
+powershell -NoProfile -ExecutionPolicy Bypass -File infra/docker-wsl/docker-wsl.ps1 detener
 ```
 
 `probar` está bien si termina con `PRUEBA CORRECTA`. Antes de `detener`, revisa que nadie esté probando.
