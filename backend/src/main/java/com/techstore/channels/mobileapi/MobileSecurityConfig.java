@@ -68,7 +68,8 @@ class MobileSecurityConfig {
                 // Del token solo se toma el sub, auth_time y amr: los roles y scopes de Keycloak no dan permisos
                 // (ADR-014)
                 .oauth2ResourceServer(app -> app.jwt(token -> token.decoder(appTokens)
-                                .jwtAuthenticationConverter(jwt -> toAuthentication(jwt, registerLogin)))
+                                .jwtAuthenticationConverter(
+                                        jwt -> toAuthentication(jwt, registerLogin, sessionValidity)))
                         .authenticationEntryPoint((request, response, failure) ->
                                 ErrorCodes.send(request, response, HttpStatus.UNAUTHORIZED, "UNAUTHENTICATED")))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -80,13 +81,16 @@ class MobileSecurityConfig {
                 .build();
     }
 
-    private static JwtAuthenticationToken toAuthentication(Jwt jwt, RegisterLogin registerLogin) {
+    private static JwtAuthenticationToken toAuthentication(
+            Jwt jwt, RegisterLogin registerLogin, SessionValidity sessionValidity) {
         UUID sub = UUID.fromString(Objects.requireNonNull(jwt.getSubject()));
         // Sin auth_time no se usa la hora del token: al renovarlo parecería un ingreso nuevo
         Instant authTime = jwt.getClaimAsInstant("auth_time");
         List<String> amr = jwt.getClaimAsStringList("amr");
         boolean otpInToken = amr != null && amr.contains("otp");
-        boolean strong = registerLogin.register(new LoginFacts(sub, authTime, otpInToken, false));
+        // Un token anterior al corte no se registra ni consulta a Keycloak: SessionCutoffFilter responde 401 (R10, R14)
+        boolean strong = sessionValidity.isValid(sub, authTime)
+                && registerLogin.register(new LoginFacts(sub, authTime, otpInToken, false));
         List<GrantedAuthority> authorities = strong ? List.of(new SimpleGrantedAuthority("AUTH_STRONG")) : List.of();
         JwtAuthenticationToken login = new JwtAuthenticationToken(jwt, authorities);
         login.setDetails("App");

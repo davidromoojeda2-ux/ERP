@@ -1,6 +1,8 @@
 package com.techstore.channels;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.techstore.ContainersTestConfig;
@@ -248,6 +250,30 @@ class StrongLoginIT {
         assertThat(probe.get("/mobile/ejemplo/stock-us5", "Authorization", "Bearer " + withoutLoginTime)
                         .statusCode())
                 .isEqualTo(401);
+    }
+
+    @Test
+    void R10_appTokenBeforeCutoffIsRejectedWithoutAskingKeycloak() throws Exception {
+        // Token con código de antes de que le quitaran el celular: sin celular en el ERP, registrarlo consultaría
+        // Keycloak
+        String oldStrongToken = new TestTokens(issuer)
+                .changed(
+                        JORGE,
+                        claims -> claims.claim("amr", List.of("pwd", "otp"))
+                                .claim(
+                                        "auth_time",
+                                        Instant.now().minusSeconds(30).getEpochSecond()));
+        db.sql("update identity.app_user set phone_connected_at = null, sessions_valid_from = now()"
+                        + " where keycloak_sub = ?")
+                .param(JORGE)
+                .update();
+
+        HttpResponse<String> expired =
+                probe.get("/mobile/ejemplo/stock-us5", "Authorization", "Bearer " + oldStrongToken);
+
+        assertThat(expired.statusCode()).isEqualTo(401);
+        assertThat(expired.body()).contains("\"code\":\"SESSION_EXPIRED\"");
+        verify(accounts, never()).phonesConnectedAt(JORGE);
     }
 
     private String openWebSession(UUID sub, boolean strong, Instant loginAt) {
