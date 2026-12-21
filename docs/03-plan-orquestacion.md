@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.2.9 (agrega Spec Kit, versionado, avisos, pruebas de navegador y la alineación con perfiles y componentes; en 1.1.1, el árbol del repositorio incluye `tools/docs/`, `.agents/` y las carpetas de `tests/`; en 1.2, el stream H de marketing y leads con bots de IA, ADR-016; en 1.2.1, Angular Material en la librería `ui`, ADR-008; en 1.2.2, WAF Coraza en solo detección en el S2, ADR-018, y Claude como proveedor del LLM del stream H, ADR-016; en 1.2.3, el checklist técnico de la historia incluye la validación en dos capas, RNF-29; en 1.2.4, comprobantes con el modelo genérico y la OSE simulada en S10 y S12, e integración con la OSE real antes de la salida a producción, ADR-007; en 1.2.5, producción con dos servidores y réplica de PostgreSQL armada en S12 y S13 para la salida del S14, ADR-015; en 1.2.6, panel y staging en el VPS existente y primer servidor de producción en S5 para el piloto de marketing del S6, ADR-015; en 1.2.7, tres repositorios, ADR-019; en 1.2.8, orden de los prototipos para ERP 1.0, §3.3; en 1.2.9, estilos propios con CDK, pnpm y SeaweedFS, ADR-020 a 022) |
-| Fecha | 15 de diciembre de 2026 |
+| Versión | 1.2.9 (agrega Spec Kit, versionado, avisos, pruebas de navegador y la alineación con perfiles y componentes; en 1.1.1, el árbol del repositorio incluye `tools/docs/`, `.agents/` y las carpetas de `tests/`; en 1.2, el stream H de marketing y leads con bots de IA, ADR-016; en 1.2.1, Angular Material en la librería `ui`, ADR-008; en 1.2.2, WAF Coraza en solo detección en el S2, ADR-018, y Claude como proveedor del LLM del stream H, ADR-016; en 1.2.3, el checklist técnico de la historia incluye la validación en dos capas, RNF-29; en 1.2.4, comprobantes con el modelo genérico y la OSE simulada en S10 y S12, e integración con la OSE real antes de la salida a producción, ADR-007; en 1.2.5, producción con dos servidores y réplica de PostgreSQL armada en S12 y S13 para la salida del S14, ADR-015; en 1.2.6, panel y staging en el VPS existente y primer servidor de producción en S5 para el piloto de marketing del S6, ADR-015; en 1.2.7, tres repositorios, ADR-019; en 1.2.8, orden de los prototipos para ERP 1.0, §3.3; en 1.2.9, estilos propios con CDK, pnpm y SeaweedFS, ADR-020 a 022; en 1.2.10, mapa de carpetas en `README.md`, simuladores del contrato en `contracts/mocks/` y Docker en `infra/docker-wsl/`, §2) |
+| Fecha | 21 de diciembre de 2026 |
 | Objetivo | Reducir el tiempo de la Fase 1 trabajando en paralelo (personas + agentes de IA) sin perder calidad ni coherencia arquitectónica. |
 
 ---
@@ -26,11 +26,13 @@ Tres repositorios en una misma carpeta de trabajo (ADR-019): `techstore` es la b
 
 ```text
 techstore/                        repositorio base
+├── README.md                     mapa de carpetas y dónde va cada cosa nueva
 ├── CLAUDE.md                     reglas globales para agentes (arquitectura, convenciones, DoD)
 ├── contracts/
 │   ├── openapi/                  admin-api.yaml, mobile-api.yaml, sync-api.yaml
 │   ├── events/                   esquemas JSON de eventos de dominio
-│   └── examples/                 ejemplos y vectores de prueba usados por mocks y pruebas de contrato
+│   ├── examples/                 ejemplos y vectores de prueba usados por mocks y pruebas de contrato
+│   └── mocks/                    Prism/WireMock, lint de Spectral y pruebas de los ejemplos
 ├── backend/                      Spring Boot + Modulith (Maven + Lombok)
 │   └── CLAUDE.md                 reglas hexagonales, pruebas, migraciones
 ├── web/                          REPOSITORIO APARTE techstore-web: workspace Angular (erp-admin, libs/ui, libs/api-client, libs/auth)
@@ -41,14 +43,15 @@ techstore/                        repositorio base
 │   └── contrato/                 copia de mobile-api.yaml y sync-api.yaml, sin editar
 ├── specs/                        una carpeta por historia: spec.md, plan.md, tasks.md (Spec Kit, §4.1)
 ├── prototipos-v2/                prototipos HTML/CSS v2 capturados a Figma
-├── infra/                        docker-compose, Keycloak realm export, Dokploy/Traefik, observabilidad
-├── tests/                        pruebas de navegador con Playwright (Python): prototipos/ y e2e/
+├── infra/                        Docker en WSL (docker-wsl/), docker-compose, Keycloak realm export, respaldos, Dokploy/Traefik, observabilidad
+├── tests/                        pruebas del sistema con pytest y Playwright (Python): prototipos/, infra/ y e2e/
 ├── tools/
 │   ├── docs/                     generar_indice.py: índice de la especificación (docs/indice-spec.md)
+│   ├── git/                      revisar_paralelo.py: ramas abiertas, archivos en dos ramas y siguiente número de specs/
 │   ├── notify/                   avisos a Slack y resumen de sprint
 │   ├── plantuml/                 plantuml.jar (no versionado)
 │   ├── scaffold/                 generadores (módulo, caso de uso, pantalla, feature Android)
-│   └── mocks/                    Prism/WireMock a partir de contracts/
+│   └── usuarios/                 baja temporal de cuentas, hasta la pantalla de CU-19 US6
 ├── .claude/
 │   ├── agents/                   subagentes especializados (ver §5)
 │   ├── skills/                   /historia, /nuevo-modulo, /nuevo-caso-uso, /pantalla-crud, /feature-android, /speckit-*…

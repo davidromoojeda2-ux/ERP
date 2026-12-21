@@ -2,6 +2,8 @@
 
 ERP omnicanal para una tienda de tecnología en Perú. Fase 1: sistema interno (ERP web Angular, app Kotlin para POS, inventario y proyecciones, backend Spring Boot + Spring Modulith). El e-commerce viene después.
 
+Mapa de carpetas y dónde va cada cosa nueva: [README.md](README.md).
+
 ## Documentos que mandan
 - `docs/01-especificacion-tecnica.md`: requisitos (RF, RNF), casos de uso (CU), reglas (RN), calendario.
 - `docs/02-diseno-sistema.md`: módulos, eventos, datos, seguridad, offline, ADRs.
