@@ -706,6 +706,7 @@ El cliente valida para avisar al instante; el servidor valida para decidir. Ning
 | 022 | [Archivos en Backblaze B2, con SeaweedFS en desarrollo, en lugar de MinIO](adr/ADR-022-almacenamiento-archivos.md) | Aceptada (2026-12-15) |
 | 023 | [Maven como herramienta de construcción del backend y uso de Lombok](adr/ADR-023-maven-lombok-backend.md) | Aceptada (2026-12-17) |
 | 024 | [Protección del registro de cambios: punto de control fuera de la base, aviso si deja de revisarse, cuentas separadas, cambio de clave y guardado junto con el cambio](adr/ADR-024-proteccion-registro-cambios.md) | Aceptada (2026-12-18) |
+| 025 | [Rama `develop` para integrar cada historia y `main` solo para versiones](adr/ADR-025-rama-develop.md) | Aceptada (2026-12-21) |
 
 ---
 

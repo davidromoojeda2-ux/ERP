@@ -1,4 +1,4 @@
-# Verificación de cada PR (H1-18). `main` exige un solo resultado: `verificar`.
+# Verificación de cada PR, a `develop` o a `main` (H1-18, ADR-025). Las dos ramas exigen un solo resultado: `verificar`.
 # Guía: infra/README.md, «Verificación de cada PR».
 name: Verificar
 
