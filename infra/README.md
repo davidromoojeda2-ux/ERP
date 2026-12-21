@@ -29,7 +29,7 @@ No hay comando para volver a activarla, y `crear-cuentas.ps1 -Recrear` solo la r
 | Trabajo | Qué revisa | Cómo repetirlo en tu equipo |
 |---|---|---|
 | `servidor` | `mvn -B verify` desde cero, la [imagen](../backend/Dockerfile) sin root y con `/health`, y sus vulnerabilidades | En `backend/`, `mvn -B verify`; luego, en la raíz, `python -m pytest tests/infra/test_h1_18_imagen.py` |
-| `contrato` | Lint, ejemplos y mocks del contrato | `pnpm test` en `tools/mocks/` |
+| `contrato` | Lint, ejemplos y mocks del contrato | `pnpm test` en `contracts/mocks/` |
 | `documentos` | Índice de la especificación al día | `python tools/docs/generar_indice.py --check` |
 | `seguridad` | Secretos en toda la historia y vulnerabilidades de las herramientas | Mira los comandos en el workflow |
 

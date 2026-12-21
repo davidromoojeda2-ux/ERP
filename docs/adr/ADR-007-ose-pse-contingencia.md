@@ -42,7 +42,7 @@ Se adopta la **firma en el backend con el certificado propio de TechStore y el e
 - El envío pasa por un puerto `OseGateway` con un adaptador por OSE (Adapter + Strategy). La constancia de recepción (CDR) se traduce a aceptado, rechazado con su código (`InvoiceRejected`) o pendiente. Si la norma permitiera enviar directo a SUNAT, sería otro adaptador del mismo puerto.
 - El envío es asíncrono con outbox y reintentos (Resilience4j): la venta no espera a la OSE.
 - Lo que fija la norma y aún no está validado (plazos, catálogos, representación impresa y formato de contingencia) vive en configuración y en datos del módulo, no en el código del flujo, para ajustarlo cuando lo valide el contador.
-- Mientras no haya OSE: un certificado de prueba autofirmado y un simulador de OSE en `tools/mocks/`, con respuestas de aceptación, rechazo y caída.
+- Mientras no haya OSE: un certificado de prueba autofirmado y un simulador de OSE en `contracts/mocks/`, con respuestas de aceptación, rechazo y caída.
 
 ### Contingencia sin conexión
 - La tablet **no firma**. Emite el comprobante de contingencia con la numeración de su bloque exclusivo (RN-08) e imprime la representación que valide el contador.

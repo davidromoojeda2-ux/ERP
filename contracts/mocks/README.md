@@ -1,4 +1,4 @@
-# tools/mocks/
+# contracts/mocks/
 
 Servidores simulados generados desde `contracts/` (Prism para OpenAPI, WireMock para escenarios con estado), para que web y app avancen contra el contrato antes de que exista el backend (`docs/03` §3.1, días 1–2 del sprint).
 

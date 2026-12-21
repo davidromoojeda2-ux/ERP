@@ -70,14 +70,14 @@ jobs:
     timeout-minutes: 10
     defaults:
       run:
-        working-directory: tools/mocks
+        working-directory: contracts/mocks
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
-          package_json_file: tools/mocks/package.json
+          package_json_file: contracts/mocks/package.json
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
@@ -133,7 +133,7 @@ jobs:
             --skip-dirs backend \
             --severity HIGH,CRITICAL --ignorefile .github/trivyignore.yaml --show-suppressed --exit-code 1 . |
             tee "$RUNNER_TEMP/trivy.txt"
-          grep -q 'tools/mocks/pnpm-lock.yaml' "$RUNNER_TEMP/trivy.txt"
+          grep -q 'contracts/mocks/pnpm-lock.yaml' "$RUNNER_TEMP/trivy.txt"
 
   verificar:
     # Con always(): un trabajo omitido contaría como aprobado

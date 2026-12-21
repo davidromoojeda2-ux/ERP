@@ -612,7 +612,7 @@ Botón "pulsar para hablar"
 ## 10. Integraciones
 | Integración | Patrón | Notas |
 |---|---|---|
-| OSE | Modelo de comprobante genérico; XML UBL 2.1 firmado en `invoicing` con el certificado de TechStore; puerto `OseGateway` con un adaptador por OSE; envío asíncrono con outbox y reintentos (Resilience4j) | OSE por elegir. Los Sprints 10 y 12 usan un certificado de prueba y el simulador de `tools/mocks/`; la integración real espera la OSE, el certificado y la validación del contador, y debe quedar probada antes del Sprint 14 (ADR-007) |
+| OSE | Modelo de comprobante genérico; XML UBL 2.1 firmado en `invoicing` con el certificado de TechStore; puerto `OseGateway` con un adaptador por OSE; envío asíncrono con outbox y reintentos (Resilience4j) | OSE por elegir. Los Sprints 10 y 12 usan un certificado de prueba y el simulador de `contracts/mocks/`; la integración real espera la OSE, el certificado y la validación del contador, y debe quedar probada antes del Sprint 14 (ADR-007) |
 | Terminal de tarjetas | Independiente (autónomo con SIM); registro manual del voucher | Integración directa en fase posterior si el proveedor ofrece SDK |
 | Billeteras QR | Registro con verificación manual o por API del banco si existe | |
 | Correo / WhatsApp | Adapter; WhatsApp Business API para comprobantes y avisos de servicio técnico (sin avisos de garantía, ADR-010), con el mismo número que el bot de leads (ADR-016) | Consentimiento del cliente; fuera de la ventana de 24 h, solo plantillas de utilidad aprobadas |
