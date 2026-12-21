@@ -3,7 +3,7 @@
 vulnerabilities:
   - id: CVE-2026-73231
     paths:
-      - tools/mocks/pnpm-lock.yaml
+      - contracts/mocks/pnpm-lock.yaml
     purls:
       - pkg:npm/%40faker-js/faker@5.5.3
     expired_at: 2027-03-31

@@ -29,7 +29,7 @@ Por iteración, empezando por los escenarios prioritarios:
 
 ## 3. Vistas
 - **C4:** contexto (nivel 1) y contenedores (nivel 2) los dibuja el `arquitecto`; componentes (nivel 3) en `uml/02-componentes.puml`; el detalle (clases, datos, secuencias) lo modela `disenador-sistema` con `/modelar-sistema`.
-- **Despliegue:** `uml/14-despliegue-nube.puml` (sucursal, Dokploy, nodos de producción, registro de imágenes, backups, terceros; ADR-015). `uml/03-despliegue.puml` es antecedente.
+- **Despliegue:** `uml/14-despliegue-nube.puml` (sucursal, Dokploy, nodos de producción, registro de imágenes, backups, terceros; ADR-015).
 - **Dinámica:** al menos una secuencia por escenario de calidad crítico (corte de internet, OSE caída, revocación de dispositivo).
 - Cada vista en PlantUML con su SVG regenerado y enlazada desde el documento.
 

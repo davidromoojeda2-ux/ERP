@@ -4,10 +4,10 @@
   "packageManager": "pnpm@12.29.0",
   "description": "Lint, pruebas y mocks de contracts/",
   "scripts": {
-    "lint": "spectral lint ../../contracts/openapi/*.yaml --ruleset ../../contracts/.spectral.yaml --fail-severity warn",
+    "lint": "spectral lint ../openapi/*.yaml --ruleset ../.spectral.yaml --fail-severity warn",
     "test": "pnpm run lint && node --test contratos.test.mjs",
-    "mock:admin": "prism mock ../../contracts/openapi/admin-api.yaml --port 4010",
-    "mock:mobile": "prism mock ../../contracts/openapi/mobile-api.yaml --port 4011"
+    "mock:admin": "prism mock ../openapi/admin-api.yaml --port 4010",
+    "mock:mobile": "prism mock ../openapi/mobile-api.yaml --port 4011"
   },
   "devDependencies": {
     "@stoplight/prism-cli": "5.16.0",

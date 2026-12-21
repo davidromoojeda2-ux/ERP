@@ -76,7 +76,7 @@ No leas este índice completo ni los documentos completos:
 | 682–686 |   7.4 Definición de terminado |
 | 687–708 | 8. Matriz de trazabilidad (extracto) |
 
-### `docs/02-diseno-sistema.md` (851 líneas)
+### `docs/02-diseno-sistema.md` (853 líneas)
 
 | Líneas | Sección |
 |---|---|
@@ -119,51 +119,51 @@ No leas este índice completo ni los documentos completos:
 | 631–681 | 11. Despliegue, operación y calidad |
 | 649–661 |   11.1 Buenas prácticas de código (RNF-23, RNF-24) |
 | 662–681 |   11.2 Validación en dos capas (RNF-29) |
-| 682–711 | 12. Registro de decisiones (ADRs en docs/adr/) |
-| 712–815 | 13. Marketing y leads con bots de IA (stream H, ADR-016) |
-| 716–739 |   13.1 Piezas |
-| 740–746 |   13.2 Flujo de un mensaje |
-| 747–754 |   13.3 Bot: salvaguardas y evaluación |
-| 755–759 |   13.4 Asignación y SLA |
-| 760–766 |   13.5 Atribución |
-| 767–775 |   13.6 Pantallas |
-| 776–783 |   13.7 Proyección: canal web y tienda física (fuera del MVP) |
-| 784–793 |   13.8 Seguridad, privacidad y costos |
-| 794–804 |   13.9 Separaciones con adelanto (CU-23) |
-| 805–815 |   13.10 Contactos, clasificación y remarketing (CU-24) |
-| 816–851 | 14. Stock mínimo, avisos de stock bajo y sugerencias (RF-IN… |
-| 819–823 |   14.1 Mínimo y disponible |
-| 824–830 |   14.2 Detección y aviso |
-| 831–834 |   14.3 Push y resumen diario (notifications) |
-| 835–845 |   14.4 Sugerencias (reports, RF-INV-11) |
-| 846–848 |   14.5 Sin movimiento |
-| 849–851 |   14.6 Pantallas y contratos |
+| 682–713 | 12. Registro de decisiones (ADRs en docs/adr/) |
+| 714–817 | 13. Marketing y leads con bots de IA (stream H, ADR-016) |
+| 718–741 |   13.1 Piezas |
+| 742–748 |   13.2 Flujo de un mensaje |
+| 749–756 |   13.3 Bot: salvaguardas y evaluación |
+| 757–761 |   13.4 Asignación y SLA |
+| 762–768 |   13.5 Atribución |
+| 769–777 |   13.6 Pantallas |
+| 778–785 |   13.7 Proyección: canal web y tienda física (fuera del MVP) |
+| 786–795 |   13.8 Seguridad, privacidad y costos |
+| 796–806 |   13.9 Separaciones con adelanto (CU-23) |
+| 807–817 |   13.10 Contactos, clasificación y remarketing (CU-24) |
+| 818–853 | 14. Stock mínimo, avisos de stock bajo y sugerencias (RF-IN… |
+| 821–825 |   14.1 Mínimo y disponible |
+| 826–832 |   14.2 Detección y aviso |
+| 833–836 |   14.3 Push y resumen diario (notifications) |
+| 837–847 |   14.4 Sugerencias (reports, RF-INV-11) |
+| 848–850 |   14.5 Sin movimiento |
+| 851–853 |   14.6 Pantallas y contratos |
 
-### `docs/03-plan-orquestacion.md` (372 líneas)
+### `docs/03-plan-orquestacion.md` (376 líneas)
 
 | Líneas | Sección |
 |---|---|
 | 11–22 | 1. Idea central |
-| 23–66 | 2. Estructura de los repositorios |
-| 67–144 | 3. Flujos de trabajo paralelos (workstreams) |
-| 80–91 |   3.1 Ritmo dentro de un sprint |
-| 92–118 |   3.2 Camino crítico de la Fase 1 |
-| 119–144 |   3.3 Orden de los prototipos para ERP 1.0 |
-| 145–194 | 4. Definición de "historia lista para agente" |
-| 178–194 |   4.1 Especificación en el repositorio con Spec Kit (ADR-013) |
-| 195–317 | 5. Agentes y herramientas |
-| 197–215 |   5.1 Subagentes especializados (.claude/agents/) |
-| 216–233 |   5.2 Comandos/skills de andamiaje |
-| 234–242 |   5.3 Hooks y guardas automáticas (.claude/settings.json + CI) |
-| 243–253 |   5.3.1 Versionado y commits |
-| 254–258 |   5.3.2 Avisos |
-| 259–266 |   5.4 Servidores MCP útiles para el desarrollo |
-| 267–291 |   5.5 Orquestación de sesiones paralelas |
-| 292–317 |   5.6 Pruebas de navegador con Playwright (Python) |
-| 318–333 | 6. Aceleradores técnicos |
-| 334–346 | 7. Plan de arranque (Sprints 1–2) |
-| 347–360 | 8. Métricas de la orquestación |
-| 361–372 | 9. Riesgos de acelerar con agentes y cómo controlarlos |
+| 23–67 | 2. Estructura de los repositorios |
+| 68–145 | 3. Flujos de trabajo paralelos (workstreams) |
+| 81–92 |   3.1 Ritmo dentro de un sprint |
+| 93–119 |   3.2 Camino crítico de la Fase 1 |
+| 120–145 |   3.3 Orden de los prototipos para ERP 1.0 |
+| 146–195 | 4. Definición de "historia lista para agente" |
+| 179–195 |   4.1 Especificación en el repositorio con Spec Kit (ADR-013) |
+| 196–321 | 5. Agentes y herramientas |
+| 198–216 |   5.1 Subagentes especializados (.claude/agents/) |
+| 217–234 |   5.2 Comandos/skills de andamiaje |
+| 235–243 |   5.3 Hooks y guardas automáticas (.claude/settings.json + CI) |
+| 244–255 |   5.3.1 Versionado y commits |
+| 256–260 |   5.3.2 Avisos |
+| 261–268 |   5.4 Servidores MCP útiles para el desarrollo |
+| 269–295 |   5.5 Orquestación de sesiones paralelas |
+| 296–321 |   5.6 Pruebas de navegador con Playwright (Python) |
+| 322–337 | 6. Aceleradores técnicos |
+| 338–350 | 7. Plan de arranque (Sprints 1–2) |
+| 351–364 | 8. Métricas de la orquestación |
+| 365–376 | 9. Riesgos de acelerar con agentes y cómo controlarlos |
 
 ### `docs/04-direccion-visual-v2.md` (126 líneas)
 
@@ -536,3 +536,5 @@ Para leer la definición: `Read` en la línea indicada (una fila de tabla o el t
 | `docs/adr/ADR-022-almacenamiento-archivos.md` | ADR-022 Archivos en Backblaze B2, con SeaweedFS en desarrol… |
 | `docs/adr/ADR-023-maven-lombok-backend.md` | ADR-023 Maven como herramienta de construcción del backend… |
 | `docs/adr/ADR-024-proteccion-registro-cambios.md` | ADR-024 Protección del registro de cambios: punto de contro… |
+| `docs/adr/ADR-025-rama-develop.md` | ADR-025 Rama develop para integrar cada historia y main sol… |
+| `docs/adr/ADR-026-integracion-automatica-develop.md` | ADR-026 Integración automática en develop de los PR no crít… |

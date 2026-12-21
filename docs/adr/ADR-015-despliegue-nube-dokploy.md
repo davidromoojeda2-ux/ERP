@@ -8,10 +8,10 @@
 | Requisitos | RNF-04, RNF-05, RNF-07, RNF-08, RNF-10, RNF-11, RNF-22, RF-SEC-17, RF-OFF-01..10, ADR-005, ADR-009 |
 
 ## Contexto
-El diseño vigente (`docs/02` §1, §4 y §11; `uml/03-despliegue.puml`) pone todo el servidor en la nube y deja la tienda sin servidor: solo la app Android trabaja sin conexión. La revisión del 3 de diciembre de 2026 encontró cuatro puntos débiles:
+El diseño vigente (`docs/02` §1, §4 y §11; el diagrama `uml/03-despliegue.puml`, hoy en el historial de git) pone todo el servidor en la nube y deja la tienda sin servidor: solo la app Android trabaja sin conexión. La revisión del 3 de diciembre de 2026 encontró cuatro puntos débiles:
 
 1. **No hay ADR de despliegue.** "Solo nube" se adoptó sin compararlo con un servidor local o un modelo híbrido.
-2. **Un solo VPS es punto único de falla** (`docs/analisis-mejoras-plan-v1.1.md` §4.5). La réplica o la base gestionada son condicionales ("si el presupuesto lo permite") y la meta es 99,5 % en horario comercial (RNF-04).
+2. **Un solo VPS es punto único de falla** (análisis del plan v1.1, §4.5; en el historial de git). La réplica o la base gestionada son condicionales ("si el presupuesto lo permite") y la meta es 99,5 % en horario comercial (RNF-04).
 3. **No hay balanceador de carga.** Nginx es un proxy inverso de una sola instancia del backend; ningún documento prevé réplicas ni balanceo.
 4. **El ERP web de la tienda depende de internet.** La PC de la tienda solo abre el ERP desde la nube; sin conexión no hay recepciones, consultas de stock ni garantías desde la web.
 
@@ -207,7 +207,7 @@ Es el diseño de referencia para retomar la opción D. No rige.
 - **Requisitos y documentos que cambian** (primero la especificación, después el código; constitución I):
   - `docs/01`: ninguno. Se mantiene el supuesto §2.2 "Backend centralizado en la nube" y no se agrega RF-OFF-11.
   - `docs/02`: §1 y §3.4 (Traefik en lugar de Nginx) y §11 (Dokploy, réplicas, segundo nodo, base con alta disponibilidad, MongoDB e imágenes en GitHub). §4 no cambia.
-  - `uml/14-despliegue-nube.puml` reemplaza a `uml/03-despliegue.puml`, que queda como antecedente.
+  - `uml/14-despliegue-nube.puml` reemplaza a `uml/03-despliegue.puml`, que salió del repositorio el 2026-12-21 y sigue en el historial de git.
   - `uml/02-componentes.puml`, el agente `devops-agent`, la skill `disenar-arquitectura` y el árbol de `docs/03` §2: Traefik y Dokploy en lugar de Nginx.
   - El calendario no cambia; desde el 2026-12-05, la salida del Sprint 14 requiere los dos servidores de producción (`docs/01` §7.2).
 - **Vigilar:**

@@ -18,7 +18,7 @@ Un script de PowerShell, `infra/compose/entorno.ps1`, con cuatro acciones (inici
 
 **Testing**: pytest contra un entorno de prueba aparte (otro proyecto, puertos y contraseñas). Cada prueba cita su `H1-01-E<n>`
 
-**Target Platform**: Windows 10 u 11 con el Docker de `tools/docker-wsl`
+**Target Platform**: Windows 10 u 11 con el Docker de `infra/docker-wsl`
 
 **Project Type**: infraestructura de desarrollo, en el repositorio base
 

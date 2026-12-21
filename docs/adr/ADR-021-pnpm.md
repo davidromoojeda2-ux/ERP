@@ -8,7 +8,7 @@
 | Relacionados | ADR-002 (Angular), ADR-019 (tres repositorios) |
 
 ## Contexto
-`web/` y `tools/mocks/` usaban npm. Con varios worktrees, cada uno guardaba su copia completa de las dependencias.
+`web/` y `tools/mocks/` (hoy `contracts/mocks/`) usaban npm. Con varios worktrees, cada uno guardaba su copia completa de las dependencias.
 
 ## Opciones
 | Opción | A favor | En contra | Costo / riesgo |

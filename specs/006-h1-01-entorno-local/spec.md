@@ -129,14 +129,14 @@ Confirmados al aprobar (2026-12-08):
 
 1. **MinIO queda fuera** hasta el catálogo (spec 004), aunque `docs/03` §7 e `infra/README.md` lo ubiquen en el Sprint 1. H1 no guarda archivos.
 2. **El servidor, la web y la app corren directo en Windows**; Docker lleva solo los tres servicios.
-3. **La guía es para Windows** con el Docker de WSL2 ya instalado (`tools/docker-wsl`).
+3. **La guía es para Windows** con el Docker de WSL2 ya instalado (`infra/docker-wsl`).
 4. **El entorno queda listo en 10 minutos** la primera vez, con descargas, en un equipo con conexión normal.
 
-Restricción para el plan (no es un requisito para la persona): Docker corre dentro de WSL2 y se usa por una conexión remota segura (`tools/docker-wsl/docker-wsl.ps1`), por lo que el motor no ve carpetas de Windows como `D:\...`. Los datos y las contraseñas deben llegar a los servicios sin montar carpetas del equipo; el plan decide cómo. Las historias siguientes parten de que el entorno local usa ese Docker.
+Restricción para el plan (no es un requisito para la persona): Docker corre dentro de WSL2 y se usa por una conexión remota segura (`infra/docker-wsl/docker-wsl.ps1`), por lo que el motor no ve carpetas de Windows como `D:\...`. Los datos y las contraseñas deben llegar a los servicios sin montar carpetas del equipo; el plan decide cómo. Las historias siguientes parten de que el entorno local usa ese Docker.
 
 Dependencias:
 
-- Docker de WSL2 instalado y encendido (`tools/docker-wsl`).
+- Docker de WSL2 instalado y encendido (`infra/docker-wsl`).
 - H1-03 (realm, clientes y cuentas de prueba) y H1-04 (servidor y esquemas) se apoyan en esta historia.
 
 ## Out of Scope
@@ -146,4 +146,4 @@ Dependencias:
 - MinIO y el almacenamiento de archivos.
 - Observabilidad, WAF, copias de seguridad, CI y staging.
 - Perfiles, permisos y segundo factor (Sprint 3).
-- Instalar Docker o WSL2: ya existe `tools/docker-wsl`.
+- Instalar Docker o WSL2: ya existe `infra/docker-wsl`.

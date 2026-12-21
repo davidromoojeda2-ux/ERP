@@ -38,7 +38,7 @@ Después sigue los pasos de «Cada día». En el paso 2, además, crea las cuent
 **Paso 1. Enciende Docker** (terminal 1)
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File tools/docker-wsl/docker-wsl.ps1 iniciar
+powershell -NoProfile -ExecutionPolicy Bypass -File infra/docker-wsl/docker-wsl.ps1 iniciar
 ```
 
 Listo cuando dice `Docker: ENCENDIDO`.
@@ -125,7 +125,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File infra/compose/entorno.ps1 de
 3. Apaga Docker, si nadie más lo usa:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File tools/docker-wsl/docker-wsl.ps1 detener
+powershell -NoProfile -ExecutionPolicy Bypass -File infra/docker-wsl/docker-wsl.ps1 detener
 ```
 
 ### Resumen
@@ -143,12 +143,12 @@ Si algo no arranca, mira [Si algo falla](#10-si-algo-falla).
 
 | Quiero | Comando | |
 |---|---|---|
-| Encender Docker | `powershell -NoProfile -ExecutionPolicy Bypass -File tools/docker-wsl/docker-wsl.ps1 iniciar` | ✅ |
+| Encender Docker | `powershell -NoProfile -ExecutionPolicy Bypass -File infra/docker-wsl/docker-wsl.ps1 iniciar` | ✅ |
 | Probar el backend | `mvn test` en `backend/` | ✅ |
 | Probar la web | `pnpm lint` y `pnpm test` en `web/` | ✅ |
 | Probar la app | `.\gradlew.bat testDebugUnitTest ktlintCheck detekt` en `mobile/` | ✅ |
 | Probar los prototipos | `python tests/prototipos/verificar_prototipos.py` | ✅ |
-| Apagar Docker | `powershell -NoProfile -ExecutionPolicy Bypass -File tools/docker-wsl/docker-wsl.ps1 detener` | ✅ |
+| Apagar Docker | `powershell -NoProfile -ExecutionPolicy Bypass -File infra/docker-wsl/docker-wsl.ps1 detener` | ✅ |
 
 ## 3. Comprobar las versiones ✅
 
@@ -190,13 +190,13 @@ Docker no se enciende solo al prender la PC.
 
 ```powershell
 # Encender
-powershell -NoProfile -ExecutionPolicy Bypass -File tools/docker-wsl/docker-wsl.ps1 iniciar
+powershell -NoProfile -ExecutionPolicy Bypass -File infra/docker-wsl/docker-wsl.ps1 iniciar
 # Ver si está encendido
-powershell -NoProfile -ExecutionPolicy Bypass -File tools/docker-wsl/docker-wsl.ps1 estado
+powershell -NoProfile -ExecutionPolicy Bypass -File infra/docker-wsl/docker-wsl.ps1 estado
 # Comprobar Docker y Testcontainers con un PostgreSQL temporal
-powershell -NoProfile -ExecutionPolicy Bypass -File tools/docker-wsl/docker-wsl.ps1 probar
+powershell -NoProfile -ExecutionPolicy Bypass -File infra/docker-wsl/docker-wsl.ps1 probar
 # Apagar y liberar memoria
-powershell -NoProfile -ExecutionPolicy Bypass -File tools/docker-wsl/docker-wsl.ps1 detener
+powershell -NoProfile -ExecutionPolicy Bypass -File infra/docker-wsl/docker-wsl.ps1 detener
 ```
 
 `probar` está bien si termina con `PRUEBA CORRECTA`. Antes de `detener`, revisa que nadie esté probando.
@@ -311,7 +311,7 @@ powershell -NoProfile -File infra/keycloak/crear-cuentas.ps1 -Recrear
 
 ### 4.7 Staging 🕓
 
-No se publica a mano. Cuando un PR aprobado entra en `main`, GitHub Actions publicará el backend y la web.
+No se publica a mano. Cuando un PR aprobado entra en `develop`, GitHub Actions publicará en staging el backend y la web; producción se publica desde `main`, en cada versión (ADR-025).
 
 Para ver el resultado:
 
@@ -375,13 +375,13 @@ Stop-Service postgresql-x64-18
 
 ```powershell
 git status
-git pull                                                          # en la carpeta principal, que siempre está en main
-git worktree add .claude/worktrees/<id> -b feat/<historia> main   # una carpeta por historia
+git pull                                                             # en la carpeta principal, que siempre está en develop
+git worktree add .claude/worktrees/<id> -b feat/<historia> develop   # una carpeta por historia
 cd .claude/worktrees/<id>
 git add <archivos>
 git commit -m "feat(sales): descripción corta"
 git push -u origin feat/<historia>
-gh pr create
+gh pr create                                                         # va a develop, la rama por defecto
 ```
 
 Para ver si varias sesiones pueden trabajar a la vez sin pisarse (solo lee, no cambia nada):
