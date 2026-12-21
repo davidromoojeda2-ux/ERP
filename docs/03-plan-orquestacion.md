@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.2.9 (agrega Spec Kit, versionado, avisos, pruebas de navegador y la alineación con perfiles y componentes; en 1.1.1, el árbol del repositorio incluye `tools/docs/`, `.agents/` y las carpetas de `tests/`; en 1.2, el stream H de marketing y leads con bots de IA, ADR-016; en 1.2.1, Angular Material en la librería `ui`, ADR-008; en 1.2.2, WAF Coraza en solo detección en el S2, ADR-018, y Claude como proveedor del LLM del stream H, ADR-016; en 1.2.3, el checklist técnico de la historia incluye la validación en dos capas, RNF-29; en 1.2.4, comprobantes con el modelo genérico y la OSE simulada en S10 y S12, e integración con la OSE real antes de la salida a producción, ADR-007; en 1.2.5, producción con dos servidores y réplica de PostgreSQL armada en S12 y S13 para la salida del S14, ADR-015; en 1.2.6, panel y staging en el VPS existente y primer servidor de producción en S5 para el piloto de marketing del S6, ADR-015; en 1.2.7, tres repositorios, ADR-019; en 1.2.8, orden de los prototipos para ERP 1.0, §3.3; en 1.2.9, estilos propios con CDK, pnpm y SeaweedFS, ADR-020 a 022; en 1.2.10, mapa de carpetas en `README.md`, simuladores del contrato en `contracts/mocks/` y Docker en `infra/docker-wsl/`, §2) |
+| Versión | 1.2.11 (agrega Spec Kit, versionado, avisos, pruebas de navegador y la alineación con perfiles y componentes; en 1.1.1, el árbol del repositorio incluye `tools/docs/`, `.agents/` y las carpetas de `tests/`; en 1.2, el stream H de marketing y leads con bots de IA, ADR-016; en 1.2.1, Angular Material en la librería `ui`, ADR-008; en 1.2.2, WAF Coraza en solo detección en el S2, ADR-018, y Claude como proveedor del LLM del stream H, ADR-016; en 1.2.3, el checklist técnico de la historia incluye la validación en dos capas, RNF-29; en 1.2.4, comprobantes con el modelo genérico y la OSE simulada en S10 y S12, e integración con la OSE real antes de la salida a producción, ADR-007; en 1.2.5, producción con dos servidores y réplica de PostgreSQL armada en S12 y S13 para la salida del S14, ADR-015; en 1.2.6, panel y staging en el VPS existente y primer servidor de producción en S5 para el piloto de marketing del S6, ADR-015; en 1.2.7, tres repositorios, ADR-019; en 1.2.8, orden de los prototipos para ERP 1.0, §3.3; en 1.2.9, estilos propios con CDK, pnpm y SeaweedFS, ADR-020 a 022; en 1.2.10, mapa de carpetas en `README.md`, simuladores del contrato en `contracts/mocks/` y Docker en `infra/docker-wsl/`, §2; en 1.2.11, el árbol de §2 sin `.agents/` ni `tools/scaffold/`) |
 | Fecha | 21 de diciembre de 2026 |
 | Objetivo | Reducir el tiempo de la Fase 1 trabajando en paralelo (personas + agentes de IA) sin perder calidad ni coherencia arquitectónica. |
 
@@ -50,13 +50,11 @@ techstore/                        repositorio base
 │   ├── git/                      revisar_paralelo.py: ramas abiertas, archivos en dos ramas y siguiente número de specs/
 │   ├── notify/                   avisos a Slack y resumen de sprint
 │   ├── plantuml/                 plantuml.jar (no versionado)
-│   ├── scaffold/                 generadores (módulo, caso de uso, pantalla, feature Android)
 │   └── usuarios/                 baja temporal de cuentas, hasta la pantalla de CU-19 US6
 ├── .claude/
 │   ├── agents/                   subagentes especializados (ver §5)
-│   ├── skills/                   /historia, /nuevo-modulo, /nuevo-caso-uso, /pantalla-crud, /feature-android, /speckit-*…
+│   ├── skills/                   /historia, /nuevo-modulo, /nuevo-caso-uso, /pantalla-crud, /feature-android, /speckit-*…; frontend-design y webapp-testing copiadas de anthropics/skills (6e83444)
 │   └── settings.json             hooks de avisos, formato, pruebas y verificación de módulos
-├── .agents/                      skills de terceros instaladas (frontend-design, webapp-testing), fijadas en skills-lock.json
 ├── .specify/                     constitución y plantillas de Spec Kit (ADR-013)
 └── docs/                         especificación, diseño, dirección visual, ADRs, UML, índice
 ```
