@@ -1,7 +1,7 @@
 """Revisa si varias sesiones o agentes pueden trabajar a la vez sin pisarse.
 
 Mira la carpeta principal, los worktrees y las ramas de la base, la web y la app:
-- la carpeta principal está en main y sin cambios;
+- la carpeta principal está en develop (o en main, si el repositorio aún no la tiene) y sin cambios;
 - qué archivos cambian dos ramas a la vez y si ya chocan;
 - números repetidos en specs/ y el siguiente libre;
 - carpetas sueltas en .claude/worktrees que no son worktrees.
@@ -29,6 +29,8 @@ REPOSITORIOS = {"base": ".", "web": "web", "app": "mobile"}
 COMPARTIDOS = {"CHANGELOG.md", "docs/indice-spec.md"}
 RE_SPEC = re.compile(r"^(\d{3,})-.+")
 GIT = shutil.which("git") or r"D:\dev\git\cmd\git.exe"
+# Las historias se integran en develop y las versiones en main (ADR-025).
+PERMANENTES = ("develop", "main")
 
 
 @dataclass
@@ -69,23 +71,33 @@ def worktrees(repo: Path) -> list[tuple[Path, str, str]]:
     return lista
 
 
-def trabajos(repo: Path) -> list[Trabajo]:
-    """Worktrees y ramas locales con cambios que todavía no están en main."""
+def integracion(repo: Path) -> str:
+    """develop si el repositorio ya la tiene, en local o en GitHub; si no, main."""
+    return "develop" if git(repo, "for-each-ref", "refs/heads/develop", "refs/remotes/origin/develop").strip() else "main"
+
+
+def referencia(repo: Path, rama: str) -> str:
+    """La rama local o, si solo existe en GitHub, su copia remota."""
+    return rama if git(repo, "for-each-ref", f"refs/heads/{rama}").strip() else f"origin/{rama}"
+
+
+def trabajos(repo: Path, base: str) -> list[Trabajo]:
+    """Worktrees y ramas locales con cambios que todavía no están en la rama de integración."""
     candidatos: dict[str, tuple[str, set[str]]] = {}
     for carpeta, commit, rama in worktrees(repo)[1:]:
         if carpeta.is_dir():
             candidatos[rama or f"{carpeta.name} (sin rama)"] = (commit, sin_guardar(carpeta))
     for linea in git(repo, "for-each-ref", "refs/heads", "--format=%(refname:short) %(objectname)").splitlines():
         rama, commit = linea.split()
-        if rama != "main":
+        if rama not in PERMANENTES:
             candidatos.setdefault(rama, (commit, set()))
 
     lista = []
     for nombre, (commit, pendientes) in candidatos.items():
-        if es_ancestro(repo, commit, "main") and not pendientes:
+        if es_ancestro(repo, commit, base) and not pendientes:
             continue
-        cambiados = set(git(repo, "diff", "--name-only", "-z", f"main...{commit}").split("\0")) - {""}
-        atras = int(git(repo, "rev-list", "--count", f"{commit}..main"))
+        cambiados = set(git(repo, "diff", "--name-only", "-z", f"{base}...{commit}").split("\0")) - {""}
+        atras = int(git(repo, "rev-list", "--count", f"{commit}..{base}"))
         lista.append(Trabajo(nombre, commit, atras, pendientes, cambiados | pendientes))
     # Una rama ya contenida en otra no cuenta como trabajo aparte.
     return [
@@ -103,23 +115,27 @@ def chocan(repo: Path, a: str, b: str) -> list[str]:
 
 def revisar_repo(etiqueta: str, repo: Path) -> tuple[list[str], list[str], int]:
     problemas, avisos = [], []
+    destino = integracion(repo)
+    base = referencia(repo, destino)
     rama = git(repo, "branch", "--show-current").strip()
-    if rama != "main":
-        problemas.append(f"La carpeta principal está en '{rama or 'ninguna rama'}', no en main.")
+    if rama != destino:
+        problemas.append(f"La carpeta principal está en '{rama or 'ninguna rama'}', no en {destino}.")
     if pendientes := sin_guardar(repo):
         problemas.append(f"La carpeta principal tiene {len(pendientes)} archivo(s) sin guardar: {', '.join(sorted(pendientes)[:5])}")
-    if git(repo, "for-each-ref", "refs/remotes/origin/main").strip():
-        if atras := int(git(repo, "rev-list", "--count", "main..origin/main")):
-            problemas.append(f"main está {atras} commit(s) atrás de GitHub.")
+    for permanente in PERMANENTES:
+        local = git(repo, "for-each-ref", f"refs/heads/{permanente}").strip()
+        if local and git(repo, "for-each-ref", f"refs/remotes/origin/{permanente}").strip():
+            if atras := int(git(repo, "rev-list", "--count", f"{permanente}..origin/{permanente}")):
+                problemas.append(f"{permanente} está {atras} commit(s) atrás de GitHub.")
 
-    abiertos = trabajos(repo)
+    abiertos = trabajos(repo, base)
     print(f"\n{etiqueta.upper()}")
     if not abiertos:
         print("  Sin trabajo abierto.")
     for t in abiertos:
-        print(f"  {t.nombre}: {len(t.archivos)} archivo(s), {len(t.sin_guardar)} sin guardar, {t.atras} commit(s) atrás de main")
-        if choque := chocan(repo, "main", t.commit):
-            problemas.append(f"{t.nombre} choca con main en: {', '.join(choque)}")
+        print(f"  {t.nombre}: {len(t.archivos)} archivo(s), {len(t.sin_guardar)} sin guardar, {t.atras} commit(s) atrás de {destino}")
+        if choque := chocan(repo, base, t.commit):
+            problemas.append(f"{t.nombre} choca con {destino} en: {', '.join(choque)}")
     for a, b in combinations(abiertos, 2):
         choque = chocan(repo, a.commit, b.commit)
         if choque:
