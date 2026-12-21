@@ -105,7 +105,10 @@ jobs:
           fetch-depth: 0
       # Todos los commits, también las uniones (-m): un secreto borrado después sigue en la historia.
       # El PR no puede silenciarlo: se ignoran su configuración, sus comentarios gitleaks:allow y sus .gitattributes (--text).
-      # gitleaks termina bien aunque no lea todo el repositorio, así que se exige que haya revisado cada commit.
+      # gitleaks termina bien aunque no lea todo el repositorio, así que se exige que haya revisado cada commit con algo que leer.
+      # Solo lee los cambios de líneas en archivos que no se borran: no cuenta los commits que solo borran archivos, solo agregan
+      # archivos vacíos o solo cambian permisos o nombres. Por eso se compara con los commits del mismo `git log -m --text` que
+      # tienen algún tramo de cambios (@@) en un archivo que no se borra, no con `git rev-list --count`.
       - name: Secretos
         # bash explícito: activa pipefail, y sin él un secreto encontrado se perdería en el tee
         shell: bash
@@ -122,7 +125,16 @@ jobs:
           docker run --rm -v "$PWD:/repo:ro" -v "$RUNNER_TEMP/gitleaks.toml:/gitleaks.toml:ro" "$GITLEAKS" git \
             --config /gitleaks.toml --ignore-gitleaks-allow --redact --verbose --no-banner --no-color \
             --log-opts="-m --text HEAD" /repo 2>&1 | tee "$RUNNER_TEMP/gitleaks.txt"
-          grep -qE "(^| )$(git rev-list --count HEAD) commits scanned" "$RUNNER_TEMP/gitleaks.txt"
+          con_cambios=$(git log -m --text -p --format='commit %H' HEAD | awk '
+            /^commit /            { c = $2; next }
+            /^diff /              { borrado = 0; next }
+            /^deleted file mode / { borrado = 1; next }
+            /^@@/ && !borrado && !(c in v) { v[c] = 1; n++ }
+            END                   { print n + 0 }')
+          echo "Commits en la historia: $(git rev-list --count HEAD); con algo que leer: $con_cambios"
+          if [ "$con_cambios" -eq 0 ]; then echo "::error::Ningún commit tiene algo que leer: el repositorio no se leyó"; exit 1; fi
+          grep -qE "(^| )$con_cambios commits scanned" "$RUNNER_TEMP/gitleaks.txt" ||
+            { echo "::error::gitleaks no revisó los $con_cambios commits con algo que leer"; exit 1; }
       # También exige que haya leído las dependencias: sin archivos que revisar, Trivy termina bien.
       # `backend` (imagen y `backend/pom.xml` con `--include-dev-deps`) se revisa en `servidor`, donde `~/.m2/repository` ya está poblado.
       - name: Vulnerabilidades de las herramientas y las pruebas
