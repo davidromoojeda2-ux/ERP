@@ -242,7 +242,7 @@ Están en `.claude/skills/<nombre>/SKILL.md`, junto con las `speckit-*` de Spec 
 - **CI con tope de dos intentos:** los workflows no usan reintentos automáticos en bucle. Si un job falla, se permite un segundo intento (corrección o reintento manual justificado); si vuelve a fallar, el último paso del workflow (`if: failure()`) publica en Slack con el secreto `SLACK_WEBHOOK_URL` del repositorio y el trabajo se escala a una persona.
 
 ### 5.3.1 Versionado y commits
-- Git desde el 3 de diciembre de 2026 y tres repositorios desde el 7 (ADR-019), cada uno con `develop` y `main` protegidas; solo se fusiona por PR con aprobación humana y CI en verde.
+- Git desde el 3 de diciembre de 2026 y tres repositorios desde el 7 (ADR-019), cada uno con `develop` y `main` protegidas; solo se fusiona por PR con CI en verde; con aprobación humana a `main` y, a `develop`, solo si toca rutas críticas (ADR-026).
 - **Flujo con `develop`** (ADR-025, desde el 21 de diciembre de 2026): cada rama nace de `develop` y entra a `develop` por PR; en cada versión, un PR de `develop` a `main` con su etiqueta. Un arreglo urgente sale de `main`, entra a `main` y vuelve a `develop` por PR.
 - Ramas: `feat/<historia>`, `fix/<id>`, `chore/<tema>` (los cambios solo de documentación van en `chore/<tema>` con commits `docs: ...`).
 - **Rama integrada, rama eliminada** (regla del 4 de diciembre de 2026). Al entrar en `develop`, la rama se borra en local y en el remoto, junto con su worktree. Si la historia tiene worktrees de la web o la app, esos se borran antes que el de la base (ADR-019).

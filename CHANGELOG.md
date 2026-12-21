@@ -106,3 +106,4 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - Prototipos v2 (ERP web, POS y app) verificados con Playwright para Python y capturados a Figma, incluidas las pantallas "¿Quién vendió?" y "Mis comisiones".
 - Agentes y skills de desarrollo en `.claude/`, reglas en `CLAUDE.md`.
 - Reglas de versionado, commits atómicos, tope de dos intentos en CI/CD y avisos por Slack (`#techstore-avisos`) con hooks de Claude Code.
+- ADR-026: los PR no críticos hacia `develop` se integran solos con `verificar` en verde; los críticos (`.github/CODEOWNERS`) y los de `main`, con aprobación.

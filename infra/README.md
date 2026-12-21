@@ -38,7 +38,9 @@ No hay comando para volver a activarla, y `crear-cuentas.ps1 -Recrear` solo la r
 - **Si falla por un secreto:** cámbialo en su servicio de inmediato. Borrarlo en otro commit no basta, porque sigue en la historia.
 - **Aviso en Slack:** cada falla avisa en `#techstore-avisos` con el secreto `SLACK_WEBHOOK_URL` del repositorio. Sin ese secreto, la verificación funciona igual, pero no avisa.
 - **Java de la imagen:** Trivy no lo revisa. Actualiza su versión en el [`Dockerfile`](../backend/Dockerfile) cada trimestre. El resto de lo que no se revisa está en [research R13](../specs/005-h1-esqueleto-andante/research.md).
-- **Pendiente:** GitHub todavía deja integrar un PR en rojo. `develop` y `main` se protegen en T078 (ADR-025).
+- **Integración automática (ADR-026):** el workflow [`integrar-automatico.yml`](../.github/workflows/integrar-automatico.yml) corre en cada PR hacia `develop`. Lee las rutas críticas de [`CODEOWNERS`](../.github/CODEOWNERS) tal como están en `develop`, para que un PR no pueda quitarse de la lista, y las compara con los archivos del PR. Si no toca ninguna, activa `gh pr merge --auto --merge` y GitHub integra el PR en cuanto `verificar` pasa. Si toca alguna, quita la integración automática y el PR espera la aprobación del dueño del código. Los PR hacia `main` siempre esperan la aprobación de una persona. Los PR en borrador o desde un fork no se integran solos.
+- **Protección de ramas:** la integración automática solo es segura con `develop` y `main` protegidas (T078). La configura una persona con los comandos del PR que agregó ADR-026: `develop` exige `verificar` y la revisión de los dueños del código; `main`, `verificar` y una aprobación. El repositorio debe tener activa «Allow auto-merge».
+- **Pendiente:** hasta aplicar esa protección, GitHub deja integrar un PR en rojo y el workflow no puede activar la integración automática.
 
 ## Reglas
 - Las imágenes se construyen solo en GitHub Actions y se publican en `ghcr.io` con el SHA del commit y `vX.Y.Z`, nunca `latest`. Dokploy las descarga por digest; nunca construye.
