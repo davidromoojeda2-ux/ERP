@@ -1,0 +1,18 @@
+# Rutas críticas (ADR-026). Un PR que toca alguna necesita la aprobación de su dueño;
+# los demás PR hacia develop se integran solos con `verificar` en verde
+# (.github/workflows/integrar-automatico.yml lee esta lista).
+# Cada ruta empieza con / y, si es carpeta, termina con /.
+
+/.github/                                              @davidromoojeda2-ux
+/.claude/settings.json                                 @davidromoojeda2-ux
+/contracts/                                            @davidromoojeda2-ux
+/infra/                                                @davidromoojeda2-ux
+/backend/pom.xml                                       @davidromoojeda2-ux
+/backend/src/main/java/com/techstore/identity/         @davidromoojeda2-ux
+/backend/src/main/java/com/techstore/audit/            @davidromoojeda2-ux
+/backend/src/main/java/com/techstore/channels/security/ @davidromoojeda2-ux
+/backend/src/main/resources/db/migration/identity/     @davidromoojeda2-ux
+/backend/src/main/resources/db/migration/audit/        @davidromoojeda2-ux
+/CLAUDE.md                                             @davidromoojeda2-ux
+/.specify/memory/constitution.md                       @davidromoojeda2-ux
+/docs/adr/                                             @davidromoojeda2-ux
