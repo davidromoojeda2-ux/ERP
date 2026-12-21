@@ -97,6 +97,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - `app-mis-leads.html` cumple las formas suaves en tres detalles: el modelo exacto se lee en la conversación y en todo el cobro, el aviso de un lead que pasó a otro vendedor deja el amarillo, y en la lista «Separó» lleva su palabra. `verificar_prototipos.py` comprueba los tres.
 - Prototipos de perfiles y usuarios con lo que pidió la especificación 007: corregir nombre y correo, lo que ve una persona designada en Usuarios y en Perfiles, el perfil que solo puede mirar y la contraseña temporal al reactivar. `verificar_prototipos.py` comprueba las seis vistas nuevas.
 - Estructura de carpetas más clara: mapa en `README.md` de la raíz con dónde va cada cosa nueva; los simuladores y la revisión del contrato pasan de `tools/mocks/` a `contracts/mocks/`, y la instalación de Docker de `tools/docker-wsl/` a `infra/docker-wsl/`. `tools/` queda para las herramientas del equipo (plan v1.2.10, §2).
+- La revisión de secretos del CI ya no falla sin una fuga cuando un commit no tiene nada que leer (solo borra archivos, solo agrega archivos vacíos o solo cambia permisos): exige que gitleaks haya leído todos los commits que sí tienen algo que leer (ERP#40).
 
 ## [0.1.0] - 2026-12-03
 ### Agregado
