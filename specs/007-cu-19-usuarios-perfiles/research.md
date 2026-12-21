@@ -74,7 +74,7 @@ Reglas de dominio puras, sin Spring, en `identity/domain/policy`; las usan los c
   |---|---|
   | Sin el grupo y sin celular | Entra solo con contraseña |
   | Con el grupo y sin celular | Obliga a conectarlo antes de entrar (E33) |
-  | Código incorrecto, vencido o ya usado | Se rechaza (E34). El anterior todavía sirve 30 segundos, por si el reloj del celular está atrasado |
+  | Código incorrecto, vencido o ya usado | Se rechaza (E34). El anterior y el siguiente también sirven (`otpPolicyLookAheadWindow: 1`, FR-026), por si el reloj del celular está atrasado o adelantado; uno más viejo está vencido |
   | Sale del grupo con el celular conectado | Se lo sigue pidiendo (caso límite) |
   | Se borra su celular | El código viejo deja de servir (E36) |
 - **Cómo sabe el servidor que hubo código:** el token trae `amr` con `otp`. La excepción es la primera vez: al conectar el celular, `amr` trae solo `pwd`. Keycloak fija `auth_time` al terminar ese paso, así que el ingreso también es fuerte si la credencial del celular se creó antes de `auth_time` y dentro de los 30 minutos que dura un ingreso. Se pregunta a Keycloak una sola vez, al entrar, y la fecha queda en `app_user.phone_connected_at`. En la web el resultado va en la sesión; en la app se compara esa fecha con el `auth_time` del token, sin otra llamada. Con o sin código, el ingreso solo es fuerte si Keycloak confirma un celular conectado: pudo escribir el código justo antes de que se lo quitaran.
