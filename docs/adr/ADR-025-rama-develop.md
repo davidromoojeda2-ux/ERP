@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | **Aceptada** el 2026-12-21 por la persona responsable del proyecto |
+| Estado | **Aceptada** el 2026-12-21 por la persona responsable del proyecto. El punto 2 lo modifica ADR-026 |
 | Fecha | 2026-12-21 |
 | Requisitos | RNF-24, `docs/03` §5.3.1, constitución (calidad y versionado) |
 | Relacionados | ADR-013 (Spec Kit), ADR-015 (despliegue), ADR-019 (tres repositorios) |
@@ -23,7 +23,7 @@ La persona responsable pidió una rama de integración entre las historias y `ma
 Se elige **C**, igual en la base, `techstore-web` y `techstore-app`:
 
 1. Cada rama `feat/<historia>`, `fix/<id>` o `chore/<tema>` nace de `develop`, en su worktree.
-2. Entra a `develop` por PR, con la verificación de GitHub en verde y la aprobación de una persona.
+2. Entra a `develop` por PR, con la verificación de GitHub en verde y la aprobación de una persona. *Modificado por ADR-026: sin aprobación si no toca rutas críticas.*
 3. En cada versión, un PR de `develop` a `main`, aprobado por una persona, y la etiqueta `vX.Y.Z` en `main`.
 4. Arreglo urgente de algo ya publicado: rama `fix/<id>` desde `main`, PR a `main` y después un PR de `main` a `develop`.
 5. Tras cada versión o arreglo urgente, se trae `main` a `develop` por PR, para que `develop` no quede atrás.

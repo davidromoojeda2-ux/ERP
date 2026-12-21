@@ -58,7 +58,7 @@ Una historia de punta a punta: `/historia <id>`.
 - Vistas con componentes reutilizables: `ui` en la web y `:core:designsystem` en la app, solo con tokens v2; lo repetido pasa a la librería. Buenas prácticas y puertas de calidad de RNF-24 (`docs/02` §11.1).
 - Cada venta exige la autenticación de cada vendedor atribuido (RF-SEC-13); el PIN nunca se dicta por voz ni se guarda en claro.
 - La app es offline-first: lee de Room y escribe operaciones sincronizables.
-- Un agente por conjunto de archivos; cada uno en su rama `feat/<historia>`. Nadie fusiona a `develop` ni a `main` sin aprobación humana.
+- Un agente por conjunto de archivos; cada uno en su rama `feat/<historia>`. A `main` nada entra sin aprobación humana; a `develop`, solo lo que toca rutas críticas (`.github/CODEOWNERS`, ADR-026).
 - Secretos fuera del repo; no leas ni copies archivos `.env` reales.
 
 ## Trabajo en paralelo
@@ -74,10 +74,10 @@ Una historia de punta a punta: `/historia <id>`.
 ## Versionado, CI/CD y avisos
 - **Todo va versionado en git.** Estas reglas valen en los tres repositorios.
 - **Flujo con `develop` (ADR-025).**
-  - Ramas `feat/<historia>`, `fix/<id>`, `chore/<tema>` desde `develop`; cada una entra a `develop` por PR, con CI en verde y aprobación de una persona.
+  - Ramas `feat/<historia>`, `fix/<id>`, `chore/<tema>` desde `develop`; cada una entra a `develop` por PR con `verificar` en verde. Si no toca rutas críticas se integra sola (`gh pr merge --auto`, ADR-026); si toca alguna (`.github/`, `contracts/`, `infra/`, la seguridad del backend, `CLAUDE.md`, la constitución, `docs/adr/`; lista en `.github/CODEOWNERS`), necesita además la aprobación del dueño.
   - En cada versión, un PR de `develop` a `main` y la etiqueta `vX.Y.Z` en `main`.
   - Arreglo urgente de lo ya publicado: `fix/<id>` desde `main`, PR a `main` y después PR de `main` a `develop`. Tras cada versión también se trae `main` a `develop` por PR.
-  - `develop` y `main` protegidas: solo reciben PR aprobados por una persona.
+  - `develop` y `main` protegidas: solo reciben PR con `verificar` en verde; `main` siempre con aprobación de una persona y `develop` con la del dueño del código cuando hay rutas críticas.
 - **Rama integrada en `develop`, rama eliminada.** En cuanto una rama entra en `develop` (o en `main`, si era un arreglo urgente):
   - Borra la rama local y la remota (`git push origin --delete <rama>`, o el borrado automático de GitHub).
   - Borra también su worktree, si tiene uno. Si dentro hay worktrees de `web/` o `mobile/`, bórralos antes: al quitar el de la base, git elimina sin avisar lo que tengan sin guardar.
