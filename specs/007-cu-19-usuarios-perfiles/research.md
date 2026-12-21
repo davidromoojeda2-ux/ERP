@@ -90,7 +90,7 @@ Reglas de dominio puras, sin Spring, en `identity/domain/policy`; las usan los c
   | Operación | Primero | Después |
   |---|---|---|
   | Dar de baja, cerrar sesiones, cambiar perfiles | PostgreSQL: rige ya en el ERP | Keycloak, por evento y con reintento |
-  | Dar contraseña, quitar celular, desbloquear | Keycloak: si falla, no cambió nada | PostgreSQL, con su evento |
+  | Dar contraseña, quitar celular, desbloquear | Keycloak: si falla, no cambió nada | PostgreSQL, con su evento. Al quitar el celular, el corte de sesiones del ERP se escribe también justo después de cerrarlas en Keycloak y antes de borrar el celular: si después falla la base, repetir daría 409 y las sesiones web seguirían abiertas |
   | Corregir correo | Keycloak | PostgreSQL |
 - Ninguna llamada ocurre con una transacción abierta. Si Keycloak no responde en 5 s: 503 `IDENTITY_PROVIDER_UNAVAILABLE` y la pantalla dice que se intente otra vez.
 
