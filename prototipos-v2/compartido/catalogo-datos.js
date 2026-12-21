@@ -24,7 +24,7 @@ const CATEGORIAS = [
   { id: 'par', n: 'Parlantes', padre: 'aud', at: ['color'] },
 ];
 const CAT = Object.fromEntries(CATEGORIAS.map((c) => [c.id, c]));
-const MARCAS = ['Anker', 'Apple', 'JBL', 'Lenovo', 'LG', 'Logitech', 'Motorola', 'Samsung', 'TechStore', 'Xiaomi'].map((n) => ({ n, activa: true }));
+const MARCAS = ['Anker', 'Apple', 'JBL', 'Lenovo', 'LG', 'Logitech', 'Motorola', 'Samsung', 'Tech Solutions', 'Xiaomi'].map((n) => ({ n, activa: true }));
 
 // Código de barras EAN-13
 const digitoEan = (d) => String((10 - [...d].reduce((s, x, i) => s + x * (i % 2 ? 3 : 1), 0) % 10) % 10);
@@ -34,7 +34,7 @@ function barras(e) {
   const PAR = ['LLLLLL', 'LLGLGG', 'LLGGLG', 'LLGGGL', 'LGLLGG', 'LGGLLG', 'LGGGLL', 'LGLGLG', 'LGLGGL', 'LGGLGL'][e[0]];
   const R = (d) => L[d].replace(/./g, (b) => 1 - b), G = (d) => [...R(d)].reverse().join('');
   const bits = `101${[...e.slice(1, 7)].map((d, i) => PAR[i] === 'L' ? L[d] : G(d)).join('')}01010${[...e.slice(7)].map(R).join('')}101`;
-  return `<svg class="barras" viewBox="0 0 95 30" preserveAspectRatio="none" role="img" aria-label="Código de barras ${e}"><path fill="#1A2421" d="${[...bits].map((b, i) => b === '1' ? `M${i} 0h1v30h-1z` : '').join('')}"/></svg>`;
+  return `<svg class="barras" viewBox="0 0 95 30" preserveAspectRatio="none" role="img" aria-label="Código de barras ${e}"><path fill="#1F1F21" d="${[...bits].map((b, i) => b === '1' ? `M${i} 0h1v30h-1z` : '').join('')}"/></svg>`;
 }
 
 // Productos. serie: 'no', 'serie', 'imei1' o 'imei2'. Variante = [nombre, código, precio público, mayorista en US$, unidades en Centro, Miraflores y San Isidro]
@@ -57,10 +57,10 @@ const PRODUCTOS = [
   producto('ta800', 'Cargador Samsung 25 W USB-C', 'Samsung', 'car', 'no', [['', 'EP-TA800', 7900, 1450, [0, 7, 19]]]),
   producto('x33', 'Cargador Xiaomi 33 W USB-C', 'Xiaomi', 'car', 'no', [['', 'MDY-11-EZ', 6900, 1280, [2, 2, 2]]]),
   producto('nano', 'Cargador Anker Nano 30 W USB-C', 'Anker', 'car', 'no', [['', 'A2147', 9900, 1850, [1, 1, 0]]]),
-  producto('cable', 'Cable USB-C a USB-C 1 m trenzado', 'TechStore', 'car', 'no', [['', 'CBL-CC-1M', 3900, 680, [9, 12, 10]]]),
+  producto('cable', 'Cable USB-C a USB-C 1 m trenzado', 'Tech Solutions', 'car', 'no', [['', 'CBL-CC-1M', 3900, 680, [9, 12, 10]]]),
   producto('magsafe', 'Funda MagSafe transparente', 'Apple', 'fun', 'no', [['', 'FND-MGS-TR', 8900, 1600, [4, 5, 3]]]),
   producto('fs21', 'Funda Galaxy S21 silicona', 'Samsung', 'fun', 'no', [['', 'FND-S21-SIL', 3900, 650, [0, 0, 5]]]),
-  producto('mica', 'Mica de vidrio templado iPhone 15', 'TechStore', 'fun', 'no', [['', 'MIC-IP15', 3500, 550, [8, 8, 6]]]),
+  producto('mica', 'Mica de vidrio templado iPhone 15', 'Tech Solutions', 'fun', 'no', [['', 'MIC-IP15', 3500, 550, [8, 8, 6]]]),
   producto('m185', 'Mouse Logitech M185', 'Logitech', 'mou', 'no', [['', 'LOG-M185', 4900, 990, [0, 14, 5]]]),
   producto('k380', 'Teclado Logitech K380', 'Logitech', 'mou', 'no', [['', 'LOG-K380', 15900, 3300, [0, 6, 0]]]),
   producto('t520', 'Audífonos JBL Tune 520BT', 'JBL', 'dif', 'serie', [['', 'JBL-T520BT', 19900, 4200]]),

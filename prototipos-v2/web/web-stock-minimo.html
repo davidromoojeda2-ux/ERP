@@ -41,9 +41,9 @@
   .t-quietos .table__row { grid-template-columns: minmax(0, 1fr) 110px 220px 230px 150px; min-height: 66px; }
   .t-bajo .table__row--head, .t-quietos .table__row--head { min-height: 48px; }
   .t-min .estado { padding: 6px 12px; font-size: 15px; }
-  .estado--sobre { background: var(--mascara-suave); color: var(--mascara); }
+  .estado--sobre { background: var(--grafito-suave); color: var(--grafito); }
   .table__row--sel .estado--sobre { background: var(--papel); }
-  .estado--aviso { background: var(--etiqueta); color: var(--mascara-profunda); }
+  .estado--aviso { background: var(--etiqueta); color: var(--grafito-profundo); }
   .estado--sinmin { background: none; color: var(--tinta-suave); box-shadow: inset 0 0 0 1.5px var(--contorno); }
   .leyenda-e { display: flex; gap: 22px; font-size: 15px; }
   .leyenda-e span { display: flex; align-items: center; gap: 7px; }
@@ -56,7 +56,7 @@
   .nivel { position: relative; height: 22px; }
   .nivel__track, .nivel__fill, .nivel__tick { position: absolute; top: 5px; height: 12px; }
   .nivel__track { left: 0; right: 0; border-radius: 6px; background: var(--antiestatica); }
-  .nivel__fill { left: 0; border-radius: 6px 0 0 6px; background: var(--mascara); }
+  .nivel__fill { left: 0; border-radius: 6px 0 0 6px; background: var(--grafito); }
   .nivel__tick { width: 2px; margin-left: -1px; background: var(--papel); }
   .nivel__min { position: absolute; top: 0; bottom: 0; width: 4px; margin-left: -2px; border-radius: 2px; background: var(--tinta); }
   .table__row--sel .nivel__track { background: var(--papel); }
@@ -87,7 +87,7 @@
   .min-fila .btn { flex: 1; }
   .min-ro { font-size: 28px; font-weight: 600; line-height: 1; }
   .aviso-box, .off-box, .side .banner { padding: 10px 16px; border-radius: 18px; font-size: 15px; line-height: 1.35; }
-  .aviso-box { background: var(--etiqueta); color: var(--mascara-profunda); }
+  .aviso-box { background: var(--etiqueta); color: var(--grafito-profundo); }
   .off-box { background: var(--antiestatica); }
   .dialog h2 { text-wrap: balance; }
 </style>
@@ -396,7 +396,7 @@ function pintarMin() {
   $('#m-lead-n').textContent = n('aviso');
   $('#m-lead-txt').textContent = `${n('aviso') === 1 ? 'producto está' : 'productos están'} en su mínimo o por debajo en ${SUCURSALES[SUC]}.`;
   $('#m-legend').innerHTML = [
-    ['var(--mascara)', n('sobre'), 'sobre el mínimo'], ['var(--etiqueta)', n('aviso'), 'con aviso abierto'],
+    ['var(--grafito)', n('sobre'), 'sobre el mínimo'], ['var(--etiqueta)', n('aviso'), 'con aviso abierto'],
     ['var(--contorno)', n('off'), 'sin reposición'], ['none', n('sinmin'), 'sin mínimo'],
   ].map(([c, v, t]) => `<span><i style="background:${c}${c === 'none' ? ';box-shadow:inset 0 0 0 1.5px var(--contorno)' : ''}"></i><b>${v}</b>${t}</span>`).join('');
   const filas = filasMin();

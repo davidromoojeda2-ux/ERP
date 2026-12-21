@@ -1,6 +1,6 @@
 # prototipos-v2/
 
-Prototipos HTML de TechStore con la dirección visual v2 (`docs/04-direccion-visual-v2.md`). Los enlaces de Figma están en `docs/README.md`.
+Prototipos HTML de Tech Solutions con la dirección visual v2 (`docs/04-direccion-visual-v2.md`). Los enlaces de Figma están en `docs/README.md`.
 
 ## Dónde va cada archivo
 

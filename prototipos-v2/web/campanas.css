@@ -1,6 +1,6 @@
 /* Estilos propios de web-campanas.html. Las formas salen de base.css y las piezas del ERP, de admin.css. Texto de 15 px como mínimo. */
 .screen[data-pane="lista"] .pane--lista, .screen[data-pane="form"] .pane--form, .screen[data-pane="detalle"] .pane--detalle { display: flex; }
-.estado--activa { background: var(--mascara-suave); color: var(--mascara); }
+.estado--activa { background: var(--grafito-suave); color: var(--grafito); }
 .estado--pausada { background: var(--cobalto-suave); color: var(--cobalto); }
 .estado--borrador { background: none; color: var(--tinta-suave); box-shadow: inset 0 0 0 1.5px var(--contorno); }
 .estado--cerrada { background: var(--anulada); color: var(--tinta-suave); }
@@ -17,7 +17,7 @@
 summary { list-style: none; cursor: pointer; }
 summary::-webkit-details-marker { display: none; }
 .filtro .bola { width: 54px; height: 54px; border-color: transparent; }
-.filtro--con .bola { background: var(--mascara); color: var(--papel); }
+.filtro--con .bola { background: var(--grafito); color: var(--papel); }
 .flota { position: absolute; z-index: 5; background: var(--papel); border-radius: 22px; box-shadow: 0 10px 34px rgba(18, 51, 40, .22); }
 .filtro .flota { top: 64px; right: 0; width: 340px; padding: 22px; display: flex; flex-direction: column; gap: 16px; }
 .filtro .dos { gap: 10px; }
@@ -31,8 +31,8 @@ summary::-webkit-details-marker { display: none; }
 .crono { --izq: 384px; position: relative; overflow: hidden; }
 .crono__fondo { position: absolute; left: var(--izq); right: 0; top: 0; bottom: 0; }
 .crono__mes { position: absolute; top: 0; bottom: 0; padding-left: 16px; font-size: 17px; font-weight: 500; line-height: 56px; color: var(--tinta-suave); }
-.crono__mes::after { content: ''; position: absolute; inset: 56px 0 0; background: #F4F7F5; }
-.crono__mes:nth-child(even)::after { background: #E6EFE9; }
+.crono__mes::after { content: ''; position: absolute; inset: 56px 0 0; background: #F5F5F6; }
+.crono__mes:nth-child(even)::after { background: #EDEDEE; }
 .crono__hoy { position: absolute; top: 40px; bottom: 0; width: 3px; margin-left: -1px; background: var(--tinta); }
 .crono__hoy span { position: absolute; top: -30px; left: 50%; transform: translateX(-50%); padding: 8px 14px; }
 #filas { position: relative; flex: 1; min-height: 0; margin-top: 56px; overflow: hidden auto; }
@@ -90,13 +90,13 @@ legend.campo__label { margin-bottom: 6px; }
 .chip:has(.sello) { padding-left: 8px; }
 .chip input { position: absolute; opacity: 0; inset: 0; width: 100%; cursor: pointer; }
 .chip .ok { display: none; width: 20px; height: 20px; }
-.chip:has(input:checked) { background: var(--mascara-suave); border-color: var(--mascara); color: var(--mascara); font-weight: 600; }
+.chip:has(input:checked) { background: var(--grafito-suave); border-color: var(--grafito); color: var(--grafito); font-weight: 600; }
 .chip:has(input:checked) .ok { display: block; }
 .chip:has(input:focus-visible) { outline: 2px solid var(--tinta); outline-offset: 2px; }
 .chip:has(input:disabled) { cursor: not-allowed; color: var(--tinta-suave); background: var(--antiestatica); border-color: transparent !important; }
 .chip small { font-size: 15px; font-weight: 500; }
 .tokens { display: flex; align-items: center; gap: 8px; border: 1.5px solid var(--contorno); border-radius: 18px; padding: 4px 8px 4px 6px; min-height: 48px; }
-.token { display: inline-flex; align-items: center; gap: 4px; padding-left: 14px; border-radius: var(--r-pildora); background: var(--mascara-suave); color: var(--mascara); font-size: 16px; font-weight: 600; }
+.token { display: inline-flex; align-items: center; gap: 4px; padding-left: 14px; border-radius: var(--r-pildora); background: var(--grafito-suave); color: var(--grafito); font-size: 16px; font-weight: 600; }
 .token button { width: 36px; height: 36px; border: 0; background: none; display: flex; align-items: center; justify-content: center; }
 .campo .tokens input[type="text"] { flex: 1; min-width: 0; border: 0; background: none; padding: 4px; }
 .fpie { margin-top: auto; display: flex; align-items: center; gap: 12px; padding-top: 14px; }
@@ -115,7 +115,7 @@ legend.campo__label { margin-bottom: 6px; }
 .usos { margin-top: auto; display: flex; flex-direction: column; gap: 10px; }
 .usos p { color: var(--tinta-suave); }
 .usos code { font: 600 16px/1.3 var(--sans); }
-.globo { align-self: flex-end; max-width: 100%; border-radius: 22px 22px 6px 22px; background: var(--mascara-suave); padding: 13px 16px; font-size: 17px; line-height: 1.35; overflow-wrap: anywhere; }
+.globo { align-self: flex-end; max-width: 100%; border-radius: 22px 22px 6px 22px; background: var(--grafito-suave); padding: 13px 16px; font-size: 17px; line-height: 1.35; overflow-wrap: anywhere; }
 .fcode .globo { background: var(--papel); }
 mark { background: none; color: inherit; font-weight: 600; }
 
@@ -129,7 +129,7 @@ mark { background: none; color: inherit; font-weight: 600; }
 .codigo__nota { margin-top: 4px; font-size: 16px; color: var(--tinta-suave); }
 .datos { flex: 1; display: grid; grid-template-columns: 1.1fr 1fr 1fr; gap: 16px 20px; }
 .datos div { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 0 12px; align-items: center; align-content: center; min-height: 0; border: 0; }
-.datos [data-ico] > svg { width: 28px; height: 28px; grid-row: span 2; color: var(--mascara); }
+.datos [data-ico] > svg { width: 28px; height: 28px; grid-row: span 2; color: var(--grafito); }
 .datos .sello svg { width: 18px; height: 18px; color: inherit; }
 .datos dt { font-size: 15px; line-height: 1.25; color: var(--tinta-suave); }
 .datos dd { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.3; text-align: left; }
