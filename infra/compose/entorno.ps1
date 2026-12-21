@@ -27,7 +27,7 @@ $docker = Get-Programa 'docker.exe' 'D:\dev\docker\bin\docker.exe'
 
 function Assert-Docker {
     & $docker version --format '{{.Server.Version}}' 2>&1 | Out-Null
-    if ($LASTEXITCODE -ne 0) { Stop-ConError 'Docker esta apagado. Enciendelo con: powershell -NoProfile -File tools/docker-wsl/docker-wsl.ps1 iniciar' }
+    if ($LASTEXITCODE -ne 0) { Stop-ConError 'Docker esta apagado. Enciendelo con: powershell -NoProfile -File infra/docker-wsl/docker-wsl.ps1 iniciar' }
 }
 
 # Si Docker no responde a la consulta se detiene: una lista vacia por error haria creer que no hay datos

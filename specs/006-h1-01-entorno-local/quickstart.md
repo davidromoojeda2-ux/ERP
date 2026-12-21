@@ -3,7 +3,7 @@
 Comandos y mensajes: [contracts/comandos.md](contracts/comandos.md).
 
 ## Pruebas automáticas
-1. `powershell -NoProfile -File tools/docker-wsl/docker-wsl.ps1 iniciar`
+1. `powershell -NoProfile -File infra/docker-wsl/docker-wsl.ps1 iniciar`
 2. `pip install -r tests/infra/requirements.txt`
 3. `python -m pytest tests/infra -v`
 
