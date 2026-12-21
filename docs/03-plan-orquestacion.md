@@ -50,7 +50,6 @@ techstore/                        repositorio base
 │   ├── git/                      revisar_paralelo.py: ramas abiertas, archivos en dos ramas y siguiente número de specs/
 │   ├── notify/                   avisos a Slack y resumen de sprint
 │   ├── plantuml/                 plantuml.jar (no versionado)
-│   ├── scaffold/                 generadores (módulo, caso de uso, pantalla, feature Android)
 │   └── usuarios/                 baja temporal de cuentas, hasta la pantalla de CU-19 US6
 ├── .claude/
 │   ├── agents/                   subagentes especializados (ver §5)
