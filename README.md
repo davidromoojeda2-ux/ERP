@@ -23,10 +23,9 @@ Las reglas de trabajo están en [CLAUDE.md](CLAUDE.md) y los comandos del día a
 
 | Ruta | De quién es |
 |---|---|
-| `.claude/` | Agentes, skills, permisos y avisos de Claude Code |
+| `.claude/` | Agentes, skills, permisos y avisos de Claude Code. `frontend-design` y `webapp-testing` son copias de [anthropics/skills](https://github.com/anthropics/skills) (commit `6e83444`) |
 | `.specify/` | Spec Kit: plantillas, scripts y la constitución (`memory/constitution.md`). Se actualiza con `specify`, no a mano |
 | `.github/` | Verificación de cada PR (GitHub Actions) |
-| `.agents/` y `skills-lock.json` | Skills externas instaladas (`frontend-design`, `webapp-testing`) |
 | `CLAUDE.md`, `CHANGELOG.md`, `.gitignore`, `.gitattributes` | Reglas, registro de versiones y configuración de git |
 
 ## Dónde va lo nuevo

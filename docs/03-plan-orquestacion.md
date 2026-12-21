@@ -54,9 +54,8 @@ techstore/                        repositorio base
 │   └── usuarios/                 baja temporal de cuentas, hasta la pantalla de CU-19 US6
 ├── .claude/
 │   ├── agents/                   subagentes especializados (ver §5)
-│   ├── skills/                   /historia, /nuevo-modulo, /nuevo-caso-uso, /pantalla-crud, /feature-android, /speckit-*…
+│   ├── skills/                   /historia, /nuevo-modulo, /nuevo-caso-uso, /pantalla-crud, /feature-android, /speckit-*…; frontend-design y webapp-testing copiadas de anthropics/skills (6e83444)
 │   └── settings.json             hooks de avisos, formato, pruebas y verificación de módulos
-├── .agents/                      skills de terceros instaladas (frontend-design, webapp-testing), fijadas en skills-lock.json
 ├── .specify/                     constitución y plantillas de Spec Kit (ADR-013)
 └── docs/                         especificación, diseño, dirección visual, ADRs, UML, índice
 ```
