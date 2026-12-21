@@ -62,6 +62,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - Menú de la web según los perfiles de cada persona (CU-19, historia 1, T025 a T027): páginas «Sin acceso» y «Aún no tienes perfil», botones por permiso y cambios que llegan en menos de un minuto sin volver a entrar. Mientras falten las pantallas de los módulos, el menú muestra solo Inicio.
 
 ### Cambiado
+- Flujo con `develop` en los tres repositorios (ADR-025): cada historia nace de `develop` y entra ahí por PR; en cada versión, un PR de `develop` a `main`. `revisar_paralelo.py` compara contra `develop`.
 - Skills obligatorias por agente: cada tarea abre las skills de su agente, también cuando se hace sin lanzarlo o se rehace, y la entrega dice cuáles se usaron (`CLAUDE.md`). `ux-designer` suma las skills de crítica, textos y accesibilidad.
 - Arquitectura sin ciclos y con capas verificadas (ADR-001, precisiones del 2026-12-08; diseño v1.7.19): orden único de dependencias entre módulos; `sales`, `purchasing` y `service` mueven el stock con `InventoryApi`; `service` usa `WarrantyApi` y `compensation` usa `FinanceApi`; controladores en cada módulo; pruebas de arquitectura comunes desde H1; tabla de patrones; `:core:domain` en la app y límites por función en la web. Se ajustan las tareas de las specs 001 a 004, los diagramas 02, 08, 09 y 18, las skills y los agentes.
 - `prototipos-v2/` ordenada en `web/`, `app/` (app y caja) y `compartido/`; `verificar_prototipos.py` falla si un prototipo queda fuera de su carpeta (ADR-019).
