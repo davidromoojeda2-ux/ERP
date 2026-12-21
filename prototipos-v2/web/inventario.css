@@ -1,5 +1,5 @@
 /* Estilos propios de web-inventario.html. Las formas salen de base.css. Texto de 15 px como mínimo. */
-.proto { width: 1440px; padding: 16px 24px 28px; font-size: 16px; color: var(--mascara-profunda); }
+.proto { width: 1440px; padding: 16px 24px 28px; font-size: 16px; color: var(--grafito-profundo); }
 .proto a { display: inline-block; margin: 8px 16px 0 0; }
 .main a { color: inherit; text-decoration: none; }
 .main .btn--pri { color: var(--papel); }
@@ -9,7 +9,7 @@
 .ico { display: flex; align-items: center; justify-content: center; flex: none; width: 50px; height: 50px; border-radius: 16px; }
 .ico svg { width: 30px; height: 30px; }
 .banner { flex: none; margin-bottom: 14px; font-size: 18px; background: var(--papel); color: var(--tinta); display: flex; align-items: center; gap: 12px; }
-.banner svg { width: 26px; height: 26px; color: var(--mascara); }
+.banner svg { width: 26px; height: 26px; color: var(--grafito); }
 
 /* Stock: un número por tienda. Sin stock, el cero va sin círculo */
 .stock { overflow: hidden; }
@@ -18,11 +18,11 @@
 .stock__f--t { min-height: 60px; border: 0; font-size: 17px; font-weight: 500; color: var(--tinta-suave); }
 .pag { flex: none; display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: auto; padding: 12px 28px 14px; border-top: 1px solid var(--linea); font-size: 17px; color: var(--tinta-suave); }
 .pag span { margin-right: 8px; }
-.stock__lista .stock__f:hover { background: #F4F7F5; }
+.stock__lista .stock__f:hover { background: #F5F5F6; }
 .stock__q { display: flex; align-items: center; gap: 16px; min-width: 0; }
 .stock__q b { display: block; font-size: 19px; font-weight: 600; line-height: 1.25; }
 .stock__q small { font-size: 16px; color: var(--tinta-suave); }
-.num { display: inline-flex; align-items: center; justify-content: center; min-width: 50px; height: 50px; padding: 0 10px; border-radius: 25px; background: var(--mascara-suave); color: var(--mascara); font: 600 20px/1 var(--sans); }
+.num { display: inline-flex; align-items: center; justify-content: center; min-width: 50px; height: 50px; padding: 0 10px; border-radius: 25px; background: var(--grafito-suave); color: var(--grafito); font: 600 20px/1 var(--sans); }
 .num--0 { background: none; color: var(--tinta-suave); font-weight: 400; }
 .stock__cam { font-size: 18px; color: var(--tinta-suave); }
 .stock__tot { font: 600 26px/1 var(--sans); }
@@ -64,7 +64,7 @@
 .equipo__q p { margin: 6px 0 14px; font-size: 19px; color: var(--tinta-suave); }
 .linea { list-style: none; width: 100%; display: flex; padding: 0 40px; }
 .linea li { position: relative; flex: 1; text-align: center; padding: 0 12px; }
-.linea li:not(:last-child)::after { content: ''; position: absolute; top: 35px; left: calc(50% + 48px); right: calc(-50% + 48px); height: 3px; border-radius: 2px; background: var(--mascara-suave); }
+.linea li:not(:last-child)::after { content: ''; position: absolute; top: 35px; left: calc(50% + 48px); right: calc(-50% + 48px); height: 3px; border-radius: 2px; background: var(--grafito-suave); }
 .linea .bola { width: 72px; height: 72px; margin: 0 auto 16px; }
 .linea .bola svg { width: 36px; height: 36px; }
 .linea b { display: block; font-size: 19px; font-weight: 600; line-height: 1.25; }
@@ -74,12 +74,12 @@
 .tres { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 .col { min-width: 0; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
 .col > h2 { display: flex; align-items: center; gap: 12px; min-height: 44px; padding-left: 8px; font: 600 21px/1 var(--sans); }
-.col > h2 svg { width: 26px; height: 26px; color: var(--mascara); }
+.col > h2 svg { width: 26px; height: 26px; color: var(--grafito); }
 .col > p { padding: 8px; font-size: 18px; color: var(--tinta-suave); }
 .tras { width: 100%; flex: none; padding: 20px 22px; border: 0; border-radius: var(--r-caja); background: var(--papel); text-align: left; display: flex; flex-direction: column; gap: 16px; }
 .ruta { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 600; white-space: nowrap; }
 .ruta i { flex: 1; min-width: 8px; height: 0; border-top: 2px dashed var(--contorno); }
-.ruta svg { width: 28px; height: 28px; color: var(--mascara); flex: none; }
+.ruta svg { width: 28px; height: 28px; color: var(--grafito); flex: none; }
 .cosas { display: flex; align-items: center; gap: 18px; }
 .cosas > span:not(.pildora) { display: flex; align-items: center; gap: 8px; font-size: 19px; font-weight: 600; }
 .cosas .ico { width: 42px; height: 42px; border-radius: 14px; }
@@ -94,7 +94,7 @@
 .rev a > div { flex: 1; min-width: 0; }
 .rev b { display: block; font-size: 19px; font-weight: 600; }
 .rev small { font-size: 16px; color: var(--tinta-suave); }
-.rev a > svg { width: 24px; height: 24px; color: var(--mascara); }
+.rev a > svg { width: 24px; height: 24px; color: var(--grafito); }
 .difs { flex: 1; min-height: 0; overflow-y: auto; padding: 0 28px; }
 .dif { display: grid; grid-template-columns: 50px minmax(0, 1fr) 110px 110px 130px; align-items: center; gap: 16px; min-height: 96px; border-top: 1px solid var(--linea); }
 .dif b { display: block; font-size: 19px; font-weight: 600; }
@@ -115,10 +115,10 @@
 .opc label { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 108px; border-radius: 22px; box-shadow: inset 0 0 0 1.5px var(--contorno); font-size: 18px; font-weight: 600; cursor: pointer; }
 .opc--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .opc input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-.opc svg { width: 34px; height: 34px; color: var(--mascara); }
+.opc svg { width: 34px; height: 34px; color: var(--grafito); }
 .opc small { font-size: 16px; font-weight: 500; color: var(--tinta-suave); }
-.opc label:has(:checked) { background: var(--mascara-suave); box-shadow: inset 0 0 0 2.5px var(--mascara); color: var(--mascara); }
-.opc label:has(:checked) small { color: var(--mascara); }
+.opc label:has(:checked) { background: var(--grafito-suave); box-shadow: inset 0 0 0 2.5px var(--grafito); color: var(--grafito); }
+.opc label:has(:checked) small { color: var(--grafito); }
 .opc label:has(:focus-visible) { outline: 2px solid var(--tinta); outline-offset: 2px; }
 .mal { margin-top: 8px; font-size: 17px; font-weight: 500; color: var(--falla); }
 .cant { display: flex; align-items: center; justify-content: center; gap: 24px; }

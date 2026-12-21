@@ -14,10 +14,10 @@ Las reglas de trabajo están en [CLAUDE.md](CLAUDE.md) y los comandos del día a
 | [`contracts/`](contracts/) | Contrato entre servidor, web y app: OpenAPI, eventos y ejemplos. En [`contracts/mocks/`](contracts/mocks/), los simuladores y la revisión del contrato | Los tres |
 | [`docs/`](docs/) | Especificación, diseño, plan, dirección visual, decisiones (`adr/`), diagramas (`uml/`) y levantamiento de requisitos. Guía en [docs/README.md](docs/README.md) | Todos |
 | [`specs/`](specs/) | Una carpeta por historia de Spec Kit (`spec.md`, `plan.md`, `tasks.md`) | Todos |
-| [`prototipos-v2/`](prototipos-v2/) | Prototipos de pantallas en HTML: `web/`, `app/` y `compartido/` | Diseño, web y app |
+| [`prototipos-v2/`](prototipos-v2/) | Prototipos de pantallas en HTML: `web/`, `app/` y `compartido/`. El logo y sus variantes, en `compartido/marca/` | Diseño, web y app |
 | [`infra/`](infra/) | Entorno y despliegue: Docker en esta PC (`docker-wsl/`), entorno local (`compose/`), ingreso (`keycloak/`) y respaldos (`backup/`) | Los tres |
 | [`tests/`](tests/) | Pruebas del sistema completo (`e2e/`), del entorno y la imagen (`infra/`) y de los prototipos (`prototipos/`). Las demás pruebas viven junto a su código | Los tres |
-| [`tools/`](tools/) | Herramientas del equipo: índice de documentos (`docs/`), ramas en paralelo (`git/`), avisos de Slack (`notify/`), diagramas (`plantuml/`, el `.jar` se descarga aparte) y la baja temporal de cuentas (`usuarios/`, se quita en CU-19 US6) | Equipo |
+| [`tools/`](tools/) | Herramientas del equipo: índice de documentos (`docs/`), ramas en paralelo (`git/`), avisos de Slack (`notify/`), piezas del logo (`marca/`), diagramas (`plantuml/`, el `.jar` se descarga aparte) y la baja temporal de cuentas (`usuarios/`, se quita en CU-19 US6) | Equipo |
 
 ## Lo que se queda en la raíz por convención
 

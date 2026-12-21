@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Tech Solutions: marca</title>
+<!-- Fuente única del logo: tools/marca/exportar_marca.py toma de aquí cada pieza (data-pieza) y la guarda en prototipos-v2/compartido/marca/. -->
+<style>
+  @font-face { font-family: "Barlow"; font-weight: 400; src: url("../../infra/keycloak/themes/techstore/login/resources/fonts/barlow-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Barlow"; font-weight: 600; src: url("../../infra/keycloak/themes/techstore/login/resources/fonts/barlow-latin-600-normal.woff2") format("woff2"); }
+  :root { --grafito: #4a4a4c; --linea: #cfcfd2; }
+  body { margin: 0; background: #fff; color: var(--grafito); font: 17px/1.45 "Barlow", system-ui, sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 48px 40px 64px; }
+  h1, h2 { font-weight: 600; margin: 0; line-height: 1.15; }
+  h1 { font-size: 40px; }
+  h2 { font-size: 24px; margin-top: 40px; }
+  p { max-width: 68ch; }
+  .fila { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 16px; }
+  .panel { border-radius: 28px; padding: 32px; display: grid; place-items: center; border: 1px solid var(--linea); }
+  .panel.gris { background: var(--grafito); border-color: var(--grafito); }
+  .panel.amarillo { background: #f4c711; border-color: #f4c711; }
+  .ancho { flex: 1 1 460px; }
+  .ancho svg { width: 100%; height: auto; max-height: 160px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Marca Tech Solutions</h1>
+  <p>El celular con su canto a la vista y el nombre en Barlow. Las reglas de uso están en <code>docs/04-direccion-visual-v2.md</code>, sección «Marca».</p>
+
+  <h2>Logo</h2>
+  <div class="fila">
+    <div class="panel ancho"><svg data-pieza="logo" data-tipo="logo" data-variante="positivo"></svg></div>
+    <div class="panel ancho gris"><svg data-pieza="logo-negativo" data-tipo="logo" data-variante="negativo"></svg></div>
+  </div>
+
+  <h2>Ícono</h2>
+  <div class="fila">
+    <div class="panel"><svg data-pieza="icono" data-tipo="icono" data-variante="positivo" width="140" height="140"></svg></div>
+    <div class="panel gris"><svg data-pieza="icono-negativo" data-tipo="icono" data-variante="negativo" width="140" height="140"></svg></div>
+    <div class="panel"><svg data-pieza="icono-una-tinta" data-tipo="icono" data-variante="una-tinta" width="140" height="140"></svg></div>
+    <div class="panel"><svg data-pieza="icono-app" data-tipo="app" width="140" height="140"></svg></div>
+  </div>
+</main>
+<script>
+const GRAFITO = "#4a4a4c", GRAFITO_PROFUNDO = "#2e2e30", AMARILLO = "#f4c711", BLANCO = "#ffffff";
+const NS = "http://www.w3.org/2000/svg";
+let uid = 0;
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) e.setAttribute(k, v);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+
+// Celular con grosor en un lienzo de 200 × 200. Los huecos son máscaras: el fondo se ve a través.
+// col: { marco, canto, pantalla (null = hueca), detalle }
+function celular(svg, col, prefijo) {
+  const defs = el("defs", {}, svg);
+  const g = el("g", { transform: "translate(-7 -4)" }, svg);
+  const frente = { x: 56, y: 12, width: 88, height: 176, rx: 22 };
+  const canto = { x: 70, y: 20, width: 88, height: 176, rx: 22 };
+  const pantalla = { x: 65, y: 21, width: 70, height: 158, rx: 13 };
+  const mCanto = el("mask", { id: `${prefijo}-canto`, maskUnits: "userSpaceOnUse", x: 0, y: 0, width: 220, height: 220 }, defs);
+  el("rect", Object.assign({}, canto, { fill: "white" }), mCanto);
+  el("rect", Object.assign({}, frente, { fill: "black", stroke: "black", "stroke-width": 8 }), mCanto);
+  el("rect", Object.assign({}, canto, { fill: col.canto, mask: `url(#${prefijo}-canto)` }), g);
+  // La pantalla va debajo del marco y un poco más grande, para que no quede un hilo de fondo entre los dos
+  if (col.pantalla) el("rect", { x: pantalla.x - 2, y: pantalla.y - 2, width: pantalla.width + 4, height: pantalla.height + 4, rx: pantalla.rx + 2, fill: col.pantalla }, g);
+  const mMarco = el("mask", { id: `${prefijo}-marco`, maskUnits: "userSpaceOnUse", x: 0, y: 0, width: 220, height: 220 }, defs);
+  el("rect", Object.assign({}, frente, { fill: "white" }), mMarco);
+  el("rect", Object.assign({}, pantalla, { fill: "black" }), mMarco);
+  el("rect", Object.assign({}, frente, { fill: col.marco, mask: `url(#${prefijo}-marco)` }), g);
+  el("rect", { x: 90, y: 29, width: 20, height: 7, rx: 3.5, fill: col.detalle }, g);
+  el("rect", { x: 84, y: 166, width: 32, height: 6, rx: 3, fill: col.detalle }, g);
+}
+const COLORES = {
+  positivo: { marco: GRAFITO, canto: GRAFITO, pantalla: AMARILLO, detalle: GRAFITO },
+  negativo: { marco: BLANCO, canto: BLANCO, pantalla: AMARILLO, detalle: GRAFITO },
+  "una-tinta": { marco: GRAFITO, canto: GRAFITO, pantalla: null, detalle: GRAFITO },
+};
+
+function icono(svg, variante) {
+  svg.setAttribute("viewBox", "0 0 200 200");
+  celular(svg, COLORES[variante], `c${uid++}`);
+}
+function iconoApp(svg) {
+  svg.setAttribute("viewBox", "0 0 200 200");
+  el("rect", { x: 0, y: 0, width: 200, height: 200, rx: 46, fill: AMARILLO }, svg);
+  const g = el("g", { transform: "translate(24 22) scale(0.78)" }, svg);
+  celular(g, { marco: GRAFITO, canto: GRAFITO, pantalla: GRAFITO_PROFUNDO, detalle: AMARILLO }, `c${uid++}`);
+}
+function alturaMayuscula(size, weight) {
+  const c = document.createElement("canvas").getContext("2d");
+  c.font = `${weight} ${size}px Barlow`;
+  return c.measureText("H").actualBoundingBoxAscent;
+}
+function logo(svg, variante) {
+  const neg = variante === "negativo";
+  celular(svg, COLORES[variante], `c${uid++}`);
+  const F = 100, cap = alturaMayuscula(F, 600), base = 100 + cap / 2;
+  const t = el("text", { x: 184, y: base, "font-family": "Barlow, sans-serif", "font-size": F, fill: neg ? BLANCO : GRAFITO }, svg);
+  el("tspan", { "font-weight": 600 }, t).textContent = "TECH";
+  el("tspan", { "font-weight": 400, dx: F * 0.24, fill: neg ? AMARILLO : GRAFITO }, t).textContent = "SOLUTIONS";
+  // getComputedTextLength no cuenta el dx del espacio entre las dos palabras
+  svg.setAttribute("viewBox", `0 0 ${Math.ceil(184 + t.getComputedTextLength() + F * 0.24 + 20)} 200`);
+}
+
+(async () => {
+  await document.fonts.load("600 100px Barlow");
+  await document.fonts.load("400 100px Barlow");
+  await document.fonts.ready;
+  for (const svg of document.querySelectorAll("svg[data-pieza]")) {
+    const tipo = svg.dataset.tipo;
+    if (tipo === "logo") logo(svg, svg.dataset.variante);
+    else if (tipo === "icono") icono(svg, svg.dataset.variante);
+    else iconoApp(svg);
+  }
+  window.__listo = true;
+})();
+</script>
+</body>
+</html>

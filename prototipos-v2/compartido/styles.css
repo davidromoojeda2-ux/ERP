@@ -1,24 +1,26 @@
-/* TechStore v2 — tokens y componentes (ver docs/04-direccion-visual-v2.md) */
+/* Tech Solutions, dirección visual v2 — tokens y componentes (ver docs/04-direccion-visual-v2.md) */
 @import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&display=swap');
 
 :root {
-  --mascara: #1E4D3B;
-  --mascara-profunda: #123328;
-  --mascara-suave: #DCEBE2;
-  --rail-texto: #B9CEC4;
-  --etiqueta: #F5C532;
-  --etiqueta-suave: #FCF0C4;
-  --antiestatica: #E9EDEA;
+  --grafito: #4A4A4C;
+  --grafito-profundo: #2E2E30;
+  --grafito-suave: #E6E6E7;
+  --rail-texto: #CFCFD2;
+  --etiqueta: #F4C711;
+  --etiqueta-suave: #FDF3C4;
+  --antiestatica: #ECECED;
   --papel: #FFFFFF;
-  --borde: #C9D1CC;
-  --tinta: #1A2421;
-  --tinta-suave: #55605B;
+  --borde: #CFCFD2;
+  --tinta: #1F1F21;
+  --tinta-suave: #5B5B5F;
   --falla: #B83A2B;
   --falla-suave: #F5DEDA;
   --cobalto: #2D5BA6;
   --cobalto-suave: #DFE7F4;
-  --anulada: #DDE2DF;
+  --anulada: #DFDFE1;
   /* Colores de placa: identifican la categoría principal, nunca un estado */
+  --placa-verde: #1E4D3B;
+  --placa-verde-suave: #DCEBE2;
   --placa-petroleo: #146C78;
   --placa-cobre: #8A5A33;
   --placa-violeta: #68478D;
@@ -30,14 +32,14 @@
   --canal-wsp: #1B7F45;
   --canal-msg: #2563C9;
   --canal-ig: #B32C77;
-  --canal-form: #55605B;
-  --canal-tik: #1A2421;
+  --canal-form: #5B5B5F;
+  --canal-tik: #1F1F21;
 
   --sans: 'Barlow', system-ui, sans-serif;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { background: #9AA39E; }
+html, body { background: #9D9DA1; }
 body { font-family: var(--sans); color: var(--tinta); font-size: 16px; line-height: 1.4; -webkit-font-smoothing: antialiased; }
 
 .screen { position: relative; overflow: hidden; background: var(--antiestatica); }
@@ -50,15 +52,15 @@ body { font-family: var(--sans); color: var(--tinta); font-size: 16px; line-heig
 
 /* Botones */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: 600 16px/1.2 var(--sans); padding: 11px 18px; border-radius: 8px; border: 1.5px solid transparent; white-space: nowrap; }
-.btn--pri { background: var(--mascara); color: var(--papel); }
+.btn--pri { background: var(--grafito); color: var(--papel); }
 .btn--sec { background: var(--papel); color: var(--tinta); border-color: var(--tinta); }
-.btn--sut { background: transparent; color: var(--mascara); }
+.btn--sut { background: transparent; color: var(--grafito); }
 .btn--block { width: 100%; }
 
 /* Estados impresos */
 .estado { display: inline-block; font: 600 13px/1 var(--sans); padding: 5px 8px; border-radius: 2px; white-space: nowrap; }
-.estado--vigente { background: var(--mascara-suave); color: var(--mascara); }
-.estado--porvencer { background: var(--etiqueta); color: var(--mascara-profunda); }
+.estado--vigente { background: var(--grafito-suave); color: var(--grafito); }
+.estado--porvencer { background: var(--etiqueta); color: var(--grafito-profundo); }
 .estado--vencida { background: var(--falla-suave); color: var(--falla); }
 .estado--reclamo { background: var(--cobalto-suave); color: var(--cobalto); }
 .estado--anulada { background: var(--anulada); color: var(--tinta-suave); }
@@ -66,7 +68,7 @@ body { font-family: var(--sans); color: var(--tinta); font-size: 16px; line-heig
 /* Regla de garantía: 12 meses. Pintado lo que queda; se vacía como una batería, igual que el anillo */
 .ruler { position: relative; height: 12px; overflow: hidden; border-radius: 6px; }
 .ruler__track { position: absolute; inset: 0; background: var(--antiestatica); }
-.ruler__fill { position: absolute; inset: 0 auto 0 0; background: var(--mascara); }
+.ruler__fill { position: absolute; inset: 0 auto 0 0; background: var(--grafito); }
 .ruler__tick { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--papel); }
 .table__row--sel .ruler__track { background: var(--papel); }
 .table__row--sel .ruler__tick { background: var(--antiestatica); }

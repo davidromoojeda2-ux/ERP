@@ -301,7 +301,7 @@ const CAMPANAS = [
   { codigo: 'SEPARA-LAPTOP', ico: TRAZOS.lap, q: '--placa-petroleo', nombre: 'Separa tu laptop', estado: 'BORRADOR', inicio: '2027-03-15', fin: '2027-04-15', canales: ['WHATSAPP', 'META_LEAD_ADS'], sucursales: ['SIS'] },
   { codigo: 'GAMER-MAR27', ico: TRAZOS.dif, q: '--placa-violeta', nombre: 'Mes gamer', estado: 'PAUSADA', inicio: '2027-03-05', fin: '2027-04-04', canales: ['TIKTOK', 'INSTAGRAM'], sucursales: ['CEN'] },
   { codigo: 'CLASES27', ico: TRAZOS.lap, q: '--placa-petroleo', nombre: 'Vuelta a clases 2027', estado: 'ACTIVA', inicio: '2027-03-01', fin: '2027-03-31', canales: ['WHATSAPP', 'INSTAGRAM', 'TIKTOK'], sucursales: ['MIR', 'SIS'] },
-  { codigo: 'IPHONE16-CUOTAS', ico: TRAZOS.cel, q: '--mascara', nombre: 'iPhone 16 en cuotas', estado: 'ACTIVA', inicio: '2027-02-01', fin: '2027-04-30', canales: ['META_LEAD_ADS', 'WHATSAPP'], sucursales: ['MIR'] },
+  { codigo: 'IPHONE16-CUOTAS', ico: TRAZOS.cel, q: '--grafito', nombre: 'iPhone 16 en cuotas', estado: 'ACTIVA', inicio: '2027-02-01', fin: '2027-04-30', canales: ['META_LEAD_ADS', 'WHATSAPP'], sucursales: ['MIR'] },
   { codigo: 'SANVALENTIN27', ico: ICONOS.corazon, q: '--canal-ig', nombre: 'San Valentín 2027', estado: 'CERRADA', inicio: '2027-02-01', fin: '2027-02-14', canales: ['INSTAGRAM', 'WHATSAPP'], sucursales: ['MIR', 'SIS'], motivo: 'cerrada por fin de vigencia' },
   { codigo: 'VERANO27', ico: ICONOS.sol, q: '--placa-cobre', nombre: 'Liquidación de verano', estado: 'ACTIVA', inicio: '2027-01-15', fin: '2027-03-15', canales: ['WHATSAPP', 'MESSENGER', 'INSTAGRAM'], sucursales: ['CEN', 'MIR', 'SIS'] },
 ];
@@ -481,15 +481,15 @@ function proponer(nombre, inicioDmy) {
 const FORMS = {
   nueva: { titulo: 'Nueva campaña', nombre: 'Vuelta a clases 2027', objetivo: 'GENERAR_LEADS', presupuesto: '3 000.00',
     inicio: '01/03/2027', fin: '31/03/2027', canales: ['WHATSAPP', 'INSTAGRAM'], sucursales: ['MIR', 'SIS'],
-    items: [['Laptops', 'categoría']], url: 'https://www.facebook.com/techstore.pe', codigo: 'CLASES27',
+    items: [['Laptops', 'categoría']], url: 'https://www.facebook.com/techsolutions.pe', codigo: 'CLASES27',
     tomados: CAMPANAS.map((c) => c.codigo).filter((c) => c !== 'CLASES27').concat('NAVIDAD26') },
   errores: { titulo: 'Nueva campaña', nombre: 'Vuelta a clases 2027, tablets', objetivo: 'VENDER_PRODUCTO', presupuesto: '-500.00',
     inicio: '01/03/2027', fin: '28/02/2027', canales: ['INSTAGRAM'], sucursales: [],
-    items: [['Tablets', 'categoría']], url: 'www.facebook.com/techstore.pe', codigo: 'clases27',
+    items: [['Tablets', 'categoría']], url: 'www.facebook.com/techsolutions.pe', codigo: 'clases27',
     tomados: CAMPANAS.map((c) => c.codigo).concat('NAVIDAD26'), validarAlAbrir: true },
   editar: { titulo: 'Editar campaña', nombre: 'Vuelta a clases 2027', objetivo: 'GENERAR_LEADS', presupuesto: '4 000.00', antes: 'Antes S/ 3 000.00.',
     inicio: '01/03/2027', fin: '31/03/2027', canales: ['WHATSAPP', 'INSTAGRAM', 'TIKTOK', 'MESSENGER'], nuevos: ['MESSENGER'], sucursales: ['MIR', 'SIS'],
-    items: [['Laptops', 'categoría']], url: 'https://www.facebook.com/techstore.pe?ref=bio#top', codigo: 'CLASES27', fijo: true, estado: 'ACTIVA', tomados: [] },
+    items: [['Laptops', 'categoría']], url: 'https://www.facebook.com/techsolutions.pe?ref=bio#top', codigo: 'CLASES27', fijo: true, estado: 'ACTIVA', tomados: [] },
 };
 
 function iniciarForm() {
@@ -610,7 +610,7 @@ function validar(f) {
 // Detalle
 // =====================================================================
 const DET = { codigo: 'CLASES27', canales: ['WHATSAPP', 'INSTAGRAM', 'TIKTOK'], inicio: '2027-03-01', fin: '2027-03-31',
-  url: 'https://www.facebook.com/techstore.pe?ref=bio#top', mensaje: 'Hola, vi su anuncio CLASES27 y quiero más información' };
+  url: 'https://www.facebook.com/techsolutions.pe?ref=bio#top', mensaje: 'Hola, vi su anuncio CLASES27 y quiero más información' };
 const BANNER = {
   PAUSADA: ['banner--info', 'Carla Mendoza la pausó el 07/03: sin stock de laptops Lenovo hasta el 12/03.'],
   CERRADA: ['banner--fin', 'Carla Mendoza la cerró el 08/03: se agotó el presupuesto.'],

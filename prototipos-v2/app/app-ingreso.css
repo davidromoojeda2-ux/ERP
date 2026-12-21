@@ -3,7 +3,7 @@
 button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; }
 .p { flex: 1; display: flex; flex-direction: column; padding: 28px 26px 26px; }
-.p__brand { font-size: 26px; font-weight: 600; line-height: 1; color: var(--mascara); }
+.p__brand { font-size: 26px; font-weight: 600; line-height: 1; color: var(--grafito); }
 .p__device { font-size: 16px; color: var(--tinta-suave); margin-top: 8px; }
 .p h1, .web h1 { font-size: 38px; font-weight: 600; line-height: 1.12; text-wrap: balance; }
 .p h1 { margin-top: 56px; }
@@ -14,18 +14,18 @@ button { cursor: pointer; }
 .cod { display: flex; gap: 6px; margin-top: 32px; }
 .cod i { flex: 1; height: 62px; display: flex; align-items: center; justify-content: center; border: 1.5px solid var(--contorno); border-radius: 14px; font-size: 28px; font-weight: 600; font-style: normal; }
 .cod i:nth-child(4) { margin-right: 8px; }
-.cod .ahora { border: 2.5px solid var(--mascara); }
+.cod .ahora { border: 2.5px solid var(--grafito); }
 .palabras { margin-top: 32px; background: var(--antiestatica); border-radius: var(--r-caja); padding: 24px 28px; font-size: 42px; font-weight: 600; line-height: 1.25; }
 .palabras span { display: block; }
 
 .dots { display: flex; gap: 16px; margin: 34px 0 12px; }
 .dots i { width: 24px; height: 24px; border-radius: 50%; background: var(--antiestatica); box-shadow: inset 0 0 0 1.5px var(--contorno); }
-.dots .on { background: var(--mascara); box-shadow: none; }
+.dots .on { background: var(--grafito); box-shadow: none; }
 .dots--falla .on { background: var(--falla); }
 .nota { font-size: 17px; color: var(--tinta-suave); }
 .keys { margin-top: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .key { height: 72px; padding: 0; border: 0; border-radius: var(--r-pildora); background: var(--antiestatica); display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 600; line-height: 1.2; text-align: center; }
-.key:active { background: var(--mascara); color: var(--papel); }
-.key--otro { background: none; font-size: 18px; color: var(--mascara); }
+.key:active { background: var(--grafito); color: var(--papel); }
+.key--otro { background: none; font-size: 18px; color: var(--grafito); }
 .key--otro svg { width: 34px; height: 34px; }
 .p__turno { margin-top: 20px; font-size: 17px; color: var(--tinta-suave); text-align: center; }

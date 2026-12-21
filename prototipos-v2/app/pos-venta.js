@@ -270,7 +270,7 @@ const PANTALLAS = {
   },
   tar() { return cobroFuera('Pasa la tarjeta', dibujoTerminal(S(V.parcial || falta())), boton('No pasó', 'no-paso')); },
   qr() { return cobroFuera('Que escanee este QR', dibujoQr(), ''); },
-  tra() { return cobroFuera('Que transfiera a esta cuenta', '<dl class="cta"><dt>BCP, soles</dt><dd>000-0000000-0-00</dd><dt>Desde otro banco</dt><dd>002-000-000000000000-00</dd><dt>A nombre de</dt><dd>TechStore</dd></dl>', ''); },
+  tra() { return cobroFuera('Que transfiera a esta cuenta', '<dl class="cta"><dt>BCP, soles</dt><dd>000-0000000-0-00</dd><dt>Desde otro banco</dt><dd>002-000-000000000000-00</dd><dt>A nombre de</dt><dd>Tech Solutions</dd></dl>', ''); },
   parte() {
     const n = Number(V.teclas) * 100, mal = n >= falta();
     return `<h1>¿Cuánto paga con ${MEDIOS[V.con][0]}?</h1><div class="dosc">${cifras(mal ? 'Pon menos que el total' : n ? `Faltarían ${S(falta() - n)}` : '', nbsp(`S/ ${monto(Number(V.teclas) || 0)}`), mal)}${teclado()}</div>${acts(boton('Volver', 'a-pago'))}`;
