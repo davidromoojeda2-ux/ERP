@@ -70,7 +70,7 @@ function pintarAviso() {
       : `<a class="btn btn--pri" href="?vista=${cfg.recojo ? 'lead&lead=rosa&tomado=1' : 'aviso-responder'}">${cfg.recojo ? 'Escribirle' : 'Responder'}</a>`;
   pantalla.innerHTML = `<div class="bloq${cfg.abierto ? ' bloq--abierto' : ''}">
     <div class="bloq__h">${cfg.recojo ? '10:00' : '10:14'}</div><div class="bloq__f">${cfg.recojo ? 'Martes 9 de marzo' : 'Lunes 8 de marzo'}</div>
-    <section class="not" aria-label="Aviso de TechStore"><div class="not__t">${icoLead(l, 'ico--l')}<div><small>TechStore</small>${cuerpo}</div></div>${pie}</section></div>`;
+    <section class="not" aria-label="Aviso de Tech Solutions"><div class="not__t">${icoLead(l, 'ico--l')}<div><small>Tech Solutions</small>${cuerpo}</div></div>${pie}</section></div>`;
 }
 
 // ---------- Inicio: un cliente a la vez; los demás esperan abajo ----------

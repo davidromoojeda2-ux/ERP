@@ -1,6 +1,6 @@
 /* App en el celular: lo que comparten todas sus pantallas. Las formas salen de base.css. */
 .screen--phone { background: var(--papel); }
-.screen--phone ~ .proto { width: 412px; padding: 16px 20px 28px; font-size: 16px; color: var(--mascara-profunda); }
+.screen--phone ~ .proto { width: 412px; padding: 16px 20px 28px; font-size: 16px; color: var(--grafito-profundo); }
 .screen--phone ~ .proto a { display: inline-block; margin: 8px 14px 0 0; color: inherit; }
 .screen--phone .menu a { text-decoration: none; }
 .screen--phone .menu a:not(.on) { color: inherit; }

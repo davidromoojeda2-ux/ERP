@@ -1,10 +1,10 @@
 /* Estilos propios de app-inventario.html. Las formas salen de base.css. Texto de 15 px como mínimo. */
 .screen--phone a { color: inherit; text-decoration: none; }
-.screen--phone .menu .on { color: var(--mascara); }
+.screen--phone .menu .on { color: var(--grafito); }
 .screen--phone .banner { flex: none; margin: 0 18px 10px; padding: 13px 18px; font-size: 18px; font-weight: 500; }
 .screen--phone .btn { width: 100%; flex: none; font-size: 20px; padding: 17px 20px; }
 .screen--phone .btn--pri { color: var(--papel); }
-.screen--phone .btn--sut { padding: 9px; color: var(--mascara); }
+.screen--phone .btn--sut { padding: 9px; color: var(--grafito); }
 .barra { flex: none; display: flex; align-items: center; gap: 14px; padding: 10px 18px; }
 .barra h1 { font: 600 25px/1.15 var(--sans); }
 .titulo { flex: none; padding: 14px 22px 14px; font: 600 34px/1 var(--sans); }
@@ -19,7 +19,7 @@
 /* Lo que espera por ti */
 .espera { flex: none; margin: 0 18px 8px; }
 .espera__q { display: flex; align-items: center; gap: 16px; padding: 2px 2px 16px; }
-.espera__q .bola { width: 68px; height: 68px; color: var(--mascara); }
+.espera__q .bola { width: 68px; height: 68px; color: var(--grafito); }
 .espera__q .bola svg { width: 36px; height: 36px; }
 .espera h2 { font: 600 25px/1.15 var(--sans); }
 .espera p { font-size: 18px; color: var(--tinta-suave); }
@@ -32,12 +32,12 @@
 .filas b { font-size: 19px; }
 .marca { width: 38px; height: 38px; flex: none; border-radius: 50%; border: 1.5px solid var(--contorno); display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600; }
 .marca svg { width: 24px; height: 24px; }
-.marca--si { background: var(--mascara); border-color: var(--mascara); color: var(--papel); }
+.marca--si { background: var(--grafito); border-color: var(--grafito); color: var(--papel); }
 
 /* Visor: se toca para simular una lectura */
 .visor { position: relative; flex: none; width: 100%; height: 176px; border: 0; border-radius: var(--r-caja); background: var(--antiestatica); display: flex; align-items: center; justify-content: center; }
 .visor .barras { width: 190px; height: 74px; }
-.visor .esquinas { position: absolute; inset: 20px 50px; width: calc(100% - 100px); height: 136px; fill: none; stroke: var(--mascara); stroke-width: 4; stroke-linecap: round; }
+.visor .esquinas { position: absolute; inset: 20px 50px; width: calc(100% - 100px); height: 136px; fill: none; stroke: var(--grafito); stroke-width: 4; stroke-linecap: round; }
 .visor i { position: absolute; left: 66px; right: 66px; top: 50%; height: 3px; margin-top: -1px; border-radius: 2px; background: var(--falla); }
 .leido { flex: none; display: flex; align-items: center; gap: 14px; min-height: 84px; }
 .leido .ico { width: 56px; height: 56px; flex: none; }
@@ -45,7 +45,7 @@
 .leido b { display: block; font-size: 19px; font-weight: 600; line-height: 1.2; }
 .leido small { display: block; font-size: 16px; color: var(--tinta-suave); }
 .leido > div { flex: 1; min-width: 0; }
-.leido > svg { width: 30px; height: 30px; color: var(--mascara); }
+.leido > svg { width: 30px; height: 30px; color: var(--grafito); }
 .cifra { text-align: center; padding: 22px 0 4px; }
 .cifra b { display: block; font: 600 108px/1 var(--sans); }
 .cifra span, .pregunta { font-size: 20px; color: var(--tinta-suave); }
@@ -60,7 +60,7 @@
 .elige > * { min-height: 138px; border: 0; color: inherit; border-radius: var(--r-caja); background: var(--antiestatica); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; font-size: 20px; font-weight: 600; }
 .elige .ico, .elige .bola { width: 66px; height: 66px; }
 .elige .ico svg, .elige .bola svg { width: 40px; height: 40px; }
-.elige .bola { border-radius: 20px; border: 0; color: var(--mascara); }
+.elige .bola { border-radius: 20px; border: 0; color: var(--grafito); }
 .elige--uno { grid-template-columns: 1fr; }
 .elige .ancho { grid-column: 1 / -1; }
 

@@ -10,7 +10,7 @@
 <!--
   Prototipo de CU-08 (RF-SEC-01, 02, 09 y 16), Sprint 3. Las pantallas de ingreso son el tema en español de
   Keycloak (ADR-004): HTML simple, sin datos del ERP. "Sin acceso" y "Sin perfil" ya son del ERP web.
-  Elemento propio: la placa. Los equipos que vende la tienda se conectan a TechStore y la única pista clara
+  Elemento propio: la placa. Los equipos que vende la tienda se conectan a Tech Solutions y la única pista clara
   sale de la placa y lleva al formulario.
   Reglas: contraseña de 8 caracteres o más (pedido del negocio, 2026-12-07). Propuestas por aprobar: bloqueo de
   15 minutos tras 5 intentos fallidos, enlace de recuperación de 5 minutos, contraseña temporal del administrador
@@ -23,13 +23,13 @@
   .screen[data-pane="erp"] .erp { display: flex; }
   .ingreso, .erp { display: none; flex: 1; min-width: 0; }
 
-  .placa { position: relative; width: 580px; flex: none; margin: 20px 0 20px 20px; overflow: hidden; border-radius: 32px; background: var(--mascara); color: var(--papel); }
+  .placa { position: relative; width: 580px; flex: none; margin: 20px 0 20px 20px; overflow: hidden; border-radius: 32px; background: var(--grafito); color: var(--papel); }
   .placa svg { position: absolute; left: -20px; top: -20px; }
   .placa b { position: absolute; left: 44px; top: 40px; font-size: 60px; font-weight: 600; line-height: 1; }
   .placa p { position: absolute; left: 44px; bottom: 36px; font-size: 18px; color: var(--rail-texto); }
   .pista { fill: none; stroke: var(--rail-texto); stroke-width: 3; opacity: .38; }
-  .equipo { fill: var(--mascara); stroke: var(--papel); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
-  .viva { fill: none; stroke: var(--mascara-suave); stroke-width: 5; }
+  .equipo { fill: var(--grafito); stroke: var(--papel); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+  .viva { fill: none; stroke: var(--grafito-suave); stroke-width: 5; }
   @media (prefers-reduced-motion: no-preference) {
     .screen[data-vista="login"] .viva { stroke-dasharray: 1; animation: pista .5s ease-in-out backwards; }
     @keyframes pista { from { stroke-dashoffset: 1; } }
@@ -50,7 +50,7 @@
   .reglas li { display: flex; align-items: center; gap: 10px; color: var(--tinta-suave); }
   .reglas li::before { content: ''; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--contorno); flex: none; }
   .reglas .ok { color: var(--tinta); }
-  .reglas .ok::before { background: var(--mascara); border-color: var(--mascara); }
+  .reglas .ok::before { background: var(--grafito); border-color: var(--grafito); }
 
   .codigo { display: flex; gap: 10px; }
   .codigo input { width: 68px; height: 82px; padding: 0; text-align: center; border: 1.5px solid var(--contorno); border-radius: 18px; background: var(--papel); font-size: 38px; font-weight: 600; line-height: 1; }
@@ -103,7 +103,7 @@
         <g fill="none" stroke="#FFFFFF" stroke-width="2.500"><rect x="283" y="460" width="18" height="80" rx="3"/><rect x="308" y="460" width="18" height="80" rx="3"/><rect x="333" y="460" width="18" height="80" rx="3"/><rect x="358" y="460" width="18" height="80" rx="3"/></g>
         <g fill="#FFFFFF"><rect x="287" y="464" width="10" height="34" rx="1"/><rect x="312" y="464" width="10" height="34" rx="1"/><rect x="337" y="502" width="10" height="34" rx="1"/><rect x="362" y="464" width="10" height="34" rx="1"/></g>
       </svg>
-      <b>TechStore</b>
+      <b>Tech Solutions</b>
       <p>Nunca des tu contraseña ni tu código.</p>
     </aside>
 
@@ -272,7 +272,7 @@ revisar();
   const ojo = (x, y) => [[0, 0], [N - 7, 0], [0, N - 7]].some(([a, b]) => x >= a - 1 && x <= a + 7 && y >= b - 1 && y <= b + 7);
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { s = (s * 1103515245 + 12345) % 2147483648; if (!ojo(x, y) && s / 2147483648 > .52) c += `M${x} ${y}h1v1h-1z`; }
   const ojos = [[0, 0], [N - 7, 0], [0, N - 7]].map(([a, b]) => `<path fill-rule="evenodd" d="M${a} ${b}h7v7h-7zM${a + 1} ${b + 1}v5h5v-5zM${a + 2} ${b + 2}h3v3h-3z"/>`).join('');
-  $('#qr').innerHTML = `<svg viewBox="0 0 ${N} ${N}" fill="#1A2421"><path d="${c}"/>${ojos}</svg>`;
+  $('#qr').innerHTML = `<svg viewBox="0 0 ${N} ${N}" fill="#1F1F21"><path d="${c}"/>${ojos}</svg>`;
 })();
 
 // ERP: solo los módulos del perfil (denegación por defecto, RN-23)

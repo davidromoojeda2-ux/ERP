@@ -68,7 +68,7 @@ const LEAD = Object.fromEntries(LEADS.map((l) => [l.id, l]));
 const stockDe = (l) => l.v.st[Object.keys(SUCURSALES).indexOf(l.suc)];
 
 // Conversaciones. c = cliente, b = bot, v = vendedor, e = suceso. dato = de dónde salió la cifra y a qué hora (RN-30)
-const SALUDO = 'Hola, soy el asistente automático de TechStore. Uso tus datos solo para atenderte. Si prefieres una persona, dímelo.';
+const SALUDO = 'Hola, soy el asistente automático de Tech Solutions. Uso tus datos solo para atenderte. Si prefieres una persona, dímelo.';
 const precioBot = (l, h) => ['b', `${nombreV(l.p, l.v)} cuesta ${soles(l.v.pub)}. ${stockDe(l) === 1 ? 'Queda 1' : `Quedan ${stockDe(l)}`} en ${SUCURSALES[l.suc]}.`, h, `Precio y stock del sistema, ${h}`];
 const CHARLAS = {
   luis: (l) => [['c', 'Hola, vi el anuncio del iPhone 15 de 256', '10:02'], ['b', SALUDO, '10:02'], precioBot(l, '10:03'), ['b', '¿Para cuándo lo necesitas y cómo quieres pagar?', '10:03'],

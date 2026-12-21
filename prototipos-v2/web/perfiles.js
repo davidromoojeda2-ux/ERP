@@ -165,7 +165,7 @@ const DLG = {
     <label class="campo"><span class="campo__label">Copiar permisos de</span><span class="sel"><select><option>Ninguno, empezar vacío</option>${opcionesPerfil(cfg.pane === 'editar' ? base.id : 'cajero', (p) => esAdmin || !superaA(YO, p))}</select></span></label>${actos('Crear perfil')}`),
   resumen: () => {
     const li = (k) => { const [m, a] = k.split('.'); return `<li data-cambio>${textoAccion(MOD[m], a)} <span>en ${MOD[m].n}</span></li>`; }, us = usuariosDe(base.id);
-    return caja(`Cambios de ${base.n}`, `<div class="rev"><div><h3><i style="background:var(--mascara)"></i>Se gana</h3><ul>${ganados().map(li).join('') || '<li><span>Nada</span></li>'}</ul></div>
+    return caja(`Cambios de ${base.n}`, `<div class="rev"><div><h3><i style="background:var(--grafito)"></i>Se gana</h3><ul>${ganados().map(li).join('') || '<li><span>Nada</span></li>'}</ul></div>
       <div><h3><i style="background:var(--falla)"></i>Se pierde</h3><ul>${perdidos().map(li).join('') || '<li><span>Nada</span></li>'}</ul>
         ${limCambiados().length ? `<h3 style="margin-top:18px">Límites</h3><ul>${limCambiados().map((i) => `<li data-cambio>${LIMITES[i][0]}: ${limite(LIM[i], LIMITES[i][1])} <span>(antes ${limite(base.lim[i], LIMITES[i][1])})</span></li>`).join('')}</ul>` : ''}</div>
       <div><h3>Su menú</h3><div class="mini"><span>Inicio</span>${modulosDe(P).map((m) => `<span${base.perms.has(`${m.id}.ver`) ? '' : ' class="nuevo"'}>${m.n}</span>`).join('')}</div></div></div>
