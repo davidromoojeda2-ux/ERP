@@ -106,6 +106,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - Limpieza de archivos que no aportaban: `.gitkeep` de carpetas con archivos, `.agents/` y `skills-lock.json` (copias de `.claude/skills/frontend-design` y `webapp-testing`), el análisis del plan v1.1 y el diagrama `uml/03-despliegue.puml`, ambos antecedentes, y `tools/scaffold/`, que solo anunciaba generadores. Git conserva su historia (especificación v1.7.17, diseño v1.7.26, plan v1.2.11).
 - Página de ingreso de Keycloak con la marca Tech Solutions: gris grafito en lugar del verde, nombre visible «Tech Solutions» (título del realm) y el favicon del celular. Las cuentas locales toman el nombre con `crear-cuentas.ps1 -Recrear`.
 - App: tema v2 con la marca Tech Solutions y letra Barlow, siempre con fondo claro, y componentes de botón, carga, vacío, error con «Reintentar» y aviso «Sin conexión», con vista previa y pruebas que corren sin emulador (H1-13).
+- La puerta de duplicación (≤ 3 %, RNF-24) vuelve a correr en `mvn verify`: CPD terminaba Maven con `System.exit` justo después de su informe, sin «BUILD SUCCESS» y sin revisar el límite; ahora `cpd-report` usa `blockSystemExit` y `cpd-verification` falla si se pasa del 3 %.
+- El servidor usa Tomcat 11.0.30 en lugar de la 11.0.27 de Spring Boot 4.2.0 por la vulnerabilidad crítica CVE-2026-118028, que Trivy encontró en el CI (`tomcat.version` en `backend/pom.xml`; se quita cuando Spring Boot traiga una versión igual o más nueva).
+- La prueba CU19_E7 de `getMyAuthorization` devuelve al terminar el límite de devoluciones del Supervisor, un dato inicial que cambiaba a 2500. Antes, `AccessSchemaIT` (FR-006) fallaba cuando corría después de ella en la misma base, según el orden de las clases.
 
 ## [0.1.0] - 2026-12-03
 ### Agregado
