@@ -449,6 +449,8 @@ def verificar_acceso(page, fallas):
     for pagina, selector in (("lista", '[data-activo="cajero"]'), ("usuarios", "[data-cuenta]"), ("dispositivo-quitar", "[data-equipo]")):
         if vista == pagina:
             verificar_apagado(page, selector, fallas)
+    if vista == "usuario-datos":
+        verificar_corregir_datos(page, fallas)
     if vista in ("contrasena", "pin"):
         verificar_mi_cuenta(page, vista, fallas)
     if vista == "cuenta" and page.locator("#codigo").is_enabled():
@@ -475,13 +477,57 @@ def verificar_designada(page, archivo, vista, fallas):
                 fallas.append("la persona designada puede cambiar sus propios perfiles (CU-19-E50)")
             page.locator('[data-u="ltorres"]').click()
         else:
-            de_mas = page.evaluate("() => [...document.querySelectorAll('#as-perfil option')].map((o) => o.value).filter((p) => superaA(YO, PERFIL[p]))")
+            de_mas = page.evaluate("() => [...document.querySelectorAll('[data-perfil]:enabled')].map((o) => o.dataset.perfil).filter((p) => superaA(YO, PERFIL[p]))")
             if de_mas:
                 fallas.append(f"la persona designada puede asignar perfiles que la superan: {de_mas} (CU-19-E48)")
+            verificar_asignar_zona(page, fallas)
     if vista == "editar-solo-ver" and page.locator(".pane--editar :is(.tog, .niveles [aria-checked=\"false\"], .lim input):enabled").count():
         fallas.append("se puede cambiar un perfil que la persona designada solo debe mirar (CU-19-E48)")
     if vista == "lista-designada" and page.locator("#filas .tog:enabled").count():
         fallas.append("la persona designada puede apagar perfiles sin ese permiso (RN-28)")
+
+
+def guarda_con_aviso(page, aviso, fallas):
+    """Al guardar con algo pendiente, la ventana sigue abierta y dice qué falta (RNF-29)."""
+    page.locator("#dlg [data-ok]").click()
+    avisos = page.locator("#dlg .falta:visible").all_inner_texts()
+    if not page.locator("#dlg").is_visible() or avisos != [aviso]:
+        fallas.append(f"al guardar se espera «{aviso}» y sale {avisos}")
+
+
+def verificar_corregir_datos(page, fallas):
+    """Corregir datos: campos completos, avisos por campo y motivo obligatorio (CU-19-E25, FR-016 y FR-036)."""
+    if [page.locator(s).input_value() for s in ("#da-nombre", "#da-correo")] != ["Jorge Ramos", "jramos@ejemplo.pe"]:
+        fallas.append("Corregir datos no trae los datos de la persona (FR-016)")
+    guarda_con_aviso(page, "Cambia el nombre o el correo para guardar.", fallas)
+    page.locator("#da-correo").fill("jorge.ramos")
+    page.locator("#dlg .motivos label", has_text="Estaba mal escrito").click()
+    guarda_con_aviso(page, "Escribe el correo completo, como ana@ejemplo.pe.", fallas)
+    page.locator("#da-correo").fill("jorge.ramos@ejemplo.pe")
+    page.locator("#dlg .motivos label", has_text="Otro").click()
+    guarda_con_aviso(page, "Escribe el motivo.", fallas)
+    page.locator("#mo-otro").fill("Usa otro correo")
+    page.locator("#dlg [data-ok]").click()
+    if page.locator("#dlg").is_visible() or page.evaluate("() => correoDe(persona())") != "jorge.ramos@ejemplo.pe":
+        fallas.append("Corregir datos no guarda con todo completo (CU-19-E25)")
+    page.reload()
+
+
+def verificar_asignar_zona(page, fallas):
+    """Asignar en su sucursal: interruptores, a qué entrará y motivo obligatorio (CU-19-E49, FR-034 y FR-036)."""
+    guarda_con_aviso(page, "Enciende o apaga un perfil para guardar.", fallas)
+    page.locator('[data-perfil="supervisor"]').uncheck()
+    if page.locator("#as-efecto").inner_text() != "Lucía no podrá entrar a nada en Miraflores.":
+        fallas.append("no avisa que la persona se queda sin acceso en la sucursal")
+    page.locator('[data-perfil="cajamir"]').check()
+    if page.locator("#as-efecto").inner_text() != "Entrará a Ventas y Cajas.":
+        fallas.append(f"el efecto no corresponde a los perfiles encendidos: {page.locator('#as-efecto').inner_text()}")
+    guarda_con_aviso(page, "Elige un motivo.", fallas)
+    page.locator("#dlg .motivos label", has_text="Cambió de puesto").click()
+    page.locator("#dlg [data-ok]").click()
+    if page.locator("#dlg").is_visible() or page.evaluate("() => JSON.stringify(persona().asig)") != '[["cajamir","MIR"]]':
+        fallas.append("los perfiles no se guardan solo en su sucursal (FR-034)")
+    page.reload()
 
 
 def verificar_editor_perfil(page, vista, fallas):
