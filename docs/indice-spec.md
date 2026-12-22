@@ -14,7 +14,7 @@ No leas este índice completo ni los documentos completos:
 
 ## Mapa de secciones
 
-### `docs/01-especificacion-tecnica.md` (738 líneas)
+### `docs/01-especificacion-tecnica.md` (739 líneas)
 
 | Líneas | Sección |
 |---|---|
@@ -76,9 +76,9 @@ No leas este índice completo ni los documentos completos:
 | 676–699 |   7.2.1 Stream H: marketing y leads con bots de IA (paralelo… |
 | 700–709 |   7.3 Hitos y criterios de aceptación de la Fase 1 |
 | 710–714 |   7.4 Definición de terminado |
-| 715–738 | 8. Matriz de trazabilidad (extracto) |
+| 715–739 | 8. Matriz de trazabilidad (extracto) |
 
-### `docs/02-diseno-sistema.md` (853 líneas)
+### `docs/02-diseno-sistema.md` (857 líneas)
 
 | Líneas | Sección |
 |---|---|
@@ -105,41 +105,41 @@ No leas este índice completo ni los documentos completos:
 | 419–425 |   5.1 Tipos |
 | 426–443 |   5.2 Cálculo |
 | 444–450 |   5.3 Consulta, listados y panel (solo lectura) |
-| 451–522 | 6. Motor de remuneraciones (sueldo fijo, por porcentaje o m… |
-| 455–463 |   6.1 Esquemas |
-| 464–483 |   6.2 Políticas de comisión |
-| 484–503 |   6.3 Devengo (al confirmar la venta) |
-| 504–513 |   6.4 Liquidación del periodo |
-| 514–522 |   6.5 Pantallas |
-| 523–565 | 7. Comandos de voz en el POS |
-| 527–542 |   7.1 Arquitectura en la app |
-| 543–557 |   7.2 Gramática inicial |
-| 558–565 |   7.3 UX y privacidad |
-| 566–590 | 8. App Kotlin (POS, inventario, proyecciones) |
-| 591–611 | 9. Web Angular (ERP / back-office) |
-| 612–630 | 10. Integraciones |
-| 631–681 | 11. Despliegue, operación y calidad |
-| 649–661 |   11.1 Buenas prácticas de código (RNF-23, RNF-24) |
-| 662–681 |   11.2 Validación en dos capas (RNF-29) |
-| 682–713 | 12. Registro de decisiones (ADRs en docs/adr/) |
-| 714–817 | 13. Marketing y leads con bots de IA (stream H, ADR-016) |
-| 718–741 |   13.1 Piezas |
-| 742–748 |   13.2 Flujo de un mensaje |
-| 749–756 |   13.3 Bot: salvaguardas y evaluación |
-| 757–761 |   13.4 Asignación y SLA |
-| 762–768 |   13.5 Atribución |
-| 769–777 |   13.6 Pantallas |
-| 778–785 |   13.7 Proyección: canal web y tienda física (fuera del MVP) |
-| 786–795 |   13.8 Seguridad, privacidad y costos |
-| 796–806 |   13.9 Separaciones con adelanto (CU-23) |
-| 807–817 |   13.10 Contactos, clasificación y remarketing (CU-24) |
-| 818–853 | 14. Stock mínimo, avisos de stock bajo y sugerencias (RF-IN… |
-| 821–825 |   14.1 Mínimo y disponible |
-| 826–832 |   14.2 Detección y aviso |
-| 833–836 |   14.3 Push y resumen diario (notifications) |
-| 837–847 |   14.4 Sugerencias (reports, RF-INV-11) |
-| 848–850 |   14.5 Sin movimiento |
-| 851–853 |   14.6 Pantallas y contratos |
+| 451–526 | 6. Motor de remuneraciones (sueldo fijo, por porcentaje o m… |
+| 455–465 |   6.1 Esquemas |
+| 466–485 |   6.2 Políticas de comisión |
+| 486–505 |   6.3 Devengo (al confirmar la venta) |
+| 506–516 |   6.4 Liquidación del periodo |
+| 517–526 |   6.5 Pantallas |
+| 527–569 | 7. Comandos de voz en el POS |
+| 531–546 |   7.1 Arquitectura en la app |
+| 547–561 |   7.2 Gramática inicial |
+| 562–569 |   7.3 UX y privacidad |
+| 570–594 | 8. App Kotlin (POS, inventario, proyecciones) |
+| 595–615 | 9. Web Angular (ERP / back-office) |
+| 616–634 | 10. Integraciones |
+| 635–685 | 11. Despliegue, operación y calidad |
+| 653–665 |   11.1 Buenas prácticas de código (RNF-23, RNF-24) |
+| 666–685 |   11.2 Validación en dos capas (RNF-29) |
+| 686–717 | 12. Registro de decisiones (ADRs en docs/adr/) |
+| 718–821 | 13. Marketing y leads con bots de IA (stream H, ADR-016) |
+| 722–745 |   13.1 Piezas |
+| 746–752 |   13.2 Flujo de un mensaje |
+| 753–760 |   13.3 Bot: salvaguardas y evaluación |
+| 761–765 |   13.4 Asignación y SLA |
+| 766–772 |   13.5 Atribución |
+| 773–781 |   13.6 Pantallas |
+| 782–789 |   13.7 Proyección: canal web y tienda física (fuera del MVP) |
+| 790–799 |   13.8 Seguridad, privacidad y costos |
+| 800–810 |   13.9 Separaciones con adelanto (CU-23) |
+| 811–821 |   13.10 Contactos, clasificación y remarketing (CU-24) |
+| 822–857 | 14. Stock mínimo, avisos de stock bajo y sugerencias (RF-IN… |
+| 825–829 |   14.1 Mínimo y disponible |
+| 830–836 |   14.2 Detección y aviso |
+| 837–840 |   14.3 Push y resumen diario (notifications) |
+| 841–851 |   14.4 Sugerencias (reports, RF-INV-11) |
+| 852–854 |   14.5 Sin movimiento |
+| 855–857 |   14.6 Pantallas y contratos |
 
 ### `docs/03-plan-orquestacion.md` (376 líneas)
 
@@ -359,12 +359,12 @@ Para leer la definición: `Read` en la línea indicada (una fila de tabla o el t
 | RF-REM-01 | 272 | Registrar colaboradores: documento, nombre, sucursal, cargo… |
 | RF-REM-02 | 273 | Asignar a cada colaborador un esquema de remuneración (FIJO… |
 | RF-REM-03 | 274 | Atribuir cada venta a uno o más vendedores con porcentaje d… |
-| RF-REM-04 | 275 | Configurar políticas de comisión versionadas según las polí… |
+| RF-REM-04 | 275 | Configurar (el Administrador) políticas de comisión version… |
 | RF-REM-05 | 276 | Calcular la comisión al confirmar cada venta (las de contin… |
 | RF-REM-06 | 277 | Comisión de técnicos sobre la mano de obra cobrada en órden… |
 | RF-REM-07 | 278 | Reglas de la política: productos o categorías sin comisión… |
 | RF-REM-08 | 279 | Liquidar por periodo (mensual por defecto; quincenal config… |
-| RF-REM-09 | 280 | Garantizar el mínimo legal: si un colaborador con esquema P… |
+| RF-REM-09 | 280 | Complemento a la RMV como parámetro, apagado por decisión d… |
 | RF-REM-10 | 281 | Exportar la liquidación (CSV/Excel) con detalle por colabor… |
 | RF-REM-11 | 282 | Comisión ganada individual (app): tras autenticarse, cada v… |
 | RF-REM-12 | 283 | Comisión ganada individual (web): tabla por vendedor con ve… |
@@ -495,12 +495,12 @@ Para leer la definición: `Read` en la línea indicada (una fila de tabla o el t
 | RN-11 | 584 | El costo de una unidad serializada es el de su recepción; p… |
 | RN-12 | 585 | Los precios en USD se convierten con el tipo de cambio del… |
 | RN-13 | 586 | Cada colaborador tiene un solo esquema de remuneración vige… |
-| RN-14 | 587 | La comisión se calcula con la política vigente en la fecha… |
+| RN-14 | 587 | La comisión se calcula con el porcentaje y la política vige… |
 | RN-15 | 588 | La base comisionable por defecto es la venta neta sin IGV y… |
 | RN-16 | 589 | Una devolución o anulación revierte la comisión en el perio… |
 | RN-17 | 590 | El reparto de una venta entre vendedores suma 100 %. |
 | RN-18 | 591 | El sueldo fijo se prorratea por días calendario trabajados… |
-| RN-19 | 592 | Si el bruto de un colaborador con jornada completa es menor… |
+| RN-19 | 592 | Se paga lo que resulta del esquema aunque quede por debajo… |
 | RN-20 | 593 | Ninguna venta se confirma sin la autenticación de cada vend… |
 | RN-21 | 594 | Solo genera comisión el vendedor autenticado en la venta. U… |
 | RN-22 | 595 | La comisión "ganada" incluye solo ventas confirmadas por el… |

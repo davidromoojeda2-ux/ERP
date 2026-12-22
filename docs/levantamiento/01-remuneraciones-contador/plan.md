@@ -8,7 +8,7 @@
 ## Lo que ya se sabe
 | Fuente | Qué dice | Hueco |
 |---|---|---|
-| RN-19, RF-REM-09 | Complemento hasta la RMV si un colaborador a tiempo completo con esquema `PORCENTAJE` o `MIXTO` queda por debajo; "por validar con asesoría laboral" | Jornada parcial, meses incompletos, qué cuenta para el mínimo |
+| RN-19, RF-REM-09 | Sin complemento por decisión del negocio (2026-12-22). Si se enciende el parámetro: complemento hasta la RMV si un colaborador a tiempo completo con esquema `PORCENTAJE` o `MIXTO` queda por debajo; "por validar con asesoría laboral" | Jornada parcial, meses incompletos, qué cuenta para el mínimo |
 | RN-18, `docs/02` §6.4 | Fijo prorrateado por días trabajados: `base × días_trabajados / días_del_periodo` | Si `días_del_periodo` es 30 o los días reales del mes; faltas y licencias |
 | RNF-18 | Montos con 2 decimales y "redondeo según norma" | Por venta o por total; método |
 | RF-REM-08, RN-16, RN-22 | Liquidación mensual por defecto, quincenal configurable; devoluciones en el periodo actual; ventas sin conexión "pendientes" hasta sincronizar | Cómo paga hoy la tienda; adelantos; periodo de una venta sin conexión sincronizada al mes siguiente |

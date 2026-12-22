@@ -9,7 +9,9 @@
 **Valores de ejemplo:** RMV de S/ 1 130,00 (confirme el valor vigente; el sistema lo toma como un parámetro que se actualiza sin programar). Montos en soles; fechas y horas de Lima.
 
 ## A. Complemento hasta la remuneración mínima (RMV)
-**Lo que supone hoy el sistema:** si un colaborador **a tiempo completo** que gana solo comisión, o un fijo más comisión, termina el mes con un bruto menor a la RMV, el sistema le agrega un complemento hasta llegar a la RMV. Las comisiones cuentan para llegar al mínimo, y las devoluciones del mes las restan. En un mes incompleto se compara con la RMV proporcional a los días trabajados. A tiempo parcial no se aplica.
+**Decisión del negocio (22/12/2026):** la tienda no agrega ningún complemento; el colaborador gana lo que resulte de su sueldo y sus comisiones. El sistema lo trae apagado. Necesitamos que confirme si la norma lo permite.
+
+**Cómo calcularía el sistema si se enciende:** si un colaborador **a tiempo completo** que gana solo comisión, o un fijo más comisión, termina el mes con un bruto menor a la RMV, el sistema le agrega un complemento hasta llegar a la RMV. Las comisiones cuentan para llegar al mínimo, y las devoluciones del mes las restan. En un mes incompleto se compara con la RMV proporcional a los días trabajados. A tiempo parcial no se aplica.
 
 | Caso | Tipo de sueldo | Jornada | Días trabajados | Fijo | Comisiones del mes | Bruto | Complemento que calcula el sistema | ¿Correcto? (Sí / No: valor correcto) |
 |---|---|---|---|---|---|---|---|---|
