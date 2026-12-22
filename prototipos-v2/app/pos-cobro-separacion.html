@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<title>POS, Cobro de una separación (v2)</title>
+<link rel="stylesheet" href="../compartido/styles.css">
+<link rel="stylesheet" href="../compartido/admin.css">
+<link rel="stylesheet" href="../compartido/catalogo.css">
+<link rel="stylesheet" href="../compartido/leads.css">
+<link rel="stylesheet" href="../compartido/base.css">
+<link rel="stylesheet" href="../compartido/taller.css">
+<link rel="stylesheet" href="pos-venta.css">
+<link rel="stylesheet" href="pos-caja.css">
+<link rel="stylesheet" href="pos-devolucion.css">
+<link rel="stylesheet" href="pos-cobro-separacion.css">
+<!--
+  Cobrar lo que falta de una separación y entregar el equipo en la tablet de la caja (CU-23 paso 9 y alternos 9a y 9b, Sprint 11). Formas suaves (base.css, docs/04) y las piezas de pos-venta, pos-caja y pos-devolucion.
+  La lista muestra las separaciones, primero lo que vence antes. Se busca por código, DNI, nombre o celular (docs/02 §13.9), o se escanea la caja y se pasa directo a cobrar.
+  Segunda versión, tras la revisión del negocio del 2026-12-22: lista con dibujos pequeños, un color de botón por acción, todo el cobro en una pantalla y la firma en un solo paso.
+  Solo se entrega el equipo guardado: se lee su IMEI o su serie (RN-01). El precio es el que se congeló al separar (RN-38) y la boleta descuenta el adelanto (RN-37).
+  Quien atendió pone su PIN, como en toda venta (RF-SEC-13); sale elegido el vendedor del lead, y la venta queda unida a ese lead (RN-34).
+  Si el cliente ya no la quiere o se venció, se aplica lo que aceptó al separar: se le devuelve el adelanto o le queda a favor (RN-36). Firma alguien a quien le alcanza su límite de devolución.
+  Sin internet se cobra con lo guardado en la tablet y el servidor lo revisa después; no se devuelve dinero (RF-OFF-08).
+  Otro producto se cobra junto o en otra venta: lo elige quien cobra. Si el equipo está en otra tienda, se entrega uno igual de aquí, se pide el traslado (RF-INV-06) o se recoge allá (lo decidió el negocio el 2026-12-22).
+  Los datos son inventados.
+-->
+<script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+</head>
+<body>
+<div class="screen screen--tablet"></div>
+<nav class="proto" aria-label="Vistas del prototipo"><b>Para probar: toca el dibujo del lector para simular una lectura. Cualquier PIN de 6 números funciona, menos 000000.</b><div id="proto-links"></div></nav>
+<script src="../compartido/admin.js"></script>
+<script src="../compartido/catalogo-datos.js"></script>
+<script src="../compartido/catalogo-dibujos.js"></script>
+<script src="../compartido/leads-datos.js"></script>
+<script src="../compartido/leads-piezas.js"></script>
+<script src="../compartido/base.js"></script>
+<script src="../compartido/taller.js"></script>
+<script src="pos-dibujos.js"></script>
+<script src="pos-cobro-separacion.js"></script>
+</body>
+</html>
