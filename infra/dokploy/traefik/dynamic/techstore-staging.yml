@@ -1,0 +1,70 @@
+# Rutas de staging (H1-20; specs/005, research R4). Va en /etc/dokploy/traefik/dynamic; Traefik la relee sola.
+# El dominio se cambia solo aquí; Traefik lee esta línea aunque sea un comentario:
+# {{ $dominio := "techstore.invalid" }}
+# Falta el WAF: el plugin de ADR-018 tumba Traefik (README.md de infra/dokploy)
+http:
+  routers:
+    # /health no se publica: esa ruta la contesta la web
+    techstore-api:
+      rule: "Host(`erp-staging.{{ $dominio }}`) && (PathPrefix(`/api/`) || PathPrefix(`/mobile/`))"
+      entryPoints: [websecure]
+      service: techstore-backend
+      middlewares: [techstore-limite, techstore-cabeceras]
+      tls: { certResolver: letsencrypt }
+    techstore-ingreso:
+      rule: "Host(`erp-staging.{{ $dominio }}`) && (PathPrefix(`/oauth2/`) || PathPrefix(`/login/oauth2/`))"
+      entryPoints: [websecure]
+      service: techstore-backend
+      middlewares: [techstore-limite-ingreso, techstore-cabeceras]
+      tls: { certResolver: letsencrypt }
+    techstore-web:
+      rule: "Host(`erp-staging.{{ $dominio }}`)"
+      entryPoints: [websecure]
+      service: techstore-web
+      middlewares: [techstore-limite, techstore-cabeceras]
+      tls: { certResolver: letsencrypt }
+
+    # De Keycloak solo sale lo que usa el ingreso. La administración y el realm master no tienen ruta
+    techstore-login:
+      rule: "Host(`login-staging.{{ $dominio }}`) && (PathPrefix(`/realms/techstore/protocol/openid-connect/`) || PathPrefix(`/realms/techstore/.well-known/`) || PathPrefix(`/resources/`))"
+      entryPoints: [websecure]
+      service: techstore-keycloak
+      # Sin el límite de ingreso: el servidor canjea aquí los códigos de todas las personas desde una sola IP
+      middlewares: [techstore-limite, techstore-cabeceras]
+      tls: { certResolver: letsencrypt }
+    techstore-login-clave:
+      rule: "Host(`login-staging.{{ $dominio }}`) && PathPrefix(`/realms/techstore/login-actions/`)"
+      entryPoints: [websecure]
+      service: techstore-keycloak
+      middlewares: [techstore-limite-ingreso, techstore-cabeceras]
+      tls: { certResolver: letsencrypt }
+
+    techstore-http:
+      rule: "Host(`erp-staging.{{ $dominio }}`) || Host(`login-staging.{{ $dominio }}`)"
+      entryPoints: [web]
+      service: noop@internal
+      middlewares: [techstore-https]
+
+  services:
+    techstore-backend:
+      loadBalancer:
+        servers: [{ url: "http://techstore-backend:8080" }]
+    techstore-web:
+      loadBalancer:
+        servers: [{ url: "http://techstore-web:8080" }]
+    techstore-keycloak:
+      loadBalancer:
+        servers: [{ url: "http://techstore-keycloak:8080" }]
+
+  middlewares:
+    techstore-https:
+      redirectScheme: { scheme: https, permanent: true }
+    # Por IP. Una tienda entera puede salir a internet con la misma
+    techstore-limite:
+      rateLimit: { average: 50, period: 1s, burst: 200 }
+    techstore-limite-ingreso:
+      rateLimit: { average: 60, period: 1m, burst: 30 }
+    techstore-cabeceras:
+      headers:
+        stsSeconds: 31536000
+        contentTypeNosniff: true
