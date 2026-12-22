@@ -184,7 +184,7 @@ description: "Tareas de usuarios, perfiles y permisos (CU-19, Sprint 3)"
 - [x] T050 [P] [US3] Página «Crea tu contraseña» en `infra/keycloak/themes/techstore/login/`, con las reglas que faltan a la vista (FR-021, FR-022)
 - [x] T051 [P] [US3] Componentes `page-header`, `filter-bar`, `data-table`, `paginator`, `side-panel`, `form-field`, `dialog` (Angular CDK), `badge`, `switch`, `secret-box` y `action-button` en `web/libs/ui/`, con Storybook, pruebas y teclado (SC-008)
 - [x] T052 [US3] Pantalla Usuarios: lista, ficha, crear, contraseña visible una vez, cambiar perfiles y corregir datos en `web/app/usuarios/` (skill `pantalla-crud`), con pruebas de cada error en su campo (FR-039)
-- [ ] T053 [US3] Prueba de navegador de crear a Rocío, su primer ingreso y sus perfiles (`CU-19-E18` a `CU-19-E26`, `CU-19-E35`) en `tests/e2e/test_cu19_usuarios.py`
+- [x] T053 [US3] Prueba de navegador de crear a Rocío, su primer ingreso y sus perfiles (`CU-19-E18` a `CU-19-E26`, `CU-19-E35`) en `tests/e2e/test_cu19_usuarios.py`
 
 **Ajustes al construir** (2026-12-22):
 - T039 a T043: las pruebas se escribieron junto con el código y no antes. Para comprobar que la de dos cambios a la vez (R6) sirve, se quitó la segunda lectura de `AccessChange`: la prueba falló y se devolvió el código.
@@ -197,6 +197,7 @@ description: "Tareas de usuarios, perfiles y permisos (CU-19, Sprint 3)"
 - `LAST_ADMINISTRATOR` todavía no se revisa al quitar perfiles: llega con `AdministratorPolicy` de US4 (T063 en adelante).
 - T051: `dialog` usa el `<dialog>` del navegador y no Angular CDK: deja el teclado dentro, cierra con Esc y devuelve el foco sin sumar una dependencia, que además iría en otra rama. Las columnas de `data-table` se dan por tamaño (`narrow`, `wide`) y no por ancho libre, porque el lint prohíbe estilos sueltos.
 - T052: la pantalla usa sus propios tipos en `usuarios/models.ts`, porque solo `data/` puede usar `api-client`. La ficha muestra perfiles, sucursales, módulos y el último ingreso; el bloqueo, las sesiones y la delegación llegan con US6 y US7. «Corregir datos» y «Cambiar perfiles» salen según `allowedActions` del servidor.
+- T053: Rocío ya existe en los datos de ejemplo, así que la prueba crea a «Carla Quispe» con un usuario nuevo en cada corrida. Elena (Administradora) entra con su código; Luis, sin el permiso, no ve el módulo y su dirección dice «Sin acceso» (cumple la nota de T027). Además de crear, la prueba cubre el usuario ocupado, el motivo obligatorio, cambiar perfiles y el primer ingreso con «Crea tu contraseña».
 - `OwnDataIT` (H1-E19): `/api/users/{id}` ya existe en la web; sin `user:view` responde 403 y no 404, siempre sin datos de la otra persona.
 **Checkpoint**: una persona nueva trabaja sin ayuda de un técnico.
 
