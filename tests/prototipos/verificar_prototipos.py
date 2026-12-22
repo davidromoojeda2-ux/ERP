@@ -128,10 +128,11 @@ DEVOLUCION_POS = [
 PANTALLAS.update({f"pos-devolucion.html?vista={v}": (1280, 800) for v in DEVOLUCION_POS})
 # Cobro de una separación (CU-23), en la tablet de la caja
 SEPARACION_POS = [
-    "estante", "buscar", "buscar-nada", "vacio", "equipo", "equipo-otro", "vence-hoy", "pagar", "efectivo", "efectivo-otro", "tarjeta", "yape",
-    "transferencia", "una-parte", "una-parte-falta", "dos-medios", "vendedor", "vendedor-mal", "listo", "listo-tarjeta", "listo-factura",
-    "ya-no", "ya-no-favor", "firma", "devolver", "cancelada", "cancelada-favor", "vencida", "otra-tienda", "por-confirmar", "ya-entregada",
-    "sin-internet", "sin-internet-pagar", "sin-internet-listo",
+    "lista", "lista-otras", "lista-confirmar", "lista-vencidas", "buscar", "buscar-nada", "vacio", "equipo", "equipo-otro",
+    "vence-hoy", "cobrar", "escanear-caja", "efectivo-otro", "tarjeta", "yape", "transferencia", "una-parte", "una-parte-falta",
+    "dos-medios", "agregar", "agregar-falta", "agregado", "agregado-aparte", "vendedor", "vendedor-mal", "listo", "listo-tarjeta",
+    "listo-aparte", "listo-factura", "ya-no", "ya-no-mal", "ya-no-favor", "devolver", "cancelada", "cancelada-favor", "vencida",
+    "otra-tienda", "otra-tienda-hay", "entregar-igual", "traslado", "por-confirmar", "ya-entregada", "sin-internet", "sin-internet-cobrar", "sin-internet-listo",
 ]
 PANTALLAS.update({f"pos-cobro-separacion.html?vista={v}": (1280, 800) for v in SEPARACION_POS})
 PERSONAL = [
@@ -884,20 +885,23 @@ def verificar_separacion(page, fallas):
     def pin(n="123456"):
         page.keyboard.type(n)
 
-    espera(page.locator(".cuerpo .btn--pri:visible").count() <= 1, "hay más de un botón principal")
+    espera(page.locator(".mueve .sigue:visible").count() <= 1, "hay más de un botón principal")
     espera(page.locator("button:disabled:visible").count() == 0, "hay un botón apagado")
-    if vista == "estante":
-        cajas = page.locator("[data-sep]")
-        espera(cajas.count() == 6 and "Julio" in cajas.first.inner_text() and "Vence hoy" in cajas.first.inner_text(), "lo que vence antes no va primero")
+    if vista == "lista":
+        filas = page.locator("[data-sep]")
+        espera(filas.count() == 6 and "Julio" in filas.first.inner_text() and "Vence hoy" in filas.first.inner_text(), "lo que vence antes no va primero")
+        for tab, n in (("tienda", 2), ("confirmar", 1), ("vencida", 1)):
+            page.click(f"[data-tab='{tab}']")
+            espera(filas.count() == n, f"la lista «{tab}» no muestra {n}")
+        espera("S/ 359.80" in texto(".seps li") and "Devolver" in texto(".seps li"), "la vencida no dice cuánto se devuelve")
         for q in ("SEP-2027-000118", "72841903", "987120455", "rosa"):
             page.fill("#q", q)
-            espera(cajas.count() == 1 and "Rosa" in texto(".estante"), f"no encuentra con {q}")
+            espera(filas.count() == 1 and "Rosa" in texto(".seps"), f"no encuentra con {q}")
         # de principio a fin: elegir, leer el IMEI, pagar en efectivo y PIN de quien atendió
-        cajas.first.click()
+        filas.first.locator("button").click()
         espera("S/ 2 879.20" in texto("[data-abajo]"), "no descuenta el adelanto (RN-37)")
         espera(page.locator("[data-medio]").count() == 0, "deja cobrar sin leer el IMEI (RN-01)")
         acc("lee")
-        page.click("[data-medio='efe']")
         page.click("[data-da='300000']")
         espera("Diego, pon tu PIN" in texto(), "no sale elegido el vendedor del lead (RN-34)")
         espera("Entrega" not in texto(), "entrega sin el PIN del vendedor (RF-SEC-13)")
@@ -906,9 +910,12 @@ def verificar_separacion(page, fallas):
         espera("719.80" in texto(".sumas") and "2 879.20" in texto(".sumas") and "3 599.00" in texto("[data-abajo]"), "la boleta no suma el adelanto y lo pagado")
         espera("08/03/2028" in texto(), "no dice la garantía (RN-03)")
         acc("enviar")
-        espera("Boleta enviada al 987 120 455" in texto() and not hay("enviar"), "no confirma el envío")
+        espera("Enviado" in texto(".hechos") and not hay("enviar"), "no confirma el envío")
+        acc("a-lista")
+        acc("escanea")
+        espera("DNI: debe ser el 72841903" in texto() and "Cobra S/ 2 879.20" in texto("h1"), "al escanear la caja no pide el DNI o no pasa a cobrar")
     elif vista == "buscar-nada":
-        espera("No hay ninguna separación" in texto(), "no dice que no la encontró")
+        espera("No tiene nada separado" in texto(), "no dice que no la encontró")
     elif vista == "equipo-otro":
         espera("4882" in texto(), "no dice en qué termina el IMEI guardado")
     elif vista == "efectivo-otro":
@@ -924,9 +931,10 @@ def verificar_separacion(page, fallas):
         espera(not hay("sin-pagos"), "deja borrar un cobro de tarjeta que ya pasó")
     elif vista == "una-parte":
         acc("recibir")
-        espera("S/ 500.00" in texto(".fuera"), "el QR no lleva el monto elegido")
+        espera("S/ 500.00" in texto(".hace"), "el QR no lleva el monto elegido")
         acc("entro")
         espera("Faltan S/ 2 379.20" in texto("h1") and not hay("sin-pagos"), "no resta la parte pagada o deja borrarla")
+        espera(not hay("agregar") and not hay("devuelve"), "deja agregar o cancelar con un pago ya hecho")
     elif vista == "una-parte-falta":
         espera(rojos() == ["Escribe cuánto paga."], f"sin monto avisa {rojos()}")
         pin("9")
@@ -934,6 +942,22 @@ def verificar_separacion(page, fallas):
         pin("000")
         acc("recibir")
         espera(rojos() == ["Solo falta pagar S/ 2 879.20."], "deja cobrar de más por Yape")
+    elif vista == "agregar-falta":
+        espera(rojos() == ["Elige un producto o escanéalo."], f"sin producto avisa {rojos()}")
+        page.click("[data-mas='mica']")
+        espera(rojos() == [], "el rojo no se quita al elegir")
+        acc("agregado")
+        espera("S/ 2 914.20" in texto("[data-abajo]") and "S/ 2 914.20" in texto("h1"), "no suma el producto a lo que falta")
+        page.click("[data-saca='mica']")
+        espera("S/ 2 879.20" in texto("[data-abajo]"), "no deja quitar el producto")
+        acc("agregar")
+        page.click("[data-modo='false']")
+        page.click("[data-mas='mica']")
+        acc("agregado")
+        espera("S/ 2 879.20" in texto("[data-abajo]") and "en otra venta" in texto(".hoy"), "en otra venta cambia el cobro de la separación")
+        page.click("[data-da='287920']")
+        pin()
+        espera("Cobrar lo demás" in texto(), "tras entregar no pasa a la otra venta")
     elif vista == "vendedor":
         page.click("[data-quien='Andrea Quispe']")
         pin("000000")
@@ -942,18 +966,16 @@ def verificar_separacion(page, fallas):
         espera("Factura" in texto(".hoy") and "RUC" in texto(".hoy"), "a una empresa no le sale factura")
     elif vista == "ya-no":
         espera("S/ 719.80" in texto(".dialog") and "Yape o Plin" in texto(".dialog"), "no dice cuánto se devuelve ni por dónde (RN-36)")
-        acc("devuelve")
         espera("Patricia" in texto(".dialog h2"), "no firma quien alcanza el límite")
         pin("000000")
         espera("Quedan 4 intentos" in texto(".dialog"), "no avisa el PIN incorrecto")
         pin()
-        espera("Envía S/ 719.80" in texto() and "Falta pagar" not in texto(), "tras la firma no pide enviar el dinero")
+        espera("Devuelve S/ 719.80" in texto() and "Falta pagar" not in texto(), "tras la firma no pide enviar el dinero")
         acc("transferir")
-        espera("Transfiere S/ 719.80" in texto(), "no pasa a transferencia")
+        espera("Haz una transferencia" in texto(), "no pasa a transferencia")
         acc("devuelto")
         espera("Separación cancelada" in texto() and "Nota de crédito" in texto(".hoy"), "la cancelación no deja nota de crédito (RN-07)")
     elif vista == "ya-no-favor":
-        acc("devuelve")
         pin()
         espera("Le queda a favor" in texto(".hoy") and "S/ 1 059.80" in texto("[data-abajo]"), "no deja el saldo a favor que aceptó (RN-36)")
     elif vista == "vencida":
@@ -962,14 +984,26 @@ def verificar_separacion(page, fallas):
         pin()
         acc("devuelto")
         espera("Adelanto devuelto" in texto(), "no termina de devolver el adelanto")
-    elif vista in ("otra-tienda", "por-confirmar", "ya-entregada"):
-        espera(not hay("lee") and not hay("ya-no"), "deja cobrar una separación que no se puede")
+    elif vista == "otra-tienda":
+        espera(not hay("lee") and not hay("de-aqui"), "deja cobrar un equipo que no está aquí")
+        acc("trasladar")
+        espera("Traslado pedido a Miraflores" in texto() and "09/03" in texto(), "no pide el traslado o no dice cuándo llega (RF-INV-06)")
+    elif vista == "otra-tienda-hay":
+        espera(not hay("lee") and not hay("trasladar"), "habiendo uno igual aquí, ofrece traerlo de otra tienda")
+        acc("de-aqui")
+        espera("5020" not in texto(".hoy"), "dice el IMEI antes de leerlo")
+        acc("lee")
+        espera("5020" in texto(".hoy") and "S/ 2 879.20" in texto("[data-abajo]"), "no cobra el equipo de esta tienda con el mismo precio")
+        page.click("[data-da='287920']")
+        espera("si atendiste a Teresa" in texto(), "sale elegido un vendedor que no está en esta tienda")
+    elif vista in ("por-confirmar", "ya-entregada"):
+        espera(not hay("lee") and not hay("devuelve"), "deja cobrar una separación que no se puede")
     elif vista == "sin-internet":
-        espera(hay("lee") and not hay("ya-no"), "sin internet no deja cobrar o deja devolver dinero (RF-OFF-08)")
-    elif vista == "sin-internet-pagar":
-        espera(texto(".medios").count("Se revisa después") == 2, "no avisa qué pagos se revisan después")
+        espera(hay("lee") and not hay("devuelve"), "sin internet no deja cobrar o deja devolver dinero (RF-OFF-08)")
+    elif vista == "sin-internet-cobrar":
+        espera(texto(".medl").count("Se revisa después") == 2 and not hay("devuelve"), "no avisa qué pagos se revisan después o deja devolver")
     elif vista == "sin-internet-listo":
-        espera("cuando vuelva internet" in texto() and not hay("enviar"), "sin internet ofrece enviar la boleta")
+        espera("vuelva internet" in texto() and not hay("enviar"), "sin internet ofrece enviar la boleta")
 
 
 def verificar_personal(page, fallas):
