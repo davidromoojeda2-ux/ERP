@@ -322,6 +322,8 @@ gh run view <id> --log-failed
 
 Si falla, máximo dos intentos en total. Después se detiene y decide una persona.
 
+La primera cuenta de Administrador de staging y producción no se crea con `crear-cuentas.ps1`: se crea con el comando del servidor `--techstore.admin=crear`, que también recupera una cuenta con `--techstore.admin=recuperar`. Los pasos están en [recuperar-administrador.md](operacion/recuperar-administrador.md).
+
 ## 5. Otros comandos de la web y la app ✅
 
 Para iniciarlas, sigue la sección 1.

@@ -15,8 +15,6 @@ import java.util.stream.Collectors;
 public record ProfileAssignment(
         String profileCode, Status profileStatus, UUID branchId, Set<GrantedPermission> permissions, Limits limits) {
 
-    private static final String ADMINISTRATOR = "ADMIN";
-
     public ProfileAssignment {
         permissions = Set.copyOf(permissions);
     }
@@ -26,7 +24,7 @@ public record ProfileAssignment(
     }
 
     boolean isAdministrator() {
-        return isActive() && ADMINISTRATOR.equals(profileCode);
+        return isActive() && AdministratorProfile.is(profileCode);
     }
 
     /** El Administrador trabaja en todas, también en las que se abran después (FR-018). */

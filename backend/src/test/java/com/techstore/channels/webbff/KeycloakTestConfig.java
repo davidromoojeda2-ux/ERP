@@ -14,6 +14,7 @@ import org.springframework.test.context.DynamicPropertyRegistrar;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.images.builder.Transferable;
+import org.testcontainers.utility.MountableFile;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
@@ -35,6 +36,10 @@ public class KeycloakTestConfig {
         return new GenericContainer<>("quay.io/keycloak/keycloak:26.8.2")
                 .withCommand("start-dev", "--import-realm")
                 .withCopyToContainer(Transferable.of(realm()), "/opt/keycloak/data/import/techstore-realm.json")
+                // El tema del repositorio: las pruebas ven las mismas páginas que la tienda
+                .withCopyToContainer(
+                        MountableFile.forHostPath("../infra/keycloak/themes/techstore"),
+                        "/opt/keycloak/themes/techstore")
                 .withExposedPorts(8080)
                 .waitingFor(Wait.forHttp("/realms/techstore").forPort(8080))
                 .withStartupTimeout(Duration.ofMinutes(4));

@@ -1,7 +1,8 @@
-const campoDe = (interruptor) => document.getElementById(interruptor.dataset.mostrar);
+// Un interruptor puede mostrar varios campos: «data-mostrar» lleva sus ids separados por espacios
+const camposDe = (interruptor) => interruptor.dataset.mostrar.split(' ').map((id) => document.getElementById(id));
 const interruptores = [...document.querySelectorAll('[data-mostrar]')];
 const ajustar = (interruptor) => {
-  campoDe(interruptor).type = interruptor.checked ? 'text' : 'password';
+  for (const campo of camposDe(interruptor)) campo.type = interruptor.checked ? 'text' : 'password';
 };
 
 for (const interruptor of interruptores) {
@@ -10,8 +11,31 @@ for (const interruptor of interruptores) {
   window.addEventListener('pageshow', (evento) => {
     interruptor.checked = false;
     ajustar(interruptor);
-    if (evento.persisted) campoDe(interruptor).value = '';
+    if (evento.persisted) for (const campo of camposDe(interruptor)) campo.value = '';
   });
+}
+
+// Crea tu contraseña: cada regla se marca al cumplirse. Keycloak las vuelve a revisar al guardar (FR-022)
+for (const formulario of document.querySelectorAll('[data-reglas]')) {
+  const nueva = formulario.querySelector('#password-new');
+  const repetida = formulario.querySelector('#password-confirm');
+  const usuario = (formulario.dataset.usuario || '').toLowerCase();
+  const boton = formulario.querySelector('button[type="submit"]');
+  const revisar = () => {
+    const a = nueva.value;
+    const cumple = {
+      largo: a.length >= 8,
+      usuario: a !== '' && (usuario === '' || !a.toLowerCase().includes(usuario)),
+      igual: a !== '' && a === repetida.value,
+    };
+    for (const regla of formulario.querySelectorAll('[data-regla]')) {
+      regla.classList.toggle('ok', cumple[regla.dataset.regla]);
+    }
+    boton.disabled = !Object.values(cumple).every(Boolean);
+  };
+  nueva.addEventListener('input', revisar);
+  repetida.addEventListener('input', revisar);
+  revisar();
 }
 
 // Las seis casillas llenan el campo oculto que Keycloak espera
@@ -84,7 +108,7 @@ for (const formulario of document.forms) {
   formulario.addEventListener('submit', (evento) => {
     if (evento.defaultPrevented) return;
     // Como texto, el navegador guardaría la contraseña entre sus sugerencias
-    for (const interruptor of interruptores) campoDe(interruptor).type = 'password';
+    for (const interruptor of interruptores) for (const campo of camposDe(interruptor)) campo.type = 'password';
     // Un segundo clic mandaría la misma solicitud dos veces
     boton.disabled = true;
   });
