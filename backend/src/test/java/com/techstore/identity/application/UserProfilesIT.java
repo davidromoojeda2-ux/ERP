@@ -265,7 +265,9 @@ class UserProfilesIT {
                 throw new IllegalStateException(failure);
             }
         });
-        Thread.sleep(500);
+        // Que ya pasó la revisión de permisos y espera el candado: con una pausa fija, en una máquina lenta
+        // podía llegar tarde y la rechazaba la revisión de la entrada, sin probar la que viene después del turno
+        await().atMost(Duration.ofSeconds(10)).until(this::someoneWaitsForTheAccessLock);
         assertThat(beatrizChange).isNotDone();
         release.countDown();
         elenaChange.get(10, TimeUnit.SECONDS);
@@ -274,6 +276,13 @@ class UserProfilesIT {
         assertThat(response.statusCode()).isEqualTo(403);
         assertThat(response.body()).contains("\"code\":\"ADMINISTRATOR_ONLY\"");
         assertThat(rowsOfJorge()).containsExactlyInAnyOrder("COMPRADOR|Miraflores", "COMPRADOR|San Isidro");
+    }
+
+    private boolean someoneWaitsForTheAccessLock() {
+        return JdbcClient.create(dataSource).sql("""
+                        select count(*) from pg_locks
+                        where locktype = 'advisory' and classid = 0 and objid = 190001 and not granted
+                        """).query(Long.class).single() > 0;
     }
 
     private static void waitFor(CountDownLatch latch) {
