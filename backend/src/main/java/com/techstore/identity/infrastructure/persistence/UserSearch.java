@@ -35,7 +35,7 @@ final class UserSearch {
                         select u.id, u.display_name, u.username, u.status, u.last_login_at,
                                case when u.status = 'INACTIVO' then 3
                                     when u.keycloak_sub = any(cast(:locked as uuid[])) then 0
-                                    when %s then 1
+                                    when {phonePending} then 1
                                     else 2 end as rank,
                                count(*) over () as total
                         from identity.app_user u
@@ -43,7 +43,7 @@ final class UserSearch {
                                   select 1 from identity.user_profile up
                                   where up.user_id = u.id and up.branch_id = any(cast(:visible as uuid[]))))
                           and (cast(:pattern as text) is null
-                               or %s like :pattern escape '\\'
+                               or {searchKey} like :pattern escape '\\'
                                or exists (
                                   select 1 from identity.user_profile up
                                   join identity.profile p on p.id = up.profile_id
@@ -54,7 +54,8 @@ final class UserSearch {
                                     and (up.branch_id = cast(:branch as uuid) or up.branch_id is null)))
                         order by rank, u.search_key, u.id
                         limit :size offset :offset
-                        """.formatted(UserSummaries.PHONE_PENDING, key))
+                        """.replace("{phonePending}", UserSummaries.PHONE_PENDING)
+                        .replace("{searchKey}", key))
                 .param("locked", JdbcUserAccountStore.strings(query.lockedSubs()))
                 .param("all", query.visibility().allUsers())
                 .param(
