@@ -102,6 +102,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - La revisión de secretos del CI ya no falla sin una fuga cuando un commit no tiene nada que leer (solo borra archivos, solo agrega archivos vacíos o solo cambia permisos): exige que gitleaks haya leído todos los commits que sí tienen algo que leer (ERP#40).
 - Limpieza de archivos que no aportaban: `.gitkeep` de carpetas con archivos, `.agents/` y `skills-lock.json` (copias de `.claude/skills/frontend-design` y `webapp-testing`), el análisis del plan v1.1 y el diagrama `uml/03-despliegue.puml`, ambos antecedentes, y `tools/scaffold/`, que solo anunciaba generadores. Git conserva su historia (especificación v1.7.17, diseño v1.7.26, plan v1.2.11).
 - Página de ingreso de Keycloak con la marca Tech Solutions: gris grafito en lugar del verde, nombre visible «Tech Solutions» (título del realm) y el favicon del celular. Las cuentas locales toman el nombre con `crear-cuentas.ps1 -Recrear`.
+- La puerta de duplicación (≤ 3 %, RNF-24) vuelve a correr en `mvn verify`: CPD terminaba Maven con `System.exit` justo después de su informe, sin «BUILD SUCCESS» y sin revisar el límite; ahora `cpd-report` usa `blockSystemExit` y `cpd-verification` falla si se pasa del 3 %.
 
 ## [0.1.0] - 2026-12-03
 ### Agregado

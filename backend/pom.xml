@@ -448,6 +448,8 @@
                         </goals>
                         <configuration>
                             <mainClass>net.sourceforge.pmd.cli.PmdCli</mainClass>
+                            <!-- PmdCli termina con System.exit: sin esto corta Maven y cpd-verification no corre. -->
+                            <blockSystemExit>true</blockSystemExit>
                             <includeProjectDependencies>false</includeProjectDependencies>
                             <includePluginDependencies>true</includePluginDependencies>
                             <arguments>
