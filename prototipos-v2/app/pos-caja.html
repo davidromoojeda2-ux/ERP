@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<title>POS, Abrir y cerrar caja (v2)</title>
+<link rel="stylesheet" href="../compartido/styles.css">
+<link rel="stylesheet" href="../compartido/admin.css">
+<link rel="stylesheet" href="../compartido/catalogo.css">
+<link rel="stylesheet" href="../compartido/base.css">
+<link rel="stylesheet" href="../compartido/taller.css">
+<link rel="stylesheet" href="pos-venta.css">
+<link rel="stylesheet" href="pos-caja.css">
+<!--
+  Abrir y cerrar caja en la tablet de la caja (CU-10, RF-POS-02, Sprint 9; sacar y poner dinero, RF-FIN-02). Formas suaves (base.css, docs/04) y las piezas de pos-venta.
+  Quien cobra cuenta; firma con su PIN o su fotocheck alguien con permiso de abrir o cerrar cajas en esa tienda (CU-19, RF-SEC-06).
+  Mientras se cuenta el efectivo no se ve cuánto debe haber: la diferencia sale al terminar. Tarjeta, Yape y transferencia se comparan con su total.
+  Con diferencia se elige un motivo. Sin internet el cierre queda provisional hasta que se envíe (CU-10).
+  Propuesta: siempre quedan S/ 200.00 para el día siguiente y el resto se entrega a quien firma. Los datos son inventados.
+-->
+<script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+</head>
+<body>
+<div class="screen screen--tablet"></div>
+<nav class="proto" aria-label="Vistas del prototipo"><b>Para probar: cualquier PIN de 6 números funciona, menos 000000.</b><div id="proto-links"></div></nav>
+<script src="../compartido/admin.js"></script>
+<script src="../compartido/catalogo-datos.js"></script>
+<script src="../compartido/catalogo-dibujos.js"></script>
+<script src="../compartido/base.js"></script>
+<script src="../compartido/taller.js"></script>
+<script src="pos-dibujos.js"></script>
+<script src="pos-caja.js"></script>
+</body>
+</html>
