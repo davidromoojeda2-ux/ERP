@@ -112,9 +112,9 @@ RECEPCION_APP = [
 PANTALLAS.update({f"app-recepcion.html?vista={v}": (412, 915) for v in RECEPCION_APP})
 # pos-caja.html (CU-10, RF-POS-02): abrir, sacar o poner dinero y cerrar
 CAJA_POS = [
-    "cerrada", "abrir", "abrir-contado", "abrir-falta", "abrir-firma", "abrir-no-cuadra", "abrir-listo", "mi-caja", "sacar",
-    "sacar-falta", "sacar-firma", "poner", "venta-sin-terminar", "cerrar", "cerrar-contado", "cerrar-otros", "cerrar-otro-monto",
-    "cerrar-otros-falta", "cerrar-cuadra", "cerrar-no-cuadra", "cerrar-motivo-falta", "cerrar-sobra", "cerrar-firma",
+    "cerrada", "abrir-firma", "abrir-contar", "abrir-no-cuadra", "abrir-vacia", "mi-caja", "sacar", "sacar-falta", "sacar-firma",
+    "poner", "venta-sin-terminar", "cerrar", "cerrar-contado", "cerrar-falta", "cerrar-cuadra", "cerrar-no-cuadra",
+    "cerrar-motivo-falta", "cerrar-sobra", "cerrar-corregir", "cerrar-corregido", "dejar-otro", "dejar-nada", "cerrar-firma",
     "cerrar-pin-mal", "cerrar-listo", "sin-internet", "sin-internet-listo", "quedo-abierta",
 ]
 PANTALLAS.update({f"pos-caja.html?vista={v}": (1280, 800) for v in CAJA_POS})
@@ -623,31 +623,33 @@ def verificar_caja(page, fallas):
     def acc(a):
         page.click(f"[data-acc='{a}']")
 
-    espera(page.locator(".screen .btn--pri:visible").count() <= 1 or page.locator(".dialog").count() == 1, "hay más de un botón principal")
+    espera(page.locator(".cuerpo .btn--pri:visible").count() <= 1, "hay más de un botón principal")
     if vista == "cerrada":
-        acc("abrir")
-        teclas("1")
-        espera("200.00" in texto(".tot"), "un billete de 200 no suma 200")
-        acc("contado")
-        espera("Para abrir la caja con S/ 200.00." in texto(), "la firma no dice con cuánto se abre")
+        acc("pin")
+        espera("Para abrir la caja con S/ 200.00." in texto(".dialog"), "la firma no dice con cuánto se abre")
+        teclas("000000")
+        espera("Quedan 4 intentos" in texto(".dialog"), "no avisa el PIN incorrecto")
         teclas("123456")
-        espera("Caja abierta" in texto(), "el PIN no abre la caja")
-    elif vista == "abrir-falta":
-        espera(rojos() == ["Escribe cuántos billetes y monedas hay."], f"sin contar avisa {rojos()}")
-        teclas("1")
-        espera(rojos() == [], "el rojo no se quita al contar")
+        page.wait_for_url("**/pos-venta.html*")
+    elif vista == "abrir-no-cuadra":
+        espera("Quedaron S/ 200.00 y hay S/ 180.00." in texto(".dialog"), "no avisa que falta de ayer")
     elif vista == "sacar-falta":
         espera(rojos() == ["Escribe el monto.", "Elige un motivo."], f"sacar vacío avisa {rojos()}")
         teclas("9999")
         page.click(".chips label:has-text('Movilidad')")
         espera(rojos() == ["No hay tanto dinero en la caja."], "deja sacar más de lo que hay")
         teclas("bb")
-        acc("a-firma")
-        teclas("123456")
-        espera("Salieron S/ 99.00." in texto() and "Movilidad" in texto(".cami"), "la salida no queda anotada")
+        acc("mover")
+        espera("Para sacar S/ 99.00: movilidad." in texto(".dialog"), "la firma no dice qué se saca")
+        page.keyboard.type("123456")
+        espera("Salieron S/ 99.00." in texto() and "Salió S/ 99.00" in texto(".hoy"), "la salida no queda anotada")
     elif vista == "poner":
-        acc("movido")
-        espera("Entraron S/ 100.00." in texto(), "la entrada no queda anotada")
+        acc("mover")
+        espera("Entraron S/ 100.00." in texto() and page.locator(".dialog").count() == 0, "la entrada no queda anotada")
+    elif vista == "cerrar-falta":
+        espera(rojos() == ["Escribe cuántos billetes y monedas hay."], f"sin contar avisa {rojos()}")
+        teclas("1")
+        espera(rojos() == [], "el rojo no se quita al contar")
     elif vista == "cerrar":
         espera("3 902" not in texto(".screen"), "al contar se ve cuánto debe haber")
         # 18 de 200, 3 de 100 y 1 de 2: justo lo que debe haber, con el teclado físico
@@ -656,36 +658,44 @@ def verificar_caja(page, fallas):
         page.keyboard.type("3")
         page.click("[data-foco='200']")
         page.keyboard.type("1")
-        espera("3 902.00" in texto(".tot"), f"el teclado físico no cuenta: {texto('.tot')}")
+        espera(texto("[data-total]") == "S/ 3 902.00", f"el teclado físico no cuenta: {texto('[data-total]')}")
         acc("contado")
-        acc("comparado")
-        espera(rojos() == ["Elige una opción."] * 3, "no pide comparar los otros pagos")
-        for m in ("tar", "qr", "tra"):
-            page.click(f"[name='{m}'][value='Coincide']", force=True)
-        acc("comparado")
-        espera("Todo cuadra" in texto(), "no cuadra al contar lo justo")
-        acc("a-firma")
-        teclas("000000")
-        espera("Quedan 4 intentos" in texto(), "no avisa el PIN incorrecto")
+        espera("El efectivo cuadra" in texto() and texto("[data-entrega]") == "S/ 3 702.00", "no cuadra al contar lo justo")
+        acc("pedir")
         teclas("123456")
         espera("S/ 3 702.00" in texto() and "S/ 200.00" in texto(), "no dice cuánto entregar y cuánto dejar")
-    elif vista == "cerrar-otro-monto":
-        teclas("bbbb")
-        acc("comparado")
-        espera(rojos() == ["Escribe el monto con el teclado."], "acepta otro monto vacío")
+    elif vista == "cerrar-corregir":
+        acc("guardar")
+        espera(rojos() == ["Escribe el monto."], "acepta un pago corregido sin monto")
         teclas("5096")
-        acc("comparado")
-        espera("Faltan S/ 90.00" in texto("h1"), "la tarjeta que no coincide no sale en el resultado")
+        acc("guardar")
+        espera("Faltan S/ 90.00" in texto("h1"), "la tarjeta corregida no sale en el resultado")
+        acc("pedir")
+        espera(rojos() == ["Elige un motivo."], "cierra con diferencia sin motivo")
     elif vista == "cerrar-motivo-falta":
         espera(rojos() == ["Elige un motivo."], "cierra con diferencia sin motivo")
         page.click(".chips label:has-text('No sé')")
         espera(rojos() == [], "el rojo del motivo no se quita")
     elif vista == "cerrar-sobra":
         espera("Sobran S/ 20.00" in texto("h1"), "no dice cuánto sobra")
-    elif vista == "abrir-no-cuadra":
-        espera("Quedaron S/ 200.00 y ahora hay S/ 180.00." in texto(), "no avisa que falta de ayer")
+    elif vista == "dejar-otro":
+        teclas("9999")
+        acc("guardar")
+        espera(rojos() == ["No hay tanto dinero en la caja."], "deja más dinero del que hay")
+        teclas("bb")
+        teclas("0")
+        acc("guardar")
+        espera(texto("[data-entrega]") == "S/ 2 912.00", f"lo que se entrega no descuenta lo que queda: {texto('[data-entrega]')}")
+        page.click(".dejas .chips label:has-text('200.00')")
+        espera(texto("[data-entrega]") == "S/ 3 702.00", "no vuelve a lo de siempre")
+    elif vista == "dejar-nada":
+        espera(texto("[data-entrega]") == "S/ 3 902.00", "sin dejar nada no se entrega todo")
+        acc("pedir")
+        teclas("123456")
+        acc("terminar")
+        espera("El sábado no quedó dinero" in texto(), "al abrir sin dinero no pide contarlo")
     elif vista == "sin-internet-listo":
-        espera("Queda por confirmar hasta que vuelva internet." in texto(), "no dice que el cierre es provisional (CU-10)")
+        espera("Se confirma solo cuando vuelva internet." in texto(), "no dice que el cierre es provisional (CU-10)")
     else:
         return
     page.goto(url)
