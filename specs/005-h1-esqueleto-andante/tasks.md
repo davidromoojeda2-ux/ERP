@@ -171,10 +171,10 @@ Necesita aprobadas las vistas de ingreso de `prototipos-v2/app/app-acceso.html`.
 
 ### H1-15 Datos sin conexión (app, `android-implementer`)
 
-- [ ] T061 [P] [US2] Pruebas `H1_E10_…` (datos, hora de Lima aunque el equipo use otra zona y aviso), `H1_E11_…` (se actualiza solo) y servidor caído con datos guardados en `mobile/core/data/src/test/` y `mobile/feature/session/src/androidTest/`
-- [ ] T062 [P] [US2] Prueba de que el archivo de la base no se puede leer sin su clave en `mobile/core/database/src/androidTest/`
-- [ ] T063 [US2] Base cifrada con `data-model.md` `ProfileEntity.sub`, `ProfileEntity.userId`, `ProfileEntity.displayName`, `ProfileEntity.updatedAt`, `BranchEntity.id` y `BranchEntity.name` en `mobile/core/database/src/main/kotlin/com/techstore/core/database/`, y su clave en `mobile/core/security/src/main/kotlin/com/techstore/core/security/DatabaseKeyStore.kt`
-- [ ] T064 [US2] Inicio lee siempre de Room y se actualiza al volver la conexión, en `mobile/core/data/src/main/kotlin/com/techstore/core/data/profile/`
+- [X] T061 [P] [US2] Pruebas `H1_E10_…` (datos, hora de Lima aunque el equipo use otra zona y aviso), `H1_E11_…` (se actualiza solo) y servidor caído con datos guardados en `mobile/core/data/src/test/` y `mobile/feature/session/src/test/` (las pantallas corren con Robolectric, sin emulador)
+- [X] T062 [P] [US2] Prueba de que el archivo de la base no se puede leer sin su clave en `mobile/core/database/src/androidTest/`
+- [X] T063 [US2] Base cifrada con `data-model.md` `ProfileEntity.sub`, `ProfileEntity.userId`, `ProfileEntity.displayName`, `ProfileEntity.updatedAt`, `BranchEntity.id` y `BranchEntity.name` en `mobile/core/database/src/main/kotlin/com/techstore/core/database/`, y su clave en `mobile/core/security/src/main/kotlin/com/techstore/core/security/DatabaseKeyStore.kt`
+- [X] T064 [US2] Inicio lee siempre de Room y se actualiza al volver la conexión, en `mobile/core/data/src/main/kotlin/com/techstore/core/data/profile/`
 
 **Checkpoint**: la app muestra lo mismo que la web, con y sin conexión.
 
