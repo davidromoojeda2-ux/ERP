@@ -371,9 +371,15 @@ package compensation {
   class PayScheme {
     type: PaySchemeType
     baseSalary: Money
+    commissionRate: BigDecimal
+    commissionSource: CommissionSource
     validFrom: LocalDate
     validTo: LocalDate
     +validate()
+  }
+  enum CommissionSource {
+    SALES
+    LABOR
   }
   enum PaySchemeType {
     FIJO
@@ -475,7 +481,7 @@ SaleSeller "1" --> "1" SellerVerification : un solo uso
 SellerVerification "*" --> "1" UserAccount
 Employee "0..1" --> "0..1" UserAccount : usuario del sistema
 Employee "1" *-- "1..*" PayScheme : historial
-PayScheme "*" --> "0..1" CommissionPolicy : PORCENTAJE / MIXTO
+PayScheme "*" --> "0..1" CommissionPolicy : opcional
 CommissionEntry "*" --> "1" Employee
 CommissionEntry ..> Sale : SaleConfirmed / SaleReturned
 CommissionEntry ..> ServiceOrder : ServiceOrderClosed

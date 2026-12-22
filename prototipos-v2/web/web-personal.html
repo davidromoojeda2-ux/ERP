@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>Web, Colaboradores (v2)</title>
+<link rel="stylesheet" href="../compartido/styles.css">
+<link rel="stylesheet" href="../compartido/admin.css">
+<link rel="stylesheet" href="../compartido/catalogo.css">
+<link rel="stylesheet" href="../compartido/base.css">
+<link rel="stylesheet" href="../compartido/taller.css">
+<link rel="stylesheet" href="personal.css">
+<!--
+  Colaboradores y tipo de sueldo en el ERP web (CU-15, RF-REM-01 y 02, Sprint 9). Formas suaves (base.css, docs/04). Una pantalla de 1440 × 900 con ?vista=<nombre>.
+  FIJO, PORCENTAJE y MIXTO se llaman aquí Sueldo fijo, Solo comisión y Fijo más comisión. Un solo sueldo por fecha (RN-13) y nunca dentro de un mes ya pagado.
+  Datos y sueldo se llenan en una sola pantalla. El gráfico calcula lo que ganaría según sus ventas sin IGV y lo compara con su sueldo de ahora.
+  Decidido por el negocio el 2026-12-22: la tienda no completa hasta el sueldo mínimo (RN-19, RF-REM-09) y solo el administrador
+  cambia montos y porcentajes, con la acción propia personal.sueldos (RNF-20).
+  Los sueldos solo los ve quien tiene permiso de Personal y remuneraciones. Los datos son inventados.
+-->
+<script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+</head>
+<body>
+<div class="screen screen--web"><nav class="riel" id="riel" aria-label="Módulos"></nav><main class="main" id="main"></main><div class="scrim" id="dlg" hidden></div></div>
+<nav class="proto" aria-label="Vistas del prototipo"><b>Vistas del prototipo (CU-15)</b><div id="proto-links"></div></nav>
+<script src="../compartido/admin.js"></script>
+<script src="../compartido/catalogo-datos.js"></script>
+<script src="../compartido/catalogo-dibujos.js"></script>
+<script src="../compartido/base.js"></script>
+<script src="../compartido/taller.js"></script>
+<script src="../app/pos-dibujos.js"></script>
+<script src="../compartido/personal-datos.js"></script>
+<script src="personal.js"></script>
+</body>
+</html>
