@@ -20,6 +20,8 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.AfterEach;
@@ -242,29 +244,41 @@ class UserProfilesIT {
     void R6_aChangeWaitingForItsTurnIsDecidedWithTheAccessOfThatMoment() throws Exception {
         String beatriz = web.session(BEATRIZ_SUB);
         long seen = version(JORGE);
+        // Un hilo para cada una: el pool común del CI tiene un solo hilo (2 núcleos) y Elena, que lo ocupa
+        // esperando, dejaba a Beatriz en cola sin enviar su solicitud
+        try (ExecutorService people = Executors.newFixedThreadPool(2)) {
+            raceForTheTurn(people, beatriz, seen);
+        }
+    }
+
+    private void raceForTheTurn(ExecutorService people, String beatriz, long seen) throws Exception {
         CountDownLatch holding = new CountDownLatch(1);
         CountDownLatch release = new CountDownLatch(1);
         TransactionTemplate tx = new TransactionTemplate(new DataSourceTransactionManager(dataSource));
 
         // Elena tiene el turno y, mientras Beatriz espera, le quita el perfil Administrador
-        CompletableFuture<Void> elenaChange = CompletableFuture.runAsync(() -> tx.executeWithoutResult(status -> {
-            JdbcClient inTx = JdbcClient.create(dataSource);
-            inTx.sql("select pg_advisory_xact_lock(190001)").query().singleRow();
-            holding.countDown();
-            waitFor(release);
-            inTx.sql("""
+        CompletableFuture<Void> elenaChange = CompletableFuture.runAsync(
+                () -> tx.executeWithoutResult(status -> {
+                    JdbcClient inTx = JdbcClient.create(dataSource);
+                    inTx.sql("select pg_advisory_xact_lock(190001)").query().singleRow();
+                    holding.countDown();
+                    waitFor(release);
+                    inTx.sql("""
                     delete from identity.user_profile using identity.profile
                     where profile.id = profile_id and profile.code = 'ADMIN' and user_id = ?
                     """).param(BEATRIZ).update();
-        }));
+                }),
+                people);
         holding.await(10, TimeUnit.SECONDS);
-        CompletableFuture<HttpResponse<String>> beatrizChange = CompletableFuture.supplyAsync(() -> {
-            try {
-                return replace(beatriz, seen, jorgeWithStaffInCentro(), "Lo pidió la gerencia");
-            } catch (Exception failure) {
-                throw new IllegalStateException(failure);
-            }
-        });
+        CompletableFuture<HttpResponse<String>> beatrizChange = CompletableFuture.supplyAsync(
+                () -> {
+                    try {
+                        return replace(beatriz, seen, jorgeWithStaffInCentro(), "Lo pidió la gerencia");
+                    } catch (Exception failure) {
+                        throw new IllegalStateException(failure);
+                    }
+                },
+                people);
         // Que ya pasó la revisión de permisos y espera el candado: con una pausa fija, en una máquina lenta
         // podía llegar tarde y la rechazaba la revisión de la entrada, sin probar la que viene después del turno
         await().atMost(Duration.ofSeconds(10)).until(this::someoneWaitsForTheAccessLock);
