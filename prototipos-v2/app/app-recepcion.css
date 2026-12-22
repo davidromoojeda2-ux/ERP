@@ -1,0 +1,20 @@
+/* Solo de app-recepcion.html. El visor, las filas y la hoja de abajo salen de app-inventario.css. */
+.filas > button { width: 100%; border: 0; background: none; text-align: left; color: inherit; }
+.filas > button:not(:last-child) { border-bottom: 1px solid var(--linea); border-radius: 0; }
+.pie { gap: 10px; }
+.filas small.mal { color: var(--falla); font-weight: 500; }
+.van { padding: 18px 0 2px; text-align: center; }
+.van b { font: 600 84px/1 var(--sans); }
+.van span { font-size: 30px; font-weight: 500; color: var(--tinta-suave); }
+.dos-btn { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.screen--phone .dos-btn .btn { padding: 13px 8px; font-size: 18px; }
+.anota { gap: 22px; }
+.anota .campo__label { font-size: 19px; }
+.anota .campo input[type="text"] { min-height: 60px; font-size: 22px; }
+.anota .falta { font-size: 18px; }
+.anota .chips label { min-height: 54px; font-size: 19px; }
+.anota textarea { font-size: 19px; }
+.anota .producto { display: flex; align-items: center; gap: 14px; }
+.anota .producto .ico { width: 56px; height: 56px; flex: none; }
+.anota .producto b { display: block; font-size: 19px; line-height: 1.2; }
+.anota .producto small { font-size: 17px; color: var(--tinta-suave); }

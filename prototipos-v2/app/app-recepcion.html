@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=412">
+<title>App, Recibir una compra (v2)</title>
+<link rel="stylesheet" href="../compartido/styles.css">
+<link rel="stylesheet" href="phone.css">
+<link rel="stylesheet" href="../compartido/admin.css">
+<link rel="stylesheet" href="../compartido/catalogo.css">
+<link rel="stylesheet" href="../compartido/base.css">
+<link rel="stylesheet" href="../compartido/taller.css">
+<link rel="stylesheet" href="app-inventario.css">
+<link rel="stylesheet" href="app-recepcion.css">
+<!--
+  Recibir una compra en la app (CU-04, RF-PUR-04 a 07, Sprint 8). Formas suaves (base.css, docs/04). Persona: Pedro Huamán, almacenero de Miraflores (compras.recibir): no ve costos.
+  Se toca un producto y se escanean sus IMEI o series uno tras otro; lo que no lleva serie se cuenta. El visor se toca para simular una lectura.
+  Lo que falta sigue esperándose; lo que sobra lo decide otra persona (CU-04); lo dañado no entra al stock para vender.
+  Sin internet se recibe igual y se envía después (RF-OFF-09). Los IMEI son inventados, con su dígito de control.
+-->
+<script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+</head>
+<body>
+<div class="screen screen--phone"></div>
+<nav class="proto" aria-label="Vistas del prototipo"><b>Vistas del prototipo (CU-04)</b><div id="proto-links"></div></nav>
+<script src="../compartido/admin.js"></script>
+<script src="../compartido/catalogo-datos.js"></script>
+<script src="../compartido/catalogo-dibujos.js"></script>
+<script src="../compartido/base.js"></script>
+<script src="../compartido/inventario-datos.js"></script>
+<script src="../compartido/taller.js"></script>
+<script src="../compartido/compras-datos.js"></script>
+<script src="app-recepcion.js"></script>
+</body>
+</html>
