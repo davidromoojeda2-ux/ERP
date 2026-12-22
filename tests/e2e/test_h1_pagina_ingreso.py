@@ -46,7 +46,7 @@ def revisar(pagina, nombre):
 
 
 def test_vista_aprobada(ingreso):
-    expect(ingreso).to_have_title("Inicia sesión en TechStore")
+    expect(ingreso).to_have_title("Inicia sesión en Tech Solutions")
     expect(ingreso.get_by_role("heading", level=1)).to_have_text("Inicia sesión")
     expect(ingreso.get_by_label("Usuario")).to_be_focused()
     expect(ingreso.get_by_label("Contraseña", exact=True)).to_have_attribute("autocomplete", "current-password")
@@ -125,7 +125,7 @@ def test_en_el_celular_queda_el_formulario(ingreso):
     expect(ingreso.locator(".placa")).to_be_visible()
     ingreso.set_viewport_size({"width": 412, "height": 915})
     expect(ingreso.locator(".placa")).to_be_hidden()
-    expect(ingreso.get_by_text("TechStore", exact=True).locator("visible=true")).to_have_count(1)
+    expect(ingreso.get_by_text("Tech Solutions", exact=True).locator("visible=true")).to_have_count(1)
     boton = ingreso.locator("#kc-login").bounding_box()
     assert boton["height"] >= 48 and boton["width"] > 340
     assert boton["y"] + boton["height"] < 915
