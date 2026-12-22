@@ -66,6 +66,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - Prototipo de servicio técnico en la web (CU-14 y CU-06), aprobado el 2026-12-22: tablero con un carril por estado, recibir un equipo en una sola pantalla que dice quién paga, y ficha de la orden con un solo botón, el del siguiente paso: diagnóstico con presupuesto, respuesta con firma o mensaje, proveedor, devolver sin reparar y entrega con cobro en caja. Garantías y servicio técnico comparten `compartido/taller.js` y `taller.css`. `verificar_prototipos.py` comprueba sus 26 vistas.
 - Prototipo de compras y recepción (RF-PUR-01 y 03 a 08, CU-04), aprobado el 2026-12-22: `web-compras.html` con 25 vistas y `app-recepcion.html` con 20, y sus verificaciones en `verificar_prototipos.py`.
 - Prototipo de abrir y cerrar caja (CU-10, RF-POS-02), aprobado el 2026-12-22: `pos-caja.html` con 28 vistas (contar, corregir los otros pagos, elegir cuánto queda, diferencias con motivo, firma, sacar y poner dinero, sin internet) y sus verificaciones en `verificar_prototipos.py`.
+- Requisitos de la lectura con la cámara para la Fase 2 (RF-DOC-01 a 08, CU-26, RN-43 a 45), aprobados el 2026-12-22: identificar un producto por su IMEI, serie o código, rellenar los campos de un producto nuevo y leer documentos de compra. Nada se guarda hasta que el responsable confirma.
 
 ### Cambiado
 - `mvn verify` corre también las pruebas de integración (`*IT`), que se saltaba sin avisar, en tu equipo y en GitHub. Ahora tarda unos 6 minutos.
@@ -111,6 +112,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - La puerta de duplicación (≤ 3 %, RNF-24) vuelve a correr en `mvn verify`: CPD terminaba Maven con `System.exit` justo después de su informe, sin «BUILD SUCCESS» y sin revisar el límite; ahora `cpd-report` usa `blockSystemExit` y `cpd-verification` falla si se pasa del 3 %.
 - El servidor usa Tomcat 11.0.30 en lugar de la 11.0.27 de Spring Boot 4.2.0 por la vulnerabilidad crítica CVE-2026-118028, que Trivy encontró en el CI (`tomcat.version` en `backend/pom.xml`; se quita cuando Spring Boot traiga una versión igual o más nueva).
 - La prueba CU19_E7 de `getMyAuthorization` devuelve al terminar el límite de devoluciones del Supervisor, un dato inicial que cambiaba a 2500. Antes, `AccessSchemaIT` (FR-006) fallaba cuando corría después de ella en la misma base, según el orden de las clases.
+- App: ingreso en el navegador del equipo con Keycloak e Inicio con el nombre y las sucursales, con avisos sin conexión, servicio de ingreso caído, cuenta sin acceso y sin sucursal. La sesión queda cifrada con Android Keystore y se renueva sola (H1-14).
 
 ## [0.1.0] - 2026-12-03
 ### Agregado
