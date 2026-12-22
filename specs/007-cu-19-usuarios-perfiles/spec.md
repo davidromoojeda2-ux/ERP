@@ -124,7 +124,7 @@ Quien recibe acceso a Administración, Finanzas, Personal o Auditoría, o a las 
 **Acceptance Scenarios**:
 
 1. **CU-19-E33** **Dado** que Silvia no conectó su celular, **Cuando** entra con su contraseña, **Entonces** ve «Conecta tu celular» y no llega a ningún dato hasta escanear el cuadro y escribir el código.
-2. **CU-19-E34** **Dado** que Elena ya conectó su celular, **Cuando** entra con su contraseña correcta, **Entonces** debe escribir el código; con uno incorrecto, vencido o ya usado, ve «Código incorrecto. Espera el siguiente.» y no entra.
+2. **CU-19-E34** **Dado** que Elena ya conectó su celular, **Cuando** entra con su contraseña correcta, **Entonces** debe escribir el código; con uno incorrecto, vencido (más viejo que el anterior, FR-026) o ya usado, ve «Código incorrecto. Espera el siguiente.» y no entra.
 3. **CU-19-E35** **Dado** que Jorge tiene su sesión abierta sin código, **Cuando** Elena le da Recursos humanos, **Entonces** Personal no aparece ni responde en esa sesión; aparece cuando vuelve a entrar y conecta su celular. Lo demás lo sigue usando.
 4. **CU-19-E36** **Dado** que Ana perdió su celular, **Cuando** Elena comprueba que es ella y quita el celular anterior con un motivo, **Entonces** se cierran las sesiones de Ana, los códigos viejos dejan de servir y en su próximo ingreso conecta el nuevo.
 5. **CU-19-E37** **Dado** un perfil sin celular obligatorio que usan Hugo y Patricia, **Cuando** Elena le agrega «Ver» en Finanzas, **Entonces** antes de guardar ve que ambos necesitarán un código para entrar.
@@ -247,7 +247,7 @@ Antes de decidir, Elena compara dos perfiles y mira el sistema como lo vería es
 - **FR-023**: Tras 5 intentos fallidos seguidos, la cuenta DEBE quedar bloqueada 15 minutos. Los mensajes de ingreso NO DEBEN revelar si un usuario existe. Quien tiene permiso puede desbloquearla antes.
 - **FR-024**: Son accesos delicados todas las acciones de Usuarios, Perfiles y permisos, Dispositivos, Configuración, Finanzas, Personal y remuneraciones y Auditoría, y en Marketing exportar, configurar el bot, enviar remarketing y enviar listas. Quien tiene uno DEBE entrar con contraseña y código del celular, en la web y en la app.
 - **FR-025**: Si una persona recibe un acceso delicado con la sesión abierta y sin haber entrado con código, ese acceso NO DEBE funcionar hasta que vuelva a entrar con él.
-- **FR-026**: El código DEBE tener 6 números, cambiar cada 30 segundos, servir una sola vez y venir de cualquier app de códigos común. Quitar el celular de una persona DEBE pedir que se compruebe su identidad y un motivo, y cerrar sus sesiones.
+- **FR-026**: El código DEBE tener 6 números, cambiar cada 30 segundos, servir una sola vez y venir de cualquier app de códigos común. Por si el reloj del celular está un poco atrasado o adelantado, DEBE aceptar también el código anterior y el siguiente; uno más viejo que el anterior está vencido. Quitar el celular de una persona DEBE pedir que se compruebe su identidad y un motivo, y cerrar sus sesiones.
 
 **Salvaguardas**
 

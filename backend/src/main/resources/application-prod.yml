@@ -14,4 +14,5 @@ techstore:
   audit:
     key: ${TECHSTORE_AUDIT_KEY}
   keycloak-admin:
+    url: ${TECHSTORE_KEYCLOAK_ADMIN_URL:}
     secret: ${TECHSTORE_KEYCLOAK_ADMIN_SECRET}

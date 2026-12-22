@@ -128,20 +128,32 @@ description: "Tareas de usuarios, perfiles y permisos (CU-19, Sprint 3)"
 
 ### Tests for User Story 5 ⚠️
 
-- [ ] T028 [P] [US5] Pruebas con un Keycloak real y el realm del repositorio: los casos de la tabla de research R10, el ingreso con código en la app y los 403 del cliente de servicio de R11 (`CU19_E33`, `CU19_E34`) en `test/identity/infrastructure/keycloak/RealmLoginFlowIT.java`
-- [ ] T029 [P] [US5] Pruebas de que un permiso delicado no entra al contexto sin ingreso con código, en la web y en la app, y de la excepción del primer ingreso (`CU19_E35`, FR-025, SC-007) en `test/channels/StrongLoginIT.java`
-- [ ] T030 [P] [US5] Pruebas de quitar el celular: motivo e identidad obligatorios, sesiones cerradas y código viejo sin efecto (`CU19_E36`) en `test/identity/application/RemoveUserPhoneIT.java`
+- [x] T028 [P] [US5] Pruebas con un Keycloak real y el realm del repositorio: los casos de la tabla de research R10, el ingreso con código en la app y los 403 del cliente de servicio de R11 (`CU19_E33`, `CU19_E34`) en `test/identity/infrastructure/keycloak/RealmLoginFlowIT.java`
+- [x] T029 [P] [US5] Pruebas de que un permiso delicado no entra al contexto sin ingreso con código, en la web y en la app, y de la excepción del primer ingreso (`CU19_E35`, FR-025, SC-007) en `test/channels/StrongLoginIT.java`
+- [x] T030 [P] [US5] Pruebas de quitar el celular: motivo e identidad obligatorios, sesiones cerradas y código viejo sin efecto (`CU19_E36`) en `test/identity/application/RemoveUserPhoneIT.java`
 
 ### Implementation for User Story 5
 
-- [ ] T031 [US5] Realm: flujo `techstore-ingreso`, rol y grupo `codigo-celular`, política de códigos, `amr` en los tokens, bloqueo de 15 minutos con sus eventos (R15, FR-023) y cliente `techstore-identity` con sus cuatro permisos y el alcance `kc-admin-api`, en `infra/keycloak/realm-techstore.json` e `infra/keycloak/README.md` (research R10, R11, FR-024; agente `devops-agent`)
-- [ ] T032 [US5] Puerto `identity/application/port/out/AccountProvider.java` y `identity/infrastructure/keycloak/KeycloakAccounts.java`, con 5 s de espera y 503 `IDENTITY_PROVIDER_UNAVAILABLE` (research R11)
-- [ ] T033 [US5] `identity/api/LoginFacts.java` y `RegisterLogin`: hora, código y navegador guardados en la sesión (`channels/webbff/WebSecurityContextRepository.java`) o leídos del token (`channels/mobileapi/MobileSecurityConfig.java`), y `data-model.md` `app_user.phone_connected_at` y `app_user.last_login_at` al día
-- [ ] T034 [US5] Corte de sesiones según `data-model.md` `app_user.sessions_valid_from`: `identity/api/SessionValidity.java` y `channels/security/SessionCutoffFilter.java`, en la web y en la app (research R14)
-- [ ] T035 [US5] `KeycloakSyncListener` mueve a cada persona dentro o fuera del grupo cuando crean su cuenta o cambian sus accesos, en `identity/infrastructure/event/KeycloakSyncListener.java`, con prueba de reintento si Keycloak no responde
-- [ ] T036 [US5] `removeUserPhone` en `identity/application/RemoveUserPhone.java` y `identity/infrastructure/web/UsersController.java` (FR-026); `identity/application/AccessChange.java` niega estas operaciones a quien no es Administrador hasta US6 y US7
-- [ ] T037 [US5] Páginas «Conecta tu celular» y «Escribe el código» en `infra/keycloak/themes/techstore/login/`, fieles a `web-acceso.html`, con teclado y contraste (agente `devops-agent`)
-- [ ] T038 [US5] Cuentas de ejemplo con celular conectado o por conectar en `infra/keycloak/crear-cuentas.ps1`, y prueba de navegador con códigos calculados (`CU-19-E33`, `CU-19-E34`) en `tests/e2e/test_cu19_ingreso.py`
+- [x] T031 [US5] Realm: flujo `techstore-ingreso`, rol y grupo `codigo-celular`, política de códigos, `amr` en los tokens, bloqueo de 15 minutos con sus eventos (R15, FR-023) y cliente `techstore-identity` con sus cuatro permisos y el alcance `kc-admin-api`, en `infra/keycloak/realm-techstore.json` e `infra/keycloak/README.md` (research R10, R11, FR-024; agente `devops-agent`)
+- [x] T032 [US5] Puerto `identity/application/port/out/AccountProvider.java` y `identity/infrastructure/keycloak/KeycloakAccounts.java`, con 5 s de espera y 503 `IDENTITY_PROVIDER_UNAVAILABLE` (research R11)
+- [x] T033 [US5] `identity/api/LoginFacts.java` y `RegisterLogin`: hora, código y navegador guardados en la sesión (`channels/webbff/WebSecurityContextRepository.java`) o leídos del token (`channels/mobileapi/MobileSecurityConfig.java`), y `data-model.md` `app_user.phone_connected_at` y `app_user.last_login_at` al día
+- [x] T034 [US5] Corte de sesiones según `data-model.md` `app_user.sessions_valid_from`: `identity/api/SessionValidity.java` y `channels/security/SessionCutoffFilter.java`, en la web y en la app (research R14)
+- [x] T035 [US5] `KeycloakSyncListener` mueve a cada persona dentro o fuera del grupo cuando crean su cuenta o cambian sus accesos, en `identity/infrastructure/event/KeycloakSyncListener.java`, con prueba de reintento si Keycloak no responde
+- [x] T036 [US5] `removeUserPhone` en `identity/application/RemoveUserPhone.java` y `identity/infrastructure/web/UsersController.java` (FR-026); `identity/application/AccessChange.java` niega estas operaciones a quien no es Administrador hasta US6 y US7
+- [x] T037 [US5] Páginas «Conecta tu celular» y «Escribe el código» en `infra/keycloak/themes/techstore/login/`, fieles a `web-acceso.html`, con teclado y contraste (agente `devops-agent`)
+- [x] T038 [US5] Cuentas de ejemplo con celular conectado o por conectar en `infra/keycloak/crear-cuentas.ps1`, y prueba de navegador con códigos calculados (`CU-19-E33`, `CU-19-E34`) en `tests/e2e/test_cu19_ingreso.py`
+
+**Ajustes al construir** (2026-12-18):
+- T031: el realm trae una sola cuenta, la de servicio de `techstore-identity`, sin contraseña. Las personas y los secretos los sigue poniendo `crear-cuentas.ps1` (FR-014 de la spec 005).
+- T033: un ingreso sin código pregunta siempre a Keycloak, aunque haya una fecha guardada: puede ser de un celular que ya no está. Un token sin `auth_time` nunca cuenta como primer enlace y, si hubo un corte de sesiones, no entra.
+- T033: el ingreso solo cuenta como hecho con código si Keycloak confirma un celular conectado, y solo uno. Si hay otro, se quita y todos vuelven a entrar (revisión de seguridad, R10).
+- T035: cada cuenta se sincroniza por separado; si una falla, las demás siguen y el evento queda pendiente. El listener no abre transacción (R11). Una cuenta que ya no existe en Keycloak no deja el evento pendiente.
+- T036: en Keycloak se cierran las sesiones antes de quitar el celular, para que repetir tras un fallo siempre termine el trabajo.
+- T036: la respuesta dice `PHONE_PENDING` si la persona tiene accesos delicados, y el registro guarda el equipo de quien lo hizo (FR-037).
+- T037: la página para conectar también muestra la clave escrita, para quien no puede escanear el cuadro. «No pedirlo en este equipo por 7 días», del prototipo, queda fuera: la especificación no lo pide.
+- T038: `elena` (celular conectado) y `beatriz` (por conectar) son Administradoras ficticias solo en local, en `db/seed/local`. No van en la semilla de staging: allí la primera la crea el comando de R18.
+- **Antes de dar accesos delicados a la app:** Keycloak recuerda 12 horas a quien entró en un navegador y `/mobile` todavía no exige escribir la contraseña en ese momento, como sí hace la web (`RecentLoginValidator`). Hoy la app no tiene ningún acceso delicado.
+- T038: E33 se prueba con Beatriz y no con Silvia, porque Contador todavía no tiene ningún módulo delicado construido.
 
 **Checkpoint**: Administración ya se puede abrir con seguridad.
 

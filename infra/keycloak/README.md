@@ -33,6 +33,14 @@ Si creaste las cuentas antes de H1-17, usa `-Recrear` una vez para que aparezca.
 | `rocio` | Sin sucursal |
 | `pedro` | Cuenta desactivada: no entra |
 | `solo-keycloak` | Entra, pero no está en el ERP |
+| `elena` | Administradora con su celular conectado: pide el código |
+| `beatriz` | Administradora que conecta su celular al entrar |
+
+`elena` y `beatriz` solo están en el ERP local. Para entrar como `elena`, agrega a tu app de códigos la clave que muestra este comando:
+
+```powershell
+powershell -NoProfile -File infra/keycloak/crear-cuentas.ps1 -VerClaveCelular
+```
 
 Las contraseñas y el secreto de la web se generan en `infra/keycloak/.env`, dentro de la carpeta principal del proyecto. No los copies ni los subas a git.
 
@@ -40,5 +48,10 @@ Las contraseñas y el secreto de la web se generan en `infra/keycloak/.env`, den
 |---|---|---|
 | `techstore-web` | Confidencial, con PKCE | `http://localhost:4200/login/oauth2/code/keycloak` |
 | `techstore-app` | Público, con PKCE | `com.techstore.app:/oauth2redirect` |
+| `techstore-identity` | Servicio (`client_credentials`, permisos `manage-users`, `view-users`, `query-groups`, `view-events` y alcance `kc-admin-api`) | — |
 
-Todo cliente nuevo declara `optionalClientScopes: []`: si no, Keycloak le permite pedir sesiones sin vencimiento (`offline_access`). Solo `techstore-app` recibe el destinatario `techstore-mobile-api` (ADR-004, control 1). Cinco contraseñas equivocadas bloquean la cuenta un minuto, o más si siguen los intentos.
+Todo cliente nuevo declara `optionalClientScopes: []`: si no, Keycloak le permite pedir sesiones sin vencimiento (`offline_access`). Solo `techstore-app` recibe el destinatario `techstore-mobile-api` (ADR-004, control 1), y solo `techstore-identity` recibe `kc-admin-api` (`TECHSTORE_KEYCLOAK_ADMIN_SECRET` en `infra/compose/.env`).
+
+## Código del celular y bloqueo
+
+El flujo `techstore-ingreso` pide contraseña y, si la cuenta pertenece al grupo `codigo-celular` (accesos delicados, FR-024) o ya tiene un celular conectado, exige un código TOTP de 6 dígitos que cambia cada 30 segundos y sirve una sola vez; el token informa el método en `amr`. Cinco intentos fallidos seguidos, de contraseña o código, bloquean la cuenta 15 minutos y registran `USER_DISABLED_BY_TEMPORARY_LOCKOUT` durante un día.

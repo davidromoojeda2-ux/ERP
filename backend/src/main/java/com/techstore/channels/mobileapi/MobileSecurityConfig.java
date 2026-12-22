@@ -8,12 +8,18 @@ import com.nimbusds.jose.jwk.source.RateLimitReachedException;
 import com.nimbusds.jose.proc.SecurityContext;
 import com.nimbusds.jose.util.DefaultResourceRetriever;
 import com.techstore.channels.security.ErrorCodes;
+import com.techstore.channels.security.SessionCutoffFilter;
+import com.techstore.identity.api.LoginFacts;
+import com.techstore.identity.api.RegisterLogin;
+import com.techstore.identity.api.SessionValidity;
 import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URL;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -22,7 +28,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtAudienceValidator;
 import org.springframework.security.oauth2.jwt.JwtClaimNames;
 import org.springframework.security.oauth2.jwt.JwtClaimValidator;
@@ -31,6 +40,7 @@ import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
 
 /** Cadena de la app (ADR-004): solo acepta el token de Keycloak para la app, sin sesión ni cookies. */
 @Configuration(proxyBeanMethods = false)
@@ -51,12 +61,15 @@ class MobileSecurityConfig {
 
     @Bean
     @Order(20)
-    SecurityFilterChain mobile(HttpSecurity http, JwtDecoder appTokens) {
+    SecurityFilterChain mobile(
+            HttpSecurity http, JwtDecoder appTokens, RegisterLogin registerLogin, SessionValidity sessionValidity) {
         return http.securityMatcher("/mobile/**")
                 .authorizeHttpRequests(requests -> requests.anyRequest().authenticated())
-                // Del token solo se toma el sub: los roles y scopes de Keycloak no dan permisos (ADR-014)
+                // Del token solo se toma el sub, auth_time y amr: los roles y scopes de Keycloak no dan permisos
+                // (ADR-014)
                 .oauth2ResourceServer(app -> app.jwt(token -> token.decoder(appTokens)
-                                .jwtAuthenticationConverter(jwt -> new JwtAuthenticationToken(jwt, List.of())))
+                                .jwtAuthenticationConverter(
+                                        jwt -> toAuthentication(jwt, registerLogin, sessionValidity)))
                         .authenticationEntryPoint((request, response, failure) ->
                                 ErrorCodes.send(request, response, HttpStatus.UNAUTHORIZED, "UNAUTHENTICATED")))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -64,7 +77,24 @@ class MobileSecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .logout(AbstractHttpConfigurer::disable)
                 .requestCache(AbstractHttpConfigurer::disable)
+                .addFilterBefore(new SessionCutoffFilter(sessionValidity), AuthorizationFilter.class)
                 .build();
+    }
+
+    private static JwtAuthenticationToken toAuthentication(
+            Jwt jwt, RegisterLogin registerLogin, SessionValidity sessionValidity) {
+        UUID sub = UUID.fromString(Objects.requireNonNull(jwt.getSubject()));
+        // Sin auth_time no se usa la hora del token: al renovarlo parecería un ingreso nuevo
+        Instant authTime = jwt.getClaimAsInstant("auth_time");
+        List<String> amr = jwt.getClaimAsStringList("amr");
+        boolean otpInToken = amr != null && amr.contains("otp");
+        // Un token anterior al corte no se registra ni consulta a Keycloak: SessionCutoffFilter responde 401 (R10, R14)
+        boolean strong = sessionValidity.isValid(sub, authTime)
+                && registerLogin.register(new LoginFacts(sub, authTime, otpInToken, false));
+        List<GrantedAuthority> authorities = strong ? List.of(new SimpleGrantedAuthority("AUTH_STRONG")) : List.of();
+        JwtAuthenticationToken login = new JwtAuthenticationToken(jwt, authorities);
+        login.setDetails("App");
+        return login;
     }
 
     @Bean

@@ -74,22 +74,23 @@ Reglas de dominio puras, sin Spring, en `identity/domain/policy`; las usan los c
   |---|---|
   | Sin el grupo y sin celular | Entra solo con contraseña |
   | Con el grupo y sin celular | Obliga a conectarlo antes de entrar (E33) |
-  | Código incorrecto o ya usado | Se rechaza (E34) |
+  | Código incorrecto, vencido o ya usado | Se rechaza (E34). El anterior y el siguiente también sirven (`otpPolicyLookAheadWindow: 1`, FR-026), por si el reloj del celular está atrasado o adelantado; uno más viejo está vencido |
   | Sale del grupo con el celular conectado | Se lo sigue pidiendo (caso límite) |
   | Se borra su celular | El código viejo deja de servir (E36) |
-- **Cómo sabe el servidor que hubo código:** el token trae `amr` con `otp`. La excepción es la primera vez: al conectar el celular, `amr` trae solo `pwd`. Keycloak fija `auth_time` al terminar ese paso, así que el ingreso también es fuerte si la credencial del celular se creó antes de `auth_time` y dentro de los 30 minutos que dura un ingreso. Se pregunta a Keycloak una sola vez, al entrar, y la fecha queda en `app_user.phone_connected_at`. En la web el resultado va en la sesión; en la app se compara esa fecha con el `auth_time` del token, sin otra llamada.
+- **Cómo sabe el servidor que hubo código:** el token trae `amr` con `otp`. La excepción es la primera vez: al conectar el celular, `amr` trae solo `pwd`. Keycloak fija `auth_time` al terminar ese paso, así que el ingreso también es fuerte si la credencial del celular se creó antes de `auth_time` y dentro de los 30 minutos que dura un ingreso. Se pregunta a Keycloak una sola vez, al entrar, y la fecha queda en `app_user.phone_connected_at`. En la web el resultado va en la sesión; en la app se compara esa fecha con el `auth_time` del token, sin otra llamada. Con o sin código, el ingreso solo es fuerte si Keycloak confirma un celular conectado: pudo escribir el código justo antes de que se lo quitaran.
+- **Un solo celular por persona:** si Keycloak guarda más de uno, se queda el primero y se cierran todas las sesiones. El otro lo pudo conectar alguien que solo sabe la contraseña, con una página que dejó abierta antes.
 - **Si el grupo llega tarde:** la persona entra sin código y sus accesos delicados no funcionan (R3). El error nunca abre un acceso (SC-007).
 - **Alternativa:** pedir el código dos veces en el primer ingreso; confunde sin aportar seguridad.
 
 ## R11. El servidor administra cuentas en Keycloak
 - **Decisión:** cliente de servicio `techstore-identity`, detrás del puerto `AccountProvider`. Roles: `manage-users`, `view-users`, `query-groups` y `view-events`. Keycloak 26.8 exige además el alcance `kc-admin-api` con el destinatario de la API de administración (`oidc-admin-api-audience-mapper`); sin ambos responde 401.
 - **Comprobado:** crea, desactiva, cambia contraseña, quita el celular, lee y cierra sesiones, y desbloquea. Recibe 403 si intenta cambiar el realm, los clientes o darse más permisos.
-- **Riesgo:** quien tenga su clave puede cambiar cualquier contraseña. Va solo en variables de entorno, la API de administración no se publica a internet y `security-reviewer` revisa la historia.
+- **Riesgo:** quien tenga su clave puede cambiar cualquier contraseña. Va solo en variables de entorno, la API de administración no se publica a internet (el servidor la llama por `TECHSTORE_KEYCLOAK_ADMIN_URL`, la dirección interna) y `security-reviewer` revisa la historia.
 - **Orden de cada operación:**
   | Operación | Primero | Después |
   |---|---|---|
   | Dar de baja, cerrar sesiones, cambiar perfiles | PostgreSQL: rige ya en el ERP | Keycloak, por evento y con reintento |
-  | Dar contraseña, quitar celular, desbloquear | Keycloak: si falla, no cambió nada | PostgreSQL, con su evento |
+  | Dar contraseña, quitar celular, desbloquear | Keycloak: si falla, no cambió nada | PostgreSQL, con su evento. Al quitar el celular, el corte de sesiones del ERP se escribe también justo después de cerrarlas en Keycloak y antes de borrar el celular: si después falla la base, repetir daría 409 y las sesiones web seguirían abiertas |
   | Corregir correo | Keycloak | PostgreSQL |
 - Ninguna llamada ocurre con una transacción abierta. Si Keycloak no responde en 5 s: 503 `IDENTITY_PROVIDER_UNAVAILABLE` y la pantalla dice que se intente otra vez.
 

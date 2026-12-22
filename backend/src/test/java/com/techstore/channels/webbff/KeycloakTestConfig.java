@@ -28,6 +28,7 @@ public class KeycloakTestConfig {
     public static final KeyPair SIGNING_KEY = rsaKey();
 
     private static final String SECRET = UUID.randomUUID().toString();
+    private static final String ADMIN_SECRET = UUID.randomUUID().toString();
 
     @Bean
     GenericContainer<?> keycloakContainer() {
@@ -46,6 +47,7 @@ public class KeycloakTestConfig {
                     "techstore.web.issuer",
                     () -> "http://localhost:" + keycloakContainer.getMappedPort(8080) + "/realms/techstore");
             properties.add("techstore.web.client-secret", () -> SECRET);
+            properties.add("techstore.keycloak-admin.secret", () -> ADMIN_SECRET);
         };
     }
 
@@ -53,11 +55,14 @@ public class KeycloakTestConfig {
         ObjectNode realm = (ObjectNode) JsonMapper.shared()
                 .readTree(Path.of("../infra/keycloak/realm-techstore.json").toFile());
         realm.get("clients").forEach(client -> {
-            if (client.get("clientId").asString().equals("techstore-web")) {
+            String clientId = client.get("clientId").asString();
+            if ("techstore-web".equals(clientId)) {
                 ((ObjectNode) client).put("secret", SECRET);
+            } else if ("techstore-identity".equals(clientId)) {
+                ((ObjectNode) client).put("secret", ADMIN_SECRET);
             }
         });
-        ArrayNode users = realm.putArray("users");
+        ArrayNode users = realm.withArrayProperty("users");
         addUser(users, "ana", H1Data.ANA, true);
         addUser(users, "pedro", H1Data.PEDRO, false);
         ObjectNode key = ((ObjectNode) realm.get("components"))

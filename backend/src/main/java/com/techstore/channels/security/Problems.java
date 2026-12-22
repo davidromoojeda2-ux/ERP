@@ -89,6 +89,7 @@ final class Problems {
             case "SESSION_EXPIRED" -> "Tu sesión venció";
             case "CSRF_INVALID" -> "No se pudo validar la solicitud";
             case "VALIDATION_FAILED" -> "Revisa los datos";
+            case "IDENTITY_PROVIDER_UNAVAILABLE" -> "El servicio de ingreso no responde";
             default ->
                 switch (status.value()) {
                     case 401 -> "Debes ingresar";
