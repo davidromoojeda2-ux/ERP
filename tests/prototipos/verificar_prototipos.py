@@ -118,6 +118,14 @@ CAJA_POS = [
     "cerrar-pin-mal", "cerrar-listo", "sin-internet", "sin-internet-listo", "quedo-abierta",
 ]
 PANTALLAS.update({f"pos-caja.html?vista={v}": (1280, 800) for v in CAJA_POS})
+# pos-devolucion.html (RF-POS-09 y 10): devolver el dinero, cambiar por otro producto y anular
+DEVOLUCION_POS = [
+    "buscar", "buscar-dni", "buscar-nada", "venta", "imei", "imei-otro", "elegido", "falta", "dinero", "cantidad", "dos-productos",
+    "sin-efectivo", "por-transferencia", "firma", "firma-mal", "firma-gerente", "tarjeta", "tarjeta-no-paso", "yape", "listo", "listo-tarjeta",
+    "cambiar", "cambiar-buscar", "cambiar-igual", "cambiar-paga", "cambiar-falta", "cambiar-devuelve", "cambiar-vendedor", "cambiar-listo",
+    "anular", "anular-falta", "anular-sin-efectivo", "anular-listo", "ya-devuelto", "fuera-de-plazo", "otra-tienda", "ya-anulada", "sin-internet",
+]
+PANTALLAS.update({f"pos-devolucion.html?vista={v}": (1280, 800) for v in DEVOLUCION_POS})
 PERSONAL = [
     "colaboradores", "solo-comision", "cambio-programado", "sin-sueldo", "no-puede-vender",
     "ya-no-trabaja", "una-tienda", "recursos-humanos", "gerente", "historial",
@@ -705,6 +713,139 @@ def verificar_caja(page, fallas):
         espera("El sábado no quedó dinero" in texto(), "al abrir sin dinero no pide contarlo")
     elif vista == "sin-internet-listo":
         espera("Se confirma solo cuando vuelva internet." in texto(), "no dice que el cierre es provisional (CU-10)")
+    else:
+        return
+    page.goto(url)
+
+
+def verificar_devolucion(page, fallas):
+    """RF-POS-09 y 10, RF-SEC-05, RN-07: solo vuelve lo de esa venta, el dinero vuelve por donde entró y firma quien alcanza el límite."""
+    if "pos-devolucion.html" not in page.url:
+        return
+    url, vista = page.url, page.locator(".screen").get_attribute("data-vista")
+
+    def espera(condicion, mensaje):
+        if not condicion:
+            fallas.append(f"devolución: {mensaje}")
+
+    def texto(sel=".esc2"):
+        return page.locator(sel).inner_text().replace("\u00a0", " ")
+
+    def rojos():
+        return [x.replace("\u00a0", " ") for x in page.locator(".falta:visible").all_inner_texts()]
+
+    def acc(a):
+        page.click(f"[data-acc='{a}']")
+
+    def chip(t, donde=".chips"):
+        page.click(f"{donde} label:has-text('{t}')")
+
+    def pin(n="123456"):
+        page.keyboard.type(n)
+
+    espera(page.locator(".cuerpo .btn--pri:visible").count() <= 1, "hay más de un botón principal")
+    espera(page.locator("button:disabled:visible:not([data-linea]):not([data-cuantos])").count() == 0, "hay un botón apagado")
+    if vista == "buscar":
+        page.fill("#q", "46630917")
+        espera(page.locator("[data-venta]").count() == 1 and "MacBook" in texto(".ventas"), "no busca por DNI")
+        page.fill("#q", "")
+        # de principio a fin: escanear la boleta, el equipo, responder y firmar
+        acc("escanea")
+        page.click("[data-linea='0']")
+        espera("Escanea su IMEI" in texto(), "deja devolver un celular sin leer su IMEI")
+        acc("lee-serie")
+        chip("Abierto")
+        chip("Cambió de idea")
+        page.click("[data-da='dinero']")
+        espera("A su tarjeta" in texto(".vuelve") and "S/ 3 599.00" in texto(".vuelve"), "el dinero no vuelve por donde entró")
+        acc("seguir")
+        espera("Patricia" in texto(".dialog h2"), "no firma quien alcanza el límite")
+        pin()
+        espera("Devuelve S/ 3 599.00 a su tarjeta" in texto(), "no pide devolver en la máquina de tarjetas")
+        acc("hecho")
+        espera("Nota de crédito" in texto() and "A revisar" in texto(), "al terminar no hay nota de crédito ni destino")
+    elif vista == "venta":
+        page.click("[data-linea='1']")
+        espera("Devolver S/ 89.00" in texto(".sigue"), "la funda no se marca con un toque")
+        page.click("[data-linea='1']")
+        espera("¿Qué devuelve?" in texto(), "no se desmarca al tocar otra vez")
+        acc("anular")
+        espera("los 2 productos" in texto(".dialog"), "anular no avisa que tengas los productos")
+        acc("cerrar-dlg")
+        espera("¿Qué devuelve?" in texto(), "cancelar no vuelve a la venta")
+    elif vista == "imei-otro":
+        espera("4411" in texto(), "no dice en qué termina el IMEI correcto")
+    elif vista == "falta":
+        espera(rojos() == ["Elige cómo llegó.", "Elige un motivo.", "Elige qué le das."], f"sin responder avisa {rojos()}")
+        chip("Cerrado")
+        espera(rojos() == ["Elige un motivo.", "Elige qué le das."], "el rojo no se quita al responder")
+        page.click("[data-da='cambio']")
+        acc("seguir")
+        espera(rojos() == ["Elige un motivo."], "sigue sin motivo")
+    elif vista == "cantidad":
+        page.click("[data-cuantos='1']")
+        espera("Devolver S/ 78.00" in texto(".sigue"), "el monto no cambia con la cantidad")
+        espera(page.locator("[data-cuantos='1']").is_disabled(), "deja devolver más de lo comprado")
+    elif vista == "dos-productos":
+        espera("Va al taller" in texto() and "Vuelve a la venta" in texto(), "lo dañado y lo cerrado van al mismo lugar")
+    elif vista == "sin-efectivo":
+        espera(rojos() == ["En la caja solo hay S/ 412.00."], "no avisa que falta efectivo")
+        acc("seguir")
+        espera(page.locator(".dialog").count() == 0, "deja devolver sin efectivo")
+        acc("transferir")
+        espera(rojos() == [] and "Por transferencia" in texto(".vuelve"), "no cambia a transferencia")
+    elif vista == "firma":
+        pin("000000")
+        espera("Quedan 4 intentos" in texto(".dialog"), "no avisa el PIN incorrecto")
+        pin()
+        espera("Devolución lista" in texto() and "S/ 99.00" in texto(".entrega"), "el efectivo no se entrega al firmar")
+    elif vista == "firma-gerente":
+        espera("Raúl" in texto(".dialog h2"), "firma alguien a quien no le alcanza su límite")
+    elif vista == "tarjeta-no-paso":
+        acc("otro-medio")
+        espera("Transfiere S/ 3 599.00" in texto(), "no pasa a transferencia")
+        acc("no-paso")
+        espera(page.locator(".dialog [data-acc='otro-medio']").count() == 0, "ofrece efectivo que no hay")
+    elif vista == "cambiar":
+        acc("igual")
+        espera("Escanea su serie" in texto(), "deja llevar un equipo sin leer su serie")
+        acc("lee-nuevo")
+        espera("No paga nada" in texto(), "uno igual no sale sin costo")
+        acc("quitar-nuevo")
+        acc("buscar-nuevo")
+        page.click("[data-nuevo='nano']")
+        espera("S/ 90.00" in texto(".saldo") and "Por Yape o Plin" in texto(".saldo"), "no dice cuánto se devuelve")
+    elif vista == "cambiar-falta":
+        espera(rojos() == ["Elige cómo paga."], "cambia sin saber cómo paga")
+        chip("Efectivo")
+        acc("cambiar")
+        page.click("[data-quien='Diego Ramos']")
+        pin()
+        espera("Patricia" in texto(".dialog h2") and "Monitor LG" in texto(".dialog"), "tras el vendedor no firma quien autoriza (RF-SEC-13)")
+        pin()
+        espera("Cambio listo" in texto() and "S/ 360.00" in texto(".entrega"), "no dice cuánto recibir")
+        espera("08/03/2028" in texto(), "no dice la garantía del producto nuevo (RN-03)")
+    elif vista == "anular-falta":
+        espera(rojos() == ["Elige un motivo."] and page.locator(".dialog .falta:visible").count() == 1, "anula sin motivo o no lo dice en la ventana")
+        espera(page.locator("[data-linea][aria-pressed='true']").count() == 0 and "¿Qué devuelve?" in texto(), "al anular se marca la venta de atrás")
+        chip("Salió dos veces")
+        acc("anulada")
+        espera("anular la venta" in texto(".dialog"), "la firma no dice que se anula")
+        pin()
+        acc("hecho")
+        espera("Venta anulada" in texto() and "Nota de crédito" in texto(), "la anulación no genera nota de crédito (RN-07)")
+    elif vista == "anular-sin-efectivo":
+        acc("anulada")
+        espera(rojos() == ["En la caja solo hay S/ 412.00."], "anula sin tener el efectivo")
+        acc("transferir")
+        acc("anulada")
+        espera("por transferencia" in texto(".dialog"), "la firma no dice cómo vuelve el dinero")
+    elif vista == "ya-devuelto":
+        espera(page.locator("[data-linea='1']").is_disabled() and page.locator("[data-acc='anular']").count() == 0, "deja devolver dos veces")
+    elif vista in ("fuera-de-plazo", "otra-tienda", "ya-anulada"):
+        espera(page.locator("[data-linea]:not(:disabled)").count() == 0, "deja devolver una venta que no se puede")
+    elif vista == "sin-internet":
+        espera(page.locator("[data-acc='escanea']").count() == 0, "deja devolver sin internet (RF-OFF-08)")
     else:
         return
     page.goto(url)
@@ -2148,6 +2289,7 @@ def main() -> int:
             verificar_servicio_web(page, fallas)
             verificar_compras(page, fallas)
             verificar_caja(page, fallas)
+            verificar_devolucion(page, fallas)
             verificar_personal(page, fallas)
             verificar_inventario(page, fallas)
             verificar_comision(page, fallas)

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<title>POS, Devoluciones, cambios y anulaciones (v2)</title>
+<link rel="stylesheet" href="../compartido/styles.css">
+<link rel="stylesheet" href="../compartido/admin.css">
+<link rel="stylesheet" href="../compartido/catalogo.css">
+<link rel="stylesheet" href="../compartido/base.css">
+<link rel="stylesheet" href="../compartido/taller.css">
+<link rel="stylesheet" href="pos-venta.css">
+<link rel="stylesheet" href="pos-caja.css">
+<link rel="stylesheet" href="pos-devolucion.css">
+<!--
+  Devolver, cambiar y anular en la tablet de la caja (RF-POS-09, RF-POS-10, RF-SEC-05, Sprint 10). Formas suaves (base.css, docs/04) y las piezas de pos-venta y pos-caja.
+  Se escanea la boleta, se marca lo que vuelve y se responde todo en una pantalla: por qué, cómo llegó y qué se le da al cliente.
+  Un celular o un equipo con serie solo se marca si su IMEI o su serie es el de esa venta. Según cómo llegó, vuelve a la venta, se revisa o va al taller.
+  El dinero vuelve por donde entró; si no alcanza el efectivo, por transferencia. Sale una nota de crédito y la boleta nunca se borra (RN-07).
+  En un cambio, quien atendió pone su PIN, como en toda venta (RF-SEC-13). Siempre firma alguien a quien le alcanza su límite de devolución o de anulación (CU-19).
+  Supuestos por confirmar con el negocio: se devuelve hasta 7 días después, se anula solo el mismo día y se devuelve en la tienda donde se compró.
+  Sin internet no se devuelve ni se anula (RF-OFF-08). Los datos son inventados.
+-->
+<script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+</head>
+<body>
+<div class="screen screen--tablet"></div>
+<nav class="proto" aria-label="Vistas del prototipo"><b>Para probar: toca el dibujo del lector para simular una lectura. Cualquier PIN de 6 números funciona, menos 000000.</b><div id="proto-links"></div></nav>
+<script src="../compartido/admin.js"></script>
+<script src="../compartido/catalogo-datos.js"></script>
+<script src="../compartido/catalogo-dibujos.js"></script>
+<script src="../compartido/base.js"></script>
+<script src="../compartido/taller.js"></script>
+<script src="pos-dibujos.js"></script>
+<script src="pos-devolucion.js"></script>
+</body>
+</html>
