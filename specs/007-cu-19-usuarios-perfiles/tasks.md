@@ -167,25 +167,34 @@ description: "Tareas de usuarios, perfiles y permisos (CU-19, Sprint 3)"
 
 ### Tests for User Story 3 ⚠️
 
-- [ ] T039 [P] [US3] Pruebas de crear: datos válidos, usuario repetido aunque esté de baja, reintento sin duplicar y cada corte entre Keycloak y PostgreSQL (`CU19_E18`, `CU19_E21`, `CU19_E22`) en `test/identity/application/CreateUserIT.java`
-- [ ] T040 [P] [US3] Pruebas de la contraseña temporal: obliga a crear una propia, rechaza las reglas de FR-022, vence a las 24 horas y no aparece en registros, en `platform.event_publication` ni en `audit.audit_entry` (`CU19_E19`, `CU19_E20`) en `test/identity/application/TemporaryPasswordIT.java`
-- [ ] T041 [P] [US3] Pruebas de asignar: vista previa, varios perfiles y sucursales, quitar, perfil inactivo, dato corregido y versión (`CU19_E23`, `CU19_E24`, `CU19_E25`) en `test/identity/application/UserProfilesIT.java`
-- [ ] T042 [P] [US3] Pruebas de la lista: búsqueda, filtro, orden por atención y Keycloak caído (`CU19_E26`) en `test/identity/application/ListUsersIT.java`
-- [ ] T043 [P] [US3] Pruebas de contrato de las operaciones de usuarios en `test/identity/infrastructure/web/UsersContractTest.java`
+- [x] T039 [P] [US3] Pruebas de crear: datos válidos, usuario repetido aunque esté de baja, reintento sin duplicar y cada corte entre Keycloak y PostgreSQL (`CU19_E18`, `CU19_E21`, `CU19_E22`) en `test/identity/application/CreateUserIT.java`
+- [x] T040 [P] [US3] Pruebas de la contraseña temporal: obliga a crear una propia, rechaza las reglas de FR-022, vence a las 24 horas y no aparece en registros, en `platform.event_publication` ni en `audit.audit_entry` (`CU19_E19`, `CU19_E20`) en `test/identity/application/TemporaryPasswordIT.java`
+- [x] T041 [P] [US3] Pruebas de asignar: vista previa, varios perfiles y sucursales, quitar, perfil inactivo, dato corregido y versión (`CU19_E23`, `CU19_E24`, `CU19_E25`) en `test/identity/application/UserProfilesIT.java`
+- [x] T042 [P] [US3] Pruebas de la lista: búsqueda, filtro, orden por atención y Keycloak caído (`CU19_E26`) en `test/identity/application/ListUsersIT.java`
+- [x] T043 [P] [US3] Pruebas de contrato de las operaciones de usuarios en `test/identity/infrastructure/web/UsersContractTest.java`
 
 ### Implementation for User Story 3
 
-- [ ] T044 [US3] Dominio de `UserAccount`, `Username`, `Assignment` y `TemporaryPassword` en `identity/domain/user/` según `data-model.md` `app_user.username`, `app_user.display_name`, `app_user.email`, `user_profile.branch_id` y `temporary_password.expires_at`, con el generador de R13
-- [ ] T045 [US3] `AccessLock` (R6): un cambio de accesos a la vez y contexto releído, en `identity/application/port/out/AccessLock.java` y dentro de `identity/application/AccessChange.java`. La lectura única de `RequestAccess` ya pasó al comprobar el permiso: tras el bloqueo hace falta otra, por JDBC, con su prueba de dos cambios a la vez
-- [ ] T046 [US3] `createUser` con el orden de research R12 (FR-015, FR-021) en `identity/application/CreateUser.java`, y el trabajo que vence contraseñas en `identity/infrastructure/scheduling/ExpireTemporaryPasswordsJob.java`
-- [ ] T047 [US3] `previewUserProfiles`, `replaceUserProfiles` y `updateUserData` en `identity/application/`, con motivo, `If-Match` y evento (FR-016, FR-017, FR-036)
-- [ ] T048 [US3] `listUsers` y `getUser` (estado con bloqueo, módulos, último ingreso; FR-019) en `identity/application/ListUsers.java` e `identity/application/GetUser.java`; `listProfiles` en `identity/application/ListProfiles.java`
-- [ ] T049 [US3] Comandos `--techstore.admin=crear` y `recuperar` en `identity/infrastructure/cli/AdminAccountCommand.java`, con su prueba en `test/identity/infrastructure/cli/AdminAccountCommandIT.java` y el procedimiento en `docs/operacion/recuperar-administrador.md` (research R18)
-- [ ] T050 [P] [US3] Página «Crea tu contraseña» en `infra/keycloak/themes/techstore/login/`, con las reglas que faltan a la vista (FR-021, FR-022)
+- [x] T044 [US3] Dominio de `UserAccount`, `Username`, `Assignment` y `TemporaryPassword` en `identity/domain/user/` según `data-model.md` `app_user.username`, `app_user.display_name`, `app_user.email`, `user_profile.branch_id` y `temporary_password.expires_at`, con el generador de R13
+- [x] T045 [US3] `AccessLock` (R6): un cambio de accesos a la vez y contexto releído, en `identity/application/port/out/AccessLock.java` y dentro de `identity/application/AccessChange.java`. La lectura única de `RequestAccess` ya pasó al comprobar el permiso: tras el bloqueo hace falta otra, por JDBC, con su prueba de dos cambios a la vez
+- [x] T046 [US3] `createUser` con el orden de research R12 (FR-015, FR-021) en `identity/application/CreateUser.java`, y el trabajo que vence contraseñas en `identity/infrastructure/scheduling/ExpireTemporaryPasswordsJob.java`
+- [x] T047 [US3] `previewUserProfiles`, `replaceUserProfiles` y `updateUserData` en `identity/application/`, con motivo, `If-Match` y evento (FR-016, FR-017, FR-036)
+- [x] T048 [US3] `listUsers` y `getUser` (estado con bloqueo, módulos, último ingreso; FR-019) en `identity/application/ListUsers.java` e `identity/application/GetUser.java`; `listProfiles` en `identity/application/ListProfiles.java`
+- [x] T049 [US3] Comandos `--techstore.admin=crear` y `recuperar` en `identity/infrastructure/startup/AdminAccountCommand.java`, con su prueba en `test/identity/infrastructure/startup/AdminAccountCommandIT.java` y el procedimiento en `docs/operacion/recuperar-administrador.md` (research R18)
+- [x] T050 [P] [US3] Página «Crea tu contraseña» en `infra/keycloak/themes/techstore/login/`, con las reglas que faltan a la vista (FR-021, FR-022)
 - [ ] T051 [P] [US3] Componentes `page-header`, `filter-bar`, `data-table`, `paginator`, `side-panel`, `form-field`, `dialog` (Angular CDK), `badge`, `switch`, `secret-box` y `action-button` en `web/libs/ui/`, con Storybook, pruebas y teclado (SC-008)
 - [ ] T052 [US3] Pantalla Usuarios: lista, ficha, crear, contraseña visible una vez, cambiar perfiles y corregir datos en `web/app/usuarios/` (skill `pantalla-crud`), con pruebas de cada error en su campo (FR-039)
 - [ ] T053 [US3] Prueba de navegador de crear a Rocío, su primer ingreso y sus perfiles (`CU-19-E18` a `CU-19-E26`, `CU-19-E35`) en `tests/e2e/test_cu19_usuarios.py`
 
+**Ajustes al construir** (2026-12-22):
+- T039 a T043: las pruebas se escribieron junto con el código y no antes. Para comprobar que la de dos cambios a la vez (R6) sirve, se quitó la segunda lectura de `AccessChange`: la prueba falló y se devolvió el código.
+- T045: el turno es `pg_advisory_xact_lock(190001)` en `JdbcAccessLock`, para todo cambio de accesos. `PhoneRemovalWriter` también lo usa ahora.
+- T046: la contraseña temporal vence en Keycloak: si la persona todavía no creó la suya, se borra su credencial. Si Keycloak no responde, la fila queda y se reintenta al minuto siguiente.
+- T046: los pasos de R12 están en `AccountCreation`, que comparten la pantalla y el comando de R18. La cuenta de Keycloak lleva el atributo `erp_key`, solo para la cuenta de servicio, y un reintento adopta la que tenga la misma clave.
+- T048: la lista y la ficha están juntas en `ViewUsers.java`, porque comparten la visibilidad por sucursal y el recorte de FR-034. `allowedActions` solo trae lo que ya existe: `EDIT_DATA`, `ASSIGN` y `REMOVE_PHONE`. El resto llega con US6. La ficha todavía no trae `lock`, `sessions` ni `delegation`: llegan con US6 y US7.
+- T049: el comando va en `identity/infrastructure/startup/`, porque corre al arrancar y esa capa ya solo puede usar puertos de entrada. Para no abrir puertos arranca con `server.port=-1`: sin la web, las cadenas de seguridad no se pueden armar.
+- T050: el Keycloak de las pruebas monta el tema del repositorio (`KeycloakTestConfig`), así que las pruebas ven las mismas páginas que la tienda.
+- `LAST_ADMINISTRATOR` todavía no se revisa al quitar perfiles: llega con `AdministratorPolicy` de US4 (T063 en adelante).
 **Checkpoint**: una persona nueva trabaja sin ayuda de un técnico.
 
 ---
