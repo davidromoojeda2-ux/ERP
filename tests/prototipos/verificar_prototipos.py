@@ -110,6 +110,14 @@ RECEPCION_APP = [
     "listo-sin-internet",
 ]
 PANTALLAS.update({f"app-recepcion.html?vista={v}": (412, 915) for v in RECEPCION_APP})
+# pos-caja.html (CU-10, RF-POS-02): abrir, sacar o poner dinero y cerrar
+CAJA_POS = [
+    "cerrada", "abrir-firma", "abrir-contar", "abrir-no-cuadra", "abrir-vacia", "mi-caja", "sacar", "sacar-falta", "sacar-firma",
+    "poner", "venta-sin-terminar", "cerrar", "cerrar-contado", "cerrar-falta", "cerrar-cuadra", "cerrar-no-cuadra",
+    "cerrar-motivo-falta", "cerrar-sobra", "cerrar-corregir", "cerrar-corregido", "dejar-otro", "dejar-nada", "cerrar-firma",
+    "cerrar-pin-mal", "cerrar-listo", "sin-internet", "sin-internet-listo", "quedo-abierta",
+]
+PANTALLAS.update({f"pos-caja.html?vista={v}": (1280, 800) for v in CAJA_POS})
 # app-garantia.html (CU-05): una vista por color del semáforo y la búsqueda sin resultado
 GARANTIAS_APP = {  # vista: (estado, días, botón principal)
     "por-vencer": ("POR_VENCER", "18 días", "Registrar reclamo"),
@@ -587,6 +595,107 @@ def verificar_compras(page, fallas):
         espera(rojos() == [], "el rojo de lo dañado no se quita")
         page.click("[data-guardar-dano]")
         espera("1 dañado" in texto(".cuerpo"), "lo dañado no se guarda")
+    else:
+        return
+    page.goto(url)
+
+
+def verificar_caja(page, fallas):
+    """CU-10 y RF-POS-02: contar sin ver cuánto debe haber, diferencias con motivo, firma con permiso y campos en rojo (RNF-29)."""
+    if "pos-caja.html" not in page.url:
+        return
+    url, vista = page.url, page.locator(".screen").get_attribute("data-vista")
+
+    def espera(condicion, mensaje):
+        if not condicion:
+            fallas.append(f"caja: {mensaje}")
+
+    def texto(sel=".esc2"):
+        return page.locator(sel).inner_text().replace("\u00a0", " ")
+
+    def rojos():
+        return page.locator(".falta:visible").all_inner_texts()
+
+    def teclas(n):
+        for x in n:
+            page.click(f"[data-tecla='{x}']")
+
+    def acc(a):
+        page.click(f"[data-acc='{a}']")
+
+    espera(page.locator(".cuerpo .btn--pri:visible").count() <= 1, "hay más de un botón principal")
+    if vista == "cerrada":
+        acc("pin")
+        espera("Para abrir la caja con S/ 200.00." in texto(".dialog"), "la firma no dice con cuánto se abre")
+        teclas("000000")
+        espera("Quedan 4 intentos" in texto(".dialog"), "no avisa el PIN incorrecto")
+        teclas("123456")
+        page.wait_for_url("**/pos-venta.html*")
+    elif vista == "abrir-no-cuadra":
+        espera("Quedaron S/ 200.00 y hay S/ 180.00." in texto(".dialog"), "no avisa que falta de ayer")
+    elif vista == "sacar-falta":
+        espera(rojos() == ["Escribe el monto.", "Elige un motivo."], f"sacar vacío avisa {rojos()}")
+        teclas("9999")
+        page.click(".chips label:has-text('Movilidad')")
+        espera(rojos() == ["No hay tanto dinero en la caja."], "deja sacar más de lo que hay")
+        teclas("bb")
+        acc("mover")
+        espera("Para sacar S/ 99.00: movilidad." in texto(".dialog"), "la firma no dice qué se saca")
+        page.keyboard.type("123456")
+        espera("Salieron S/ 99.00." in texto() and "Salió S/ 99.00" in texto(".hoy"), "la salida no queda anotada")
+    elif vista == "poner":
+        acc("mover")
+        espera("Entraron S/ 100.00." in texto() and page.locator(".dialog").count() == 0, "la entrada no queda anotada")
+    elif vista == "cerrar-falta":
+        espera(rojos() == ["Escribe cuántos billetes y monedas hay."], f"sin contar avisa {rojos()}")
+        teclas("1")
+        espera(rojos() == [], "el rojo no se quita al contar")
+    elif vista == "cerrar":
+        espera("3 902" not in texto(".screen"), "al contar se ve cuánto debe haber")
+        # 18 de 200, 3 de 100 y 1 de 2: justo lo que debe haber, con el teclado físico
+        page.keyboard.type("18")
+        page.keyboard.press("Enter")
+        page.keyboard.type("3")
+        page.click("[data-foco='200']")
+        page.keyboard.type("1")
+        espera(texto("[data-total]") == "S/ 3 902.00", f"el teclado físico no cuenta: {texto('[data-total]')}")
+        acc("contado")
+        espera("El efectivo cuadra" in texto() and texto("[data-entrega]") == "S/ 3 702.00", "no cuadra al contar lo justo")
+        acc("pedir")
+        teclas("123456")
+        espera("S/ 3 702.00" in texto() and "S/ 200.00" in texto(), "no dice cuánto entregar y cuánto dejar")
+    elif vista == "cerrar-corregir":
+        acc("guardar")
+        espera(rojos() == ["Escribe el monto."], "acepta un pago corregido sin monto")
+        teclas("5096")
+        acc("guardar")
+        espera("Faltan S/ 90.00" in texto("h1"), "la tarjeta corregida no sale en el resultado")
+        acc("pedir")
+        espera(rojos() == ["Elige un motivo."], "cierra con diferencia sin motivo")
+    elif vista == "cerrar-motivo-falta":
+        espera(rojos() == ["Elige un motivo."], "cierra con diferencia sin motivo")
+        page.click(".chips label:has-text('No sé')")
+        espera(rojos() == [], "el rojo del motivo no se quita")
+    elif vista == "cerrar-sobra":
+        espera("Sobran S/ 20.00" in texto("h1"), "no dice cuánto sobra")
+    elif vista == "dejar-otro":
+        teclas("9999")
+        acc("guardar")
+        espera(rojos() == ["No hay tanto dinero en la caja."], "deja más dinero del que hay")
+        teclas("bb")
+        teclas("0")
+        acc("guardar")
+        espera(texto("[data-entrega]") == "S/ 2 912.00", f"lo que se entrega no descuenta lo que queda: {texto('[data-entrega]')}")
+        page.click(".dejas .chips label:has-text('200.00')")
+        espera(texto("[data-entrega]") == "S/ 3 702.00", "no vuelve a lo de siempre")
+    elif vista == "dejar-nada":
+        espera(texto("[data-entrega]") == "S/ 3 902.00", "sin dejar nada no se entrega todo")
+        acc("pedir")
+        teclas("123456")
+        acc("terminar")
+        espera("El sábado no quedó dinero" in texto(), "al abrir sin dinero no pide contarlo")
+    elif vista == "sin-internet-listo":
+        espera("Se confirma solo cuando vuelva internet." in texto(), "no dice que el cierre es provisional (CU-10)")
     else:
         return
     page.goto(url)
@@ -1915,6 +2024,7 @@ def main() -> int:
             verificar_garantias_web(page, fallas)
             verificar_servicio_web(page, fallas)
             verificar_compras(page, fallas)
+            verificar_caja(page, fallas)
             verificar_inventario(page, fallas)
             verificar_comision(page, fallas)
             verificar_campanas(page, fallas)
