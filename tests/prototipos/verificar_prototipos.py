@@ -88,6 +88,14 @@ GARANTIAS_WEB = [
     "reclamo", "reclamo-falta", "reclamo-cubierto", "reclamo-mal-uso", "reclamo-vencida", "reclamo-listo",
 ]
 PANTALLAS.update({f"web-garantias.html?vista={v}": (1440, 900) for v in GARANTIAS_WEB})
+# web-servicio.html (CU-14 y CU-06): tablero, recibir un equipo y un paso por estado de la orden
+SERVICIO_WEB = [
+    "tablero", "mis-ordenes", "atrasadas", "buscar", "sin-resultados", "error",
+    "recibir", "recibir-falta", "recibir-cubierto", "recibir-vencida", "recibir-ajeno", "recibir-listo",
+    "recibido", "diagnostico", "diagnostico-proveedor", "presupuesto", "presupuesto-falta", "respuesta", "respuesta-firma", "respuesta-no",
+    "reparacion", "falta-repuesto", "en-proveedor", "proveedor-cambio", "entregar", "entregar-cobrar",
+]
+PANTALLAS.update({f"web-servicio.html?vista={v}": (1440, 900) for v in SERVICIO_WEB})
 # app-garantia.html (CU-05): una vista por color del semáforo y la búsqueda sin resultado
 GARANTIAS_APP = {  # vista: (estado, días, botón principal)
     "por-vencer": ("POR_VENCER", "18 días", "Registrar reclamo"),
@@ -329,6 +337,119 @@ def verificar_garantias_web(page, fallas):
         espera("En reclamo" in texto() and "OS-2027-0413" in texto(".hecho"), "al registrar no vuelve a la lista con la orden")
     elif vista == "reclamo-vencida":
         espera("Lo paga el cliente" in texto() and texto("[data-guardar]") == "Crear orden con presupuesto", "vencida no lleva a presupuesto")
+    else:
+        return
+    page.goto(url)
+
+
+def verificar_servicio_web(page, fallas):
+    """CU-14 y CU-06: estados (RF-SRV-02), quién paga (RF-SRV-03), presupuesto (RF-SRV-04), entrega y campos en rojo (RNF-29)."""
+    if "web-servicio.html" not in page.url:
+        return
+    url, vista = page.url, page.locator(".screen").get_attribute("data-vista")
+
+    def espera(condicion, mensaje):
+        if not condicion:
+            fallas.append(f"servicio: {mensaje}")
+
+    def texto(sel=".side"):
+        return page.locator(sel).inner_text()
+
+    def carril(orden):
+        return page.locator(f".lane:has([data-o='OS-2027-{orden}'])").get_attribute("data-e")
+
+    def rojos():
+        return page.locator(".falta:visible").all_inner_texts()
+
+    if page.locator(".screen .btn--pri:visible").count() > 1:
+        fallas.append("servicio: hay más de un botón principal")
+    if vista == "tablero":
+        espera(page.evaluate("[...document.querySelectorAll('.order__pie')].every((x) => x.scrollWidth <= x.clientWidth)"), "una tarjeta no cabe en su carril")
+        espera(page.locator(".order").count() == 23 and page.locator(".lane").count() == 6, "el tablero no tiene 23 órdenes en 6 carriles")
+        page.click("[data-tarde]")
+        espera(page.locator(".order").count() == 4, "el filtro de más de 7 días no muestra 4")
+        page.click("[data-tarde]")
+        for dato in ("0397", "350744", "Elena Cruz", "949803512"):
+            page.fill("#q", dato)
+            espera(page.locator(".order").count() == 1, f"no encuentra la orden por {dato}")
+        # Una orden pagada, de principio a fin
+        page.goto(url)
+        page.click("[data-o='OS-2027-0412']")
+        page.click("[data-sigue]")
+        espera(page.locator("[data-estado=DIAGNOSTICO]").count() == 1 and "Kevin T." in texto(), "empezar el diagnóstico no asigna al técnico")
+        page.fill("[data-a=diag]", "Pantalla rota")
+        page.select_option("#rep-mas", "pantalla")
+        page.fill("[data-a=mano]", "60")
+        espera(texto(".total b") == "S/ 180.00", "el presupuesto no suma repuesto y mano de obra")
+        page.click("[data-sigue]")
+        espera(carril("0412") == "PRESUPUESTO", "el presupuesto no pasa a esperar respuesta")
+        page.click("[data-o='OS-2027-0412']")
+        page.click(".chips label:text-is('Acepta')")
+        page.click(".chips label:has-text('Por mensaje')")
+        page.click("[data-sigue]")
+        espera(page.locator("[data-estado=EN_REPARACION]").count() == 1, "aceptar no pasa a reparación")
+        page.click("[data-sigue]")
+        espera(carril("0412") == "LISTO", "terminar no pasa a listo")
+        page.click("[data-o='OS-2027-0412']")
+        espera(texto(".total b") == "S/ 180.00" and texto("[data-sigue]") == "Cobrar en caja y entregar", "la entrega no cobra lo aceptado")
+        page.click("[data-sigue]")
+        espera(page.locator(".order").count() == 22 and page.locator("[data-o='OS-2027-0412']").count() == 0, "la orden entregada sigue en el tablero")
+    elif vista == "recibir":
+        page.fill("[data-a=busca]", "352104118709902")
+        espera("Lo cubre la garantía" in texto() and "María Huamán" in texto(), "al escanear no dice que lo cubre la garantía")
+        page.locator("#golpes").check()
+        espera("Paga el cliente" in texto(), "con golpes sigue cubierto")
+        page.click(".chips label:has-text('Pantalla')")
+        page.click("[data-guardar]")
+        espera(rojos() == ["Agrega una foto del golpe o del líquido."], "con golpes no pide foto")
+    elif vista == "recibir-falta":
+        espera(rojos() == ["Escanea o escribe el IMEI o la serie.", "Elige la falla."], f"al recibir vacío avisa {rojos()}")
+        espera(page.evaluate("document.activeElement.dataset.a") == "busca", "el cursor no va al primer campo que falta")
+        page.fill("[data-a=busca]", "358240051111110")
+        espera(rojos() == ["Escribe qué equipo es.", "Escribe el nombre.", "Escribe los 9 números del celular.", "Elige la falla."], "un equipo de fuera no pide sus datos")
+    elif vista == "recibir-vencida":
+        espera("Paga el cliente" in texto(), "con la garantía vencida no paga el cliente")
+    elif vista == "recibir-listo":
+        espera(carril("0413") == "RECIBIDO" and "OS-2027-0413" in texto(".hecho"), "recibir no crea la orden")
+    elif vista == "diagnostico":
+        espera("S/" not in texto(".det"), "en garantía se muestran precios")
+        page.fill("[data-a=diag]", "Falla la batería")
+        page.click("[data-sigue]")
+        espera(rojos() == ["Elige cómo se arregla."], "no pide elegir cómo se arregla")
+        page.click(".chips label:has-text('Reparar aquí')")
+        page.select_option("#rep-mas", "camara")
+        page.click("[data-sigue]")
+        espera(page.locator("#sin-rep").is_checked(), "un repuesto sin stock no marca que falta")
+    elif vista == "diagnostico-proveedor":
+        page.click("[data-sigue]")
+        espera(carril("0401") == "EN_RMA", "enviar al proveedor no cambia de carril")
+    elif vista == "presupuesto-falta":
+        espera(rojos() == ["Escribe qué encontraste.", "Escribe el precio con números."], f"el presupuesto vacío avisa {rojos()}")
+    elif vista == "respuesta":
+        page.click("[data-sigue]")
+        espera(rojos() == ["Elige qué respondió."], "no pide la respuesta del cliente")
+        page.click(".chips label:text-is('Acepta')")
+        page.click(".chips label:has-text('Firma aquí')")
+        espera(rojos() == ["Falta la firma del cliente."], "no pide la firma")
+        page.click("[data-firma]")
+        espera(rojos() == [], "el rojo de la firma no se quita al firmar")
+    elif vista == "respuesta-no":
+        page.click("[data-sigue]")
+        page.click("[data-o='OS-2027-0397']")
+        espera(page.locator(".total").count() == 0 and "Se devuelve sin reparar" in texto(".det"), "devolver sin reparar cobra algo")
+    elif vista == "falta-repuesto":
+        espera(len(rojos()) == 1, "deja terminar con un repuesto pendiente")
+        page.locator("#sin-rep").uncheck()
+        page.click("[data-sigue]")
+        espera(carril("0389") == "LISTO", "con el repuesto no pasa a listo")
+    elif vista == "proveedor-cambio":
+        espera(rojos() == ["Escanea o escribe el IMEI o la serie."], "la unidad nueva no pide su serie")
+    elif vista == "entregar":
+        page.click("[data-sigue]")
+        espera(rojos() == ["Marca todo lo que dejó el cliente."], "entrega sin devolver lo que dejó")
+        espera("20 sep 2027" in texto(".det"), "la garantía no suma los días en el taller (RN-04)")
+    elif vista == "entregar-cobrar":
+        espera("90 días, hasta el 8 sep 2027" in texto(".det"), "lo cobrado no lleva garantía de reparación (RF-WAR-09)")
     else:
         return
     page.goto(url)
@@ -1655,6 +1776,7 @@ def main() -> int:
             verificar_regla(page, fallas)
             verificar_garantia_app(page, fallas)
             verificar_garantias_web(page, fallas)
+            verificar_servicio_web(page, fallas)
             verificar_inventario(page, fallas)
             verificar_comision(page, fallas)
             verificar_campanas(page, fallas)
