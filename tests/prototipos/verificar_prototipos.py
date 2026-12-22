@@ -118,6 +118,14 @@ CAJA_POS = [
     "cerrar-pin-mal", "cerrar-listo", "sin-internet", "sin-internet-listo", "quedo-abierta",
 ]
 PANTALLAS.update({f"pos-caja.html?vista={v}": (1280, 800) for v in CAJA_POS})
+PERSONAL = [
+    "colaboradores", "solo-comision", "cambio-programado", "sin-sueldo", "no-puede-vender",
+    "ya-no-trabaja", "gerente", "historial", "sin-resultados", "vacio",
+    "error", "sueldo", "sueldo-fijo", "sueldo-comision", "sueldo-primero",
+    "sueldo-falta", "sueldo-mes-pagado", "sueldo-guardado", "nuevo", "nuevo-falta",
+    "nuevo-lleno", "nuevo-sueldo", "cambiar-datos", "salida", "salida-falta",
+]
+PANTALLAS.update({f"web-personal.html?vista={v}": (1440, 900) for v in PERSONAL})
 # app-garantia.html (CU-05): una vista por color del semáforo y la búsqueda sin resultado
 GARANTIAS_APP = {  # vista: (estado, días, botón principal)
     "por-vencer": ("POR_VENCER", "18 días", "Registrar reclamo"),
@@ -698,6 +706,117 @@ def verificar_caja(page, fallas):
         espera("Se confirma solo cuando vuelva internet." in texto(), "no dice que el cierre es provisional (CU-10)")
     else:
         return
+    page.goto(url)
+
+
+def verificar_personal(page, fallas):
+    """CU-15, RF-REM-01 y 02: colaboradores, sueldo vigente e historial (RN-13), mínimo (RN-19), permisos (RNF-20) y campos en rojo (RNF-29)."""
+    if "web-personal.html" not in page.url:
+        return
+    url, vista = page.url, page.locator(".screen").get_attribute("data-vista")
+
+    def espera(condicion, mensaje):
+        if not condicion:
+            fallas.append(f"personal: {mensaje}")
+
+    def texto(sel=".side"):
+        return page.locator(sel).inner_text().replace("\u00a0", " ")
+
+    def rojos():
+        return page.locator(".falta:visible").all_inner_texts()
+
+    def hay(sel):
+        return page.locator(sel).count()
+
+    def elegir(nombre, valor):
+        page.locator(f"[name={nombre}][value='{valor}']").check(force=True)
+
+    espera(hay(".screen .btn--pri:visible") <= 1 or hay(".scrim:visible"), "hay más de un botón principal")
+    espera(hay(".screen button:disabled") == 0, "hay un botón apagado")
+    if vista == "colaboradores":
+        espera(hay("[data-g]") == 9, "la lista no muestra a los 9 que trabajan")
+        for filtro, n in (("sueldo", 1), ("vender", 2), ("fuera", 1)):
+            page.click(f"[data-f={filtro}]")
+            espera(hay("[data-g]") == n, f"el filtro {filtro} no muestra {n}")
+        page.click("[data-f=fuera]")
+        page.fill("#q", "46120957")
+        espera(hay("[data-g]") == 1 and "Diego Ramos" in texto(), "no encuentra por DNI")
+        page.click("[data-historial]")
+        espera(hay(".pasado li") == 3 and "30 sep 2026" in texto(".dialog"), "el historial no cierra el sueldo anterior el día previo")
+        page.keyboard.press("Escape")
+        espera(page.evaluate("'historial' in document.activeElement.dataset"), "al cerrar, el cursor no vuelve al sueldo")
+    elif vista == "cambio-programado":
+        espera("S/ 1 300.00" in texto() and "Desde el 1 mar 2027" in texto(), "no separa el sueldo de ahora del que viene")
+        page.click("[data-sueldo]")
+        elegir("tipo", "FIJO")
+        page.fill("#base", "1300.00")
+        page.click("[data-guardar]")
+        espera("Quitamos el cambio" in texto(".hecho") and "mar 2027" not in texto(), "volver al sueldo de ahora no quita el cambio")
+    elif vista == "gerente":
+        espera(hay("[data-sueldo], [data-editar], [data-salida], [data-nuevo]") == 0, "el gerente puede cambiar sueldos")
+        espera(hay(".side__acts [data-historial]") == 1, "el gerente no ve el historial")
+    elif vista == "ya-no-trabaja":
+        espera(hay("[data-sueldo], [data-editar], [data-salida]") == 0, "deja cambiar a quien ya salió")
+    elif vista == "sueldo":
+        espera("S/ 2 000.00" in texto() and "Es el sueldo que ya tiene" in texto(), "el ejemplo de 40 000 no da 2 000")
+        elegir("ej", "2")
+        espera(texto("[data-total]") == "S/ 2 400.00", "con 60 000 de ventas no cobra 2 400 (ejemplo de la especificación)")
+        page.click("[data-guardar]")
+        page.click("[data-historial]")
+        espera(hay(".pasado li") == 3, "guardar el mismo sueldo agrega otro al historial")
+    elif vista == "sueldo-comision":
+        espera(texto("[data-total]") == "S/ 1 130.00" and "S/ 330.00" in texto(), "no completa hasta el mínimo (RN-19)")
+        elegir("ej", "2")
+        espera(texto("[data-total]") == "S/ 2 400.00" and "mínimo" not in texto(), "sigue avisando del mínimo cuando ya lo pasa")
+    elif vista == "sueldo-primero":
+        page.click("[data-guardar]")
+        espera(rojos() == ["Elige cómo gana."], f"sin elegir avisa {rojos()}")
+        elegir("tipo", "FIJO")
+        espera(rojos() == ["Escribe el sueldo, por ejemplo 1200.00."] and hay("[name=com]") == 0, f"el fijo pide {rojos()}")
+        elegir("tipo", "COMISION")
+        espera(rojos() == ["Elige la comisión."] and hay("#base") == 0, f"solo comisión pide {rojos()}")
+    elif vista == "sueldo-falta":
+        espera(len(rojos()) == 2, f"fijo más comisión no pide las dos cosas: {rojos()}")
+        page.fill("#base", "1200")
+        espera(len(rojos()) == 1, "al corregir el sueldo no se quita el rojo")
+        elegir("com", "2 % de sus ventas")
+        page.click("[data-guardar]")
+        espera("Rocío Salazar guardado" in texto(".hecho") and "S/ 1 200.00" in texto(), "no guarda el primer sueldo")
+    elif vista == "sueldo-mes-pagado":
+        espera(rojos() == ["Enero ya se pagó. Elige desde el 1 feb 2027."], f"el mes pagado avisa {rojos()}")
+        page.fill("#fecha", "2027-02-10")
+        espera(rojos() == [], "una fecha buena sigue en rojo")
+    elif vista == "sueldo-guardado":
+        espera("S/ 1 200.00" in texto() and "Desde el 1 mar 2027" in texto() and "S/ 1 300.00" in texto(), "el cambio no espera a su fecha")
+    elif vista == "nuevo-falta":
+        espera(len(rojos()) == 5, f"no marca los 5 datos: {rojos()}")
+        espera(page.evaluate("document.activeElement.id") == "nom", "el cursor no va al primer campo")
+        page.fill("#doc", "46120957")
+        espera("Ese DNI es de Diego Ramos." in rojos(), "acepta un DNI repetido")
+    elif vista == "nuevo-lleno":
+        espera("cuando el administrador cree su usuario" in texto(), "no avisa que todavía no puede vender (RF-REM-01)")
+        page.fill("#entro", "2027-01-11")
+        page.click("[data-guardar]")
+        elegir("tipo", "FIJO")
+        espera("Desde el 1 feb 2027" in texto(".det"), "ofrece empezar en un mes ya pagado")
+        page.click("[data-despues]")
+        espera(hay("[data-g]") == 10 and "Falta su sueldo" in texto(".hecho"), "no deja el sueldo para después")
+    elif vista == "nuevo-sueldo":
+        espera("Bruno Salcedo" in texto("h1"), "no sigue con el sueldo")
+        elegir("tipo", "FIJO")
+        page.fill("#base", "1200.00")
+        page.click("[data-guardar]")
+        espera(hay("[data-g]") == 10 and "Bruno Salcedo" in texto(), "no crea al colaborador")
+    elif vista == "cambiar-datos":
+        page.fill("#entro", "2025-04-01")
+        page.click("[data-guardar]")
+        espera(rojos() == ["Ya tenía sueldo el 10 mar 2025."], f"deja un sueldo antes de entrar: {rojos()}")
+    elif vista == "salida-falta":
+        espera(rojos() == ["Elige la fecha."], f"sin fecha avisa {rojos()}")
+        page.fill("#sale", "2027-02-28")
+        espera(rojos() == [], "una fecha buena sigue en rojo")
+        page.click("#dlg [data-ok]")
+        espera("Salida de Diego Ramos guardada" in texto(".hecho") and hay("[data-g]") == 2, "no guarda la salida")
     page.goto(url)
 
 
@@ -2025,6 +2144,7 @@ def main() -> int:
             verificar_servicio_web(page, fallas)
             verificar_compras(page, fallas)
             verificar_caja(page, fallas)
+            verificar_personal(page, fallas)
             verificar_inventario(page, fallas)
             verificar_comision(page, fallas)
             verificar_campanas(page, fallas)
