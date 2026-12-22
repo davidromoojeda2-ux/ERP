@@ -1,0 +1,104 @@
+/* Solo de pos-devolucion.html. Va después de pos-venta.css y pos-caja.css, de donde salen la cabecera, el teclado, la hoja de la izquierda y las ventanas. */
+.mia { grid-template-columns: 392px minmax(0, 1fr); }
+.mueve { gap: 20px; }
+.lee { background: none; }
+
+/* Buscar la venta: el lector a la izquierda y las ventas a la derecha */
+.halla { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 520px; gap: 32px; }
+.pista { display: flex; flex-direction: column; gap: 20px; min-height: 0; }
+.busca input { font-size: 22px; }
+.ventas { overflow: auto; }
+.hoy.ventas li { padding: 0; }
+.ventas li button { width: 100%; min-height: 84px; display: flex; align-items: center; gap: 14px; padding: 8px 10px; border-radius: 16px; color: var(--tinta); font-size: 19px; }
+.ventas li b small { font-size: 17px; }
+.nadie { padding: 10px; font-size: 19px; line-height: 1.35; color: var(--tinta-suave); }
+
+/* La boleta: se toca lo que vuelve */
+.hoy h2 { display: flex; align-items: baseline; justify-content: space-between; }
+.hoy h2 small { display: inline; font-size: 18px; font-weight: 500; }
+.deq { padding: 0 10px 14px; font-size: 18px; line-height: 1.35; color: var(--tinta-suave); }
+.papelb li { display: block; min-height: 0; padding: 6px 0; }
+.papelb li > button { width: 100%; min-height: 78px; display: flex; align-items: center; gap: 14px; padding: 8px 10px; border-radius: 20px; color: var(--tinta); font-size: 19px; line-height: 1.25; }
+.papelb li > button[aria-pressed="true"] { background: var(--grafito-suave); }
+.papelb li > button:disabled { color: var(--tinta-suave); cursor: default; }
+.papelb li > button:disabled .marca { visibility: hidden; }
+.papelb--no .marca { display: none; }
+.marca { width: 36px; height: 36px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--contorno); color: var(--papel); }
+.marca svg { width: 26px; height: 26px; stroke-width: 5; }
+[aria-pressed="true"] > .marca { background: var(--grafito); box-shadow: none; }
+.cuantos { display: flex; align-items: center; justify-content: space-between; padding: 6px 4px 6px 10px; font-size: 18px; }
+.cuantos .cant { padding: 0; }
+.cuantos .cant button { width: 48px; height: 48px; }
+.cuantos .cant b { width: 48px; font-size: 26px; }
+.pago1 { display: flex; align-items: flex-end; justify-content: space-between; padding: 14px 10px 4px; border-top: 1px solid var(--linea); font-size: 19px; font-weight: 600; }
+.pago1 b { font-size: 34px; font-weight: 600; line-height: 1.1; white-space: nowrap; }
+
+/* Las preguntas, todas en una pantalla */
+.viene { display: flex; flex-direction: column; gap: 10px; }
+.viene .campo { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 16px; min-height: 88px; padding: 12px 14px; border-radius: var(--r-caja); background: var(--papel); }
+.viene .campo__label { display: flex; align-items: center; gap: 14px; font-size: 20px; font-weight: 600; line-height: 1.2; color: var(--tinta); }
+.viene small { display: block; margin-top: 3px; font-size: 18px; font-weight: 400; color: var(--tinta-suave); }
+.viene .chips { flex-wrap: nowrap; }
+.screen .viene .chips label { min-height: 56px; padding: 0 18px; }
+.screen .falta { padding: 0; background: none; }
+.viene .falta { grid-column: 2; }
+.mueve .cual button { min-height: 80px; }
+.mueve .cual svg { width: 84px; height: 58px; }
+.cual[aria-invalid="true"] { box-shadow: 0 0 0 2.5px var(--falla); }
+.vuelve { display: flex; align-items: center; gap: 12px; }
+.vuelve p { flex: 1; display: flex; align-items: center; gap: 16px; min-height: 76px; padding: 8px 18px 8px 10px; border-radius: 24px; background: var(--papel); }
+.vuelve p svg { width: 80px; height: 58px; flex: none; padding: 4px; border-radius: 16px; background: var(--c); }
+.vuelve span { flex: 1; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 20px; font-weight: 500; }
+.vuelve b { font-size: 28px; font-weight: 600; white-space: nowrap; }
+.vuelve--mal p { box-shadow: inset 0 0 0 2.5px var(--falla); }
+
+/* El cambio: lo que vuelve y lo que se lleva, lado a lado */
+.trueque { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.trae { position: relative; min-height: 0; display: grid; grid-template-columns: 130px minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: center; gap: 10px 20px; padding: 22px 24px 24px; border-radius: var(--r-caja); }
+.trae > h2 { grid-column: 1 / -1; font-size: 24px; }
+.trae > svg { width: 130px; height: 130px; }
+.trae .pega { width: auto; padding: 22px 24px; }
+.pega h3 { font-size: 22px; font-weight: 600; line-height: 1.2; }
+.trae .pega p { margin-top: 6px; font-size: 18px; }
+.trae .pega strong { margin: 10px 0 0; font-size: 44px; }
+.trae .pega .btn { min-height: 48px; margin-top: 14px; padding: 6px 20px; background: var(--grafito-suave); font-size: 18px; }
+.trae--no { display: flex; flex-direction: column; align-items: stretch; background: var(--grafito-suave); }
+.trae--no .dos .btn { flex: 1; min-height: 60px; font-size: 20px; }
+.saldo { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 128px; padding: 14px 24px; border-radius: var(--r-caja); background: var(--papel); }
+.saldo > p { font-size: 20px; line-height: 1.25; }
+.saldo p b { display: block; font-size: 44px; font-weight: 600; line-height: 1.15; white-space: nowrap; }
+.saldo .chips label { background: var(--antiestatica); }
+.saldo .chips label:has(:checked) { background: var(--grafito); }
+
+/* Dinero que se devuelve fuera de la caja, y el final */
+.medio { display: flex; padding: 40px 70px; border-radius: var(--r-caja); background: var(--c); }
+.medio svg { width: 380px; height: 260px; }
+.fin2 { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 480px; gap: 32px; }
+.final2 { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 14px; }
+.final2 .entr { width: 300px; height: auto; }
+.final2 .baja { margin: 0; font-size: 22px; }
+.final2 .entrega { font-size: 24px; }
+.final2 .entrega b { font-size: 76px; }
+.fin2 h3 { padding: 6px 10px; font-size: 20px; font-weight: 600; }
+.hoy li .ico { flex: none; justify-content: center; }
+.fin2 .hoy em { display: flex; align-items: center; gap: 8px; font-style: normal; font-weight: 600; white-space: nowrap; }
+.fin2 .hoy em svg { width: 28px; height: 28px; }
+
+/* Ventanas y avisos */
+.screen .vacio p { max-width: 640px; }
+.medio--s { padding: 22px 34px; }
+.medio--s svg { width: 210px; height: 143px; }
+.via { flex: 1; }
+.via .vuelve p { background: var(--antiestatica); }
+.dialog .vuelve { flex-wrap: wrap; }
+.dialog .vuelve p { flex: 1 0 100%; font-size: 20px; background: var(--antiestatica); }
+
+.quienes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.quienes { align-self: center; }
+.quienes .foto { width: 128px; padding: 8px 8px 10px; background: var(--antiestatica); }
+.quienes .foto__r { height: 116px; }
+.quienes .foto b { margin-top: 6px; font-size: 20px; }
+.quienes button { border-radius: var(--r-caja); }
+.quienes [aria-checked="true"] .foto { box-shadow: 0 0 0 4px var(--grafito); }
+.dialog .opcs { margin: 16px 0 20px; }
+.dialog .opc { background: var(--antiestatica); }
