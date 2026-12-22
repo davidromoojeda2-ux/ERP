@@ -299,3 +299,34 @@ def test_H1_E13_cerrar_con_id_token_no_pide_confirmar(keycloak, pagina, cliente)
     escuchar_vuelta(pagina, cliente)
     pagina.goto(direccion(keycloak, cliente))
     assert pagina.input_value("#username") == ""
+
+
+@pytest.fixture
+def tokens_de_un_segundo(keycloak):
+    """Los tokens de la app vencen casi al nacer, sin esperar sus 5 minutos."""
+    clientes = f"{keycloak.url}/admin/realms/techstore/clients"
+    _, [app] = pedir(f"{clientes}?clientId={APP}", token=clave_admin(keycloak))
+
+    def durar(segundos):
+        cuerpo = {**app, "attributes": {**app["attributes"], "access.token.lifespan": segundos}}
+        req = urllib.request.Request(f"{clientes}/{app['id']}", json.dumps(cuerpo).encode(), method="PUT", headers={
+            "Authorization": f"Bearer {clave_admin(keycloak)}", "Content-Type": "application/json"})
+        urllib.request.urlopen(req, timeout=30).close()
+
+    durar("1")
+    yield
+    durar(app["attributes"].get("access.token.lifespan", ""))
+
+
+def test_H1_E14_la_app_cierra_la_sesion_sin_abrir_el_navegador(keycloak, pagina, tokens_de_un_segundo):
+    ana = ingresar(keycloak, pagina, APP, "ana")
+    # El caso normal: ya renovó su sesión y el id_token del ingreso está vencido
+    time.sleep(3)
+    assert leer(ana["id_token"])["exp"] < time.time()
+    estado, nuevo = canjear(keycloak, APP, grant_type="refresh_token", refresh_token=ana["refresh_token"])
+    assert estado == 200, nuevo
+    datos = urllib.parse.urlencode({"client_id": APP, "id_token_hint": ana["id_token"]}).encode()
+    with urllib.request.urlopen(f"{keycloak.url}/realms/techstore/protocol/openid-connect/logout", datos, timeout=30) as r:
+        assert r.status == 200
+    estado, error = canjear(keycloak, APP, grant_type="refresh_token", refresh_token=nuevo["refresh_token"])
+    assert (estado, error["error"]) == (400, "invalid_grant")
