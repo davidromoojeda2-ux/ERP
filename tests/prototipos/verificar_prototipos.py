@@ -81,6 +81,13 @@ VISTAS_CAMPANAS = (
     "detalle", "detalle-supervisor", "detalle-borrador", "detalle-pausada", "detalle-cerrada",
     "detalle-avisos", "detalle-pausar", "detalle-cerrar", "detalle-eliminar",
 )
+# web-garantias.html (CU-05 y CU-06): pestañas, filtros, ficha y reclamo en una pantalla
+GARANTIAS_WEB = [
+    "clientes", "por-vencer", "en-reclamo", "vencida", "anulada", "historial", "buscar-telefono", "sin-resultados", "solo-ver", "error",
+    "proveedores", "proveedores-en-stock", "reparaciones",
+    "reclamo", "reclamo-falta", "reclamo-cubierto", "reclamo-mal-uso", "reclamo-vencida", "reclamo-listo",
+]
+PANTALLAS.update({f"web-garantias.html?vista={v}": (1440, 900) for v in GARANTIAS_WEB})
 # app-garantia.html (CU-05): una vista por color del semáforo y la búsqueda sin resultado
 GARANTIAS_APP = {  # vista: (estado, días, botón principal)
     "por-vencer": ("POR_VENCER", "18 días", "Registrar reclamo"),
@@ -245,6 +252,86 @@ def verificar_garantia_app(page, fallas):
         fallas.append("el anillo no tiene una parte por mes")
     if "WhatsApp" in page.locator(".screen").inner_text():
         fallas.append("muestra un aviso al cliente (ADR-010)")
+
+
+def verificar_garantias_web(page, fallas):
+    """CU-05 y CU-06: días y estado (RN-05), filtros, permisos, reclamo y campos en rojo (RNF-29)."""
+    if "web-garantias.html" not in page.url:
+        return
+    url, vista = page.url, page.locator(".screen").get_attribute("data-vista")
+
+    def espera(condicion, mensaje):
+        if not condicion:
+            fallas.append(f"garantías: {mensaje}")
+
+    def texto(sel=".side"):
+        return page.locator(sel).inner_text()
+
+    estados = lambda: set(page.locator(".table [data-g] .estado").all_inner_texts())
+    if "WhatsApp" in texto(".screen"):
+        fallas.append("garantías: muestra un aviso al cliente (ADR-010)")
+    if vista == "clientes":
+        for unidad, dias in {"iphone": "276 días", "a55": "18 días", "lenovo": "22 días", "redmi": "219 días", "airpods": "85 días", "hp": "Hace 19 días"}.items():
+            page.click(f"[data-g={unidad}]")
+            espera(page.locator(".dias").inner_text() == dias, f"{unidad} no da {dias}")
+        for filtro, nombre in {"POR_VENCER": "Por vencer", "EN_RECLAMO": "En reclamo", "VENCIDA": "Vencida", "VIGENTE": "Vigente"}.items():
+            page.click(f"[data-f={filtro}]")
+            espera(estados() == {nombre}, f"el filtro {nombre} muestra {estados()}")
+        page.click("[data-f=VIGENTE]")
+        espera(len(estados()) == 5, "tocar el filtro otra vez no muestra todas")
+        for dato in ("70881245", "956118402", "B001-00013902", "359871"):
+            page.fill("#q", dato)
+            espera(page.locator("[data-g]").count() == 1 and "Luis Quispe" in texto(), f"no encuentra por {dato}")
+        # Un reclamo completo, desde la ficha hasta que la garantía queda en reclamo
+        page.goto(url)
+        page.click("[data-reclamo]")
+        page.click(".chips label:has-text('Batería')")
+        page.click("[data-foto]")
+        page.click("[data-guardar]")
+        espera("En reclamo" in texto() and "Ver orden de servicio" in texto() and page.locator("[data-reclamo]").count() == 0, "al terminar no queda en reclamo")
+    elif vista == "proveedores":
+        espera(page.locator(".dias").inner_text() == "Vence hoy" and "Por vencer" in texto(), "el monitor no vence hoy")
+        espera(page.locator("[data-reclamo], [data-constancia]").count() == 0, "la pestaña de proveedores no es solo de lectura")
+        page.select_option("#f-prov", "Intcomex")
+        page.select_option("#f-donde", "Con el proveedor")
+        espera(page.locator("[data-g]").count() == 1, "los filtros de proveedor y lugar no se suman")
+    elif vista == "solo-ver":
+        for unidad in page.locator("[data-g]").evaluate_all("(xs) => xs.map((x) => x.dataset.g)"):
+            page.click(f"[data-g={unidad}]")
+            espera(page.locator("[data-reclamo], [data-constancia]").count() == 0, f"sin permiso ofrece actuar en {unidad}")
+    elif vista == "anulada":
+        espera(page.locator("[data-reclamo], [data-constancia]").count() == 0, "una garantía anulada ofrece reclamo o constancia")
+    elif vista == "vencida":
+        espera(texto(".side .btn--pri") == "Hacer presupuesto" and page.locator("[data-constancia]").count() == 0, "vencida no ofrece solo el presupuesto")
+    elif vista == "reclamo-falta":
+        espera(page.locator("[data-campo=falla][aria-invalid=true]").count() == 1 and page.locator(".falta:visible").all_inner_texts() == ["Elige la falla."], "no marca la falla que falta")
+        espera(page.evaluate("document.activeElement.name") == "falla", "el cursor no va al campo que falta")
+        page.click(".chips label:has-text('Otra')")
+        espera(page.locator("[data-campo=falla][aria-invalid]").count() == 0, "el rojo no se quita al corregir")
+        espera(page.locator("#detalle[aria-invalid=true]").count() == 1, "con «Otra» no pide escribir qué pasa")
+        page.fill("#detalle", "Pita al encender")
+        espera(page.locator(".falta:visible").count() == 0, "el rojo del detalle no se quita al escribir")
+        page.locator("#golpes").check()
+        espera(page.input_value("#detalle") == "Pita al encender", "se pierde lo escrito")
+    elif vista == "reclamo-cubierto":
+        espera("Lo cubre la garantía" in texto(), "no dice que lo cubre la garantía")
+        page.click("[data-quitar-foto]")
+        page.locator("#golpes").check()
+        espera("La garantía no lo cubre" in texto() and texto("[data-guardar]") == "Rechazar reclamo", "el mal uso no se rechaza")
+        page.click("[data-guardar]")
+        espera(page.locator("[data-campo=fotos][aria-invalid=true]").count() == 1, "el mal uso no pide fotos (RF-WAR-07)")
+        espera(page.locator("[data-campo=quiere][aria-invalid=true]").count() == 1, "no pide qué prefiere el cliente")
+    elif vista == "reclamo-mal-uso":
+        page.click(".chips label:has-text('Llevárselo')")
+        page.click("[data-guardar]")
+        espera("Por vencer" in texto() and "18 días" in texto() and page.locator("[data-historial]").count() == 1, "el rechazo no vuelve al estado de sus días con historial")
+    elif vista == "reclamo-listo":
+        espera("En reclamo" in texto() and "OS-2027-0413" in texto(".hecho"), "al registrar no vuelve a la lista con la orden")
+    elif vista == "reclamo-vencida":
+        espera("Lo paga el cliente" in texto() and texto("[data-guardar]") == "Crear orden con presupuesto", "vencida no lleva a presupuesto")
+    else:
+        return
+    page.goto(url)
 
 
 def verificar_inventario(page, fallas):
@@ -449,6 +536,8 @@ def verificar_acceso(page, fallas):
     for pagina, selector in (("lista", '[data-activo="cajero"]'), ("usuarios", "[data-cuenta]"), ("dispositivo-quitar", "[data-equipo]")):
         if vista == pagina:
             verificar_apagado(page, selector, fallas)
+    if vista == "usuario-datos":
+        verificar_corregir_datos(page, fallas)
     if vista in ("contrasena", "pin"):
         verificar_mi_cuenta(page, vista, fallas)
     if vista == "cuenta" and page.locator("#codigo").is_enabled():
@@ -475,13 +564,57 @@ def verificar_designada(page, archivo, vista, fallas):
                 fallas.append("la persona designada puede cambiar sus propios perfiles (CU-19-E50)")
             page.locator('[data-u="ltorres"]').click()
         else:
-            de_mas = page.evaluate("() => [...document.querySelectorAll('#as-perfil option')].map((o) => o.value).filter((p) => superaA(YO, PERFIL[p]))")
+            de_mas = page.evaluate("() => [...document.querySelectorAll('[data-perfil]:enabled')].map((o) => o.dataset.perfil).filter((p) => superaA(YO, PERFIL[p]))")
             if de_mas:
                 fallas.append(f"la persona designada puede asignar perfiles que la superan: {de_mas} (CU-19-E48)")
+            verificar_asignar_zona(page, fallas)
     if vista == "editar-solo-ver" and page.locator(".pane--editar :is(.tog, .niveles [aria-checked=\"false\"], .lim input):enabled").count():
         fallas.append("se puede cambiar un perfil que la persona designada solo debe mirar (CU-19-E48)")
     if vista == "lista-designada" and page.locator("#filas .tog:enabled").count():
         fallas.append("la persona designada puede apagar perfiles sin ese permiso (RN-28)")
+
+
+def guarda_con_aviso(page, aviso, fallas):
+    """Al guardar con algo pendiente, la ventana sigue abierta y dice qué falta (RNF-29)."""
+    page.locator("#dlg [data-ok]").click()
+    avisos = page.locator("#dlg .falta:visible").all_inner_texts()
+    if not page.locator("#dlg").is_visible() or avisos != [aviso]:
+        fallas.append(f"al guardar se espera «{aviso}» y sale {avisos}")
+
+
+def verificar_corregir_datos(page, fallas):
+    """Corregir datos: campos completos, avisos por campo y motivo obligatorio (CU-19-E25, FR-016 y FR-036)."""
+    if [page.locator(s).input_value() for s in ("#da-nombre", "#da-correo")] != ["Jorge Ramos", "jramos@ejemplo.pe"]:
+        fallas.append("Corregir datos no trae los datos de la persona (FR-016)")
+    guarda_con_aviso(page, "Cambia el nombre o el correo para guardar.", fallas)
+    page.locator("#da-correo").fill("jorge.ramos")
+    page.locator("#dlg .motivos label", has_text="Estaba mal escrito").click()
+    guarda_con_aviso(page, "Escribe el correo completo, como ana@ejemplo.pe.", fallas)
+    page.locator("#da-correo").fill("jorge.ramos@ejemplo.pe")
+    page.locator("#dlg .motivos label", has_text="Otro").click()
+    guarda_con_aviso(page, "Escribe el motivo.", fallas)
+    page.locator("#mo-otro").fill("Usa otro correo")
+    page.locator("#dlg [data-ok]").click()
+    if page.locator("#dlg").is_visible() or page.evaluate("() => correoDe(persona())") != "jorge.ramos@ejemplo.pe":
+        fallas.append("Corregir datos no guarda con todo completo (CU-19-E25)")
+    page.reload()
+
+
+def verificar_asignar_zona(page, fallas):
+    """Asignar en su sucursal: interruptores, a qué entrará y motivo obligatorio (CU-19-E49, FR-034 y FR-036)."""
+    guarda_con_aviso(page, "Enciende o apaga un perfil para guardar.", fallas)
+    page.locator('[data-perfil="supervisor"]').uncheck()
+    if page.locator("#as-efecto").inner_text() != "Lucía no podrá entrar a nada en Miraflores.":
+        fallas.append("no avisa que la persona se queda sin acceso en la sucursal")
+    page.locator('[data-perfil="cajamir"]').check()
+    if page.locator("#as-efecto").inner_text() != "Entrará a Ventas y Cajas.":
+        fallas.append(f"el efecto no corresponde a los perfiles encendidos: {page.locator('#as-efecto').inner_text()}")
+    guarda_con_aviso(page, "Elige un motivo.", fallas)
+    page.locator("#dlg .motivos label", has_text="Cambió de puesto").click()
+    page.locator("#dlg [data-ok]").click()
+    if page.locator("#dlg").is_visible() or page.evaluate("() => JSON.stringify(persona().asig)") != '[["cajamir","MIR"]]':
+        fallas.append("los perfiles no se guardan solo en su sucursal (FR-034)")
+    page.reload()
 
 
 def verificar_editor_perfil(page, vista, fallas):
@@ -1521,6 +1654,7 @@ def main() -> int:
 
             verificar_regla(page, fallas)
             verificar_garantia_app(page, fallas)
+            verificar_garantias_web(page, fallas)
             verificar_inventario(page, fallas)
             verificar_comision(page, fallas)
             verificar_campanas(page, fallas)
