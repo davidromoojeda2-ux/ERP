@@ -102,6 +102,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - La revisión de secretos del CI ya no falla sin una fuga cuando un commit no tiene nada que leer (solo borra archivos, solo agrega archivos vacíos o solo cambia permisos): exige que gitleaks haya leído todos los commits que sí tienen algo que leer (ERP#40).
 - Limpieza de archivos que no aportaban: `.gitkeep` de carpetas con archivos, `.agents/` y `skills-lock.json` (copias de `.claude/skills/frontend-design` y `webapp-testing`), el análisis del plan v1.1 y el diagrama `uml/03-despliegue.puml`, ambos antecedentes, y `tools/scaffold/`, que solo anunciaba generadores. Git conserva su historia (especificación v1.7.17, diseño v1.7.26, plan v1.2.11).
 - Página de ingreso de Keycloak con la marca Tech Solutions: gris grafito en lugar del verde, nombre visible «Tech Solutions» (título del realm) y el favicon del celular. Las cuentas locales toman el nombre con `crear-cuentas.ps1 -Recrear`.
+- App: tema v2 con la marca Tech Solutions y letra Barlow, siempre con fondo claro, y componentes de botón, carga, vacío, error con «Reintentar» y aviso «Sin conexión», con vista previa y pruebas que corren sin emulador (H1-13).
 
 ## [0.1.0] - 2026-12-03
 ### Agregado
