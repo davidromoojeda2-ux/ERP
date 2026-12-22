@@ -196,11 +196,11 @@ Necesita aprobadas las vistas `sesion-vencida`, `cuenta-sin-acceso` e `ingreso-c
 
 ### H1-16 Cierre de sesión en la app (app, `android-implementer`)
 
-- [ ] T068 [P] [US3] Pruebas `H1_E17_…` de la regla de 12 h (research R10): con y sin conexión, reloj atrasado, ajuste menor de 5 min, reloj adelantado y equipo reiniciado, con el límite aceptado en la spec, en `mobile/core/domain/src/test/kotlin/com/techstore/core/domain/session/SessionLimitTest.kt`
-- [ ] T069 [P] [US3] Pruebas `H1_E14_…` y `H1_E15_…` (no queda base, token ni clave), cambio de persona y borrado con `NO_ACCESS` en `mobile/core/data/src/androidTest/`
-- [ ] T070 [US3] Regla `SessionLimit` en `mobile/core/domain/src/main/kotlin/com/techstore/core/domain/session/SessionLimit.kt` y marcas de la sesión cifradas en `mobile/core/security/src/main/kotlin/com/techstore/core/security/SessionClockStore.kt`; se revisa al abrir, al volver a la app y mientras está en pantalla
-- [ ] T071 [US3] Borrado y ocultamiento según la tabla de `data-model.md` (App) en `mobile/core/data/src/main/kotlin/com/techstore/core/data/session/`; cierre en Keycloak con `id_token_hint` si hay conexión
-- [ ] T072 [US3] Botón de cerrar sesión y aviso de sesión vencida en `mobile/feature/session/src/main/kotlin/com/techstore/feature/session/`
+- [X] T068 [P] [US3] Pruebas `H1_E17_…` de la regla de 12 h (research R10): con y sin conexión, reloj atrasado, ajuste menor de 5 min, reloj adelantado y equipo reiniciado, con el límite aceptado en la spec, en `mobile/core/domain/src/test/kotlin/com/techstore/core/domain/session/SessionLimitTest.kt`
+- [X] T069 [P] [US3] Pruebas `H1_E14_…` y `H1_E15_…` (no queda base, token ni clave), cambio de persona y borrado con `NO_ACCESS` en `mobile/core/data/src/androidTest/`
+- [X] T070 [US3] Regla `SessionLimit` en `mobile/core/domain/src/main/kotlin/com/techstore/core/domain/session/SessionLimit.kt` y marcas de la sesión cifradas en `mobile/core/security/src/main/kotlin/com/techstore/core/security/SessionClockStore.kt`; se revisa al abrir, al volver a la app y mientras está en pantalla
+- [X] T071 [US3] Borrado y ocultamiento según la tabla de `data-model.md` (App) en `mobile/core/data/src/main/kotlin/com/techstore/core/data/session/`; cierre en Keycloak con `id_token_hint` si hay conexión
+- [X] T072 [US3] Botón de cerrar sesión y aviso de sesión vencida en `mobile/feature/session/src/main/kotlin/com/techstore/feature/session/`
 
 **Checkpoint**: los 20 escenarios de US1 a US3 pasan en local, salvo E5, que se demuestra en staging.
 
