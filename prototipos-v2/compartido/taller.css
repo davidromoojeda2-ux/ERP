@@ -1,0 +1,38 @@
+/* Piezas del taller, comunes a garantías y servicio técnico: ficha, falla, fotos, accesorios y quién paga. Va después de base.css. */
+.junto { white-space: nowrap; }
+.hecho { flex: none; display: flex; align-items: center; gap: 14px; min-height: 62px; margin-bottom: 20px; padding: 0 22px; border-radius: 22px; background: var(--papel); font-size: 18px; font-weight: 600; }
+.hecho svg { width: 26px; height: 26px; flex: none; }
+.side { width: 380px; align-items: center; gap: 0; text-align: center; }
+.side > small { font-size: 17px; color: var(--tinta-suave); }
+.side .datos { width: 100%; text-align: left; }
+.side .datos div { min-height: 46px; padding: 5px 0; font-size: 17px; line-height: 1.25; }
+.side .datos small { display: block; font-size: 15px; font-weight: 400; color: var(--tinta-suave); }
+.side .side__acts { width: 100%; padding-top: 12px; }
+.acts2 { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; }
+.acts2 .btn { padding-inline: 8px; }
+
+/* Recibir un equipo: todo en una pantalla */
+.head h1:focus { outline: none; }
+.det { padding: 28px 40px; gap: 20px; }
+.det .togs { grid-template-columns: repeat(4, 1fr); margin: 0; }
+.det .togs .perm { justify-content: flex-start; gap: 14px; padding: 0; min-height: 50px; border: 0; }
+.solo .perm { padding: 0; min-height: 40px; border: 0; justify-content: flex-start; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips label { position: relative; display: flex; align-items: center; min-height: 50px; padding: 0 18px; border: 1.5px solid var(--contorno); border-radius: var(--r-pildora); font-size: 18px; font-weight: 500; cursor: pointer; }
+.chips input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.chips label:has(:checked) { background: var(--grafito); border-color: var(--grafito); color: var(--papel); }
+.chips label:has(:focus-visible) { outline: 2px solid var(--tinta); outline-offset: 2px; }
+.chips[aria-invalid="true"] label, .fotos[aria-invalid="true"] .fotos__mas { border-color: var(--falla); }
+.falta { font-size: 17px; font-weight: 500; color: var(--falla); }
+.fotos { display: flex; gap: 12px; }
+.fotos > * { width: 104px; height: 104px; flex: none; border-radius: var(--r-icono); }
+.fotos__mas { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border: 1.5px solid var(--contorno); background: none; font-size: 16px; font-weight: 600; }
+.fotos__mas svg { width: 30px; height: 30px; }
+.fotos__una { position: relative; display: flex; align-items: center; justify-content: center; background: var(--antiestatica); }
+.fotos__una > svg { width: 66px; height: 80px; }
+.fotos__una button { position: absolute; right: 0; top: 0; width: 44px; height: 44px; padding: 0; border: 0; background: none; }
+.fotos__una button svg { width: 24px; height: 24px; border-radius: 50%; background: var(--papel); }
+.cubre { width: 100%; display: flex; align-items: center; gap: 14px; margin: 16px 0 8px; padding: 14px 18px; border-radius: 22px; background: var(--antiestatica); font-size: 16px; line-height: 1.3; text-align: left; }
+.cubre svg { width: 34px; height: 34px; flex: none; }
+.cubre b { display: block; font-size: 20px; font-weight: 600; }
+.cubre--no { background: var(--falla-suave); color: var(--falla); }

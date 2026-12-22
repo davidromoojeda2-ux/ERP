@@ -1,11 +1,4 @@
-// Garantías en el ERP web. Usa admin.js, catalogo-dibujos.js y base.js.
-const HOY = '2027-06-10';
-const dia = (iso) => { const [y, m, d] = iso.split('-').map(Number); return Date.UTC(y, m - 1, d) / 864e5; };
-const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-const fechaLarga = (iso) => { const [y, m, d] = iso.split('-').map(Number); return `${d} ${MES[m - 1]} ${y}`; };
-const fechaCorta = (iso) => iso.split('-').reverse().join('/');
-const limpio = (s) => norm(s).replace(/[^0-9a-z]/g, '');
-
+// Garantías en el ERP web. Usa admin.js, catalogo-dibujos.js, base.js y taller.js.
 // t = pestaña; ext = días sumados por reparación; h = historial, lo más nuevo primero
 const GARANTIAS = [
   { id: 'a55', t: 'clientes', n: 'Galaxy A55 256 GB', cat: 'cel', serie: 'IMEI 352104 11 870990 2', cli: 'María Huamán', doc: '45120987', tel: '987 210 334', boleta: 'B001-00012874', ini: '2026-06-28', fin: '2027-06-28', prov: ['Intcomex', '2027-09-15'], h: [] },
@@ -20,8 +13,8 @@ const GARANTIAS = [
   { id: 'p-lg', t: 'proveedores', n: 'Monitor LG 27" 4K', cat: 'mon', serie: 'Serie 7HX2LQ19', cli: 'Deltron', donde: 'En servicio', det: 'OS-2027-0401', ini: '2026-06-10', fin: '2027-06-10', taller: 'OS-2027-0401' },
   { id: 'p-hp', t: 'proveedores', n: 'HP Pavilion 14', cat: 'lap', serie: 'Serie 5CD3502KM8', cli: 'Deltron', donde: 'En stock', det: 'Depósito', ini: '2026-06-24', fin: '2027-06-24' },
   { id: 'p-ip', t: 'proveedores', n: 'iPhone 14 128 GB azul', cat: 'cel', serie: 'IMEI 353012 44 908127 6', cli: 'Intcomex', donde: 'En stock', det: 'Vitrina', ini: '2026-07-01', fin: '2027-07-01' },
-  { id: 'p-ssd', t: 'proveedores', n: 'Disco SSD Kingston 1 TB', cat: 'dif', serie: 'Serie 50026B7785', cli: 'Deltron', donde: 'Con el proveedor', det: 'Desde el 21/05/2027', ini: '2026-10-05', fin: '2027-10-05', orden: 'OS-2027-0371' },
-  { id: 'p-len', t: 'proveedores', n: 'Lenovo IdeaPad Slim 5', cat: 'lap', serie: 'Serie PF4W1T7C', cli: 'Intcomex', donde: 'Con el proveedor', det: 'Desde el 24/05/2027', ini: '2026-11-20', fin: '2027-11-20', orden: 'OS-2027-0377' },
+  { id: 'p-ssd', t: 'proveedores', n: 'Disco SSD Kingston 1 TB', cat: 'dif', serie: 'Serie 50026B7785', cli: 'Deltron', donde: 'Con el proveedor', det: 'Desde el 28/05/2027', ini: '2026-10-05', fin: '2027-10-05', orden: 'OS-2027-0371' },
+  { id: 'p-len', t: 'proveedores', n: 'Lenovo IdeaPad Slim 5', cat: 'lap', serie: 'Serie PF4W1T7C', cli: 'Intcomex', donde: 'Con el proveedor', det: 'Desde el 31/05/2027', ini: '2026-11-20', fin: '2027-11-20', orden: 'OS-2027-0377' },
   { id: 'p-a55', t: 'proveedores', n: 'Galaxy A55 256 GB', cat: 'cel', serie: 'IMEI 352104 11 870990 2', cli: 'Intcomex', donde: 'Vendida', det: 'El 28/06/2026', ini: '2026-09-15', fin: '2027-09-15' },
   { id: 'p-mou', t: 'proveedores', n: 'Mouse Logitech G502', cat: 'mou', serie: 'Serie 2218LZX0QK', cli: 'Deltron', donde: 'En stock', det: 'Depósito', ini: '2027-01-18', fin: '2028-01-18' },
   { id: 'p-jbl', t: 'proveedores', n: 'Parlante JBL Charge 5', cat: 'par', serie: 'Serie TL0744-HP21', cli: 'Intcomex', donde: 'En stock', det: 'Vitrina', ini: '2026-06-02', fin: '2027-06-02' },
@@ -98,18 +91,16 @@ function fila(g) {
 // Regla de 12 meses: pintado lo que queda
 const regla = (queda) => `<div class="ruler__track"></div>${queda ? `<div class="ruler__fill" style="width:${(queda * 100).toFixed(1)}%"></div>` : ''}${Array.from({ length: 13 }, (_, m) => `<div class="ruler__tick" style="left:${(m / 12 * 100).toFixed(2)}%"></div>`).join('')}`;
 const COLUMNAS = { clientes: ['Unidad', 'Cliente', 'Comprobante', 'Queda', 'Estado'], proveedores: ['Unidad', 'Proveedor', 'Dónde está', 'Vence', 'Estado'], reparaciones: ['Unidad', 'Cliente', 'Trabajo', 'Vence', 'Estado'] };
-const vacio = (i, t, p, b) => `<div class="vacio"><span class="bola bola--suave">${linea(ICONOS[i])}</span><h2>${t}</h2><p>${p}</p>${b}</div>`;
 
 function ficha(g) {
   const e = estadoDe(g), n = quedan(g), [palabra, color, clase] = ESTADOS[e];
-  const dato = (i, k, v, mas = '') => `<div>${linea(ICONOS[i])}<dt>${k}</dt><dd>${v}${mas && `<small>${mas}</small>`}</dd></div>`;
   const reclamos = (g.h || []).filter(([, q]) => /^Re(clamo|parado)/.test(q)).length;
   const cliente = g.doc ? dato('persona', 'Cliente', g.cli, `${g.doc.length > 8 ? 'RUC' : 'DNI'} ${g.doc}`) + dato('llamar', 'Teléfono', g.tel) : '';
   const datos = { clientes: () => cliente + dato('recibo', g.boleta[0] === 'F' ? 'Factura' : 'Boleta', g.boleta, fechaLarga(g.ini)) + dato('inventario', 'Proveedor', g.prov[0], `Hasta el ${fechaLarga(g.prov[1])}`) + dato('servicio', 'Reclamos', reclamos || 'Ninguno', g.ext ? `Sumó ${plural(g.ext, 'día', 'días')}` : ''),
     proveedores: () => dato('persona', 'Proveedor', g.cli) + dato('compras', 'Recibido', fechaLarga(g.ini)) + dato('lugar', 'Dónde está', g.donde, g.det) + (g.orden ? dato('servicio', 'Orden', g.orden) : ''),
     reparaciones: () => cliente + dato('servicio', 'Trabajo', g.trabajo, `Lo hizo ${g.tec}`) + dato('fecha', 'Entregado', fechaLarga(g.ini), g.de) }[T]();
   const orden = g.orden || g.taller, abierta = e === 'VIGENTE' || e === 'POR_VENCER';
-  const principal = orden ? '<a class="btn btn--pri" href="web-servicio.html">Ver orden de servicio</a>'
+  const principal = orden ? `<a class="btn btn--pri" href="web-servicio.html?orden=${orden}">Ver orden de servicio</a>`
     : T !== 'proveedores' && PUEDE('reclamo') && e !== 'ANULADA' ? `<button class="btn btn--pri" type="button" data-reclamo>${abierta ? 'Registrar reclamo' : 'Hacer presupuesto'}</button>` : '';
   const otros = [T !== 'proveedores' && g.h.length ? '<button class="btn btn--sec" type="button" data-historial>Ver historial</button>' : '', T !== 'proveedores' && abierta && PUEDE('imprimir') ? '<button class="btn btn--sec" type="button" data-constancia>Enviar constancia</button>' : ''].filter(Boolean);
   return `<h2>${g.n}</h2><small>${g.serie}</small>${anilloMeses(g.cat, T === 'reparaciones' ? 3 : 12, parte(g))}
@@ -132,15 +123,12 @@ function pintarLista() {
 }
 
 // ---------- Reclamo: todo en una pantalla y, al lado, quién paga ----------
-const FALLAS = ['No enciende', 'No carga', 'Pantalla', 'Batería', 'Cámara', 'Sonido', 'Otra'], DEJA = ['Cargador', 'Cable', 'Caja', 'Funda'];
 const cubierta = (g) => quedan(g) >= 0;
 const rechaza = () => cubierta(actual()) && R.golpes;
-const aviso = (id) => `<span class="falta" id="falta-${id}" role="alert" hidden></span>`;
-const grupo = (nombre, texto, xs, v) => `<div class="campo"><span class="campo__label" id="t-${nombre}">${texto}</span><div class="chips" role="radiogroup" aria-labelledby="t-${nombre}" aria-describedby="falta-${nombre}" data-campo="${nombre}">${xs.map((x) => `<label><input type="radio" name="${nombre}" value="${x}"${x === v ? ' checked' : ''}>${x}</label>`).join('')}</div>${aviso(nombre)}</div>`;
 function cobertura(g) {
   const [no, b, t] = !cubierta(g) ? [1, 'Lo paga el cliente', `Venció el ${fechaLarga(g.fin)}. La orden lleva presupuesto.`]
     : R.golpes ? [1, 'La garantía no lo cubre', 'Llega con golpes o líquido.'] : [0, 'Lo cubre la garantía', `Vale hasta el ${fechaLarga(g.fin)}.`];
-  return `<div class="cubre${no ? ' cubre--no' : ''}" role="status">${linea(ICONOS[no ? 'cerrar' : 'garantias'])}<p><b>${b}</b>${t}</p></div>`;
+  return quienPaga(no, b, t);
 }
 const accionFinal = () => !cubierta(actual()) ? 'Crear orden con presupuesto' : R.golpes ? 'Rechazar reclamo' : 'Registrar reclamo';
 function pintarReclamo(enfocar) {
@@ -148,11 +136,11 @@ function pintarReclamo(enfocar) {
   $('#main').innerHTML = `<header class="head">${bola('atras', 'Volver a garantías', 'data-salir')}<h1 tabindex="-1">${cubierta(g) ? 'Registrar reclamo' : 'Reparar con garantía vencida'}</h1></header>
     <div class="body"><section class="det" aria-label="Datos del reclamo">
       ${grupo('falla', '¿Qué le pasa?', FALLAS, R.falla)}
-      <label class="campo"><span class="campo__label" id="t-detalle">Lo que cuenta el cliente${R.falla === 'Otra' ? '' : ' (opcional)'}</span><textarea id="detalle" rows="2" maxlength="300" aria-describedby="falta-detalle" data-campo="detalle">${esc(R.detalle)}</textarea>${aviso('detalle')}</label>
-      <div class="campo"><span class="campo__label" id="t-fotos">Fotos del equipo${rechaza() ? '' : ' (opcional)'}</span><div class="fotos" role="group" aria-labelledby="t-fotos" aria-describedby="falta-fotos" data-campo="fotos">${Array.from({ length: R.fotos }, (_, i) => `<div class="fotos__una" role="img" aria-label="Foto ${i + 1}">${foto(g.cat)}<button type="button" data-quitar-foto aria-label="Quitar foto ${i + 1}">${linea(ICONOS.cerrar)}</button></div>`).join('')}${R.fotos < 5 ? `<button class="fotos__mas" type="button" data-foto>${linea(ICONOS.camara)}Agregar</button>` : ''}</div>${aviso('fotos')}</div>
+      ${campoDetalle(R)}
+      ${campoFotos(R, g.cat, rechaza())}
       <div class="solo">${tog('Tiene golpes o líquido', R.golpes, 'id="golpes"')}</div>
       ${rechaza() ? grupo('quiere', '¿Qué prefiere el cliente?', ['Pagar la reparación', 'Llevárselo sin reparar'], R.quiere) : ''}
-      ${rechaza() && R.quiere === 'Llevárselo sin reparar' ? '' : `<div class="campo"><span class="campo__label">Deja también</span><div class="togs">${DEJA.map((x) => tog(x, R.deja.includes(x), `data-deja="${x}"`)).join('')}</div></div>`}</section>
+      ${rechaza() && R.quiere === 'Llevárselo sin reparar' ? '' : campoDeja(R)}</section>
     <aside class="side" aria-label="Unidad del reclamo" style="--q:var(${ESTADOS[estadoDe(g)][1]})">${ficha(g).replace(/<p class="dias">.*<\/p>\s*(?=<dl)/s, cobertura(g)).replace(/<div class="side__acts">.*$/s, '')}
       <div class="side__acts"><button class="btn ${rechaza() ? 'btn--falla' : 'btn--pri'}" type="button" data-guardar>${accionFinal()}</button><button class="btn btn--sec" type="button" data-salir>Cancelar</button></div></aside></div>`;
   if (enfocar) $('h1').focus();
@@ -161,16 +149,10 @@ function pintarReclamo(enfocar) {
 const faltan = () => [['falla', R.falla ? '' : 'Elige la falla.'], ['detalle', R.falla === 'Otra' && !R.detalle.trim() ? 'Escribe qué le pasa.' : ''],
   ['fotos', rechaza() && !R.fotos ? 'Agrega una foto del golpe o del líquido.' : ''], ['quiere', rechaza() && !R.quiere ? 'Elige qué prefiere el cliente.' : '']];
 let MARCAS = false;   // ya tocó guardar: lo que siga faltando se mantiene en rojo al repintar
-function senalar(id, texto) {
-  const a = $(`#falta-${id}`), c = $(`[data-campo="${id}"]`);
-  if (!a) return;
-  a.textContent = texto; a.hidden = !texto;
-  if (texto) c.setAttribute('aria-invalid', 'true'); else c.removeAttribute('aria-invalid');
-}
 function guardarReclamo() {
-  const mal = faltan().find(([, t]) => t), g = actual();
-  MARCAS = true; faltan().forEach(([id, t]) => senalar(id, t));
-  if (mal) { const c = $(`[data-campo="${mal[0]}"]`); (c.matches('textarea') ? c : $('.fotos__mas, input', c)).focus(); return; }
+  const g = actual();
+  MARCAS = true;
+  if (!sinFaltas(faltan())) return;
   const rechazo = rechaza(), seLoLleva = R.quiere === 'Llevárselo sin reparar';
   g.h = [[fechaCorta(HOY), rechazo ? 'Reclamo rechazado' : cubierta(g) ? 'Reclamo en el taller' : 'Reparación pagada', `${R.falla}${rechazo ? `, con ${plural(R.fotos, 'foto', 'fotos')}` : ''}.${seLoLleva ? '' : ' Orden OS-2027-0413.'}`], ...g.h];
   if (cubierta(g) && !rechazo) g.orden = 'OS-2027-0413';
