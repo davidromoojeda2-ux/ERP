@@ -436,6 +436,55 @@ powershell -NoProfile -File tools/notify/resumen-sprint.ps1 -DryRun             
 
 No incluyas contraseñas ni datos personales.
 
+### 9.1 Webhook de Slack ✅
+
+El webhook es la dirección secreta con la que se publica en `#techstore-avisos`. Quien la tenga puede escribir en el canal: no la pegues en el repositorio, en un chat ni en una captura.
+
+| Dónde se guarda | Nombre | Quién lo usa |
+|---|---|---|
+| Variable de usuario de Windows | `TECHSTORE_SLACK_WEBHOOK_URL` | Los avisos de Claude, los avisos a mano y el resumen de sprint |
+| Secreto de GitHub, en los tres repositorios | `SLACK_WEBHOOK_URL` | El aviso cuando falla la verificación de un PR |
+
+**Paso 1. Copia la dirección.** En https://api.slack.com/apps abre la app `TechStore CI`, entra a **Incoming Webhooks** y copia la del canal `#techstore-avisos`. Si no hay ninguna, créala con **Add New Webhook**. La app solo necesita el permiso `incoming-webhook`.
+
+**Paso 2. Guárdala en tu PC.** El comando te la pide, para que no quede en el historial:
+
+```powershell
+[Environment]::SetEnvironmentVariable('TECHSTORE_SLACK_WEBHOOK_URL', (Read-Host 'Pega la URL del webhook').Trim(), 'User')
+```
+
+**Paso 3. Comprueba que quedó bien.** Debe decir `True`; no muestra la dirección:
+
+```powershell
+[Environment]::GetEnvironmentVariable('TECHSTORE_SLACK_WEBHOOK_URL', 'User') -match '^https://hooks\.slack\.com/'
+```
+
+**Paso 4. Envía una prueba** y búscala en el canal:
+
+```powershell
+powershell -NoProfile -File tools/notify/slack-notify.ps1 -Text "Prueba del webhook"
+```
+
+Mira siempre el canal: si falta la variable o Slack rechaza el mensaje, el comando termina sin mostrar ningún error.
+
+**Paso 5. Guárdala en GitHub**, solo si cambió o falta. Cada comando te la pide:
+
+```powershell
+gh secret set SLACK_WEBHOOK_URL --repo davidromoojeda2-ux/ERP
+```
+
+```powershell
+gh secret set SLACK_WEBHOOK_URL --repo davidromoojeda2-ux/techstore-web
+```
+
+```powershell
+gh secret set SLACK_WEBHOOK_URL --repo davidromoojeda2-ux/techstore-app
+```
+
+`gh secret list --repo <repositorio>` muestra el nombre y la fecha, nunca el valor.
+
+**Si la dirección se filtró:** bórrala en **Incoming Webhooks**, crea otra, repite los pasos 2 a 5 y abre otra terminal. Borrarla del archivo o del mensaje no basta.
+
 ## 10. Si algo falla
 
 | Problema | Qué hacer |
