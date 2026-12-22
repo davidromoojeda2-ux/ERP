@@ -126,7 +126,7 @@ Cada prototipo se aprueba la semana antes de su sprint (§3.1). La fecha es el �
 | 2 | Venta completa en caja, con descuentos y sin internet (CU-01, CU-02, CU-03, CU-09 y CU-17) | 23/04/2027 | Aprobado el 2026-12-08 |
 | 3 | Abrir y cerrar caja | 23/04/2027 | Pendiente |
 | 4 | Inventario | 26/02/2027 | Aprobado el 2026-12-08 |
-| 5 | Compras y recepción con escáner | 26/03/2027 | Pendiente |
+| 5 | Compras y recepción con escáner | 26/03/2027 | Por aprobar: `web-compras.html` y `app-recepcion.html` |
 | 6 | Colaboradores y tipo de sueldo | 23/04/2027 | Pendiente |
 | 7 | Devoluciones, cambios y anulaciones | 07/05/2027 | Pendiente |
 | 8 | Garantías y servicio técnico | 21/05/2027 | Garantías, aprobada el 2026-12-22; servicio técnico, aprobado el 2026-12-22 |

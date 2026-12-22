@@ -96,6 +96,20 @@ SERVICIO_WEB = [
     "reparacion", "falta-repuesto", "en-proveedor", "proveedor-cambio", "entregar", "entregar-cobrar",
 ]
 PANTALLAS.update({f"web-servicio.html?vista={v}": (1440, 900) for v in SERVICIO_WEB})
+# Compras (RF-PUR-01 a 08): lista, compra nueva y proveedores en la web; recibir una compra en la app (CU-04)
+COMPRAS_WEB = [
+    "compras", "por-aprobar", "por-aprobar-propia", "por-aprobar-limite", "no-aprobar", "no-aprobar-falta", "atrasadas", "parcial",
+    "sobra", "sobra-propia",
+    "factura", "factura-falta", "factura-distinta", "pagar", "anular", "sin-resultados", "vacio", "error", "nueva", "nueva-falta",
+    "nueva-llena", "nueva-enviada", "proveedores", "proveedor-nuevo", "proveedor-falta",
+]
+PANTALLAS.update({f"web-compras.html?vista={v}": (1440, 900) for v in COMPRAS_WEB})
+RECEPCION_APP = [
+    "compras", "nada-llega", "compra", "escanear", "escanear-varios", "repetido", "ya-en-stock", "no-es-imei", "de-mas", "escribir",
+    "escribir-mal", "danado", "danado-falta", "contar", "sin-internet", "revisar", "revisar-completo", "listo", "listo-falta",
+    "listo-sin-internet",
+]
+PANTALLAS.update({f"app-recepcion.html?vista={v}": (412, 915) for v in RECEPCION_APP})
 # app-garantia.html (CU-05): una vista por color del semáforo y la búsqueda sin resultado
 GARANTIAS_APP = {  # vista: (estado, días, botón principal)
     "por-vencer": ("POR_VENCER", "18 días", "Registrar reclamo"),
@@ -450,6 +464,129 @@ def verificar_servicio_web(page, fallas):
         espera("20 sep 2027" in texto(".det"), "la garantía no suma los días en el taller (RN-04)")
     elif vista == "entregar-cobrar":
         espera("90 días, hasta el 8 sep 2027" in texto(".det"), "lo cobrado no lleva garantía de reparación (RF-WAR-09)")
+    else:
+        return
+    page.goto(url)
+
+
+def verificar_compras(page, fallas):
+    """RF-PUR-01 a 08 y CU-04: aprobar (RN-26 y límite), factura, compra nueva, proveedores y recepción, con campos en rojo (RNF-29)."""
+    web, app = "web-compras.html" in page.url, "app-recepcion.html" in page.url
+    if not web and not app:
+        return
+    url, vista = page.url, page.locator(".screen").get_attribute("data-vista")
+
+    def espera(condicion, mensaje):
+        if not condicion:
+            fallas.append(f"compras: {mensaje}")
+
+    def texto(sel=".side"):
+        return page.locator(sel).inner_text()
+
+    def rojos():
+        return page.locator(".falta:visible").all_inner_texts()
+
+    def hay(sel):
+        return page.locator(sel).count()
+
+    espera(hay(".screen .btn--pri:visible") <= 1 or hay(".scrim:visible"), "hay más de un botón principal")
+    if app:
+        espera("S/" not in texto(".screen"), "el almacenero ve costos")
+    if web and vista == "compras":
+        espera(hay("[data-g]") == 9, "la lista no tiene 9 compras")
+        for filtro, n in (("aprobar", 2), ("camino", 3), ("tarde", 1), ("factura", 1)):
+            page.click(f"[data-f={filtro}]")
+            espera(hay("[data-g]") == n, f"el filtro {filtro} no muestra {n}")
+        page.click("[data-f=factura]")
+        page.fill("#q", "F014-0010022")
+        espera(hay("[data-g]") == 1, "no encuentra la compra por su factura")
+        page.fill("#q", "")
+        page.click("[data-g='OC-0061']")
+        page.click("[data-seguir]")
+        espera(hay(".pide[data-lin]") == 2, "el borrador no abre con sus productos")
+        page.click("[data-enviar]")
+        espera("OC-0061 enviada" in texto(".hecho") and hay("[data-g]") == 9, "enviar el borrador crea otra compra")
+    elif vista == "por-aprobar":
+        page.click("[data-aprobar]")
+        espera("En camino" in texto(), "aprobar no pone la compra en camino")
+    elif vista in ("por-aprobar-propia", "por-aprobar-limite"):
+        espera(hay("[data-aprobar]") == 0, "deja aprobar la propia o sobre el límite (RN-26)")
+        espera(("otra persona" if vista.endswith("propia") else "Apruebas hasta S/ 5 000.00") in texto(), "no dice por qué no puede aprobar")
+    elif vista == "no-aprobar-falta":
+        espera(rojos() == ["Escribe el motivo."], f"no aprobar sin motivo avisa {rojos()}")
+        page.fill("#motivo", "Muy caro")
+        espera(rojos() == [], "el rojo no se quita al escribir")
+        page.click("#dlg [data-ok]")
+        espera("Borrador" in texto(), "no aprobar no la devuelve como borrador")
+    elif vista == "parcial":
+        espera("6 de 10" in texto() and "Faltan 4 unidades" in texto(), "no dice lo que falta")
+        page.click("[data-cerrar-oc]")
+        page.fill("#motivo", "Ya no lo tienen")
+        page.click("#dlg [data-ok]")
+        espera("Recibida" in texto() and hay("[data-factura]") == 1, "cerrar no deja registrar la factura")
+    elif vista == "sobra":
+        espera("Dañados" in texto() and "Caja rota" in texto(), "no dice qué llegó dañado")
+        page.click("[data-quedar]")
+        espera("S/ 11 027.10" in texto(), f"quedarse con lo que sobra no suma al total: {texto('.suma')}")
+    elif vista == "sobra-propia":
+        espera(hay("[data-quedar]") == 0 and "Lo decide otra persona" in texto(), "decide lo que sobra quien hizo la compra (CU-04)")
+    elif vista == "factura-falta":
+        espera(rojos() == ["Escríbelo como F001-1234.", "Elige la fecha.", "Escribe el total de la factura."], f"la factura vacía avisa {rojos()}")
+        page.fill("#fac-n", "F014-0010120")
+        page.fill("#fac-f", "2027-02-17")
+        page.fill("#fac-t", "7351.40")
+        espera(rojos() == [] and "Se paga hasta el 19 mar 2027" in texto("#fac-nota"), f"la factura no calcula el pago: {texto('#fac-nota')}")
+        page.click("#dlg [data-ok]")
+        espera("F014-0010120" in texto(), "la factura no se guarda")
+    elif vista == "factura-distinta":
+        espera("148.60 de más" in texto("#fac-nota"), f"no dice cuánto cambia: {texto('#fac-nota')}")
+        page.click("#dlg [data-ok]")
+        espera(rojos() == ["Escribe el motivo."], "acepta otro total sin motivo")
+    elif vista == "nueva-falta":
+        espera(rojos() == ["Elige el proveedor.", "Elige la tienda.", "Elige la fecha.", "Agrega al menos un producto."], f"la compra vacía avisa {rojos()}")
+        espera(page.evaluate("document.activeElement.id") == "n-prov", "el cursor no va al primer campo que falta")
+        page.select_option("#n-prov", "deltron")
+        espera(len(rojos()) == 3, "el rojo del proveedor no se quita al elegir")
+    elif vista == "nueva-llena":
+        espera("S/ 9 097.80" in texto() and "La aprueba un gerente" in texto(), f"el total no suma: {texto()}")
+        page.fill("#c-0", "0")
+        page.click("[data-enviar]")
+        espera(rojos() == ["Escribe cuántas unidades quieres."] and page.evaluate("document.activeElement.id") == "c-0", "no marca la cantidad en cero")
+        page.fill("#c-0", "1")
+        espera(rojos() == [], "el rojo de la cantidad no se quita")
+    elif vista == "nueva-enviada":
+        espera("OC-0062 enviada" in texto(".hecho") and "Por aprobar" in texto(), "enviar no crea la compra")
+    elif vista == "proveedor-falta":
+        espera(len(rojos()) == 6, f"el proveedor vacío avisa {rojos()}")
+        page.fill("#p-ruc", "20999000111")
+        espera("Ese RUC es de Intcomex." in rojos(), "no avisa que el RUC ya existe")
+    elif vista == "compra" and app:
+        page.click("[data-sku='SM-A556-256']")
+        for _ in range(2):
+            page.click("[data-leer]")
+        espera(texto("[data-van]") == "4", "escanear no suma")
+        page.click("[data-leer]")
+        espera("de más" in texto(".dialog"), "leer uno más no pregunta")
+        page.click("[data-sobra]")
+        page.click("[data-sku='EP-TA800']")
+        page.click("[data-n='-1']")
+        page.click("[data-guardar-n]")
+        page.click("[data-pane=revisar]")
+        t = texto(".cuerpo")
+        espera("Sobra 1" in t and "Faltan 2" in t and "Falta 1" in t and "Recibir 13 unidades" in t, f"las diferencias no cuadran: {t}")
+        page.click("[data-pane=listo]")
+        espera("Faltan 3" in texto(".cuerpo"), "al terminar no dice lo que falta")
+    elif vista == "escribir-mal":
+        espera(rojos() == ["Son 15 números, escribiste 14."], f"el IMEI corto avisa {rojos()}")
+        page.fill("#imei", "352104118700091")
+        espera(rojos() == ["Revisa los números, hay uno mal."], "no revisa el dígito de control (RF-INV-03)")
+    elif vista == "danado-falta":
+        espera(rojos() == ["Elige qué tiene.", "Toma al menos una foto."], f"lo dañado avisa {rojos()}")
+        page.click(".chips label:has-text('Caja rota')")
+        page.click("[data-foto]")
+        espera(rojos() == [], "el rojo de lo dañado no se quita")
+        page.click("[data-guardar-dano]")
+        espera("1 dañado" in texto(".cuerpo"), "lo dañado no se guarda")
     else:
         return
     page.goto(url)
@@ -1777,6 +1914,7 @@ def main() -> int:
             verificar_garantia_app(page, fallas)
             verificar_garantias_web(page, fallas)
             verificar_servicio_web(page, fallas)
+            verificar_compras(page, fallas)
             verificar_inventario(page, fallas)
             verificar_comision(page, fallas)
             verificar_campanas(page, fallas)
