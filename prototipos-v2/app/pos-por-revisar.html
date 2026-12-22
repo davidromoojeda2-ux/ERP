@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<title>POS, Ventas por revisar (v2)</title>
+<link rel="stylesheet" href="../compartido/styles.css">
+<link rel="stylesheet" href="../compartido/admin.css">
+<link rel="stylesheet" href="../compartido/catalogo.css">
+<link rel="stylesheet" href="../compartido/leads.css">
+<link rel="stylesheet" href="../compartido/base.css">
+<link rel="stylesheet" href="../compartido/taller.css">
+<link rel="stylesheet" href="pos-venta.css">
+<link rel="stylesheet" href="pos-caja.css">
+<link rel="stylesheet" href="pos-devolucion.css">
+<link rel="stylesheet" href="pos-cobro-separacion.css">
+<link rel="stylesheet" href="pos-por-revisar.css">
+<!--
+  Ventas hechas sin internet que chocan al enviarse, en la tablet de la caja (CU-02 alternos 4a y 4b, CU-12, RF-OFF-06 y RF-OFF-07, Sprint 12). Formas suaves (base.css, docs/04) y las piezas de las otras pantallas de la caja.
+  Una venta cobrada no se rechaza (docs/02 §4.3): todas quedan guardadas y aquí solo se decide qué hacer con lo que no cuadra.
+  Cuatro choques: el mismo IMEI en dos ventas, se vendió más de lo que había (RN-02), se vendió un equipo separado (RN-38) y el vendedor no podía vender a esa hora (RN-21).
+  El mismo IMEI se resuelve con un hecho que se puede mirar: qué equipo falta en la tienda. Si falta uno, se escaneó mal y se corrige el IMEI; si no falta ninguno, se cobró dos veces y se anula una con nota de crédito (CU-12, RN-07).
+  El conteo corrige el stock con un ajuste que aprueba quien tiene ese permiso (RF-INV-07). Resuelve quien tiene «Revisar ventas sin internet» en su perfil. Pone su PIN una vez y vale hasta volver a vender; cada decisión queda con su nombre. Quién vendió lo decide gerencia (CU-17, FR-011) y mientras tanto no hay comisión.
+  Supuestos por confirmar: el PIN una sola vez, y si la tienda vendió lo separado se devuelve todo el adelanto aunque el cliente hubiera aceptado saldo a favor.
+  Los datos y los IMEI son inventados.
+-->
+<script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+</head>
+<body>
+<div class="screen screen--tablet"></div>
+<nav class="proto" aria-label="Vistas del prototipo"><b>Para probar: cualquier PIN de 6 números funciona, menos 000000.</b><div id="proto-links"></div></nav>
+<script src="../compartido/admin.js"></script>
+<script src="../compartido/catalogo-datos.js"></script>
+<script src="../compartido/catalogo-dibujos.js"></script>
+<script src="../compartido/leads-datos.js"></script>
+<script src="../compartido/leads-piezas.js"></script>
+<script src="../compartido/base.js"></script>
+<script src="../compartido/taller.js"></script>
+<script src="pos-dibujos.js"></script>
+<script src="pos-por-revisar.js"></script>
+</body>
+</html>
