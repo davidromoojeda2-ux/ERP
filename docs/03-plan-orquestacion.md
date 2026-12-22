@@ -129,7 +129,7 @@ Cada prototipo se aprueba la semana antes de su sprint (§3.1). La fecha es el �
 | 5 | Compras y recepción con escáner | 26/03/2027 | Pendiente |
 | 6 | Colaboradores y tipo de sueldo | 23/04/2027 | Pendiente |
 | 7 | Devoluciones, cambios y anulaciones | 07/05/2027 | Pendiente |
-| 8 | Garantías y servicio técnico | 21/05/2027 | Garantías, aprobada el 2026-12-22; servicio técnico, rehecho y por aprobar |
+| 8 | Garantías y servicio técnico | 21/05/2027 | Garantías, aprobada el 2026-12-22; servicio técnico, aprobado el 2026-12-22 |
 | 9 | Cobro de una separación (CU-23) | 21/05/2027 | Pendiente |
 | 10 | Ventas sin internet que chocan al enviarse (CU-02) | 04/06/2027 | Pendiente; vender sin internet ya va en el 2 |
 | 11 | Panel de marketing | 07/05/2027 | Pendiente |
