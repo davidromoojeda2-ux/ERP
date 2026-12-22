@@ -35,6 +35,17 @@
   .ses { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
   .acts2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .acts2 .btn { padding: 10px 8px; }
+  .dialog .campo__ayuda { font-size: 16px; }
+  .campo input[readonly] { background: var(--antiestatica); border-color: transparent; color: var(--tinta-suave); }
+  .motivos { display: flex; flex-wrap: wrap; gap: 8px; }
+  .motivos label { position: relative; display: flex; align-items: center; min-height: 46px; padding: 0 16px; border: 1.5px solid var(--contorno); border-radius: var(--r-pildora); font-size: 17px; font-weight: 500; cursor: pointer; }
+  .motivos input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .motivos label:has(:checked) { background: var(--grafito); border-color: var(--grafito); color: var(--papel); }
+  .motivos label:has(:focus-visible) { outline: 2px solid var(--tinta); outline-offset: 2px; }
+  .motivos[aria-invalid="true"] label { border-color: var(--falla); }
+  .dialog .falta { font-size: 16px; font-weight: 500; color: var(--falla); }
+  .da .perm { margin: 0 -12px; min-height: 64px; }
+  .da .perm:has(:disabled) { cursor: default; }
   .secreto--codigo b { font-size: 52px; }
   .side .secreto { justify-content: center; }
 </style>
@@ -169,6 +180,13 @@ function pintarEquipos() {
 // ---------- Diálogos ----------
 const listo = '<div class="dialog__acts"><button class="btn btn--pri" type="button" data-cerrar>Ya la entregué</button></div>';
 const secreto = (n, antes = '') => caja(`Contraseña de ${n}`, `${antes ? `<p>${antes}</p>` : ''}<p>Entrégala en persona: vence en 24 horas y no la verás otra vez.</p><div class="secreto"><b>cable-mesa-74-lima</b><button class="btn btn--sec btn--sm" type="button">Copiar</button></div>${listo}`);
+// Motivo con un toque; «Otro» abre dónde escribirlo. Sigue siendo obligatorio (FR-036)
+const falta = (id) => `<span class="falta" id="f-${id}" role="alert" hidden></span>`;
+const motivos = (xs) => `<div class="campo"><span class="campo__label" id="mo-t">Motivo</span><div class="motivos" role="radiogroup" aria-labelledby="mo-t" aria-describedby="f-motivo" data-falta="motivo">${[...xs, 'Otro'].map((t) => `<label><input type="radio" name="motivo" value="${t}">${t}</label>`).join('')}</div><textarea id="mo-otro" rows="2" maxlength="300" aria-label="Escribe el motivo" aria-describedby="f-motivo" data-falta="motivo" hidden></textarea>${falta('motivo')}</div>`;
+const correoDe = (x) => x.correo ?? `${x.u}@ejemplo.pe`;
+// Perfiles que la persona designada ve en su sucursal: los que puede dar y los que ya tiene la persona aunque no pueda tocarlos (RN-28)
+const perfilesZona = () => { const suyos = persona().asig.filter(([, y]) => enZona(y)).map(([p, y]) => ({ p, on: true, fijo: y !== ZONA || !puedeAsignar(PERFIL[p]) }));
+  return [...suyos, ...PERFILES.filter((p) => !p.inactivo && puedeAsignar(p) && !suyos.some((s) => s.p === p.id)).map((p) => ({ p: p.id, on: false, fijo: false }))]; };
 const DLG = {
   nuevo: () => caja('Crear usuario', `<div class="dos"><label class="campo"><span class="campo__label">Nombre y apellido</span><input type="text" value="Rocío Salinas"></label><label class="campo"><span class="campo__label">Usuario</span><input type="text" value="rsalinas"></label></div>
     <label class="campo"><span class="campo__label">Correo (opcional, para recuperar su contraseña)</span><input type="text" inputmode="email"></label>
@@ -176,12 +194,16 @@ const DLG = {
   creado: () => secreto('Rocío'),
   temporal: () => secreto(nombre()),
   reactivado: () => secreto(nombre(), `${persona().n} recupera sus perfiles.`),
-  datos: () => caja(`Corregir datos de ${persona().n}`, `<label class="campo"><span class="campo__label">Nombre y apellido</span><input type="text" maxlength="80" value="${persona().n}"></label>
-    <label class="campo"><span class="campo__label">Correo (opcional, para recuperar su contraseña)</span><input type="text" inputmode="email" value="${persona().u}@ejemplo.pe"></label>
-    <p class="campo__ayuda">Seguirá entrando como ${persona().u}.</p>${motivo('Por ejemplo, el correo estaba mal escrito')}${actos('Guardar datos')}`),
-  asignar: () => caja(`Perfiles de ${persona().n}`, `<div class="asig">${persona().asig.map(([p, y]) => `<div><div><b>${PERFIL[p].n}</b><span>${y === '*' ? 'Todas las sucursales' : enSucursales(y)}</span></div>${enZona(y) && puedeAsignar(PERFIL[p]) && !(persona().u === YO.u && p === 'admin') ? '<button class="link" type="button">Quitar</button>' : ''}</div>`).join('')}</div>
-    <label class="campo"><span class="campo__label">Agregar perfil</span><span class="sel"><select id="as-perfil">${opcionesPerfil(ZONA ? 'cajamir' : cfg.dlg === 'asignar' ? 'rrhh' : 'cajero', puedeAsignar)}</select></span></label>${ZONA ? `<p>Valdrá en ${SUCURSALES[ZONA]}.</p>` : togSucursales(persona().asig[0][1] === '*' ? Object.keys(SUCURSALES) : persona().asig[0][1].split(' '))}
-    <div id="as-efecto"></div>${motivo('Por ejemplo, cubre unas vacaciones', cfg.dlg === 'asignar' && !ZONA ? 'Cubre las vacaciones de marzo' : '')}${actos('Guardar perfiles')}`),
+  datos: () => caja(`Corregir datos de ${nombre()}`, `<label class="campo"><span class="campo__label">Usuario (no cambia)</span><input type="text" value="${persona().u}" readonly></label>
+    <label class="campo"><span class="campo__label">Nombre y apellido</span><input type="text" id="da-nombre" maxlength="80" autocomplete="off" value="${esc(persona().n)}" data-falta="nombre" aria-describedby="f-nombre">${falta('nombre')}</label>
+    <label class="campo"><span class="campo__label">Correo (opcional)</span><input type="text" id="da-correo" inputmode="email" autocomplete="off" value="${esc(correoDe(persona()))}" data-falta="correo" aria-describedby="da-ayuda f-correo"><span class="campo__ayuda" id="da-ayuda">Sirve para recuperar su contraseña.</span>${falta('correo')}</label>
+    ${motivos(['Estaba mal escrito', 'Cambió de correo', 'Cambió de nombre'])}${falta('cambio')}${actos('Guardar datos')}`),
+  'asignar-zona': () => caja(`Perfiles de ${nombre()} en ${SUCURSALES[ZONA]}`, `<div class="da" role="group" aria-label="Perfiles">${perfilesZona().map(({ p, on, fijo }) => tog(PERFIL[p].n, on, `data-perfil="${p}"${fijo ? ' disabled' : ''}`, fijo ? 'Solo lo cambia el administrador' : PERFIL[p].d)).join('')}</div>
+    <p id="as-efecto" role="status"></p>
+    ${motivos(['Cubre vacaciones', 'Cambió de puesto', 'Apoya en campaña'])}${falta('cambio')}${actos('Guardar perfiles')}`),
+  asignar: () => caja(`Perfiles de ${persona().n}`, `<div class="asig">${persona().asig.map(([p, y]) => `<div><div><b>${PERFIL[p].n}</b><span>${y === '*' ? 'Todas las sucursales' : enSucursales(y)}</span></div>${!(persona().u === YO.u && p === 'admin') ? '<button class="link" type="button">Quitar</button>' : ''}</div>`).join('')}</div>
+    <label class="campo"><span class="campo__label">Agregar perfil</span><span class="sel"><select id="as-perfil">${opcionesPerfil(cfg.dlg === 'asignar' ? 'rrhh' : 'cajero')}</select></span></label>${togSucursales(persona().asig[0][1] === '*' ? Object.keys(SUCURSALES) : persona().asig[0][1].split(' '))}
+    <div id="as-efecto"></div>${motivo('Por ejemplo, cubre unas vacaciones', cfg.dlg === 'asignar' ? 'Cubre las vacaciones de marzo' : '')}${actos('Guardar perfiles')}`),
   celular: () => caja(`${nombre()} cambió de celular`, `<div class="banner banner--ate"><p>Confirma en persona o por videollamada que es ${persona().n}.</p></div><p>Se cerrarán sus sesiones y conectará su nuevo celular al entrar.</p>${motivo('Por ejemplo, perdió su celular')}${actos('Quitar celular anterior')}`),
   historial: () => { const xs = HISTORIAL.filter((h) => h.o === persona().n); return caja(`Historial de ${persona().n}`, `${xs.length ? historial(xs) : '<p>Sus perfiles no han cambiado.</p>'}<div class="dialog__acts"><button class="btn btn--sec" type="button" data-cerrar>Cerrar</button></div>`); },
   baja: () => caja(`Dar de baja a ${persona().n}`, `<p>Ya no podrá entrar ni usar su PIN; su historial se conserva.</p>${motivo('Por ejemplo, dejó la empresa')}${actos('Dar de baja', 'btn--falla')}`),
@@ -196,7 +218,34 @@ function efecto() {                                        // Qué gana el usuar
   const nuevos = nombresDe(suma).filter((n) => !nombresDe(antes).includes(n));
   $('#as-efecto').innerHTML = exigeMfa(suma) && !x.mfa ? `<div class="banner banner--info" data-mfa><p>${nuevos.length ? `Entrará también a ${lista(nuevos)} y` : 'Ahora'} necesitará un código del celular.</p></div>` : `<p>${nuevos.length ? `Entrará también a ${lista(nuevos)}.` : 'No entrará a módulos nuevos.'}</p>`;
 }
+const elegidos = () => $$('[data-perfil]:checked').map((t) => t.dataset.perfil);
+function efectoZona() {                                    // A qué entrará en la sucursal con lo que está encendido
+  const x = persona(), perms = new Set(elegidos().flatMap((p) => [...PERFIL[p].perms])), a = lista(nombresDe(perms));
+  $('#as-efecto').textContent = !a ? `${nombre()} no podrá entrar a nada en ${SUCURSALES[ZONA]}.` : `Entrará a ${a}${exigeMfa(perms) && !x.mfa ? ', con un código del celular' : ''}.`;
+}
+// Al guardar, cada campo dice qué le falta y el cursor va al primero (RNF-29)
+function marcar(id, texto) {
+  const f = $(`#f-${id}`); f.textContent = texto; f.hidden = !texto;
+  $$(`[data-falta="${id}"]`).forEach((c) => { if (texto) c.setAttribute('aria-invalid', 'true'); else c.removeAttribute('aria-invalid'); });
+}
+function revisar(errores) {
+  Object.entries(errores).forEach(([id, texto]) => marcar(id, texto));
+  const mal = Object.keys(errores).find((id) => errores[id]);
+  if (mal) $$(`#dlg [data-falta="${mal}"]`).filter((c) => !c.hidden).map((c) => c.matches('.motivos') ? $(':checked', c) || $('input', c) : c).pop()?.focus();
+  return !mal;
+}
+const faltaMotivo = () => { const m = $('[name="motivo"]:checked'); return !m ? 'Elige un motivo.' : m.value === 'Otro' && !$('#mo-otro').value.trim() ? 'Escribe el motivo.' : ''; };
+const VALIDAR = {
+  datos: () => { const n = $('#da-nombre').value.trim(), c = $('#da-correo').value.trim(), x = persona();
+    if (n === x.n && c === correoDe(x)) return revisar({ nombre: '', correo: '', motivo: '', cambio: 'Cambia el nombre o el correo para guardar.' });
+    return revisar({ nombre: n ? '' : 'Escribe su nombre y apellido.', correo: !c || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c) ? '' : 'Escribe el correo completo, como ana@ejemplo.pe.', motivo: faltaMotivo(), cambio: '' }); },
+  'asignar-zona': () => { const igual = perfilesZona().every(({ p, on }) => on === elegidos().includes(p));
+    return igual ? revisar({ motivo: '', cambio: 'Enciende o apaga un perfil para guardar.' }) : revisar({ motivo: faltaMotivo(), cambio: '' }); },
+};
 const AL_ACEPTAR = {
+  datos: () => { Object.assign(persona(), { n: $('#da-nombre').value.trim(), correo: $('#da-correo').value.trim() }); pintar(); },
+  'asignar-zona': () => { const x = persona(), fijos = x.asig.filter(([p, y]) => !enZona(y) || y !== ZONA || !puedeAsignar(PERFIL[p]));
+    x.asig = [...fijos, ...elegidos().filter((p) => !fijos.some(([k]) => k === p)).map((p) => [p, ZONA])]; pintar(); },
   nuevo: () => { location.search = '?vista=usuario-creado'; },
   equipo: () => { location.search = '?vista=dispositivo-codigo'; },
   baja: () => { Object.assign(persona(), { baja: true, bloqueado: null, ses: [] }); pintar(); },
@@ -204,7 +253,9 @@ const AL_ACEPTAR = {
   quitar: () => { Object.assign(equipo(), { e: 'sin', quien: 'Elena Paredes, 22/02' }); pintar(); },
 };
 function abrir(id) {
-  mostrarDialogo(DLG[id](), AL_ACEPTAR[id]);
+  if (id === 'asignar' && ZONA) id = 'asignar-zona';
+  mostrarDialogo(DLG[id](), AL_ACEPTAR[id], VALIDAR[id]);
+  if (id === 'asignar-zona') efectoZona();
   if ($('#as-perfil')) { $('#as-perfil').addEventListener('change', efecto); efecto(); }
 }
 
@@ -217,6 +268,14 @@ document.addEventListener('click', (e) => {
   else if (b.dataset.decidir) { Object.assign(equipo(), { e: b.dataset.decidir, quien: 'Elena Paredes, 22/02' }); pintar(); }
   else if (b.id === 'desbloquear') { persona().bloqueado = null; pintar(); }
   else if (b.id === 'cerrar-ses') { persona().ses = []; pintar(); }
+});
+// Al corregir un campo se borra su aviso; «Otro» muestra dónde escribir
+$('#dlg').addEventListener('input', (e) => {
+  const t = e.target, c = t.closest('[data-falta]');
+  if (t.name === 'motivo') { const o = $('#mo-otro'); o.hidden = t.value !== 'Otro'; if (!o.hidden) o.focus(); }
+  if (c) marcar(c.dataset.falta, '');
+  if ($('#f-cambio')) marcar('cambio', '');
+  if ('perfil' in t.dataset) efectoZona();
 });
 // Apagar un usuario o un equipo pide motivo; el interruptor no cambia hasta confirmar
 document.addEventListener('change', (e) => {

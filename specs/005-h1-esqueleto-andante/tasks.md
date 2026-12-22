@@ -100,8 +100,8 @@ description: "Tareas del esqueleto andante (H1, Sprints 1 y 2)"
 
 ### H1-13 Componentes de la app (app, `android-implementer`)
 
-- [ ] T034 [P] Tema v2 con fondo claro en `mobile/core/designsystem/src/main/kotlin/com/techstore/core/designsystem/theme/`
-- [ ] T035 Pruebas y componentes de botón y estados de carga, vacío, error con «Reintentar» y sin conexión, con vista previa y accesibilidad (RNF-13), en `mobile/core/designsystem/src/main/kotlin/com/techstore/core/designsystem/component/`
+- [X] T034 [P] Tema v2 con fondo claro en `mobile/core/designsystem/src/main/kotlin/com/techstore/core/designsystem/theme/`
+- [X] T035 Pruebas y componentes de botón y estados de carga, vacío, error con «Reintentar» y sin conexión, con vista previa y accesibilidad (RNF-13), en `mobile/core/designsystem/src/main/kotlin/com/techstore/core/designsystem/component/`
 
 **Checkpoint**: los tres proyectos compilan, el servidor niega todo salvo `/health` y los datos de Ana salen del caso de uso.
 

@@ -130,11 +130,11 @@ const tog = (texto, on, extra = '', sub = '') => `<label class="perm"><span>${te
 const togSucursales = (on) => `<div class="campo"><span class="campo__label">Sucursales</span><div class="togs">${Object.entries(SUCURSALES).map(([k, t]) => tog(t, on.includes(k))).join('')}</div></div>`;
 const opcionesPerfil = (v, cuales = () => true) => PERFILES.filter((p) => !p.inactivo && cuales(p)).map((p) => `<option value="${p.id}"${p.id === v ? ' selected' : ''}>${p.n}</option>`).join('');
 const historial = (xs) => `<ul class="hist">${xs.map((h) => `<li><time>${h.f}</time><div>${h.c}<small>${h.q}. ${h.m}.</small></div></li>`).join('')}</ul>`;
-function mostrarDialogo(html, alAceptar) {                 // sin motivo no se puede guardar
+function mostrarDialogo(html, alAceptar, validar) {        // sin motivo no se puede guardar; validar dice qué falta y deja abierto
   const d = $('#dlg'); d.innerHTML = html; d.hidden = false;
   const m = $('[data-motivo]', d), ok = $('[data-ok]', d);
   if (m) { ok.disabled = !m.value.trim(); m.addEventListener('input', () => { ok.disabled = !m.value.trim(); }); }
-  if (ok) ok.addEventListener('click', () => { d.hidden = true; if (alAceptar) alAceptar(); });
+  if (ok) ok.addEventListener('click', () => { if (validar && !validar()) return; d.hidden = true; if (alAceptar) alAceptar(); });
   $$('[data-cerrar]', d).forEach((b) => b.addEventListener('click', () => { d.hidden = true; }));
 }
 // Páginas de una tabla: devuelve la página y pinta los botones
