@@ -112,6 +112,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - El servidor usa Tomcat 11.0.30 en lugar de la 11.0.27 de Spring Boot 4.2.0 por la vulnerabilidad crítica CVE-2026-118028, que Trivy encontró en el CI (`tomcat.version` en `backend/pom.xml`; se quita cuando Spring Boot traiga una versión igual o más nueva).
 - La prueba CU19_E7 de `getMyAuthorization` devuelve al terminar el límite de devoluciones del Supervisor, un dato inicial que cambiaba a 2500. Antes, `AccessSchemaIT` (FR-006) fallaba cuando corría después de ella en la misma base, según el orden de las clases.
 - App: ingreso en el navegador del equipo con Keycloak e Inicio con el nombre y las sucursales, con avisos sin conexión, servicio de ingreso caído, cuenta sin acceso y sin sucursal. La sesión queda cifrada con Android Keystore y se renueva sola (H1-14).
+- App: Inicio muestra los últimos datos guardados cuando no hay conexión o el servidor no responde, con el aviso y su fecha y hora de Lima, y se actualiza solo al volver la conexión. La base del equipo está cifrada con SQLCipher y cada persona ve solo sus datos (H1-15).
 
 ## [0.1.0] - 2026-12-03
 ### Agregado
