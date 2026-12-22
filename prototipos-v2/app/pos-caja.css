@@ -1,0 +1,88 @@
+/* Solo de pos-caja.html. La cabecera, el teclado y los fotochecks salen de pos-venta.css. */
+.esc2 { padding-left: 8px; }
+.screen .falta { font-size: 20px; }
+.screen .chips label { min-height: 60px; padding: 0 24px; background: var(--papel); font-size: 20px; }
+.screen .chips label:has(:checked) { background: var(--grafito); }
+.screen .campo__label { font-size: 20px; }
+
+/* El cajón: billetes arriba, monedas abajo, como el de la tienda. Se toca un espacio y se escribe cuántos hay */
+.cuenta { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+.gaveta { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 14px 14px 0; border-radius: var(--r-caja); background: var(--grafito); }
+.gaveta[aria-invalid="true"] { box-shadow: 0 0 0 5px var(--falla); }
+.fila { flex: 1.25; min-height: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
+.fila + .fila { flex: 1; }
+.fila button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 6px 4px; border-radius: 20px; background: var(--grafito-profundo); color: var(--papel); }
+.fila b { font-size: 38px; font-weight: 600; line-height: 1; }
+.fila small { font-size: 17px; line-height: 1.1; white-space: nowrap; }
+.fila .nada b { font-weight: 400; }
+.fila .nada small { visibility: hidden; }
+.fila [aria-pressed="true"] { background: var(--papel); color: var(--tinta); }
+.fila button:focus-visible { outline: 3px solid var(--etiqueta); outline-offset: 2px; }
+.bil { width: 122px; height: 60px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: var(--c); color: var(--papel); font-size: 27px; font-weight: 600; box-shadow: 0 0 0 1.5px var(--papel), inset 0 0 0 5px var(--c), inset 0 0 0 6.5px rgba(255, 255, 255, .55); }
+.mon { width: 58px; height: 58px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--anulada); box-shadow: inset 0 0 0 4px var(--borde); color: var(--tinta); font-size: 20px; font-weight: 600; }
+.mon--dos { background: var(--etiqueta-suave); box-shadow: inset 0 0 0 6px var(--borde); }
+.frente { flex: none; display: flex; align-items: center; justify-content: space-between; min-height: 86px; padding: 0 18px; color: var(--papel); font-size: 24px; font-weight: 500; }
+.frente b { font-size: 46px; font-weight: 600; white-space: nowrap; }
+.tecl .pasa { background: var(--grafito-suave); color: var(--grafito); }
+
+/* Revisar: lo que debe haber y lo que hay, y al lado lo que se entrega */
+.revisa { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 24px; }
+.arriba2 { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; }
+.arriba2 p { font-size: 20px; color: var(--tinta-suave); }
+.lista { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.pagos { padding: 4px 20px; border-radius: var(--r-caja); background: var(--papel); }
+.pago { display: grid; grid-template-columns: 76px minmax(0, 1fr) 176px 158px; align-items: center; gap: 16px; min-height: 90px; border-bottom: 1px solid var(--linea); }
+.pago:last-child { border-bottom: 0; }
+.pago > svg { width: 76px; height: 56px; padding: 4px; border-radius: 16px; background: var(--c); }
+.pago span { font-size: 22px; font-weight: 600; line-height: 1.2; }
+.pago small { display: block; margin-top: 2px; font-size: 17px; font-weight: 400; line-height: 1.25; color: var(--tinta-suave); }
+.pago > b { text-align: right; font-size: 26px; font-weight: 600; line-height: 1.15; white-space: nowrap; }
+.pago > b small.mal { font-size: 18px; font-weight: 600; color: var(--falla); }
+.pago .btn { min-height: 52px; padding: 6px 12px; background: var(--grafito-suave); font-size: 18px; }
+h1.mal { color: var(--falla); }
+.dejas { display: flex; flex-direction: column; gap: 18px; padding: 22px 24px; border-radius: var(--r-caja); background: var(--papel); }
+.dejas .chips label { flex: 1 0 auto; justify-content: center; min-height: 58px; padding: 0 16px; }
+.dejas .cajon { width: 210px; height: auto; margin: auto auto 0; }
+.entrega { font-size: 20px; line-height: 1.3; color: var(--tinta-suave); }
+.entrega b { display: block; font-size: 48px; font-weight: 600; line-height: 1.15; color: var(--tinta); white-space: nowrap; }
+
+/* Mi caja: lo de hoy a la izquierda; sacar o poner dinero a la derecha */
+.mia { flex: 1; min-height: 0; display: grid; grid-template-columns: 372px minmax(0, 1fr); gap: 32px; }
+.hoy { display: flex; flex-direction: column; min-height: 0; padding: 20px 14px 14px; border-radius: var(--r-caja); background: var(--papel); }
+.hoy h2 { padding: 0 10px 8px; font-size: 24px; font-weight: 600; }
+.hoy ul { flex: 1; list-style: none; margin: 0; padding: 0; }
+.hoy li { display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 0 10px; border-bottom: 1px solid var(--linea); font-size: 19px; line-height: 1.25; }
+.hoy li > svg, .hoy li > i { width: 48px; height: 48px; flex: none; border-radius: 50%; overflow: hidden; }
+.hoy li span { flex: 1; min-width: 0; font-weight: 500; }
+.hoy small { display: block; font-size: 16px; font-weight: 400; color: var(--tinta-suave); }
+.hoy li b { font-size: 20px; font-weight: 600; white-space: nowrap; }
+.irse { display: flex; align-items: center; gap: 18px; min-height: 104px; padding: 0 22px; border-radius: 24px; background: var(--grafito-suave); color: var(--tinta); font-size: 24px; font-weight: 600; }
+.irse svg { width: 104px; height: 66px; }
+.mueve { display: flex; flex-direction: column; gap: 16px; min-width: 0; min-height: 0; }
+.mueve .chips label { min-height: 56px; }
+.cual { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 6px; border-radius: var(--r-caja); background: var(--papel); }
+.cual button { display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 76px; border-radius: 24px; background: none; color: var(--tinta); font-size: 24px; font-weight: 600; }
+.cual svg { width: 58px; height: 52px; }
+.cual [aria-pressed="true"] { background: var(--grafito-suave); box-shadow: inset 0 0 0 3px var(--grafito); }
+.saca { display: flex; flex-direction: column; justify-content: center; gap: 24px; min-width: 0; }
+.screen .monto { padding: 6px 0; border-radius: 18px; }
+.monto[aria-invalid="true"] b { color: var(--falla); }
+.mueve .dosc { gap: 28px; }
+
+/* Ventanas: teclado y firma */
+.dialog--ancha { width: 860px; padding: 28px 34px; }
+.dialog--ancha .dosc { flex: none; margin: 14px 0 20px; }
+.dialog--ancha .tecl button:not([data-tecla="b"]) { background: var(--antiestatica); }
+.dialog--ancha .tecl button:active { background: var(--grafito); }
+.dialog--ancha .foto--xl { padding: 0 0 6px; }
+.dialog--ancha .solo { gap: 16px; }
+.dialog--ancha .monto b { font-size: 68px; }
+.dialog--ancha .dialog__acts { display: flex; justify-content: space-between; margin: 0; }
+
+.cajon { width: 330px; flex: none; }
+.centro { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; text-align: center; }
+.centro .baja { margin-top: -10px; font-size: 24px; }
+.dos { display: flex; gap: 14px; }
+.dos .btn { min-height: 72px; padding: 0 34px; font-size: 24px; }
+.fin { display: flex; gap: 14px; }
+.fin .entrega { min-width: 300px; padding: 20px 28px; border-radius: var(--r-caja); background: var(--papel); }
