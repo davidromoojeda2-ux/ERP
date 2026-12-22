@@ -110,7 +110,9 @@ class OwnDataIT {
                 "luis.json");
         for (String path : List.of("/me/" + ana, "/users/" + ana, "/branches/" + surco)) {
             HttpResponse<String> response = probe.get(channel.prefix + path, luis);
-            assertThat(response.statusCode()).as(path).isEqualTo(404);
+            // La web ya tiene la ficha de usuarios (CU-19 historia 3): sin user:view responde 403
+            boolean usersOfTheWeb = channel == Channel.WEB && path.startsWith("/users/");
+            assertThat(response.statusCode()).as(path).isEqualTo(usersOfTheWeb ? 403 : 404);
             assertThat(response.body()).doesNotContain("Ana", "Surco", "San Isidro");
         }
     }

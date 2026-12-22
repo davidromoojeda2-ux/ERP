@@ -182,8 +182,8 @@ description: "Tareas de usuarios, perfiles y permisos (CU-19, Sprint 3)"
 - [x] T048 [US3] `listUsers` y `getUser` (estado con bloqueo, módulos, último ingreso; FR-019) en `identity/application/ListUsers.java` e `identity/application/GetUser.java`; `listProfiles` en `identity/application/ListProfiles.java`
 - [x] T049 [US3] Comandos `--techstore.admin=crear` y `recuperar` en `identity/infrastructure/startup/AdminAccountCommand.java`, con su prueba en `test/identity/infrastructure/startup/AdminAccountCommandIT.java` y el procedimiento en `docs/operacion/recuperar-administrador.md` (research R18)
 - [x] T050 [P] [US3] Página «Crea tu contraseña» en `infra/keycloak/themes/techstore/login/`, con las reglas que faltan a la vista (FR-021, FR-022)
-- [ ] T051 [P] [US3] Componentes `page-header`, `filter-bar`, `data-table`, `paginator`, `side-panel`, `form-field`, `dialog` (Angular CDK), `badge`, `switch`, `secret-box` y `action-button` en `web/libs/ui/`, con Storybook, pruebas y teclado (SC-008)
-- [ ] T052 [US3] Pantalla Usuarios: lista, ficha, crear, contraseña visible una vez, cambiar perfiles y corregir datos en `web/app/usuarios/` (skill `pantalla-crud`), con pruebas de cada error en su campo (FR-039)
+- [x] T051 [P] [US3] Componentes `page-header`, `filter-bar`, `data-table`, `paginator`, `side-panel`, `form-field`, `dialog` (Angular CDK), `badge`, `switch`, `secret-box` y `action-button` en `web/libs/ui/`, con Storybook, pruebas y teclado (SC-008)
+- [x] T052 [US3] Pantalla Usuarios: lista, ficha, crear, contraseña visible una vez, cambiar perfiles y corregir datos en `web/app/usuarios/` (skill `pantalla-crud`), con pruebas de cada error en su campo (FR-039)
 - [ ] T053 [US3] Prueba de navegador de crear a Rocío, su primer ingreso y sus perfiles (`CU-19-E18` a `CU-19-E26`, `CU-19-E35`) en `tests/e2e/test_cu19_usuarios.py`
 
 **Ajustes al construir** (2026-12-22):
@@ -195,6 +195,9 @@ description: "Tareas de usuarios, perfiles y permisos (CU-19, Sprint 3)"
 - T049: el comando va en `identity/infrastructure/startup/`, porque corre al arrancar y esa capa ya solo puede usar puertos de entrada. Para no abrir puertos arranca con `server.port=-1`: sin la web, las cadenas de seguridad no se pueden armar.
 - T050: el Keycloak de las pruebas monta el tema del repositorio (`KeycloakTestConfig`), así que las pruebas ven las mismas páginas que la tienda.
 - `LAST_ADMINISTRATOR` todavía no se revisa al quitar perfiles: llega con `AdministratorPolicy` de US4 (T063 en adelante).
+- T051: `dialog` usa el `<dialog>` del navegador y no Angular CDK: deja el teclado dentro, cierra con Esc y devuelve el foco sin sumar una dependencia, que además iría en otra rama. Las columnas de `data-table` se dan por tamaño (`narrow`, `wide`) y no por ancho libre, porque el lint prohíbe estilos sueltos.
+- T052: la pantalla usa sus propios tipos en `usuarios/models.ts`, porque solo `data/` puede usar `api-client`. La ficha muestra perfiles, sucursales, módulos y el último ingreso; el bloqueo, las sesiones y la delegación llegan con US6 y US7. «Corregir datos» y «Cambiar perfiles» salen según `allowedActions` del servidor.
+- `OwnDataIT` (H1-E19): `/api/users/{id}` ya existe en la web; sin `user:view` responde 403 y no 404, siempre sin datos de la otra persona.
 **Checkpoint**: una persona nueva trabaja sin ayuda de un técnico.
 
 ---
