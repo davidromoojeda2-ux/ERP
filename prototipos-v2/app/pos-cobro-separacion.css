@@ -1,0 +1,53 @@
+/* Solo de pos-cobro-separacion.html. Va después de pos-venta.css, pos-caja.css y pos-devolucion.css, de donde salen la cabecera, los pagos, el teclado y la hoja de la izquierda. */
+.arriba .busca { flex: 1; margin: 0 8px 0 20px; }
+.arriba h1 { margin-right: 0; }
+
+/* El estante: cada caja guardada con la etiqueta de su cliente */
+.estante { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 290px; gap: 16px; overflow: auto; margin: -5px; padding: 5px; }
+.guardado { display: flex; flex-direction: column; justify-content: space-between; padding: 12px; border-radius: var(--r-caja); }
+.guardado__a { display: flex; align-items: flex-start; justify-content: space-between; padding: 4px 4px 0 10px; }
+.guardado__a svg { width: 104px; height: 104px; }
+.plazo { padding: 9px 16px; border-radius: var(--r-pildora); background: var(--papel); color: var(--tinta); font-size: 18px; font-weight: 600; line-height: 1.2; }
+.plazo--hoy { background: var(--etiqueta); color: var(--grafito-profundo); }
+.nombre { display: block; padding: 14px 18px 15px; border-radius: 22px; background: var(--papel); color: var(--tinta); }
+.nombre b { display: block; font-size: 24px; font-weight: 600; line-height: 1.2; }
+.nombre small { display: block; font-size: 18px; line-height: 1.35; color: var(--tinta-suave); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nombre em { display: flex; align-items: baseline; justify-content: space-between; margin-top: 6px; font-size: 18px; font-style: normal; font-weight: 500; }
+.nombre em strong { font-size: 26px; font-weight: 600; white-space: nowrap; }
+.guardado--no { background: var(--anulada); color: var(--tinta-suave); }
+
+/* La hoja de la separación: lo que vale, lo que ya dejó y lo que falta */
+.lleva { display: flex; align-items: center; gap: 14px; margin: 0 0 6px; padding: 14px 10px; border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea); font-size: 20px; font-weight: 600; line-height: 1.25; }
+.lleva small { font-size: 17px; }
+.sumas { flex: 1; margin: 0; padding: 0 10px; }
+.sumas div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 9px 0; font-size: 19px; line-height: 1.25; }
+.sumas dt small { font-size: 17px; }
+.sumas dd { margin: 0; font-weight: 600; white-space: nowrap; }
+.sumas .ya dd { color: var(--grafito); }
+.vence { margin: 0 0 12px; padding: 12px 16px; border-radius: 18px; background: var(--antiestatica); font-size: 18px; font-weight: 500; line-height: 1.3; }
+.vence--hoy { background: var(--etiqueta); color: var(--grafito-profundo); font-weight: 600; }
+.pago1 b { font-size: 38px; }
+
+/* A la derecha: leer el equipo, cobrar y entregar */
+.mueve .abono i { padding-left: 16px; }
+.mueve .fuera { gap: 36px; }
+.mueve .fuera > strong { font-size: 52px; }
+.mueve .apar, .mueve .qr { max-height: 360px; }
+.mueve .quienes .foto { background: var(--papel); }
+.mueve .solo { gap: 24px; }
+.mueve .monto b { font-size: 72px; }
+.mueve .monto:focus { outline: none; }
+.mueve .monto .falta { color: var(--falla); font-size: 22px; font-weight: 600; }
+.mueve .monto[aria-invalid="true"] [role="status"] { display: none; }
+.vuelta { background: var(--placa-verde); }
+.vuelta.ico--comp { background: var(--placa-petroleo); }
+.vuelta.ico--aud { background: var(--placa-violeta); }
+.vuelta.ico--acc { background: var(--placa-cobre); }
+.vuelta svg { width: 150px; height: 150px; }
+.entregado { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; }
+.entregado .entr { width: 320px; height: auto; }
+.entregado .entrega { font-size: 24px; }
+.entregado .entrega b { font-size: 80px; }
+.entregado .baja { margin: 0; font-size: 22px; }
+.favor { padding: 18px 22px; border-radius: 24px; background: var(--antiestatica); font-size: 20px; }
+.favor b { display: block; font-size: 38px; font-weight: 600; line-height: 1.2; }

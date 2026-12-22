@@ -126,6 +126,14 @@ DEVOLUCION_POS = [
     "anular", "anular-falta", "anular-sin-efectivo", "anular-listo", "ya-devuelto", "fuera-de-plazo", "otra-tienda", "ya-anulada", "sin-internet",
 ]
 PANTALLAS.update({f"pos-devolucion.html?vista={v}": (1280, 800) for v in DEVOLUCION_POS})
+# Cobro de una separación (CU-23), en la tablet de la caja
+SEPARACION_POS = [
+    "estante", "buscar", "buscar-nada", "vacio", "equipo", "equipo-otro", "vence-hoy", "pagar", "efectivo", "efectivo-otro", "tarjeta", "yape",
+    "transferencia", "una-parte", "una-parte-falta", "dos-medios", "vendedor", "vendedor-mal", "listo", "listo-tarjeta", "listo-factura",
+    "ya-no", "ya-no-favor", "firma", "devolver", "cancelada", "cancelada-favor", "vencida", "otra-tienda", "por-confirmar", "ya-entregada",
+    "sin-internet", "sin-internet-pagar", "sin-internet-listo",
+]
+PANTALLAS.update({f"pos-cobro-separacion.html?vista={v}": (1280, 800) for v in SEPARACION_POS})
 PERSONAL = [
     "colaboradores", "solo-comision", "cambio-programado", "sin-sueldo", "no-puede-vender",
     "ya-no-trabaja", "una-tienda", "recursos-humanos", "gerente", "historial",
@@ -849,6 +857,119 @@ def verificar_devolucion(page, fallas):
     else:
         return
     page.goto(url)
+
+
+def verificar_separacion(page, fallas):
+    """CU-23, RN-34, RN-36 a 38, RF-SEC-13: solo sale el equipo guardado, se descuenta el adelanto y firma quien atendió."""
+    if "pos-cobro-separacion.html" not in page.url:
+        return
+    vista = page.locator(".screen").get_attribute("data-vista")
+
+    def espera(condicion, mensaje):
+        if not condicion:
+            fallas.append(f"separación: {mensaje}")
+
+    def texto(sel=".esc2"):
+        return page.locator(sel).inner_text().replace("\u00a0", " ")
+
+    def rojos():
+        return [x.replace("\u00a0", " ") for x in page.locator(".falta:visible").all_inner_texts()]
+
+    def hay(acc):
+        return page.locator(f"[data-acc='{acc}']").count() > 0
+
+    def acc(a):
+        page.click(f"[data-acc='{a}']")
+
+    def pin(n="123456"):
+        page.keyboard.type(n)
+
+    espera(page.locator(".cuerpo .btn--pri:visible").count() <= 1, "hay más de un botón principal")
+    espera(page.locator("button:disabled:visible").count() == 0, "hay un botón apagado")
+    if vista == "estante":
+        cajas = page.locator("[data-sep]")
+        espera(cajas.count() == 6 and "Julio" in cajas.first.inner_text() and "Vence hoy" in cajas.first.inner_text(), "lo que vence antes no va primero")
+        for q in ("SEP-2027-000118", "72841903", "987120455", "rosa"):
+            page.fill("#q", q)
+            espera(cajas.count() == 1 and "Rosa" in texto(".estante"), f"no encuentra con {q}")
+        # de principio a fin: elegir, leer el IMEI, pagar en efectivo y PIN de quien atendió
+        cajas.first.click()
+        espera("S/ 2 879.20" in texto("[data-abajo]"), "no descuenta el adelanto (RN-37)")
+        espera(page.locator("[data-medio]").count() == 0, "deja cobrar sin leer el IMEI (RN-01)")
+        acc("lee")
+        page.click("[data-medio='efe']")
+        page.click("[data-da='300000']")
+        espera("Diego, pon tu PIN" in texto(), "no sale elegido el vendedor del lead (RN-34)")
+        espera("Entrega" not in texto(), "entrega sin el PIN del vendedor (RF-SEC-13)")
+        pin()
+        espera("S/ 120.80" in texto("[data-vuelto]") and "Boleta" in texto(".hoy"), "no dice el vuelto o no sale la boleta")
+        espera("719.80" in texto(".sumas") and "2 879.20" in texto(".sumas") and "3 599.00" in texto("[data-abajo]"), "la boleta no suma el adelanto y lo pagado")
+        espera("08/03/2028" in texto(), "no dice la garantía (RN-03)")
+        acc("enviar")
+        espera("Boleta enviada al 987 120 455" in texto() and not hay("enviar"), "no confirma el envío")
+    elif vista == "buscar-nada":
+        espera("No hay ninguna separación" in texto(), "no dice que no la encontró")
+    elif vista == "equipo-otro":
+        espera("4882" in texto(), "no dice en qué termina el IMEI guardado")
+    elif vista == "efectivo-otro":
+        for _ in range(4):
+            page.keyboard.press("Backspace")
+        pin("1000")
+        acc("recibir")
+        espera("Faltan S/ 1 879.20" in texto("h1"), "pagar una parte en efectivo no deja el resto por cobrar")
+        espera(hay("sin-pagos"), "con efectivo no deja empezar el pago otra vez")
+    elif vista == "tarjeta":
+        acc("entro")
+        espera("pon tu PIN" in texto(), "tras la tarjeta no pide el PIN")
+        espera(not hay("sin-pagos"), "deja borrar un cobro de tarjeta que ya pasó")
+    elif vista == "una-parte":
+        acc("recibir")
+        espera("S/ 500.00" in texto(".fuera"), "el QR no lleva el monto elegido")
+        acc("entro")
+        espera("Faltan S/ 2 379.20" in texto("h1") and not hay("sin-pagos"), "no resta la parte pagada o deja borrarla")
+    elif vista == "una-parte-falta":
+        espera(rojos() == ["Escribe cuánto paga."], f"sin monto avisa {rojos()}")
+        pin("9")
+        espera(rojos() == [], "el rojo no se quita al escribir")
+        pin("000")
+        acc("recibir")
+        espera(rojos() == ["Solo falta pagar S/ 2 879.20."], "deja cobrar de más por Yape")
+    elif vista == "vendedor":
+        page.click("[data-quien='Andrea Quispe']")
+        pin("000000")
+        espera("Andrea, pon tu PIN" in texto() and "Quedan 4 intentos" in texto(), "no cambia de persona o no avisa el PIN incorrecto")
+    elif vista == "listo-factura":
+        espera("Factura" in texto(".hoy") and "RUC" in texto(".hoy"), "a una empresa no le sale factura")
+    elif vista == "ya-no":
+        espera("S/ 719.80" in texto(".dialog") and "Yape o Plin" in texto(".dialog"), "no dice cuánto se devuelve ni por dónde (RN-36)")
+        acc("devuelve")
+        espera("Patricia" in texto(".dialog h2"), "no firma quien alcanza el límite")
+        pin("000000")
+        espera("Quedan 4 intentos" in texto(".dialog"), "no avisa el PIN incorrecto")
+        pin()
+        espera("Envía S/ 719.80" in texto() and "Falta pagar" not in texto(), "tras la firma no pide enviar el dinero")
+        acc("transferir")
+        espera("Transfiere S/ 719.80" in texto(), "no pasa a transferencia")
+        acc("devuelto")
+        espera("Separación cancelada" in texto() and "Nota de crédito" in texto(".hoy"), "la cancelación no deja nota de crédito (RN-07)")
+    elif vista == "ya-no-favor":
+        acc("devuelve")
+        pin()
+        espera("Le queda a favor" in texto(".hoy") and "S/ 1 059.80" in texto("[data-abajo]"), "no deja el saldo a favor que aceptó (RN-36)")
+    elif vista == "vencida":
+        espera(not hay("lee"), "deja cobrar una separación vencida (RN-38)")
+        acc("devuelve")
+        pin()
+        acc("devuelto")
+        espera("Adelanto devuelto" in texto(), "no termina de devolver el adelanto")
+    elif vista in ("otra-tienda", "por-confirmar", "ya-entregada"):
+        espera(not hay("lee") and not hay("ya-no"), "deja cobrar una separación que no se puede")
+    elif vista == "sin-internet":
+        espera(hay("lee") and not hay("ya-no"), "sin internet no deja cobrar o deja devolver dinero (RF-OFF-08)")
+    elif vista == "sin-internet-pagar":
+        espera(texto(".medios").count("Se revisa después") == 2, "no avisa qué pagos se revisan después")
+    elif vista == "sin-internet-listo":
+        espera("cuando vuelva internet" in texto() and not hay("enviar"), "sin internet ofrece enviar la boleta")
 
 
 def verificar_personal(page, fallas):
@@ -2290,6 +2411,7 @@ def main() -> int:
             verificar_compras(page, fallas)
             verificar_caja(page, fallas)
             verificar_devolucion(page, fallas)
+            verificar_separacion(page, fallas)
             verificar_personal(page, fallas)
             verificar_inventario(page, fallas)
             verificar_comision(page, fallas)
