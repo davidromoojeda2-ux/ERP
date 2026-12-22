@@ -1,4 +1,4 @@
-<#-- La placa: los equipos que vende la tienda se conectan a TechStore y la única pista clara lleva al formulario -->
+<#-- La placa: los equipos que vende la tienda se conectan a Tech Solutions y la única pista clara lleva al formulario -->
 <aside class="placa">
     <b>${realm.displayName!}</b>
     <svg width="620" height="900" viewBox="0 0 620 900" aria-hidden="true">
