@@ -3,11 +3,18 @@ package com.techstore.identity.infrastructure.keycloak;
 import com.techstore.identity.application.port.out.AccountProvider;
 import com.techstore.shared.error.BusinessException;
 import com.techstore.shared.error.ErrorKind;
+import java.net.URI;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,6 +28,8 @@ import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 /**
  * Cliente HTTP mínimo hacia la API de administración de Keycloak (research R11). Ninguna llamada espera más de 5 s.
@@ -34,6 +43,10 @@ final class KeycloakAccounts implements AccountProvider {
     private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(2);
     private static final Duration READ_TIMEOUT = Duration.ofSeconds(5);
     private static final Duration TOKEN_MARGIN = Duration.ofSeconds(15);
+    private static final Duration LOCK_DURATION = Duration.ofMinutes(15);
+
+    /** Atributo con la clave del intento que creó la cuenta (research R12). */
+    private static final String ERP_KEY = "erp_key";
 
     private final RestClient http;
     private final String tokenUrl;
@@ -56,6 +69,127 @@ final class KeycloakAccounts implements AccountProvider {
         this.tokenUrl = server + issuer.substring(realm) + "/protocol/openid-connect/token";
         this.adminBaseUrl = server + "/admin" + issuer.substring(realm);
         this.properties = properties;
+    }
+
+    @Override
+    public UUID createAccount(String username, String email, UUID creationKey) {
+        ObjectNode user = JsonMapper.shared().createObjectNode();
+        user.put("username", username).put("enabled", true).put("emailVerified", false);
+        if (email != null) {
+            user.put("email", email);
+        }
+        user.putObject("attributes").putArray(ERP_KEY).add(creationKey.toString());
+        try {
+            URI location = withServiceToken(token -> http.post()
+                    .uri(adminBaseUrl + "/users")
+                    .header("Authorization", "Bearer " + token)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(user)
+                    .retrieve()
+                    .toBodilessEntity()
+                    .getHeaders()
+                    .getLocation());
+            if (location == null) {
+                throw unavailable();
+            }
+            String path = location.getPath();
+            return UUID.fromString(path.substring(path.lastIndexOf('/') + 1));
+        } catch (BusinessException failure) {
+            if (failure.getCause() instanceof HttpClientErrorException.Conflict) {
+                return adopt(username, creationKey);
+            }
+            throw failure;
+        }
+    }
+
+    /** Ya existe: si la creó este mismo intento y se cortó antes de guardarla en el ERP, se usa (research R12). */
+    private UUID adopt(String username, UUID creationKey) {
+        JsonNode found = getJson("/users?exact=true&briefRepresentation=false&username="
+                + URLEncoder.encode(username, StandardCharsets.UTF_8));
+        for (JsonNode user : found) {
+            boolean sameAttempt = creationKey
+                    .toString()
+                    .equals(user.path("attributes").path(ERP_KEY).path(0).asString(""));
+            if (username.equals(user.path("username").asString()) && sameAttempt) {
+                return UUID.fromString(user.path("id").asString());
+            }
+        }
+        throw new BusinessException(ErrorKind.CONFLICT, "USERNAME_TAKEN");
+    }
+
+    @Override
+    public void setTemporaryPassword(UUID keycloakSub, String password) {
+        ObjectNode credential = JsonMapper.shared().createObjectNode();
+        credential.put("type", "password").put("value", password).put("temporary", true);
+        sendJson("PUT", "/users/" + keycloakSub + "/reset-password", credential);
+        closeSessions(keycloakSub);
+    }
+
+    @Override
+    public void expireTemporaryPassword(UUID keycloakSub) {
+        JsonNode user;
+        try {
+            user = getJson("/users/" + keycloakSub);
+        } catch (BusinessException failure) {
+            if (failure.getCause() instanceof HttpClientErrorException.NotFound) {
+                return;
+            }
+            throw failure;
+        }
+        boolean stillTemporary = false;
+        for (JsonNode action : user.path("requiredActions")) {
+            stillTemporary |= "UPDATE_PASSWORD".equals(action.asString());
+        }
+        if (!stillTemporary) {
+            return;
+        }
+        for (JsonNode credential : getJson("/users/" + keycloakSub + "/credentials")) {
+            if ("password".equals(credential.path("type").asString())) {
+                sendWithoutBody(
+                        "DELETE",
+                        "/users/" + keycloakSub + "/credentials/"
+                                + credential.path("id").asString());
+            }
+        }
+    }
+
+    @Override
+    public void updateEmail(UUID keycloakSub, String email) {
+        ObjectNode user = (ObjectNode) getJson("/users/" + keycloakSub);
+        user.put("email", email == null ? "" : email).put("emailVerified", false);
+        sendJson("PUT", "/users/" + keycloakSub, user);
+    }
+
+    /**
+     * Keycloak no lista los bloqueados: se leen sus eventos de bloqueo de los últimos 15 minutos y se confirma cada
+     * uno (research R15). Si no responde, la lista sale igual, sin el dato.
+     */
+    @Override
+    public Set<UUID> lockedAccounts() {
+        try {
+            Instant since = Instant.now().minus(LOCK_DURATION);
+            Set<UUID> candidates = new HashSet<>();
+            JsonNode events = getJson("/events?type=USER_DISABLED_BY_TEMPORARY_LOCKOUT&max=500&dateFrom="
+                    + LocalDate.ofInstant(since, ZoneOffset.UTC).minusDays(1));
+            for (JsonNode event : events) {
+                if (Instant.ofEpochMilli(event.path("time").asLong(0L)).isAfter(since)
+                        && !event.path("userId").asString("").isEmpty()) {
+                    candidates.add(UUID.fromString(event.path("userId").asString()));
+                }
+            }
+            Set<UUID> locked = new HashSet<>();
+            for (UUID candidate : candidates) {
+                if (getJson("/attack-detection/brute-force/users/" + candidate)
+                        .path("disabled")
+                        .asBoolean(false)) {
+                    locked.add(candidate);
+                }
+            }
+            return locked;
+        } catch (BusinessException unavailable) {
+            LOG.warn("Keycloak no dijo quién está bloqueado: la lista sale sin ese dato");
+            return Set.of();
+        }
     }
 
     @Override
@@ -145,6 +279,16 @@ final class KeycloakAccounts implements AccountProvider {
                 .header("Authorization", "Bearer " + token)
                 .retrieve()
                 .body(JsonNode.class));
+    }
+
+    private void sendJson(String method, String path, JsonNode body) {
+        withServiceToken(token -> http.method(org.springframework.http.HttpMethod.valueOf(method))
+                .uri(adminBaseUrl + path)
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(body)
+                .retrieve()
+                .toBodilessEntity());
     }
 
     private void sendWithoutBody(String method, String path) {

@@ -21,4 +21,9 @@ public record Actor(UUID userId, String name, Channel channel, String client) {
     public static Actor system() {
         return new Actor(null, "Sistema", Channel.SYSTEM, null);
     }
+
+    /** Lo hizo el equipo técnico desde el servidor (research R18). */
+    public static Actor technicalTeam() {
+        return new Actor(null, "Equipo técnico", Channel.SYSTEM, null);
+    }
 }
