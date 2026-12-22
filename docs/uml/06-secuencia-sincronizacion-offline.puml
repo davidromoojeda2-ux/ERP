@@ -43,11 +43,11 @@ loop por cada operación
     opt constancia inválida
       SYNC -> IDEMP : venta APPLIED, atribución en CONFLICT\n(sin comisión hasta resolver)
     end
-    alt unidad ya vendida u otra regla violada
+    alt la carga no pasa la validación\no su versión ya no se acepta
       DOM --> SYNC : CONFLICT
       SYNC -> IDEMP : guardar CONFLICT
     else aplicada
-      DOM --> SYNC : APPLIED / APPLIED_WITH_WARNINGS
+      DOM --> SYNC : APPLIED / APPLIED_WITH_WARNINGS\n(unidad ya vendida o separada, o stock negativo:\nla venta queda y el aviso va a la bandeja)
       SYNC -> IDEMP : guardar APPLIED
       DOM -> OSE : firmar en invoicing y enviar el comprobante\nde contingencia (outbox; la tablet no firma, ADR-007)
     end
