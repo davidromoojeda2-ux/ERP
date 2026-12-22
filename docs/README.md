@@ -55,7 +55,7 @@ Concepto «etiqueta técnica»: máscara verde de circuito, amarillo solo para l
 
 | Pantalla | Tamaño | Figma | HTML |
 |---|---|---|---|
-| Web, garantías | 1440 × 900 | [11-2](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=11-2) | `web-garantias.html` |
+| Web, garantías (CU-05 y CU-06, Sprint 11): clientes, proveedores, reparaciones y reclamo | 1440 × 900 | [11-2](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=11-2) (versión anterior) | `web-garantias.html` (19 vistas con `?vista=`), aprobada el 2026-12-22 |
 | Web, servicio técnico | 1440 × 900 | [12-2](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=12-2) | `web-servicio.html` |
 | POS, venta completa (CU-01, CU-02, CU-03, CU-09 y CU-17, Sprints 9, 10, 12 y 13): productos, descuento, cliente, pago, vendedor y entrega, también sin internet | 1280 × 800 | Pendiente de capturar | `pos-venta.html` (62 vistas con `?vista=`), flujo aprobado el 2026-12-08. En Figma quedan las capturas de las pantallas que reemplazó: venta con voz (13-2), sin internet (14-2) y ¿Quién vendió? (18-2) |
 | App, PIN de turno | 412 × 915 | [15-2](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=15-2) (versión anterior, con fondo verde) | `app-pin.html`, con fondo claro, aprobada el 2026-12-15 |
