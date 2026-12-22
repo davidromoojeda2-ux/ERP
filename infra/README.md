@@ -33,6 +33,16 @@ No hay comando para volver a activarla, y `crear-cuentas.ps1 -Recrear` solo la r
 | `documentos` | Índice de la especificación al día | `python tools/docs/generar_indice.py --check` |
 | `seguridad` | Secretos en toda la historia y vulnerabilidades de las herramientas | Mira los comandos en el workflow |
 
+La web y la app tienen su propio `verificar.yml`, con la misma forma (H1-19). Los dos revisan además secretos y vulnerabilidades en `seguridad`.
+
+| Repositorio | Trabajo | Qué revisa | Cómo repetirlo en tu equipo |
+|---|---|---|---|
+| `techstore-web` | `lint`, `pruebas`, `construir` | Formato, reglas y duplicados; pruebas; build de producción | `pnpm lint`, `pnpm test`, `pnpm build erp-admin` |
+| `techstore-web` | `cliente` | Que el cliente de la API salga de `contrato/`, sin cambios a mano | `pnpm generate:api` y luego `git status` |
+| `techstore-web` | `accesibilidad` | Componentes de `ui` con WCAG 2.2 AA | `pnpm test:storybook` |
+| `techstore-app` | `app` | Pruebas, formato, Android Lint, duplicados, cobertura del dominio y límites de módulo; APK | `./gradlew check assembleDebug` |
+| `techstore-app` | `equipo` | Pruebas en un emulador con Android 10 | El comando está en el `README.md` de la app |
+
 - **Si falla `servidor`:** mira el motivo con `gh run view <id> --log-failed`. Si fue Maven, la ejecución guarda además `informes-servidor` por 7 días.
 - **Si falla por una vulnerabilidad alta o crítica:** actualiza la librería. Puede aparecer sin que cambie el código, porque se publican cada día. Si no hay arreglo, una persona puede aceptarla en [`trivyignore.yaml`](../.github/trivyignore.yaml), con motivo y fecha de vencimiento.
 - **Si falla por un secreto:** cámbialo en su servicio de inmediato. Borrarlo en otro commit no basta, porque sigue en la historia.
