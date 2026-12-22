@@ -74,35 +74,12 @@ final class OpenApiContract {
 
     private void validate(JsonNode value, Map<String, Object> raw, String path, List<String> errors) {
         Map<String, Object> schema = resolve(raw);
-        if (schema.containsKey("allOf")) {
-            for (Object part : (Collection<?>) schema.get("allOf")) {
-                validate(value, map(part), path, errors);
-            }
-        }
-        if (schema.containsKey("oneOf") || schema.containsKey("anyOf")) {
-            Collection<?> options = (Collection<?>) schema.getOrDefault("oneOf", schema.get("anyOf"));
-            boolean matched = options.stream().anyMatch(option -> {
-                List<String> attempt = new ArrayList<>();
-                validate(value, map(option), path, attempt);
-                return attempt.isEmpty();
-            });
-            if (!matched) {
-                errors.add(path + ": no cumple ninguna opción");
-            }
-        }
-        if (schema.containsKey("const") && !text(value).equals(String.valueOf(schema.get("const")))) {
-            errors.add(path + ": debía ser " + schema.get("const"));
-        }
-        if (schema.containsKey("enum") && !matchesEnum(value, (Collection<?>) schema.get("enum"))) {
-            errors.add(path + ": " + value + " no está en " + schema.get("enum"));
-        }
-        Object type = schema.get("type");
-        if (type == null) {
+        validateCombinations(value, schema, path, errors);
+        validateFixedValues(value, schema, path, errors);
+        List<String> types = typesOf(schema);
+        if (types.isEmpty()) {
             return;
         }
-        List<String> types = type instanceof Collection<?> many
-                ? many.stream().map(String::valueOf).toList()
-                : List.of(String.valueOf(type));
         if (value.isNull()) {
             if (!types.contains("null")) {
                 errors.add(path + ": no puede ser null");
@@ -110,12 +87,55 @@ final class OpenApiContract {
             return;
         }
         String actual = typeOf(value);
-        if (types.stream()
-                .noneMatch(
-                        expected -> expected.equals(actual) || "number".equals(expected) && "integer".equals(actual))) {
+        boolean expected = types.stream()
+                .anyMatch(type -> type.equals(actual) || "number".equals(type) && "integer".equals(actual));
+        if (!expected) {
             errors.add(path + ": es " + actual + " y debía ser " + types);
             return;
         }
+        validateContent(value, actual, schema, path, errors);
+    }
+
+    private void validateCombinations(JsonNode value, Map<String, Object> schema, String path, List<String> errors) {
+        for (Object part : (Collection<?>) schema.getOrDefault("allOf", List.of())) {
+            validate(value, map(part), path, errors);
+        }
+        Object options = schema.getOrDefault("oneOf", schema.get("anyOf"));
+        if (options == null) {
+            return;
+        }
+        boolean matched = ((Collection<?>) options).stream().anyMatch(option -> {
+            List<String> attempt = new ArrayList<>();
+            validate(value, map(option), path, attempt);
+            return attempt.isEmpty();
+        });
+        if (!matched) {
+            errors.add(path + ": no cumple ninguna opción");
+        }
+    }
+
+    private static void validateFixedValues(
+            JsonNode value, Map<String, Object> schema, String path, List<String> errors) {
+        if (schema.containsKey("const") && !text(value).equals(String.valueOf(schema.get("const")))) {
+            errors.add(path + ": debía ser " + schema.get("const"));
+        }
+        if (schema.containsKey("enum") && !matchesEnum(value, (Collection<?>) schema.get("enum"))) {
+            errors.add(path + ": " + value + " no está en " + schema.get("enum"));
+        }
+    }
+
+    private static List<String> typesOf(Map<String, Object> schema) {
+        Object type = schema.get("type");
+        if (type == null) {
+            return List.of();
+        }
+        return type instanceof Collection<?> many
+                ? many.stream().map(String::valueOf).toList()
+                : List.of(String.valueOf(type));
+    }
+
+    private void validateContent(
+            JsonNode value, String actual, Map<String, Object> schema, String path, List<String> errors) {
         switch (actual) {
             case "object" -> validateObject(value, schema, path, errors);
             case "array" -> {
