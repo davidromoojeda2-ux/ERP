@@ -108,7 +108,7 @@ for (const formulario of document.forms) {
   formulario.addEventListener('submit', (evento) => {
     if (evento.defaultPrevented) return;
     // Como texto, el navegador guardaría la contraseña entre sus sugerencias
-    for (const interruptor of interruptores) campoDe(interruptor).type = 'password';
+    for (const interruptor of interruptores) for (const campo of camposDe(interruptor)) campo.type = 'password';
     // Un segundo clic mandaría la misma solicitud dos veces
     boton.disabled = true;
   });
