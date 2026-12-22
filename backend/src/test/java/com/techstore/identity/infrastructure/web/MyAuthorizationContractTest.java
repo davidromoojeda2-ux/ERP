@@ -107,21 +107,30 @@ class MyAuthorizationContractTest {
                 from identity.app_user, identity.profile, identity.branch
                 where username = 'rsalinas' and name_key in ('cajero', 'supervisor') and branch.name = 'Miraflores'
                 """).update();
-        db.sql("""
-                update identity.profile_limit set value = 2500 from identity.profile
+        String supervisorReturnLimit = """
+                update identity.profile_limit set value = :value from identity.profile
                 where profile.id = profile_id and name_key = 'supervisor' and limit_type = 'RETURN_AMOUNT'
-                """).update();
+                """;
+        int initialReturnLimit = db.sql("""
+                        select value from identity.profile_limit join identity.profile on profile.id = profile_id
+                        where name_key = 'supervisor' and limit_type = 'RETURN_AMOUNT'
+                        """).query(Integer.class).single();
+        db.sql(supervisorReturnLimit).param("value", 2500).update();
+        try {
+            JsonNode miraflores = authorization("219").get("branches").get(0);
 
-        JsonNode miraflores = authorization("219").get("branches").get(0);
-
-        assertThat(miraflores.get("permissions"))
-                .extracting(JsonNode::asString)
-                .contains("sale:create", "sale:void", "customer:create", "stock:view")
-                .doesNotHaveDuplicates()
-                .isSorted();
-        assertThat(miraflores.get("limits"))
-                .isEqualTo(json.readTree(
-                        "{\"discountPct\":15,\"voidAmount\":3000,\"returnAmount\":2500,\"poApprovalAmount\":0}"));
+            assertThat(miraflores.get("permissions"))
+                    .extracting(JsonNode::asString)
+                    .contains("sale:create", "sale:void", "customer:create", "stock:view")
+                    .doesNotHaveDuplicates()
+                    .isSorted();
+            assertThat(miraflores.get("limits"))
+                    .isEqualTo(json.readTree(
+                            "{\"discountPct\":15,\"voidAmount\":3000,\"returnAmount\":2500,\"poApprovalAmount\":0}"));
+        } finally {
+            // Es un dato inicial de la migración y otras clases lo leen en la misma base (AccessSchemaIT FR-006).
+            db.sql(supervisorReturnLimit).param("value", initialReturnLimit).update();
+        }
     }
 
     @Test
