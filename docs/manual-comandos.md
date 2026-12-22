@@ -93,7 +93,7 @@ Abre http://localhost:4200 con el usuario `ana`. Su contraseña está en `infra/
 
 **Paso 6. Abre la app, si la necesitas** (terminal 4)
 
-Por ahora la app es un esqueleto: todavía no ingresa ni muestra datos.
+Permite ingresar, ver tu nombre y tus sucursales, también sin conexión, y cerrar sesión.
 
 ```powershell
 emulator -avd Pixel_9_API_37
@@ -103,6 +103,10 @@ Cuando el emulador termine de encender, en otra terminal:
 
 ```powershell
 adb reverse tcp:8080 tcp:8080
+```
+
+```powershell
+adb reverse tcp:18080 tcp:18080
 ```
 
 ```powershell
@@ -344,6 +348,7 @@ emulator -list-avds                # ✅ emuladores disponibles
 emulator -avd Pixel_9_API_37       # ✅ encender el emulador
 adb devices                        # ✅ celulares y emuladores conectados
 adb reverse tcp:8080 tcp:8080      # ✅ que la app llegue al backend de tu PC
+adb reverse tcp:18080 tcp:18080    # ✅ y a Keycloak, para ingresar
 adb logcat                         # ✅ ver los mensajes del equipo
 .\gradlew.bat assembleLocalDebug   # ✅ crear el APK de prueba, en mobile/
 ```

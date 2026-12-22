@@ -118,6 +118,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - La prueba CU19_E7 de `getMyAuthorization` devuelve al terminar el límite de devoluciones del Supervisor, un dato inicial que cambiaba a 2500. Antes, `AccessSchemaIT` (FR-006) fallaba cuando corría después de ella en la misma base, según el orden de las clases.
 - App: ingreso en el navegador del equipo con Keycloak e Inicio con el nombre y las sucursales, con avisos sin conexión, servicio de ingreso caído, cuenta sin acceso y sin sucursal. La sesión queda cifrada con Android Keystore y se renueva sola (H1-14).
 - App: Inicio muestra los últimos datos guardados cuando no hay conexión o el servidor no responde, con el aviso y su fecha y hora de Lima, y se actualiza solo al volver la conexión. La base del equipo está cifrada con SQLCipher y cada persona ve solo sus datos (H1-15).
+- App: «Cerrar sesión» borra del equipo los datos y las credenciales, con o sin conexión, y cierra también la sesión de Keycloak si hay red. La sesión termina a las 12 horas del ingreso aunque se cambie el reloj, y si entra otra persona los datos de la anterior se borran antes de mostrar nada (H1-16).
 
 ## [0.1.0] - 2026-12-03
 ### Agregado
