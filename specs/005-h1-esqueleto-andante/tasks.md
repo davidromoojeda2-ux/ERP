@@ -162,12 +162,12 @@ Sus pruebas cierran E18, E19 y E20 de US3: ADR-004 las exige desde la primera ca
 
 Necesita aprobadas las vistas de ingreso de `prototipos-v2/app/app-acceso.html`.
 
-- [ ] T055 [P] [US2] Pruebas `H1_E7_…`, `H1_E8_…`, `H1_E9_…` y `H1_E12_…`, más servicio de ingreso caído y cuenta sin acceso, en `mobile/feature/session/src/test/` y `mobile/feature/session/src/androidTest/`
-- [ ] T056 [US2] Modelos `MyProfile` y `SessionState` y puertos `SessionRepository` y `ProfileRepository` en `mobile/core/domain/src/main/kotlin/com/techstore/core/domain/session/`
-- [ ] T057 [US2] Ingreso con AppAuth en el navegador del sistema (PKCE y `prompt=login`) y renovación del token de una en una en `mobile/core/network/src/main/kotlin/com/techstore/core/network/auth/`
-- [ ] T058 [US2] Tokens cifrados con Android Keystore en `mobile/core/security/src/main/kotlin/com/techstore/core/security/TokenStore.kt` y repositorios en `mobile/core/data/src/main/kotlin/com/techstore/core/data/session/`
-- [ ] T059 [US2] Pantallas de ingreso e Inicio (nombre, sucursales, sin sucursal, sin acceso, carga y error) en `mobile/feature/session/src/main/kotlin/com/techstore/feature/session/`
-- [ ] T060 [US2] Guía para usar la app contra el servidor local con `adb reverse` en `mobile/README.md`
+- [X] T055 [P] [US2] Pruebas `H1_E7_…`, `H1_E8_…`, `H1_E9_…` y `H1_E12_…`, más servicio de ingreso caído y cuenta sin acceso, en `mobile/feature/session/src/test/` (las pantallas corren con Robolectric, sin emulador; en un equipo Android corre la clave de cifrado, en `mobile/core/security/src/androidTest/`)
+- [X] T056 [US2] Modelos `MyProfile` y `SessionState` y puertos `SessionRepository` y `ProfileRepository` en `mobile/core/domain/src/main/kotlin/com/techstore/core/domain/session/`
+- [X] T057 [US2] Ingreso con AppAuth en el navegador del sistema (PKCE y `prompt=login`) y renovación del token de una en una en `mobile/core/network/src/main/kotlin/com/techstore/core/network/auth/`
+- [X] T058 [US2] Tokens cifrados con Android Keystore en `mobile/core/security/src/main/kotlin/com/techstore/core/security/TokenStore.kt` y repositorios en `mobile/core/data/src/main/kotlin/com/techstore/core/data/session/`
+- [X] T059 [US2] Pantallas de ingreso e Inicio (nombre, sucursales, sin sucursal, sin acceso, carga y error) en `mobile/feature/session/src/main/kotlin/com/techstore/feature/session/`
+- [X] T060 [US2] Guía para usar la app contra el servidor local con `adb reverse` en `mobile/README.md`
 
 ### H1-15 Datos sin conexión (app, `android-implementer`)
 
