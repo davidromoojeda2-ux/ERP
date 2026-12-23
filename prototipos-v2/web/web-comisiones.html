@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>Web, Comisiones (v2)</title>
+<link rel="stylesheet" href="../compartido/styles.css">
+<link rel="stylesheet" href="../compartido/admin.css">
+<link rel="stylesheet" href="../compartido/catalogo.css">
+<link rel="stylesheet" href="../compartido/base.css">
+<link rel="stylesheet" href="../compartido/taller.css">
+<link rel="stylesheet" href="personal.css">
+<link rel="stylesheet" href="comisiones.css">
+<!--
+  Comisiones en el ERP web (RF-REM-04 a 07 y RF-REM-12, Sprint 13). Formas suaves (base.css, docs/04). Una pantalla de 1440 × 900 con ?vista=<nombre>.
+  La lista es una carrera: la cara de cada vendedor avanza hacia su meta y la bandera es la misma línea para todos.
+  Lo ganado cuenta solo ventas confirmadas (RN-22); lo que falta confirmar va aparte y las devoluciones restan en el mes en que ocurren (RN-16).
+  El premio por llegar a la meta se paga al cerrar el mes, por eso se muestra aparte (docs/02 §6.3).
+  Reglas: manda el producto, luego la marca, luego la categoría y al final el porcentaje de cada persona. Cambiarlas crea otra versión desde una fecha (RN-14).
+  El supervisor ve solo su tienda, sin reglas ni costo del personal. Solo el administrador cambia las reglas (RNF-20).
+  Por confirmar con el negocio: quién pone las metas (aquí, el administrador y el gerente).
+-->
+<script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+</head>
+<body>
+<div class="screen screen--web"><nav class="riel" id="riel" aria-label="Módulos"></nav><main class="main" id="main"></main><div class="scrim" id="dlg" hidden></div></div>
+<nav class="proto" aria-label="Vistas del prototipo"><b>Vistas del prototipo (comisiones)</b><div id="proto-links"></div></nav>
+<script src="../compartido/admin.js"></script>
+<script src="../compartido/catalogo-datos.js"></script>
+<script src="../compartido/catalogo-dibujos.js"></script>
+<script src="../compartido/base.js"></script>
+<script src="../compartido/taller.js"></script>
+<script src="../app/pos-dibujos.js"></script>
+<script src="../compartido/comisiones-datos.js"></script>
+<script src="comisiones.js"></script>
+</body>
+</html>
