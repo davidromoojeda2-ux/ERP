@@ -152,6 +152,14 @@ PERSONAL = [
     "nuevo-guardado", "salida", "salida-falta",
 ]
 PANTALLAS.update({f"web-personal.html?vista={v}": (1440, 900) for v in PERSONAL})
+# Panel de marketing (CU-22): el completo y la primera versión del piloto
+PANEL_MARKETING = [
+    "resultados", "siete-dias", "este-mes", "una-tienda", "una-campana", "por-canal", "campana-por-canal", "por-tienda",
+    "otras-fechas", "otras-fechas-mal", "febrero", "anotar-gasto", "anotar-gasto-falta", "anotar-gasto-repetido",
+    "gasto-anotado", "corregir-gasto", "gerente", "sin-personas", "vacio", "error",
+    "primera-version", "primera-version-campana", "primera-version-tienda",
+]
+PANTALLAS.update({f"web-panel-marketing.html?vista={v}": (1440, 900) for v in PANEL_MARKETING})
 # app-garantia.html (CU-05): una vista por color del semáforo y la búsqueda sin resultado
 GARANTIAS_APP = {  # vista: (estado, días, botón principal)
     "por-vencer": ("POR_VENCER", "18 días", "Registrar reclamo"),
@@ -1236,6 +1244,151 @@ def verificar_personal(page, fallas):
         page.click("#dlg [data-ok]")
         espera("Salida de Diego Ramos guardada" in texto(".hecho") and hay("[data-g]") == 2, "no guarda la salida")
     page.goto(url)
+
+
+def verificar_panel_marketing(page, fallas):
+    """CU-22, RF-MKT-02 y RF-MKT-15: las cuentas se rehacen aquí desde los datos y se comparan con lo que dice la pantalla."""
+    if "web-panel-marketing.html" not in page.url:
+        return
+    vista = page.locator(".screen").get_attribute("data-vista")
+
+    def espera(condicion, mensaje):
+        if not condicion:
+            fallas.append(f"panel de marketing: {mensaje}")
+
+    def texto(sel=".screen"):
+        return page.locator(sel).inner_text().replace("\u00a0", " ")
+
+    def hay(sel):
+        return page.locator(sel).count()
+
+    def rojos():
+        return page.locator(".falta:visible").all_inner_texts()
+
+    def soles(centimos, decimales=True):
+        t = f"{centimos / 100:,.2f}" if decimales else f"{int(centimos / 100 + 0.5):,}"
+        return "S/ " + t.replace(",", " ")
+
+    def datos(desde, hasta, **filtros):
+        xs = page.evaluate("PERSONAS_MKT.map((x) => ({ ...x, dia: isoDe(x.d) }))")
+        return [x for x in xs if desde <= x["dia"] <= hasta and x["est"] != "DESCARTADO" and all(x[k] == v for k, v in filtros.items())]
+
+    def ventas(xs):
+        return [x for x in xs if x["paso"] == 4 and not x["dev"]]
+
+    def cuadra(desde, hasta, **filtros):
+        xs = datos(desde, hasta, **filtros)
+        espera(f"De {len(xs)} personas, {len(ventas(xs))} compraron" in texto(".mk-camino h2"), f"{filtros or 'todo'}: no cuadra cuántas escribieron o compraron")
+        espera(texto(".mk-plata h2") == f"Vendiste {soles(sum(x['monto'] for x in ventas(xs)), False)}", f"{filtros or 'todo'}: no cuadra lo vendido")
+        partes = sum(int(n) for n in re.findall(r"(\d+) (?:siguen|sigue|separ|no compr|devolv)", texto(".mk-camino .mk-pie")))
+        espera(partes + len(ventas(xs)) == len(xs), f"{filtros or 'todo'}: quedan personas sin decir qué pasó con ellas")
+
+    espera(hay(".screen button:disabled") == 0, "hay un botón apagado")
+    espera(page.evaluate("document.querySelector('#main').scrollWidth <= document.querySelector('#main').clientWidth"), "algo se sale por la derecha")
+    if hay(".mk-tabla"):
+        espera(page.evaluate("(() => { const t = document.querySelector('.mk-tabla'); return t.scrollHeight <= t.clientHeight + 1 })()"), "la lista no entra completa")
+        suma = sum(int(x) for x in page.locator(".mk-cant > b").all_inner_texts())
+        if vista in ("resultados", "siete-dias", "este-mes", "por-canal", "por-tienda", "febrero", "una-tienda", "gerente"):
+            espera(f"De {suma} personas" in texto(".mk-camino h2"), "la lista no suma lo mismo que el total")
+    if hay("#dlg:visible"):
+        espera(page.evaluate("document.querySelector('#main').inert && document.querySelector('#dlg').contains(document.activeElement)"), "el cursor puede salir de la ventana")
+
+    if vista == "resultados":
+        cuadra("2027-02-07", "2027-03-08")
+        # Sin nada anotado del Mes gamer, su costo no se inventa ni entra al total
+        con = [x for x in datos("2027-02-07", "2027-03-08") if x["c"] and x["c"] != "GAMER-MAR27"]
+        gasto = page.evaluate("""() => { const D = 864e5, d = (s) => Date.parse(s) / D, a = d('2027-02-07'), b = d('2027-03-08');
+            return GASTOS.reduce((t, [, , x, y, m]) => t + m * Math.max(0, Math.min(b, d(y)) - Math.max(a, d(x)) + 1) / (d(y) - d(x) + 1), 0) }""")
+        espera(soles(gasto, False) in texto(".mk-plata") and f"{len(con)} personas" in texto(".mk-plata") and soles(gasto / len(con)) in texto(".mk-plata"), "no cuadra el costo de cada persona")
+        espera(f"{len(ventas(con))} ventas" in texto(".mk-plata") and soles(gasto / len(ventas(con))) in texto(".mk-plata"), "no cuadra el costo de cada venta")
+        espera("falta su gasto" in texto(".mk-plata") and "Falta su gasto" in texto(".mk-fila:has-text('Mes gamer')"), "no avisa que falta un gasto")
+        espera(texto(".mk-tabla").count("La más barata") == 1, "no marca una sola venta más barata")
+        espera(hay(".mk-esperas .tarde") == 1 and "San Isidro" in texto(".mk-esperas .tarde") and "Plazo, 15 min" in texto(".mk-tiempos"), "no marca la tienda que pasa su plazo")
+        espera(page.locator(".mk-abajo a").get_attribute("href") == "web-leads.html", "no lleva a repartir los leads")
+        # Todo usa los mismos filtros: tocar una fila cambia lo de arriba y volver a tocarla lo quita
+        page.click("[data-fila='VERANO27']")
+        cuadra("2027-02-07", "2027-03-08", c="VERANO27")
+        espera(hay(".mk-fila:not(.mk-fila--cab)") == 6, "al elegir una campaña desaparecen las demás")
+        page.click("[data-tab='k']")
+        page.click("[data-fila='wsp']")
+        cuadra("2027-02-07", "2027-03-08", c="VERANO27", k="wsp")
+        page.select_option("#tie", "SIS")
+        cuadra("2027-02-07", "2027-03-08", c="VERANO27", k="wsp", t="SIS")
+        page.click("[data-quitar]")
+        page.select_option("#tie", "")
+        page.click("[data-per='7']")
+        cuadra("2027-03-02", "2027-03-08")
+        page.click("[data-tab='c']")
+        page.click("[data-fila='']")
+        espera("sin gasto en anuncios" in texto(".mk-plata"), "a quien llegó sin anuncio le pone un costo")
+        page.click("[data-bajar]")
+        espera("No lleva nombres ni teléfonos" in texto("#aviso"), "la descarga no dice que va sin datos personales")
+        page.click("[data-quitar]")
+        page.hover(".mk-fila:has-text('Vuelta a clases') .mk-tira")
+        espera("TikTok" in texto(".mk-globo:visible"), "al pasar por la barra no dice cuántos de cada canal")
+    elif vista == "una-tienda":
+        cuadra("2027-02-07", "2027-03-08", t="SIS")
+        espera("se reparte" in texto(".mk-plata"), "no dice cómo se reparte el gasto entre tiendas")
+    elif vista == "por-tienda":
+        espera(hay("[data-fila]") == 3 and "Sin tienda todavía" in texto(".mk-tabla"), "no separa a quien todavía no tiene tienda")
+        espera("Falta el gasto de Mes gamer" in texto(".mk-fila:has-text('Centro')"), "Centro muestra un costo sin tener todo su gasto")
+    elif vista == "otras-fechas":
+        page.fill("#de", "")
+        page.click("#dlg [data-ok]")
+        espera(rojos() == ["Pon desde qué día."], "no pide el primer día")
+        page.fill("#de", "2027-02-01")
+        page.fill("#a", "2027-02-28")
+        page.click("#dlg [data-ok]")
+        espera("Del 1 feb al 28 feb" in texto(".head"), "no cambia las fechas")
+        cuadra("2027-02-01", "2027-02-28")
+        page.click("[data-per='otro']")
+        page.keyboard.press("Escape")
+        espera(page.evaluate("document.activeElement.dataset.per") == "otro", "al cerrar, el cursor no vuelve al botón")
+    elif vista == "otras-fechas-mal":
+        espera(len(rojos()) == 2 and page.evaluate("document.activeElement.id") == "de", "no marca las dos fechas con el cursor en la primera")
+    elif vista == "anotar-gasto":
+        espera(page.input_value("#de") == "2027-03-05" and page.input_value("#a") == "2027-03-07", "no propone los días que faltan")
+        page.fill("#g-tik", "abc")
+        page.fill("#g-ig", "0")
+        page.click("#dlg [data-ok]")
+        espera(rojos() == ["Escribe solo el monto, como 120.50."], "acepta letras o rechaza el cero")
+        page.fill("#g-tik", "80.50")
+        espera("S/ 80.50" in texto(".mk-suma"), "no suma mientras escribes")
+        page.fill("#a", "2027-03-08")
+        page.click("#dlg [data-ok]")
+        espera(rojos() == ["La campaña corrió hasta el 7 mar."], "acepta días fuera de la campaña")
+        page.fill("#a", "2027-03-07")
+        page.click("#dlg [data-ok]")
+        espera("S/ 80.50 en Mes gamer" in texto("#aviso") and hay(".mk-pide") == 0 and hay(".mk-falta") == 0, "después de anotar sigue pidiendo el gasto")
+        espera("S/ 81" in texto(".mk-fila:has-text('Mes gamer')"), "la fila no muestra lo anotado")
+    elif vista == "anotar-gasto-falta":
+        espera(rojos() == ["Pon el monto. Si no gastaste, pon 0."] * 2 and page.evaluate("document.activeElement.id") == "g-tik", "no marca los dos montos vacíos")
+    elif vista == "anotar-gasto-repetido":
+        espera(rojos() == ["Del 1 mar al 7 mar ya está anotado."], "deja anotar dos veces los mismos días")
+        page.click("[data-corrige='0']")
+        espera("Corregir gasto" in texto("#dlg h2") and page.input_value("#g-wsp") == "310.00", "no abre lo ya anotado para corregirlo")
+    elif vista == "corregir-gasto":
+        antes = page.evaluate("GASTOS.length")
+        page.fill("#g-wsp", "400")
+        page.click("#dlg [data-ok]")
+        espera("Gasto corregido: S/ 745.00" in texto("#aviso") and page.evaluate("GASTOS.length") == antes, "corregir suma otro gasto en vez de cambiarlo")
+    elif vista == "gerente":
+        espera(hay("[data-gasto]") == 0 and hay(".mk-abajo a") == 0 and hay("a[href='web-leads.html']") == 0, "el gerente no queda solo en mirar")
+        espera(hay("[data-bajar]") == 1, "el gerente no puede descargar")
+    elif vista == "sin-personas":
+        page.click("[data-limpiar]")
+        cuadra("2027-02-07", "2027-03-08")
+    elif vista.startswith("primera-version"):
+        espera(not re.search(r"compr|Gast|Vendiste|cost|Cada venta", texto("#main")), "la primera versión promete algo que llega en el Sprint 10")
+        filtros = {"c": "VERANO27"} if vista == "primera-version-campana" else {}
+        xs = datos("2027-02-07", "2027-03-08", **filtros)
+        espera(texto(".mk-canales h2 b") == str(len(xs)), "no cuadra cuántas personas escribieron")
+        for boton in page.locator("[data-canal]").all():
+            n = len([x for x in xs if x["k"] == boton.get_attribute("data-canal")])
+            espera(boton.locator("b").inner_text() == str(n), f"no cuadra {boton.inner_text()}")
+        if vista == "primera-version":
+            page.click("[data-canal='tik']")
+            espera(hay(".mk-fila:not(.mk-fila--cab)") == 2 and hay("[data-canal]") == 5, "elegir TikTok no deja solo sus campañas")
 
 
 def verificar_inventario(page, fallas):
@@ -2566,6 +2719,7 @@ def main() -> int:
             verificar_separacion(page, fallas)
             verificar_por_revisar(page, fallas)
             verificar_personal(page, fallas)
+            verificar_panel_marketing(page, fallas)
             verificar_inventario(page, fallas)
             verificar_comision(page, fallas)
             verificar_campanas(page, fallas)
