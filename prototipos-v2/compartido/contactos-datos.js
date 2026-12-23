@@ -59,14 +59,14 @@ const CONTACTOS = (() => {
 })();
 const CONTACTO = Object.fromEntries(CONTACTOS.map((x) => [x.id, x]));
 
-// Clasificación de un contacto. Todo sale de su historia, como en docs/02 §13.10
+// Clasificación de un contacto. Todo sale de su historia, como en docs/02 §13.10. Quien compró hace más de 12 meses y volvió a escribir es RECURRENTE (RN-40)
 function clasificar(x) {
   const compras = x.h.filter((e) => e.que === 'compra'), c12 = compras.filter((e) => e.d <= 365), leads90 = x.h.filter((e) => e.que === 'lead' && e.d <= 90).length, sep = x.h.find((e) => e.que === 'sep'), ult = Math.min(...x.h.map((e) => e.d));
   const despues = sep && compras.some((e) => e.d <= sep.d);
   const etapa = sep && !despues ? (sep.hasta >= 0 ? 'separo' : 'vencio') : x.abierto ? 'abierto' : compras.length ? 'compro' : 'cerro';
   const gustos = [...new Map(x.h.map((e) => [e.p.id, e])).keys()].map((id) => x.h.find((e) => e.p.id === id));      // lo último primero
   return { ult, etapa, sep, gustos, n12: c12.length, monto: c12.reduce((a, e) => a + e.monto, 0), compra: compras.length ? compras[0].d : null, escribio: (x.h.find((e) => e.que === 'lead') || { d: 9999 }).d,
-    tipo: ult > 180 ? 'INACTIVO' : c12.length > 1 ? 'CLIENTE_FRECUENTE' : c12.length ? 'CLIENTE' : leads90 > 1 ? 'RECURRENTE' : 'NUEVO' };
+    tipo: ult > 180 ? 'INACTIVO' : c12.length > 1 ? 'CLIENTE_FRECUENTE' : c12.length ? 'CLIENTE' : leads90 > 1 || compras.length ? 'RECURRENTE' : 'NUEVO' };
 }
 CONTACTOS.forEach((x) => Object.assign(x, clasificar(x)));
 

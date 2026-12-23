@@ -1529,7 +1529,7 @@ def verificar_contactos(page, fallas):
             x["ult"], x["n12"], x["monto"] = min(e["d"] for e in x["h"]), len(del_anio), sum(e["monto"] for e in del_anio)
             x["compra"] = min((e["d"] for e in compras), default=None)
             x["tipo"] = ("INACTIVO" if x["ult"] > 180 else "CLIENTE_FRECUENTE" if len(del_anio) > 1 else "CLIENTE" if del_anio
-                         else "RECURRENTE" if len([e for e in x["h"] if e["que"] == "lead" and e["d"] <= 90]) > 1 else "NUEVO")
+                         else "RECURRENTE" if compras or len([e for e in x["h"] if e["que"] == "lead" and e["d"] <= 90]) > 1 else "NUEVO")
             x["etapa"] = "separo" if separo and not recogio and separo["hasta"] >= 0 else "vencio" if separo and not recogio else "abierto" if x["abierto"] else "compro" if compras else "cerro"
         return xs
 
@@ -1562,6 +1562,8 @@ def verificar_contactos(page, fallas):
         xs = todos()
         cuadran_tipos(xs)
         espera(hay(".ct-tabla .fila") == 8 and f"{miles(len(xs))} personas" in texto(".foot"), "no muestra la primera página ni el total")
+        volvio = page.evaluate("clasificar({ abierto: true, h: [{ d: 3, que: 'lead', p: PRODUCTOS[0] }, { d: 500, que: 'compra', p: PRODUCTOS[0], monto: 100 }] }).tipo")
+        espera(volvio == "RECURRENTE", "quien compró hace más de un año y volvió a escribir no sale en «Volvieron a escribir»")
         espera(len({x["id"] for x in xs if x["vend"] == "" and x["id"].startswith("p")}) == 0, "hay personas sin vendedor")
         jose = next(x for x in xs if x["id"] == "jose")
         fila = page.locator(".fila", has_text="José Mamani").inner_text().replace("\u00a0", " ")
