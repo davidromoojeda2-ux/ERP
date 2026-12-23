@@ -14,7 +14,7 @@ No leas este índice completo ni los documentos completos:
 
 ## Mapa de secciones
 
-### `docs/01-especificacion-tecnica.md` (760 líneas)
+### `docs/01-especificacion-tecnica.md` (761 líneas)
 
 | Líneas | Sección |
 |---|---|
@@ -76,7 +76,7 @@ No leas este índice completo ni los documentos completos:
 | 694–717 |   7.2.1 Stream H: marketing y leads con bots de IA (paralelo… |
 | 718–727 |   7.3 Hitos y criterios de aceptación de la Fase 1 |
 | 728–732 |   7.4 Definición de terminado |
-| 733–760 | 8. Matriz de trazabilidad (extracto) |
+| 733–761 | 8. Matriz de trazabilidad (extracto) |
 
 ### `docs/02-diseno-sistema.md` (863 líneas)
 

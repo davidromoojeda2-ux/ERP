@@ -135,6 +135,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - Separación con el traslado cancelado (CU-23 9g, RN-36 y RN-38; `docs/01` v1.7.27, `docs/02` v1.7.35): el cliente elige otra unidad igual, aquí o en la sucursal donde está, o recibe todo su adelanto. `pos-cobro-separacion.html` suma tres vistas, aprobadas el 2026-12-23.
 - Envíos a grupos en el panel de marketing (RF-MKT-02, RF-MKT-15, RF-MKT-24, CU-22; `docs/01` v1.7.26, `docs/02` v1.7.34): se ven en una sola fila con su lista y una ficha por envío, y el gasto de WhatsApp lo pone el sistema.
 - Cobro de una reparación en la caja (RF-SRV-07, CU-14, RN-20; `docs/01` v1.7.28, `docs/02` v1.7.36, `docs/03` v1.2.17): prototipo `pos-cobro-reparacion.html`, aprobado el 2026-12-23; el taller deja el cobro pendiente en ventas, la caja lo cobra y la orden se cierra sola. El plan suma tres pantallas obligatorias que faltaban: esta, Auditoría y Tiendas y almacenes.
+- Auditoría en la web (RF-SEC-10, RNF-10; `docs/01` v1.7.29, `docs/03` v1.2.18): prototipo `web-auditoria.html`, por aprobar; se mira qué pasó, quién fue y qué cambió, sin poder corregirlo. Falta sumar al diseño la tienda, quién autorizó y la hora de llegada, que la tabla actual no guarda.
 
 ## [0.1.0] - 2026-12-03
 ### Agregado
