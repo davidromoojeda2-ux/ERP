@@ -7,7 +7,7 @@
     'por-canal': { tab: 'k', titulo: 'Por canal' },
     'por-sucursal': { tab: 't', titulo: 'Por sucursal' },
     'filtrar': { filtro: true, titulo: 'Filtrar' },
-    'filtrar-mal': { filtro: true, pon: ['10/03/2027', '01/02/2027'], titulo: 'Filtrar, fechas al revés' },
+    'filtrar-mal': { filtro: true, pon: ['10/03/2027', '01/02/2027'], titulo: 'Filtrar, fechas mal puestas' },
     'febrero': { de: '2027-02-01', a: '2027-02-28', titulo: 'Todo febrero' },
     'una-sucursal': { t: 'SIS', titulo: 'Solo San Isidro' },
     'detalle': { ver: ['', ''], titulo: 'Detalle de todo' },
@@ -17,17 +17,18 @@
     'detalle-canal': { tab: 'k', ver: ['k', 'wsp'], titulo: 'Detalle de un canal' },
     'detalle-sucursal': { tab: 't', ver: ['t', 'SIS'], titulo: 'Detalle de una sucursal que demora' },
     'anotar-gasto': { dlg: true, camp: 'GAMER-MAR27', titulo: 'Anotar gasto' },
+    'anotar-gasto-otras-fechas': { dlg: true, camp: 'CLASES27', pon: { de: '', a: '' }, titulo: 'Anotar gasto, otras fechas' },
     'anotar-gasto-falta': { dlg: true, camp: 'GAMER-MAR27', tocar: true, titulo: 'Anotar gasto, faltan montos' },
     'anotar-gasto-repetido': { dlg: true, camp: 'CLASES27', pon: { wsp: '320.00', ig: '190.00', tik: '160.00', de: '05/03/2027', a: '08/03/2027' }, tocar: true, titulo: 'Anotar gasto, fechas ya anotadas' },
     'gasto-anotado': { dlg: true, camp: 'GAMER-MAR27', pon: { tik: '96.00', ig: '54.00' }, tocar: true, titulo: 'Gasto anotado' },
-    'corregir-gasto': { dlg: true, camp: 'CLASES27', corrige: 0, titulo: 'Corregir un gasto' },
+    'corregir-gasto': { dlg: true, camp: 'CLASES27', corrige: '0', titulo: 'Corregir un gasto' },
     'gerente': { yo: 'rbenavides', titulo: 'Solo mirar (gerente)' },
     'sin-personas': { k: 'tik', de: '2027-02-01', a: '2027-02-28', titulo: 'Sin resultados' },
     'vacio': { vacio: true, titulo: 'Sin campañas todavía' },
     'error': { error: true, titulo: 'No cargó' },
     'primera-version': { simple: true, titulo: 'Primera versión (piloto)' },
     'primera-version-sucursal': { simple: true, tab: 't', titulo: 'Primera versión, por sucursal' },
-    'primera-version-detalle': { simple: true, ver: ['c', 'VERANO27'], titulo: 'Primera versión, una campaña' },
+    'primera-version-canal': { simple: true, tab: 'k', titulo: 'Primera versión, por canal' },
   };
   const cfg = abrirVista(VISTAS, 'resultados'), SIMPLE = !!cfg.simple;
   const YO = USUARIOS.find((x) => x.u === (cfg.yo || 'cmendoza')), MIS = permsDe(YO), PUEDE = (a) => MIS.has(`marketing.${a}`);
@@ -65,7 +66,7 @@
     const cs = CAMP_MKT.filter((c) => c.id && (f.c === null || c.id === f.c) && xs.some((x) => x.c === c.id)), faltan = cs.filter((c) => faltaGasto(c, r, f.k)), ok = cs.filter((c) => !faltan.includes(c));
     const gasto = suma(ok, (c) => suma(Object.keys(c.can).filter((k) => f.k === null || k === f.k), (k) => anotado(c.id, k, r) * parteTienda(c.id, k, r, f.t)));
     const gente = xs.filter((x) => ok.some((c) => c.id === x.c)), ventas = gente.filter(compro).length;
-    return { gasto, faltan, hay: ok.length > 0, porPersona: gente.length ? gasto / gente.length : 0, porVenta: ventas ? gasto / ventas : 0, ventas, gente: gente.length };
+    return { gasto, faltan, hay: ok.length > 0, porVenta: ventas ? gasto / ventas : 0, ventas };
   }
   const prom = (xs, q) => xs.length ? Math.round(suma(xs, (x) => x[q]) / xs.length) : 0;
   const esperas = (xs) => Object.keys(SUCURSALES).map((t) => ({ t, min: prom(xs.filter((x) => x.t === t && x.vend), 'vend'), tope: TIEMPOS[t][0] })).filter((e) => e.min).map((e) => ({ ...e, tarde: e.min > e.tope }));
@@ -74,32 +75,30 @@
   const btn = (t, d, k = 'sec', mas = '') => `<button class="btn btn--${k}${mas}" type="button" data-${d}>${t}</button>`;
   const dib = (d, q) => `<span class="crono__i" style="--q:var(${q})">${linea(d)}</span>`;
   const sellos = (ks) => `<span class="sellos">${ks.map((k) => sello(k)).join('')}</span>`, usados = (xs) => ORDEN.filter((k) => xs.some((x) => x.k === k));
-  const tiendas = (ids) => ids.length > 2 ? `${ids.length} tiendas` : ids.map((t) => SUCURSALES[t]).join(', ');
   const minutos = (e) => e.tarde ? `<span class="pildora pildora--ya">${e.min} min</span>` : `${e.min} min`;
   const estadoDe = (c) => c.pausa ? ['pausada', 'Pausada'] : dia(c.a) < HOY_N ? ['cerrada', 'Cerrada'] : ['activa', 'Activa'];
   const dat = (i, k, v) => `<div>${i.startsWith('<') ? i : `<span data-ico>${linea(ICONOS[i])}</span>`}<dt>${k}</dt><dd>${v}</dd></div>`;
   const heroe = (n, t, nota, boton = '') => `<div class="codigo heroe"><div class="codigo__fila"><h2 class="codigo__label">${n} ${t}</h2>${boton}</div><p class="codigo__nota">${nota}</p></div>`;
 
-  // Lo de una fila o una ficha: dibujo, nombre y las líneas de debajo
+  // Lo de una fila o una ficha: dibujo, nombre y una sola línea debajo
   function quien(q, id, xs) {
     if (!q) return { n: 'Todos los resultados', q: '--placa-petroleo' };
-    if (q === 'k') { const cs = CAMP_MKT.filter((c) => c.id && xs.some((x) => x.c === c.id)); return { n: CANALES[id][0], q: `--canal-${id}`, dib: sello(id, 'mk-sello'), sub: `<small>${cs.length ? plural(cs.length, 'campaña', 'campañas') : 'Sin campañas'}</small>` }; }
-    if (q === 't') { const e = esperas(xs.filter((x) => x.t === id))[0]; return id ? { n: SUCURSALES[id], q: '--placa-petroleo', dib: dib(ICONOS.tienda, '--placa-petroleo'), sub: SIMPLE ? sellos(usados(xs)) : e ? `<small class="mk-resp">Responde en ${minutos(e)}</small>` : '<small>Sin respuestas todavía</small>' } : { n: 'Sin sucursal todavía', q: '--tinta-suave', dib: dib(ICONOS.lugar, '--tinta-suave'), sub: '<small>No dijeron adónde irán</small>' }; }
+    if (q === 'k') return { n: CANALES[id][0], q: `--canal-${id}`, dib: sello(id, 'mk-sello'), sub: '' };
+    if (q === 't') { const e = esperas(xs.filter((x) => x.t === id))[0]; return id ? { n: SUCURSALES[id], q: '--placa-petroleo', dib: dib(ICONOS.tienda, '--placa-petroleo'), sub: !SIMPLE && e ? `<small class="mk-resp">Responde en ${minutos(e)}</small>` : '' } : { n: 'Sin sucursal todavía', q: '--tinta-suave', dib: dib(ICONOS.lugar, '--tinta-suave'), sub: '' }; }
     const c = camp(id);
-    return { n: c.n, q: c.q, dib: dib(c.ico, c.q), sub: `<span class="crono__cod"><small>${c.id || 'Sin ver un anuncio'}</small>${sellos(usados(xs))}</span><small>${c.id ? tiendas(c.t) : `${c.t.length} tiendas`}</small>` };
+    return { n: c.n, q: c.q, dib: dib(c.ico, c.q), sub: sellos(usados(xs)) };
   }
 
-  // ---------- Resumen de arriba: igual que en la ficha de Campañas ----------
+  // ---------- Resumen: cuántas ventas y tres datos, nada más ----------
   function resumen(xs, r, f, enLista) {
-    const n = xs.length, v = xs.filter(compro), antes = personas(previo(r), f), dias = r[1] - r[0] + 1, q = cuentas(xs, r, f), es = esperas(xs), peor = es.filter((e) => e.tarde).sort((a, b) => b.min - a.min)[0];
-    const abre = enLista ? btn('Ver detalle', 'abre=""', 'sec', ' btn--sm') : '';
-    if (SIMPLE) return `<section class="ident" aria-label="Resumen">${heroe(n, n === 1 ? 'persona' : 'personas', enLista && antes.length > 9 ? `Escribieron en ${plural(dias, 'día', 'días')}. Antes, ${antes.length}.` : `Escribieron en ${plural(dias, 'día', 'días')}.`, abre)}
-      <dl class="datos">${enLista ? usados(xs).map((k) => dat(sello(k), CANALES[k][0], xs.filter((x) => x.k === k).length)).join('') : `${dat('fecha', 'Fechas', delAl(r))}${dat('leads', 'Por día', n < dias ? 'Menos de una' : `Unas ${Math.round(n / dias)}`)}${dat('reportes', `Los ${dias} días de antes`, plural(antes.length, 'persona', 'personas'))}`}</dl></section>`;
-    const pct = de100(v.length, n), pa = de100(antes.filter(compro).length, antes.length), sin = f.c === '';
-    const gasto = (x) => sin || !q.hay ? (q.faltan.length ? 'Falta anotar' : 'Sin anuncios') : x;
-    return `<section class="ident" aria-label="Resumen">${heroe(v.length, v.length === 1 ? 'venta' : 'ventas', `De ${plural(n, 'persona', 'personas')}. ${pct} de cada 100${antes.length > 9 ? `, antes ${pa}` : ''}.`, abre)}
-      <dl class="datos">${dat('vender', 'Vendiste', enteros(suma(v, (x) => x.monto)))}${dat('finanzas', q.hay && q.faltan.length ? `Gastaste, sin ${q.faltan.length > 1 ? plural(q.faltan.length, 'campaña', 'campañas') : q.faltan[0].n}` : f.t ? 'Gastaste, su parte' : 'Gastaste', gasto(enteros(q.gasto)))}${dat('leads', q.hay && !sin ? `Cada una de ${plural(q.gente, 'persona', 'personas')}` : 'Cada persona', gasto(S(q.porPersona)))}
-      ${dat('hora', peor ? `Demora ${SUCURSALES[peor.t]}` : 'Primera respuesta', peor ? minutos(peor) : es.length ? 'A tiempo' : 'Nadie todavía')}${dat('enviar', 'El bot responde en', `${prom(xs, 'bot')} segundos`)}${dat('comisiones', q.hay && !sin && q.ventas ? `Cada una de ${plural(q.ventas, 'venta', 'ventas')}` : 'Cada venta', gasto(q.ventas ? S(q.porVenta) : 'Sin ventas'))}</dl></section>`;
+    const n = xs.length, v = xs.filter(compro), q = cuentas(xs, r, f), dias = r[1] - r[0] + 1, vendiste = dat('vender', 'Vendiste', enteros(suma(v, (x) => x.monto)));
+    const caja = (h, ds) => `<section class="ident" aria-label="Resumen">${h}<dl class="datos">${ds.filter(Boolean).join('')}</dl></section>`;
+    if (SIMPLE) { const antes = personas(previo(r), f).length; return caja(heroe(n, n === 1 ? 'persona' : 'personas', `Escribieron en ${plural(dias, 'día', 'días')}.`), [dat('fecha', 'Por día', n < dias ? 'Menos de una' : `Unas ${Math.round(n / dias)}`), antes > 9 && dat('reportes', `Los ${dias} días de antes`, plural(antes, 'persona', 'personas'))]); }
+    const h = heroe(v.length, v.length === 1 ? 'venta' : 'ventas', f.c === '' ? `De ${plural(n, 'persona', 'personas')} que llegaron sin anuncio.` : `De ${plural(n, 'persona', 'personas')} que escribieron.`, enLista ? btn('Ver detalle', 'abre=""', 'sec', ' btn--sm') : '');
+    const una = !enLista && VER[0] === 't' && esperas(xs)[0];
+    if (f.c === '') return caja(h, [vendiste]);
+    const gasto = dat('finanzas', f.t ? 'Su parte del gasto' : q.hay && q.faltan.length ? `Gastaste, sin ${q.faltan.length > 1 ? plural(q.faltan.length, 'campaña', 'campañas') : q.faltan[0].n}` : 'Gastaste', q.hay ? enteros(q.gasto) : q.faltan.length ? 'Falta anotar' : 'Nada');
+    return caja(h, [vendiste, gasto, una ? dat('hora', 'Responde en', minutos(una)) : q.hay && q.ventas && dat('comisiones', 'Costó cada venta', S(q.porVenta))]);
   }
 
   // ---------- Lista: la barra es cuántas personas escribieron; lo pintado, las que compraron ----------
@@ -107,79 +106,78 @@
     const xs = personas(r), g = (id) => ({ id, xs: xs.filter((x) => x[TAB] === id) });
     return (TAB === 'c' ? CAMP_MKT.map((c) => g(c.id)) : TAB === 'k' ? ORDEN.map(g) : [...Object.keys(SUCURSALES), ''].map(g)).filter((h) => h.xs.length).sort((a, b) => (a.id === '') - (b.id === '') || b.xs.length - a.xs.length);
   }
-  const ZONAS = SIMPLE ? [892] : [512, 120, 120, 140], NOMBRES = ['', 'Vendiste', 'Gastaste', 'Cada venta'];
+  const ZONAS = SIMPLE ? [892] : [580, 140, 172], NOMBRES = ['', 'Vendiste', 'Costó cada venta'];
   function barra(xs, max, color) {
-    const v = xs.filter(compro).length, px = xs.length / max * (ZONAS[0] - 16), dentro = px >= 236;
-    const t = `<b>${plural(xs.length, 'persona', 'personas')}</b>${SIMPLE ? '' : `<small>${v ? `${v} ${v === 1 ? 'compró' : 'compraron'}, ${de100(v, xs.length)} de cada 100` : 'Nadie compró todavía'}</small>`}`;
+    const v = xs.filter(compro).length, px = xs.length / max * (ZONAS[0] - 16), dentro = px >= 150;
+    const t = `<b>${plural(xs.length, 'persona', 'personas')}</b>${SIMPLE ? '' : `<small>${v ? `${v} ${v === 1 ? 'compró' : 'compraron'}` : 'Nadie compró'}</small>`}`;
     return `<div class="barra" style="--q:var(${color});--va:${SIMPLE ? 100 : v / xs.length * 100}%;left:0;width:${px.toFixed(0)}px">${dentro ? `<span>${t}</span>` : ''}</div>${dentro ? '' : `<div class="fuera" style="left:${(px + 12).toFixed(0)}px">${t}</div>`}`;
   }
   function listaDe(r) {
-    const hs = grupos(r), max = Math.max(...hs.map((h) => h.xs.length)), qs = hs.map((h) => cuentas(h.xs, r, con(TAB, h.id)));
-    // La venta más barata, solo entre filas con al menos 3 ventas: con menos, sería casualidad
-    const buenas = qs.filter((q, i) => hs[i].id && q.hay && !q.faltan.length && q.ventas > 2), mejor = buenas.length > 1 ? buenas.reduce((a, b) => b.porVenta < a.porVenta ? b : a) : null;
-    const costos = (h, q) => q.faltan.length ? `<div class="mk-n mk-n--dos">${TAB === 'c' ? (PUEDE('editar') ? `<button class="pildora pildora--ya" type="button" data-gasto="${h.id}">Anotar gasto<span class="sr"> de ${camp(h.id).n}</span></button>` : '<small>Falta su gasto</small>') : `<small>Falta el gasto de ${lista(q.faltan.map((c) => c.n))}</small>`}</div>`
-      : !h.id || !q.hay ? `<div class="mk-n mk-n--dos"><small>${TAB === 't' ? '' : 'Sin anuncios'}</small></div>`
-      : `<div class="mk-n"><b><span class="sr">Gastaste </span>${enteros(q.gasto)}</b></div><div class="mk-n"><b><span class="sr">Cada venta </span>${q.ventas ? S(q.porVenta) : 'Sin ventas'}</b>${q === mejor ? '<small>La más barata</small>' : ''}</div>`;
+    const hs = grupos(r), max = Math.max(...hs.map((h) => h.xs.length)), tarde = !SIMPLE && esperas(personas(r)).some((e) => e.tarde);
+    const costo = (h) => { const q = cuentas(h.xs, r, con(TAB, h.id));
+      if (q.faltan.length) return TAB === 'c' && PUEDE('editar') ? `<button class="pildora pildora--ya" type="button" data-gasto="${h.id}">Anotar gasto<span class="sr"> de ${camp(h.id).n}</span></button>` : '<small>Falta gasto</small>';
+      return !h.id ? '' : !q.hay ? '<small>Sin anuncios</small>' : q.ventas ? `<b><span class="sr">Costó cada venta </span>${S(q.porVenta)}</b>` : '<small>Sin ventas</small>'; };
     let x = 0;
-    const fondo = ZONAS.map((w, i) => { const s = `<span class="crono__mes" style="left:${x}px;width:${w}px">${i ? NOMBRES[i] : `Escribieron del ${delAl(r)}`}</span>`; x += w; return s; }).join('');
+    const fondo = ZONAS.map((w, i) => { const t = `<span class="crono__mes" style="left:${x}px;width:${w}px">${i ? NOMBRES[i] : `Escribieron del ${delAl(r)}`}</span>`; x += w; return t; }).join('');
     return `<section class="crono mk-crono" aria-label="Resultados por ${TABS[TAB].toLowerCase()}"><div class="crono__fondo" aria-hidden="true">${fondo}</div>
-      <div class="segmentos mk-tabs" role="group" aria-label="Ver por">${(SIMPLE ? ['c', 't'] : ['c', 'k', 't']).map((k) => `<button type="button" data-tab="${k}"${k === TAB ? ' aria-current="true"' : ''}>${TABS[k]}</button>`).join('')}</div>
-      <ul id="filas">${hs.map((h, i) => { const p = quien(TAB, h.id, h.xs), v = h.xs.filter(compro), nombre = TAB === 't' && !h.id ? p.n : `<button type="button" data-abre="${TAB}" data-id="${h.id}">${p.n}</button>`;
-        return `<li class="crono__f" data-fila="${h.id}"><div class="crono__q">${p.dib}<div><b>${nombre}</b>${p.sub}</div></div><div class="crono__b mk-b">${barra(h.xs, max, p.q)}${SIMPLE ? '' : `<div class="mk-n mk-n--uno"><b><span class="sr">Vendiste </span>${enteros(suma(v, (y) => y.monto))}</b></div>${costos(h, qs[i])}`}</div></li>`; }).join('')}</ul></section>`;
+      <div class="segmentos mk-tabs" role="group" aria-label="Ver por">${Object.keys(TABS).map((k) => `<button type="button" data-tab="${k}"${k === TAB ? ' aria-current="true"' : ''}>${TABS[k]}${k === 't' && tarde ? '<i class="mk-ojo" role="img" aria-label="Una demora" title="Una demora">!</i>' : ''}</button>`).join('')}</div>
+      <ul id="filas">${hs.map((h) => { const p = quien(TAB, h.id, h.xs), nombre = SIMPLE || (TAB === 't' && !h.id) ? p.n : `<button type="button" data-abre="${TAB}" data-id="${h.id}">${p.n}</button>`;
+        return `<li class="crono__f" data-fila="${h.id}"><div class="crono__q">${p.dib}<div><b>${nombre}</b>${p.sub}</div></div><div class="crono__b mk-b">${barra(h.xs, max, p.q)}${SIMPLE ? '' : `<div class="mk-n mk-n--uno"><b><span class="sr">Vendiste </span>${enteros(suma(h.xs.filter(compro), (y) => y.monto))}</b></div><div class="mk-n">${costo(h)}</div>`}</div></li>`; }).join('')}</ul></section>`;
   }
 
-  // ---------- Detalle: a la izquierda el camino hasta la venta; a la derecha, de dónde vinieron y cuánto esperaron ----------
-  const PASOS = [['leads', 'Escribieron'], ['buscar', 'Dijeron qué buscan'], ['persona', 'Pasaron a un vendedor'], ['enviar', 'Les respondieron'], ['vender', 'Compraron']];
+  // ---------- Ficha: a la izquierda, el camino hasta la venta; a la derecha, una sola tabla según lo que se mira ----------
   function camino(xs, color) {
-    const n = PASOS.map((_, i) => xs.filter((x) => i === 4 ? compro(x) : x.paso >= i).length), hay = (e) => xs.filter((x) => x.est === e).length;
-    const siguen = hay('ABIERTO'), sep = hay('SEPARADO'), no = hay('PERDIDO'), dev = xs.filter((x) => x.dev).length;
-    return `<section class="bloque" aria-labelledby="t-camino"><h2 id="t-camino">Hasta la venta</h2><ol class="mk-pasos">${PASOS.map(([i, t], q) => `<li>${linea(ICONOS[i])}<span>${t}</span><span class="barra mk-barra" style="--q:var(${color});--va:${n[q] / n[0] * 100}%"></span><b>${n[q]}</b><small>${q ? `${de100(n[q], n[0])} de cada 100` : ''}</small></li>`).join('')}</ol>
-      ${siguen + sep + no + dev ? `<p class="mk-pie">${lista([siguen && `${siguen} ${siguen === 1 ? 'sigue' : 'siguen'} conversando`, sep && `${sep} ${sep === 1 ? 'separó' : 'separaron'}`, no && `${no} no ${no === 1 ? 'compró' : 'compraron'}`, dev && `${dev} ${dev === 1 ? 'devolvió' : 'devolvieron'} su compra`].filter(Boolean))}.</p>` : ''}</section>`;
+    const n = xs.length, pasos = [['Escribieron', n], ['Hablaron con un vendedor', xs.filter((x) => x.paso > 2).length], ['Compraron', xs.filter(compro).length]];
+    const siguen = xs.filter((x) => x.est === 'ABIERTO').length, sep = xs.filter((x) => x.est === 'SEPARADO').length;
+    return `<section class="bloque" aria-labelledby="t-camino"><h2 id="t-camino">Hasta la venta</h2><ol class="mk-pasos">${pasos.map(([t, m], i) => `<li><span>${t}${i ? `<small>${de100(m, n)} de cada 100</small>` : ''}</span><b>${m}</b><span class="barra mk-barra" style="--q:var(${color});--va:${m / n * 100}%"></span></li>`).join('')}</ol>
+      ${siguen + sep ? `<p class="mk-pie">${lista([siguen && `${siguen} ${siguen === 1 ? 'sigue' : 'siguen'} conversando`, sep && `${sep} ${sep === 1 ? 'separó' : 'separaron'} su equipo`].filter(Boolean))}.</p>` : ''}</section>`;
   }
-  // d = 'k', 'c' o 't': tabla con las piezas de Parámetros UTM
-  function tabla(d, xs, r, f) {
-    const ids = (d === 'k' ? ORDEN : d === 'c' ? CAMP_MKT.map((c) => c.id) : [...Object.keys(SUCURSALES), '']).map((id) => [id, xs.filter((x) => x[d] === id)]).filter(([, ys]) => ys.length).sort((a, b) => (a[0] === '') - (b[0] === '') || b[1].length - a[1].length);
-    const nombre = (id) => d === 'k' ? `${sello(id)}${CANALES[id][0]}` : d === 'c' ? camp(id).n : id ? SUCURSALES[id] : 'Sin sucursal todavía';
-    return `<h2>Por ${{ k: 'canal', c: 'campaña', t: 'sucursal' }[d]}</h2><div class="mk-tabla${SIMPLE ? ' mk-tabla--simple' : ''}" role="table" aria-label="Por ${{ k: 'canal', c: 'campaña', t: 'sucursal' }[d]}"><div class="utm__row utm__row--head" role="row">${['', 'Escribieron', ...(SIMPLE ? [] : ['Compraron', 'Gastaste', 'Cada venta'])].map((t) => `<span role="columnheader">${t}</span>`).join('')}</div>
-      ${ids.map(([id, ys]) => { const q = cuentas(ys, r, { ...f, [d]: id }), v = ys.filter(compro).length; return `<div class="utm__row" role="row"><b role="cell">${nombre(id)}</b><span role="cell">${ys.length}</span>${SIMPLE ? '' : `<span role="cell">${v}</span>${q.faltan.length ? '<span class="mk-dos" role="cell">Falta anotar</span>' : q.hay ? `<span role="cell">${enteros(q.gasto)}</span><span role="cell">${q.ventas ? S(q.porVenta) : 'Sin ventas'}</span>` : '<span class="mk-dos" role="cell">Sin anuncios</span>'}`}</div>`; }).join('')}</div>`;
+  function tabla(d, xs) {
+    const ids = (d === 'k' ? ORDEN : CAMP_MKT.map((c) => c.id)).map((id) => [id, xs.filter((x) => x[d] === id)]).filter(([, ys]) => ys.length).sort((a, b) => (a[0] === '') - (b[0] === '') || b[1].length - a[1].length);
+    const t = d === 'k' ? 'Por dónde escribieron' : 'Por qué campaña';
+    return `<section class="bloque" aria-labelledby="t-tabla"><h2 id="t-tabla">${t}</h2><div class="mk-tabla" role="table" aria-labelledby="t-tabla"><div class="utm__row utm__row--head" role="row"><span role="columnheader"></span><span role="columnheader">Escribieron</span><span role="columnheader">Compraron</span></div>
+      ${ids.map(([id, ys]) => `<div class="utm__row" role="row"><b role="cell">${d === 'k' ? `${sello(id)}${CANALES[id][0]}` : camp(id).n}</b><span role="cell">${ys.length}</span><span role="cell">${ys.filter(compro).length}</span></div>`).join('')}</div></section>`;
   }
   // La barra llena es el plazo de la sucursal, como «Le quedan» en Leads
   function espera(xs) {
     const es = esperas(xs);
-    return `<h2 class="mk-h2">Primera respuesta${es.length ? `<small>Plazo, ${es[0].tope} min</small>` : ''}</h2><ul class="mk-esperas">${es.length ? es.map((e) => `<li${e.tarde ? ' class="tarde"' : ''}><span>${SUCURSALES[e.t]}</span><i><u style="width:${Math.min(100, e.min / e.tope * 100)}%"></u></i><b>${minutos(e)}</b></li>`).join('') : '<li class="mk-nadie">Ningún vendedor respondió todavía.</li>'}</ul>`;
+    return `<section class="bloque" aria-labelledby="t-espera"><h2 id="t-espera" class="mk-h2">Primera respuesta${es.length ? `<small>Plazo, ${es[0].tope} min</small>` : ''}</h2><ul class="mk-esperas"><li><span>El bot</span><b>${prom(xs, 'bot')} segundos</b></li>${es.map((e) => `<li${e.tarde ? ' class="tarde"' : ''}><span>${SUCURSALES[e.t]}</span><i><u style="width:${Math.min(100, e.min / e.tope * 100)}%"></u></i><b>${minutos(e)}</b></li>`).join('')}</ul></section>`;
   }
   function detalle(xs, r) {
     const f = actual(), [q, id] = VER, p = quien(q, id, xs), c = q === 'c' && id ? camp(id) : null, est = c && estadoDe(c), tarde = q === 't' && esperas(xs).some((e) => e.tarde);
-    const acts = SIMPLE ? '' : c && PUEDE('editar') ? btn('Anotar gasto', `gasto="${id}"`, faltaGasto(c, r, F.k) ? 'pri' : 'sec') : tarde && PUEDE('repartir') ? '<a class="btn btn--pri" href="web-leads.html">Repartir sus leads</a>' : '';
-    const que = [`${delAl(r)}`, q !== 'k' && F.k && CANALES[F.k][0], q !== 't' && F.t && SUCURSALES[F.t]].filter(Boolean).join(', ');
-    return `<header class="head"><button class="bola bola--lisa" type="button" data-volver aria-label="Volver a Resultados">${linea(ICONOS.atras)}</button><h1 id="titulo">${p.n}</h1>${est ? `<span class="estado estado--${est[0]}">${est[1]}</span>` : ''}<p class="mk-que">${que}</p><div class="head__acts">${acts}</div></header>
-      <div class="panel mk-ficha">${resumen(xs, r, f, false)}<div class="dbody">${SIMPLE ? `<section class="bloque">${tabla('k', xs, r, f)}</section><section class="bloque">${tabla(q === 't' ? 'c' : 't', xs, r, f)}</section>`
-        : `${camino(xs, p.q)}<section class="bloque">${tabla(q === 'k' ? 'c' : 'k', xs, r, f)}${espera(xs)}${q === 't' ? '<p class="mk-pie">El gasto se reparte según cuántas personas escribieron a cada sucursal.</p>' : ''}</section>`}</div></div>`;
+    const falta = c && faltaGasto(c, r, F.k), acts = !q ? btn('Exportar', 'exportar') : c && PUEDE('editar') ? btn(falta ? 'Anotar gasto' : 'Corregir gasto', `gasto="${id}"`, falta ? 'pri' : 'sec') : tarde && PUEDE('repartir') ? '<a class="btn btn--pri" href="web-leads.html">Repartir sus leads</a>' : '';
+    const que = [delAl(r), q !== 'k' && F.k && CANALES[F.k][0], q !== 't' && F.t && SUCURSALES[F.t]].filter(Boolean).join(', ');
+    return `<header class="head"><button class="bola bola--lisa" type="button" data-volver aria-label="Volver a Resultados">${linea(ICONOS.atras)}</button><h1 id="titulo">${p.n}</h1>${est && est[0] !== 'activa' ? `<span class="estado estado--${est[0]}">${est[1]}</span>` : ''}<p class="mk-que">${que}</p><div class="head__acts">${acts}</div></header>
+      <div class="panel mk-ficha">${resumen(xs, r, f, false)}<div class="dbody">${camino(xs, p.q)}${!q ? espera(xs) : tabla(q === 'k' ? 'c' : 'k', xs)}</div></div>`;
   }
 
   // ---------- Pantalla ----------
   const campo = (id, t, dentro) => `<label class="campo"><span class="campo__label">${t}</span>${dentro}${aviso(id)}</label>`;
   const fecha = (id, t, v) => campo(id, t, `<input type="text" inputmode="numeric" placeholder="dd/mm/aaaa" maxlength="10" autocomplete="off" id="${id}" data-campo="${id}" aria-describedby="falta-${id}" value="${v}">`);
   const elige = (id, t, todos, xs, v) => `<label class="campo"><span class="campo__label">${t}</span><span class="sel"><select id="${id}"><option value="">${todos}</option>${xs.map(([k, n]) => `<option value="${k}"${k === v ? ' selected' : ''}>${n}</option>`).join('')}</select></span></label>`;
+  const filtrado = () => !!(F.k || F.t || PER === 'otro');
   function filtro(r) {
-    return `<details class="filtro${F.k || F.t || PER === 'otro' ? ' filtro--con' : ''}" id="filtro"><summary class="bola" aria-label="Filtrar">${linea(ICONOS.filtrar)}</summary><div class="flota" role="search" aria-label="Filtros de resultados">
+    return `<details class="filtro${filtrado() ? ' filtro--con' : ''}" id="filtro"><summary class="bola" aria-label="Filtrar">${linea(ICONOS.filtrar)}</summary><div class="flota" role="search" aria-label="Filtros de resultados">
       ${elige('f-canal', 'Canal', 'Todos', ORDEN.map((k) => [k, CANALES[k][0]]), F.k)}${elige('f-suc', 'Sucursal', 'Todas', Object.entries(SUCURSALES), F.t)}
       <div class="dos">${fecha('f-de', 'Desde', fechaCorta(isoDe(r[0])))}${fecha('f-a', 'Hasta', fechaCorta(isoDe(r[1])))}</div>
-      ${btn('Ver resultados', 'filtrar', 'pri')}${btn('Limpiar filtros', 'limpiar')}</div></details>`;
+      <button class="btn btn--sec" type="button" data-limpiar id="f-limpiar"${filtrado() ? '' : ' hidden'}>Limpiar filtros</button></div></details>`;
   }
+  const periodos = (r) => PERIODOS.map(([k, n]) => `<button type="button" data-per="${k}"${k === PER ? ' aria-current="true"' : ''}>${n}</button>`).join('') + (PER === 'otro' ? `<button type="button" data-otro aria-current="true">${delAl(r)}</button>` : '');
+  const elegido = () => { const xs = [F.k && CANALES[F.k][0], F.t && SUCURSALES[F.t]].filter(Boolean); return xs.length ? `Solo ${xs.join(', ')}` : ''; };
+  const cuerpo = (r, xs) => cfg.error ? `<section class="panel" role="alert">${vacio('sinRed', 'No se pudieron cargar los resultados', 'Revisa la conexión y vuelve a intentarlo.', btn('Reintentar', 'reintentar', 'pri')).replace('bola--suave', 'bola--falla')}</section>`
+    : cfg.vacio ? `<section class="panel">${vacio('campanas', 'Todavía no hay resultados', 'Crea la primera campaña y copia su enlace en tus anuncios.', '<a class="btn btn--pri" href="web-campanas.html?vista=nueva">Nueva campaña</a>')}</section>`
+    : !xs.length ? `<section class="panel">${vacio('buscar', 'Nadie escribió en estas fechas', 'Prueba con otro filtro.', btn('Limpiar filtros', 'limpiar', 'pri'))}</section>`
+    : `<div class="panel mk-panel">${resumen(xs, r, F, true)}${listaDe(r)}</div>`;
   function pintar(enfocar) {
-    const r = rango(), xs = personas(r, actual()), nada = cfg.error || cfg.vacio;
-    if (VER && xs.length) $('#main').innerHTML = detalle(xs, r);
-    else {
-      const elegido = [F.k && CANALES[F.k][0], F.t && SUCURSALES[F.t]].filter(Boolean).join(', ');
-      $('#main').innerHTML = `<header class="head"><h1>Resultados</h1>${nada ? '' : `<div class="segmentos" role="group" aria-label="Fechas">${PERIODOS.map(([k, n]) => `<button type="button" data-per="${k}"${k === PER ? ' aria-current="true"' : ''}>${n}</button>`).join('')}${PER === 'otro' ? `<button type="button" data-otro aria-current="true">${delAl(r)}</button>` : ''}</div>
-        ${elegido ? `<p class="mk-que">Solo ${elegido}</p>` : ''}<div class="head__acts">${btn('Exportar', 'exportar')}${filtro(r)}${PUEDE('editar') && !SIMPLE ? btn('Anotar gasto', 'gasto', 'pri') : ''}</div>`}</header>`
-        + (cfg.error ? `<section class="panel" role="alert">${vacio('sinRed', 'No se pudieron cargar los resultados', 'Revisa la conexión y vuelve a intentarlo.', btn('Reintentar', 'reintentar', 'pri')).replace('bola--suave', 'bola--falla')}</section>`
-          : cfg.vacio ? `<section class="panel">${vacio('campanas', 'Todavía no hay resultados', 'Crea la primera campaña y copia su enlace en tus anuncios.', '<a class="btn btn--pri" href="web-campanas.html?vista=nueva">Nueva campaña</a>')}</section>`
-          : !xs.length ? `<section class="panel">${vacio('buscar', 'Nadie escribió en estas fechas', 'Prueba con otro filtro.', btn('Limpiar filtros', 'limpiar', 'pri'))}</section>`
-          : `<div class="panel mk-panel">${resumen(xs, r, F, true)}${listaDe(r)}</div>`);
-    }
+    const r = rango(), xs = personas(r, actual());
+    $('#main').innerHTML = VER && xs.length ? detalle(xs, r) : `<header class="head"><h1>Resultados</h1>${cfg.error || cfg.vacio ? '' : `<div class="segmentos" role="group" aria-label="Fechas" id="periodos">${periodos(r)}</div>
+      <p class="mk-que" id="elegido">${elegido()}</p><div class="head__acts">${filtro(r)}${SIMPLE ? btn('Exportar', 'exportar') : PUEDE('editar') ? btn('Anotar gasto', 'gasto', 'pri') : ''}</div>`}</header><div id="cuerpo">${cuerpo(r, xs)}</div>`;
     if (enfocar) { const el = $(enfocar); if (el) el.focus(); }
+  }
+  // Al mover un filtro cambia todo menos el propio filtro: así no se cierra ni se pierde el cursor
+  function alFiltrar() {
+    const r = rango(); $('#cuerpo').innerHTML = cuerpo(r, personas(r)); $('#periodos').innerHTML = periodos(r); $('#elegido').textContent = elegido();
+    $('#filtro').classList.toggle('filtro--con', filtrado()); $('#f-limpiar').hidden = !filtrado();
   }
   let reloj = 0;
   const avisar = (t) => { const a = $('#aviso'); a.innerHTML = `${linea(ICONOS.listo)}${t}`; a.hidden = false; clearTimeout(reloj); if (!cfg.tocar) reloj = setTimeout(() => { a.hidden = true; }, 5000); };
@@ -189,9 +187,10 @@
   const malaFecha = (de, a, x, y) => { const [i, f] = [isoDmy(x), isoDmy(y)], una = (v, iso, t) => !v.trim() ? t : !iso ? 'Escríbela así: 07/03/2027.' : dia(iso) > HOY_N ? 'Ese día todavía no llega.' : '';
     return [[de, una(x, i, 'Pon desde qué día.')], [a, una(y, f, 'Pon hasta qué día.') || (i && dia(f) < dia(i) ? 'Tiene que ser después del primer día.' : '')]]; };
   function filtrar() {
-    const x = $('#f-de').value, y = $('#f-a').value; if (!sinFaltas(malaFecha('f-de', 'f-a', x, y))) return;
-    const n = [dia(isoDmy(x)), dia(isoDmy(y))], r = rango(); if (n[0] !== r[0] || n[1] !== r[1]) { OTRAS = n; PER = 'otro'; }
-    F.k = $('#f-canal').value || null; F.t = $('#f-suc').value || null; pintar('#filtro summary');
+    F.k = $('#f-canal').value || null; F.t = $('#f-suc').value || null;
+    const x = $('#f-de').value, y = $('#f-a').value, fs = malaFecha('f-de', 'f-a', x, y); fs.forEach(([id, t]) => senalar(id, t));
+    if (fs.every(([, t]) => !t)) { const n = [dia(isoDmy(x)), dia(isoDmy(y))], r = rango(); if (n[0] !== r[0] || n[1] !== r[1]) { OTRAS = n; PER = 'otro'; } }
+    alFiltrar();
   }
 
   // ---------- Ventana del gasto: se guarda junto para todos los canales de la campaña; g = fila que se corrige ----------
@@ -200,19 +199,22 @@
   function mostrar(html, foco) { $('#dlg').innerHTML = html; $('#dlg').hidden = false; $('#main').inert = $('#riel').inert = true; const el = $(foco, $('#dlg')); if (el) el.focus(); }
   const conAnuncio = () => CAMP_MKT.filter((c) => c.id), todo = [0, HOY_N];
   const anotados = (id) => { const m = new Map(); GASTOS.filter((g) => g[0] === id).forEach((g) => { const k = `${g[2]} ${g[3]}`; m.set(k, [...(m.get(k) || []), g]); }); return [...m.values()].sort((a, b) => b[0][2].localeCompare(a[0][2])); };
-  function abrirGasto(id, pon = {}, corrige = null) {
-    const c = camp(id || (conAnuncio().find((x) => faltaGasto(x, todo)) || conAnuncio()[0]).id), g = corrige === null ? null : anotados(c.id)[corrige], f = faltaGasto(c, todo);
-    D = { c, g, de: pon.de || (g ? fechaCorta(g[0][2]) : f ? fechaCorta(isoDe(f[0])) : ''), a: pon.a || (g ? fechaCorta(g[0][3]) : f ? fechaCorta(isoDe(f[1])) : ''), m: Object.fromEntries(Object.keys(c.can).map((k) => [k, pon[k] || (g ? ((g.find((x) => x[1] === k) || [])[4] / 100 || 0).toFixed(2) : '')])) };
-    verGasto(g || f ? `#g-${Object.keys(c.can)[0]}` : '#de');
+  // Días seguidos sin anotar: es lo que se propone al abrir
+  function hueco(c) { const [a, b] = diasDe(c, todo), libre = (d) => Object.keys(c.can).some((k) => !cubre(c.id, k, d)); let i = a; while (i <= b && !libre(i)) i += 1; if (i > b) return null; let f = i; while (f < b && libre(f + 1)) f += 1; return [i, f]; }
+  // op = qué fechas: 'falta', el número de un gasto ya anotado o 'otras'
+  function abrirGasto(id, pon = null, op = null, foco = '') {
+    const c = camp(id || (conAnuncio().find((x) => hueco(x)) || conAnuncio()[0]).id), h = hueco(c), ya = anotados(c.id), que = op || (pon && 'de' in pon ? 'otras' : h ? 'falta' : ya.length ? '0' : 'otras'), g = /^\d/.test(que) ? ya[que] : null, p = pon || {};
+    D = { c, g, que, h, ya, de: p.de || (g ? fechaCorta(g[0][2]) : que === 'falta' ? fechaCorta(isoDe(h[0])) : ''), a: p.a || (g ? fechaCorta(g[0][3]) : que === 'falta' ? fechaCorta(isoDe(h[1])) : ''), m: Object.fromEntries(Object.keys(c.can).map((k) => [k, p[k] || (g ? ((g.find((x) => x[1] === k) || [])[4] / 100 || 0).toFixed(2) : '')])) };
+    verGasto(foco || (que === 'otras' ? '#de' : `#g-${Object.keys(c.can)[0]}`));
   }
   function verGasto(foco) {
-    const { c, g } = D, ya = anotados(c.id);
+    const { c, g, que, h, ya } = D, op = (v, t) => `<option value="${v}"${v === que ? ' selected' : ''}>${t}</option>`;
     mostrar(caja(g ? 'Corregir gasto' : 'Anotar gasto', `<div class="mk-gasto">
-      ${g ? `<p class="mk-de">${dib(c.ico, c.q)}<b>${c.n}</b></p>` : `<label class="campo"><span class="campo__label">Campaña</span><span class="sel"><select id="g-camp">${conAnuncio().map((x) => `<option value="${x.id}"${x === c ? ' selected' : ''}>${x.n}</option>`).join('')}</select></span></label>`}
-      <div class="dos">${fecha('de', 'Desde', D.de)}${fecha('a', 'Hasta', D.a)}</div>
+      <label class="campo"><span class="campo__label">Campaña</span><span class="sel"><select id="g-camp">${conAnuncio().map((x) => `<option value="${x.id}"${x === c ? ' selected' : ''}>${x.n}</option>`).join('')}</select></span></label>
+      <label class="campo"><span class="campo__label">Fechas</span><span class="sel"><select id="g-que">${h ? op('falta', `${delAl(h)}, falta anotar`) : ''}${ya.map((x, i) => op(String(i), `${delAl([dia(x[0][2]), dia(x[0][3])])}, ya anotado`)).join('')}${op('otras', 'Otras fechas')}</select></span></label>
+      ${que === 'otras' ? `<div class="dos">${fecha('de', 'Desde', D.de)}${fecha('a', 'Hasta', D.a)}</div>` : ''}
       <fieldset><legend class="campo__label">Gasto en cada canal</legend>${Object.keys(c.can).map((k) => `<div class="mk-monto">${sello(k)}<label for="g-${k}">${CANALES[k][0]}</label><span class="monto"><span aria-hidden="true">S/</span><input type="text" inputmode="decimal" maxlength="10" autocomplete="off" id="g-${k}" data-campo="g-${k}" aria-describedby="falta-g-${k}" value="${D.m[k]}"></span>${aviso(`g-${k}`)}</div>`).join('')}<p class="mk-suma">Total <b id="g-suma"></b></p></fieldset>
-      ${!g && ya.length ? `<div><p class="campo__label">Ya anotado</p>${ya.slice(0, 2).map((x, i) => { const t = delAl([dia(x[0][2]), dia(x[0][3])]); return `<div class="mk-ya"><span>${t}</span><b>${S(suma(x, (y) => y[4]))}</b><button class="btn btn--sec btn--sm" type="button" data-corrige="${i}" aria-label="Corregir ${t}">Corregir</button></div>`; }).join('')}</div>` : ''}
-      </div>${actos(g ? 'Guardar cambio' : 'Guardar gasto')}`), foco);
+      </div>${actos('Guardar')}`), foco);
     sumar();
   }
   const sumar = () => { $('#g-suma').textContent = S(suma(Object.keys(D.m), (k) => aCentimos(D.m[k]) || 0)); };
@@ -227,7 +229,7 @@
     if (g) g.forEach((x) => GASTOS.splice(GASTOS.indexOf(x), 1));
     Object.keys(D.m).forEach((k) => GASTOS.push([c.id, k, de, a, aCentimos(D.m[k])]));
     const total = S(suma(Object.keys(D.m), (k) => aCentimos(D.m[k])));
-    cerrar(); pintar('.head [data-gasto]'); avisar(`${g ? 'Gasto corregido' : 'Gasto anotado'}: ${total} en ${c.n}.`);
+    cerrar(); pintar('.head [data-gasto]'); avisar(`${g ? 'Gasto corregido' : 'Gasto anotado'}: ${total}.`);
   }
 
   // ---------- Acciones ----------
@@ -238,27 +240,27 @@
     if (!d) return undefined;
     if ('ok' in d) return guardarGasto();
     if ('cerrar' in d) return cerrar();
-    if ('corrige' in d) return abrirGasto(D.c.id, {}, Number(d.corrige));
     if ('per' in d) { PER = d.per; return pintar(`[data-per="${PER}"]`); }
     if ('otro' in d) { f.open = true; return $('#f-de').focus(); }
     if ('tab' in d) { TAB = d.tab; return pintar(`[data-tab="${TAB}"]`); }
     if ('abre' in d) { VER = [d.abre, d.id || '']; return pintar('[data-volver]'); }
     if ('volver' in d) { const [q, id] = VER; VER = null; return pintar(q ? `[data-abre="${q}"][data-id="${id}"]` : '[data-abre=""]'); }
-    if ('filtrar' in d) return filtrar();
     if ('limpiar' in d) { PER = '30'; F.k = F.t = null; return pintar('[data-per="30"]'); }
     if ('gasto' in d) { VOLVER = '.head [data-gasto]'; return abrirGasto(d.gasto); }
     if ('exportar' in d) return avisar('Archivo listo, sin nombres ni teléfonos.');
     if ('reintentar' in d) location.search = '?vista=resultados';
     return undefined;
   });
-  document.addEventListener('change', (e) => { if (e.target.id === 'g-camp') { abrirGasto(e.target.value); $('#g-camp').focus(); } });
+  document.addEventListener('change', (e) => { const el = e.target;
+    if (el.id === 'g-camp') abrirGasto(el.value, null, null, '#g-camp');
+    if (el.id === 'g-que') abrirGasto(D.c.id, D.g || /^\d/.test(el.value) ? null : { ...D.m }, el.value, el.value === 'otras' ? '' : '#g-que');
+    if (el.closest('#filtro')) filtrar(); });
   document.addEventListener('input', (e) => { const id = e.target.id; if (!D) return;
-    if (id === 'de' || id === 'a') D[id] = e.target.value; else if (id.startsWith('g-') && id !== 'g-camp') { D.m[id.slice(2)] = e.target.value; sumar(); } });
+    if (id === 'de' || id === 'a') D[id] = e.target.value; else if (id.startsWith('g-') && e.target.dataset.campo) { D.m[id.slice(2)] = e.target.value; sumar(); } });
   document.addEventListener('keydown', (e) => {
     const f = $('#filtro');
     if (e.key === 'Escape') { if (D) cerrar(); else if (f && f.open) { f.open = false; $('summary', f).focus(); } }
     if (e.key === 'Enter' && e.target.matches('#dlg input')) $('#dlg [data-ok]').click();
-    if (e.key === 'Enter' && e.target.matches('#filtro input')) filtrar();
   });
 
   pintar();
