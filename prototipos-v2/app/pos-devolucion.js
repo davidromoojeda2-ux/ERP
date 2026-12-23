@@ -1,6 +1,6 @@
 // Devoluciones, cambios y anulaciones (RF-POS-09 y 10). Montos en céntimos. Hoy = lunes 08/03/2027, caja 2 de Centro. Usa admin.js, catalogo-datos.js, base.js, taller.js y pos-dibujos.js.
 {
-  const EL_DIA = '2027-03-08', PLAZO = 7, EN_CAJA = 41200;    // plazo supuesto; efectivo que hay ahora en la caja
+  const EL_DIA = '2027-03-08', PLAZO = 7, EN_CAJA = 41200;    // plazo de RF-POS-09; efectivo que hay ahora en la caja
   const prod = (id) => PRODUCTOS.find((p) => p.id === id);
   const L = (id, q = 1, serie = '', dev = '') => ({ p: prod(id), v: prod(id).v[0], q, serie, dev, pre: prod(id).v[0].pub });
   const VENTAS = [

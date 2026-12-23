@@ -127,6 +127,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - App: «Cerrar sesión» borra del equipo los datos y las credenciales, con o sin conexión, y cierra también la sesión de Keycloak si hay red. La sesión termina a las 12 horas del ingreso aunque se cambie el reloj, y si entra otra persona los datos de la anterior se borran antes de mostrar nada (H1-16).
 - CI de la web y la app: cada PR comprueba también que el cliente web de la API salga del contrato, todas las puertas de calidad de la app y sus pruebas de equipo en un emulador con Android 10 (H1-19).
 - Contactos y segmentos (CU-24, RF-MKT-21, 23 y 24, RN-39 y RN-40; `docs/01` v1.7.23, `docs/02` v1.7.31): permisos `contact:edit` y `contact:delete`, datos tapados para quien solo consulta, segmentos desde un ejemplo, plantilla y motivo propuestos al enviar, y `RECURRENTE` para quien compró hace más de 12 meses y volvió a escribir.
+- Reglas de la caja confirmadas con el negocio el 2026-12-23 (`docs/01` v1.7.24, `docs/02` v1.7.32): se devuelve hasta 7 días después y solo donde se compró (RF-POS-09), se anula solo el mismo día (RF-POS-10) y una separación con traslado no vence mientras llega y deja al menos hasta el día siguiente a la recepción (CU-23 9e, RN-38). `pos-cobro-separacion.html` muestra esa fecha.
 
 ## [0.1.0] - 2026-12-03
 ### Agregado
