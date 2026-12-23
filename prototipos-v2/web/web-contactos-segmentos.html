@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>Web, Contactos y grupos (v2)</title>
+<link rel="stylesheet" href="../compartido/styles.css">
+<link rel="stylesheet" href="../compartido/admin.css">
+<link rel="stylesheet" href="../compartido/catalogo.css">
+<link rel="stylesheet" href="../compartido/leads.css">
+<link rel="stylesheet" href="../compartido/base.css">
+<link rel="stylesheet" href="../compartido/taller.css">
+<link rel="stylesheet" href="campanas.css">
+<link rel="stylesheet" href="contactos-segmentos.css">
+<!--
+  Contactos y grupos en el ERP web (CU-24, RF-MKT-21 a 24, RN-39 y RN-40). Formas suaves (base.css, docs/04). Una pantalla de 1440 × 900 con ?vista=<nombre>.
+  En pantalla, un segmento se llama «grupo». Mismo estilo que Leads (lista de personas) y que Campañas y Resultados (filas con barra, filtro, ficha y formulario).
+  Entregas: la lista y la ficha de personas son del Sprint 8; los intereses, el valor y los grupos, del 10; enviar mensajes y mostrar anuncios, del 12.
+  En la barra de un grupo, el largo es cuántas personas tiene y lo pintado, cuántas aceptan promociones.
+  Solo se escribe a quien acepta promociones y con tope de 2 por semana (RN-39). Los anuncios usan otro permiso aparte (docs/02 §13.10) y piden 100 personas (CU-24, 3a).
+  Quitar un permiso es inmediato; volver a darlo solo lo hace la persona, cuando escribe.
+  Cada envío o anuncio crea su campaña con código (CU-24, paso 5); el código lo pone el sistema y aquí no se muestra.
+  Falta en docs/02 §3.2 el permiso para corregir y borrar datos de un contacto; aquí se usan «editar» y «eliminar» de Marketing.
+  Por confirmar con el negocio: a quién le toca cada tipo cuando RN-40 no alcanza (compró hace más de 12 meses y volvió a escribir)
+  y que quien no puede corregir contactos vea el número tapado.
+  Los datos son inventados y salen de contactos-datos.js.
+-->
+<script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+</head>
+<body>
+<div class="screen screen--web"><nav class="riel" id="riel" aria-label="Módulos"></nav><main class="main" id="main"></main><div class="ct-aviso" id="aviso" role="status" hidden></div><div class="scrim" id="dlg" hidden></div></div>
+<nav class="proto" aria-label="Vistas del prototipo"><b>Vistas del prototipo (CU-24)</b><div id="proto-links"></div></nav>
+<script src="../compartido/admin.js"></script>
+<script src="../compartido/catalogo-datos.js"></script>
+<script src="../compartido/catalogo-dibujos.js"></script>
+<script src="../compartido/leads-datos.js"></script>
+<script src="../compartido/leads-piezas.js"></script>
+<script src="../compartido/base.js"></script>
+<script src="../compartido/taller.js"></script>
+<script src="../compartido/marketing-datos.js"></script>
+<script src="../compartido/contactos-datos.js"></script>
+<script src="contactos-segmentos.js"></script>
+</body>
+</html>

@@ -160,6 +160,15 @@ PANEL_MARKETING = [
     "gerente", "sin-personas", "vacio", "error", "primera-version", "primera-version-sucursal", "primera-version-canal",
 ]
 PANTALLAS.update({f"web-panel-marketing.html?vista={v}": (1440, 900) for v in PANEL_MARKETING})
+# Contactos y grupos (CU-24): personas, su ficha, grupos y lo que se les envía
+CONTACTOS_WEB = [
+    "personas", "frecuentes", "filtrar", "filtradas", "sin-resultados", "vacio", "error", "persona", "persona-nueva", "persona-no-acepta",
+    "dejar-de-escribir", "corregir", "corregir-falta", "borrar-datos", "borrar-datos-falta", "grupos", "grupos-vacio", "grupo", "grupo-lista",
+    "grupo-sin-usar", "eliminar-grupo", "grupo-nuevo", "grupo-nuevo-falta", "grupo-nuevo-nadie", "grupo-nuevo-lista", "grupo-editar", "enviar",
+    "enviar-falta", "enviado", "enviar-no-aprobado", "anuncios", "anuncios-falta", "anuncios-pocas", "anuncios-activos", "detener-anuncios",
+    "solo-mirar", "solo-mirar-grupo",
+]
+PANTALLAS.update({f"web-contactos-segmentos.html?vista={v}": (1440, 900) for v in CONTACTOS_WEB})
 # app-garantia.html (CU-05): una vista por color del semáforo y la búsqueda sin resultado
 GARANTIAS_APP = {  # vista: (estado, días, botón principal)
     "por-vencer": ("POR_VENCER", "18 días", "Registrar reclamo"),
@@ -1473,6 +1482,279 @@ def verificar_panel_marketing(page, fallas):
         n = len(datos(*MES))
         espera(texto(".codigo__label") == f"{n} personas" and f"Unas {round(n / 30)}" in texto(".ident"), "no cuadra cuántas personas escribieron")
         espera(sum(int(x) for x in re.findall(r"(\d+) personas", texto("#filas"))) == n and hay("#filas button") == 0, "la lista no suma lo mismo que el total")
+
+
+def verificar_contactos(page, fallas):
+    """CU-24, RF-MKT-21 a 24, RN-39 y RN-40: la clasificación y las cuentas se rehacen aquí desde la historia de cada persona."""
+    if "web-contactos-segmentos.html" not in page.url:
+        return
+    vista = page.locator(".screen").get_attribute("data-vista")
+    TIPO = {"NUEVO": "Nuevos", "RECURRENTE": "Volvieron", "CLIENTE": "Clientes", "CLIENTE_FRECUENTE": "Frecuentes", "INACTIVO": "Ausentes"}
+
+    def espera(condicion, mensaje):
+        if not condicion:
+            fallas.append(f"contactos: {mensaje}")
+
+    def texto(sel=".screen"):
+        return page.locator(sel).inner_text().replace("\u00a0", " ")
+
+    def hay(sel):
+        return page.locator(sel).count()
+
+    def rojos():
+        return page.locator(".falta:visible").all_inner_texts()
+
+    def foco():
+        return page.evaluate("document.activeElement.id || document.activeElement.name || ''")
+
+    def miles(n):
+        return f"{n:,}".replace(",", " ")
+
+    def gente(n):
+        return f"{miles(n)} {'persona' if n == 1 else 'personas'}"
+
+    def todos():
+        """Cada persona con su tipo según RN-40, sin usar la clasificación de la página."""
+        xs = page.evaluate("""CONTACTOS.map((x) => ({ id: x.id, n: x.n, suc: x.suc, promo: x.promo !== null, anun: x.anun !== null, semana: x.semana, abierto: x.abierto,
+            h: x.h.map((e) => ({ d: e.d, que: e.que, monto: e.monto, hasta: e.hasta, marca: e.p.marca, gusto: gustoDe(e.p), prod: e.p.n })) }))""")
+        for x in xs:
+            compras = [e for e in x["h"] if e["que"] == "compra"]
+            del_anio = [e for e in compras if e["d"] <= 365]
+            separo = next((e for e in x["h"] if e["que"] == "sep"), None)
+            recogio = separo and any(e["d"] <= separo["d"] for e in compras)
+            x["ult"], x["n12"], x["monto"] = min(e["d"] for e in x["h"]), len(del_anio), sum(e["monto"] for e in del_anio)
+            x["compra"] = min((e["d"] for e in compras), default=None)
+            x["tipo"] = ("INACTIVO" if x["ult"] > 180 else "CLIENTE_FRECUENTE" if len(del_anio) > 1 else "CLIENTE" if del_anio
+                         else "RECURRENTE" if len([e for e in x["h"] if e["que"] == "lead" and e["d"] <= 90]) > 1 else "NUEVO")
+            x["etapa"] = "separo" if separo and not recogio and separo["hasta"] >= 0 else "vencio" if separo and not recogio else "abierto" if x["abierto"] else "compro" if compras else "cerro"
+        return xs
+
+    GRUPO = {
+        "laptops": lambda x: x["tipo"] == "RECURRENTE" and any(e["gusto"] == "lap" for e in x["h"]) and (x["compra"] is None or x["compra"] > 60),
+        "iphone": lambda x: x["compra"] is None and any(e["marca"] == "Apple" for e in x["h"]),
+        "frecuentes": lambda x: x["tipo"] == "CLIENTE_FRECUENTE",
+        "ausentes": lambda x: x["tipo"] == "INACTIVO",
+        "norecogio": lambda x: x["etapa"] == "vencio",
+        "audio": lambda x: any(e["gusto"] == "aud" for e in x["h"]),
+    }
+
+    def del_grupo(clave):
+        return [x for x in todos() if GRUPO[clave](x)]
+
+    def acepta(xs):
+        return [x for x in xs if x["promo"]]
+
+    def reciben(xs):
+        return [x for x in acepta(xs) if x["semana"] < 2]
+
+    def cuadran_tipos(xs):
+        dice = " ".join(texto("#tipos").split())
+        espera(f"Todos {miles(len(xs))}" in dice, "no cuadra cuántas personas hay")
+        for clave, nombre in TIPO.items():
+            espera(f"{nombre} {miles(len([x for x in xs if x['tipo'] == clave]))}" in dice, f"no cuadra cuántas personas hay en {nombre}")
+
+    if vista not in ("error", "vacio", "grupos-vacio") and hay("#dlg:visible") == 0 and hay("#form") == 0:
+        espera(page.evaluate("$('#riel .on').dataset.nombre") == "Contactos", "el menú no marca Contactos")
+    if vista == "personas":
+        xs = todos()
+        cuadran_tipos(xs)
+        espera(hay(".ct-tabla .fila") == 8 and f"{miles(len(xs))} personas" in texto(".foot"), "no muestra la primera página ni el total")
+        espera("José Mamani" in texto(".ct-tabla") and "S/ 49.00\n1 compra" in texto(".ct-tabla"), "no dice cuánto compró cada persona")
+        page.click("[data-pag='1']")
+        espera(hay(".ct-tabla .fila") == 8 and page.locator("[data-pag='-1']").is_enabled() and "Luis Alvarado" not in texto(".ct-tabla"), "no pasa a la página siguiente")
+        page.click("[data-tipo='INACTIVO']")
+        espera(set(page.locator(".ct-tabla .pildora").all_inner_texts()) == {"Ausente"} and gente(len([x for x in xs if x["tipo"] == "INACTIVO"])) in texto(".foot"), "al tocar Ausentes no salen solo ellos")
+        page.click("[data-tipo='']")
+        page.fill("#q", "986 304")
+        espera("Luis Alvarado" in texto(".ct-tabla") and foco() == "q", "no busca por teléfono o se pierde el cursor")
+        page.fill("#q", "motorola")
+        espera(all("Motorola" in t for t in page.locator(".ct-quien small").all_inner_texts()) or hay(".fila") > 0, "no busca por producto")
+        page.click(".ct-tabla .fila >> nth=0")
+        espera(hay(".ct-hist li") > 0, "tocar la fila no abre la ficha")
+        page.click("[data-volver]")
+        espera(page.input_value("#q") == "motorola", "al volver se pierde la búsqueda")
+        page.click("[data-tab='g']")
+        espera(hay("#filas > li") == 7, "no pasa a Grupos")
+    elif vista == "frecuentes":
+        espera(set(page.locator(".ct-tabla .pildora").all_inner_texts()) == {"Frecuente"}, "salen personas de otro tipo")
+        espera(all(int(t.split()[0]) > 1 for t in page.locator(".ct-tabla .ct-dos:nth-of-type(3) small").all_inner_texts()), "un frecuente tiene menos de dos compras")
+    elif vista == "filtrar":
+        page.select_option("#f-suc", "CEN")
+        page.select_option("#f-etapa", "vencio")
+        xs = [x for x in todos() if x["suc"] == "CEN" and x["etapa"] == "vencio"]
+        cuadran_tipos(xs)
+        espera(page.locator("#filtro").get_attribute("open") is not None and "No recogió, Centro" in texto("#puesto"), "el filtro se cierra solo o no dice qué está puesto")
+        page.click("#f-limpiar")
+        cuadran_tipos(todos())
+    elif vista == "filtradas":
+        cuadran_tipos([x for x in todos() if x["suc"] == "MIR" and x["promo"] and any(e["gusto"] == "lap" for e in x["h"])])
+        espera("No acepta" not in texto(".ct-tabla"), "sale alguien que no acepta promociones")
+        page.click("#puesto [data-limpiar]")
+        cuadran_tipos(todos())
+    elif vista == "sin-resultados":
+        page.click(".vacio [data-limpiar]")
+        espera(hay(".ct-tabla .fila") == 8 and page.input_value("#q") == "", "no vuelve a mostrar a todos")
+    elif vista == "persona":
+        rosa = next(x for x in todos() if x["id"] == "rosa")
+        espera(rosa["tipo"] == "CLIENTE_FRECUENTE" and f"S/ {rosa['monto'] / 100:.2f}" in texto(".ident"), "no cuadra lo que compró en 12 meses")
+        espera("iPhone 15, recoge hasta el 10 mar" in texto(".ct-hist") and hay(".ct-hist li") == len(rosa["h"]), "la historia no tiene todo lo que hizo")
+        espera(hay(".ct-permisos [data-permiso]:checked") == 2, "los dos permisos no van por separado")
+        page.click("[data-permiso='anun']", force=True)
+        page.click("#dlg [data-ok]")
+        x = page.evaluate("({ p: CONTACTO.rosa.promo !== null, a: CONTACTO.rosa.anun !== null })")
+        espera(x == {"p": True, "a": False}, "quitar los anuncios también quita las promociones")
+        page.click(".ct-mas summary")
+        page.click("[data-descargar]")
+        espera("Rosa Medina" in texto("#aviso"), "no entrega el archivo con sus datos")
+    elif vista == "persona-no-acepta":
+        espera(hay("[data-permiso]") == 0 and "Puede aceptar cuando vuelva a escribir" in texto(".ct-permisos"), "deja aceptar por la persona o no dice cómo se acepta")
+    elif vista == "dejar-de-escribir":
+        page.keyboard.press("Escape")
+        espera(page.locator("[data-permiso='promo']").is_checked() and page.evaluate("CONTACTO.rosa.promo !== null"), "cancelar igual quita el permiso")
+        page.click("[data-permiso='promo']", force=True)
+        page.click("#dlg [data-ok]")
+        espera(page.evaluate("CONTACTO.rosa.promo === null") and "Dejó de aceptar promociones" in texto(".ct-hist") and hay("[data-permiso='promo']") == 0, "no deja de escribirle o no queda en su historia")
+    elif vista == "corregir":
+        page.fill("#c-tel", "98712045")
+        page.click("#dlg [data-ok]")
+        espera(rojos() == ["Son 9 números y empieza con 9."] and foco() == "c-tel", "acepta un celular incompleto")
+        page.fill("#c-tel", "987120456")
+        page.click("#dlg [data-ok]")
+        espera("987 120 456" in texto(".codigo__label") and hay("#dlg:visible") == 0, "no guarda el número corregido")
+    elif vista == "corregir-falta":
+        espera(rojos() == ["Pon su nombre.", "Ese número es de Luis Alvarado."] and foco() == "c-n", "no marca en rojo los dos campos")
+    elif vista == "borrar-datos":
+        antes = page.evaluate("CONTACTOS.length")
+        page.click("#dlg .chips label:has-text('Otro')")
+        page.click("#dlg [data-ok]")
+        espera(rojos() == ["Escribe el motivo."], "deja «Otro» sin escribir cuál")
+        page.click("#dlg .chips label:has-text('Lo pidió')")
+        page.click("#dlg [data-ok]")
+        espera(page.evaluate("CONTACTOS.length") == antes - 1 and "Rosa Medina" not in texto(".ct-tabla"), "no borra a la persona")
+    elif vista == "borrar-datos-falta":
+        espera(rojos() == ["Elige un motivo."] and page.evaluate("CONTACTOS.some((x) => x.id === 'rosa')"), "borra sin motivo")
+    elif vista == "grupos":
+        for clave in GRUPO:
+            xs, fila = del_grupo(clave), f"#filas > li:has([data-grupo='{clave}'])"
+            espera(f"{gente(len(xs))}\n{miles(len(acepta(xs)))} aceptan" in texto(fila), f"no cuadra el grupo {clave}")
+        anchos = page.evaluate("$$('.ct-pista').map((p) => [p.firstElementChild.getBoundingClientRect().width / p.getBoundingClientRect().width, delGrupo(GRUPOS[$$('.ct-pista').indexOf(p)]).length])")
+        tope = max(n for _, n in anchos)
+        espera(all(abs(w - max(.06, n / tope)) < .01 for w, n in anchos), "el largo de una barra no corresponde a sus personas")
+        page.click("#filas > li >> nth=2")
+        espera("Clientes frecuentes" in texto("#titulo"), "tocar la fila no abre el grupo")
+    elif vista in ("grupo", "solo-mirar-grupo"):
+        xs = del_grupo("iphone")
+        espera(texto(".codigo__label") == gente(len(xs)), "no cuadra cuántas personas tiene el grupo")
+        espera(texto(".ident .datos") == f"Aceptan promociones\n{len(acepta(xs))}\nAceptan anuncios\n{len([x for x in xs if x['anun']])}\nYa recibieron 2 esta semana\n{len([x for x in acepta(xs) if x['semana'] > 1])}", "no cuadran quienes aceptan")
+        for u in page.evaluate("USOS"):
+            espera(u["compro"] <= u["escribio"] <= u["personas"] and (u["tipo"] == "wsp" or u["personas"] >= 100), "un envío tiene más ventas que respuestas o un anuncio con menos de 100 personas")
+        if vista == "grupo":
+            espera(hay(".head [data-anuncios]") == 0, "ofrece anuncios donde ya están activos los dos")
+            page.click("[data-personas]")
+            espera(texto(".foot span >> nth=0") == gente(len(xs)) and "Vieron Apple y no compraron" in texto("#puesto"), "no lleva a las personas del grupo")
+        else:
+            espera(hay(".head button:not([data-volver])") == 0 and hay("[data-detener]") == 0, "sin permiso igual puede enviar, editar o detener")
+    elif vista == "grupo-lista":
+        espera(texto(".codigo__label") == "48 personas" and "Lista fija" in texto(".codigo__nota") and "Elegidas una por una" in texto(".ct-reglas"), "no dice que es una lista fija")
+    elif vista == "eliminar-grupo":
+        page.click("#dlg [data-ok]")
+        espera(hay("#filas > li") == 6 and page.evaluate("CONTACTOS.length") > 3000, "no elimina el grupo o borra a sus personas")
+    elif vista == "grupo-nuevo":
+        def cuantas():
+            return texto("#lateral .ct-cifra")
+        def cumple(x, tipos=()):
+            return x["compra"] is None and min((e["d"] for e in x["h"] if e["que"] == "lead"), default=9999) <= 30 and any(e["gusto"] in ("lap", "mon") for e in x["h"]) and (not tipos or x["tipo"] in tipos)
+        espera(cuantas() == gente(len([x for x in todos() if cumple(x)])), "no cuadra cuántas personas cumplen")
+        page.click(".chips label:has-text('Volvieron')")
+        xs = [x for x in todos() if cumple(x, ("RECURRENTE",))]
+        espera(cuantas() == gente(len(xs)) and f"Aceptan promociones\n{len(acepta(xs))}" in texto("#lateral"), "al tocar una condición no cambia la cuenta")
+        page.fill("#nombre", "clientes FRECUENTES")
+        page.click("#form [type='submit']")
+        espera(rojos() == ["Ya hay un grupo con ese nombre."] and foco() == "nombre", "deja dos grupos con el mismo nombre")
+        page.fill("#nombre", "Vuelta a clases")
+        page.click("#form [type='submit']")
+        espera(texto("#titulo") == "Vuelta a clases" and texto(".codigo__label") == gente(len(xs)) and "Todavía no les has escrito" in texto(".ct-dbody"), "no guarda el grupo")
+        page.click("[data-volver]")
+        espera(hay("#filas > li") == 8, "el grupo nuevo no sale en la lista")
+    elif vista == "grupo-nuevo-falta":
+        espera(rojos() == ["Ponle un nombre.", "Elige al menos una condición."] and foco() == "nombre", "no marca lo que falta")
+        page.click(".chips label:has-text('Celulares')")
+        espera(rojos() == ["Ponle un nombre."], "la condición sigue en rojo después de elegirla")
+    elif vista == "grupo-nuevo-nadie":
+        espera(rojos() == ["Nadie cumple todo esto. Quita una condición."] and page.evaluate("GRUPOS.length") == 7, "guarda un grupo sin nadie")
+    elif vista == "grupo-nuevo-lista":
+        espera(hay("#dentro li") == 3 and hay("#hallados li") == 4 and texto("#lateral .ct-cifra") == "3 personas", "no muestra a los elegidos")
+        page.click("#hallados [data-agregar] >> nth=0")
+        page.click("#dentro [data-sacar='luis']")
+        espera(hay("#dentro li") == 3 and "Luis Alvarado" not in texto("#dentro"), "no agrega o no quita personas")
+        page.fill("#busca", "luis alv")
+        page.keyboard.press("Enter")
+        espera(hay("#dentro li") == 4 and hay("#form") == 1, "Enter no agrega a la persona o guarda antes de tiempo")
+        page.click("#form [type='submit']")
+        espera(texto(".codigo__label") == "4 personas" and "Lista fija" in texto(".codigo__nota"), "no guarda la lista")
+    elif vista == "grupo-editar":
+        page.click(".chips label:has-text('Volvieron')")
+        page.click(".chips label:has-text('Clientes')")
+        xs = [x for x in todos() if x["tipo"] == "CLIENTE" and any(e["gusto"] == "lap" for e in x["h"]) and x["compra"] > 60]
+        espera(texto("#lateral .ct-cifra") == gente(len(xs)), "«No compra hace 60 días» no cuenta bien")
+        page.click("label:has-text('Uno por uno')")
+        page.click("#form [type='submit']")
+        espera(rojos() == ["Agrega al menos a una persona."] and foco() == "busca", "guarda una lista vacía")
+        page.click("#form [data-volver]")
+        espera("Volvieron por una laptop" in texto("#titulo") and texto(".codigo__label") == gente(len(del_grupo("laptops"))), "cancelar cambia el grupo")
+    elif vista == "enviar":
+        xs = del_grupo("iphone")
+        n = len(reciben(xs))
+        espera(f"Lo recibirán\n{n}\nNo aceptan promociones\n{len(xs) - len(acepta(xs))}\nYa recibieron 2 esta semana\n{len(acepta(xs)) - n}" in texto("#dlg .ct-kv"), "no cuadra quién lo recibe y quién no")
+        espera(n + (len(xs) - len(acepta(xs))) + (len(acepta(xs)) - n) == len(xs) and texto("#dlg [data-ok]") == f"Enviar a {gente(n)}", "el botón no dice a cuántas personas")
+        espera(page.locator("[name='mensaje'][value='doble']").is_disabled(), "deja enviar un mensaje que WhatsApp no aprobó")
+        page.click("#dlg .ops label:has-text('Ya llegó')")
+        espera("Responde NO" in texto("#vista") and "{n}" not in texto("#vista"), "el mensaje no dice cómo dejar de recibirlos")
+        page.click("#dlg .chips label:has-text('Recordatorio')")
+        antes = {x["id"]: x["semana"] for x in xs}
+        page.click("#dlg [data-ok]")
+        despues = {x["id"]: x["semana"] for x in del_grupo("iphone")}
+        espera(sum(despues[k] - antes[k] for k in antes) == n and max(despues.values()) == 2 and all(despues[x["id"]] == x["semana"] for x in xs if not x["promo"]), "escribe a quien no acepta o pasa de dos por semana")
+        page.click(".head [data-enviar]")
+        page.click("#dlg .ops label:has-text('Ya llegó')")
+        page.click("#dlg .chips label:has-text('Recordatorio')")
+        n2 = len(reciben(del_grupo("iphone")))
+        espera(texto("#dlg [data-ok]") == (f"Enviar a {gente(n2)}" if n2 else "Enviar"), "no vuelve a contar después de enviar")
+        page.click("#dlg [data-ok]")
+        if not n2:
+            espera(rojos() == ["Esta semana nadie de este grupo puede recibirlo."], "envía a nadie sin avisar")
+    elif vista == "enviar-falta":
+        espera(rojos() == ["Elige un mensaje.", "Elige un motivo."] and foco() == "mensaje", "no marca el mensaje y el motivo")
+    elif vista == "enviado":
+        espera(texto(".ct-usos ul li >> nth=0").startswith("Precio especial\nHoy") and re.search(r"Mensaje enviado a \d+ personas", texto("#aviso")), "el envío no queda en el grupo")
+    elif vista == "enviar-no-aprobado":
+        espera("No se envió a nadie" in texto(".banner"), "no avisa que el mensaje no salió")
+        page.click(".banner [data-enviar]")
+        espera(page.locator("[name='mensaje'][value='especial']").is_disabled(), "vuelve a ofrecer el mensaje no aprobado")
+    elif vista == "anuncios":
+        xs = [x for x in del_grupo("audio") if x["anun"]]
+        espera(texto("#van") == gente(len(xs)), "no cuadra quiénes verán los anuncios")
+        page.click("#sincompra")
+        sin = len([x for x in xs if x["compra"] is None])
+        espera(texto("#van") == gente(sin) and ("Faltan" in texto("#poco") if sin < 100 else texto("#poco") == ""), "no saca a quienes ya compraron")
+    elif vista == "anuncios-falta":
+        espera(rojos() == ["Elige dónde mostrarlos.", "Elige un motivo."], "no pide dónde ni el motivo")
+    elif vista == "anuncios-pocas":
+        n = len([x for x in del_grupo("laptops") if x["anun"]])
+        espera(f"Faltan {100 - n}." in texto("#poco"), "no dice cuántas personas faltan")
+        page.click("#dlg .chips label:has-text('Promoción')")
+        page.click("#dlg [data-ok]")
+        espera(hay(".ct-poco--mal[role='alert']") == 1 and hay("#dlg:visible") == 1, "deja mostrar anuncios con menos de 100 personas")
+    elif vista == "anuncios-activos":
+        espera("Activos desde hoy" in texto(".ct-usos") and hay("[data-detener]") == 1 and hay(".head [data-anuncios]") == 0, "los anuncios no quedan activos")
+    elif vista == "detener-anuncios":
+        page.click("#dlg [data-ok]")
+        espera(hay("[data-detener]") == 0 and hay(".head [data-anuncios]") == 1, "no detiene los anuncios")
+    elif vista == "solo-mirar":
+        espera(texto(".codigo__label") == "987 ••• 455" and hay(".head button:not([data-volver])") == 0 and hay("[data-permiso]") == 0, "sin permiso ve el número completo o puede cambiar algo")
+        page.click("[data-volver]")
+        page.fill("#q", "987120455")
+        espera("No hay nadie" in texto(), "sin permiso puede buscar por número")
 
 
 def verificar_inventario(page, fallas):
@@ -2804,6 +3086,7 @@ def main() -> int:
             verificar_por_revisar(page, fallas)
             verificar_personal(page, fallas)
             verificar_panel_marketing(page, fallas)
+            verificar_contactos(page, fallas)
             verificar_inventario(page, fallas)
             verificar_comision(page, fallas)
             verificar_campanas(page, fallas)
