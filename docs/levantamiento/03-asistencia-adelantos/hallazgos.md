@@ -19,6 +19,7 @@
 | H-15 | Conversación (sesión lateral), persona responsable del proyecto, 2026-12-23 | «Y se podria registrar las asistencias utilizando el huellero del mismo equipo?» | Necesidad | Ninguno | Descartado el mismo día (H-16); el reloj marcador con huella sigue opcional |
 | H-16 | Conversación (sesión lateral), persona responsable del proyecto, 2026-12-23 | «Descartando los ultimos cambios, como se plantea el sistema de asistencia?» Ante el resumen sin la IP, la designación ni el huellero: «Esta bien hasta este punto.» Ante la pregunta de si aprobaba el diseño así: «Ok, entonces pasale estos ajustes» | Regla | `diseno.md` | Nuevo; visto bueno al resumen. Aprobación del documento en H-17 |
 | H-17 | Conversación, persona responsable del proyecto, 2026-12-23 | «Apruebo el diseño» | Regla | `diseno.md` completo | Nuevo; aceptado |
+| H-18 | Conversación, persona responsable del proyecto, 2026-12-23 | «Acepto el ADR-027» | Regla | ADR-027; `docs/02` §2.1 y §2.4 | Nuevo; aceptado |
 
 Los hallazgos H-05 a H-10 salen de resúmenes, notas y copias publicadas por terceros, no del portal oficial de cada norma. El contador los confirma antes de usarlos.
 

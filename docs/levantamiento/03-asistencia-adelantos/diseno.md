@@ -4,7 +4,7 @@
 |---|---|
 | Estado | **Aprobado** por la persona responsable del proyecto el 2026-12-23 (H-17). Siguen abiertas las preguntas de §10 y lo marcado (contador) o (negocio) |
 | Fecha | 2026-12-23 |
-| Origen | [hallazgos.md](hallazgos.md), H-01 a H-17 |
+| Origen | [hallazgos.md](hallazgos.md), H-01 a H-18 |
 | Plan de trabajo | [plan-de-trabajo.md](plan-de-trabajo.md) |
 | Relacionados | RF-REM-01, 08 a 10; RN-16, 18 y 19; CU-15 y CU-16; ADR-005, 011, 012 y 014; `docs/02` §4.4 y §6 |
 
@@ -226,19 +226,19 @@ Se llama siempre **adelanto de sueldo**: «adelanto» a secas ya es el pago de u
 Estados: `REGISTRADO` → `APROBADO` → `ENTREGADO` → `PAGADO`; `RECHAZADO` y `ANULADO` antes de entregar.
 
 ## 6. Módulos y datos
-**Módulo nuevo `workforce`** (colaboradores, horarios, marcas, permisos y horas extra), en el nivel 3 de dependencias, junto a `pricing` y `customers`. `compensation` conserva esquemas, comisiones, reglas de cálculo, adelantos y liquidación, y consulta a `WorkforceApi`.
+**Módulo nuevo `workforce`** ([ADR-027](../../adr/ADR-027-modulo-workforce.md), aceptado el 2026-12-23) (colaboradores, horarios, marcas, permisos y horas extra), en el nivel 3 de dependencias, junto a `pricing` y `customers`. `compensation` conserva esquemas, comisiones, reglas de cálculo, adelantos y liquidación, y consulta a `WorkforceApi`.
 
 | Alternativa | Por qué no |
 |---|---|
 | Todo dentro de `compensation` | Mezcla lo que ve un supervisor (minutos) con lo confidencial (sueldos) |
-| `workforce` sin mover al colaborador | Marcar necesita al colaborador, que hoy es de `compensation`: habría un ciclo |
-| **Mover `employee` a `workforce` (propuesta)** | `compensation` aún no está construido, así que hoy no cuesta migración. Además `sales` puede usar al colaborador sin depender de un módulo de nivel superior |
+| `workforce` sin mover al colaborador | Marcar necesita al colaborador, que era de `compensation`: marcar dependería de Sueldos |
+| **Mover `employee` a `workforce` (elegida)** | `compensation` aún no está construido, así que hoy no cuesta migración. Además `sales` puede usar al colaborador sin depender de un módulo de nivel superior |
 
 Tablas previstas, a detallar en `data-model.md`:
 
 | Tabla | Contenido |
 |---|---|
-| `workforce.employee` | La actual `compensation.employee`, más `marks_attendance` y su motivo |
+| `workforce.employee` | La que era `compensation.employee`, más `marks_attendance` y su motivo |
 | `workforce.work_schedule`, `workforce.holiday` | Horario con vigencia y sucursal de cada día; feriados |
 | `workforce.time_mark` | Colaborador, sucursal, dispositivo, forma, hora, desfase, sin conexión, firma. Solo inserción, protegida por un disparador como `audit_entry` |
 | `workforce.mark_correction` | Hora correcta, motivo, quién y cuándo. Solo inserción |
@@ -306,7 +306,7 @@ Tablas previstas, a detallar en `data-model.md`:
 ## 9. Entrega
 | Cuándo | Qué |
 |---|---|
-| Enero de 2027 | Respuestas del contador, RR. HH. y supervisores; requisitos en `docs/01`; ADR-027 (módulo `workforce`) |
+| Enero de 2027 | Respuestas del contador, RR. HH. y supervisores; requisitos en `docs/01`. El ADR-027 (módulo `workforce`) ya está aceptado |
 | Desde el Sprint 7 | Fórmulas de §5 como dominio puro, con las tablas del contador, junto al motor de remuneraciones |
 | Sprint 9 | `employee` nace en `workforce` y todo el personal recibe PIN |
 | Sprint 15 (19/07 al 30/07) | Nada: es el soporte tras la salida, con Fiestas Patrias y la recomendación de congelar cambios |

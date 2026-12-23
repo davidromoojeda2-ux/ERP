@@ -356,7 +356,7 @@ package identity {
   }
 }
 
-package compensation {
+package workforce {
   class Employee <<AggregateRoot>> {
     id: EmployeeId
     docNumber: String
@@ -366,7 +366,14 @@ package compensation {
     fullTime: boolean
     hiredOn: LocalDate
     terminatedOn: LocalDate
+  }
+}
+
+package compensation {
+  class PaySchemeHistory <<AggregateRoot>> {
+    employeeId: EmployeeId
     +schemeOn(date): PayScheme
+    +change(scheme, from)
   }
   class PayScheme {
     type: PaySchemeType
@@ -480,7 +487,8 @@ SaleSeller "*" --> "1" Employee
 SaleSeller "1" --> "1" SellerVerification : un solo uso
 SellerVerification "*" --> "1" UserAccount
 Employee "0..1" --> "0..1" UserAccount : usuario del sistema
-Employee "1" *-- "1..*" PayScheme : historial
+PaySchemeHistory "0..1" --> "1" Employee
+PaySchemeHistory "1" *-- "1..*" PayScheme : uno vigente\npor fecha (RN-13)
 PayScheme "*" --> "0..1" CommissionPolicy : opcional
 CommissionEntry "*" --> "1" Employee
 CommissionEntry ..> Sale : SaleConfirmed / SaleReturned

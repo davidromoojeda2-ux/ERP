@@ -1,5 +1,5 @@
 @startuml 20-componentes-asistencia
-title Componentes - Módulo workforce y sus vecinos (ADR-027, por aceptar)
+title Componentes - Módulo workforce y sus vecinos (ADR-027)
 skinparam componentStyle uml2
 
 package "Clientes" {
@@ -15,6 +15,7 @@ package "techstore-backend" {
   [sync\n(firma del dispositivo)] as SYN
   [compensation\n(reglas de pago, líneas,\nadelantos, liquidación)] as CMP
   [finance] as FIN
+  [sales] as SAL
   [workforce\n(colaboradores, horarios, marcas,\ndías, permisos, horas extra)] as WFC
   [identity\n(permisos, límites, PIN,\ndispositivos)] as IDN
   [notifications] as NOT
@@ -33,7 +34,8 @@ CHA --> CMP
 SYN --> WFC : WorkforceApi
 CMP --> WFC : WorkforceApi:\nminutos y días, nunca soles
 CMP --> FIN : FinanceApi:\nsalida del adelanto
-WFC --> IDN : permisos, límites y PIN
+SAL --> WFC : WorkforceApi:\ncolaborador de\nquien vendió
+WFC --> IDN : permisos, límites\ny dispositivos
 CMP --> IDN : permisos
 WFC --> EVT : AttendanceCorrected\nAbsenceDetected\nAttendanceAdjusted
 CMP --> EVT : PayLineAdjusted\nSalaryAdvanceApproved
