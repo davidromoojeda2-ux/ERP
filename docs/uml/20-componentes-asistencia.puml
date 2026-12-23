@@ -1,0 +1,52 @@
+@startuml 20-componentes-asistencia
+title Componentes - Módulo workforce y sus vecinos (ADR-027, por aceptar)
+skinparam componentStyle uml2
+
+package "Clientes" {
+  [ERP web\n(Asistencia, Adelantos, Sueldos)] as WEB
+  [App en el dispositivo maestro\n(Marcar)] as MAR
+  [App del colaborador\n(Mi asistencia)] as APP
+}
+component "Lector de códigos,\ntarjetas o llaveros\n(opcional)" as PER
+component "Reloj marcador\n(opcional)" as REL
+
+package "techstore-backend" {
+  [channels\n(sesión web y token)] as CHA
+  [sync\n(firma del dispositivo)] as SYN
+  [compensation\n(reglas de pago, líneas,\nadelantos, liquidación)] as CMP
+  [finance] as FIN
+  [workforce\n(colaboradores, horarios, marcas,\ndías, permisos, horas extra)] as WFC
+  [identity\n(permisos, límites, PIN,\ndispositivos)] as IDN
+  [notifications] as NOT
+  [audit] as AUD
+  interface "Eventos de dominio\n(outbox)" as EVT
+}
+database "PostgreSQL\n(esquemas workforce\ny compensation)" as PG
+
+PER --> MAR : escribe como teclado o NFC
+REL ..> WEB : archivo que sube RR. HH.
+MAR --> SYN : ATTENDANCE_MARKED
+WEB --> CHA
+APP --> CHA
+CHA --> WFC
+CHA --> CMP
+SYN --> WFC : WorkforceApi
+CMP --> WFC : WorkforceApi:\nminutos y días, nunca soles
+CMP --> FIN : FinanceApi:\nsalida del adelanto
+WFC --> IDN : permisos, límites y PIN
+CMP --> IDN : permisos
+WFC --> EVT : AttendanceCorrected\nAbsenceDetected\nAttendanceAdjusted
+CMP --> EVT : PayLineAdjusted\nSalaryAdvanceApproved
+IDN --> EVT : SellerVerified
+EVT --> WFC : SellerVerified\n(venta sin entrada)
+EVT --> NOT
+EVT --> AUD
+WFC --> PG
+CMP --> PG
+
+note bottom of WFC
+  Nivel 3 de docs/02 §2.1.
+  No lee nada de compensation:
+  por eso la tolerancia vive aquí.
+end note
+@enduml

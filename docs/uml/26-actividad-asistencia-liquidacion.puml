@@ -1,0 +1,60 @@
+@startuml 26-actividad-asistencia-liquidacion
+title Actividad - De la asistencia del mes a la liquidación (RF-ASI-05..08, 11; RF-REM-16, 17, 19; CU-16)
+
+|Sistema (workforce)|
+start
+:Clasifica cada día con las marcas,\nel horario, los permisos y los feriados;
+|Supervisor|
+repeat
+  :Resuelve faltas, días incompletos\ny horas extra de su tienda;
+repeat while (¿Quedan días por resolver?) is (sí)
+-> no;
+:Ve el resumen de tardanzas\ny da el mes por revisado;
+note right
+  RR. HH. revisa a quien no tiene
+  supervisor; el Gerente, a RR. HH.
+end note
+|Responsable de personal|
+:Abre la liquidación del mes;
+|Sistema (compensation)|
+:Toma la regla vigente:\nmes de 30 días o días reales;
+:Calcula cada línea: tardanzas, faltas,\ndescanso, horas extra y feriados;
+if (¿El mes ya descuenta?) then (sí)
+  :Suma y resta las líneas al bruto\ny descuenta la cuota de adelantos,\nhasta 50 % del bruto;
+else (no, mes de prueba)
+  :Muestra las líneas para comparar,\nsin descontar;
+endif
+|Responsable de personal|
+if (¿Hace falta ajustar?) then (sí)
+  :Perdona tiempo o ajusta en soles, con motivo\n(o el encargado, si tiene el permiso);
+  if (¿Pasa el tope de minutos?) then (sí)
+    :Lo aprueba quien tiene\nattendance:approve;
+  else (no)
+  endif
+  |Sistema (compensation)|
+  :Recalcula y conserva lo calculado;
+else (no)
+endif
+|Responsable de personal|
+if (¿Días por resolver, tiendas sin revisar\no ajustes pendientes?) then (sí)
+  :El aviso dice cuáles faltan;
+  stop
+else (no)
+  :Envía a gerencia;
+endif
+|Gerente|
+if (¿Aprueba?) then (sí)
+  :Aprueba la liquidación;
+else (no)
+  :Devuelve con comentario;
+  |Responsable de personal|
+  :Corrige y vuelve a enviar;
+  |Gerente|
+  :Aprueba la liquidación;
+endif
+|Sistema (compensation)|
+:Cierra el mes. Lo que llegue tarde será\nuna línea de diferencia en el siguiente;
+|Contador|
+:Exporta el bruto y las cuotas\npor separado (RF-REM-18);
+stop
+@enduml
