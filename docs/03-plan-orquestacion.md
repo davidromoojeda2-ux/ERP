@@ -136,7 +136,7 @@ Cada prototipo se aprueba la semana antes de su sprint (§3.1). La fecha es el �
 | 12 | Contactos y segmentos (CU-24) | 09/04/2027 | Aprobado el 2026-12-23 |
 | 13 | Comisiones y finanzas | 18/06/2027 | Aprobado el 2026-12-23 |
 | 14 | Reportes, proyecciones y pago de sueldos | 02/07/2027 | Pendiente |
-| 15 | Cobro de una reparación en la caja (RF-SRV-07, CU-14) | 21/05/2027 | Por aprobar |
+| 15 | Cobro de una reparación en la caja (RF-SRV-07, CU-14) | 21/05/2027 | Aprobado el 2026-12-23 |
 | 16 | Auditoría (RF-SEC-10) | 29/01/2027 | Pendiente |
 | 17 | Tiendas y almacenes (RF-INV-01) | 26/02/2027 | Pendiente |
 
