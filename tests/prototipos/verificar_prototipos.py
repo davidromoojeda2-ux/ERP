@@ -207,6 +207,15 @@ AUDITORIA_WEB = [
     "descargar-filtrado", "descargar-nada", "descargado", "no-cuadra", "registro-cambiado", "no-cargo", "solo-mirar",
 ]
 PANTALLAS.update({f"web-auditoria.html?vista={v}": (1440, 900) for v in AUDITORIA_WEB})
+
+TIENDAS_WEB = [
+    "tiendas", "con-taller", "sin-uso", "cerrada", "solo-mirar", "vacio",
+    "error", "nueva", "nueva-llena", "nueva-falta", "nueva-repetida", "nueva-guardada",
+    "cambiar", "cambiar-falta", "cambiar-guardado", "almacen-nuevo", "almacen-falta", "almacen-repetido",
+    "almacen-guardado", "almacen-cambiar", "almacen-vacio", "almacen-tienda", "almacen-quitado", "cerrar-pendiente",
+    "cerrar", "cerrar-falta", "cerrar-hecho", "abierta-otra-vez",
+]
+PANTALLAS.update({f"web-tiendas.html?vista={v}": (1440, 900) for v in TIENDAS_WEB})
 # app-garantia.html (CU-05): una vista por color del semáforo y la búsqueda sin resultado
 GARANTIAS_APP = {  # vista: (estado, días, botón principal)
     "por-vencer": ("POR_VENCER", "18 días", "Registrar reclamo"),
@@ -2288,6 +2297,145 @@ def verificar_app_comisiones(page, fallas):
     page.wait_for_load_state("networkidle")
 
 
+def verificar_tiendas(page, fallas):
+    """RF-INV-01: tiendas y sus almacenes; tienda nueva en una pantalla, nada se borra (RN-27), permisos (RN-23) y campos en rojo (RNF-29)."""
+    if "web-tiendas.html" not in page.url:
+        return
+    url, vista = page.url, page.locator(".screen").get_attribute("data-vista")
+
+    def espera(si, frase):
+        if not si:
+            fallas.append(f"tiendas: {frase}")
+
+    def texto(sel=".det"):
+        return page.locator(sel).inner_text().replace("\u00a0", " ")
+
+    def rojos():
+        return page.locator(".falta:visible").all_inner_texts()
+
+    def hay(sel):
+        return page.locator(sel).count()
+
+    def foco():
+        return page.evaluate("document.activeElement.id || JSON.stringify({ ...document.activeElement.dataset })")
+
+    def ir(otra):
+        page.goto(url.replace(f"vista={vista}", f"vista={otra}"))
+
+    espera(hay(".main .btn--pri:visible") <= 1, "hay más de un botón principal")
+    espera(hay(".screen button:disabled") == 0, "hay un botón apagado")
+    pie = page.locator(".pie")
+    if pie.count():
+        caja, det = pie.bounding_box(), page.locator(".det").bounding_box()
+        espera(caja["y"] + caja["height"] <= det["y"] + det["height"], "el botón del final queda cortado")
+
+    if vista == "tiendas":
+        espera(hay("[data-g]") == 4 and "Surquillo" in page.locator("[data-g]").last.inner_text(), "no salen las 4 tiendas, la cerrada al final")
+        espera(hay(".alms li") == 3 and "Domingo, 11:00 a 20:00" in texto() and "4 personas" in texto(), "faltan almacenes, horario o personas de Miraflores")
+        # Lo de tienda y depósito es lo mismo que cuenta Inventario
+        suma = page.evaluate("VARIANTES.reduce((s, x) => s + hay(x, 'MIR'), 0)")
+        nums = [int(n) for n in page.locator(".alms .num b").all_inner_texts()]
+        espera(nums[0] + nums[1] == suma, "tienda más depósito no suma lo que dice Inventario")
+        page.click("[data-g='CEN']")
+        espera(hay(".alms li") == 4 and "Domingo, no abre" in texto() and "CEN" in foco(), "al elegir Centro no cambia la ficha")
+        page.click("[data-almacen='cen-d']")
+        page.fill("#alm", "Sótano")
+        page.click("#dlg [data-ok]")
+        espera("Sótano" in texto() and "cen-d" in foco(), "no cambia el nombre del almacén")
+        page.click("[data-agregar]")
+        page.keyboard.press("Escape")
+        espera(not page.locator("#dlg").is_visible() and "agregar" in foco(), "al cerrar la ventana, el cursor no vuelve al botón")
+    elif vista == "sin-uso":
+        espera("Sin uso desde el 30 nov 2026" in texto() and "2 almacenes" in page.locator("[data-g='SIS']").inner_text(), "el almacén sin uso cuenta como usado")
+        page.click("[data-usar]")
+        espera("Sin uso" not in texto() and "3 almacenes" in page.locator("[data-g='SIS']").inner_text(), "no se puede volver a usar el almacén")
+    elif vista == "cerrada":
+        espera("Terminó el contrato" in texto() and hay(".alms") == 0 and hay("[data-editar]") == 0 and hay("[data-abrir]") == 1, "la tienda cerrada deja cambiar o no dice por qué cerró")
+    elif vista == "solo-mirar":
+        espera(hay(".main button:not([data-g])") == 0 and hay(".alms li") == 3, "quien solo mira encuentra botones para cambiar")
+    elif vista == "vacio":
+        espera(hay("[data-nueva]") == 1 and "Todavía no hay tiendas" in texto(".vacio"), "sin tiendas no ofrece agregar la primera")
+        page.click("[data-nueva]")
+        espera(foco() == "nom", "no abre la tienda nueva")
+    elif vista == "error":
+        page.click("[data-reintentar]")
+        espera(hay("[data-g]") == 4, "volver a intentar no carga las tiendas")
+    elif vista == "nueva":
+        page.click("[data-guardar]")
+        espera(len(rojos()) == 3 and foco() == "nom", "no marca los tres datos que faltan")
+        page.fill("#nom", "miraflóres")
+        espera(any("Ya hay una tienda Miraflores" in r for r in rojos()), "acepta un nombre repetido con otra tilde")
+        page.fill("#nom", "Los Olivos")
+        espera(page.locator("#letrero text").text_content() == "Los Olivos", "el letrero no muestra el nombre")
+        page.fill("#dir", "Av. Alfredo Mendiola 3698")
+        page.fill("#tel", "986 412 740")
+        espera(rojos() == [], "el rojo no se va al corregir")
+        for dia in (0, 1):
+            page.uncheck(f"[data-dia='{dia}']")
+        page.click("[data-guardar]")
+        espera(rojos() == ["Elige al menos un día."] and '"dia":"0"' in foco(), "deja guardar una tienda que nunca abre")
+        page.check("[data-dia='2']")
+        page.check("[data-con='MERMAS']")
+        page.click("[data-guardar]")
+        espera(hay(".alms li") == 3 and "Mermas" in texto() and "Lunes a sábado, no abre" in texto(), "la tienda nueva no sale con sus almacenes y su horario")
+        espera("Nadie todavía" in texto() and "quién trabaja ahí" in texto(".hecho") and hay(".hecho a[href='web-usuarios.html']") == 1, "no avisa que falta elegir personas")
+        espera(page.locator("[data-g]").last.get_attribute("data-g") == "SUR", "la tienda nueva sale después de la cerrada")
+    elif vista == "nueva-repetida":
+        espera(rojos() == ["Surquillo ya existe, pero está cerrada."] and foco() == "nom", "no dice que esa tienda existe y está cerrada")
+    elif vista == "cambiar":
+        espera(hay("[data-con]") == 0 and page.locator("#nom").input_value() == "Miraflores", "al cambiar datos vuelve a pedir los almacenes")
+        page.click("[data-guardar]")
+        espera("Cambios guardados" in texto(".hecho"), "su propio nombre sale como repetido")
+    elif vista == "cambiar-falta":
+        espera(len(rojos()) == 2 and any("cerrar después de abrir" in r for r in rojos()) and foco() == "tel", "no marca el teléfono y la hora")
+        page.click("[data-salir]")
+        espera("986 412 705" in texto() and "Domingo, 11:00 a 20:00" in texto(), "volver sin guardar cambió los datos")
+    elif vista == "cambiar-guardado":
+        espera("Todos los días, 10:00 a 21:00" in texto(), "no junta los días con el mismo horario")
+    elif vista == "almacen-nuevo":
+        page.check("[name='tipo'][value='DEPOSITO']", force=True)
+        espera(page.locator("#alm").input_value() == "Depósito 2", "no propone un nombre libre")
+        page.fill("#alm", "Sótano")
+        page.check("[name='tipo'][value='MERMAS']", force=True)
+        espera(page.locator("#alm").input_value() == "Sótano", "borra el nombre que se escribió")
+        page.click("#dlg [data-ok]")
+        espera("Sótano" in texto() and "Dañado o perdido" in texto(), "no agrega el almacén")
+    elif vista == "almacen-falta":
+        espera(len(rojos()) == 2, "no marca el tipo y el nombre")
+    elif vista == "almacen-repetido":
+        espera(rojos() == ["Ya hay un almacén Depósito en esta tienda."], "acepta dos almacenes con el mismo nombre")
+    elif vista == "almacen-cambiar":
+        espera("21 unidades" in texto("#dlg") and hay("[data-quitar]") == 0, "deja de usar un almacén con productos")
+    elif vista == "almacen-vacio":
+        espera(hay("[data-quitar]") == 1, "no deja quitar un almacén vacío")
+    elif vista == "almacen-tienda":
+        espera(hay("[data-quitar]") == 0 and "No se puede quitar" in texto("#dlg"), "deja quitar el almacén Tienda")
+    elif vista == "almacen-quitado":
+        espera("Sin uso desde el 22 feb 2027" in texto() and hay(".alms li") == 4, "el almacén quitado desaparece")
+    elif vista == "cerrar-pendiente":
+        espera(page.locator(".queda b").all_inner_texts() == ["94", "3", "1", "2", "3"] and hay("#dlg [data-ok]") == 0, "deja cerrar una tienda con cosas por terminar")
+    elif vista == "cerrar":
+        espera("Las 2 personas" in texto("#dlg"), "no dice a cuántas personas afecta")
+        page.check("[name='motivo'][value='Otro motivo']", force=True)
+        page.click("#dlg [data-ok]")
+        espera(rojos() == ["Escribe el motivo."] and foco() == "cual", "no pide cuál es el otro motivo")
+        page.fill("#cual", "Obra en la calle")
+        page.click("#dlg [data-ok]")
+        espera("Obra en la calle" in texto() and "Cerrada desde el 22 feb 2027" in texto(), "no guarda el motivo del cierre")
+        page.click("[data-g='MIR']")
+        page.click("[data-g='SIS']")
+        page.click("[data-abrir]")
+        espera(hay(".alms li") == 3 and "2 personas" in texto(), "al abrirla otra vez pierde sus almacenes o su gente")
+    elif vista == "cerrar-falta":
+        espera(rojos() == ["Elige uno."], "deja cerrar sin motivo")
+    if vista == "nueva-llena":
+        ir("tiendas")
+        page.evaluate("LOCALES.splice(1)")
+        page.click("[data-g='CEN']")
+        page.click("[data-cerrar-tienda]")
+        espera("única tienda abierta" in texto("#dlg") and hay("#dlg [data-ok]") == 0, "deja cerrar la única tienda")
+
+
 def verificar_auditoria(page, fallas):
     """RF-SEC-10 y RNF-10: quién, qué, cuándo, desde qué equipo, antes y después; solo se mira y avisa si un registro cambió."""
     if "web-auditoria.html" not in page.url:
@@ -3801,6 +3949,7 @@ def main() -> int:
             verificar_app_comisiones(page, fallas)
             verificar_finanzas(page, fallas)
             verificar_auditoria(page, fallas)
+            verificar_tiendas(page, fallas)
             verificar_comision(page, fallas)
             verificar_campanas(page, fallas)
             verificar_stock(page, fallas)

@@ -1,0 +1,88 @@
+/* Solo de web-tiendas.html. Va después de base.css y taller.css. */
+.falta { padding: 0; background: none; font-size: 16px; font-weight: 600; line-height: 1.3; white-space: normal; }
+.fachada { display: block; }
+.fachada text { font-family: var(--sans); }
+
+/* Las tiendas: una fila por tienda, con su fachada */
+.locales { flex: 0 0 384px; overflow: auto; padding: 14px; border-radius: var(--r-caja); background: var(--papel); }
+.local { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 96px; padding: 10px 14px; border: 0; border-radius: 22px; background: none; text-align: left; }
+.local + .local { margin-top: 4px; }
+.local[aria-pressed="true"] { background: var(--antiestatica); }
+.local:not([aria-pressed="true"]):hover { background: #F5F5F6; }
+.local .fachada { width: 96px; height: 64px; flex: none; }
+.local b { display: block; font-size: 20px; font-weight: 600; line-height: 1.25; }
+.local small { display: block; font-size: 16px; line-height: 1.3; color: var(--tinta-suave); }
+
+/* La tienda elegida */
+.det { padding: 28px 36px; gap: 0; }
+.quien { flex: none; display: flex; align-items: center; gap: 28px; }
+.quien .fachada { width: 180px; height: 120px; flex: none; }
+.quien > div { flex: 1; min-width: 0; }
+.quien h2 { font-size: 30px; }
+.quien p { margin-top: 6px; font-size: 18px; line-height: 1.35; color: var(--tinta-suave); }
+.quien .btn { align-self: flex-start; }
+.tres { flex: none; display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: 28px; margin: 16px 0 14px; padding: 16px 0; border-block: 1px solid var(--linea); }
+.tres div { display: grid; grid-template-columns: 26px 1fr; column-gap: 12px; align-content: start; font-size: 17px; line-height: 1.35; }
+.tres svg { width: 26px; height: 26px; grid-row: span 2; color: var(--grafito); }
+.tres dt { color: var(--tinta-suave); font-size: 16px; }
+.tres dd { font-weight: 600; }
+.tres dd span { display: block; }
+.tit { flex: none; display: flex; align-items: center; justify-content: space-between; min-height: 48px; }
+.tit h3 { font-size: 22px; font-weight: 600; }
+.alms { flex: none; list-style: none; margin: 4px 0 0; padding: 0; }
+.alms li { display: grid; grid-template-columns: 52px minmax(0, 1fr) 130px 118px; align-items: center; gap: 16px; min-height: 66px; border-bottom: 1px solid var(--linea); }
+.alms--mira li { grid-template-columns: 52px minmax(0, 1fr) 130px; }
+.alms li:last-child { border-bottom: 0; }
+.alms b { display: block; font-size: 19px; font-weight: 600; line-height: 1.25; }
+.alms small { display: block; font-size: 16px; line-height: 1.3; color: var(--tinta-suave); }
+.alms .num { text-align: right; font-size: 17px; font-variant-numeric: tabular-nums; }
+.alms .num b { font-size: 22px; }
+.alms .btn { padding-inline: 12px; }
+.alms .sin b, .alms .sin .num { color: var(--tinta-suave); }
+.alm { width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; flex: none; border-radius: 16px; background: var(--c); color: var(--papel); }
+.alm svg { width: 30px; height: 30px; }
+.sin .alm { background: var(--grafito-suave); color: var(--grafito); }
+.pie { flex: none; margin-top: auto; padding-top: 14px; display: flex; }
+.hecho { gap: 16px; }
+.hecho a { margin-left: auto; }
+
+/* Tienda nueva o cambiar sus datos: todo en una pantalla */
+.head .guardar { margin-left: auto; }
+.det--datos { flex: 0 0 470px; gap: 18px; }
+.det--datos .fachada { width: 300px; height: 200px; margin: 0 auto 4px; flex: none; }
+.det--mas { gap: 30px; }
+.det--mas h2 { font-size: 24px; }
+.bloque { display: flex; flex-direction: column; gap: 12px; }
+.dia { display: grid; grid-template-columns: 236px 1fr; align-items: center; gap: 0 20px; min-height: 62px; }
+.dia + .dia { border-top: 1px solid var(--linea); }
+.dia .perm { padding: 0; border: 0; flex-direction: row-reverse; justify-content: flex-end; font-size: 18px; }
+.horas { display: flex; align-items: center; gap: 12px; font-size: 17px; }
+.horas .sel { width: 118px; }
+.horas .sel select { min-height: 50px; }
+.horas + .falta { grid-column: 2; margin-bottom: 8px; }
+.sel select[aria-invalid="true"] { border-color: var(--falla); }
+.dia p { font-size: 17px; color: var(--tinta-suave); }
+.elige-alm .perm { min-height: 72px; padding: 0; gap: 16px; font-size: 19px; font-weight: 600; }
+.elige-alm .perm span:first-child:not(.alm) { flex: 1; }
+.elige-alm .perm > .texto { flex: 1; }
+.elige-alm .perm small { font-size: 16px; font-weight: 400; }
+.elige-alm .perm:last-child { border-bottom: 0; }
+.elige-alm .siempre { cursor: default; }
+.elige-alm .siempre em { font-style: normal; font-size: 16px; font-weight: 500; color: var(--tinta-suave); }
+.nota { margin: 0; padding: 14px 18px; border-radius: 22px; background: var(--antiestatica); font-size: 17px; line-height: 1.35; }
+
+/* Ventanas */
+.clases { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.clases label { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 10px; border: 1.5px solid var(--contorno); border-radius: 24px; font-size: 18px; font-weight: 600; line-height: 1.2; text-align: center; cursor: pointer; }
+.clases input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.clases label:has(:checked) { border-color: transparent; box-shadow: inset 0 0 0 3px var(--grafito); background: var(--antiestatica); }
+.clases label:has(:focus-visible) { outline: 2px solid var(--tinta); outline-offset: 3px; }
+.que-es { margin: -4px 0 0; }
+.dialog p.que-es { font-size: 17px; color: var(--tinta-suave); }
+.queda { list-style: none; margin: 0; padding: 0; }
+.queda li { display: flex; align-items: center; gap: 16px; min-height: 60px; border-bottom: 1px solid var(--linea); font-size: 18px; }
+.queda li:last-child { border-bottom: 0; }
+.queda svg { width: 28px; height: 28px; flex: none; color: var(--grafito); }
+.queda b { margin-left: auto; font-size: 20px; font-weight: 600; }
+.quita { display: flex; align-items: center; gap: 16px; padding-top: 16px; border-top: 1px solid var(--linea); font-size: 17px; line-height: 1.35; }
+.quita p { flex: 1; font-size: 17px; }
