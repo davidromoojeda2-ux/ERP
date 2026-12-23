@@ -1011,8 +1011,10 @@ def verificar_separacion(page, fallas):
         espera("Adelanto devuelto" in texto(), "no termina de devolver el adelanto")
     elif vista == "otra-tienda":
         espera(not hay("lee") and not hay("de-aqui"), "deja cobrar un equipo que no está aquí")
+        espera("Hasta el 09/03" in texto(), "recogerlo allá no guarda su fecha límite")
         acc("trasladar")
-        espera("Traslado pedido a Miraflores" in texto() and "09/03" in texto(), "no pide el traslado o no dice cuándo llega (RF-INV-06)")
+        espera("Traslado pedido a Miraflores" in texto() and "Llega mañana, 09/03" in texto(), "no pide el traslado o no dice cuándo llega (RF-INV-06)")
+        espera("Sofía lo recoge hasta el 10/03" in texto(), "el traslado no le deja un día desde que llega (RN-38)")
     elif vista == "otra-tienda-hay":
         espera(not hay("lee") and not hay("trasladar"), "habiendo uno igual aquí, ofrece traerlo de otra tienda")
         acc("de-aqui")
