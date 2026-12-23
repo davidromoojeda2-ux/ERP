@@ -98,7 +98,7 @@ Sueldo fijo de ejemplo: 1 500,00, con 8 horas diarias y 6 días por semana.
 | E3 | Descanso semanal que se pierde por esa falta, con 1/30 del valor del día | −1,67 | −1,61 | |
 | E4 | El mismo descanso, con 1/6 del valor del día | −8,33 | −8,06 | |
 | E5 | 3 horas extra en tres días distintos, con 25 % más | +23,44 | +22,68 | |
-| E6 | Feriado trabajado sin otro día libre a cambio | +50,00, además del sueldo | +48,39, además del sueldo | |
+| E6 | Feriado trabajado sin otro día libre a cambio: el trabajo y 100 % más | +100,00, además del sueldo | +96,77, además del sueldo | |
 
 16. ¿Las tardanzas se descuentan solo por los minutos no trabajados (caso E1)? → RF-REM-16
 17. Por una falta injustificada, ¿qué parte del descanso semanal se descuenta? ☐ 1/30 del valor del día (E3) ☐ 1/6 del valor del día (E4) ☐ Nada ☐ Otro: ____ → RF-REM-16
