@@ -134,6 +134,14 @@ SEPARACION_POS = [
     "otra-tienda", "otra-tienda-hay", "entregar-igual", "traslado", "traslado-cancelado", "traslado-otra-vez", "traslado-sin-otro", "por-confirmar", "ya-entregada", "sin-internet", "sin-internet-cobrar", "sin-internet-listo",
 ]
 PANTALLAS.update({f"pos-cobro-separacion.html?vista={v}": (1280, 800) for v in SEPARACION_POS})
+# Marcar entrada y salida en el dispositivo maestro (RF-ASI-02 y 03): la misma pantalla en tablet y en el celular de la tienda
+MARCAR = [
+    "inicio", "quien", "quien-tarde", "otros", "fotocheck", "fotocheck-no", "pin", "pin-mal", "bloqueado", "sin-pin", "entrada",
+    "entrada-tarde", "entrada-ayer", "entrada-descanso", "entrada-otra-tienda", "repetida", "pregunta", "salida", "salida-antes",
+    "salida-de-mas", "sin-internet", "sin-internet-marcada", "sin-internet-tope",
+]
+PANTALLAS.update({f"pos-marcar.html?vista={v}": (1280, 800) for v in MARCAR})
+PANTALLAS.update({f"app-marcar.html?vista={v}": (412, 915) for v in MARCAR})
 # Cobro de una reparación (RF-SRV-07, CU-14), en la tablet de la caja
 REPARACION_POS = [
     "lista", "lista-taller", "buscar", "buscar-nada", "vacio", "cobrar", "efectivo-otro", "tarjeta", "yape",
@@ -4161,6 +4169,109 @@ def verificar_venta(page, fallas):
     page.wait_for_load_state("networkidle")
 
 
+def verificar_marcar(page, fallas):
+    """RF-ASI-02 y 03, JOR-06: tres pasos, entrada y salida solas, su propio límite de PIN y sin internet no se pierde nada."""
+    if "-marcar.html" not in page.url:
+        return
+    vista = page.locator(".screen").get_attribute("data-vista")
+
+    def espera(condicion, mensaje):
+        if not condicion:
+            fallas.append(f"marcar: {mensaje}")
+
+    def texto(sel=".mc"):
+        return page.locator(sel).inner_text().replace("\u00a0", " ")
+
+    def paso():
+        return page.locator(".screen").get_attribute("data-paso")
+
+    def acc(a):
+        page.click(f"[data-acc='{a}']")
+
+    espera(page.locator(".btn--pri:visible").count() <= 1, "hay más de un botón principal")
+    espera(page.locator("button:disabled").count() == 0, "hay un botón apagado")
+    espera(not re.search(r"\b(tablet|dispositivo maestro|marcación|tardanza)\b", texto(), re.I), "usa palabras que no son de la tienda")
+    espera("S/" not in texto(), "muestra soles (RNF-20)")
+    chicos = page.evaluate("() => [...document.querySelectorAll('.screen button, .screen a.btn')].filter(e => { const r = e.getBoundingClientRect(); return r.width < 48 || r.height < 48; }).map(e => e.textContent.trim() || e.ariaLabel)")
+    espera(not chicos, f"botones chicos para el dedo: {chicos}")
+    tapado = page.evaluate("() => { const xs = [...document.querySelectorAll('.gente .foto, .acts .btn, .tecl button')].map(e => e.getBoundingClientRect()); return xs.some((a, i) => xs.slice(i + 1).some(b => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1)); }")
+    espera(not tapado, "hay fotos o botones montados")
+    if vista == "inicio":
+        # de principio a fin: dos toques y el PIN; la primera marca es la entrada
+        acc("quien")
+        page.click("[data-yo='dramos']")
+        page.keyboard.type("123456")
+        espera(paso() == "listo" and "Hola, Diego" in texto() and "8:58" in texto("strong"), "no marca con dos toques y el PIN")
+        espera("Entrada" in texto(".fin__q") and "Tu salida es a las 18:00" in texto(), "la primera marca no es la entrada")
+        acc("inicio")
+        acc("quien")
+        espera("Ya entró" in texto("[data-yo='dramos']"), "la lista no dice que ya entró")
+        # otra vez al minuto: no crea otra marca ni la vuelve salida
+        page.click("[data-yo='dramos']")
+        for n in "123456":
+            page.click(f"[data-tecla='{n}']")
+        espera("ya marcaste" in texto() and "Entrada" in texto(".fin__q"), "marcar dos veces seguidas la vuelve salida")
+        espera(page.locator(".fin__c--va").count() == 1, "no se cierra sola")
+        page.wait_for_function("document.querySelector('.screen').dataset.paso === 'inicio'", timeout=8000)
+    elif vista == "quien":
+        espera(page.locator("[data-yo]").count() == 5, "faltan personas de hoy")
+        espera(not re.search(r"\d:\d\d", texto(".gente")), "la lista muestra a todos la hora de los demás")
+        acc("otros")
+        espera("Hoy descansa" in texto("[data-yo='ktorres']") and "Hoy en Miraflores" in texto("[data-yo='rsalazar']"), "no deja marcar a quien hoy no le toca aquí")
+        page.click("[data-yo='rsalazar']")
+        page.keyboard.type("123456")
+        espera("te tocaba Miraflores" in texto(), "no dice que le tocaba otra tienda")
+    elif vista == "fotocheck":
+        acc("leyo")
+        espera(paso() == "pin" and "Diego, pon tu PIN" in texto(), "el fotocheck marca sin PIN")
+    elif vista == "fotocheck-no":
+        espera("no es de esta tienda" in texto("[role='alert']"), "no dice por qué no lee el fotocheck")
+        acc("quien")
+        espera(paso() == "quien", "no deja buscar la foto")
+    elif vista == "pin":
+        espera(page.locator(".ptos .on").count() == 4 and "1234" not in texto(".solo"), "muestra el PIN")
+        page.click("[data-tecla='b']")
+        espera(page.locator(".ptos .on").count() == 3, "no borra")
+    elif vista == "pin-mal":
+        for quedan in ("3 intentos", "2 intentos", "1 intento"):
+            page.keyboard.type("000000")
+            espera(quedan in texto("[role='alert']"), f"no dice que quedan {quedan}")
+        page.keyboard.type("000000")
+        espera(paso() == "no" and "sí puedes vender" in texto() and "Patricia que anote tu entrada" in texto(), "a los 5 fallos no bloquea solo marcar")
+        acc("inicio")
+        acc("quien")
+        espera("Ya entró" not in texto("[data-yo='dramos']"), "marca aunque el PIN esté mal")
+    elif vista == "sin-pin":
+        espera("todavía no tienes PIN" in texto() and page.locator("[data-tecla]").count() == 0, "pide un PIN a quien no tiene")
+    elif vista == "entrada-tarde":
+        espera("12 minutos después de tu hora" in texto(), "cuenta mal los minutos")
+    elif vista == "pregunta":
+        # tres horas antes de su salida: no se marca sin preguntar
+        espera("¿ya te vas?" in texto() and "El refrigerio no se marca" in texto(), "marca la salida al ir a almorzar")
+        acc("inicio")
+        acc("quien")
+        espera("Ya entró" in texto("[data-yo='dramos']"), "«Todavía no» marcó la salida")
+        page.click("[data-yo='dramos']")
+        page.keyboard.type("123456")
+        acc("salgo")
+        espera("Salida" in texto(".fin__q") and "13:05" in texto("strong"), "no marca la salida cuando la confirma")
+    elif vista == "salida":
+        espera("8 horas y 6 minutos" in texto() and page.locator(".fin--sale").count() == 1, "suma mal el día o no cambia de color")
+        espera("de 9:00 a 18:00" in page.locator(".yo").get_attribute("aria-label"), "el reloj no se puede leer sin verlo")
+    elif vista == "salida-de-mas":
+        espera("40 minutos después" in texto() and "Patricia lo revisará" in texto(), "no dice quién revisa el tiempo de más")
+    elif vista == "sin-internet":
+        page.click("[data-yo='lvargas']")
+        page.keyboard.type("123456")
+        espera("Se envía sola cuando vuelva internet" in texto(), "sin internet no deja marcar o no lo dice")
+    elif vista == "sin-internet-tope":
+        espera(page.locator("[data-yo]").count() == 0 and "Lo que ya marcaron está guardado" in texto(), "pasadas las 72 horas sigue marcando")
+        acc("red")
+        espera(page.locator("[data-yo]").count() == 5, "no vuelve a marcar cuando hay internet")
+    page.goto(page.url)
+    page.wait_for_load_state("networkidle")
+
+
 def nombre_captura(archivo: str) -> str:
     """web-campanas.html?vista=detalle → web-campanas--detalle.png"""
     base, _, consulta = archivo.partition("?")
@@ -4232,6 +4343,7 @@ def main() -> int:
             verificar_separacion(page, fallas)
             verificar_reparacion(page, fallas)
             verificar_por_revisar(page, fallas)
+            verificar_marcar(page, fallas)
             verificar_personal(page, fallas)
             verificar_panel_marketing(page, fallas)
             verificar_contactos(page, fallas)
