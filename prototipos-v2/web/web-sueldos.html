@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>Web, Pago de sueldos (v2)</title>
+<link rel="stylesheet" href="../compartido/styles.css">
+<link rel="stylesheet" href="../compartido/admin.css">
+<link rel="stylesheet" href="../compartido/catalogo.css">
+<link rel="stylesheet" href="../compartido/base.css">
+<link rel="stylesheet" href="../compartido/taller.css">
+<link rel="stylesheet" href="personal.css">
+<link rel="stylesheet" href="comisiones.css">
+<link rel="stylesheet" href="sueldos.css">
+<!--
+  Pago de sueldos en el ERP web (CU-16, RF-REM-08 a 10, Sprint 14). Formas suaves (base.css, docs/04). Una pantalla de 1440 × 900 con ?vista=<nombre>.
+  El sistema calcula solo; recursos humanos mira primero a quien tuvo algo distinto este mes, suma o descuenta con motivo y lo manda a gerencia. El gerente aprueba o lo devuelve, y al cerrar ya no se cambia.
+  Cada monto se sigue hasta la venta de donde sale (RNF-19). La tienda no agrega nada para llegar al sueldo mínimo (RN-19).
+  Lo que se vendió sin internet y todavía no llega se puede esperar, o pasa su comisión al mes siguiente (CU-16, 2a).
+  Solo entra quien tiene permiso sobre sueldos (RNF-20). El ERP no hace la planilla: se descarga para el contador.
+-->
+<script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+</head>
+<body>
+<div class="screen screen--web"><nav class="riel" id="riel" aria-label="Módulos"></nav><main class="main" id="main"></main><div class="scrim" id="dlg" hidden></div></div>
+<nav class="proto" aria-label="Vistas del prototipo"><b>Vistas del prototipo (pago de sueldos)</b><div id="proto-links"></div></nav>
+<script src="../compartido/admin.js"></script>
+<script src="../compartido/catalogo-datos.js"></script>
+<script src="../compartido/catalogo-dibujos.js"></script>
+<script src="../compartido/base.js"></script>
+<script src="../compartido/taller.js"></script>
+<script src="../app/pos-dibujos.js"></script>
+<script src="../compartido/comisiones-datos.js"></script>
+<script src="../compartido/sueldos-datos.js"></script>
+<script src="sueldos.js"></script>
+</body>
+</html>

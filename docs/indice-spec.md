@@ -14,7 +14,7 @@ No leas este índice completo ni los documentos completos:
 
 ## Mapa de secciones
 
-### `docs/01-especificacion-tecnica.md` (762 líneas)
+### `docs/01-especificacion-tecnica.md` (763 líneas)
 
 | Líneas | Sección |
 |---|---|
@@ -76,9 +76,9 @@ No leas este índice completo ni los documentos completos:
 | 694–717 |   7.2.1 Stream H: marketing y leads con bots de IA (paralelo… |
 | 718–727 |   7.3 Hitos y criterios de aceptación de la Fase 1 |
 | 728–732 |   7.4 Definición de terminado |
-| 733–762 | 8. Matriz de trazabilidad (extracto) |
+| 733–763 | 8. Matriz de trazabilidad (extracto) |
 
-### `docs/02-diseno-sistema.md` (869 líneas)
+### `docs/02-diseno-sistema.md` (871 líneas)
 
 | Líneas | Sección |
 |---|---|
@@ -105,41 +105,41 @@ No leas este índice completo ni los documentos completos:
 | 430–436 |   5.1 Tipos |
 | 437–454 |   5.2 Cálculo |
 | 455–461 |   5.3 Consulta, listados y panel (solo lectura) |
-| 462–537 | 6. Motor de remuneraciones (sueldo fijo, por porcentaje o m… |
+| 462–539 | 6. Motor de remuneraciones (sueldo fijo, por porcentaje o m… |
 | 466–476 |   6.1 Esquemas |
 | 477–496 |   6.2 Políticas de comisión |
 | 497–516 |   6.3 Devengo (al confirmar la venta) |
-| 517–527 |   6.4 Liquidación del periodo |
-| 528–537 |   6.5 Pantallas |
-| 538–580 | 7. Comandos de voz en el POS |
-| 542–557 |   7.1 Arquitectura en la app |
-| 558–572 |   7.2 Gramática inicial |
-| 573–580 |   7.3 UX y privacidad |
-| 581–605 | 8. App Kotlin (POS, inventario, proyecciones) |
-| 606–626 | 9. Web Angular (ERP / back-office) |
-| 627–645 | 10. Integraciones |
-| 646–696 | 11. Despliegue, operación y calidad |
-| 664–676 |   11.1 Buenas prácticas de código (RNF-23, RNF-24) |
-| 677–696 |   11.2 Validación en dos capas (RNF-29) |
-| 697–729 | 12. Registro de decisiones (ADRs en docs/adr/) |
-| 730–833 | 13. Marketing y leads con bots de IA (stream H, ADR-016) |
-| 734–757 |   13.1 Piezas |
-| 758–764 |   13.2 Flujo de un mensaje |
-| 765–772 |   13.3 Bot: salvaguardas y evaluación |
-| 773–777 |   13.4 Asignación y SLA |
-| 778–784 |   13.5 Atribución |
-| 785–793 |   13.6 Pantallas |
-| 794–801 |   13.7 Proyección: canal web y tienda física (fuera del MVP) |
-| 802–811 |   13.8 Seguridad, privacidad y costos |
-| 812–822 |   13.9 Separaciones con adelanto (CU-23) |
-| 823–833 |   13.10 Contactos, clasificación y remarketing (CU-24) |
-| 834–869 | 14. Stock mínimo, avisos de stock bajo y sugerencias (RF-IN… |
-| 837–841 |   14.1 Mínimo y disponible |
-| 842–848 |   14.2 Detección y aviso |
-| 849–852 |   14.3 Push y resumen diario (notifications) |
-| 853–863 |   14.4 Sugerencias (reports, RF-INV-11) |
-| 864–866 |   14.5 Sin movimiento |
-| 867–869 |   14.6 Pantallas y contratos |
+| 517–529 |   6.4 Liquidación del periodo |
+| 530–539 |   6.5 Pantallas |
+| 540–582 | 7. Comandos de voz en el POS |
+| 544–559 |   7.1 Arquitectura en la app |
+| 560–574 |   7.2 Gramática inicial |
+| 575–582 |   7.3 UX y privacidad |
+| 583–607 | 8. App Kotlin (POS, inventario, proyecciones) |
+| 608–628 | 9. Web Angular (ERP / back-office) |
+| 629–647 | 10. Integraciones |
+| 648–698 | 11. Despliegue, operación y calidad |
+| 666–678 |   11.1 Buenas prácticas de código (RNF-23, RNF-24) |
+| 679–698 |   11.2 Validación en dos capas (RNF-29) |
+| 699–731 | 12. Registro de decisiones (ADRs en docs/adr/) |
+| 732–835 | 13. Marketing y leads con bots de IA (stream H, ADR-016) |
+| 736–759 |   13.1 Piezas |
+| 760–766 |   13.2 Flujo de un mensaje |
+| 767–774 |   13.3 Bot: salvaguardas y evaluación |
+| 775–779 |   13.4 Asignación y SLA |
+| 780–786 |   13.5 Atribución |
+| 787–795 |   13.6 Pantallas |
+| 796–803 |   13.7 Proyección: canal web y tienda física (fuera del MVP) |
+| 804–813 |   13.8 Seguridad, privacidad y costos |
+| 814–824 |   13.9 Separaciones con adelanto (CU-23) |
+| 825–835 |   13.10 Contactos, clasificación y remarketing (CU-24) |
+| 836–871 | 14. Stock mínimo, avisos de stock bajo y sugerencias (RF-IN… |
+| 839–843 |   14.1 Mínimo y disponible |
+| 844–850 |   14.2 Detección y aviso |
+| 851–854 |   14.3 Push y resumen diario (notifications) |
+| 855–865 |   14.4 Sugerencias (reports, RF-INV-11) |
+| 866–868 |   14.5 Sin movimiento |
+| 869–871 |   14.6 Pantallas y contratos |
 
 ### `docs/03-plan-orquestacion.md` (380 líneas)
 
@@ -348,7 +348,7 @@ Para leer la definición: `Read` en la línea indicada (una fila de tabla o el t
 | ID | Línea | Resumen |
 |---|---|---|
 | RF-REP-01 | 256 | Reportes de ventas, márgenes, inventario valorizado, rotaci… |
-| RF-REP-02 | 257 | Panel gerencial web y móvil (ventas del día, ticket promedi… |
+| RF-REP-02 | 257 | Panel gerencial web y móvil: ventas del día, frente a ayer… |
 | RF-REP-03 | 258 | Proyecciones básicas en la app: ventas proyectadas del mes… |
 | RF-REP-04 | 259 | Predicción de demanda con modelos estadísticos/ML y explica… |
 

@@ -198,6 +198,32 @@ FINANZAS_WEB = [
     "gasto-guardado", "archivo", "archivo-nada", "archivo-listo", "error", "solo-mirar",
 ]
 PANTALLAS.update({f"web-finanzas.html?vista={v}": (1440, 900) for v in FINANZAS_WEB})
+# Pago de sueldos (CU-16, RF-REM-08 a 10), reportes (RF-REP-01 y 02) y proyecciones en la app (RF-REP-03, CU-13)
+SUELDOS_WEB = [
+    "julio", "llego-a-la-meta", "entro-a-mitad", "sueldo-fijo", "con-ajuste", "sus-ventas", "una-venta", "sus-devoluciones", "una-tienda", "sumar",
+    "descontar", "ajuste-falta", "descontar-de-mas", "ajuste-guardado", "enviar", "enviado", "gerente", "devolver", "devolver-falta",
+    "devuelto-gerente", "aprobado-gerente", "devuelto", "aprobado", "cerrar", "cerrado", "contador", "mes-anterior", "mes-siguiente", "administrador",
+    "error", "con-descuentos", "tardanzas", "falta", "horas-extra", "feriado", "de-junio", "perdonar", "perdonar-minutos", "perdonar-falta",
+    "perdonado", "falta-perdonada", "sin-monto", "poner-monto", "poner-monto-falta", "falta-revisar", "no-se-puede-enviar", "gerente-perdonado",
+    "a-mano", "a-mano-descontar",
+]
+PANTALLAS.update({f"web-sueldos.html?vista={v}": (1440, 900) for v in SUELDOS_WEB})
+REGLAS_ASISTENCIA = [
+    "reglas", "dias-del-mes", "febrero", "mas-tolerancia", "falta", "guardar", "guardado", "julio-enviado", "sin-cambios", "solo-mirar", "error",
+]
+PANTALLAS.update({f"web-sueldos-reglas.html?vista={v}": (1440, 900) for v in REGLAS_ASISTENCIA})
+REPORTES_WEB = [
+    "hoy", "otro-dia", "dia-este-mes", "dia-de-una-tienda", "dia-sin-ventas", "ventas", "ventas-por-marca", "ventas-por-producto",
+    "ventas-por-tienda", "ventas-de-una-tienda", "mes-anterior", "mes-sin-ventas", "mercaderia", "se-acaba", "no-se-vende", "producto",
+    "mercaderia-de-una-tienda", "nada-se-acaba", "descargado", "jefe-de-tienda", "jefe-de-tienda-ventas", "jefe-de-tienda-mercaderia", "contador",
+    "error",
+]
+PANTALLAS.update({f"web-reportes.html?vista={v}": (1440, 900) for v in REPORTES_WEB})
+REPORTES_APP = [
+    "hoy", "hoy-una-tienda", "mes", "mes-una-tienda", "pasa-la-meta", "reponer", "compra-creada", "compra-nada", "nada-que-reponer", "sin-internet",
+    "compra-sin-internet", "error", "hoy-vendedores", "hoy-pagos", "hoy-productos", "sin-ver-ganancia", "mes-semanas", "no-se-vende",
+]
+PANTALLAS.update({f"app-proyecciones.html?vista={v}": (412, 915) for v in REPORTES_APP})
 # Auditoría (RF-SEC-10, RNF-10), en el ERP web
 AUDITORIA_WEB = [
     "inicio", "segunda-pagina", "hoy", "menu-dias", "menu-persona", "menu-que-hizo", "menu-tienda", "menu-equipo",
@@ -2675,6 +2701,271 @@ def verificar_finanzas(page, fallas):
     page.wait_for_load_state("networkidle")
 
 
+def verificar_sueldos(page, fallas):
+    """Pago de sueldos: cada total sale de sus partes, los ajustes, los tres pasos y lo que ya no se cambia."""
+    if "web-sueldos.html" not in page.url:
+        return
+    vista = page.url.split("vista=")[-1]
+
+    def espera(si, frase):
+        if not si:
+            fallas.append(f"{vista}: {frase}")
+
+    def aviso():
+        return page.locator(".hecho").inner_text().replace("\u00a0", " ")
+
+    def total():
+        return soles(page.locator(".su-suma > b").inner_text())
+
+    if page.locator(".su-boleta").count():
+        partes = sum((-1 if "−" in t else 1) * soles(t) for t in page.locator(".su-boleta b").all_inner_texts() if t != "Sin monto")
+        espera(abs(partes - soles(page.locator(".su-total b").inner_text())) < 0.01, "las partes no suman lo que se le paga (RF-REM-08)")
+        espera("mínimo" not in page.locator(".su-ficha").inner_text().lower(), "la ficha habla de completar hasta el sueldo mínimo (RN-19)")
+    if vista == "julio":
+        suma = sum(int(f.get_attribute("data-pago")) for f in page.locator("[data-g]").all())
+        page.click("[data-pag='1']")
+        suma += sum(int(f.get_attribute("data-pago")) for f in page.locator("[data-g]").all())
+        espera(abs(suma / 100 - total()) < 0.01, "la lista no suma el total")
+        page.click("[data-pag='-1']")
+        page.focus("[data-g=bsalcedo]")
+        page.keyboard.press("Enter")
+        espera(page.locator(".su-yo h2").inner_text() == "Bruno Salcedo", "la fila no se abre con el teclado")
+        espera(page.locator("[data-aprobar], [data-cerrar-mes]").count() == 0, "recursos humanos puede aprobar lo que prepara (CU-16)")
+    if vista == "entro-a-mitad":
+        espera(page.evaluate("(() => { const q = pagoDe(PAGOS.find((x) => x.id === 'raguilar'), '2027-07'); return q.fijo === Math.round(113000 * 13 / 30); })()"), "el sueldo fijo no va por los días que trabajó (RN-18)")
+    if vista == "mes-anterior":
+        espera(page.evaluate("pagosDe('2027-06').reduce((s, q) => s + q.pago, 0) === (18200 * 100) + VENDEDORES.reduce((s, q) => s + cuentas(q.id, '2027-06').gano, 0)"), "junio no coincide con lo que Finanzas anotó")
+        espera(page.locator("[data-ajuste], [data-quita], [data-enviar]").count() == 0, "un mes cerrado se puede cambiar (CU-16)")
+    if vista == "una-venta":
+        filas = page.locator(".cr-lin em").all_inner_texts()
+        espera(len(filas) == 3 and soles(page.locator(".cr-abierta header b").inner_text()) == 28.11, "no se llega hasta la venta y su cálculo (RNF-19)")
+        page.click("[data-salir]")
+        page.click("[data-salir]")
+        espera(page.locator(".su-boleta").count() == 1, "volver no regresa a su pago")
+    if vista == "sumar":
+        antes = page.locator("#a-queda").inner_text()
+        page.fill("#a-monto", "150")
+        espera(soles(page.locator("#a-queda").inner_text()) - soles(antes) == 150, "el total no cambia mientras se escribe")
+        page.check("#dlg [value=Otro]", force=True)
+        page.click("#dlg [data-ok]")
+        espera(_campos_en_rojo(page) == ["a-otro"], "deja «Otro» sin decir cuál (RF-REM-09)")
+        page.keyboard.press("Escape")
+        espera(page.locator("#dlg").is_hidden(), "la ventana no se cierra con Escape")
+    if vista == "ajuste-falta":
+        espera(_campos_en_rojo(page) == ["a-monto", "a-mot"], "no marca el monto y el motivo que faltan (RNF-29)")
+    if vista == "descontar-de-mas":
+        espera(_campos_en_rojo(page) == ["a-monto"], "deja descontar más de lo que gana")
+    if vista == "ajuste-guardado":
+        con = total()
+        espera("Se suman S/ 150.00 a Kevin." in aviso(), "no dice qué se sumó")
+        page.click("[data-deshacer]")
+        espera(abs(con - total() - 150) < 0.01, "deshacer no quita el ajuste")
+    if vista == "con-ajuste":
+        con = total()
+        page.click("[data-quita]")
+        espera(abs(con - total() - 80) < 0.01 and page.locator("[data-deshacer]").count() == 1, "quitar un ajuste no baja el total o no se puede deshacer")
+    if vista == "enviar":
+        espera(page.locator(".su-faltan li").count() == 2 and "agosto" in page.locator("#dlg").inner_text(), "no avisa qué ventas sin internet faltan (CU-16, 2a)")
+    if vista == "enviado":
+        espera("Enviado a Raúl" in aviso() and page.locator("[data-ajuste]").count() == 0, "se puede cambiar lo que gerencia está revisando")
+        page.click("[data-deshacer]")
+        espera(page.locator("[data-enviar]").count() == 1, "deshacer no lo trae de vuelta")
+    if vista == "gerente":
+        espera(page.locator("[data-ajuste], [data-quita]").count() == 0, "el gerente cambia montos que solo debe aprobar")
+        page.click("[data-aprobar]")
+        espera("Aprobado" in aviso() and page.locator("[data-deshacer]").count() == 1, "aprobar no es de un toque con deshacer")
+    if vista == "devolver-falta":
+        espera(_campos_en_rojo(page) == ["d-que"], "deja devolver sin decir qué revisar (CU-16, 4a)")
+    if vista == "devuelto":
+        espera("Raúl pide revisar" in page.locator(".su-aviso").inner_text() and page.locator("[data-enviar]").count() == 1, "recursos humanos no ve el comentario o no puede reenviar")
+    if vista == "cerrado":
+        espera("sueldos-julio-2027.xlsx" in aviso() and page.locator("[data-ajuste], [data-deshacer], [data-enviar]").count() == 0, "lo cerrado se puede cambiar o no se descarga (RF-REM-10)")
+    if vista == "administrador":
+        espera(page.locator("[data-enviar], [data-aprobar], [data-devolver], [data-cerrar-mes], [data-ajuste]").count() == 0, "el administrador puede mover el pago de sueldos")
+    if vista == "contador":
+        espera(page.locator("[data-bajar]").count() == 1 and page.locator("[data-ajuste]").count() == 0, "el contador no descarga o puede cambiar montos")
+    pedro = "pagoDe(PAGOS.find((x) => x.id === 'phuaman'), '2027-07')"
+    if vista == "con-descuentos":
+        espera(soles(page.locator(".su-total b").inner_text()) == 1267.60 and page.evaluate(pedro + ".bruto") == 146760, "no da lo del ejemplo del diseño de asistencia (RF-REM-15 a 19)")
+        espera("antes de AFP u ONP" in page.locator(".su-ficha").inner_text(), "no aclara que falta AFP u ONP (RN-19)")
+        espera(page.locator(".su-men").count() > 1 and "200.00" in page.locator(".su-boleta").inner_text(), "no se ve la cuota del adelanto o lo descontado")
+    if vista == "tardanzas":
+        espera(page.locator(".su-dias .su-dia").count() == 3 and page.locator(".su-dias").inner_text().count("min") == 3, "las tardanzas no dicen el día y los minutos (RNF-19)")
+    if vista == "perdonar":
+        espera(soles(page.locator("#p-queda").inner_text()) == 0, "perdonar todo no deja el descuento en cero")
+        page.click("#dlg [data-ok]")
+        espera(_campos_en_rojo(page) == ["p-mot"], "deja perdonar sin motivo")
+        page.check("#dlg [value=Otro]", force=True)
+        page.click("#dlg [data-ok]")
+        espera(_campos_en_rojo(page) == ["p-otro"], "deja «Otro» sin decir cuál")
+    if vista == "perdonar-falta":
+        espera(_campos_en_rojo(page) == ["p-mot", "p-n"] or _campos_en_rojo(page) == ["p-n", "p-mot"], "deja perdonar más minutos de los que llegó tarde")
+    if vista == "perdonado":
+        espera(page.evaluate(pedro + ".pago") == 126969 and "−S/ 2.08" in page.locator(".su-perdon").inner_text().replace("\u00a0", " "), "perdonar 20 minutos no da lo del ejemplo del diseño")
+        espera("Rosa Medina" in page.locator(".su-perdon").inner_text(), "no queda quién perdonó")
+        page.click("[data-deshacer]")
+        espera(page.evaluate(pedro + ".pago") == 126760, "deshacer no quita el perdón")
+    if vista == "falta-perdonada":
+        espera(page.evaluate(pedro + ".pago") == 126760 + 5167, "perdonar la falta no devuelve el día y su descanso")
+    if vista == "gerente-perdonado":
+        espera("Rosa Medina" in page.locator(".su-perdon").inner_text() and page.locator("[data-perdonar], [data-noperdonar]").count() == 0, "el gerente no ve quién perdonó o puede cambiarlo")
+    if vista == "sin-monto":
+        espera("Sin monto" in page.locator(".su-ficha").inner_text() and page.locator("[data-monto]").count() == 1, "las horas extra de quien gana solo comisión no piden su monto")
+    if vista == "poner-monto-falta":
+        espera(sorted(_campos_en_rojo(page)) == ["m-n", "m-por"], "deja poner el monto sin decir cuánto y cómo se calculó")
+        page.fill("#m-n", "25")
+        page.fill("#m-por", "Dos horas de la sucursal")
+        antes = total()
+        page.click("#dlg [data-ok]")
+        espera(abs(total() - antes - 25) < 0.01, "el monto puesto a mano no se suma")
+    if vista == "falta-revisar":
+        page.click("[data-enviar]")
+        espera(page.locator("#dlg .su-faltan li").count() == 2 and page.locator("#dlg [data-ok]").count() == 0, "deja enviar el mes con una tienda sin revisar o un monto pendiente")
+        espera("San Isidro" in page.locator("#dlg").inner_text() and "Marco" in page.locator("#dlg").inner_text(), "no dice qué falta para enviar")
+    if vista == "a-mano":
+        espera(page.evaluate("pagosDe('2027-07').every((q) => !q.cuota && !q.asi.length)"), "antes de octubre se descuenta solo y a mano a la vez")
+    if vista == "sumar":
+        page.click("[data-ajuste]")
+        page.check("#dlg [value=Descontar]", force=True)
+        espera("Tardanzas" not in page.locator("#dlg").inner_text() and "Adelanto" not in page.locator("#dlg").inner_text(), "se puede descontar a mano lo que ya se descuenta solo")
+
+
+def verificar_reglas_asistencia(page, fallas):
+    """Reglas de asistencia: mes de 30 o días reales con su ejemplo, desde qué mes empiezan y quién las cambia (RF-REM-15 a 17)."""
+    if "web-sueldos-reglas.html" not in page.url:
+        return
+    vista = page.url.split("vista=")[-1]
+
+    def espera(si, frase):
+        if not si:
+            fallas.append(f"{vista}: {frase}")
+
+    def gana():
+        return [soles(t) for t in page.locator("#prueba tfoot td").all_inner_texts()]
+
+    if vista == "reglas":
+        espera(gana() == [1467.60, 1468.65], "el ejemplo no da lo del diseño en julio (§4.4)")
+        page.select_option("#ej", "2027-09")
+        espera(len(set(gana())) == 1 and "da igual" in page.locator("#prueba").inner_text(), "un mes de 30 días no da lo mismo en las dos formas")
+        page.fill("#r-tolera", "10")
+        espera("−S/ 3.33" in page.locator("#prueba").inner_text().replace("\u00a0", " "), "cambiar la tolerancia no cambia el ejemplo")
+        page.focus("[name=dias]:checked")
+        page.keyboard.press("ArrowRight")
+        espera(page.locator("[name=dias][value=mes]").is_checked() and page.locator("thead .su-on").inner_text() == "Entre 30", "no se elige con el teclado")
+        espera(page.locator(".cr-cual a").count() == 2, "no se puede pasar a las reglas de comisiones")
+    if vista == "febrero":
+        espera(gana() == [1467.60, 1465.29], "el ejemplo no da lo del diseño en febrero (§4.4)")
+    if vista == "falta":
+        espera(sorted(_campos_en_rojo(page)) == ["cuota", "extra", "h2", "tolera"] and page.locator("#dlg").is_hidden(), "no marca todo lo que falta, o deja pagar menos del 25 % por horas extra (RNF-29)")
+    if vista == "guardar":
+        espera(page.locator("#dlg [value=Agosto]").is_checked() and "cerrados no cambian" in page.locator("#dlg").inner_text(), "no dice desde qué mes empieza ni que lo cerrado no cambia")
+    if vista == "guardado":
+        espera("Empieza en agosto" in page.locator(".hecho").inner_text() and page.evaluate("reglaAsi('2027-07').dias === 30 && reglaAsi('2027-08').dias === 'mes'"), "la regla nueva cambia un mes anterior")
+        page.click("[data-deshacer]")
+        espera(page.evaluate("reglaAsi('2027-08').dias === 30") and page.locator("[name=dias][value='30']").is_checked(), "deshacer no deja las reglas de antes")
+    if vista == "julio-enviado":
+        espera(page.locator("#dlg [name=g-mes]").count() == 2 and "Julio" not in " ".join(page.locator("#dlg [role=radiogroup]").all_inner_texts()), "deja cambiar un mes que ya se envió")
+    if vista == "sin-cambios":
+        espera(page.locator("#dlg").is_hidden() and "No cambiaste nada" in page.locator(".hecho").inner_text(), "guarda reglas iguales")
+    if vista == "solo-mirar":
+        espera(page.locator("[data-guardar], [data-r]").count() == 0 and page.locator("[name=dias]:enabled").count() == 0, "recursos humanos cambia reglas que solo cambia el administrador")
+
+
+def verificar_reportes(page, fallas):
+    """Reportes: los totales salen de las ventas, la ganancia solo para quien puede verla y las entradas y salidas cuadran."""
+    if "web-reportes.html" not in page.url:
+        return
+    vista = page.url.split("vista=")[-1]
+
+    def espera(si, frase):
+        if not si:
+            fallas.append(f"{vista}: {frase}")
+
+    grande = page.locator(".re-num__g dd")
+    if page.locator(".re-siete").count():
+        va = soles(grande.inner_text())
+        espera(abs(va - soles(page.locator(".re-siete [aria-pressed=true] b").inner_text())) < 1, "el día elegido no coincide con lo vendido")
+        if page.locator(".re-tiendas").count() and "de-una-tienda" not in vista and vista != "dia-sin-ventas":
+            espera(abs(va - sum(soles(t) for t in page.locator(".re-tiendas b").all_inner_texts())) <= 2, "las tiendas no suman lo del día")
+        altos = page.evaluate("[...document.querySelectorAll('.re-siete button')].map((b) => [b.querySelector('i').offsetHeight, vendidoDe(HECHAS.filter((v) => v.f === b.dataset.dia))])")
+        if vista == "hoy":
+            tope = max(altos, key=lambda x: x[1])
+            espera(all(abs(h / tope[0] - v / tope[1]) < 0.02 for h, v in altos), "el alto de las barras no corresponde a lo vendido")
+            page.click("[data-dia='2027-07-19']")
+            espera("Ayer vendimos" in page.locator(".re-num").inner_text() and soles(grande.inner_text()) == 13268, "tocar otro día no lo muestra ahí mismo")
+    if page.locator(".re-mes").count():
+        espera(abs(soles(grande.inner_text()) - sum(soles(b.get_attribute("aria-label").split(", ")[-1]) for b in page.locator("[data-col]:not(:disabled)").all())) < 20, "los días no suman lo del mes")
+    if vista == "ventas":
+        espera(abs(soles(grande.inner_text()) - sum(soles(t) for t in page.locator(".re-de em").all_inner_texts())) < 6, "las categorías no suman lo vendido")
+        page.hover("[data-col='2027-07-08']")
+        espera(page.locator("#dice").is_visible() and "8 jul" in page.locator("#dice").inner_text(), "pasar por un día no dice cuánto se vendió")
+        page.click("[data-col='2027-07-08']")
+        espera("El 8 jul vendimos" in page.locator(".re-num").inner_text(), "tocar un día no abre su detalle")
+    if vista == "mercaderia":
+        espera(page.evaluate("SKU.every((x) => kardexDe(x).every((m, i, xs) => i + 1 === xs.length || m.queda - m.c === xs[i + 1].queda))"), "las entradas y salidas no cuadran con lo que queda (RF-INV-05)")
+        espera(soles(grande.inner_text()) == page.evaluate("Math.round(SKU.reduce((s, x) => s + cuantoHay(x) * x.costo, 0) / 100)"), "el valor de la mercadería no es existencias por costo")
+        page.focus("[data-p='MBA-M3-13']")
+        page.keyboard.press("Enter")
+        espera("MacBook" in page.locator(".re-prod").inner_text(), "la fila no se abre con el teclado")
+    if vista == "no-se-vende":
+        espera(page.evaluate("SKU.filter(quieto).every((x) => dia(DIA_R) - dia(x.ultima) > 90)") and page.locator("[data-p]").count() == 3, "«No se vende» no son más de 90 días (RN-42)")
+    if vista.startswith("jefe-de-tienda"):
+        texto = page.locator("#main").inner_text()
+        espera("Ganancia" not in texto and "Cuesta" not in texto and "Vale" not in texto, "el jefe de tienda ve costos o ganancia")
+        espera(page.locator("#tie").count() == 0, "el jefe de tienda ve otras tiendas")
+    if vista == "descargado":
+        espera("ventas-julio-2027.xlsx" in page.locator(".hecho").inner_text(), "la descarga no dice qué archivo bajó")
+
+
+def verificar_app_reportes(page, fallas):
+    """La app del gerente: el día, cómo cerraría el mes frente a la meta y la compra en borrador (CU-13)."""
+    if "app-proyecciones.html" not in page.url or "vista=" not in page.url:
+        return
+    vista = page.url.split("vista=")[-1]
+
+    def espera(si, frase):
+        if not si:
+            fallas.append(f"{vista}: {frase}")
+
+    if vista == "hoy":
+        espera(soles(page.locator(".grande").inner_text()) == 7606, "el día no coincide con el de la web (RF-REP-02)")
+        espera("menos que ayer a esta hora" in page.locator(".rp-ayer").inner_text() and "Ganancia" in page.locator(".rp-gano").inner_text(), "no compara con ayer o no dice la ganancia")
+        for ver in ("tiendas", "gente"):
+            page.click(f"[data-ve={ver}]")
+            espera(abs(sum(soles(t) for t in page.locator(".rp-fila em").all_inner_texts()) - 7606) <= 3, f"la lista de {ver} no suma lo del día")
+        espera(page.locator(".rp-filas").count() == 1, "se apilan las listas en vez de ver una a la vez")
+    if vista == "hoy-pagos":
+        espera(page.evaluate("pagaron(delDia('', DIA_R)).reduce((s, x) => s + x.v, 0) === delDia('', DIA_R).filter((v) => v.est !== 'credito').reduce((s, v) => s + conIgvR(v), 0)"), "los pagos no suman lo que pagaron los clientes")
+        espera("con IGV" in page.locator(".rp-bloque").inner_text() and page.locator(".pie").count() == 0, "no aclara que los pagos van con IGV")
+    if vista == "sin-ver-ganancia":
+        espera("Ganancia" not in page.locator(".screen").inner_text(), "se ve la ganancia sin tener el permiso")
+        page.click("[data-p=mes]")
+        page.click("[data-ve=reponer]")
+        espera("Costaría" not in page.locator(".screen").inner_text(), "se ven los costos sin tener el permiso")
+    if vista == "mes":
+        espera(page.evaluate("(() => { const p = proyeccion(), d = porDia(); return d.hace * 11 >= p.meta - p.va && (d.hace - 1) * 11 < p.meta - p.va; })()"), "lo que hay que vender al día no llega a la meta")
+        espera(page.locator(".rp-fila--meta").count() == 3 and abs(sum(soles(t) for t in page.locator(".rp-fila em").all_inner_texts()) - soles(page.locator(".grande").inner_text())) <= 3, "las tiendas no suman cómo cerraría el mes")
+    if vista == "no-se-vende":
+        espera(page.evaluate("parado().every((q) => quieto(q.x) && q.hay > 0)") and page.locator(".rp-fila").count() == page.evaluate("parado().length"), "la lista de lo que no se vende no coincide con la web")
+    if vista == "reponer":
+        antes = soles(page.locator(".rp-pide p b").inner_text())
+        espera(page.evaluate("(() => { const p = proyeccion(); return p.semanas.reduce((s, x) => s + x.va, 0) === p.va && Math.abs(p.semanas.reduce((s, x) => s + x.falta, 0) - p.falta) < 500; })()"), "las semanas no suman la proyección (RF-REP-03)")
+        espera(page.evaluate("reponer().every((x) => x.dias < 14 && x.pedir === Math.ceil(ritmo(x, x.t) * 30) - cuantoHay(x, x.t))"), "lo sugerido no sigue la fórmula de reposición")
+        page.uncheck("[data-k] >> nth=0")
+        espera("8 productos" in page.locator("[data-crear]").inner_text(), "apagar un producto no lo saca de la compra")
+        espera(soles(page.locator(".rp-pide p b").inner_text()) < antes, "apagar un producto no baja lo que costaría")
+        page.click("[data-crear]")
+        espera(page.locator("[data-k]").count() == 1, "la compra se lleva un producto apagado")
+        page.click("[data-deshacer]")
+        espera(page.locator("[data-k]").count() == 9, "deshacer no devuelve la lista")
+    if vista == "compra-creada":
+        espera("en borrador" in page.locator(".rp-nota--bien").inner_text() and "revisa antes de pedir" in page.locator(".rp-nota--bien").inner_text(), "no aclara que Compras la revisa (RN-42)")
+    if vista == "compra-nada":
+        espera("Prende al menos un producto." in page.locator(".rp-falta").inner_text(), "crear sin productos no dice qué falta (RNF-29)")
+    if vista == "compra-sin-internet":
+        espera("Necesitas internet" in page.locator(".rp-falta").inner_text() and page.locator(".rp-nota--bien").count() == 0, "crea la compra sin internet")
+
+
 def verificar_comision(page, fallas):
     """El aviso de comisión coincide con la última venta confirmada."""
     if page.locator(".toast b").count() == 0:
@@ -3948,6 +4239,10 @@ def main() -> int:
             verificar_comisiones_web(page, fallas)
             verificar_app_comisiones(page, fallas)
             verificar_finanzas(page, fallas)
+            verificar_sueldos(page, fallas)
+            verificar_reglas_asistencia(page, fallas)
+            verificar_reportes(page, fallas)
+            verificar_app_reportes(page, fallas)
             verificar_auditoria(page, fallas)
             verificar_tiendas(page, fallas)
             verificar_comision(page, fallas)
