@@ -133,6 +133,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - Reglas de la caja confirmadas con el negocio el 2026-12-23 (`docs/01` v1.7.24, `docs/02` v1.7.32): se devuelve hasta 7 días después y solo donde se compró (RF-POS-09), se anula solo el mismo día (RF-POS-10) y una separación con traslado no vence mientras llega y deja al menos hasta el día siguiente a la recepción (CU-23 9e, RN-38). `pos-cobro-separacion.html` muestra esa fecha.
 - Separación con el traslado cancelado (CU-23 9g, RN-36 y RN-38; `docs/01` v1.7.27, `docs/02` v1.7.35): el cliente elige otra unidad igual, aquí o en la sucursal donde está, o recibe todo su adelanto. `pos-cobro-separacion.html` suma tres vistas, aprobadas el 2026-12-23.
 - Envíos a grupos en el panel de marketing (RF-MKT-02, RF-MKT-15, RF-MKT-24, CU-22; `docs/01` v1.7.26, `docs/02` v1.7.34): se ven en una sola fila con su lista y una ficha por envío, y el gasto de WhatsApp lo pone el sistema.
+- Cobro de una reparación en la caja (RF-SRV-07, CU-14, RN-20; `docs/01` v1.7.28, `docs/02` v1.7.36, `docs/03` v1.2.17): prototipo `pos-cobro-reparacion.html`, por aprobar; el taller deja el cobro pendiente en ventas, la caja lo cobra y la orden se cierra sola. El plan suma tres pantallas obligatorias que faltaban: esta, Auditoría y Tiendas y almacenes.
 
 ## [0.1.0] - 2026-12-03
 ### Agregado
