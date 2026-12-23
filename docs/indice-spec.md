@@ -78,7 +78,7 @@ No leas este índice completo ni los documentos completos:
 | 728–732 |   7.4 Definición de terminado |
 | 733–760 | 8. Matriz de trazabilidad (extracto) |
 
-### `docs/02-diseno-sistema.md` (863 líneas)
+### `docs/02-diseno-sistema.md` (864 líneas)
 
 | Líneas | Sección |
 |---|---|
@@ -121,25 +121,25 @@ No leas este índice completo ni los documentos completos:
 | 641–691 | 11. Despliegue, operación y calidad |
 | 659–671 |   11.1 Buenas prácticas de código (RNF-23, RNF-24) |
 | 672–691 |   11.2 Validación en dos capas (RNF-29) |
-| 692–723 | 12. Registro de decisiones (ADRs en docs/adr/) |
-| 724–827 | 13. Marketing y leads con bots de IA (stream H, ADR-016) |
-| 728–751 |   13.1 Piezas |
-| 752–758 |   13.2 Flujo de un mensaje |
-| 759–766 |   13.3 Bot: salvaguardas y evaluación |
-| 767–771 |   13.4 Asignación y SLA |
-| 772–778 |   13.5 Atribución |
-| 779–787 |   13.6 Pantallas |
-| 788–795 |   13.7 Proyección: canal web y tienda física (fuera del MVP) |
-| 796–805 |   13.8 Seguridad, privacidad y costos |
-| 806–816 |   13.9 Separaciones con adelanto (CU-23) |
-| 817–827 |   13.10 Contactos, clasificación y remarketing (CU-24) |
-| 828–863 | 14. Stock mínimo, avisos de stock bajo y sugerencias (RF-IN… |
-| 831–835 |   14.1 Mínimo y disponible |
-| 836–842 |   14.2 Detección y aviso |
-| 843–846 |   14.3 Push y resumen diario (notifications) |
-| 847–857 |   14.4 Sugerencias (reports, RF-INV-11) |
-| 858–860 |   14.5 Sin movimiento |
-| 861–863 |   14.6 Pantallas y contratos |
+| 692–724 | 12. Registro de decisiones (ADRs en docs/adr/) |
+| 725–828 | 13. Marketing y leads con bots de IA (stream H, ADR-016) |
+| 729–752 |   13.1 Piezas |
+| 753–759 |   13.2 Flujo de un mensaje |
+| 760–767 |   13.3 Bot: salvaguardas y evaluación |
+| 768–772 |   13.4 Asignación y SLA |
+| 773–779 |   13.5 Atribución |
+| 780–788 |   13.6 Pantallas |
+| 789–796 |   13.7 Proyección: canal web y tienda física (fuera del MVP) |
+| 797–806 |   13.8 Seguridad, privacidad y costos |
+| 807–817 |   13.9 Separaciones con adelanto (CU-23) |
+| 818–828 |   13.10 Contactos, clasificación y remarketing (CU-24) |
+| 829–864 | 14. Stock mínimo, avisos de stock bajo y sugerencias (RF-IN… |
+| 832–836 |   14.1 Mínimo y disponible |
+| 837–843 |   14.2 Detección y aviso |
+| 844–847 |   14.3 Push y resumen diario (notifications) |
+| 848–858 |   14.4 Sugerencias (reports, RF-INV-11) |
+| 859–861 |   14.5 Sin movimiento |
+| 862–864 |   14.6 Pantallas y contratos |
 
 ### `docs/03-plan-orquestacion.md` (380 líneas)
 
@@ -558,3 +558,4 @@ Para leer la definición: `Read` en la línea indicada (una fila de tabla o el t
 | `docs/adr/ADR-024-proteccion-registro-cambios.md` | ADR-024 Protección del registro de cambios: punto de contro… |
 | `docs/adr/ADR-025-rama-develop.md` | ADR-025 Rama develop para integrar cada historia y main sol… |
 | `docs/adr/ADR-026-integracion-automatica-develop.md` | ADR-026 Integración automática en develop de los PR no crít… |
+| `docs/adr/ADR-027-modulo-workforce.md` | ADR-027 Módulo workforce, dueño del colaborador, su horario… |
