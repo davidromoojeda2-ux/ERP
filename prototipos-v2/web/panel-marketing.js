@@ -15,8 +15,8 @@
     'detalle-falta-gasto': { ver: ['c', 'GAMER-MAR27'], titulo: 'Detalle, falta su gasto' },
     'detalle-sin-campana': { ver: ['c', ''], titulo: 'Detalle, sin campaña' },
     'envios': { ver: ['c', ENVIOS], titulo: 'Envíos a grupos' },
-    'envio': { ver: ['c', ENVIOS], sel: 'envio-4', titulo: 'Envíos a grupos, otro mensaje' },
-    'envio-anuncios': { ver: ['c', ENVIOS], sel: 'envio-1', titulo: 'Envíos a grupos, unos anuncios' },
+    'envio': { ver: ['c', 'envio-3'], titulo: 'Un mensaje a un grupo' },
+    'envio-anuncios': { ver: ['c', 'envio-1'], titulo: 'Anuncios a un grupo' },
     'detalle-canal': { tab: 'k', ver: ['k', 'wsp'], titulo: 'Detalle de un canal' },
     'detalle-sucursal': { tab: 't', ver: ['t', 'SIS'], titulo: 'Detalle de una sucursal que demora' },
     'anotar-gasto': { dlg: true, camp: 'GAMER-MAR27', titulo: 'Anotar gasto' },
@@ -42,7 +42,7 @@
 
   // ---------- Filtros: valen para la lista y para el detalle ----------
   const HOY_N = dia(HOY_MKT), PERIODOS = [['7', '7 días'], ['30', '30 días'], ['mes', 'Este mes']], ORDEN = ['wsp', 'msg', 'ig', 'tik', 'form'];
-  let PER = cfg.de ? 'otro' : cfg.per || '30', OTRAS = cfg.de ? [dia(cfg.de), dia(cfg.a)] : null, TAB = cfg.tab || 'c', VER = cfg.ver || null, SEL = cfg.sel || '';    // VER = [c, k, t o '' (todo), id]; SEL = envío que se mira
+  let PER = cfg.de ? 'otro' : cfg.per || '30', OTRAS = cfg.de ? [dia(cfg.de), dia(cfg.a)] : null, TAB = cfg.tab || 'c', VER = cfg.ver || null;    // VER = [c, k, t o '' (todo), id]
   const F = { c: null, k: cfg.k || null, t: cfg.t || null };                 // null = todos; '' en campaña = sin campaña
   const con = (q, id) => q ? { ...F, [q]: id } : F, actual = () => VER ? con(...VER) : F;
   const rango = () => PER === 'otro' ? OTRAS : [PER === 'mes' ? dia('2027-03-01') : HOY_N - Number(PER) + 1, HOY_N], previo = ([a, b]) => [a - (b - a + 1), a - 1];
@@ -132,39 +132,28 @@
   }
 
   // ---------- Ficha: a la izquierda, el camino hasta la venta; a la derecha, una sola tabla según lo que se mira ----------
-  function camino(xs, color) {
-    const n = xs.length, pasos = [['Escribieron', n], ['Hablaron con un vendedor', xs.filter((x) => x.paso > 2).length], ['Compraron', xs.filter(compro).length]];
+  function camino(xs, color, u) {
+    const n = u ? u.personas : xs.length, pasos = [...(u ? [['Les llegó', n], ['Escribieron', xs.length]] : [['Escribieron', n], ['Hablaron con un vendedor', xs.filter((x) => x.paso > 2).length]]), ['Compraron', xs.filter(compro).length]];
     const siguen = xs.filter((x) => x.est === 'ABIERTO').length, sep = xs.filter((x) => x.est === 'SEPARADO').length;
     return `<section class="bloque" aria-labelledby="t-camino"><h2 id="t-camino">Hasta la venta</h2><ol class="mk-pasos">${pasos.map(([t, m], i) => `<li><span>${t}${i ? `<small>${de100(m, n)} de cada 100</small>` : ''}</span><b>${m}</b><span class="barra mk-barra" style="--q:var(${color});--va:${m / n * 100}%"></span></li>`).join('')}</ol>
       ${siguen + sep ? `<p class="mk-pie">${lista([siguen && `${siguen} ${siguen === 1 ? 'sigue' : 'siguen'} conversando`, sep && `${sep} ${sep === 1 ? 'separó' : 'separaron'} su equipo`].filter(Boolean))}.</p>` : ''}</section>`;
   }
-  function tabla(d, xs) {
+  function tabla(d, xs, antes = '') {
     const ids = (d === 'k' ? ORDEN : CAMPS.map((c) => c.id)).map((id) => [id, xs.filter((x) => es(x, d, id))]).filter(([, ys]) => ys.length).sort((a, b) => (a[0] === '') - (b[0] === '') || b[1].length - a[1].length);
     const t = d === 'k' ? 'Por dónde escribieron' : 'Por qué campaña';
-    return `<section class="bloque" aria-labelledby="t-tabla"><h2 id="t-tabla">${t}</h2><div class="mk-tabla" role="table" aria-labelledby="t-tabla"><div class="utm__row utm__row--head" role="row"><span role="columnheader"></span><span role="columnheader">Escribieron</span><span role="columnheader">Compraron</span></div>
+    return `<section class="bloque" aria-labelledby="t-tabla"><h2 id="t-tabla">${t}</h2>${antes}<div class="mk-tabla" role="table" aria-labelledby="t-tabla"><div class="utm__row utm__row--head" role="row"><span role="columnheader"></span><span role="columnheader">Escribieron</span><span role="columnheader">Compraron</span></div>
       ${ids.map(([id, ys]) => `<div class="utm__row" role="row"><b role="cell">${d === 'k' ? `${sello(id)}${CANALES[id][0]}` : camp(id).n}</b><span role="cell">${ys.length}</span><span role="cell">${ys.filter(compro).length}</span></div>`).join('')}</div></section>`;
   }
-  // ---------- Envíos a grupos: a la izquierda todos, con una barra para comparar cuánto vendieron; a la derecha, el que se toca ----------
-  const desde = (u) => corta(HOY_N - u.d), LOGO = $('#riel .riel__marca svg').outerHTML;
-  const dibEnvio = (c) => `<span class="mk-gi">${dib(c.ico, c.q)}${c.envio.tipo === 'wsp' ? sello('wsp') : `<i class="mk-red">${linea(ICONOS.imagen)}</i>`}</span>`;
-  const queEs = (u) => u.tipo === 'wsp' ? `«${u.n}», ${desde(u)}` : `Anuncios desde el ${desde(u)}`;
-  function unEnvio(c, xs, r) {
-    const u = c.envio, wsp = u.tipo === 'wsp', q = cuentas(xs, r, con('c', c.id)), v = xs.filter(compro), m = wsp && MENSAJES.find((x) => x.n === u.n);
-    const pasos = [[wsp ? 'Recibieron el mensaje' : 'Personas del grupo', u.personas], ['Escribieron', xs.length], ['Compraron', v.length]];
-    const acts = `${PUEDE('ver') ? `<a class="btn btn--sec btn--sm" href="web-contactos-segmentos.html?vista=grupo&grupo=${u.g}">Ver el grupo</a>` : ''}${!wsp && PUEDE('editar') && !q.faltan.length ? btn('Corregir gasto', `gasto="${c.id}"`, 'sec', ' btn--sm') : ''}`;
-    const redes = Object.keys(c.can).map((k) => [k, xs.filter((x) => x.k === k)]).filter(([, ys]) => ys.length);
-    const muestra = wsp ? `<div class="mk-wsp"><p class="mk-wsp__de"><span>${LOGO}</span>Tech Solutions</p><div class="mk-wsp__chat"><time>${desde(u)}</time><p class="globo">${m.t.replace('{n}', 'Rosa')} ${SALIDA}</p></div></div>`
-      : `<ul class="mk-redes">${redes.map(([k, ys]) => `<li>${sello(k)}<span><b>${CANALES[k][0]}</b>${plural(ys.length, 'persona escribió', 'personas escribieron')}</span></li>`).join('')}</ul>`;
-    const falta = q.faltan.length > 0;
-    return `<section class="bloque mk-det" aria-labelledby="t-det" style="--q:var(${c.q})"><div class="mk-det__t"><div><h2 id="t-det">${c.n}</h2><p>${wsp ? `Mensaje «${u.n}», enviado el ${desde(u)}` : `${u.n} desde el ${desde(u)}`}</p></div><div class="mk-det__a">${acts}</div></div>
-      <div class="mk-det__c"><div><h3>${wsp ? 'El mensaje' : 'Los anuncios'}</h3>${muestra}</div>
-      <div><h3>Hasta la venta</h3><ol class="mk-pasos">${pasos.map(([t, n]) => `<li><span>${t}</span><b>${n}</b><span class="barra mk-barra" style="--va:${n / u.personas * 100}%"></span></li>`).join('')}</ol></div></div>
-      <dl class="mk-plata"><div><dt>Vendiste</dt><dd>${enteros(suma(v, (x) => x.monto))}</dd></div><div><dt>${F.t ? 'Su parte del gasto' : 'Gastaste'}</dt><dd>${falta ? 'Falta anotar' : enteros(q.gasto)}</dd></div>${falta || !v.length ? '' : `<div><dt>Costó cada venta</dt><dd>${S(q.porVenta)}</dd></div>`}</dl></section>`;
+  // ---------- Envíos a grupos: la ficha de la fila los lista; la de cada uno compara a cuántos les llegó con cuántos escribieron y compraron ----------
+  const queEs = (u) => u.tipo === 'wsp' ? `«${u.n}»` : u.n, desde = (u) => corta(HOY_N - u.d), dibEnvio = (u) => u.tipo === 'wsp' ? sello('wsp') : `<span class="mk-red">${linea(ICONOS.imagen)}</span>`;
+  function tablaEnvios(xs) {
+    const us = CAMP_MKT.filter((c) => c.envio).map((c) => [c, xs.filter((x) => x.c === c.id)]).filter(([, ys]) => ys.length).sort((a, b) => a[0].envio.d - b[0].envio.d);
+    return `<section class="bloque" aria-labelledby="t-tabla"><h2 id="t-tabla">Qué se envió</h2><div class="mk-tabla mk-tabla--env" role="table" aria-labelledby="t-tabla"><div class="utm__row utm__row--head" role="row"><span role="columnheader"></span><span role="columnheader">Llegó a</span><span role="columnheader">Escribieron</span><span role="columnheader">Compraron</span></div>
+      ${us.map(([c, ys]) => `<div class="utm__row" role="row"><b role="cell">${dibEnvio(c.envio)}<span><button type="button" data-abre="c" data-id="${c.id}" aria-describedby="d-${c.id}">${c.n}</button><small id="d-${c.id}">${c.envio.tipo === 'wsp' ? `${queEs(c.envio)}, ${desde(c.envio)}` : `Anuncios desde el ${desde(c.envio)}`}</small></span></b><span role="cell">${c.envio.personas}</span><span role="cell">${ys.length}</span><span role="cell">${ys.filter(compro).length}</span></div>`).join('')}</div></section>`;
   }
-  function envios(xs, r) {
-    const us = CAMP_MKT.filter((c) => c.envio).map((c) => ({ c, xs: xs.filter((x) => x.c === c.id) })).filter((e) => e.xs.length).sort((a, b) => a.c.envio.d - b.c.envio.d);
-    const el = us.find((e) => e.c.id === SEL) || us[0], n = (e) => e.xs.filter(compro).length, max = Math.max(1, ...us.map(n)); SEL = el.c.id;
-    return `<div class="dbody mk-dos"><section class="bloque" aria-label="Envíos"><ul class="mk-envios">${us.map((e) => `<li style="--q:var(${e.c.q})"><button type="button" data-sel="${e.c.id}"${e === el ? ' aria-current="true"' : ''}>${dibEnvio(e.c)}<span class="mk-envios__n"><b>${e.c.n}</b><small>${queEs(e.c.envio)}</small></span><span class="mk-envios__v"><b>${plural(n(e), 'venta', 'ventas')}</b><i><u style="width:${n(e) / max * 100}%"></u></i></span></button></li>`).join('')}</ul></section>${unEnvio(el.c, el.xs, r)}</div>`;
+  function loEnviado(u, xs) {
+    const m = u.tipo === 'wsp' && MENSAJES.find((x) => x.n === u.n), que = `<p class="mk-envio">${dibEnvio(u)}<span><b>${m ? 'Mensaje por WhatsApp' : u.n}</b><small>${m ? `Enviado el ${desde(u)}` : `Activos desde el ${desde(u)}`}</small></span></p>`;
+    return m ? `<section class="bloque" aria-labelledby="t-tabla"><h2 id="t-tabla">Qué se envió</h2>${que}<div class="mk-chat"><p class="globo">${m.t.replace('{n}', 'Rosa')} ${SALIDA}</p></div></section>` : tabla('k', xs, que);
   }
   // La barra llena es el plazo de la sucursal, como «Le quedan» en Leads
   function espera(xs) {
@@ -172,11 +161,12 @@
     return `<section class="bloque" aria-labelledby="t-espera"><h2 id="t-espera" class="mk-h2">Primera respuesta${es.length ? `<small>Plazo, ${es[0].tope} min</small>` : ''}</h2><ul class="mk-esperas"><li><span>El bot</span><b>${prom(xs, 'bot')} segundos</b></li>${es.map((e) => `<li${e.tarde ? ' class="tarde"' : ''}><span>${SUCURSALES[e.t]}</span><i><u style="width:${Math.min(100, e.min / e.tope * 100)}%"></u></i><b>${minutos(e)}</b></li>`).join('')}</ul></section>`;
   }
   function detalle(xs, r) {
-    const f = actual(), [q, id] = VER, p = quien(q, id, xs), c = q === 'c' && id && id !== ENVIOS ? camp(id) : null, est = c && estadoDe(c), tarde = q === 't' && esperas(xs).some((e) => e.tarde), sinGasto = id === ENVIOS && PUEDE('editar') && cuentas(xs, r, f).faltan[0];
-    const falta = c && faltaGasto(c, r, F.k), acts = !q ? btn('Exportar', 'exportar') : sinGasto ? btn('Anotar gasto', `gasto="${sinGasto.id}"`, 'pri') : c && PUEDE('editar') ? btn(falta ? 'Anotar gasto' : 'Corregir gasto', `gasto="${id}"`, falta ? 'pri' : 'sec') : tarde && PUEDE('repartir') ? '<a class="btn btn--pri" href="web-leads.html">Repartir sus leads</a>' : '';
+    const f = actual(), [q, id] = VER, p = quien(q, id, xs), c = q === 'c' && id && id !== ENVIOS ? camp(id) : null, u = c && c.envio, est = c && !u && estadoDe(c), tarde = q === 't' && esperas(xs).some((e) => e.tarde), sinGasto = id === ENVIOS && PUEDE('editar') && cuentas(xs, r, f).faltan[0];
+    const falta = c && faltaGasto(c, r, F.k), acts = !q ? btn('Exportar', 'exportar') : sinGasto ? btn('Anotar gasto', `gasto="${sinGasto.id}"`, 'pri') : u && u.tipo === 'wsp' ? '' : c && PUEDE('editar') ? btn(falta ? 'Anotar gasto' : 'Corregir gasto', `gasto="${id}"`, falta ? 'pri' : 'sec') : tarde && PUEDE('repartir') ? '<a class="btn btn--pri" href="web-leads.html">Repartir sus leads</a>' : '';
+    const grupo = u && PUEDE('ver') ? `<a class="btn btn--sec" href="web-contactos-segmentos.html?vista=grupo&grupo=${u.g}">Ver el grupo</a>` : '';
     const que = [delAl(r), q !== 'k' && F.k && CANALES[F.k][0], q !== 't' && F.t && SUCURSALES[F.t]].filter(Boolean).join(', ');
-    return `<header class="head"><button class="bola bola--lisa" type="button" data-volver aria-label="Volver a Resultados">${linea(ICONOS.atras)}</button><h1 id="titulo">${p.n}</h1>${est && est[0] !== 'activa' ? `<span class="estado estado--${est[0]}">${est[1]}</span>` : ''}<p class="mk-que">${que}</p><div class="head__acts">${acts}</div></header>
-      <div class="panel mk-ficha">${resumen(xs, r, f, false)}${id === ENVIOS ? envios(xs, r) : `<div class="dbody">${camino(xs, p.q)}${!q ? espera(xs) : tabla(q === 'k' ? 'c' : 'k', xs)}</div>`}</div>`;
+    return `<header class="head"><button class="bola bola--lisa" type="button" data-volver aria-label="Volver a ${u ? JUNTOS.n : 'Resultados'}">${linea(ICONOS.atras)}</button><h1 id="titulo">${p.n}</h1>${est && est[0] !== 'activa' ? `<span class="estado estado--${est[0]}">${est[1]}</span>` : ''}<p class="mk-que">${que}</p><div class="head__acts">${grupo}${acts}</div></header>
+      <div class="panel mk-ficha">${resumen(xs, r, f, false)}<div class="dbody">${camino(xs, p.q, u)}${!q ? espera(xs) : u ? loEnviado(u, xs) : id === ENVIOS ? tablaEnvios(xs) : tabla(q === 'k' ? 'c' : 'k', xs)}</div></div>`;
   }
 
   // ---------- Pantalla ----------
@@ -257,7 +247,7 @@
     if (g) g.forEach((x) => GASTOS.splice(GASTOS.indexOf(x), 1));
     Object.keys(D.m).forEach((k) => GASTOS.push([c.id, k, de, a, aCentimos(D.m[k])]));
     const total = S(suma(Object.keys(D.m), (k) => aCentimos(D.m[k])));
-    cerrar(); pintar(VOLVER); if (document.activeElement === document.body) $('.mk-det [data-gasto], [data-volver], .head [data-gasto]').focus(); avisar(`${g ? 'Gasto corregido' : 'Gasto anotado'}: ${total}.`);
+    cerrar(); pintar('.head [data-gasto]'); avisar(`${g ? 'Gasto corregido' : 'Gasto anotado'}: ${total}.`);
   }
 
   // ---------- Acciones ----------
@@ -272,10 +262,9 @@
     if ('otro' in d) { f.open = true; return $('#f-de').focus(); }
     if ('tab' in d) { TAB = d.tab; return pintar(`[data-tab="${TAB}"]`); }
     if ('abre' in d) { VER = [d.abre, d.id || '']; return pintar('[data-volver]'); }
-    if ('volver' in d) { const [q, id] = VER; VER = null; SEL = ''; return pintar(q ? `[data-abre="${q}"][data-id="${id}"]` : '[data-abre=""]'); }
+    if ('volver' in d) { const [q, id] = VER; VER = q === 'c' && envioDe(id) ? ['c', ENVIOS] : null; return pintar(q ? `[data-abre="${q}"][data-id="${id}"]` : '[data-abre=""]'); }
     if ('limpiar' in d) { PER = '30'; F.k = F.t = null; return pintar('[data-per="30"]'); }
-    if ('sel' in d) { SEL = d.sel; return pintar(`[data-sel="${SEL}"]`); }
-    if ('gasto' in d) { VOLVER = b.closest('.mk-det') ? '.mk-det [data-gasto]' : '.head [data-gasto]'; return abrirGasto(d.gasto); }
+    if ('gasto' in d) { VOLVER = '.head [data-gasto]'; return abrirGasto(d.gasto); }
     if ('exportar' in d) return avisar('Archivo listo, sin nombres ni teléfonos.');
     if ('reintentar' in d) location.search = '?vista=resultados';
     return undefined;
