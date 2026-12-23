@@ -1,10 +1,12 @@
 # Crea el realm techstore y las cuentas ficticias de H1 y CU-19 en el Keycloak local (specs/005 y 007).
-# Uso: crear-cuentas.ps1 [-Recrear | -VerClaveCelular]. Los demas parametros son para las pruebas. Sin tildes a proposito (PowerShell 5.1).
+# Uso: crear-cuentas.ps1 [-Recrear | -VerClaveCelular]. Para staging: infra/dokploy/README.md. Sin tildes a proposito (PowerShell 5.1).
 param(
     # Borra el realm y lo crea otra vez, por ejemplo si cambio realm-techstore.json
     [switch]$Recrear,
     # Muestra la clave de elena para una app de codigos y termina
     [switch]$VerClaveCelular,
+    # Otra web, por ejemplo la de staging
+    [ValidatePattern('^https://[a-z0-9.-]+$')][string]$UrlWeb,
     [string]$ArchivoClaves,
     [string]$ArchivoCuentas
 )
@@ -33,6 +35,8 @@ function ConvertTo-Base32([string]$texto) {
     -join ([regex]::Matches($bits, '.{5}') | ForEach-Object { 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'[[Convert]::ToInt32($_.Value, 2)] })
 }
 
+# Sin esto, staging quedaria con las claves locales, o las locales con las de staging
+if ($UrlWeb -and -not ($ArchivoClaves -and $ArchivoCuentas)) { Stop-ConError 'Con -UrlWeb indica tambien -ArchivoClaves y -ArchivoCuentas, fuera del proyecto' }
 if (-not $ArchivoClaves) { $ArchivoClaves = Get-RutaPrincipal 'infra\compose\.env' }
 if (-not $ArchivoCuentas) { $ArchivoCuentas = Get-RutaPrincipal 'infra\keycloak\.env' }
 if ($VerClaveCelular) {
@@ -72,7 +76,9 @@ if ($existe -and $Recrear) {
     $existe = $false
 }
 if (-not $existe) {
-    $realm = Get-Content -Raw -Encoding UTF8 (Join-Path $PSScriptRoot 'realm-techstore.json') | ConvertFrom-Json
+    $texto = Get-Content -Raw -Encoding UTF8 (Join-Path $PSScriptRoot 'realm-techstore.json')
+    if ($UrlWeb) { $texto = $texto.Replace('http://localhost:4200', $UrlWeb) }
+    $realm = $texto | ConvertFrom-Json
     $clavesCliente = @{ 'techstore-web' = $secretos.TECHSTORE_WEB_CLIENT_SECRET; 'techstore-identity' = $entorno.TECHSTORE_KEYCLOAK_ADMIN_SECRET }
     foreach ($cliente in ($realm.clients | Where-Object { $clavesCliente[$_.clientId] })) {
         $cliente | Add-Member -NotePropertyName secret -NotePropertyValue $clavesCliente[$cliente.clientId]
