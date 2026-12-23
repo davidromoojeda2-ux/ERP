@@ -26,7 +26,7 @@
 | P-2 | Cuestionario del contador respondido | Contador | Enero de 2027 |
 | P-3 | Entrevistas a RR. HH. y supervisores, y observación en tienda | Persona del equipo | Enero de 2027 |
 | P-4 | Requisitos en `docs/01`: RF-ASI-01 a 11, RF-REM-15 a 19, casos de uso desde CU-27, reglas desde RN-46, glosario y calendario de los Sprints 16 en adelante | `analista-requisitos` | 26/03/2027, antes del Sprint 7 |
-| P-5 | Prototipos de marcar, asistencia, horarios y permisos | `ux-designer` | 30/07/2027 |
+| P-5 | Prototipos de marcar, asistencia, horarios y permisos. Marcar, dibujado el 2026-12-23 y por aprobar (`pos-marcar.html` y `app-marcar.html`) | `ux-designer` | 30/07/2027 |
 | P-6 | Prototipos de reglas, líneas automáticas, ajustes, adelantos y «Mi asistencia». Reglas, líneas automáticas y ajustes, **aprobados el 2026-12-23** con el prototipo de Sueldos (`web-sueldos.html` y `web-sueldos-reglas.html`); faltan adelantos y «Mi asistencia» | `ux-designer` | 13/08/2027 |
 
 **Sin P-2 no se cierra JOR-01**, y sin JOR-01 no hay cálculo. Es la dependencia que más pesa.
