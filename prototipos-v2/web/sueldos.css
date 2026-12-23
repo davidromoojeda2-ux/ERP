@@ -1,0 +1,93 @@
+/* Solo de web-sueldos.html. Va después de comisiones.css: ventas, abierta y foto son las de Comisiones. Lo propio empieza con su-. */
+.head__acts .sel { width: 196px; }
+.head__acts #mes { min-width: 0; }
+.head__acts .sel:has(#mes) { width: 124px; }
+
+/* Arriba: cuánto se paga y quién ya lo vio */
+.su-lista { display: flex; flex-direction: column; padding: 8px 10px; }
+.su-lista > * { flex: none; }
+.su-cab { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 12px 18px 14px; }
+.su-suma > span { font-size: 17px; color: var(--tinta-suave); }
+.su-suma > b { display: block; font-size: 38px; font-weight: 600; line-height: 1.1; white-space: nowrap; }
+.su-suma p { display: flex; align-items: center; gap: 7px; margin-top: 8px; font-size: 16px; white-space: nowrap; }
+.su-suma p b { font-weight: 600; }
+.su-suma p i { width: 14px; height: 14px; border-radius: 4px; }
+.su-suma p i + b, .su-suma p .su-com { margin-left: 10px; }
+.su-fijo { background: var(--cobalto); }
+.su-com { background: var(--placa-cobre); }
+.su-pasos { display: flex; list-style: none; }
+.su-paso { position: relative; width: 112px; display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 16px; color: var(--tinta-suave); text-align: center; white-space: nowrap; }
+.su-paso + .su-paso::before { content: ''; position: absolute; right: calc(50% + 34px); top: 28px; width: 44px; height: 3px; border-radius: 2px; background: var(--borde); }
+.su-paso--ya + .su-paso::before { background: var(--placa-verde); }
+.su-paso > span { position: relative; display: block; width: 56px; height: 56px; border-radius: 50%; }
+.su-paso .cara { width: 56px; height: 56px; }
+.su-paso:not(.su-paso--ya, .su-paso--va) > span { filter: grayscale(1); opacity: .6; }
+.su-paso--va { color: var(--tinta); font-weight: 600; }
+.su-paso--va > span { box-shadow: 0 0 0 3px var(--papel), 0 0 0 6px var(--cobalto); }
+.su-paso--ya { color: var(--tinta); }
+.su-paso i { position: absolute; right: -6px; bottom: -4px; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 3px solid var(--papel); background: var(--placa-verde); color: var(--papel); box-sizing: border-box; }
+.su-paso i svg { width: 15px; height: 15px; stroke-width: 6; }
+.su-candado { width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--grafito-suave); color: var(--grafito); }
+.su-candado svg { width: 30px; height: 30px; }
+
+.su-aviso { display: flex; align-items: center; gap: 14px; min-height: 52px; margin: 0 4px 2px; padding: 8px 18px; border-radius: 20px; background: var(--antiestatica); font-size: 17px; line-height: 1.3; }
+.su-aviso > svg { width: 28px; height: 28px; flex: none; }
+.su-aviso .cara { width: 40px; height: 40px; }
+.su-aviso b { margin-right: 8px; font-weight: 600; }
+.su-aviso--pide { background: var(--cobalto-suave); }
+.su-lista .hecho { min-height: 56px; margin: 0 4px 2px; padding: 4px 8px 4px 18px; border-radius: 20px; background: var(--placa-verde-suave); color: var(--placa-verde); font-size: 17px; }
+.su-lista .hecho .btn { margin-left: auto; min-height: 44px; background: var(--papel); }
+
+/* La lista también es el gráfico: el largo es lo que se paga */
+.su-grupo { padding: 12px 18px 4px; font-size: 17px; font-weight: 600; color: var(--tinta-suave); }
+.su-lista .table__row { grid-template-columns: 44px 218px minmax(0, 1fr) 112px; min-height: 55px; padding-block: 2px; }
+.su-lista .cara { width: 44px; height: 44px; }
+.su-pasos .su-paso .cara { width: 56px; height: 56px; }
+.su-lista .su-aviso .cara { width: 40px; height: 40px; }
+.su-barra { display: flex; gap: 2px; height: 20px; }
+.su-barra i { flex: none; height: 100%; }
+.su-barra i:last-child { border-radius: 0 6px 6px 0; }
+.su-monto { font-size: 18px; font-weight: 600; white-space: nowrap; }
+.su-lista .foot { margin-top: auto; padding: 4px 18px 4px; }
+
+/* La ficha: una boleta */
+.side.su-ficha { width: 424px; align-items: stretch; text-align: left; gap: 0; padding: 24px 26px 20px; }
+.su-ficha .ico { width: 46px; height: 46px; flex: none; border-radius: 15px; }
+.su-ficha .ico svg { width: 28px; height: 28px; }
+.su-yo { display: flex; align-items: center; gap: 16px; }
+.su-yo .cara { width: 76px; height: 76px; }
+.su-yo h2 { font-size: 24px; line-height: 1.2; }
+.su-yo small { font-size: 17px; color: var(--tinta-suave); }
+.su-total { padding: 18px 0 10px; }
+.su-total span { font-size: 17px; color: var(--tinta-suave); }
+.su-total b { display: block; font-size: 42px; font-weight: 600; line-height: 1.1; white-space: nowrap; }
+.su-boleta { list-style: none; border-top: 1px solid var(--linea); }
+.su-boleta li { border-bottom: 1px solid var(--linea); }
+.su-boleta li:last-child { border-bottom: 0; }
+.su-boleta li:not(:has([data-ver])), .su-boleta [data-ver] { width: 100%; display: flex; align-items: center; gap: 12px; min-height: 64px; font-size: 18px; text-align: left; }
+.su-boleta [data-ver] { padding: 0; border: 0; background: none; cursor: pointer; }
+.su-boleta [data-ver]:hover { background: linear-gradient(var(--antiestatica) 0 0) center / 100% calc(100% - 8px) no-repeat; border-radius: 16px; }
+.su-boleta [data-ver] > span { text-decoration: underline; text-decoration-color: var(--contorno); text-underline-offset: 4px; }
+.su-boleta small { display: inline-block; width: 100%; font-size: 16px; line-height: 1.25; color: var(--tinta-suave); text-decoration: none; }
+.su-boleta span { flex: 1; font-weight: 500; line-height: 1.25; }
+.su-boleta b { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.su-boleta .su-l--fijo::before, .su-boleta .su-l--com::before { content: ''; width: 14px; height: 14px; flex: none; border-radius: 4px; background: var(--cobalto); }
+.su-boleta .su-l--com::before { background: var(--placa-cobre); }
+.su-boleta .su-l--dev::before, .su-boleta .su-l--aj::before { content: ''; width: 14px; flex: none; }
+.su-boleta .su-l--dev b { color: var(--falla); }
+.su-quita { width: 44px; height: 44px; margin: 0 -10px 0 -6px; }
+.su-quita svg { width: 22px; height: 22px; }
+.su-ficha .nota { margin-top: 14px; }
+.su-ficha .foot { margin-top: auto; padding: 4px 0 0 4px; }
+.su-ficha .cr-abierta { padding-top: 16px; }
+
+/* Ventanas */
+.su-dlg { width: 560px; gap: 16px; }
+.su-dlg > p { font-size: 18px; line-height: 1.4; }
+.su-queda { display: flex; align-items: baseline; justify-content: space-between; padding: 14px 20px; border-radius: 22px; background: var(--antiestatica); }
+.su-queda b { font-size: 28px; font-weight: 600; }
+.su-faltan { list-style: none; }
+.su-faltan li { display: flex; align-items: center; gap: 14px; min-height: 70px; border-bottom: 1px solid var(--linea); font-size: 18px; font-weight: 600; }
+.su-faltan li:last-child { border-bottom: 0; }
+.su-faltan span:nth-child(2) { flex: 1; line-height: 1.25; }
+.su-faltan small { display: block; font-size: 16px; font-weight: 400; color: var(--tinta-suave); }
