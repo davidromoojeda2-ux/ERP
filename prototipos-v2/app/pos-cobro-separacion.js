@@ -2,7 +2,7 @@
 {
   const EL_DIA = '2027-03-08';
   const prod = (id) => PRODUCTOS.find((p) => p.id === id);
-  // f = día en que separó; hasta = último día para recoger; medio = por dónde entró el adelanto; favor = lo que aceptó: si no la recoge, el adelanto le queda a favor; aqui = serie de uno igual que hay en esta tienda
+  // f = día en que separó; hasta = último día para recoger; medio = por dónde entró el adelanto; favor = lo que aceptó: si no la recoge, el adelanto le queda a favor; aqui = serie de uno igual que hay en esta tienda; otra = tienda con uno igual cuando se cancela el traslado
   const sep = (cod, cli, doc, tel, id, serie, f, hasta, medio, vend, mas = {}) => { const p = prod(id), v = p.v[mas.v || 0]; return { cod: `SEP-2027-000${cod}`, cli, doc, tel, p, var: v, serie, f, hasta, medio, vend, pre: v.pub, ade: Math.round(v.pub * 20 / 100), ...mas }; };
   const SEPS = [
     sep(118, 'Rosa Medina', '72841903', '987 120 455', 'ip15', '356938 07 423488 2', '2027-03-07', '2027-03-10', 'qr', 'Diego Ramos'),
@@ -16,6 +16,8 @@
     sep(115, 'Teresa Campos', '45530127', '974 806 231', 'ip15', '356938 07 425120 9', '2027-03-06', '2027-03-09', 'qr', 'Renzo Paz', { no: 'tienda', aqui: '356938 07 423502 0' }),
     sep(121, 'Nadia Flores', '48215570', '932 478 651', 'ip15', '356938 07 425044 1', '2027-03-08', '2027-03-11', 'qr', 'Andrea Quispe', { v: 2, no: 'confirmar' }),
     sep(101, 'Gloria Paz', '40233719', '922 615 840', 'go4', 'GG0817-CK0044198', '2027-03-03', '2027-03-06', 'qr', 'Lucía Vargas', { no: 'entregada' }),
+    sep(110, 'Raúl Pinto', '44817203', '961 340 572', 'ip15', '356938 07 425188 6', '2027-03-06', '2027-03-09', 'qr', 'Diego Ramos', { no: 'cancelado', otra: 'San Isidro', favor: true }),
+    sep(111, 'Inés Tello', '46730915', '928 517 064', 'mba', 'C02XK3ANQ9T2', '2027-03-06', '2027-03-09', 'tra', 'Andrea Quispe', { no: 'cancelado' }),
   ];
   const ROSA = { sel: 0 }, COBRA = { sel: 0, paso: 'cobrar' }, JUSTO = [['efe', 287920, 287920]], NO = { paso: 'listo', fin: 'cancelada' };
   const VISTAS = {
@@ -59,6 +61,9 @@
     'otra-tienda-hay': { sel: 8, titulo: 'Está en otra tienda y aquí hay uno igual' },
     'entregar-igual': { sel: 8, aqui: true, titulo: 'Entregar uno de aquí' },
     'traslado': { sel: 7, pedido: true, titulo: 'Traslado pedido' },
+    'traslado-cancelado': { sel: 11, titulo: 'Se canceló el traslado, el cliente elige' },
+    'traslado-otra-vez': { sel: 11, pedido: true, titulo: 'Se pidió otro igual' },
+    'traslado-sin-otro': { sel: 12, titulo: 'Se canceló y no hay otro igual' },
     'por-confirmar': { sel: 9, titulo: 'Falta confirmar el adelanto' },
     'ya-entregada': { sel: 10, titulo: 'Ya se entregó' },
     'sin-internet': { ...ROSA, sinRed: true, titulo: 'Sin internet' },
@@ -76,6 +81,9 @@
   // ---------- Cuentas ----------
   const extras = () => E.extra.map(prod), suma = () => extras().reduce((s, p) => s + p.v[0].pub, 0), masJunto = () => E.junto ? suma() : 0;
   const cerro = () => X().no && !E.aqui ? X().no : '';               // por qué no se puede cobrar
+  const aFavor = (x) => x.favor && x.no !== 'cancelado';            // si la tienda no pudo entregarlo, se devuelve todo aunque aceptó saldo a favor (RN-36)
+  const devolverle = (x) => x.no === 'vencida' || (x.no === 'cancelado' && !x.otra);   // ya no hay equipo: solo queda su dinero
+  const desde = (x) => x.no === 'cancelado' ? x.otra : 'Miraflores';   // de dónde viene el equipo
   const todo = () => X().pre + masJunto(), saldo = () => todo() - X().ade, falta = () => saldo() - E.pagos.reduce((s, [, c]) => s + c, 0);
   const vuelto = () => E.pagos.reduce((s, [, c, dio]) => s + dio - c, 0);
   const corta = (iso) => `${iso.slice(8)}/${iso.slice(5, 7)}`, quedan = (x) => dia(x.hasta) - dia(EL_DIA);
@@ -111,13 +119,13 @@
   const A_DONDE = { qr: 'por Yape o Plin', tra: 'por transferencia' };
 
   // ---------- La lista ----------
-  const TABS = [['recoger', 'Por recoger', (x) => !x.no], ['tienda', 'En otra tienda', (x) => x.no === 'tienda'], ['confirmar', 'Por confirmar', (x) => x.no === 'confirmar'], ['vencida', 'Vencidas', (x) => x.no === 'vencida']];
-  const HACE = { recoger: ['Cobrar', 'cobra'], tienda: ['Ver opciones', 'ver'], confirmar: ['Revisar', 'ver'], vencida: ['Devolver', 'devuelve'], entregada: ['Ver', 'sec'] };
-  const enTab = (k) => E.vacio ? [] : SEPS.filter(TABS.find(([t]) => t === k)[2]).sort((a, b) => a.hasta.localeCompare(b.hasta));
+  const TABS = [['recoger', 'Por recoger', (x) => !x.no], ['tienda', 'En otra tienda', (x) => x.no === 'tienda' || x.no === 'cancelado'], ['confirmar', 'Por confirmar', (x) => x.no === 'confirmar'], ['vencida', 'Vencidas', (x) => x.no === 'vencida']];
+  const HACE = { recoger: ['Cobrar', 'cobra'], tienda: ['Ver opciones', 'ver'], cancelado: ['Ver opciones', 'ver'], confirmar: ['Revisar', 'ver'], vencida: ['Devolver', 'devuelve'], entregada: ['Ver', 'sec'] };
+  const enTab = (k) => E.vacio ? [] : SEPS.filter(TABS.find(([t]) => t === k)[2]).sort((a, b) => (b.no === 'cancelado') - (a.no === 'cancelado') || a.hasta.localeCompare(b.hasta));
   const halladas = () => { const q = limpio(E.q); return q ? SEPS.filter((x) => limpio(`${x.cod} ${x.doc} ${x.cli} ${x.tel}`).includes(q)) : enTab(E.tab); };
-  const cuando = (x) => x.no === 'vencida' ? `Venció el ${corta(x.hasta)}` : x.no === 'entregada' ? 'Entregada' : ['Vence hoy', 'Mañana'][quedan(x)] || corta(x.hasta);
-  const fila = (x) => { const [t, color] = HACE[x.no || 'recoger'];
-    return `<li data-sep="${SEPS.indexOf(x)}">${ico(x.p.cat)}<p><b>${x.cli}</b><small>${nbsp(x.tel)}</small></p><p>${nombreV(x.p, x.var)}<small>${x.no === 'tienda' ? 'En Miraflores' : `${x.p.serie === 'serie' ? 'Serie' : 'IMEI'} termina en ${limpio(x.serie).toUpperCase().slice(-4)}`}</small></p><p class="num"><b>${S(x.no === 'entregada' ? 0 : x.no === 'vencida' ? x.ade : x.pre - x.ade)}</b><small>${x.no === 'vencida' ? 'Por devolver' : `Dejó ${S(x.ade)}`}</small></p><p><span class="plazo${!x.no && !quedan(x) ? ' plazo--hoy' : ''}">${cuando(x)}</span></p><button class="btn btn--${color}" type="button" aria-label="${t}, ${x.cli}">${t}</button></li>`; };
+  const cuando = (x) => x.no === 'vencida' ? `Venció el ${corta(x.hasta)}` : x.no === 'entregada' ? 'Entregada' : devolverle(x) ? 'No hay otro' : ['Vence hoy', 'Mañana'][quedan(x)] || corta(x.hasta);
+  const fila = (x) => { const [t, color] = HACE[devolverle(x) ? 'vencida' : x.no || 'recoger'];
+    return `<li data-sep="${SEPS.indexOf(x)}">${ico(x.p.cat)}<p><b>${x.cli}</b><small>${nbsp(x.tel)}</small></p><p>${nombreV(x.p, x.var)}<small>${x.no === 'tienda' ? 'En Miraflores' : x.no === 'cancelado' ? 'Se canceló su traslado' : `${x.p.serie === 'serie' ? 'Serie' : 'IMEI'} termina en ${limpio(x.serie).toUpperCase().slice(-4)}`}</small></p><p class="num"><b>${S(x.no === 'entregada' ? 0 : devolverle(x) ? x.ade : x.pre - x.ade)}</b><small>${devolverle(x) ? 'Por devolver' : `Dejó ${S(x.ade)}`}</small></p><p><span class="plazo${!x.no && !quedan(x) ? ' plazo--hoy' : ''}">${cuando(x)}</span></p><button class="btn btn--${color}" type="button" aria-label="${t}, ${x.cli}">${t}</button></li>`; };
   const lista2 = () => { const xs = halladas();
     return `${E.q ? '' : `<div class="tabs" role="tablist" aria-label="Separaciones">${TABS.map(([k, t]) => `<button type="button" role="tab" aria-selected="${k === E.tab}" data-tab="${k}">${t}<b>${enTab(k).length}</b></button>`).join('')}</div>`}${xs.length ? `<div class="seps"><div class="seps__h" aria-hidden="true"><span></span><span>Cliente</span><span>Equipo</span><span class="num">${!E.q && E.tab === 'vencida' ? 'Dejó' : 'Falta pagar'}</span><span>${!E.q && E.tab === 'vencida' ? '' : 'Recoge hasta'}</span><span></span></div><ul>${xs.map(fila).join('')}</ul></div>`
       : E.q ? `<div class="vacio"><span class="bola bola--suave">${linea(ICONOS.buscar)}</span><h2>No tiene nada separado</h2><p class="baja">Prueba con su DNI, su celular o el código que le llegó por el chat.</p></div>`
@@ -129,9 +137,9 @@
     const pagado = !no && (k === 'entregada' || (!k && !falta())), viva = !k && !f && !pagado && E.paso !== 'devolver', resta = (c) => `${no || pagado ? '' : '−'}${cifra(c)}`;     // mientras falta pagar se va restando; al final se suma
     const papelito = !f ? x.cod : no ? `Nota de crédito ${papel(x)[0]}C01-00000033` : `${papel(x)} ${esEmpresa(x) ? 'F001-00002214' : 'B001-00013095'}`;
     const dato = (a, b, c = '') => `<div${c ? ` class="${c}"` : ''}><dt>${a}</dt><dd>${b}</dd></div>`;
-    const abajo = no ? [x.favor ? 'Le queda a favor' : 'Se le devolvió', x.ade] : k === 'confirmar' ? ['Por confirmar', x.ade] : k === 'entregada' ? ['Pagó en total', x.pre] : k === 'vencida' || E.paso === 'devolver' ? ['Dejó', x.ade] : pagado ? ['Pagó en total', todo()] : ['Falta pagar', k ? x.pre - x.ade : falta()];
+    const abajo = no ? [aFavor(x) ? 'Le queda a favor' : 'Se le devolvió', x.ade] : k === 'confirmar' ? ['Por confirmar', x.ade] : k === 'entregada' ? ['Pagó en total', x.pre] : (k && devolverle(x)) || E.paso === 'devolver' ? ['Dejó', x.ade] : pagado ? ['Pagó en total', todo()] : ['Falta pagar', k ? x.pre - x.ade : falta()];
     return `<section class="hoy" aria-label="Separación de ${x.cli}"><h2>${x.cli}</h2><p class="deq"><b>${papelito}</b><br>${esEmpresa(x) ? 'RUC' : 'DNI'} ${x.doc}<br>Celular ${nbsp(x.tel)}</p>
-      <ul class="llevas"><li>${ico(x.p.cat)}<span>${nombreV(x.p, x.var)}<small>${k === 'tienda' ? 'Está en Miraflores' : E.aqui && E.paso === 'equipo' ? 'Uno de esta tienda' : `${x.p.serie === 'serie' ? 'Serie' : 'IMEI'} termina en ${final(x)}`}</small></span><b>${no ? '' : cifra(x.pre)}</b></li>${E.junto && !no ? extras().map((p) => `<li>${ico(p.cat)}<span>${p.n}</span><b>${cifra(p.v[0].pub)}</b>${E.paso === 'cobrar' && !E.pagos.length ? `<button type="button" class="saca1" data-saca="${p.id}" aria-label="Quitar ${p.n}">${linea(ICONOS.cerrar)}</button>` : ''}</li>`).join('') : ''}</ul>
+      <ul class="llevas"><li>${ico(x.p.cat)}<span>${nombreV(x.p, x.var)}<small>${k === 'tienda' || (k && E.pedido) ? `Está en ${desde(x)}` : k === 'cancelado' ? 'Se dañó en Miraflores' : E.aqui && E.paso === 'equipo' ? 'Uno de esta tienda' : `${x.p.serie === 'serie' ? 'Serie' : 'IMEI'} termina en ${final(x)}`}</small></span><b>${no ? '' : cifra(x.pre)}</b></li>${E.junto && !no ? extras().map((p) => `<li>${ico(p.cat)}<span>${p.n}</span><b>${cifra(p.v[0].pub)}</b>${E.paso === 'cobrar' && !E.pagos.length ? `<button type="button" class="saca1" data-saca="${p.id}" aria-label="Quitar ${p.n}">${linea(ICONOS.cerrar)}</button>` : ''}</li>`).join('') : ''}</ul>
       <dl class="sumas">${dato(`Adelanto<small>${MEDIOS[x.medio][0]}, ${corta(x.f)}</small>`, resta(x.ade), 'ya')}${k === 'entregada' ? dato('Efectivo<small>05/03</small>', resta(x.pre - x.ade), 'ya') : no ? '' : E.pagos.map(([m, c]) => dato(MEDIOS[m][0], resta(c), 'ya')).join('')}</dl>
       ${!E.junto && E.extra.length && !no ? `<p class="vence">Después, en otra venta: ${lista(extras().map((p) => p.n))}</p>` : viva ? `<p class="vence${quedan(x) ? '' : ' vence--hoy'}">${quedan(x) ? `Recoge hasta el ${corta(x.hasta)}, 23:59` : 'Vence hoy a las 23:59'}</p>` : ''}<p class="pago1"><span>${abajo[0]}</span><b data-abajo>${S(abajo[1])}</b></p></section>`;
   }
@@ -140,9 +148,12 @@
   const wsp = (t, acc = 'enviar') => E.enviada ? `<span class="hecho" role="status">${conIco('listo', 'Enviado')}</span>` : boton(`${sello('wsp')}${t}`, acc, 'btn--wsp');
   const cerrada = () => { const x = X(), n = suyo(x), volver = boton('Volver', 'a-lista');
     const dejo = [medioDe(x.medio), `Dejó ${S(x.ade)}`, `${MEDIOS[x.medio][0]}, el ${corta(x.f)}`];
-    if (E.pedido) return `<h1>Traslado pedido a Miraflores</h1>${hechos([[redondo('enviar'), 'Llega mañana, 09/03', `Saldrá en «Por recoger» cuando lo reciban aquí`], [redondo('fecha'), `${n} lo recoge hasta el ${corta(conTraslado(x))}`, conTraslado(x) === x.hasta ? 'A las 23:59 se vence' : 'Un día más desde que llega'], [redondo('persona'), `Avísale a ${n}`, nbsp(x.tel), wsp('Avisar')]])}${acts('', sigue('Terminar', 'a-lista', 'pri'))}`;
+    if (E.pedido) return `<h1>Traslado pedido a ${desde(x)}</h1>${hechos([[redondo('enviar'), 'Llega mañana, 09/03', `Saldrá en «Por recoger» cuando lo reciban aquí`], [redondo('fecha'), `${n} lo recoge hasta el ${corta(conTraslado(x))}`, conTraslado(x) === x.hasta ? 'A las 23:59 se vence' : 'Un día más desde que llega'], [redondo('persona'), `Avísale a ${n}`, nbsp(x.tel), wsp('Avisar')]])}${acts('', sigue('Terminar', 'a-lista', 'pri'))}`;
     return { vencida: () => `<h1>Se venció el ${corta(x.hasta)}</h1>${hechos([[redondo('inventario'), 'El equipo volvió a la venta', 'Ya no está guardado'], dejo, [redondo('recibo'), 'Se le devuelve todo', 'Así lo aceptó al separar']])}${E.sinRed ? '<p class="baja solo1">Se devuelve cuando vuelva internet.</p>' : ''}${acts(volver, E.sinRed ? '' : sigue(`Devolver ${S(x.ade)}`, 'devuelve', 'devuelve'))}`,
       tienda: () => `<h1>Su equipo está en Miraflores</h1>${hechos([x.aqui ? [redondo('listo'), 'Aquí hay uno igual', 'Entrégale ese y el de Miraflores vuelve a la venta', boton('Entregar uno de aquí', 'de-aqui', 'btn--cobra')] : [redondo('enviar'), 'Traerlo a esta tienda', `Llega mañana. Lo recoge hasta el ${corta(conTraslado(x))}`, boton('Pedir traslado', 'trasladar', 'btn--ver')], [redondo('tienda'), 'Lo recoge en Miraflores', `Hasta el ${corta(x.hasta)}, 23:59`, wsp('Enviar dirección')]])}${acts(volver)}`,
+      // El traslado se canceló: el cliente elige otro igual, aquí o allá, o todo su adelanto (CU-23 9g)
+      cancelado: () => x.otra ? `<h1>El traslado se canceló</h1><p class="baja">Su equipo se dañó en Miraflores. Pregúntale a ${n} qué prefiere.</p>${hechos([[redondo('enviar'), 'Traer otro igual', `Llega mañana de ${x.otra}. Lo recoge hasta el ${corta(conTraslado(x))}`, boton('Pedir traslado', 'trasladar', 'btn--ver')], [redondo('tienda'), `Recogerlo en ${x.otra}`, `Hasta el ${corta(x.hasta)}, 23:59`, wsp('Enviar dirección')], [medioDe(x.medio), 'Recibir su adelanto', `Los ${S(x.ade)} completos, ${A_DONDE[x.medio]}`, boton('Devolver', 'devuelve', 'btn--devuelve')]])}${acts(volver)}`
+        : `<h1>El traslado se canceló</h1><p class="baja">Su equipo se dañó en Miraflores y no hay otro igual en ninguna tienda.</p>${hechos([[medioDe(x.medio), 'Se le devuelve todo', `${S(x.ade)}, ${A_DONDE[x.medio]}`], [redondo('persona'), `Avísale a ${n}`, nbsp(x.tel), wsp('Avisar')]])}${acts(volver, sigue(`Devolver ${S(x.ade)}`, 'devuelve', 'devuelve'))}`,
       confirmar: () => `<h1>Falta confirmar su adelanto</h1>${hechos([[medioDe(x.medio), `Dice que pagó ${S(x.ade)}`, 'Mandó la captura hoy a las 10:06'], [redondo('candado'), 'El equipo está guardado', 'Se cobra cuando alguien confirme el pago']])}${acts(volver, sigue('Revisar su pago', 'revisar', 'ver'))}`,
       entregada: () => `<h1>Ya se llevó su equipo</h1>${hechos([[redondo('listo'), 'Lo recogió el 05/03', `Lo atendió ${x.vend}`], [redondo('recibo'), 'Boleta B001-00013047', S(x.pre), boton('Imprimir', 'imprimir')], [redondo('garantias'), 'Garantía hasta el 05/09/2027', 'Seis meses']])}${acts(volver)}` }[x.no](); };
 
@@ -160,7 +171,7 @@
     vendedor: () => `<h1>${nombre(E.quien)}, pon tu PIN</h1><p class="baja">${hoyAtiende() && E.quien === X().vend ? `Atendió a ${suyo(X())}. Si fue otra persona, tócala.` : `Pon tu PIN si atendiste a ${suyo(X())} hoy.`}</p><div class="dosc"><div class="solo"><div class="quienes" role="radiogroup" aria-label="Quién atendió">${VENDEN.map((x) => `<button type="button" role="radio" aria-checked="${x.n === E.quien}" data-quien="${x.n}">${fotocheck(x.n)}</button>`).join('')}</div>${puntos(E.pin.length, E.fallos && !E.pin)}${pideMal()}</div>${teclado()}</div>${cobrado() ? '' : acts(boton('Volver al pago', 'sin-pagos'))}`,
     devolver: () => { const x = X(), m = viaDe(x); return `<h1>Devuelve ${S(x.ade)}</h1>${hechos([[medioDe(m), m === 'qr' ? `Envíalo por Yape o Plin al ${nbsp(x.tel)}` : 'Haz una transferencia', m === 'qr' ? 'Es el número con el que pagó' : x.medio === m ? 'A la cuenta desde donde pagó' : 'Pídele su número de cuenta', m === 'qr' ? boton('Usar transferencia', 'transferir') : ''], !x.no && [redondo('inventario'), 'Quítale el nombre a la caja', 'El equipo vuelve a la venta']])}${acts('', sigue('Ya lo envié', 'devuelto', 'devuelve'))}`; },
     listo: () => { const x = X(), v = vuelto(), doc = papel(x), luego = !E.junto && E.extra.length;
-      if (E.fin === 'cancelada') return `<h1>${x.no ? 'Adelanto devuelto' : 'Separación cancelada'}</h1>${hechos([[x.favor ? redondo('recibo') : medioDe(viaDe(x)), x.favor ? `Le quedan ${S(x.ade)} a favor` : `Le enviaste ${S(x.ade)}`, x.favor ? `Con su ${esEmpresa(x) ? 'RUC' : 'DNI'}, en su próxima compra` : MEDIOS[viaDe(x)][0]], !x.no && [redondo('inventario'), x.favor ? 'Quítale el nombre a la caja' : 'El equipo ya está a la venta', x.favor ? 'El equipo vuelve a la venta' : ''], [redondo('recibo'), 'Nota de crédito', nbsp(x.tel), wsp('Enviar')]])}${acts(boton('Imprimir', 'imprimir'), sigue('Terminar', 'a-lista', 'pri'))}`;
+      if (E.fin === 'cancelada') return `<h1>${x.no ? 'Adelanto devuelto' : 'Separación cancelada'}</h1>${hechos([[aFavor(x) ? redondo('recibo') : medioDe(viaDe(x)), aFavor(x) ? `Le quedan ${S(x.ade)} a favor` : `Le enviaste ${S(x.ade)}`, aFavor(x) ? `Con su ${esEmpresa(x) ? 'RUC' : 'DNI'}, en su próxima compra` : MEDIOS[viaDe(x)][0]], !x.no && [redondo('inventario'), aFavor(x) ? 'Quítale el nombre a la caja' : 'El equipo ya está a la venta', aFavor(x) ? 'El equipo vuelve a la venta' : ''], [redondo('recibo'), 'Nota de crédito', nbsp(x.tel), wsp('Enviar')]])}${acts(boton('Imprimir', 'imprimir'), sigue('Terminar', 'a-lista', 'pri'))}`;
       return `<div class="entregado">${v ? dibujoVuelto() : dibujoBolsa()}${v ? `<h1>Entrega el equipo y su vuelto</h1><p class="entrega"><b data-vuelto>${S(v)}</b></p>` : `<h1>Entrega ${E.junto && E.extra.length ? 'los productos' : 'el equipo'}</h1>`}</div>${hechos([[redondo('garantias'), `Garantía hasta el ${garantia(x.p)}`, serieDe(x)], E.sinRed ? [redondo('sinRed'), `La ${doc.toLowerCase()} se enviará sola`, 'Cuando vuelva internet'] : [redondo('recibo'), `${doc} por WhatsApp`, nbsp(x.tel), wsp('Enviar')], luego && [ico(extras()[0].cat), `Falta cobrar ${lista(extras().map((p) => p.n))}`, `${S(suma())}, en otra venta`]])}${acts(boton('Imprimir', 'imprimir'), luego ? sigue('Cobrar lo demás', 'vender') : sigue('Terminar', 'a-lista', 'pri'))}`; },
   };
 
@@ -169,7 +180,7 @@
   const DIALOGOS = {
     agregar: () => ventana('Agregar otro producto', `<div class="cual" role="group" aria-label="Cómo se cobra">${[[true, 'En este cobro', 'Una sola boleta'], [false, 'En otra venta', 'Otra boleta, después']].map(([k, t, b]) => `<button type="button" data-modo="${k}" aria-pressed="${E.modo === k}"><span>${t}<small>${b}</small></span></button>`).join('')}</div>
       <ul class="mases" data-campo="extra" aria-describedby="falta-extra">${['magsafe', 'mica', 'cable', 'x33', 'nano'].map((id) => { const p = prod(id), on = E.marca.includes(id), q = p.v[0].st[0]; return `<li><button type="button" data-mas="${id}" aria-pressed="${on}"><i class="marca">${on ? linea(ICONOS.listo) : ''}</i>${ico(p.cat)}<span>${p.n}<small>${q === 1 ? 'Queda 1' : `Quedan ${q}`}</small></span><b>${S(p.v[0].pub)}</b></button></li>`; }).join('')}</ul>${aviso('extra')}`, boton('Cancelar', 'cerrar-dlg') + boton(conIco('escanear', 'Escanear'), 'lee-mas') + boton('Agregar', 'agregado', 'btn--ver sigue'), ' dialog--mas'),
-    pin: () => { const x = X(), f = firma(); return ventana(`${nombre(f.n)}, pon tu PIN`, `<p>${x.favor ? `Para cancelar la separación de ${suyo(x)} y dejarle ${S(x.ade)} a favor. Así lo aceptó al separar.` : `Para ${x.no ? '' : 'cancelar la separación y '}devolver ${S(x.ade)} a ${suyo(x)} ${A_DONDE[x.medio]}. Así lo aceptó al separar.`}</p><div class="dosc"><div class="solo">${fotocheck(f.n, `Hasta ${S(limDe(f) * 100)}`, 'foto--xl')}${puntos(E.pin.length, E.fallos && !E.pin)}${pideMal()}</div>${teclado()}</div>`, boton('Volver', 'cerrar-dlg') + boton(conIco('escanear', 'Escanear fotocheck'), 'firmado'), ' dialog--ancha'); },
+    pin: () => { const x = X(), f = firma(); return ventana(`${nombre(f.n)}, pon tu PIN`, `<p>${aFavor(x) ? `Para cancelar la separación de ${suyo(x)} y dejarle ${S(x.ade)} a favor. Así lo aceptó al separar.` : `Para ${x.no && x.no !== 'cancelado' ? '' : 'cancelar la separación y '}devolver ${S(x.ade)} a ${suyo(x)} ${A_DONDE[x.medio]}. ${x.no === 'cancelado' ? 'Se devuelve todo porque la tienda no pudo entregarlo.' : 'Así lo aceptó al separar.'}`}</p><div class="dosc"><div class="solo">${fotocheck(f.n, `Hasta ${S(limDe(f) * 100)}`, 'foto--xl')}${puntos(E.pin.length, E.fallos && !E.pin)}${pideMal()}</div>${teclado()}</div>`, boton('Volver', 'cerrar-dlg') + boton(conIco('escanear', 'Escanear fotocheck'), 'firmado'), ' dialog--ancha'); },
   };
 
   function pintar(enfocar) {
@@ -197,7 +208,7 @@
     agregado: () => { if (completo()) irA(E.paso, { extra: [...E.marca], junto: E.modo }); },
     enviar: () => { E.enviada = true; pintar('.sigue'); },
     'de-aqui': () => irA('equipo', { aqui: true, enviada: false }), trasladar: () => irA('equipo', { pedido: true, enviada: false }),
-    devuelve: () => abre('pin'), firmado: () => irA(X().favor ? 'listo' : 'devolver', { fin: X().favor ? 'cancelada' : '', extra: [] }), transferir: () => irA('devolver', { via: 'tra' }), devuelto: () => irA('listo', { fin: 'cancelada' }),
+    devuelve: () => abre('pin'), firmado: () => irA(aFavor(X()) ? 'listo' : 'devolver', { fin: aFavor(X()) ? 'cancelada' : '', extra: [] }), transferir: () => irA('devolver', { via: 'tra' }), devuelto: () => irA('listo', { fin: 'cancelada' }),
     'cerrar-dlg': () => abre(''),
   };
   function tecla(t) {
