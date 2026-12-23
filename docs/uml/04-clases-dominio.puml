@@ -74,11 +74,18 @@ package pricing {
 }
 
 package inventory {
-  class Warehouse {
-    code: String
-    type: WarehouseType
+  class Warehouse <<AggregateRoot>> {
+    name: String
+    kind: WarehouseKind
     branchId: BranchId
+    inactiveSince: LocalDate?
+    +deactivate()
+    +reactivate()
   }
+  note bottom of Warehouse
+    Se deja de usar solo vacío y nunca
+    el último de tienda (RF-INV-01)
+  end note
   class InventoryUnit <<AggregateRoot>> {
     id: UnitId
     serial: String
@@ -280,6 +287,23 @@ package service {
 }
 
 package identity {
+  class Branch <<AggregateRoot>> {
+    id: BranchId
+    name: String
+    address: String?
+    phone: String?
+    openingHours: OpeningHours?
+    status: BranchStatus
+    closedAt: Instant?
+    closedReason: String?
+    version: long
+    close(reason)
+    reopen()
+  }
+  note bottom of Branch
+    Se cierra solo sin nada pendiente y
+    si queda otra abierta (RF-INV-01)
+  end note
   class SellerVerification {
     id: UUID
     userId: UserId
@@ -475,6 +499,8 @@ Claim "1" --> "1" ServiceOrder
 ServiceOrder "*" --> "0..1" InventoryUnit
 ServiceOrder "1" *-- "0..*" PartUsage
 UserAccount "1" *-- "0..*" UserProfile : por sucursal
+UserProfile ..> Branch : branchId
+Warehouse ..> Branch : branchId
 UserProfile "*" --> "1" Profile
 Profile "*" --> "*" Permission
 Profile "1" *-- "0..*" ProfileLimit
