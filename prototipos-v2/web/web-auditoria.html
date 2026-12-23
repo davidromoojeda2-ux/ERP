@@ -15,9 +15,10 @@
   Auditoría en el ERP web (RF-SEC-10, RNF-10, Sprint 3). Formas suaves (base.css, docs/04). Una pantalla de 1440 × 900 con ?vista=<nombre>.
   Solo se mira: nadie puede corregir ni borrar lo que aparece aquí, tampoco el Administrador. La abre quien tiene el permiso de Auditoría.
   La lista dice qué pasó, quién fue y a qué hora; la ficha, qué cambió, por qué y desde qué equipo. Desde la ficha se sigue a la persona o la historia de la venta, el producto o el usuario.
+  Se filtra por persona, qué hizo, tienda y equipo; cada menú dice cuántos registros hay de cada uno con los demás filtros puestos.
   Lo que no se permitió también queda. Los montos de sueldos no se muestran: solo los ve quien tiene permiso en Personal. Nunca aparece un PIN ni una contraseña.
-  Cada noche el sistema revisa que no falte ni haya cambiado ningún registro. Si algo no cuadra, lo dice arriba, en rojo.
-  Descargar baja lo que se está viendo, y esa descarga también queda anotada.
+  Cada noche el sistema revisa que no falte ni haya cambiado ningún registro: abajo dice cuándo fue la última vez. Si algo cambió, el aviso rojo dice cuál, qué decía y qué dice ahora.
+  Descargar baja lo que se está viendo, en Excel o PDF, muestra las últimas descargas y deja anotada la nueva.
 -->
 <script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
 </head>
@@ -29,6 +30,7 @@
 <script src="../compartido/catalogo-dibujos.js"></script>
 <script src="../compartido/base.js"></script>
 <script src="../compartido/taller.js"></script>
+<script src="../app/pos-dibujos.js"></script>
 <script src="auditoria.js"></script>
 </body>
 </html>
