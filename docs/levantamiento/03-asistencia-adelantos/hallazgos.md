@@ -20,6 +20,7 @@
 | H-16 | Conversación (sesión lateral), persona responsable del proyecto, 2026-12-23 | «Descartando los ultimos cambios, como se plantea el sistema de asistencia?» Ante el resumen sin la IP, la designación ni el huellero: «Esta bien hasta este punto.» Ante la pregunta de si aprobaba el diseño así: «Ok, entonces pasale estos ajustes» | Regla | `diseno.md` | Nuevo; visto bueno al resumen. Aprobación del documento en H-17 |
 | H-17 | Conversación, persona responsable del proyecto, 2026-12-23 | «Apruebo el diseño» | Regla | `diseno.md` completo | Nuevo; aceptado |
 | H-18 | Conversación, persona responsable del proyecto, 2026-12-23 | «Acepto el ADR-027» | Regla | ADR-027; `docs/02` §2.1 y §2.4 | Nuevo; aceptado |
+| H-19 | Conversación, persona responsable del proyecto, 2026-12-23 | «Aprobar», ante el prototipo para marcar y sus cuatro reglas nuevas: preguntar antes de una salida si falta más de una hora, decir a la persona sus minutos de retraso o de más, recordarle la salida que faltó ayer y dejar de marcar pasadas 72 h sin internet | Regla | `diseno.md` §4.3; `pos-marcar.html` y `app-marcar.html` | Nuevo; aceptado |
 
 Los hallazgos H-05 a H-10 salen de resúmenes, notas y copias publicadas por terceros, no del portal oficial de cada norma. El contador los confirma antes de usarlos.
 

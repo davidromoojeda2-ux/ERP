@@ -4,7 +4,7 @@
 |---|---|
 | Estado | **Aprobado** por la persona responsable del proyecto el 2026-12-23 (H-17). Siguen abiertas las preguntas de §10 y lo marcado (contador) o (negocio) |
 | Fecha | 2026-12-23 |
-| Origen | [hallazgos.md](hallazgos.md), H-01 a H-18 |
+| Origen | [hallazgos.md](hallazgos.md), H-01 a H-19 |
 | Plan de trabajo | [plan-de-trabajo.md](plan-de-trabajo.md) |
 | Relacionados | RF-REM-01, 08 a 10; RN-16, 18 y 19; CU-15 y CU-16; ADR-005, 011, 012 y 014; `docs/02` §4.4 y §6 |
 
@@ -85,9 +85,12 @@ Hoy RR. HH. escribe a mano las faltas, tardanzas, horas extra y adelantos en la 
 
 ### 4.3 Reglas de las marcas
 - La primera marca del día es la entrada y la última, la salida. Solo se piden esas dos; el refrigerio sale del horario **(propuesta)**.
+- **Antes de marcar una salida, se pregunta si falta más de una hora para ella** (H-19): «¿ya te vas?». Con «Todavía no» no se guarda nada. Evita que alguien marque su salida al ir a almorzar.
+- **Lo que ve cada persona después de su PIN** (H-19): su hora marcada y una frase, la que más le sirva: minutos después de su hora, si pasó la tolerancia; minutos de más, si llegan al mínimo de horas extra, y quién los revisa; o que ayer faltó su salida y a quién decirle la hora. La lista de fotos está a la vista de todos: solo dice «Ya entró» o «Ya salió», sin horas.
 - Dos marcas de la misma persona en menos de 2 minutos cuentan como una; se guardan ambas **(propuesta)**.
 - Un solo lado del día (entrada o salida) deja el día **incompleto**: no descuenta hasta que alguien lo resuelva.
 - **Un solo camino, con o sin internet:** el dispositivo maestro comprueba el PIN, firma la marca y la envía por `/sync/operations`, que ya acepta la firma del dispositivo sin sesión de usuario. Así no cambia el ADR-004.
+- **Pasadas 72 h sin internet, el dispositivo maestro deja de marcar** (H-19). Lo ya marcado queda guardado y se envía al volver internet; mientras tanto, el supervisor registra las horas como corrección.
 - Vale la hora del dispositivo maestro, ajustada con el desfase del lote (`docs/02` §4.4). Si el desfase pasa de 5 minutos, el día queda por revisar.
 - Todo colaborador con horario necesita usuario y PIN, venda o no. Quien no debe marcar se registra como «No marca asistencia», con su motivo.
 - **PIN fallidos al marcar:** tienen su propio contador, con los límites del ADR-012 (5 seguidos en un dispositivo maestro, 8 en 24 h en todos), y solo bloquean marcar. Como la pantalla está abierta a cualquiera, si contaran para las ventas alguien podría dejar a un vendedor sin vender. Con el bloqueo, el supervisor registra una corrección **(propuesta, la revisa `security-reviewer`)**.
@@ -294,7 +297,7 @@ Tablas previstas, a detallar en `data-model.md`:
 ## 8. Pantallas
 | Dónde | Qué |
 |---|---|
-| Dispositivo maestro, «Marcar» | Se abre desde la pantalla de bloqueo. Muestra «Entrada, 8:58» y se cierra sola |
+| Dispositivo maestro, «Marcar» | Se abre desde la pantalla de bloqueo. Muestra «Entrada, 8:58» y se cierra sola. Prototipo aprobado el 2026-12-23: `pos-marcar.html` y `app-marcar.html` |
 | App, «Mi asistencia» | Mis días del mes, correcciones, permisos y tiempo perdonado |
 | Web, Personal › Asistencia | Hoy: quién llegó y qué falta resolver. También horarios, permisos, horas extra, ajustes de tiempo e importar |
 | Web, Personal › Adelantos | Lista, saldo y cuotas |

@@ -4,7 +4,7 @@
   const h = (t) => { const [a, b] = t.split(':').map(Number); return a * 60 + b; };
   const hora = (m) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
   const TOLERA = 5, REPETIDA = 2, MAS = 15;               // minutos: tolerancia, marca repetida y tiempo de más (diseno.md §4.3 y §5)
-  const ANTES = 60;                                       // propuesta: si falta más de una hora para su salida, se pregunta antes de marcarla
+  const ANTES = 60;                                       // si falta más de una hora para su salida, se pregunta antes de marcarla
   // Horario de hoy: entra, sale y refrigerio. donde = no le toca aquí
   const HOY = {
     aquispe: { va: ['9:00', '18:00'], ref: 60 }, dramos: { va: ['9:00', '18:00'], ref: 60 }, lvargas: { va: ['13:00', '22:00'], ref: 60 },
