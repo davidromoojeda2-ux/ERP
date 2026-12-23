@@ -4,12 +4,12 @@
 |---|---|
 | Estado | **Por aprobar** por la persona responsable del proyecto |
 | Fecha | 2026-12-23 |
-| Origen | [hallazgos.md](hallazgos.md), H-01 a H-14 |
+| Origen | [hallazgos.md](hallazgos.md), H-01 a H-16 |
 | Relacionados | RF-REM-01, 08 a 10; RN-16, 18 y 19; CU-15 y CU-16; ADR-005, 011, 012 y 014; `docs/02` §4.4 y §6 |
 
 Los identificadores nuevos (RF-ASI, RF-REM-15 a 19) son provisionales hasta pasar a `docs/01`. Lo marcado **(propuesta)** lo decidió este diseño y se puede cambiar. Lo marcado **(contador)** o **(negocio)** espera su respuesta.
 
-**Dispositivo maestro:** equipo compartido de la tienda, tablet o celular, registrado en el ERP y sin persona asignada (H-12). No es el «maestro de sucursal» que descartó el ADR-005: no coordina a los demás equipos. El término entra al glosario de `docs/01` junto con los requisitos.
+**Dispositivo maestro:** equipo compartido de la tienda, tablet o celular, registrado en el ERP y sin persona asignada (H-12). No hay que designarlo aparte: lo es todo equipo registrado que no está asignado a una persona, como el teléfono del vendedor del ADR-012. No es el «maestro de sucursal» que descartó el ADR-005: no coordina a los demás equipos. El término entra al glosario de `docs/01` junto con los requisitos.
 
 ## 1. Para qué
 Hoy RR. HH. escribe a mano las faltas, tardanzas, horas extra y adelantos en la liquidación. Con este cambio el sistema los calcula solo, y cada monto se puede explicar hasta la marca o el adelanto que lo originó.
@@ -40,6 +40,7 @@ Hoy RR. HH. escribe a mano las faltas, tardanzas, horas extra y adelantos en la 
 | Dispositivo maestro con fotocheck y PIN | **Base**, siempre disponible |
 | Periféricos | **Opcionales**, por tienda (H-04, §4) |
 | Teléfono propio con ubicación | Descartada: rastrea a la persona y se puede falsear |
+| Huellero del propio dispositivo maestro | Descartada (H-15): Android solo confirma que coincide una huella guardada en el equipo, no de quién es |
 
 ## 3. Requisitos propuestos
 | ID | Requisito | Prio | Sprint |
@@ -112,20 +113,6 @@ Hoy RR. HH. escribe a mano las faltas, tardanzas, horas extra y adelantos en la 
 Nadie resuelve ni ajusta sus propios días, ni aprueba su propio adelanto: los días de RR. HH. los resuelve y ajusta el Gerente, y el adelanto del Gerente lo aprueba el Administrador.
 
 El supervisor ve minutos y días, no soles (RNF-20). La única excepción es que el Administrador le encienda `attendance_pay:adjust`. Ese permiso, los de adelantos y el de reglas de pago son sensibles y piden el código del celular; los demás de asistencia no, porque no muestran montos **(propuesta, la revisa `security-reviewer`)**.
-
-### 4.5 Ideas por confirmar
-Las planteó la persona responsable del proyecto; el detalle es **(propuesta)** y aún no lo confirma. No cuentan como requisitos. Si las acepta, serán RF-ASI-12 y RF-ASI-13, en el Sprint 16.
-
-**Designar el dispositivo maestro al registrarlo (H-13)**
-- Al registrar un equipo, el Administrador elige la tienda, el uso (maestro o asignado a una persona) y, si es maestro, si sirve para marcar.
-- Se puede cambiar después. Queda en la auditoría quién lo hizo y cuándo.
-- RF-ASI-02 ya obliga a distinguir un maestro de un equipo asignado; esta idea define dónde se indica.
-
-**Guardar la IP de cada marca (H-14)**
-- El servidor guarda la IP con la que llegó la marca y si se hizo sin internet.
-- Si la tienda tiene su IP registrada y la marca llega desde otra, el día queda por revisar. Nunca se rechaza la marca.
-- Si la tienda no tiene IP registrada, la IP solo se guarda.
-- **No lo cubre todo:** una marca hecha fuera y sin internet llega con la IP de la tienda cuando el equipo vuelve. Y si el proveedor cambia la IP, habrá avisos falsos hasta actualizarla.
 
 ## 5. Cálculo
 ### 5.1 Días del mes: 30 o días reales
@@ -282,6 +269,7 @@ Tablas previstas, a detallar en `data-model.md`:
 | Riesgo | Cómo se reduce |
 |---|---|
 | Marcar por otro con su PIN | Fotocheck, PIN personal, aviso de venta sin entrada y revisión del supervisor |
+| Alguien se lleva el dispositivo maestro y marca desde fuera; el sistema no avisa | Dejarlo fijo en la tienda. Si se pierde, se anula (`docs/02` §3.1) y el supervisor registra las marcas que falten como corrección |
 | Reglas legales mal entendidas | Todo es parámetro; el contador valida antes de construir el cálculo |
 | Llega un reloj con formato desconocido | Un adaptador por formato; el primero se hace con un archivo real |
 | El PIN se prueba en una pantalla abierta | Contador propio con límite; lo revisa `security-reviewer` antes de construir |
@@ -327,8 +315,6 @@ Si el Sprint 17 no alcanza, las tarjetas y la importación del reloj pasan al si
 | ¿Los horarios rotan cada semana o hay turnos partidos? | RR. HH. | Modelo del horario |
 | ¿Qué datos exactos debe tener el registro de asistencia? | Contador | RF-ASI-10 |
 | ¿Hay ya un reloj o lector? ¿De qué marca? | RR. HH. | Orden y adaptador de §4 |
-| ¿Se designa el dispositivo maestro al registrarlo y se guarda la IP de cada marca? | Persona responsable del proyecto | §4.5 |
-| Si se guarda la IP: ¿cada tienda tiene una IP fija? | Negocio | §4.5 |
 | ¿Dónde marca la oficina central? | RR. HH. | Si hace falta otro dispositivo maestro |
 | ¿El ajuste en soles también lleva un tope? Hoy no tiene; gerencia lo ve al aprobar | Negocio | §5.5 y los límites del perfil |
 | ¿Tolerancia de 5 minutos y tope de 50 % para cuotas? | Negocio | Valores iniciales |
