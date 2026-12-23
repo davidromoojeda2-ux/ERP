@@ -1,0 +1,56 @@
+/* Solo de app-comisiones.html. Va después de base.css. */
+.app { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.titulo { display: flex; align-items: center; justify-content: space-between; padding: 14px 22px 12px; }
+.titulo h1 { font-size: 32px; white-space: nowrap; }
+.titulo .sel { width: 122px; flex: none; }
+.titulo .sel select { min-height: 48px; border-color: transparent; border-radius: var(--r-pildora); background-color: var(--grafito-suave); font-size: 17px; font-weight: 600; }
+.cuerpo { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0 22px 12px; overflow: hidden auto; }
+.cuerpo > * { flex: none; }
+.cuerpo > .vacio { flex: 1; }
+.cara svg { display: block; width: 100%; height: 100%; }
+
+/* Lo ganado; el aro es cuánto lleva de su meta */
+.gano { --c: var(--cobalto); display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; padding: 20px; border-radius: var(--r-caja); background: var(--cobalto-suave); }
+.gano--si { --c: var(--placa-verde); background: var(--placa-verde-suave); }
+.gano--no { --c: var(--tinta); background: var(--antiestatica); }
+.gano p { font-size: 18px; line-height: 1.3; }
+.gano div b { display: block; font-size: 46px; font-weight: 600; line-height: 1.1; letter-spacing: -.01em; }
+.aro { width: 104px; height: 104px; padding: 8px; border-radius: 50%; background: conic-gradient(var(--c) calc(var(--p) * 360deg), var(--papel) 0); }
+.aro .cara { display: block; width: 88px; height: 88px; overflow: hidden; border-radius: 50%; border: 4px solid var(--papel); }
+.gano .meta { grid-column: 1 / -1; font-size: 17px; }
+.meta b { display: block; font-size: 21px; font-weight: 600; color: var(--c); }
+
+.toast { display: flex; gap: 12px; align-items: center; min-height: 50px; padding: 8px 4px 0; color: var(--placa-verde); font-size: 18px; line-height: 1.25; }
+.toast--red { margin-bottom: 12px; padding: 12px 18px; border-radius: 20px; background: var(--grafito-suave); color: var(--grafito); font-size: 17px; }
+.toast svg { width: 28px; height: 28px; flex: none; }
+.toast b { font-weight: 600; }
+.filtros { display: flex; gap: 6px; padding-top: 8px; }
+.filtro { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 48px; padding: 0 8px; border: 1.5px solid var(--borde); border-radius: var(--r-pildora); background: var(--papel); font-size: 15px; white-space: nowrap; }
+.filtro b { font-weight: 600; }
+.filtro[aria-pressed="true"] { border-color: var(--grafito); background: var(--grafito); color: var(--papel); }
+
+/* Sus ventas, por día; la abierta muestra de dónde sale lo que gana */
+.cuerpo h2 { padding: 18px 0 4px; font-size: 19px; font-weight: 600; }
+.mv { width: 100%; min-height: 66px; display: flex; align-items: center; gap: 12px; padding: 6px 0; border: 0; background: none; text-align: left; cursor: pointer; }
+.una + .una:not(.una--si) .mv { border-top: 1px solid var(--linea); }
+.una--si + .una .mv { border-top-color: transparent !important; }
+.mv > span:nth-child(2) { flex: 1; min-width: 0; }
+.mv .mv__name { display: block; font-size: 17px; font-weight: 600; line-height: 1.2; }
+.mv small { display: block; font-size: 16px; color: var(--tinta-suave); }
+.mv .mv__amt { flex: none; font-size: 18px; font-weight: 600; white-space: nowrap; }
+.mv--dev .mv__amt { color: var(--falla); }
+.mv--espera .mv__amt, .mv--credito .mv__amt { font-weight: 500; color: var(--tinta-suave); }
+.mv .ico { width: 46px; height: 46px; flex: none; border-radius: 15px; }
+.mv .ico svg { width: 28px; height: 28px; }
+.ico--taller { display: flex; align-items: center; justify-content: center; background: var(--grafito); color: var(--papel); }
+.una--si { margin: 4px -14px; padding: 4px 14px 14px; border-radius: 24px; background: var(--antiestatica); }
+.abierta { display: flex; flex-direction: column; gap: 10px; padding-top: 4px; font-size: 17px; line-height: 1.35; }
+.lin { list-style: none; }
+.lin li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 14px; min-height: 58px; padding: 8px 0; border-top: 1px solid var(--borde); }
+.lin b { display: block; font-size: 17px; font-weight: 600; line-height: 1.25; }
+.lin small { display: block; font-size: 16px; line-height: 1.3; color: var(--tinta-suave); }
+.lin em { font-style: normal; font-weight: 600; white-space: nowrap; }
+.parte { display: flex; align-items: center; gap: 12px; }
+.parte .cara { width: 46px; height: 46px; flex: none; overflow: hidden; border-radius: 50%; }
+.doc { font-size: 16px; color: var(--tinta-suave); }
