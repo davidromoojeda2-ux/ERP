@@ -48,3 +48,14 @@ function kardexDe(x, t = '') {
   const xs = []; for (const m of mueve) { if (queda < 0 || queda - m.c < 0) break; xs.push({ ...m, queda }); queda -= m.c; }
   return xs;
 }
+
+// ---------- El día y el mes desde el teléfono: ayer a esta hora, quién vendió, cómo pagaron y cuánto falta por día ----------
+const AYER_R = '2027-07-19', delDia = (t, f, h = '24') => enTienda(HECHAS, t).filter((v) => v.f === f && v.h <= h);
+// Cada vendedor cuenta su parte cuando la venta se hizo entre dos
+const vendieron = (xs) => VENDEDORES.map((q) => { const ys = xs.filter((v) => v.con.some(([k]) => k === q.id)); return { q, v: ys.reduce((s, v) => s + Math.round(ventaDe(v) * v.con.find(([k]) => k === q.id)[1] / 100), 0), n: cuantasDe(ys) }; }).filter((x) => x.n).sort((a, b) => b.v - a.v);
+// Lo que entró es lo que pagó el cliente, con IGV; el medio es el mismo que ve Finanzas. Lo que se vendió al crédito todavía no entra
+const MEDIO_R = ['tarjeta', 'tarjeta', 'yape', 'efectivo', 'tarjeta', 'yape'], conIgvR = (v) => signoDe(v) * v.lin.reduce((s, x) => s + (x.pub ? Math.round(x.pub * x.cant * (100 - x.desc) / 100) : Math.round(x.base * 1.18)), 0);
+const pagaron = (xs) => ['tarjeta', 'yape', 'efectivo'].map((k) => { const ys = xs.filter((v) => v.est !== 'credito' && MEDIO_R[v.id % 6] === k); return { k, v: ys.reduce((s, v) => s + conIgvR(v), 0), n: ys.length }; }).filter((x) => x.n).sort((a, b) => b.v - a.v);
+// Desde mañana hasta fin de mes: lo que hay que vender cada día para llegar a la meta, y lo que se vende ahora (últimos 28 días)
+const porDia = (t = '', meta = METAS_R(t)) => { const p = proyeccion(t); return { hace: Math.max(0, Math.ceil((meta - p.va) / (diasMesR - 20))), va: Math.round(vendidoDe(enTienda(HECHAS, t).filter((v) => dia(v.f) >= dia(DIA_R) - 28 && dia(v.f) < dia(DIA_R))) / 28) }; };
+const diasMesR = 31, costoDe = (xs) => xs.reduce((s, x) => s + x.costo * x.pedir, 0), parado = (t = '') => SKU.filter((x) => quieto(x) && cuantoHay(x, t)).map((x) => ({ x, hay: cuantoHay(x, t), vale: x.costo * cuantoHay(x, t) })).sort((a, b) => b.vale - a.vale);

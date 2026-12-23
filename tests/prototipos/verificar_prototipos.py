@@ -221,7 +221,7 @@ REPORTES_WEB = [
 PANTALLAS.update({f"web-reportes.html?vista={v}": (1440, 900) for v in REPORTES_WEB})
 REPORTES_APP = [
     "hoy", "hoy-una-tienda", "mes", "mes-una-tienda", "pasa-la-meta", "reponer", "compra-creada", "compra-nada", "nada-que-reponer", "sin-internet",
-    "compra-sin-internet", "error",
+    "compra-sin-internet", "error", "hoy-vendedores", "hoy-pagos", "hoy-productos", "sin-ver-ganancia", "mes-semanas", "no-se-vende",
 ]
 PANTALLAS.update({f"app-proyecciones.html?vista={v}": (412, 915) for v in REPORTES_APP})
 # Auditoría (RF-SEC-10, RNF-10), en el ERP web
@@ -2781,11 +2781,31 @@ def verificar_app_reportes(page, fallas):
 
     if vista == "hoy":
         espera(soles(page.locator(".grande").inner_text()) == 7606, "el día no coincide con el de la web (RF-REP-02)")
+        espera("menos que ayer a esta hora" in page.locator(".rp-ayer").inner_text() and "Ganancia" in page.locator(".rp-gano").inner_text(), "no compara con ayer o no dice la ganancia")
+        for ver in ("tiendas", "gente"):
+            page.click(f"[data-ve={ver}]")
+            espera(abs(sum(soles(t) for t in page.locator(".rp-fila em").all_inner_texts()) - 7606) <= 3, f"la lista de {ver} no suma lo del día")
+        espera(page.locator(".rp-filas").count() == 1, "se apilan las listas en vez de ver una a la vez")
+    if vista == "hoy-pagos":
+        espera(page.evaluate("pagaron(delDia('', DIA_R)).reduce((s, x) => s + x.v, 0) === delDia('', DIA_R).filter((v) => v.est !== 'credito').reduce((s, v) => s + conIgvR(v), 0)"), "los pagos no suman lo que pagaron los clientes")
+        espera("con IGV" in page.locator(".rp-bloque").inner_text() and page.locator(".pie").count() == 0, "no aclara que los pagos van con IGV")
+    if vista == "sin-ver-ganancia":
+        espera("Ganancia" not in page.locator(".screen").inner_text(), "se ve la ganancia sin tener el permiso")
+        page.click("[data-p=mes]")
+        page.click("[data-ve=reponer]")
+        espera("Costaría" not in page.locator(".screen").inner_text(), "se ven los costos sin tener el permiso")
     if vista == "mes":
+        espera(page.evaluate("(() => { const p = proyeccion(), d = porDia(); return d.hace * 11 >= p.meta - p.va && (d.hace - 1) * 11 < p.meta - p.va; })()"), "lo que hay que vender al día no llega a la meta")
+        espera(page.locator(".rp-fila--meta").count() == 3 and abs(sum(soles(t) for t in page.locator(".rp-fila em").all_inner_texts()) - soles(page.locator(".grande").inner_text())) <= 3, "las tiendas no suman cómo cerraría el mes")
+    if vista == "no-se-vende":
+        espera(page.evaluate("parado().every((q) => quieto(q.x) && q.hay > 0)") and page.locator(".rp-fila").count() == page.evaluate("parado().length"), "la lista de lo que no se vende no coincide con la web")
+    if vista == "reponer":
+        antes = soles(page.locator(".rp-pide p b").inner_text())
         espera(page.evaluate("(() => { const p = proyeccion(); return p.semanas.reduce((s, x) => s + x.va, 0) === p.va && Math.abs(p.semanas.reduce((s, x) => s + x.falta, 0) - p.falta) < 500; })()"), "las semanas no suman la proyección (RF-REP-03)")
         espera(page.evaluate("reponer().every((x) => x.dias < 14 && x.pedir === Math.ceil(ritmo(x, x.t) * 30) - cuantoHay(x, x.t))"), "lo sugerido no sigue la fórmula de reposición")
         page.uncheck("[data-k] >> nth=0")
         espera("8 productos" in page.locator("[data-crear]").inner_text(), "apagar un producto no lo saca de la compra")
+        espera(soles(page.locator(".rp-pide p b").inner_text()) < antes, "apagar un producto no baja lo que costaría")
         page.click("[data-crear]")
         espera(page.locator("[data-k]").count() == 1, "la compra se lleva un producto apagado")
         page.click("[data-deshacer]")
