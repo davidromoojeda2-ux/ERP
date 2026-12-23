@@ -129,6 +129,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - CI de la web y la app: cada PR comprueba también que el cliente web de la API salga del contrato, todas las puertas de calidad de la app y sus pruebas de equipo en un emulador con Android 10 (H1-19).
 - Contactos y segmentos (CU-24, RF-MKT-21, 23 y 24, RN-39 y RN-40; `docs/01` v1.7.23, `docs/02` v1.7.31): permisos `contact:edit` y `contact:delete`, datos tapados para quien solo consulta, segmentos desde un ejemplo, plantilla y motivo propuestos al enviar, y `RECURRENTE` para quien compró hace más de 12 meses y volvió a escribir.
 - Metas y Finanzas según lo aprobado el 2026-12-23 (`docs/01` v1.7.25, `docs/02` v1.7.33, `docs/03` v1.2.16): el Administrador y el Gerente ponen las metas de todas las sucursales y el Supervisor las de la suya (RF-REM-04, `commission_goal:edit`); la comisión pendiente incluye las ventas al crédito sin cobrar (RF-REM-11); el Gerente consulta Finanzas sin cambiar nada (RF-FIN-01, `finance:view`).
+- Reglas de la caja confirmadas con el negocio el 2026-12-23 (`docs/01` v1.7.24, `docs/02` v1.7.32): se devuelve hasta 7 días después y solo donde se compró (RF-POS-09), se anula solo el mismo día (RF-POS-10) y una separación con traslado no vence mientras llega y deja al menos hasta el día siguiente a la recepción (CU-23 9e, RN-38). `pos-cobro-separacion.html` muestra esa fecha.
 
 ## [0.1.0] - 2026-12-03
 ### Agregado
