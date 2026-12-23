@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<title>POS, Cobro de una reparación (v2)</title>
+<link rel="stylesheet" href="../compartido/styles.css">
+<link rel="stylesheet" href="../compartido/admin.css">
+<link rel="stylesheet" href="../compartido/catalogo.css">
+<link rel="stylesheet" href="../compartido/leads.css">
+<link rel="stylesheet" href="../compartido/base.css">
+<link rel="stylesheet" href="../compartido/taller.css">
+<link rel="stylesheet" href="pos-venta.css">
+<link rel="stylesheet" href="pos-caja.css">
+<link rel="stylesheet" href="pos-devolucion.css">
+<link rel="stylesheet" href="pos-cobro-separacion.css">
+<link rel="stylesheet" href="pos-cobro-reparacion.css">
+<!--
+  Cobrar una reparación terminada y entregar el equipo en la tablet de la caja (RF-SRV-07, CU-14, Sprint 11). Formas suaves (base.css, docs/04) y las piezas de las otras pantallas de la caja.
+  Empieza donde termina web-servicio.html: el técnico toca «Cobrar en caja y entregar» y la orden sale aquí, en «Por cobrar». «En el taller» solo se mira: aún no se cobra o no se cobra nunca.
+  El precio es el que aceptó el cliente (RF-SRV-04): repuestos y mano de obra, con IGV. La caja no lo cambia; si está mal, lo corrige el taller.
+  Una reparación sola no pide el PIN de un vendedor, porque no la vendió nadie: su mano de obra cuenta para el técnico (RF-REM-06). Si se agrega un producto, firma quien lo vendió (RF-SEC-13, RN-20).
+  Boleta sin nombre hasta S/ 700.00; si pasa, lleva DNI. La factura lleva RUC (ADR-017), igual que en pos-venta.html.
+  Lo cobrado lleva garantía de reparación de 90 días desde la entrega (RF-WAR-09). La orden se cierra al terminar de pagar.
+  Sin internet se cobra lo que ya estaba en la lista de la tablet y el servidor lo revisa después (RF-OFF-05 y 06).
+  Vistas con ?vista=. Hoy = 10/06/2027, como en el taller. Los datos son inventados.
+-->
+<script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+</head>
+<body>
+<div class="screen screen--tablet"></div>
+<nav class="proto" aria-label="Vistas del prototipo"><b>Para probar: cualquier PIN de 6 números funciona, menos 000000. El RUC 20999000127 ya es cliente; el 20999000208 es nuevo.</b><div id="proto-links"></div></nav>
+<script src="../compartido/admin.js"></script>
+<script src="../compartido/catalogo-datos.js"></script>
+<script src="../compartido/catalogo-dibujos.js"></script>
+<script src="../compartido/leads-datos.js"></script>
+<script src="../compartido/leads-piezas.js"></script>
+<script src="../compartido/base.js"></script>
+<script src="../compartido/taller.js"></script>
+<script src="pos-dibujos.js"></script>
+<script src="pos-cobro-reparacion.js"></script>
+</body>
+</html>

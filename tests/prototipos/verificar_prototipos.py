@@ -134,6 +134,16 @@ SEPARACION_POS = [
     "otra-tienda", "otra-tienda-hay", "entregar-igual", "traslado", "traslado-cancelado", "traslado-otra-vez", "traslado-sin-otro", "por-confirmar", "ya-entregada", "sin-internet", "sin-internet-cobrar", "sin-internet-listo",
 ]
 PANTALLAS.update({f"pos-cobro-separacion.html?vista={v}": (1280, 800) for v in SEPARACION_POS})
+# Cobro de una reparación (RF-SRV-07, CU-14), en la tablet de la caja
+REPARACION_POS = [
+    "lista", "lista-taller", "buscar", "buscar-nada", "vacio", "cobrar", "efectivo-otro", "tarjeta", "yape",
+    "transferencia", "una-parte", "una-parte-falta", "dos-medios", "dni", "dni-cobrar", "factura", "factura-mal",
+    "factura-nueva", "factura-nueva-falta", "factura-cobrar", "agregar", "agregar-falta", "agregado", "vendedor",
+    "vendedor-falta", "vendedor-mal", "listo", "listo-solo", "listo-producto", "listo-factura", "falta-traer",
+    "en-reparacion", "espera-respuesta", "en-garantia", "ya-cobrada", "sin-internet", "sin-internet-cobrar",
+    "sin-internet-listo",
+]
+PANTALLAS.update({f"pos-cobro-reparacion.html?vista={v}": (1280, 800) for v in REPARACION_POS})
 # Ventas sin internet que chocan al enviarse (CU-02 y CU-12), en la tablet de la caja
 POR_REVISAR_POS = [
     "enviando", "enviadas", "enviadas-revisar", "lista", "lista-gerencia", "lista-resueltas", "vacio", "sin-internet",
@@ -1076,6 +1086,121 @@ def verificar_separacion(page, fallas):
         espera(texto(".medl").count("Se revisa después") == 2 and not hay("devuelve"), "no avisa qué pagos se revisan después o deja devolver")
     elif vista == "sin-internet-listo":
         espera("vuelva internet" in texto() and not hay("enviar"), "sin internet ofrece enviar la boleta")
+
+
+def verificar_reparacion(page, fallas):
+    """RF-SRV-07, CU-14, RF-WAR-09, RF-SEC-13: se cobra lo que entregó el taller, con su precio, y solo un producto pide PIN."""
+    if "pos-cobro-reparacion.html" not in page.url:
+        return
+    url, vista = page.url, page.locator(".screen").get_attribute("data-vista")
+
+    def espera(condicion, mensaje):
+        if not condicion:
+            fallas.append(f"reparación: {mensaje}")
+
+    def texto(sel=".esc2"):
+        return page.locator(sel).inner_text().replace("\u00a0", " ")
+
+    def rojos():
+        return [x.replace("\u00a0", " ") for x in page.locator(".falta:visible").all_inner_texts()]
+
+    def hay(acc):
+        return page.locator(f"[data-acc='{acc}']").count() > 0
+
+    def acc(a):
+        page.click(f"[data-acc='{a}']")
+
+    espera(page.locator(".mueve .sigue:visible").count() <= 1, "hay más de un botón principal")
+    espera(page.locator("button:disabled:visible").count() == 0, "hay un botón apagado")
+    if vista == "lista":
+        filas = page.locator("[data-orden]")
+        espera(filas.count() == 5 and "Hugo" in filas.first.inner_text() and "Hace 9 días" in filas.last.inner_text(), "lo que acaba de entregar el taller no va primero")
+        page.click("[data-tab='taller']")
+        espera(filas.count() == 4 and page.locator(".seps .btn--cobra").count() == 0, "deja cobrar lo que sigue en el taller")
+        for q in ("OS-2027-0395", "919 554 370", "hugo", "motorola"):
+            page.fill("#q", q)
+            espera(filas.count() == 1 and "Hugo" in texto(".seps"), f"no encuentra con {q}")
+        # de principio a fin: elegir, cobrar en efectivo y entregar, sin PIN porque no hay producto
+        filas.first.locator("button").click()
+        espera("Cobra S/ 180.00" in texto("h1") and "120.00" in texto(".llevas") and "60.00" in texto(".llevas"), "no suma repuestos y mano de obra")
+        espera("370" in texto(".mueve .baja"), "no dice cómo reconocer al cliente")
+        page.click("[data-da='20000']")
+        espera("S/ 20.00" in texto("[data-vuelto]") and "Boleta" in texto(".hoy"), "no dice el vuelto, no sale la boleta o pide un PIN de más")
+        espera("08/09/2027" in texto(".hechos"), "la garantía de la reparación no es de 90 días (RF-WAR-09)")
+        espera("su cargador y funda" in texto(".hechos"), "no recuerda entregar lo que dejó el cliente")
+        acc("enviar")
+        espera("Enviado" in texto(".hechos") and not hay("enviar"), "no confirma el envío")
+        acc("termina")
+        espera(filas.count() == 4 and "Hugo" not in texto(".seps"), "la reparación pagada sigue por cobrar")
+        page.fill("#q", "hugo")
+        espera("Ya se pagó" in texto(".seps") and page.locator(".seps .btn--cobra").count() == 0, "deja cobrar dos veces")
+    elif vista == "buscar-nada":
+        espera("No tiene nada en reparación" in texto(), "no dice que no la encontró")
+    elif vista == "efectivo-otro":
+        for _ in range(3):
+            page.keyboard.press("Backspace")
+        page.keyboard.type("100")
+        acc("recibir")
+        espera("Faltan S/ 80.00" in texto("h1") and hay("sin-pagos"), "pagar una parte no deja el resto por cobrar")
+        espera(not hay("agregar") and not hay("factura"), "deja cambiar la cuenta con un pago ya hecho")
+    elif vista == "una-parte":
+        acc("recibir")
+        acc("entro")
+        espera("Faltan S/ 80.00" in texto("h1") and not hay("sin-pagos"), "no resta la parte pagada o deja borrarla")
+    elif vista == "una-parte-falta":
+        espera(rojos() == ["Escribe cuánto paga."], "no dice que falta el monto")
+        page.keyboard.type("999")
+        acc("recibir")
+        espera(rojos() == ["Solo falta pagar S/ 180.00."], "deja cobrar de más con Yape")
+    elif vista == "tarjeta":
+        acc("entro")
+        espera("Entrega el equipo" in texto("h1") and not hay("sin-pagos"), "tras la tarjeta no pasa a entregar")
+    elif vista == "dni":
+        espera("S/ 700.00" in texto() and not page.locator("[data-medio]").count(), "deja cobrar más de S/ 700 sin DNI")
+        page.keyboard.type("1236")
+        espera("Cobra S/ 800.00" in texto("h1") and "DNI 45871236" in texto(".hoy"), "con el DNI completo no pasa a cobrar")
+    elif vista == "factura":
+        page.keyboard.type("20999000127")
+        espera("Cobra S/ 420.00" in texto("h1") and "RUC 20999000127" in texto(".hoy"), "con el RUC de un cliente no pasa a cobrar")
+        acc("boleta")
+        espera("RUC" not in texto(".hoy"), "no deja volver a la boleta")
+    elif vista == "factura-mal":
+        espera("mal escrito" in texto(".pide") and not page.locator("[data-medio]").count(), "acepta un RUC mal escrito")
+    elif vista == "factura-nueva-falta":
+        espera(rojos() == ["Escribe la razón social.", "Escribe la dirección."], "no marca lo que falta de la empresa")
+        page.fill("[data-emp='n']", "Librería Sol E.I.R.L.")
+        page.fill("[data-emp='dir']", "Av. Sol 120, Lima")
+        espera(rojos() == [], "lo rojo no se va al escribir")
+        acc("guarda-empresa")
+        espera("Librería Sol" in texto(".hoy") and "RUC 20999000208" in texto(".hoy") and "Cobra" in texto("h1"), "no guarda la empresa nueva")
+    elif vista == "agregar-falta":
+        espera(rojos() == ["Elige un producto o escanéalo."], "no dice que falta elegir el producto")
+        page.click("[data-mas='cable']")
+        acc("agregado")
+        espera("Cobra S/ 219.00" in texto("h1"), "no suma el producto")
+        page.click("[data-da='21900']")
+        espera("¿Quién vendió" in texto("h1") and "Entrega" not in texto(), "entrega un producto sin saber quién lo vendió (RF-SEC-13)")
+        page.keyboard.type("1")
+        espera("Primero toca quién vendió." in texto(".pide"), "no dice que falta elegir quién vendió")
+        page.click("[data-quien='Andrea Quispe']")
+        page.keyboard.type("000000")
+        espera("PIN incorrecto" in texto(".pide"), "acepta un PIN incorrecto")
+        page.keyboard.type("123456")
+        espera("Entrega el equipo" in texto("h1") and "Cable" in texto(".hechos"), "con el PIN no pasa a entregar todo")
+    elif vista == "agregado":
+        page.click("[data-saca='cable']")
+        espera("Cobra S/ 180.00" in texto("h1"), "no deja quitar el producto")
+    elif vista == "listo-factura":
+        espera("Factura F001" in texto(".hoy") and "Factura por WhatsApp" in texto(".hechos"), "no sale la factura")
+    elif vista in ("falta-traer", "en-reparacion", "espera-respuesta", "en-garantia", "ya-cobrada"):
+        espera(page.locator("[data-medio], .btn--cobra").count() == 0, "deja cobrar una reparación que no toca")
+    elif vista == "sin-internet-cobrar":
+        espera(page.locator(".medl small", has_text="Se revisa después").count() == 2, "sin internet no avisa que el pago se revisa después")
+    elif vista == "sin-internet-listo":
+        espera("se enviará sola" in texto(".hechos") and not hay("enviar"), "sin internet ofrece enviar por WhatsApp")
+    else:
+        return
+    page.goto(url)
 
 
 def verificar_por_revisar(page, fallas):
@@ -3505,6 +3630,7 @@ def main() -> int:
             verificar_caja(page, fallas)
             verificar_devolucion(page, fallas)
             verificar_separacion(page, fallas)
+            verificar_reparacion(page, fallas)
             verificar_por_revisar(page, fallas)
             verificar_personal(page, fallas)
             verificar_panel_marketing(page, fallas)
