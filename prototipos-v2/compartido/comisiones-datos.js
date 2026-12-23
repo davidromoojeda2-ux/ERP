@@ -1,10 +1,11 @@
 // Comisiones de julio de 2027 (RF-REM-04 a 07, 11, 12 y 14). Datos inventados. Hoy = 30/07/2027 15:43. Montos en céntimos.
 // Los usan la web y la app: Diego Ramos ve en su teléfono lo mismo que la tienda ve en la web. Usa admin.js, catalogo-datos.js, taller.js y pos-dibujos.js.
 const EL_DIA = '2027-07-30';
-// Acciones propias del módulo: cambiar reglas (solo el administrador, como los sueldos) y poner metas (administrador y gerente, por confirmar)
+// Acciones propias del módulo: cambiar reglas (solo el administrador, como los sueldos) y poner metas (administrador y gerente, las de todas; supervisor, las de su tienda)
 Object.assign(MOD.personal.p, { sueldos: 'Cambiar sueldos y comisiones', metas: 'Poner las metas de venta' });
 ['ver', 'crear', 'editar', 'sueldos', 'metas'].forEach((a) => PERFIL.admin.perms.add(`personal.${a}`));
 PERFIL.gerente.perms.add('personal.metas');
+MOD.ventas.p.metas = 'Poner las metas de su tienda'; PERFIL.supervisor.perms.add('ventas.metas');
 USUARIOS.push({ u: 'rmedina', n: 'Rosa Medina', asig: [['rrhh', '*']], mfa: true, ult: '30/07 08:50', ses: [] });
 Object.assign(CARAS, {
   'Rocío Salazar': ['#D59E75', 'media', '#5A3220', 'falla-suave'], 'Daniela Rojas': ['#DFAC86', 'largo', '#5A3220', 'cobalto-suave'],
@@ -100,6 +101,8 @@ const S = (c) => `${c < 0 ? '−' : ''}${soles(Math.abs(c))}`.replace(/ /g, '\u0
 const cuando = (v) => `${v.f === EL_DIA ? 'Hoy' : v.f === '2027-07-29' ? 'Ayer' : fechaLarga(v.f).slice(0, -5)} ${v.h}`;
 const pctTxt = (n) => `${Number(n.toFixed(2))} %`;
 const NOMBRE_MES = { '2027-08': 'agosto', '2027-07': 'julio', '2027-06': 'junio' };
+const nombre1 = (q) => q.n.split(' ')[0];
+const POR_CONFIRMAR = (v) => v.est === 'espera' || v.est === 'credito';
 const dibujoDe = (x) => x.taller ? `<span class="ico ico--taller">${linea(ICONOS.servicio)}</span>` : ico(x.cat);
 function porQue(x, R, q) {                                    // de dónde sale lo que deja cada producto
   if (x.gar) return 'Arreglo en garantía, monto fijo';

@@ -12,13 +12,18 @@
     'gerente': { yo: 'rbenavides', sel: 'dramos', titulo: 'Gerente' },
     'vacio': { mes: '2027-08', titulo: 'Mes sin ventas' },
     'error': { error: true, titulo: 'No cargó' },
-    'ventas': { ver: 'dramos', titulo: 'Venta por venta' },
-    'venta-devuelta': { ver: 'dramos', f: 'dev', titulo: 'Venta devuelta' },
-    'venta-sin-internet': { ver: 'dramos', f: 'espera', titulo: 'Venta por confirmar' },
-    'venta-al-credito': { ver: 'aquispe', f: 'espera', titulo: 'Venta al crédito' },
-    'venta-con-descuento': { ver: 'dramos', toca: (v) => v.lin.some((x) => x.desc > 10 && x.id !== 'go4'), titulo: 'Venta con mucho descuento' },
-    'ventas-tecnico': { ver: 'ktorres', toca: (v) => v.lin[0].gar, titulo: 'Arreglo en garantía' },
+    'mas-ventas': { sel: 'dramos', pag: 1, titulo: 'Más ventas suyas' },
+    'solo-por-confirmar': { sel: 'aquispe', f: 'espera', titulo: 'Solo por confirmar' },
+    'solo-devoluciones': { sel: 'dramos', f: 'dev', titulo: 'Solo devoluciones' },
+    'venta': { sel: 'dramos', doc: 'B001-004512', titulo: 'Una venta, entre dos' },
+    'venta-devuelta': { sel: 'dramos', doc: 'BC01-000031', titulo: 'Venta devuelta' },
+    'venta-sin-internet': { sel: 'dramos', doc: 'C901-000188', titulo: 'Venta por confirmar' },
+    'venta-al-credito': { sel: 'aquispe', doc: 'F001-000231', titulo: 'Venta al crédito' },
+    'venta-con-descuento': { sel: 'dramos', toca: (v) => v.lin.some((x) => x.desc > 10 && x.id !== 'go4'), titulo: 'Venta con mucho descuento' },
+    'arreglo-en-garantia': { sel: 'ktorres', toca: (v) => v.lin[0].gar, titulo: 'Arreglo en garantía' },
     'metas': { dlg: 'metas', titulo: 'Poner las metas' },
+    'metas-mas': { dlg: 'metas', sube: 10, titulo: 'Metas, 10 % más' },
+    'metas-supervisor': { yo: 'atorres', dlg: 'metas', titulo: 'Metas de su tienda' },
     'metas-mal': { dlg: 'metas', pon: { dramos: '60 mil' }, tocar: true, titulo: 'Metas, un número mal puesto' },
     'metas-guardadas': { dlg: 'metas', pon: { raguilar: '35000' }, tocar: true, titulo: 'Metas guardadas' },
     'reglas': { reglas: true, titulo: 'Reglas' },
@@ -34,13 +39,13 @@
     'reglas-solo-mirar': { yo: 'rbenavides', reglas: true, titulo: 'Reglas, solo mirar' },
   };
   const cfg = abrirVista(VISTAS, 'comisiones');
-  const YO = USUARIOS.find((x) => x.u === (cfg.yo || 'eparedes')), PUEDE = (a) => permsDe(YO).has(`personal.${a}`), TODO = PUEDE('ver');
+  const YO = USUARIOS.find((x) => x.u === (cfg.yo || 'eparedes')), PUEDE = (a) => permsDe(YO).has(`personal.${a}`), TODO = PUEDE('ver'), METE = PUEDE('metas') || permsDe(YO).has('ventas.metas');
   const MIAS = YO.asig[0][1] === '*' ? Object.keys(SUCURSALES) : YO.asig[0][1].split(' ');
   // Quien no tiene Personal llega desde Ventas y ve solo su tienda (commission:read:branch)
   DESTINOS.personal = 'web-personal.html'; DESTINOS.ventas = 'web-comisiones.html';
   $('#riel').innerHTML = riel(YO, PERFIL[YO.asig[0][0]].n, TODO ? 'personal' : 'ventas');
 
-  let MES = cfg.mes || '2027-07', TIE = cfg.t || (MIAS.length > 1 ? '' : MIAS[0]), SEL = cfg.sel || '', VER = cfg.ver || '', F = cfg.f || '', PAG = 0, VENTA = null, HECHO = '', E = null, ENROJO = false;
+  let MES = cfg.mes || '2027-07', TIE = cfg.t || (MIAS.length > 1 ? '' : MIAS[0]), SEL = cfg.sel || '', F = cfg.f || '', PAG = cfg.pag || 0, VENTA = null, HECHO = '', E = null, ENROJO = false;
   const cara = (n) => `<span class="cara">${CARAS[n] ? retrato(n) : linea(ICONOS.persona)}</span>`;
   const cerrado = () => MES < '2027-07', mes = () => NOMBRE_MES[MES];
   const pestanas = (yo) => TODO ? `<nav class="segmentos" aria-label="Personal"><a href="web-personal.html">Colaboradores</a>${[['', 'Comisiones'], ['1', 'Reglas']].map(([k, n]) => `<button type="button" data-pes="${k}"${!!k === !!yo ? ' aria-current="page"' : ''}>${n}</button>`).join('')}</nav>` : '';
@@ -49,58 +54,49 @@
   // ---------- La carrera hacia la meta ----------
   const gente = () => VENDEDORES.filter((q) => (TIE ? q.t === TIE : MIAS.includes(q.t)) && (!q.entro || q.entro.slice(0, 7) <= MES)).map((q) => ({ ...q, ...cuentas(q.id, MES) })).filter((q) => q.xs.length || q.meta).sort((a, b) => !a.meta - !b.meta || b.va - a.va);
   const carril = (q) => `<span class="cr-carril${q.va >= 1 ? ' cr-carril--si' : ''}" style="--p:${(q.meta ? Math.min(q.va / LARGO, 1) : 0).toFixed(4)}">${q.meta ? '<i></i>' : ''}${cara(q.n)}</span>`;
-  const fila = (q) => `<div class="table__row fila${q.id === SEL ? ' table__row--sel' : ''}" data-g="${q.id}" role="button" tabindex="0" aria-pressed="${q.id === SEL}" aria-label="${q.n}, ${q.meta ? `${Math.floor(q.va * 100)} % de su meta` : 'sin meta'}, ganó ${S(q.gano)}">
-      <div><div class="cell-main">${q.n}</div><div class="cell-sub">${q.taller ? 'Taller, ' : ''}${SUCURSALES[q.t]}</div></div>${carril(q)}
-      <div class="num">${q.meta ? `<b class="cr-va">${Math.floor(q.va * 100)} %</b>` : '<span class="cell-sub">Sin meta</span>'}</div><div class="num cr-gano">${S(q.gano)}</div></div>`;
+  const fila = (q) => `<div class="table__row fila${q.id === SEL ? ' table__row--sel' : ''}" data-g="${q.id}" data-va="${Math.floor(q.va * 100)}" role="button" tabindex="0" aria-pressed="${q.id === SEL}" aria-label="${q.n}, ${q.meta ? `${Math.floor(q.va * 100)} % de su meta` : 'sin meta'}, ganó ${S(q.gano)}">
+      <div><div class="cell-main">${q.n}</div><div class="cell-sub">${q.taller ? 'Taller, ' : ''}${SUCURSALES[q.t]}</div></div>${carril(q)}<div class="num cr-gano">${S(q.gano)}</div></div>`;
   function resumen(xs) {
     const v = xs.reduce((s, q) => s + (q.taller ? 0 : q.vendio), 0), todo = xs.reduce((s, q) => s + q.vendio, 0), g = xs.reduce((s, q) => s + q.gano + (cerrado() ? q.premio : 0), 0), si = xs.filter((q) => q.va >= 1).length;
     const fijo = Object.entries(FIJOS).filter(([k]) => !TIE || k === TIE).reduce((s, [, m]) => s + m, 0);
-    const uno = (i, k, n) => `<div>${linea(ICONOS[i])}<dt>${k}</dt><dd>${n}</dd></div>`;
-    return `<dl class="cr-res">${uno('vender', 'Vendieron, sin IGV', enteros(v / 100))}${uno('comisiones', 'Ganaron en comisiones', S(g))}${TODO ? uno('personal', 'Sueldos por cada S/ 100', S(Math.round((fijo + g) / todo * 10000))) : uno('meta', 'Llegaron a su meta', `${si} de ${xs.filter((q) => q.meta).length}`)}</dl>`;
-  }
-  function ficha(q) {
-    const falta = q.meta * 100 - q.vendio, R = reglaDe(`${MES}-28`), t = R.tramos[0];
-    const meta = !q.meta ? '<p class="nota" role="note">Todavía no tiene meta este mes.</p>'
-      : q.va >= 1 ? `<div class="cr-meta cr-meta--si">${linea(ICONOS.meta)}<p><b>Llegó a su meta</b>${q.premio ? `${cerrado() ? 'Ganó' : 'Suma'} ${S(q.premio)} más${cerrado() ? '' : ' al cerrar el mes'}` : `Era de ${enteros(q.meta)}`}</p></div>`
-        : `<div class="cr-meta">${linea(ICONOS.meta)}<p><b>${cerrado() ? 'No llegó por' : 'Le faltan'} ${enteros(falta / 100)}</b>${t && !cerrado() ? `Si llega, gana ${t[1]} % más` : `Su meta era ${enteros(q.meta)}`}</p></div>`;
-    return `<div class="quien">${cara(q.n)}<div><h2>${q.n}</h2><small>${q.taller ? 'Técnico' : 'Ventas'}, ${SUCURSALES[q.t]}</small></div></div>
-      <div class="cr-total"><span>Ganó en ${mes()}</span><b>${S(q.gano)}</b></div>${meta}
-      <dl class="datos">${dato(q.taller ? 'servicio' : 'vender', q.taller ? 'Mano de obra' : 'Vendió', enteros(q.vendio / 100), plural(q.cuantas, 'venta', 'ventas').replace(/ventas?/, q.taller ? 'arreglos' : '$&'))}${q.espera ? dato('hora', 'Por confirmar', S(q.espera)) : ''}${q.dev ? dato('devuelta', 'Devoluciones', S(q.dev), 'ya descontadas') : ''}</dl>
-      <div class="side__acts"><button class="btn btn--pri" type="button" data-ventas>${q.taller ? 'Ver sus arreglos' : 'Ver sus ventas'}</button></div>`;
+    const uno = (i, k, n, c) => `<div class="cr-res__${c}"><span>${linea(ICONOS[i])}</span><dt>${k}</dt><dd>${n}</dd></div>`;
+    return `<dl class="cr-res">${uno('vender', 'Vendieron sin IGV', enteros(v / 100), 'a')}${uno('comisiones', 'Ganaron', S(g), 'b')}${TODO ? uno('personal', 'Sueldos de cada S/ 100', S(Math.round((fijo + g) / todo * 10000)), 'c') : uno('meta', 'Llegaron a su meta', `${si} de ${xs.filter((q) => q.meta).length}`, 'c')}</dl>`;
   }
   ICONOS.devuelta = '<path d="M8 18H31A10 10 0 0 1 31 38H16M16 9L7 18L16 27"/>'; ICONOS.bandera = '<path d="M12 43V6M12 8H38L31 17L38 26H12"/>';
   const hecho = () => HECHO ? `<p class="hecho" role="status">${linea(ICONOS.listo)}${HECHO}</p>` : '';
+
+  // ---------- La ficha: cuánto ganó, su meta y sus ventas. Tocar una venta la abre ahí mismo ----------
+  const TAM = 5, FV = { '': () => true, espera: POR_CONFIRMAR, dev: (v) => v.est === 'dev' };
+  const suyas = () => cuentas(SEL, MES).xs.filter(FV[F]);
+  function metaDe(q) {
+    const falta = enteros(q.meta - q.vendio / 100), t = reglaDe(`${MES}-28`).tramos[0];
+    if (!q.meta) return '<p class="cr-meta cr-meta--no">No tiene meta este mes.</p>';
+    if (q.va >= 1) return `<p class="cr-meta cr-meta--si"><b>¡Llegó a su meta!</b>${q.premio ? `${cerrado() ? 'Ganó' : 'Gana'} ${S(q.premio)} más${cerrado() ? '' : ' al cerrar el mes'}.` : `Era de ${enteros(q.meta)}.`}</p>`;
+    return `<p class="cr-meta"><b>${cerrado() ? 'Le faltó' : 'Le falta'} ${q.taller ? 'cobrar' : 'vender'} ${falta}</b>${t && !cerrado() ? `Si llega a su meta, gana ${t[1]} % más.` : `Su meta era ${enteros(q.meta)}.`}</p>`;
+  }
+  const venta = (v, q) => { const con = v.con.find(([k]) => k !== q.id); return `<button class="cr-venta" type="button" data-v="${v.id}">${dibujoDe(v.lin[0])}<span><b class="cell-main">${titulo(v)}</b><small>${v.est ? ESTADOS[v.est] : `${cuando(v)}${con ? `, con ${nombre1(VENDE[con[0]])}` : ''}`}</small></span><em class="cr-gano${v.est ? ` cr-gano--${v.est}` : ''}">${S(ganaVenta(v, q.id))}</em></button>`; };
+  function abierta(v, q) {
+    const R = reglaDe(v.de ? v.de[1] : v.f), g = ganaVenta(v, q.id), parte = parteDe(v, q.id), otro = v.con.find(([k]) => k !== q.id);
+    return `<div class="cr-abierta"><header>${bola('atras', 'Volver a sus ventas', 'data-salir')}<h3>${v.doc}<small>${cuando(v)}</small></h3><b class="cr-gano${g < 0 ? ' cr-gano--dev' : ''}">${S(g)}</b></header>
+      ${v.est ? `<p class="nota" role="note">${v.est === 'dev' ? `La vendió el ${fechaLarga(v.de[1])} y la devolvieron. Por eso se le descuenta.` : v.est === 'credito' ? `Lo gana cuando ${v.cli} pague. Tiene hasta el ${fechaLarga(v.vence)}.` : 'Se vendió sin internet. Lo gana cuando la caja se conecte.'}</p>` : ''}
+      <ul class="cr-lin">${v.lin.map((x) => `<li>${dibujoDe(x)}<span><b>${x.n}</b><small>${porQue(x, R, q)}</small></span><em>${S(Math.round(ganaLinea(x, R, q)))}</em></li>`).join('')}</ul>
+      ${otro ? `<p class="cr-parte">${cara(VENDE[otro[0]].n)}<span>La vendió con ${VENDE[otro[0]].n}. Le toca ${parte === 50 ? 'la mitad' : `${parte} %`}.</span></p>` : ''}</div>`;
+  }
+  function ficha(q) {
+    if (cfg.doc || cfg.toca) { VENTA = q.xs.find(cfg.toca || ((v) => v.doc === cfg.doc)); cfg.doc = cfg.toca = null; }
+    const xs = q.xs.filter(FV[F]), { filas, pie } = pagina(xs, PAG, TAM), filtro = (k, n, c) => c ? `<button class="filtro" type="button" data-f="${k}" aria-pressed="${k === F}">${n}<b>${S(c)}</b></button>` : '';
+    return `<div class="cr-yo${q.va >= 1 ? ' cr-yo--si' : ''}"><span class="cr-aro" style="--p:${Math.min(q.va, 1).toFixed(3)}">${cara(q.n)}</span><div><h2>${q.n}</h2><small>${q.taller ? 'Cobró' : 'Vendió'} ${enteros(q.vendio / 100)}</small><p>Ganó en ${mes()}<b>${S(q.gano)}</b></p></div></div>${metaDe(q)}
+      ${VENTA ? abierta(VENTA, q) : `${q.espera || q.dev ? `<div class="cr-filtros" role="group" aria-label="Ver solo">${filtro('espera', 'Por confirmar', q.espera)}${filtro('dev', 'Devoluciones', q.dev)}</div>` : ''}
+      <div class="cr-suyas" role="group" aria-label="${q.taller ? 'Sus arreglos' : 'Sus ventas'}">${filas.map((v) => venta(v, q)).join('')}</div>${pie ? `<div class="foot"><span>${PAG * TAM + 1} a ${Math.min(xs.length, (PAG + 1) * TAM)} de ${xs.length} ${q.taller ? 'arreglos' : 'ventas'}</span>${pie}</div>` : ''}`}`;
+  }
   function pintarLista() {
-    const xs = gente().filter((q) => q.xs.length); if (!xs.some((q) => q.id === SEL)) SEL = xs.length ? xs[0].id : '';
+    const xs = gente().filter((q) => q.xs.length); if (!xs.some((q) => q.id === SEL)) { SEL = xs.length ? xs[0].id : ''; VENTA = null; }
     const tiendas = MIAS.length > 1 ? elige('tie', 'Tienda', [['', 'Todas las tiendas'], ...MIAS.map((k) => [k, SUCURSALES[k]])], TIE) : '';
-    $('#main').innerHTML = `<header class="head"><h1>Comisiones</h1>${pestanas()}<div class="head__acts">${elige('mes', 'Mes', Object.entries(NOMBRE_MES).map(([k, n]) => [k, `${n[0].toUpperCase()}${n.slice(1)} 2027`]), MES)}${tiendas}${PUEDE('metas') ? '<button class="btn btn--papel" type="button" data-metas>Metas de agosto</button>' : ''}</div></header>
+    $('#main').innerHTML = `<header class="head"><h1>Comisiones</h1>${pestanas()}<div class="head__acts">${elige('mes', 'Mes', Object.entries(NOMBRE_MES).map(([k, n]) => [k, `${n[0].toUpperCase()}${n.slice(1)} 2027`]), MES)}${tiendas}${METE ? '<button class="btn btn--papel" type="button" data-metas>Metas de agosto</button>' : ''}</div></header>
       ${cfg.error ? `<section class="panel">${vacio('sinRed', 'No pudimos cargar las comisiones', 'Revisa la conexión y vuelve a intentar.', '<button class="btn btn--pri" type="button" data-reintentar>Volver a intentar</button>')}</section>`
         : !xs.length ? `<section class="panel">${vacio('comisiones', `Todavía no hay ventas en ${mes()}`, 'Las comisiones salen solas con cada venta.', '<button class="btn btn--pri" type="button" data-julio>Ver julio</button>')}</section>`
-          : `<div class="body"><div class="izq"><section class="table cr-lista" aria-label="Vendedores">${hecho() || resumen(xs)}<div class="table__row table__row--head"><span>Vendedor</span><span class="cr-linea"><b>${linea(ICONOS.bandera)}Meta</b></span><span></span><span class="num">Ganó</span></div>${xs.map(fila).join('')}</section></div>
-            <aside class="side" aria-label="Vendedor">${ficha(xs.find((q) => q.id === SEL))}</aside></div>`}`;
-  }
-
-  // ---------- Venta por venta ----------
-  const TAM = 9, FV = [['', 'Todas', () => true], ['espera', 'Por confirmar', (v) => v.est === 'espera' || v.est === 'credito'], ['dev', 'Devoluciones', (v) => v.est === 'dev']];
-  const COLOR_EST = { espera: 'estado--codigo', credito: 'estado--codigo', dev: 'estado--falla' };
-  function detalleVenta(v, q) {
-    const R = reglaDe(v.de ? v.de[1] : v.f), g = ganaVenta(v, q.id), parte = parteDe(v, q.id), otro = v.con.find(([k]) => k !== q.id);
-    return `<h2>${v.doc}</h2><p class="side__sub">${cuando(v)}</p>${v.est ? `<p class="nota" role="note">${v.est === 'dev' ? `Se vendió el ${fechaLarga(v.de[1])}, boleta ${v.de[0]}. Al devolverla, se descuenta.` : v.est === 'credito' ? `${v.cli} paga hasta el ${fechaLarga(v.vence)}. Ahí se suma.` : 'Se vendió sin internet. Se suma cuando la caja la envíe.'}</p>` : ''}
-      <ul class="cr-lin">${v.lin.map((x) => `<li>${dibujoDe(x)}<span><b>${x.n}</b><small>${porQue(x, R, q)}</small></span><em>${S(Math.round(ganaLinea(x, R, q)))}</em></li>`).join('')}</ul>
-      ${otro ? `<p class="cr-parte">${cara(VENDE[otro[0]].n)}<span>La vendió con ${VENDE[otro[0]].n}. Le toca ${parte === 50 ? 'la mitad' : `${parte} %`}.</span></p>` : ''}
-      <div class="cr-total${g < 0 ? ' cr-total--menos' : ''}"><span>${v.est === 'dev' ? 'Se le descuenta' : v.est ? 'Va a ganar' : 'Ganó'}</span><b>${S(Math.abs(g))}</b></div>`;
-  }
-  function pintarVentas() {
-    const q = { ...VENDE[VER], ...cuentas(VER, MES) }, xs = q.xs.filter(FV.find(([k]) => k === F)[2]);
-    if (!xs.includes(VENTA)) VENTA = (cfg.toca && xs.find(cfg.toca)) || xs[0]; cfg.toca = null;
-    if (xs.indexOf(VENTA) >= 0 && PAG < 0) PAG = Math.floor(xs.indexOf(VENTA) / TAM);
-    const { filas, pie } = pagina(xs, PAG, TAM);
-    $('#main').innerHTML = `<header class="head">${bola('atras', 'Volver a comisiones', 'data-salir')}${cara(q.n)}<h1 tabindex="-1">${q.n}</h1><p class="cr-mes">Ganó ${S(q.gano)} en ${mes()}</p>
-        <div class="filtros-c" role="group" aria-label="Ver solo">${FV.map(([k, n, si]) => [k, n, q.xs.filter(si).length]).filter(([k, , c]) => !k || c).map(([k, n, c]) => `<button class="filtro" type="button" data-f="${k}" aria-pressed="${k === F}">${n}<b>${c}</b></button>`).join('')}</div></header>
-      <div class="body"><div class="izq cr-caja"><section class="table cr-ventas" aria-label="Ventas"><div class="table__row table__row--head"><span>${q.taller ? 'Arreglo' : 'Venta'}</span><span></span><span>Cuándo</span><span class="num">${q.taller ? 'Mano de obra' : 'Vendió'}</span><span class="num">Ganó</span></div>
-        ${filas.map((v) => { const g = ganaVenta(v, q.id); return `<div class="table__row fila${v === VENTA ? ' table__row--sel' : ''}" data-v="${v.id}" role="button" tabindex="0" aria-pressed="${v === VENTA}">${dibujoDe(v.lin[0])}<div><div class="cell-main">${titulo(v)}</div><div class="cell-sub">${v.est ? ESTADOS[v.est] : v.con.length > 1 ? `Con ${VENDE[v.con.find(([k]) => k !== q.id)[0]].n}` : v.doc}</div></div><div class="cell">${cuando(v)}</div><div class="cell num">${S(vendeVenta(v, q.id))}</div><div class="num cr-gano${v.est ? ` cr-gano--${v.est}` : ''}">${S(g)}</div></div>`; }).join('')}</section>
-        ${pie ? `<div class="foot"><span>${PAG * TAM + 1} a ${Math.min(xs.length, (PAG + 1) * TAM)} de ${xs.length}</span>${pie}</div>` : ''}</div>
-        <aside class="side cr-side" aria-label="De dónde sale">${detalleVenta(VENTA, q)}</aside></div>`;
+          : `<div class="body"><div class="izq"><section class="table cr-lista" aria-label="Vendedores">${hecho() || resumen(xs)}<div class="table__row table__row--head"><span>Vendedor</span><span class="cr-linea"><b>${linea(ICONOS.bandera)}Meta</b></span><span class="num">Ganó</span></div>${xs.map(fila).join('')}</section></div>
+            <aside class="side cr-side" aria-label="Vendedor">${ficha(xs.find((q) => q.id === SEL))}</aside></div>`}`;
   }
 
   // ---------- Reglas ----------
@@ -179,12 +175,16 @@
   const fecha = (id, t, v) => `<label class="campo"><span class="campo__label">${t}</span><input type="date" id="${id}" data-campo="${id}" aria-describedby="falta-${id}" value="${v}">${aviso(id)}</label>`;
   const OTRO = 'Otro día', AGO = '2027-08-01';
   const VENTANAS = {
-    metas: () => {                                                 // se llenan todas juntas; empiezan con las del mes pasado
-      const xs = VENDEDORES.map((q) => [q, String((METAS['2027-08'] || METAS['2027-07'])[q.id] || ''), cuentas(q.id, '2027-07')]); let marcas = false;
-      const mal = () => xs.map(([q]) => { const v = $(`#m-${q.id}`).value.trim(); return [`m-${q.id}`, v && !(numero(v.replace(/[\s,]/g, '')) > 0) ? 'Escribe solo números, por ejemplo 60000.' : '']; });
-      mostrarDialogo(caja('Metas de agosto', `<p>Son las de julio. Cambia las que quieras; sin número, no tiene meta.</p><ul class="cr-metas">${xs.map(([q, v, c]) => `<li>${cara(q.n)}<span><b>${q.n}</b><small>${q.taller ? 'Cobró' : 'Vendió'} ${enteros(c.vendio / 100)} en julio</small></span><span class="cr-caj cr-caj--s"><i aria-hidden="true">S/</i><input type="text" inputmode="numeric" maxlength="8" autocomplete="off" id="m-${q.id}" data-campo="m-${q.id}" aria-label="Meta de ${q.n}" aria-describedby="falta-m-${q.id}" value="${esc((cfg.pon || {})[q.id] || v)}"></span>${aviso(`m-${q.id}`)}</li>`).join('')}</ul>${actos('Guardar metas')}`, 'dialog--ancho cr-dlg'),
-        () => { METAS['2027-08'] = Object.fromEntries(xs.map(([q]) => [q.id, numero($(`#m-${q.id}`).value.replace(/[\s,]/g, '')) || 0])); HECHO = 'Metas de agosto guardadas.'; pintar(); $('[data-metas]').focus(); }, () => { marcas = true; return sinFaltas(mal()); });
-      $('#dlg .cr-metas').addEventListener('input', () => { if (marcas) mal().forEach(([id, t]) => senalar(id, t)); }); $('#dlg input').focus(); },
+    metas: () => {                                                 // empiezan con las del mes pasado; un toque las sube todas y la barra compara con lo que vendió
+      const xs = VENDEDORES.filter((q) => MIAS.includes(q.t)).map((q) => [q, (METAS['2027-08'] || METAS['2027-07'])[q.id] || 0, cuentas(q.id, '2027-07').vendio / 100]), lee = (q) => numero($(`#m-${q.id}`).value.trim().replace(/[\s,]/g, '')); let marcas = false;
+      const mal = () => xs.map(([q]) => [`m-${q.id}`, $(`#m-${q.id}`).value.trim() && !(lee(q) > 0) ? 'Escribe solo números, por ejemplo 60000.' : '']);
+      const barras = () => xs.forEach(([q, , v]) => { const m = lee(q), b = $(`#b-${q.id}`); b.style.setProperty('--p', m ? Math.min(v / m, 1).toFixed(3) : 0); b.className = `cr-mini${m && v >= m ? ' cr-mini--si' : ''}`; });
+      const subir = (n) => xs.forEach(([q, v]) => { $(`#m-${q.id}`).value = v ? Math.round(v * (100 + n) / 50000) * 500 : ''; });
+      mostrarDialogo(caja(`Metas de agosto${MIAS.length > 1 ? '' : `, ${SUCURSALES[MIAS[0]]}`}`, `<div class="chips" role="radiogroup" aria-label="Cambiar todas">${[[0, 'Igual que julio'], [5, '5 % más'], [10, '10 % más']].map(([n, t]) => `<label><input type="radio" name="m-t" value="${n}"${n === (cfg.sube || 0) ? ' checked' : ''}>${t}</label>`).join('')}</div>
+        <ul class="cr-metas">${xs.map(([q, , v]) => `<li>${cara(q.n)}<span><b>${q.n}</b><small>En julio ${q.taller ? 'cobró' : 'vendió'} ${enteros(v)}</small><i class="cr-mini" id="b-${q.id}"></i></span><span class="cr-caj cr-caj--s"><i aria-hidden="true">S/</i><input type="text" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="Sin meta" id="m-${q.id}" data-campo="m-${q.id}" aria-label="Meta de ${q.n}" aria-describedby="falta-m-${q.id}"></span>${aviso(`m-${q.id}`)}</li>`).join('')}</ul>${actos('Guardar metas')}`, `dialog--ancho cr-dlg${xs.length < 4 ? ' cr-dlg--corta' : ''}`),
+        () => { METAS['2027-08'] = { ...METAS['2027-08'], ...Object.fromEntries(xs.map(([q]) => [q.id, lee(q) || 0])) }; HECHO = 'Metas de agosto guardadas.'; pintar(); $('[data-metas]').focus(); }, () => { marcas = true; return sinFaltas(mal()); });
+      subir(cfg.sube || 0); Object.entries(cfg.pon || {}).forEach(([k, v]) => { $(`#m-${k}`).value = v; }); barras();
+      $('#dlg .dialog').addEventListener('input', (e) => { if (e.target.name === 'm-t') subir(Number(e.target.value)); barras(); if (marcas) mal().forEach(([id, t]) => senalar(id, t)); }); $('[name="m-t"]:checked').focus(); },
     otro: () => {
       let t = 'cat', marcas = false; const ya = (k) => E.distintos.some((d) => d[0] === t && d[1] === k);
       const opciones = () => (t === 'cat' ? CATEGORIAS.map((c) => [c.id, c.n]) : t === 'marca' ? MARCAS.map((m) => [m.n, m.n]) : PRODUCTOS.filter((p) => p.activo).map((p) => [p.id, p.n])).filter(([k]) => !ya(k));
@@ -210,18 +210,17 @@
   function guardarReglas() { ENROJO = true; if (!sinFaltas(faltanR())) { pintarPrueba(); return; } if (hayCambios()) abrirDlg('guardar'); else { HECHO = 'No cambiaste nada. Siguen las reglas de ahora.'; pintarReglas('[data-guardar]'); HECHO = ''; } }
 
   // ---------- Eventos ----------
-  const pintar = (enfocar) => { if (E) pintarReglas(enfocar); else if (VER) pintarVentas(); else pintarLista(); if (enfocar && $(enfocar)) $(enfocar).focus(); };
+  const pintar = (enfocar) => { if (E) pintarReglas(enfocar); else pintarLista(); if (enfocar && $(enfocar)) $(enfocar).focus(); };
   document.addEventListener('click', (e) => {
     const f = e.target.closest('[data-g], [data-v]'), b = e.target.closest('button');
-    if (f) { HECHO = ''; if (f.dataset.g) { SEL = f.dataset.g; pintar(`[data-g="${SEL}"]`); } else { VENTA = VENTAS[Number(f.dataset.v)]; pintar(`[data-v="${f.dataset.v}"]`); } return; }
+    if (f) { HECHO = ''; if (f.dataset.g) { if (SEL !== f.dataset.g) { SEL = f.dataset.g; F = ''; PAG = 0; } VENTA = null; pintar(`[data-g="${SEL}"]`); } else { VENTA = VENTAS[Number(f.dataset.v)]; pintar('[data-salir]'); } return; }
     if (b && 'cerrar' in b.dataset) { cerrarDlg(); return; }
     if (!b || b.closest('#dlg')) return;
     const d = b.dataset; HECHO = '';
-    if ('pes' in d) { VER = ''; if (d.pes) abrirReglas(); else E = null; pintar(`[data-pes="${d.pes}"]`); }
-    else if ('ventas' in d) { VER = SEL; F = ''; PAG = 0; VENTA = null; pintar('h1'); }
-    else if ('salir' in d) { VER = ''; pintar(`[data-g="${SEL}"]`); }
-    else if ('f' in d) { F = d.f; PAG = 0; VENTA = null; pintar(`[data-f="${F}"]`); }
-    else if ('pag' in d) { PAG += Number(d.pag); VENTA = VENTA && null; const xs = cuentas(VER, MES).xs.filter(FV.find(([k]) => k === F)[2]); VENTA = xs[PAG * TAM]; pintar(`[data-v="${VENTA.id}"]`); }
+    if ('pes' in d) { VENTA = null; if (d.pes) abrirReglas(); else E = null; pintar(`[data-pes="${d.pes}"]`); }
+    else if ('salir' in d) { const v = VENTA.id; VENTA = null; PAG = Math.max(0, Math.floor(suyas().findIndex((y) => y.id === v) / TAM)); pintar(`[data-v="${v}"]`); }
+    else if ('f' in d) { F = F === d.f ? '' : d.f; PAG = 0; pintar(`[data-f="${d.f}"]`); }                    // tocarlo otra vez muestra todas
+    else if ('pag' in d) { PAG += Number(d.pag); pintar(`[data-pag="${d.pag}"]:not(:disabled)`); if (document.activeElement === document.body) $('.foot button:not(:disabled)').focus(); }
     else if ('reintentar' in d) { cfg.error = false; pintar(); } else if ('julio' in d) { MES = '2027-07'; pintar('#mes'); }
     else if ('metas' in d) abrirDlg('metas'); else if ('otro' in d) abrirDlg('otro'); else if ('antes' in d) abrirDlg('antes'); else if ('guardar' in d) guardarReglas();
     else if ('quitar' in d) { E.distintos.splice(Number(d.quitar), 1); pintarReglas('[data-otro]'); }
@@ -229,14 +228,14 @@
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !$('#dlg').hidden) cerrarDlg();
-    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-g], [data-v]')) { e.preventDefault(); e.target.click(); }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-g]')) { e.preventDefault(); e.target.click(); }
   });
   const TOGS = { 'r-tramo': 'hayTramo', 'r-desc': 'hayDesc', 'r-tope': 'hayTope', 'r-gar': 'hayGar', 'r-cred': 'credito', 'r-avisa': 'avisa' }, PRIMERO = { 'r-tramo': '#ta0', 'r-desc': '#desde', 'r-tope': '#tope', 'r-gar': '#gar' };
   document.addEventListener('input', (e) => {
     const t = e.target, v = t.value; let m;
     if (t.closest('#dlg')) return;
-    if (t.id === 'mes') { MES = v; HECHO = ''; pintar('#mes'); return; }
-    if (t.id === 'tie') { TIE = v; HECHO = ''; pintar('#tie'); return; }
+    if (t.id === 'mes') { MES = v; HECHO = ''; PAG = 0; F = ''; VENTA = null; pintar('#mes'); return; }
+    if (t.id === 'tie') { TIE = v; HECHO = ''; PAG = 0; F = ''; VENTA = null; pintar('#tie'); return; }
     if (!E) return;
     if (TOGS[t.id]) { E[TOGS[t.id]] = t.checked; pintarReglas(t.checked && PRIMERO[t.id] || `#${t.id}`); return; }
     if (t.name === 'base') { E.base = v; pintarPrueba(); return; }
@@ -247,7 +246,6 @@
   });
 
   if (cfg.reglas) { abrirReglas(); const c = cfg.cambia || {}; if ('pct' in c) E.distintos[0][2] = c.pct; if ('tope' in c) { E.hayTope = true; E.tope = c.tope; } if (c.base) E.base = c.base; }
-  if (cfg.toca) PAG = -1;
   pintar();
   if (cfg.dlg) abrirDlg(cfg.dlg);
   if (cfg.tocar) $(cfg.dlg ? '#dlg [data-ok]' : '[data-guardar]').click();
