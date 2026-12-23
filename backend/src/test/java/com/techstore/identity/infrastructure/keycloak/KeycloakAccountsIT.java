@@ -6,13 +6,13 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.awaitility.Awaitility.await;
 
 import com.sun.net.httpserver.HttpServer;
+import com.techstore.KeycloakServer;
 import com.techstore.channels.webbff.TestBrowser;
 import com.techstore.identity.KeycloakLogin;
 import com.techstore.shared.error.BusinessException;
 import com.techstore.shared.error.ErrorKind;
 import java.io.IOException;
 import java.net.InetSocketAddress;
-import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -20,53 +20,35 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.web.client.RestClient;
-import org.testcontainers.containers.GenericContainer;
-import org.testcontainers.containers.wait.strategy.Wait;
-import org.testcontainers.images.builder.Transferable;
 import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
- * Adaptador {@link KeycloakAccounts} contra Keycloak 26.8.2 y frente a esperas largas (research R11, R12, R13, R15,
+ * Adaptador {@link KeycloakAccounts} contra Keycloak 26.8.4 y frente a esperas largas (research R11, R12, R13, R15,
  * T032, T046).
  */
 class KeycloakAccountsIT {
 
+    private static final String REALM = "techstore-cuentas";
     private static final String SECRET = "secreto-prueba-accounts-1234567890";
     private static final UUID SIN_CELULAR = UUID.fromString("01940000-0000-7000-8000-000000000212");
     private static final UUID CON_CELULAR = UUID.fromString("01940000-0000-7000-8000-000000000210");
     private static final UUID CON_DOS = UUID.fromString("01940000-0000-7000-8000-000000000213");
     private static final Instant CONNECTED_AT = Instant.parse("2027-02-01T10:00:00Z");
 
-    private static GenericContainer<?> keycloak;
+    private static String issuer;
     private static KeycloakAccounts accounts;
 
     @BeforeAll
     static void start() {
-        keycloak = new GenericContainer<>("quay.io/keycloak/keycloak:26.8.2")
-                .withCommand("start-dev", "--import-realm")
-                .withCopyToContainer(Transferable.of(realmJson()), "/opt/keycloak/data/import/techstore-realm.json")
-                .withExposedPorts(8080)
-                .waitingFor(Wait.forHttp("/realms/techstore").forPort(8080))
-                .withStartupTimeout(Duration.ofMinutes(4));
-        keycloak.start();
-        String issuer = "http://localhost:" + keycloak.getMappedPort(8080) + "/realms/techstore";
+        issuer = KeycloakServer.createRealm(REALM, realm());
         accounts = new KeycloakAccounts(issuer, new KeycloakAdminProperties(null, SECRET));
-    }
-
-    @AfterAll
-    static void stop() {
-        if (keycloak != null) {
-            keycloak.stop();
-        }
     }
 
     @Test
@@ -101,8 +83,8 @@ class KeycloakAccountsIT {
     @Test
     void R11_usesTheInternalAddressAndNotThePublicOne() {
         KeycloakAccounts internal = new KeycloakAccounts(
-                "https://ingreso.techstore.invalid/realms/techstore",
-                new KeycloakAdminProperties("http://localhost:" + keycloak.getMappedPort(8080) + "/", SECRET));
+                "https://ingreso.techstore.invalid/realms/" + REALM,
+                new KeycloakAdminProperties(KeycloakServer.url() + "/", SECRET));
 
         assertThat(internal.phonesConnectedAt(SIN_CELULAR)).isEmpty();
     }
@@ -165,7 +147,7 @@ class KeycloakAccountsIT {
         assertThat(accounts.lockedAccounts()).doesNotContain(sub);
 
         for (int attempt = 1; attempt <= 5; attempt++) {
-            new KeycloakLogin(new TestBrowser(0), issuer()).login("hflores", "equivocada-" + attempt);
+            new KeycloakLogin(new TestBrowser(0), issuer).login("hflores", "equivocada-" + attempt);
         }
 
         await().atMost(Duration.ofSeconds(10))
@@ -207,10 +189,6 @@ class KeycloakAccountsIT {
         }
     }
 
-    private static String issuer() {
-        return "http://localhost:" + keycloak.getMappedPort(8080) + "/realms/techstore";
-    }
-
     private static int passwords(UUID user) {
         int count = 0;
         for (JsonNode credential : admin("/users/" + user + "/credentials")) {
@@ -222,7 +200,7 @@ class KeycloakAccountsIT {
     private static JsonNode admin(String path) {
         return RestClient.create()
                 .get()
-                .uri("http://localhost:" + keycloak.getMappedPort(8080) + "/admin/realms/techstore" + path)
+                .uri(KeycloakServer.url() + "/admin/realms/" + REALM + path)
                 .header("Authorization", "Bearer " + token())
                 .retrieve()
                 .body(JsonNode.class);
@@ -235,7 +213,7 @@ class KeycloakAccountsIT {
         form.add("client_secret", SECRET);
         return RestClient.create()
                 .post()
-                .uri(issuer() + "/protocol/openid-connect/token")
+                .uri(issuer + "/protocol/openid-connect/token")
                 .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                 .body(form)
                 .retrieve()
@@ -251,9 +229,8 @@ class KeycloakAccountsIT {
         return names;
     }
 
-    private static String realmJson() {
-        ObjectNode realm = (ObjectNode) JsonMapper.shared()
-                .readTree(Path.of("../infra/keycloak/realm-techstore.json").toFile());
+    private static ObjectNode realm() {
+        ObjectNode realm = KeycloakServer.repositoryRealm();
         realm.get("clients").forEach(client -> {
             if ("techstore-identity".equals(client.get("clientId").asString())) {
                 ((ObjectNode) client).put("secret", SECRET);
@@ -264,7 +241,7 @@ class KeycloakAccountsIT {
         addUser(users, CON_CELULAR, "eparedes", CONNECTED_AT);
         // El más nuevo primero: manda la fecha, no el orden
         addUser(users, CON_DOS, "scampos", CONNECTED_AT.plusSeconds(60), CONNECTED_AT);
-        return realm.toString();
+        return realm;
     }
 
     private static void addUser(ArrayNode users, UUID id, String username, Instant... phones) {

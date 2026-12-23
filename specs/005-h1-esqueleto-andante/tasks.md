@@ -233,6 +233,8 @@ Necesita GitHub Pro o Team y la cuenta aparte para los PR de agentes.
 
 Necesita el VPS asegurado y el dominio.
 
+Archivos listos y probados en local (22/12/2026, [guía](../../infra/dokploy/README.md)). Las tareas se marcan al instalarlos en el VPS. El WAF de T082 espera una decisión: el plugin de ADR-018 tumba Traefik.
+
 - [ ] T080 [US4] Medir la memoria del VPS con sus servicios actuales y estimar la de staging en `infra/README.md`; si no alcanza, detenerse y avisar para ampliarlo (research R14)
 - [ ] T081 [US4] PostgreSQL, MongoDB y Keycloak de staging, sin puertos públicos salvo Keycloak por Traefik, secretos en Dokploy y cuentas ficticias creadas con `infra/keycloak/crear-cuentas.ps1`, la página de ingreso de `infra/keycloak/themes/techstore` dentro de la imagen de Keycloak y comprobada en staging, porque si falta Keycloak muestra la suya sin avisar, límite por IP en `/oauth2/**` y `/login/oauth2/**`, registro de Traefik sin los parámetros de la dirección, en `infra/dokploy/servicios.yml`
 - [ ] T082 [US4] Rutas de research R4, HTTPS, límite de peticiones y WAF en solo detección (ADR-018) en `infra/dokploy/traefik/`; la consola de administración de Keycloak solo por Tailscale

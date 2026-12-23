@@ -26,6 +26,7 @@
   "failureFactor": 5,
   "waitIncrementSeconds": 900,
   "maxFailureWaitSeconds": 900,
+  "eventsListeners": [],
   "eventsEnabled": true,
   "eventsExpiration": 86400,
   "enabledEventTypes": ["USER_DISABLED_BY_TEMPORARY_LOCKOUT"],

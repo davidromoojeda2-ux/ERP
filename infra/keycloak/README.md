@@ -14,6 +14,8 @@ Si cambia `realm-techstore.json`, créalas otra vez. Cierra las sesiones abierta
 powershell -NoProfile -File infra/keycloak/crear-cuentas.ps1 -Recrear
 ```
 
+Para staging, sigue [su guía](../dokploy/README.md#crear-las-cuentas-ficticias).
+
 ## Página de ingreso
 
 Está en `themes/techstore/login/`, con la vista aprobada de `prototipos-v2/web/web-acceso.html`. Para ver un cambio, inicia otra vez el entorno y recarga la página: no borra nada ni reinicia Keycloak.
@@ -22,7 +24,7 @@ Está en `themes/techstore/login/`, con la vista aprobada de `prototipos-v2/web/
 powershell -NoProfile -File infra/compose/entorno.ps1 iniciar
 ```
 
-Si creaste las cuentas antes de H1-17, usa `-Recrear` una vez para que aparezca. Keycloak no puede usar los estilos de la web: si cambian los colores en `docs/04`, cámbialos también en `resources/css/ingreso.css`. Al subir la versión de Keycloak, corre `tests/e2e/test_h1_pagina_ingreso.py`.
+Si creaste las cuentas antes de H1-17, usa `-Recrear` una vez para que aparezca. Keycloak no puede usar los estilos de la web: si cambian los colores en `docs/04`, cámbialos también en `resources/css/ingreso.css`. En staging va dentro de la imagen ([`Dockerfile`](Dockerfile)). Al subir la versión de Keycloak, cámbiala también ahí y corre `tests/e2e/test_h1_pagina_ingreso.py`.
 
 ## Cuentas y clientes
 
