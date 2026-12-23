@@ -26,6 +26,9 @@
 .mk-ojo { display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--etiqueta); color: var(--grafito-profundo); font: 700 15px/1 var(--sans); }
 .mk-crono #filas { margin: 56px 0 0; padding: 0; list-style: none; }
 .mk-crono .crono__f { position: relative; height: 96px; }
+/* Con siete filas, un poco más bajas para que entren todas */
+.mk-crono #filas:has(> :nth-child(7)) .crono__f { height: 83px; }
+.mk-crono #filas:has(> :nth-child(7)) :is(.barra, .fuera) { top: 10px; height: 62px; }
 .mk-crono .crono__f:has([data-abre]):hover .crono__q { background: #F5F5F6; }
 .mk-crono .crono__f:has([data-abre]:focus-visible) { outline: 2px solid var(--tinta); outline-offset: -2px; }
 .mk-crono .crono__q b { font-size: 19px; }
@@ -39,6 +42,7 @@
 .mk-resp { display: flex !important; align-items: center; gap: 8px; margin-top: 2px; min-height: 30px; }
 .mk-resp .pildora { padding: 6px 10px; font-size: 16px; }
 .mk-crono .barra, .mk-crono .fuera { top: 13px; }
+.mk-crono .barra:empty { padding: 0; border-radius: min(20px, 50%) / 20px; }
 .mk-b { display: grid; grid-template-columns: 580px 140px 172px; align-items: center; }
 .mk-n { padding-right: 24px; text-align: right; }
 .mk-n--uno { grid-column: 2; }
@@ -63,6 +67,23 @@
 .mk-tabla .utm__row b { gap: 14px; white-space: nowrap; }
 .mk-tabla .sello { width: 38px; height: 38px; }
 .mk-tabla .sello svg { width: 23px; height: 23px; }
+.mk-tabla--env .utm__row { position: relative; grid-template-columns: minmax(0, 1fr) 76px 104px 104px; min-height: 68px; }
+.mk-ficha .dbody:has(.mk-tabla--env) { grid-template-columns: 1fr 1.25fr; }
+.mk-tabla--env .utm__row--head { min-height: 30px; }
+.mk-tabla--env b > span { min-width: 0; }
+.mk-tabla--env b button { padding: 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+.mk-tabla--env b button::after { content: ''; position: absolute; inset: 0; }
+.mk-tabla--env b button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.mk-tabla--env b button:focus-visible { outline: none; }
+.mk-tabla--env .utm__row:has(button:focus-visible) { outline: 2px solid var(--tinta); outline-offset: -2px; border-radius: 8px; }
+.mk-tabla--env small, .mk-envio small { display: block; font-size: 16px; font-weight: 400; line-height: 1.3; color: var(--tinta-suave); }
+.mk-red { width: 38px; height: 38px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--grafito-suave); color: var(--grafito); }
+.mk-red svg { width: 22px; height: 22px; }
+.mk-envio { display: flex; align-items: center; gap: 14px; font-size: 19px !important; }
+.mk-envio b { display: block; font-weight: 600; }
+.mk-envio .sello, .mk-envio .mk-red { width: 44px; height: 44px; }
+.mk-chat { display: flex; flex-direction: column; padding: 22px; border-radius: 22px; background: var(--grafito-suave); }
+.mk-chat .globo { max-width: 440px; background: var(--papel); font-size: 19px; }
 .mk-h2 { display: flex; align-items: baseline; justify-content: space-between; }
 .mk-h2 small { font-size: 16px; font-weight: 400; color: var(--tinta-suave); }
 .mk-esperas { list-style: none; margin: 0; padding: 0; }

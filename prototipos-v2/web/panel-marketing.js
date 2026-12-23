@@ -1,4 +1,4 @@
-// Panel de marketing (CU-22). Usa admin.js, catalogo-datos.js, leads-datos.js, leads-piezas.js, base.js, taller.js y marketing-datos.js.
+// Panel de marketing (CU-22). Usa admin.js, catalogo-datos.js, leads-datos.js, leads-piezas.js, base.js, taller.js, marketing-datos.js, contactos-datos.js y envios-datos.js.
 {
   const VISTAS = {
     'resultados': { titulo: 'Resultados' },
@@ -14,6 +14,9 @@
     'detalle-campana': { ver: ['c', 'VERANO27'], titulo: 'Detalle de una campaña' },
     'detalle-falta-gasto': { ver: ['c', 'GAMER-MAR27'], titulo: 'Detalle, falta su gasto' },
     'detalle-sin-campana': { ver: ['c', ''], titulo: 'Detalle, sin campaña' },
+    'envios': { ver: ['c', ENVIOS], titulo: 'Envíos a grupos' },
+    'envio': { ver: ['c', 'envio-3'], titulo: 'Un mensaje a un grupo' },
+    'envio-anuncios': { ver: ['c', 'envio-1'], titulo: 'Anuncios a un grupo' },
     'detalle-canal': { tab: 'k', ver: ['k', 'wsp'], titulo: 'Detalle de un canal' },
     'detalle-sucursal': { tab: 't', ver: ['t', 'SIS'], titulo: 'Detalle de una sucursal que demora' },
     'anotar-gasto': { dlg: true, camp: 'GAMER-MAR27', titulo: 'Anotar gasto' },
@@ -23,7 +26,7 @@
     'gasto-anotado': { dlg: true, camp: 'GAMER-MAR27', pon: { tik: '96.00', ig: '54.00' }, tocar: true, titulo: 'Gasto anotado' },
     'corregir-gasto': { dlg: true, camp: 'CLASES27', corrige: '0', titulo: 'Corregir un gasto' },
     'gerente': { yo: 'rbenavides', titulo: 'Solo mirar (gerente)' },
-    'sin-personas': { k: 'tik', de: '2027-02-01', a: '2027-02-28', titulo: 'Sin resultados' },
+    'sin-personas': { k: 'tik', de: '2027-02-01', a: '2027-02-20', titulo: 'Sin resultados' },
     'vacio': { vacio: true, titulo: 'Sin campañas todavía' },
     'error': { error: true, titulo: 'No cargó' },
     'primera-version': { simple: true, titulo: 'Primera versión (piloto)' },
@@ -44,9 +47,12 @@
   const con = (q, id) => q ? { ...F, [q]: id } : F, actual = () => VER ? con(...VER) : F;
   const rango = () => PER === 'otro' ? OTRAS : [PER === 'mes' ? dia('2027-03-01') : HOY_N - Number(PER) + 1, HOY_N], previo = ([a, b]) => [a - (b - a + 1), a - 1];
   const TABS = { c: 'Campañas', k: 'Canales', t: 'Sucursales' };
-  const camp = (id) => CAMP_MKT.find((c) => c.id === id);
+  // Los envíos a grupos son campañas, pero se muestran juntos en una fila (JUNTOS) para no llenar la lista
+  const JUNTOS = { id: ENVIOS, n: 'Envíos a grupos', ico: ICONOS.enviar, q: '--placa-verde' }, MIAS = CAMP_MKT.filter((c) => !c.envio), CAMPS = SIMPLE ? MIAS : [...MIAS, JUNTOS];
+  const camp = (id) => id === ENVIOS ? JUNTOS : CAMP_MKT.find((c) => c.id === id), envioDe = (id) => (camp(id) || {}).envio;
+  const es = (x, q, id) => q === 'c' && id === ENVIOS ? !!envioDe(x.c) : x[q] === id;
   const corta = (n) => fechaLarga(isoDe(n)).replace(/ \d{4}$/, ''), delAl = ([a, b]) => a === b ? corta(a) : `${isoDe(a).slice(0, 7) === isoDe(b).slice(0, 7) ? corta(a).split(' ')[0] : corta(a)} al ${corta(b)}`;
-  const personas = ([a, b], f = F) => PERSONAS_MKT.filter((x) => x.d >= a && x.d <= b && x.est !== 'DESCARTADO' && ['c', 'k', 't'].every((q) => f[q] === null || x[q] === f[q]));
+  const personas = ([a, b], f = F) => PERSONAS_MKT.filter((x) => x.d >= a && x.d <= b && x.est !== 'DESCARTADO' && !(SIMPLE && envioDe(x.c)) && ['c', 'k', 't'].every((q) => f[q] === null || es(x, q, f[q])));
   const nb = (s) => s.replace(/ /g, '\u00a0'), S = (c) => nb(soles(c)), enteros = (c) => `S/\u00a0${nb(monto(Math.round(c / 100)))}`;
   const compro = (x) => x.paso === 4 && !x.dev, suma = (xs, f) => xs.reduce((a, x) => a + f(x), 0), de100 = (n, t) => t ? Math.round(n / t * 100) : 0;
 
@@ -63,7 +69,7 @@
   // Con una sucursal elegida, el gasto se reparte según cuántas personas le escribieron a cada una
   const parteTienda = (id, k, r, t) => { if (!t) return 1; const xs = PERSONAS_MKT.filter((x) => x.c === id && x.k === k && x.t && x.d >= r[0] && x.d <= r[1] && x.est !== 'DESCARTADO'); return xs.length ? xs.filter((x) => x.t === t).length / xs.length : 0; };
   function cuentas(xs, r, f) {                             // f = filtros que valen para esta fila
-    const cs = CAMP_MKT.filter((c) => c.id && (f.c === null || c.id === f.c) && xs.some((x) => x.c === c.id)), faltan = cs.filter((c) => faltaGasto(c, r, f.k)), ok = cs.filter((c) => !faltan.includes(c));
+    const cs = CAMP_MKT.filter((c) => c.id && (f.c === null || c.id === f.c || (f.c === ENVIOS && c.envio)) && xs.some((x) => x.c === c.id)), faltan = cs.filter((c) => faltaGasto(c, r, f.k)), ok = cs.filter((c) => !faltan.includes(c));
     const gasto = suma(ok, (c) => suma(Object.keys(c.can).filter((k) => f.k === null || k === f.k), (k) => anotado(c.id, k, r) * parteTienda(c.id, k, r, f.t)));
     const gente = xs.filter((x) => ok.some((c) => c.id === x.c)), ventas = gente.filter(compro).length;
     return { gasto, faltan, hay: ok.length > 0, porVenta: ventas ? gasto / ventas : 0, ventas };
@@ -97,14 +103,14 @@
     const h = heroe(v.length, v.length === 1 ? 'venta' : 'ventas', f.c === '' ? `De ${plural(n, 'persona', 'personas')} que llegaron sin anuncio.` : `De ${plural(n, 'persona', 'personas')} que escribieron.`, enLista ? btn('Ver detalle', 'abre=""', 'sec', ' btn--sm') : '');
     const una = !enLista && VER[0] === 't' && esperas(xs)[0];
     if (f.c === '') return caja(h, [vendiste]);
-    const gasto = dat('finanzas', f.t ? 'Su parte del gasto' : q.hay && q.faltan.length ? `Gastaste, sin ${q.faltan.length > 1 ? plural(q.faltan.length, 'campaña', 'campañas') : q.faltan[0].n}` : 'Gastaste', q.hay ? enteros(q.gasto) : q.faltan.length ? 'Falta anotar' : 'Nada');
+    const gasto = dat('finanzas', f.t ? 'Su parte del gasto' : q.hay && q.faltan.length ? `Gastaste, sin ${q.faltan.length > 1 ? plural(q.faltan.length, 'campaña', 'campañas') : q.faltan[0].envio ? 'unos anuncios' : q.faltan[0].n}` : 'Gastaste', q.hay ? enteros(q.gasto) : q.faltan.length ? 'Falta anotar' : 'Nada');
     return caja(h, [vendiste, gasto, una ? dat('hora', 'Responde en', minutos(una)) : q.hay && q.ventas && dat('comisiones', 'Costó cada venta', S(q.porVenta))]);
   }
 
   // ---------- Lista: la barra es cuántas personas escribieron; lo pintado, las que compraron ----------
   function grupos(r) {
-    const xs = personas(r), g = (id) => ({ id, xs: xs.filter((x) => x[TAB] === id) });
-    return (TAB === 'c' ? CAMP_MKT.map((c) => g(c.id)) : TAB === 'k' ? ORDEN.map(g) : [...Object.keys(SUCURSALES), ''].map(g)).filter((h) => h.xs.length).sort((a, b) => (a.id === '') - (b.id === '') || b.xs.length - a.xs.length);
+    const xs = personas(r), g = (id) => ({ id, xs: xs.filter((x) => es(x, TAB, id)) });
+    return (TAB === 'c' ? CAMPS.map((c) => g(c.id)) : TAB === 'k' ? ORDEN.map(g) : [...Object.keys(SUCURSALES), ''].map(g)).filter((h) => h.xs.length).sort((a, b) => (a.id === '') - (b.id === '') || b.xs.length - a.xs.length);
   }
   const ZONAS = SIMPLE ? [892] : [580, 140, 172], NOMBRES = ['', 'Vendiste', 'Costó cada venta'];
   function barra(xs, max, color) {
@@ -115,7 +121,7 @@
   function listaDe(r) {
     const hs = grupos(r), max = Math.max(...hs.map((h) => h.xs.length)), tarde = !SIMPLE && esperas(personas(r)).some((e) => e.tarde);
     const costo = (h) => { const q = cuentas(h.xs, r, con(TAB, h.id));
-      if (q.faltan.length) return TAB === 'c' && PUEDE('editar') ? `<button class="pildora pildora--ya" type="button" data-gasto="${h.id}">Anotar gasto<span class="sr"> de ${camp(h.id).n}</span></button>` : '<small>Falta gasto</small>';
+      if (q.faltan.length) return TAB === 'c' && PUEDE('editar') ? `<button class="pildora pildora--ya" type="button" data-gasto="${q.faltan[0].id}">Anotar gasto<span class="sr"> de ${camp(h.id).n}</span></button>` : '<small>Falta gasto</small>';
       return !h.id ? '' : !q.hay ? '<small>Sin anuncios</small>' : q.ventas ? `<b><span class="sr">Costó cada venta </span>${S(q.porVenta)}</b>` : '<small>Sin ventas</small>'; };
     let x = 0;
     const fondo = ZONAS.map((w, i) => { const t = `<span class="crono__mes" style="left:${x}px;width:${w}px">${i ? NOMBRES[i] : `Escribieron del ${delAl(r)}`}</span>`; x += w; return t; }).join('');
@@ -126,17 +132,28 @@
   }
 
   // ---------- Ficha: a la izquierda, el camino hasta la venta; a la derecha, una sola tabla según lo que se mira ----------
-  function camino(xs, color) {
-    const n = xs.length, pasos = [['Escribieron', n], ['Hablaron con un vendedor', xs.filter((x) => x.paso > 2).length], ['Compraron', xs.filter(compro).length]];
+  function camino(xs, color, u) {
+    const n = u ? u.personas : xs.length, pasos = [...(u ? [['Les llegó', n], ['Escribieron', xs.length]] : [['Escribieron', n], ['Hablaron con un vendedor', xs.filter((x) => x.paso > 2).length]]), ['Compraron', xs.filter(compro).length]];
     const siguen = xs.filter((x) => x.est === 'ABIERTO').length, sep = xs.filter((x) => x.est === 'SEPARADO').length;
     return `<section class="bloque" aria-labelledby="t-camino"><h2 id="t-camino">Hasta la venta</h2><ol class="mk-pasos">${pasos.map(([t, m], i) => `<li><span>${t}${i ? `<small>${de100(m, n)} de cada 100</small>` : ''}</span><b>${m}</b><span class="barra mk-barra" style="--q:var(${color});--va:${m / n * 100}%"></span></li>`).join('')}</ol>
       ${siguen + sep ? `<p class="mk-pie">${lista([siguen && `${siguen} ${siguen === 1 ? 'sigue' : 'siguen'} conversando`, sep && `${sep} ${sep === 1 ? 'separó' : 'separaron'} su equipo`].filter(Boolean))}.</p>` : ''}</section>`;
   }
-  function tabla(d, xs) {
-    const ids = (d === 'k' ? ORDEN : CAMP_MKT.map((c) => c.id)).map((id) => [id, xs.filter((x) => x[d] === id)]).filter(([, ys]) => ys.length).sort((a, b) => (a[0] === '') - (b[0] === '') || b[1].length - a[1].length);
+  function tabla(d, xs, antes = '') {
+    const ids = (d === 'k' ? ORDEN : CAMPS.map((c) => c.id)).map((id) => [id, xs.filter((x) => es(x, d, id))]).filter(([, ys]) => ys.length).sort((a, b) => (a[0] === '') - (b[0] === '') || b[1].length - a[1].length);
     const t = d === 'k' ? 'Por dónde escribieron' : 'Por qué campaña';
-    return `<section class="bloque" aria-labelledby="t-tabla"><h2 id="t-tabla">${t}</h2><div class="mk-tabla" role="table" aria-labelledby="t-tabla"><div class="utm__row utm__row--head" role="row"><span role="columnheader"></span><span role="columnheader">Escribieron</span><span role="columnheader">Compraron</span></div>
+    return `<section class="bloque" aria-labelledby="t-tabla"><h2 id="t-tabla">${t}</h2>${antes}<div class="mk-tabla" role="table" aria-labelledby="t-tabla"><div class="utm__row utm__row--head" role="row"><span role="columnheader"></span><span role="columnheader">Escribieron</span><span role="columnheader">Compraron</span></div>
       ${ids.map(([id, ys]) => `<div class="utm__row" role="row"><b role="cell">${d === 'k' ? `${sello(id)}${CANALES[id][0]}` : camp(id).n}</b><span role="cell">${ys.length}</span><span role="cell">${ys.filter(compro).length}</span></div>`).join('')}</div></section>`;
+  }
+  // ---------- Envíos a grupos: la ficha de la fila los lista; la de cada uno compara a cuántos les llegó con cuántos escribieron y compraron ----------
+  const queEs = (u) => u.tipo === 'wsp' ? `«${u.n}»` : u.n, desde = (u) => corta(HOY_N - u.d), dibEnvio = (u) => u.tipo === 'wsp' ? sello('wsp') : `<span class="mk-red">${linea(ICONOS.imagen)}</span>`;
+  function tablaEnvios(xs) {
+    const us = CAMP_MKT.filter((c) => c.envio).map((c) => [c, xs.filter((x) => x.c === c.id)]).filter(([, ys]) => ys.length).sort((a, b) => a[0].envio.d - b[0].envio.d);
+    return `<section class="bloque" aria-labelledby="t-tabla"><h2 id="t-tabla">Qué se envió</h2><div class="mk-tabla mk-tabla--env" role="table" aria-labelledby="t-tabla"><div class="utm__row utm__row--head" role="row"><span role="columnheader"></span><span role="columnheader">Llegó a</span><span role="columnheader">Escribieron</span><span role="columnheader">Compraron</span></div>
+      ${us.map(([c, ys]) => `<div class="utm__row" role="row"><b role="cell">${dibEnvio(c.envio)}<span><button type="button" data-abre="c" data-id="${c.id}" aria-describedby="d-${c.id}">${c.n}</button><small id="d-${c.id}">${c.envio.tipo === 'wsp' ? `${queEs(c.envio)}, ${desde(c.envio)}` : `Anuncios desde el ${desde(c.envio)}`}</small></span></b><span role="cell">${c.envio.personas}</span><span role="cell">${ys.length}</span><span role="cell">${ys.filter(compro).length}</span></div>`).join('')}</div></section>`;
+  }
+  function loEnviado(u, xs) {
+    const m = u.tipo === 'wsp' && MENSAJES.find((x) => x.n === u.n), que = `<p class="mk-envio">${dibEnvio(u)}<span><b>${m ? 'Mensaje por WhatsApp' : u.n}</b><small>${m ? `Enviado el ${desde(u)}` : `Activos desde el ${desde(u)}`}</small></span></p>`;
+    return m ? `<section class="bloque" aria-labelledby="t-tabla"><h2 id="t-tabla">Qué se envió</h2>${que}<div class="mk-chat"><p class="globo">${m.t.replace('{n}', 'Rosa')} ${SALIDA}</p></div></section>` : tabla('k', xs, que);
   }
   // La barra llena es el plazo de la sucursal, como «Le quedan» en Leads
   function espera(xs) {
@@ -144,11 +161,12 @@
     return `<section class="bloque" aria-labelledby="t-espera"><h2 id="t-espera" class="mk-h2">Primera respuesta${es.length ? `<small>Plazo, ${es[0].tope} min</small>` : ''}</h2><ul class="mk-esperas"><li><span>El bot</span><b>${prom(xs, 'bot')} segundos</b></li>${es.map((e) => `<li${e.tarde ? ' class="tarde"' : ''}><span>${SUCURSALES[e.t]}</span><i><u style="width:${Math.min(100, e.min / e.tope * 100)}%"></u></i><b>${minutos(e)}</b></li>`).join('')}</ul></section>`;
   }
   function detalle(xs, r) {
-    const f = actual(), [q, id] = VER, p = quien(q, id, xs), c = q === 'c' && id ? camp(id) : null, est = c && estadoDe(c), tarde = q === 't' && esperas(xs).some((e) => e.tarde);
-    const falta = c && faltaGasto(c, r, F.k), acts = !q ? btn('Exportar', 'exportar') : c && PUEDE('editar') ? btn(falta ? 'Anotar gasto' : 'Corregir gasto', `gasto="${id}"`, falta ? 'pri' : 'sec') : tarde && PUEDE('repartir') ? '<a class="btn btn--pri" href="web-leads.html">Repartir sus leads</a>' : '';
+    const f = actual(), [q, id] = VER, p = quien(q, id, xs), c = q === 'c' && id && id !== ENVIOS ? camp(id) : null, u = c && c.envio, est = c && !u && estadoDe(c), tarde = q === 't' && esperas(xs).some((e) => e.tarde), sinGasto = id === ENVIOS && PUEDE('editar') && cuentas(xs, r, f).faltan[0];
+    const falta = c && faltaGasto(c, r, F.k), acts = !q ? btn('Exportar', 'exportar') : sinGasto ? btn('Anotar gasto', `gasto="${sinGasto.id}"`, 'pri') : u && u.tipo === 'wsp' ? '' : c && PUEDE('editar') ? btn(falta ? 'Anotar gasto' : 'Corregir gasto', `gasto="${id}"`, falta ? 'pri' : 'sec') : tarde && PUEDE('repartir') ? '<a class="btn btn--pri" href="web-leads.html">Repartir sus leads</a>' : '';
+    const grupo = u && PUEDE('ver') ? `<a class="btn btn--sec" href="web-contactos-segmentos.html?vista=grupo&grupo=${u.g}">Ver el grupo</a>` : '';
     const que = [delAl(r), q !== 'k' && F.k && CANALES[F.k][0], q !== 't' && F.t && SUCURSALES[F.t]].filter(Boolean).join(', ');
-    return `<header class="head"><button class="bola bola--lisa" type="button" data-volver aria-label="Volver a Resultados">${linea(ICONOS.atras)}</button><h1 id="titulo">${p.n}</h1>${est && est[0] !== 'activa' ? `<span class="estado estado--${est[0]}">${est[1]}</span>` : ''}<p class="mk-que">${que}</p><div class="head__acts">${acts}</div></header>
-      <div class="panel mk-ficha">${resumen(xs, r, f, false)}<div class="dbody">${camino(xs, p.q)}${!q ? espera(xs) : tabla(q === 'k' ? 'c' : 'k', xs)}</div></div>`;
+    return `<header class="head"><button class="bola bola--lisa" type="button" data-volver aria-label="Volver a ${u ? JUNTOS.n : 'Resultados'}">${linea(ICONOS.atras)}</button><h1 id="titulo">${p.n}</h1>${est && est[0] !== 'activa' ? `<span class="estado estado--${est[0]}">${est[1]}</span>` : ''}<p class="mk-que">${que}</p><div class="head__acts">${grupo}${acts}</div></header>
+      <div class="panel mk-ficha">${resumen(xs, r, f, false)}<div class="dbody">${camino(xs, p.q, u)}${!q ? espera(xs) : u ? loEnviado(u, xs) : id === ENVIOS ? tablaEnvios(xs) : tabla(q === 'k' ? 'c' : 'k', xs)}</div></div>`;
   }
 
   // ---------- Pantalla ----------
@@ -197,7 +215,7 @@
   let D = null, VOLVER = '';
   const cerrar = () => { $('#dlg').hidden = true; $('#main').inert = $('#riel').inert = false; D = null; const el = VOLVER && $(VOLVER); if (el) el.focus(); };
   function mostrar(html, foco) { $('#dlg').innerHTML = html; $('#dlg').hidden = false; $('#main').inert = $('#riel').inert = true; const el = $(foco, $('#dlg')); if (el) el.focus(); }
-  const conAnuncio = () => CAMP_MKT.filter((c) => c.id), todo = [0, HOY_N];
+  const conAnuncio = () => CAMP_MKT.filter((c) => c.id && !(c.envio && c.envio.tipo === 'wsp')), nombreDe = (c) => c.envio ? `Anuncios, ${c.n}` : c.n, todo = [0, HOY_N];
   const anotados = (id) => { const m = new Map(); GASTOS.filter((g) => g[0] === id).forEach((g) => { const k = `${g[2]} ${g[3]}`; m.set(k, [...(m.get(k) || []), g]); }); return [...m.values()].sort((a, b) => b[0][2].localeCompare(a[0][2])); };
   // Días seguidos sin anotar: es lo que se propone al abrir
   function hueco(c) { const [a, b] = diasDe(c, todo), libre = (d) => Object.keys(c.can).some((k) => !cubre(c.id, k, d)); let i = a; while (i <= b && !libre(i)) i += 1; if (i > b) return null; let f = i; while (f < b && libre(f + 1)) f += 1; return [i, f]; }
@@ -210,7 +228,7 @@
   function verGasto(foco) {
     const { c, g, que, h, ya } = D, op = (v, t) => `<option value="${v}"${v === que ? ' selected' : ''}>${t}</option>`;
     mostrar(caja(g ? 'Corregir gasto' : 'Anotar gasto', `<div class="mk-gasto">
-      <label class="campo"><span class="campo__label">Campaña</span><span class="sel"><select id="g-camp">${conAnuncio().map((x) => `<option value="${x.id}"${x === c ? ' selected' : ''}>${x.n}</option>`).join('')}</select></span></label>
+      <label class="campo"><span class="campo__label">Campaña</span><span class="sel"><select id="g-camp">${conAnuncio().map((x) => `<option value="${x.id}"${x === c ? ' selected' : ''}>${nombreDe(x)}</option>`).join('')}</select></span></label>
       <label class="campo"><span class="campo__label">Fechas</span><span class="sel"><select id="g-que">${h ? op('falta', `${delAl(h)}, falta anotar`) : ''}${ya.map((x, i) => op(String(i), `${delAl([dia(x[0][2]), dia(x[0][3])])}, ya anotado`)).join('')}${op('otras', 'Otras fechas')}</select></span></label>
       ${que === 'otras' ? `<div class="dos">${fecha('de', 'Desde', D.de)}${fecha('a', 'Hasta', D.a)}</div>` : ''}
       <fieldset><legend class="campo__label">Gasto en cada canal</legend>${Object.keys(c.can).map((k) => `<div class="mk-monto">${sello(k)}<label for="g-${k}">${CANALES[k][0]}</label><span class="monto"><span aria-hidden="true">S/</span><input type="text" inputmode="decimal" maxlength="10" autocomplete="off" id="g-${k}" data-campo="g-${k}" aria-describedby="falta-g-${k}" value="${D.m[k]}"></span>${aviso(`g-${k}`)}</div>`).join('')}<p class="mk-suma">Total <b id="g-suma"></b></p></fieldset>
@@ -244,7 +262,7 @@
     if ('otro' in d) { f.open = true; return $('#f-de').focus(); }
     if ('tab' in d) { TAB = d.tab; return pintar(`[data-tab="${TAB}"]`); }
     if ('abre' in d) { VER = [d.abre, d.id || '']; return pintar('[data-volver]'); }
-    if ('volver' in d) { const [q, id] = VER; VER = null; return pintar(q ? `[data-abre="${q}"][data-id="${id}"]` : '[data-abre=""]'); }
+    if ('volver' in d) { const [q, id] = VER; VER = q === 'c' && envioDe(id) ? ['c', ENVIOS] : null; return pintar(q ? `[data-abre="${q}"][data-id="${id}"]` : '[data-abre=""]'); }
     if ('limpiar' in d) { PER = '30'; F.k = F.t = null; return pintar('[data-per="30"]'); }
     if ('gasto' in d) { VOLVER = '.head [data-gasto]'; return abrirGasto(d.gasto); }
     if ('exportar' in d) return avisar('Archivo listo, sin nombres ni teléfonos.');

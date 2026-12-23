@@ -43,7 +43,8 @@
     'solo-mirar': { sin: ['crear', 'editar', 'eliminar', 'remarketing', 'audiencias'], ver: 'rosa', titulo: 'Solo mirar, persona' },
     'solo-mirar-grupo': { sin: ['crear', 'editar', 'eliminar', 'remarketing', 'audiencias'], tab: 'g', ver: 'iphone', titulo: 'Solo mirar, grupo' },
   };
-  const cfg = abrirVista(VISTAS, 'personas');
+  const cfg = abrirVista(VISTAS, 'personas'), PEDIDO = new URLSearchParams(location.search).get('grupo');
+  if (cfg.tab === 'g' && cfg.ver && GRUPOS.some((g) => g.id === PEDIDO)) cfg.ver = PEDIDO;      // «Ver el grupo» desde Resultados
   const YO = USUARIOS.find((x) => x.u === 'cmendoza'), MIS = permsDe(YO), PUEDE = (a) => MIS.has(`marketing.${a}`);
   (cfg.sin || []).forEach((a) => MIS.delete(`marketing.${a}`));
   $('#riel').innerHTML = riel(YO, PERFIL[YO.asig[0][0]].n, 'marketing');
