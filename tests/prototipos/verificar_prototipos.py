@@ -132,7 +132,7 @@ SEPARACION_POS = [
     "vence-hoy", "cobrar", "escanear-caja", "efectivo-otro", "tarjeta", "yape", "transferencia", "una-parte", "una-parte-falta",
     "dos-medios", "agregar", "agregar-falta", "agregado", "agregado-aparte", "vendedor", "vendedor-mal", "listo", "listo-tarjeta",
     "listo-aparte", "listo-factura", "ya-no", "ya-no-mal", "ya-no-favor", "devolver", "cancelada", "cancelada-favor", "vencida",
-    "otra-tienda", "otra-tienda-hay", "entregar-igual", "traslado", "por-confirmar", "ya-entregada", "sin-internet", "sin-internet-cobrar", "sin-internet-listo",
+    "otra-tienda", "otra-tienda-hay", "entregar-igual", "traslado", "traslado-cancelado", "traslado-otra-vez", "traslado-sin-otro", "por-confirmar", "ya-entregada", "sin-internet", "sin-internet-cobrar", "sin-internet-listo",
 ]
 PANTALLAS.update({f"pos-cobro-separacion.html?vista={v}": (1280, 800) for v in SEPARACION_POS})
 # Ventas sin internet que chocan al enviarse (CU-02 y CU-12), en la tablet de la caja
@@ -915,7 +915,7 @@ def verificar_separacion(page, fallas):
     if vista == "lista":
         filas = page.locator("[data-sep]")
         espera(filas.count() == 6 and "Julio" in filas.first.inner_text() and "Vence hoy" in filas.first.inner_text(), "lo que vence antes no va primero")
-        for tab, n in (("tienda", 2), ("confirmar", 1), ("vencida", 1)):
+        for tab, n in (("tienda", 4), ("confirmar", 1), ("vencida", 1)):
             page.click(f"[data-tab='{tab}']")
             espera(filas.count() == n, f"la lista «{tab}» no muestra {n}")
         espera("S/ 359.80" in texto(".seps li") and "Devolver" in texto(".seps li"), "la vencida no dice cuánto se devuelve")
@@ -1015,6 +1015,31 @@ def verificar_separacion(page, fallas):
         acc("trasladar")
         espera("Traslado pedido a Miraflores" in texto() and "Llega mañana, 09/03" in texto(), "no pide el traslado o no dice cuándo llega (RF-INV-06)")
         espera("Sofía lo recoge hasta el 10/03" in texto(), "el traslado no le deja un día desde que llega (RN-38)")
+    elif vista == "traslado-cancelado":
+        espera(not hay("lee") and "se canceló" in texto("h1"), "deja cobrar un equipo que ya no llega")
+        espera(page.locator(".hechos li").count() == 3 and hay("trasladar") and hay("enviar") and hay("devuelve"), "no deja elegir otro igual, recogerlo allá o su adelanto (RN-36)")
+        acc("trasladar")
+        espera("Traslado pedido a San Isidro" in texto() and "Raúl lo recoge hasta el 10/03" in texto() and "Está en San Isidro" in texto(".hoy"), "no pide el traslado de otro igual")
+        acc("a-lista")
+        page.click("[data-tab='tienda']")
+        espera("Raúl" in page.locator("[data-sep]").first.inner_text() and "Se canceló su traslado" in page.locator("[data-sep]").first.inner_text(), "el traslado cancelado no va primero")
+        ines = page.locator("[data-sep]", has_text="Inés").inner_text().replace("\u00a0", " ")
+        espera("S/ 1 059.80" in ines and "Por devolver" in ines and "No hay otro" in ines, "la lista no dice que a Inés se le devuelve todo")
+        page.locator("[data-sep]").first.click()
+        acc("devuelve")
+        espera("Se devuelve todo" in texto(".dialog") and "a favor" not in texto(".dialog"), "aceptó saldo a favor y no se le devuelve todo (RN-36)")
+        pin()
+        ade = page.evaluate("Math.round(PRODUCTOS.find((p) => p.id === 'ip15').v[0].pub * 20 / 100)")
+        espera(f"S/ {ade / 100:.2f}" in texto("h1"), "no devuelve el adelanto completo")
+        acc("devuelto")
+        espera("Adelanto devuelto" in texto() and "a favor" not in texto(), "no termina de devolver el adelanto")
+    elif vista == "traslado-sin-otro":
+        espera(not hay("lee") and not hay("trasladar") and "no hay otro igual" in texto(), "ofrece un equipo que no hay")
+        espera("Falta pagar" not in texto(".hoy") and "S/ 1 059.80" in texto("[data-abajo]"), "pide pagar un equipo que no hay")
+        acc("devuelve")
+        pin()
+        acc("devuelto")
+        espera("Adelanto devuelto" in texto(), "no termina de devolver el adelanto")
     elif vista == "otra-tienda-hay":
         espera(not hay("lee") and not hay("trasladar"), "habiendo uno igual aquí, ofrece traerlo de otra tienda")
         acc("de-aqui")
