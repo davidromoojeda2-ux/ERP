@@ -135,6 +135,14 @@ SEPARACION_POS = [
     "otra-tienda", "otra-tienda-hay", "entregar-igual", "traslado", "por-confirmar", "ya-entregada", "sin-internet", "sin-internet-cobrar", "sin-internet-listo",
 ]
 PANTALLAS.update({f"pos-cobro-separacion.html?vista={v}": (1280, 800) for v in SEPARACION_POS})
+# Ventas sin internet que chocan al enviarse (CU-02 y CU-12), en la tablet de la caja
+POR_REVISAR_POS = [
+    "enviando", "enviadas", "enviadas-revisar", "lista", "lista-gerencia", "lista-resueltas", "vacio", "sin-internet",
+    "pin", "pin-mal", "mismo-imei", "imei-corregir", "imei-del-otro", "imei-listo", "cobro-doble", "doble-anular",
+    "doble-devolver", "doble-listo", "tarjeta-devolver", "vendio-de-mas", "contar", "contar-falta", "contar-listo", "separado",
+    "separado-guardado", "separado-lejos", "separado-traslado", "separado-devolver", "separado-devuelto", "vendedor", "terminado",
+]
+PANTALLAS.update({f"pos-por-revisar.html?vista={v}": (1280, 800) for v in POR_REVISAR_POS})
 PERSONAL = [
     "colaboradores", "solo-comision", "cambio-programado", "sin-sueldo", "no-puede-vender",
     "ya-no-trabaja", "una-tienda", "recursos-humanos", "gerente", "historial",
@@ -1004,6 +1012,116 @@ def verificar_separacion(page, fallas):
         espera(texto(".medl").count("Se revisa después") == 2 and not hay("devuelve"), "no avisa qué pagos se revisan después o deja devolver")
     elif vista == "sin-internet-listo":
         espera("vuelva internet" in texto() and not hay("enviar"), "sin internet ofrece enviar la boleta")
+
+
+def verificar_por_revisar(page, fallas):
+    """CU-02 (4a y 4b), CU-12, RN-02, RN-22 y RN-38: ninguna venta se pierde y cada choque se decide con el PIN de quien tiene el permiso."""
+    if "pos-por-revisar.html" not in page.url:
+        return
+    vista = page.locator(".screen").get_attribute("data-vista")
+
+    def espera(condicion, mensaje):
+        if not condicion:
+            fallas.append(f"por revisar: {mensaje}")
+
+    def texto(sel=".esc2"):
+        return page.locator(sel).inner_text().replace("\u00a0", " ")
+
+    def acc(a):
+        page.click(f"[data-acc='{a}']")
+
+    def abre(caso):
+        page.click(f"[data-caso='{caso}'] button")
+
+    espera(page.locator(".sigue:visible").count() <= 1, "hay más de un botón principal")
+    espera(page.locator("button:disabled:visible").count() == 0, "hay un botón apagado")
+    if vista == "enviando":
+        espera(page.locator(".va--si").count() == 2 and "Van 2 de 5" in texto(), "no dice cuántas van")
+        espera(page.locator(".va--si").last.evaluate("e => e.closest('li').innerText.includes('09:40')"), "no envía primero la más antigua")
+        espera(page.locator("[data-acc='a-lista']").count() == 0, "deja revisar antes de terminar de enviar")
+    elif vista == "enviadas-revisar":
+        espera(page.locator(".va--rev").count() == 2 and "Las 5 ya están guardadas" in texto(), "no dice que ninguna venta se perdió (RF-OFF-04)")
+        acc("a-lista")
+        espera(page.locator("[data-caso]").count() == 5, "no lleva a la lista")
+    elif vista == "lista":
+        espera(page.locator("[data-caso]").count() == 5 and page.locator("[data-caso='quien']").count() == 0, "la atribución sale para decidir en la tienda (FR-011)")
+        # sin PIN no se decide nada; lo de gerencia solo se mira
+        abre("imei")
+        espera("Patricia, pon tu PIN" in texto(".dialog"), "deja revisar sin PIN")
+        page.keyboard.type("000000")
+        espera("Quedan 4 intentos" in texto(".dialog"), "no avisa que el PIN está mal")
+        page.keyboard.type("123456")
+        # de principio a fin, los cinco casos seguidos y con un solo PIN
+        espera(page.locator("[data-falta]").count() == 3 and "Mismo IMEI" in texto(".choque"), "no pregunta cuál falta")
+        page.click("[data-falta='1']")
+        espera("Marco se llevó el 2041" in texto(), "no propone la segunda venta")
+        acc("cambiar")
+        espera("Rosa se llevó el 2041" in texto(), "no deja decir que fue el otro cliente")
+        acc("corregido")
+        espera("356938 07 425204 1" in texto() and "Rosa tiene garantía" in texto(), "la garantía no pasa al IMEI correcto")
+        espera(page.locator(".vale--no").count() == 0, "corregir el IMEI anula una venta")
+        acc("siguiente")
+        espera(page.locator(".dialog").count() == 0 and "JBL" in texto(".choque"), "vuelve a pedir el PIN en cada caso")
+        page.click("[data-falta='no']")
+        page.click("[data-anula='0']")
+        acc("devolver")
+        espera("Devuelve S/ 189.00 a Bruno" in texto() and "B101-00000418" in texto(), "no anula la boleta elegida (RN-07)")
+        acc("devuelto")
+        espera(page.locator(".vale--no").count() == 1 and "Caja 1" in texto(".vale--no"), "no marca la venta anulada")
+        acc("siguiente")
+        page.keyboard.type("3")
+        acc("contado")
+        espera("Quedan 3" in texto() and "aprueba" in texto(), "el conteo no pasa por aprobación (RF-INV-07)")
+        acc("siguiente")
+        acc("guardar")
+        espera("K815" in texto() and "sigue igual" in texto(), "no guarda otro para la separación (RN-38)")
+        acc("siguiente")
+        espera(page.locator("[data-acc='guardar']").count() == 0, "ofrece guardar uno que no hay")
+        acc("trasladar")
+        espera("Ya no queda nada" in texto() and page.locator("[data-acc='siguiente']").count() == 0, "no avisa que se terminó")
+        acc("a-lista")
+        espera("No hay nada por revisar" in texto(), "la lista no queda vacía")
+        page.click("[data-tab='hechas']")
+        espera(page.locator("[data-caso]").count() == 5 and texto(".seps").count("Patricia, hoy") == 5, "no queda quién decidió")
+        abre("imei")
+        espera("Rosa tiene garantía" in texto(), "lo resuelto cambia al volver a verlo")
+    elif vista == "lista-gerencia":
+        abre("quien")
+        espera(page.locator(".dialog").count() == 0 and "Raúl decide quién vendió" in texto(), "no dice quién lo decide")
+        espera("Todavía no hay comisión" in texto() and "ya está guardada" in texto(), "no explica la comisión en espera (RN-22)")
+        espera(page.locator(".mueve button").count() == 1, "deja decidir la atribución en la caja (CU-17)")
+    elif vista == "sin-internet":
+        espera(page.locator("[data-caso]").count() == 0 and "se envían solas" in texto(), "deja revisar sin internet")
+    elif vista == "pin":
+        page.keyboard.press("Escape")
+        espera(page.locator(".dialog").count() == 0 and page.locator(".seps").count() == 1, "Escape no cierra el PIN")
+    elif vista == "imei-corregir":
+        page.click(".btn--wsp")
+        espera("Enviado" in texto(), "no confirma que pidió la foto")
+        acc("al-caso")
+        page.click("[data-falta='no']")
+        acc("devolver")
+        espera("Anula el cobro en el terminal" in texto(), "la tarjeta no se devuelve por el terminal")
+    elif vista == "doble-devolver":
+        acc("transferir")
+        espera("Pídele a Bruno su número de cuenta" in texto(), "no deja devolver por transferencia")
+        acc("devuelto")
+        espera("Transferencia" in texto(), "no dice por dónde devolvió")
+    elif vista == "contar-falta":
+        espera(page.locator(".falta:visible").all_inner_texts() == ["Escribe cuántos quedan. Si no hay, pon 0."], "no dice qué falta (RNF-29)")
+        espera(min(t.bounding_box()["width"] for t in page.locator("[data-tecla]").all()) >= 80, "el teclado sale aplastado")
+        espera(page.locator("[data-campo='n']").evaluate("e => e === document.activeElement"), "el cursor no va a lo que falta")
+        aviso, teclas = page.locator(".falta:visible").bounding_box(), page.locator(".tecl").bounding_box()
+        espera(aviso["x"] + aviso["width"] <= teclas["x"], "el aviso se mete en el teclado")
+        page.keyboard.type("0")
+        espera(page.locator(".falta:visible").count() == 0, "el rojo no se quita al corregir")
+        acc("contado")
+        espera("No queda ninguno" in texto(), "no acepta cero")
+    elif vista == "separado":
+        acc("devolver")
+        espera("Devuelve S/ 109.80 a Hugo" in texto(), "no devuelve todo el adelanto")
+        acc("devuelto")
+        espera("Hugo" in texto(".vale--no") and "Elsa" not in texto(".vale--no"), "anula la venta en vez de la separación")
 
 
 def verificar_personal(page, fallas):
@@ -2446,6 +2564,7 @@ def main() -> int:
             verificar_caja(page, fallas)
             verificar_devolucion(page, fallas)
             verificar_separacion(page, fallas)
+            verificar_por_revisar(page, fallas)
             verificar_personal(page, fallas)
             verificar_inventario(page, fallas)
             verificar_comision(page, fallas)
