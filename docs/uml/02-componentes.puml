@@ -109,6 +109,7 @@ INV --> CAT : datos de la variante
 SAL --> CAT : qué se vende y a cuánto
 PUR --> INV : recibir mercadería
 SRV --> INV : repuestos y estado\nde la unidad
+SRV --> SAL : cobro pendiente\nde la reparación
 SRV --> WAR : cobertura, reclamo y\ngarantía de reparación
 CMP --> FIN : provisión del periodo
 POS ..|> IDN : SupervisorAuthorizationCheck
@@ -116,6 +117,7 @@ POS ..|> IDN : SupervisorAuthorizationCheck
 SAL --> EVT : SaleConfirmed
 PUR --> EVT : GoodsReceived
 SRV --> EVT : ServiceOrderClosed
+EVT --> SRV : SaleConfirmed\n(cierra la orden cobrada)
 EVT --> WAR
 EVT --> IVC
 EVT --> FIN
