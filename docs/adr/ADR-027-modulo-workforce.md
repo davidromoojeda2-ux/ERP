@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | **Propuesta**. La acepta la persona responsable del proyecto, que ya aprobó el diseño del que sale (2026-12-23, H-17) |
+| Estado | **Aceptada** el 2026-12-23 por la persona responsable del proyecto (H-18), que ya había aprobado el diseño del que sale (H-17) |
 | Fecha | 2026-12-23 |
 | Requisitos | RF-REM-01, RNF-10, RNF-11, RNF-20, RNF-24, CU-15; RF-ASI-01 a 11 (provisionales, en [diseno.md](../levantamiento/03-asistencia-adelantos/diseno.md) §3) |
 | Relacionados | Precisa ADR-011: el colaborador deja de ser de `compensation` y lo demás sigue igual. ADR-001 (orden de módulos), ADR-005 (sin internet), ADR-009 (esquema por módulo), ADR-012 (PIN), ADR-014 (permisos) |
@@ -26,7 +26,7 @@ Si no se decide, el Sprint 9 crea al colaborador dentro de `compensation`, y la 
 | **D. `workforce` con el colaborador, su horario y su asistencia** | Cada dato con un solo dueño; sueldos aislados; `sales`, `sync` y `compensation` lo consultan sin romper el orden | Un módulo más; la ficha que junta datos y sueldo guarda en dos módulos | Bajo hoy; alto si se hace después del Sprint 9 |
 
 ## Decisión
-Se propone **D**. Se crea `workforce` en el **nivel 3** de `docs/02` §2.1, junto a `pricing`, `customers` y `payments`. Solo depende de `shared` y de `identity`.
+Se elige **D**. Se crea `workforce` en el **nivel 3** de `docs/02` §2.1, junto a `pricing`, `customers` y `payments`. Solo depende de `shared` y de `identity`.
 
 | Módulo | Es dueño de |
 |---|---|
@@ -58,8 +58,8 @@ Se propone **D**. Se crea `workforce` en el **nivel 3** de `docs/02` §2.1, junt
 - **Vigilar:** que `WorkforceApi` no crezca sin control, porque la usan varios módulos; que ningún dato de `workforce` deje deducir el sueldo. Un descanso médico es dato de salud (Ley 29733): JOR-07 define qué se guarda y quién lo ve.
 - **Revisar** al cerrar el Sprint 9, cuando el colaborador ya exista, y si algún día la planilla completa entra al ERP (Fase 4).
 
-**Al aceptarlo cambian:**
+**Cambió al aceptarlo:**
 - `docs/02`: `workforce` en la lista y en el nivel 3 de §2.1, con sus reglas, y `workforce.employee` en lugar de `compensation.employee` en §2.4.
-- Diagramas `02-componentes`, `04-clases-dominio` y `20-componentes-asistencia` (falta la consulta de `sales`).
-- El plan de asistencia: JOR-02 suma la consulta de la venta, y P-1 queda hecho.
+- Diagramas `02-componentes`, `04-clases-dominio` y `20-componentes-asistencia`, que suma la consulta de `sales`.
+- El plan de asistencia: JOR-02 suma la consulta de la venta, y P-1 está hecho.
 - El código no cambia todavía: `ModuleOrderTest` y el módulo llegan con JOR-02.
