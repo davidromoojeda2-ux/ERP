@@ -755,7 +755,7 @@ Criterios de aceptación cumplidos · pruebas automatizadas (unitarias + integra
 | Documentos de compra (sin CU propio) | RF-DOC-06, RF-DOC-08, RN-43, RN-44 | Pendiente (Fase 2) | Pendiente (Fase 2) |
 | Catálogo (sin CU propio) | RF-CAT-01..12, RF-WAR-02, RN-12, RN-27 | `04-clases-dominio` | [Web, catálogo y precios](https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4?node-id=72-2) (aprobado el 2026-12-07; las 40 vistas, en `docs/README.md`). Spec 004, aprobada el 2026-12-07 |
 | Comisiones, metas y reglas (sin CU propio) | RF-REM-04..07, RF-REM-12, RN-13..17, RN-22 | `04-clases-dominio` | `web-comisiones.html` (36 vistas; aprobado el 2026-12-23, por capturar) |
-| Auditoría (sin CU propio) | RF-SEC-10, RNF-10 | — | `web-auditoria.html` (38 vistas; por aprobar) |
+| Auditoría (sin CU propio) | RF-SEC-10, RNF-10 | — | `web-auditoria.html` (38 vistas; aprobado el 2026-12-23, por capturar) |
 | Finanzas (sin CU propio) | RF-FIN-01..03 | — | `web-finanzas.html` (28 vistas; aprobado el 2026-12-23, por capturar) |
 
 Prototipos **v2** (vigentes): archivo de Figma "TechStore – Prototipos Fase 1" (https://www.figma.com/design/TB8X3Umzn2QqvpvvkTtDS4). Fuente HTML/CSS en `prototipos-v2/`; dirección visual en [04-direccion-visual-v2.md](04-direccion-visual-v2.md). Las páginas **Sistema de diseño** y **Prototipos** conservan la v1 como antecedente.
