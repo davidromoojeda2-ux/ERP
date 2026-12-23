@@ -19,9 +19,10 @@
   En la barra, el largo es cuántas personas escribieron y lo pintado, cuántas compraron. Los filtros valen para la lista y para la ficha.
   Cuenta a quienes escribieron en esas fechas y lo que ya compraron. El spam y las ventas devueltas no cuentan (docs/02 §13.5).
   El costo sale solo de campañas con todo su gasto anotado; si falta un día, la fila lo pide en vez de mostrar un costo falso.
-  Por confirmar con el negocio: que el gerente vea el panel (CU-22 lo nombra; docs/02 §3.2 aún no le da marketing_report:read)
-  y que el gasto se reparta entre tiendas según cuántas personas escribieron a cada una.
-  Los datos son inventados y salen de marketing-datos.js.
+  Los mensajes y anuncios a grupos (CU-24, paso 6) son campañas, pero van juntos en una sola fila, «Envíos a grupos»: su ficha los lista y cada uno tiene la suya.
+  Por confirmar con el negocio: que el sistema ponga solo el gasto de WhatsApp (mensajes enviados por su precio). El de los anuncios se anota a mano, como en las demás campañas.
+  La primera versión no los tiene: los envíos llegan después (Sprint 12).
+  Los datos son inventados y salen de marketing-datos.js, contactos-datos.js y envios-datos.js.
 -->
 <script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
 </head>
@@ -36,6 +37,8 @@
 <script src="../compartido/base.js"></script>
 <script src="../compartido/taller.js"></script>
 <script src="../compartido/marketing-datos.js"></script>
+<script src="../compartido/contactos-datos.js"></script>
+<script src="../compartido/envios-datos.js"></script>
 <script src="panel-marketing.js"></script>
 </body>
 </html>

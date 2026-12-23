@@ -155,7 +155,7 @@ PANTALLAS.update({f"web-personal.html?vista={v}": (1440, 900) for v in PERSONAL}
 # Panel de marketing (CU-22): el completo y la primera versión del piloto
 PANEL_MARKETING = [
     "resultados", "siete-dias", "este-mes", "por-canal", "por-sucursal", "filtrar", "filtrar-mal", "febrero", "una-sucursal",
-    "detalle", "detalle-campana", "detalle-falta-gasto", "detalle-sin-campana", "detalle-canal", "detalle-sucursal",
+    "detalle", "detalle-campana", "detalle-falta-gasto", "detalle-sin-campana", "envios", "envio", "envio-anuncios", "detalle-canal", "detalle-sucursal",
     "anotar-gasto", "anotar-gasto-otras-fechas", "anotar-gasto-falta", "anotar-gasto-repetido", "gasto-anotado", "corregir-gasto",
     "gerente", "sin-personas", "vacio", "error", "primera-version", "primera-version-sucursal", "primera-version-canal",
 ]
@@ -1284,7 +1284,10 @@ def verificar_panel_marketing(page, fallas):
 
     def datos(desde, hasta, **filtros):
         xs = page.evaluate("PERSONAS_MKT.map((x) => ({ ...x, dia: isoDe(x.d) }))")
-        return [x for x in xs if desde <= x["dia"] <= hasta and x["est"] != "DESCARTADO" and all(x[k] == v for k, v in filtros.items())]
+        # Los envíos a grupos (CU-24) van juntos en una fila; la primera versión no los tiene
+        es = lambda x, k, v: x["c"].startswith("envio-") if (k, v) == ("c", "ENVIOS") else x[k] == v
+        xs = [x for x in xs if not (vista.startswith("primera-version") and x["c"].startswith("envio-"))]
+        return [x for x in xs if desde <= x["dia"] <= hasta and x["est"] != "DESCARTADO" and all(es(x, k, v) for k, v in filtros.items())]
 
     def ventas(xs):
         return [x for x in xs if x["paso"] == 4 and not x["dev"]]
@@ -1360,6 +1363,8 @@ def verificar_panel_marketing(page, fallas):
         largos = page.evaluate("[...document.querySelectorAll('#filas .barra')].map((b) => b.offsetWidth)")
         n = [len(datos(*MES, c=c)) for c in page.evaluate("[...document.querySelectorAll('#filas > li')].map((l) => l.dataset.fila)")]
         espera(all(abs(w / largos[0] - x / n[0]) < 0.01 for w, x in zip(largos, n)), "el largo de las barras no corresponde a cuántas personas")
+        # Los envíos a grupos ocupan una sola fila
+        espera(hay("#filas [data-id='ENVIOS']") == 1 and hay("#filas [data-id^='envio-']") == 0, "los envíos a grupos no van juntos en una fila")
         # Abrir una fila y volver deja el cursor donde estaba
         page.click("[data-id='VERANO27']")
         espera(texto("h1") == "Liquidación de verano", "al tocar una campaña no abre su ficha")
@@ -1382,6 +1387,11 @@ def verificar_panel_marketing(page, fallas):
         cuadran_filas("c", *fechas)
         if vista == "gerente":
             espera(hay("[data-gasto]") == 0 and hay("a[href='web-leads.html']") == 0 and "Falta gasto" in texto(fila("GAMER-MAR27")), "el gerente no queda solo en mirar")
+            page.click("[data-id='ENVIOS']")
+            page.click("[data-id='envio-1']")
+            espera(hay(".head a, .head [data-gasto]") == 0, "el gerente puede entrar al grupo o tocar su gasto")
+            page.click("[data-volver]")
+            page.click("[data-volver]")
             page.click("[data-tab='t']")
             page.click("[data-id='SIS']")
             espera(hay(".head a") == 0, "el gerente puede repartir leads desde la ficha")
@@ -1443,6 +1453,41 @@ def verificar_panel_marketing(page, fallas):
             espera(page.input_value("#g-camp") == "GAMER-MAR27", "no propone la campaña de la ficha")
             page.keyboard.press("Escape")
             espera(hay("#dlg:visible") == 0 and page.evaluate("'gasto' in document.activeElement.dataset"), "al cerrar, el cursor no vuelve al botón")
+    elif vista == "envios":
+        cuadra(*MES, c="ENVIOS")
+        cuadra_camino(c="ENVIOS")
+        # Lo mismo que se ve en Contactos: a cuántos llegó, cuántos escribieron y cuántos compraron
+        usos = {f"envio-{u['id']}": u for u in page.evaluate("USOS")}
+        filas = page.locator(".mk-tabla--env .utm__row:not(.utm__row--head)").all()
+        for f in filas:
+            clave, n = f.locator("button").get_attribute("data-id"), [int(x) for x in f.locator("span[role='cell']").all_inner_texts()]
+            espera(n == [usos[clave][k] for k in ("personas", "escribio", "compro")], f"{clave} no dice lo mismo que Contactos")
+            espera(len(datos("2027-01-01", "2027-03-08", c=clave)) == usos[clave]["escribio"], f"{clave} no tiene a todos los que escribieron")
+        espera(len(filas) == len([u for u in usos.values() if u["d"] < 30]), "falta un envío de estas fechas")
+        gasto = sum(usos[k]["personas"] * 26 for k in usos if usos[k]["tipo"] == "wsp" and usos[k]["d"] < 30) + 37500
+        espera(f"Gastaste\n{soles(gasto, False)}" in texto(".ident") and f"Costó cada venta\n{soles(gasto / len(ventas(datos(*MES, c='ENVIOS'))))}" in texto(".ident"), "no cuadra lo que costaron los envíos")
+        page.click("[data-id='envio-3']")
+        espera(texto("h1") == "Vieron Apple y no compraron" and "ya llegó a tienda" in texto(".globo"), "al tocar un envío no abre su ficha")
+        page.click("[data-volver]")
+        espera(texto("h1") == "Envíos a grupos" and page.evaluate("document.activeElement.dataset.id") == "envio-3", "al volver no queda en el envío que se miró")
+        # Si a los anuncios les falta un día, se pide ahí mismo y no se inventa el costo
+        page.evaluate("GASTOS.filter((g) => g[0] === 'envio-1').forEach((g) => GASTOS.splice(GASTOS.indexOf(g), 1))")
+        page.click("[data-volver]")
+        espera(texto("h1") == "Resultados" and "Anotar gasto" in texto(fila("ENVIOS")), "la fila no pide el gasto de los anuncios")
+        page.click("[data-id='ENVIOS']")
+        espera("Gastaste, sin unos anuncios" in texto(".ident"), "no dice que falta el gasto de los anuncios")
+        page.click(".head [data-gasto]")
+        espera(page.input_value("#g-camp") == "envio-1" and "24 feb al 7 mar, falta anotar" in texto("#g-que option:checked"), "no propone los anuncios que faltan")
+        espera(page.locator("#g-camp option").all_inner_texts()[-1] == "Anuncios, Vieron Apple y no compraron" and page.locator("#g-camp option").count() == 6, "pide a mano el gasto de los mensajes de WhatsApp")
+    elif vista in ("envio", "envio-anuncios"):
+        clave = {"envio": "envio-3", "envio-anuncios": "envio-1"}[vista]
+        uso = page.evaluate("(n) => USOS.find((u) => `envio-${u.id}` === n)", clave)
+        cuadra(*MES, c=clave)
+        espera([int(n) for n in page.locator(".mk-pasos b").all_inner_texts()] == [uso["personas"], uso["escribio"], uso["compro"]], "el camino no compara a cuántos llegó con cuántos escribieron y compraron")
+        espera(hay(".head [data-gasto]") == (1 if vista == "envio-anuncios" else 0), "pide a mano el gasto de WhatsApp o no deja corregir el de los anuncios")
+        page.click(".head a")
+        page.wait_for_selector(".screen[data-vista='grupo']")
+        espera(page.locator("h1").inner_text() == "Vieron Apple y no compraron", "«Ver el grupo» no abre ese grupo")
     elif vista == "anotar-gasto":
         espera("5 al 7 mar, falta anotar" in texto("#g-que option:checked") and hay("#de") == 0 and foco() == "g-tik", "no propone los días que faltan con el cursor en el monto")
         page.fill("#g-tik", "abc")
