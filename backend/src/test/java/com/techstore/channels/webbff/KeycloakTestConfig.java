@@ -33,7 +33,7 @@ public class KeycloakTestConfig {
 
     @Bean
     GenericContainer<?> keycloakContainer() {
-        return new GenericContainer<>("quay.io/keycloak/keycloak:26.8.2")
+        return new GenericContainer<>("quay.io/keycloak/keycloak:26.8.4")
                 .withCommand("start-dev", "--import-realm")
                 .withCopyToContainer(Transferable.of(realm()), "/opt/keycloak/data/import/techstore-realm.json")
                 // El tema del repositorio: las pruebas ven las mismas páginas que la tienda
