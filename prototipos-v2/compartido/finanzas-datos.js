@@ -6,8 +6,9 @@ Object.assign(ICONOS, {
   tarjeta: '<rect x="5" y="10" width="38" height="28" rx="5"/><path d="M5 19H43M12 30H20"/>', celular: '<rect x="14" y="5" width="20" height="38" rx="5"/><path d="M21 37H27"/>',
   billete: '<rect x="4" y="12" width="40" height="24" rx="4"/><circle cx="24" cy="24" r="5.500"/><path d="M11 24V24.100M37 24V24.100" stroke-width="5"/>', devuelta: '<path d="M8 18H31A10 10 0 0 1 31 38H16M16 9L7 18L16 27"/>',
 });
-// Líneas de lo que entra y lo que sale
-const ENTRA = { tarjeta: ['Tarjeta', 'tarjeta'], yape: ['Yape y Plin', 'celular'], efectivo: ['Efectivo', 'billete'], empresas: ['Empresas al crédito', 'clientes'] };
+// Líneas de lo que entra y lo que sale. En «Entró y salió» se juntan las chicas: luz, agua e internet, y movilidad con otros
+const JUNTA = { luz: 'servicios', internet: 'servicios', movilidad: 'otro' };
+const ENTRA = { tarjeta: ['Tarjeta', 'tarjeta'], yape: ['Yape y Plin', 'celular'], efectivo: ['Efectivo', 'billete'], empresas: ['Cobros a empresas', 'clientes'] };
 const SALE = { compra: ['Mercadería', 'compras'], sueldos: ['Sueldos y comisiones', 'personal'], alquiler: ['Alquiler', 'tienda'], publicidad: ['Publicidad', 'campanas'], luz: ['Luz y agua', 'luz'], internet: ['Internet', 'internet'], movilidad: ['Movilidad', 'movilidad'], otro: ['Otros gastos', 'recibo'], devuelta: ['Devoluciones', 'devuelta'] };
 const conIgvDe = (c) => Math.round(c * 1.18);
 const totalVenta = (v) => v.lin.reduce((s, x) => s + (x.pub ? Math.round(x.pub * x.cant * (100 - x.desc) / 100) : conIgvDe(x.base)), 0);
