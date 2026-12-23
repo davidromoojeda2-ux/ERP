@@ -95,6 +95,9 @@
 .cr-resto { border-bottom: 0 !important; }
 .cr-resto .ico { display: flex; align-items: center; justify-content: center; background: var(--grafito-suave); color: var(--grafito); }
 .cr-quita { width: 44px; height: 44px; }
+.cr-cual { align-self: stretch; width: auto; max-width: none; background: var(--antiestatica); }
+.cr-cual a { flex: 1; justify-content: center; }
+.cr-cual [aria-current] { background: var(--papel); }
 .cr-caj { position: relative; display: inline-block; width: 100px; }
 .cr-caj input { width: 100%; min-height: 48px; padding: 0 38px 0 14px; border: 1.5px solid var(--contorno); border-radius: 16px; background: var(--papel); font-size: 19px; font-weight: 600; text-align: right; }
 .cr-caj i { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-style: normal; font-size: 18px; color: var(--tinta-suave); }

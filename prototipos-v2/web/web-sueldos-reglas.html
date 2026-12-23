@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>Web, Reglas de asistencia (v2)</title>
+<link rel="stylesheet" href="../compartido/styles.css">
+<link rel="stylesheet" href="../compartido/admin.css">
+<link rel="stylesheet" href="../compartido/catalogo.css">
+<link rel="stylesheet" href="../compartido/base.css">
+<link rel="stylesheet" href="../compartido/taller.css">
+<link rel="stylesheet" href="personal.css">
+<link rel="stylesheet" href="comisiones.css">
+<link rel="stylesheet" href="sueldos.css">
+<!--
+  Reglas de asistencia en el ERP web (RF-REM-15 a 17 y RF-ASI-01, docs/levantamiento/03-asistencia-adelantos/diseno.md §5.1 y §5.2, ADR-027). Una pantalla de 1440 × 900 con ?vista=<nombre>.
+  El administrador elige si el sueldo se divide entre 30 o entre los días de cada mes, y ve al lado cuánto cambia el pago de una persona antes de guardar.
+  Las reglas nuevas empiezan en un mes que siga abierto: lo enviado, aprobado o cerrado no cambia. Recursos humanos solo las mira.
+  Por confirmar con el contador: los días reales, la parte del descanso que se pierde y el feriado trabajado.
+-->
+<script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+</head>
+<body>
+<div class="screen screen--web"><nav class="riel" id="riel" aria-label="Módulos"></nav><main class="main" id="main"></main><div class="scrim" id="dlg" hidden></div></div>
+<nav class="proto" aria-label="Vistas del prototipo"><b>Vistas del prototipo (reglas de asistencia)</b><div id="proto-links"></div></nav>
+<script src="../compartido/admin.js"></script>
+<script src="../compartido/catalogo-datos.js"></script>
+<script src="../compartido/catalogo-dibujos.js"></script>
+<script src="../compartido/base.js"></script>
+<script src="../compartido/taller.js"></script>
+<script src="../app/pos-dibujos.js"></script>
+<script src="../compartido/comisiones-datos.js"></script>
+<script src="../compartido/sueldos-datos.js"></script>
+<script src="sueldos-reglas.js"></script>
+</body>
+</html>
