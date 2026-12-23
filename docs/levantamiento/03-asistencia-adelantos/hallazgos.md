@@ -12,6 +12,7 @@
 | H-08 | Análisis documental, 2026-12-23 | El sueldo mensual se calcula sobre 30 días, según los informes 305 y [513-2023-MTPE](https://img.lpderecho.pe/wp-content/uploads/2023/08/Informe-513-2023-MTPE-LPDerecho.pdf) | Dato | RF-REM-15 | Por validar con el contador si los días reales también se aceptan |
 | H-09 | Análisis documental, 2026-12-23 | Dos fórmulas para el descanso semanal que se pierde por una falta: 1/30 del valor del día (reglamento del D.Leg. 713) y [1/6 del valor del día](https://web.talana.com/es-pe/blog/calcular-el-descuento-por-inasistencias-en-planilla-en-peru) | Regla | RF-REM-16 | Se contradicen; decide el contador |
 | H-10 | Análisis documental, 2026-12-23 | Los datos biométricos son sensibles (Ley 29733). Se sancionó a una empresa que tenía otra forma de registrar y no demostró que la huella fuera necesaria | Restricción | RF-ASI-04 | Nuevo |
+| H-11 | Conversación (sesión lateral), persona responsable del proyecto, 2026-12-23 | «la correccion de montos automaticos tambien, tambien, puede ser delegado a un rango inferior, como por ejemplo: el encargado de la tienda. Pero esa atribucion debe ser configurable desde el panel de autenticacion.» Ante la propuesta de dos permisos y un tope de 60 minutos: «Esta bien el planteamiento de montos automaticos.» | Regla | RF-ASI-11, RF-REM-19, CU-19 | Nuevo; aceptado. No aprueba el diseño completo |
 
 Los hallazgos H-05 a H-10 salen de resúmenes, notas y copias publicadas por terceros, no del portal oficial de cada norma. El contador los confirma antes de usarlos.
 
@@ -19,3 +20,4 @@ Los hallazgos H-05 a H-10 salen de resúmenes, notas y copias publicadas por ter
 - **H-01:** el motivo parece ser dejar de calcular a mano faltas, tardanzas, horas extra y adelantos, y poder explicar cada monto. No lo dijo así.
 - **H-03:** «30 y 31» se entiende como elegir entre un mes de 30 días y los días reales de cada mes (28, 29, 30 o 31), no como dividir siempre entre 31.
 - **H-04:** «periféricos» se entiende como lector de códigos, lector de tarjetas y reloj marcador. «Opcional» significa que la tienda funciona igual sin ninguno.
+- **H-11:** «panel de autenticación» se entiende como Administración › Perfiles y permisos, y «encargado de la tienda», como el perfil Supervisor o uno que cree el Administrador.

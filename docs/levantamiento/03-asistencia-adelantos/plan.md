@@ -2,7 +2,7 @@
 
 ## Objetivo y alcance
 - **Qué habilita:** pasar [diseno.md](diseno.md) a requisitos en `docs/01`, al ADR del módulo y a la historia de Spec Kit.
-- **Qué cubre:** horarios, marcación (con periféricos opcionales), faltas, tardanzas, permisos, horas extra, adelantos de sueldo y su paso automático a la liquidación (CU-16).
+- **Qué cubre:** horarios, marcación (con periféricos opcionales), faltas, tardanzas, permisos, horas extra, ajustes de lo calculado y a quién se delegan (CU-19), adelantos de sueldo y su paso automático a la liquidación (CU-16).
 - **Qué queda fuera:** AFP, ONP, renta de quinta, EsSalud, CTS, gratificaciones, boletas de pago y PLAME (ADR-011, confirmado en H-02).
 
 ## Lo que ya se sabe
@@ -32,6 +32,7 @@
 6. ¿Cuántas horas extra hubo el mes pasado? ¿Se pagaron o se compensaron con descanso?
 7. ¿Cuántos adelantos de sueldo se dieron el mes pasado? ¿De cuánto y cómo se descontaron?
 8. ¿Dónde marca la gente de la oficina central y del almacén?
+9. ¿Cuándo fue la última vez que se perdonó una tardanza o una falta? ¿Quién lo decidió y dónde quedó anotado?
 
 ## Pasos
 | Paso | Resultado | Quién | Cuándo |

@@ -4,10 +4,10 @@
 |---|---|
 | Estado | **Por aprobar** por la persona responsable del proyecto |
 | Fecha | 2026-12-23 |
-| Origen | [hallazgos.md](hallazgos.md), H-01 a H-10 |
+| Origen | [hallazgos.md](hallazgos.md), H-01 a H-11 |
 | Relacionados | RF-REM-01, 08 a 10; RN-16, 18 y 19; CU-15 y CU-16; ADR-005, 011, 012 y 014; `docs/02` §4.4 y §6 |
 
-Los identificadores nuevos (RF-ASI, RF-REM-15 a 18) son provisionales hasta pasar a `docs/01`. Lo marcado **(propuesta)** lo decidió este diseño y se puede cambiar. Lo marcado **(contador)** o **(negocio)** espera su respuesta.
+Los identificadores nuevos (RF-ASI, RF-REM-15 a 19) son provisionales hasta pasar a `docs/01`. Lo marcado **(propuesta)** lo decidió este diseño y se puede cambiar. Lo marcado **(contador)** o **(negocio)** espera su respuesta.
 
 ## 1. Para qué
 Hoy RR. HH. escribe a mano las faltas, tardanzas, horas extra y adelantos en la liquidación. Con este cambio el sistema los calcula solo, y cada monto se puede explicar hasta la marca o el adelanto que lo originó.
@@ -23,7 +23,7 @@ Hoy RR. HH. escribe a mano las faltas, tardanzas, horas extra y adelantos en la 
 - alguien pierde dinero por un descuento que ninguna persona revisó;
 - una marca se puede cambiar o borrar;
 - una tienda no puede marcar porque falla un periférico;
-- el supervisor ve cuánto gana su gente.
+- el supervisor ve cuánto gana su gente sin que el Administrador lo haya permitido (§5.5).
 
 ## 2. Alternativas
 | Alternativa | A favor | En contra |
@@ -52,10 +52,12 @@ Hoy RR. HH. escribe a mano las faltas, tardanzas, horas extra y adelantos en la 
 | RF-ASI-08 | Mostrar el tiempo trabajado de más y resolverlo: se aprueba, o se indica por qué no fue trabajo. Lo no aprobado queda registrado. Nadie aprueba sus propias horas. | S | 17 |
 | RF-ASI-09 | Cada colaborador consulta sus marcas, correcciones y días en la app. | S | 17 |
 | RF-ASI-10 | Exportar el registro de asistencia por colaborador y periodo, con los datos que pide la norma **(contador)**. Conservarlo 5 años como mínimo. | S | 17 |
+| RF-ASI-11 | Ajustar el tiempo ya calculado: perdonar minutos o faltas con un motivo, sin cambiar las marcas y sin mostrar soles (§5.5). Se delega por perfil y sucursal, con un tope de minutos por persona y mes. | S | 17 |
 | RF-REM-15 | Elegir los **días del mes** para el cálculo: **30** o **días reales** (28, 29, 30 o 31) (§5.1). | S | 17 |
 | RF-REM-16 | Calcular tardanzas, faltas, horas extra y feriados trabajados al preparar la liquidación, con su detalle. | S | 17 |
 | RF-REM-17 | Registrar adelantos de sueldo con autorización firmada, aprobación y cuotas, y descontar la cuota de cada mes. | S | 17 |
 | RF-REM-18 | Exportar por separado el bruto y las cuotas de adelantos, porque las cuotas no reducen el bruto. | S | 17 |
+| RF-REM-19 | Ajustar en soles una línea automática de asistencia antes de enviar el mes, con un motivo, y conservar el monto calculado, el ajuste y el resultado (§5.5). Se delega por perfil y sucursal. | S | 17 |
 
 ## 4. Marcar asistencia
 ### 4.1 Formas de marcar
@@ -94,6 +96,9 @@ Hoy RR. HH. escribe a mano las faltas, tardanzas, horas extra y adelantos en la 
 | `attendance:view:self` | Ver lo suyo | Todo colaborador con usuario |
 | `attendance:view` | Ver la asistencia | RR. HH. y Gerente, todas; Supervisor, su sucursal |
 | `attendance:review` | Resolver días, corregir, dar permisos, aprobar horas extra y dar por revisado el mes | RR. HH. y Gerente, todas; Supervisor, su sucursal |
+| `attendance:adjust` | Perdonar minutos o faltas (§5.5) | RR. HH. y Gerente, todas. Supervisor: **apagado** |
+| `attendance:approve` | Aprobar ajustes de tiempo que pasan el tope; quien lo tiene no lleva tope | RR. HH. y Gerente, todas |
+| `attendance_pay:adjust` | Ajustar en soles las líneas de asistencia (§5.5) | RR. HH., todas. Supervisor: **apagado** |
 | `schedule:edit` | Horarios y feriados | RR. HH. |
 | `attendance:import` | Subir el archivo del reloj | RR. HH. |
 | `attendance_rule:edit` | Tolerancia, minutos mínimos de horas extra y periféricos | Administrador |
@@ -102,9 +107,9 @@ Hoy RR. HH. escribe a mano las faltas, tardanzas, horas extra y adelantos en la 
 | `salary_advance:create` | Registrar, entregar o anular un adelanto | RR. HH. |
 | `salary_advance:approve` | Aprobarlo | Gerente y Administrador |
 
-Nadie resuelve sus propios días ni aprueba su propio adelanto: los días de RR. HH. los resuelve el Gerente, y el adelanto del Gerente lo aprueba el Administrador.
+Nadie resuelve ni ajusta sus propios días, ni aprueba su propio adelanto: los días de RR. HH. los resuelve y ajusta el Gerente, y el adelanto del Gerente lo aprueba el Administrador.
 
-El supervisor ve minutos y días, nunca soles (RNF-20). Los permisos de adelantos y de reglas de pago son sensibles y piden el código del celular; los de asistencia no, porque no muestran montos **(propuesta, la revisa `security-reviewer`)**.
+El supervisor ve minutos y días, no soles (RNF-20). La única excepción es que el Administrador le encienda `attendance_pay:adjust`. Ese permiso, los de adelantos y el de reglas de pago son sensibles y piden el código del celular; los demás de asistencia no, porque no muestran montos **(propuesta, la revisa `security-reviewer`)**.
 
 ## 5. Cálculo
 ### 5.1 Días del mes: 30 o días reales
@@ -141,6 +146,7 @@ bruto        = fijo − tardanzas − faltas − descanso + horas_extra + feriad
              + comisiones + complemento + ajustes                 lo demás, igual que hoy (docs/02 §6.4)
 a_pagar      = bruto − cuotas de adelantos                        antes de AFP u ONP
 ```
+- Cada línea de asistencia entra al bruto con su ajuste, si lo tiene (§5.5).
 - **Tope:** tardanzas, faltas y descanso juntos nunca pasan del fijo.
 - **Cambio de sueldo a mitad de mes:** el fijo suma cada tramo con su sueldo; el último tramo completa hasta D, así un mes completo siempre suma D días. Cada falta o tardanza usa el sueldo vigente ese día **(propuesta)**.
 - **Feriado:** el sueldo mensual ya paga el día; se suman el trabajo hecho y el recargo del 100 %. Con S/ 1 500 y mes de 30 son S/ 100.00 más ([El Peruano](https://elperuano.pe/noticia/300665-pago-triple-o-doble-lo-que-realmente-recibiras-si-trabajas-este-jueves-23-de-julio)); otra fuente suma solo el recargo **(contador)**.
@@ -148,7 +154,7 @@ a_pagar      = bruto − cuotas de adelantos                        antes de AFP
 - **Tolerancia:** 5 minutos. Si se pasa, cuenta desde la hora de entrada **(negocio)**. Salir antes de hora descuenta igual que una tardanza.
 - **Horas extra:** desde 15 minutos de más **(propuesta)**; solo suman las aprobadas.
 - **Redondeo:** se calcula con todos los decimales y se redondea cada línea a 2, mitad hacia arriba (RNF-18). Los segundos no cuentan.
-- **Solo comisión (`PORCENTAJE`):** sin descuento por faltas o tardanzas, porque no hay sueldo fijo. Cómo se pagan sus horas extra y feriados lo define el contador **(contador)**; hasta entonces se muestran sin monto y RR. HH. los resuelve con un ajuste.
+- **Solo comisión (`PORCENTAJE`):** sin descuento por faltas o tardanzas, porque no hay sueldo fijo. Cómo se pagan sus horas extra y feriados lo define el contador **(contador)**; hasta entonces se muestran sin monto y RR. HH. pone el monto con un ajuste en soles de esa línea (§5.5).
 - **Mixto:** todo se calcula sobre su parte fija **(contador)**.
 - Permisos pagados, vacaciones y descansos médicos no descuentan. Subsidios de EsSalud: los ve el contador.
 - Las tasas, la tolerancia y las fracciones son parámetros con fecha de inicio.
@@ -173,10 +179,38 @@ Sueldo fijo de S/ 1 500, 8 horas diarias. En el mes: 40 minutos de tardanza, 1 f
 - **Nada se descuenta sin que una persona lo vea.** Las faltas y los días incompletos se resuelven uno por uno. Las tardanzas y salidas antes de hora no: el supervisor ve el resumen de su tienda y da el mes por revisado; RR. HH. lo hace con quien no tiene supervisor.
 - Con días por resolver o tiendas sin revisar no se puede enviar a gerencia; el aviso dice cuáles.
 - **Correcciones y marcas que llegan tarde:** con el mes abierto, se vuelve a calcular. En revisión, los montos no cambian; se avisa y gerencia puede devolverlo (CU-16 5a). Aprobado o cerrado, el sistema agrega la diferencia al mes siguiente como una línea propia, y RR. HH. la ve antes de enviar.
-- «Sumar o descontar» sigue para casos especiales. Sus motivos «Faltas», «Tardanzas», «Horas extra» y «Adelanto» se retiran cuando el cálculo automático empiece, para no descontar dos veces.
+- «Sumar o descontar» sigue para casos especiales, como un bono. Sus motivos «Faltas», «Tardanzas», «Horas extra» y «Adelanto» se retiran cuando el cálculo automático empiece, para no descontar dos veces: desde entonces se ajusta la línea calculada (§5.5).
 - La pantalla dice «antes de AFP u ONP» junto al monto por pagar.
 
-### 5.5 Adelantos de sueldo
+### 5.5 Ajustar lo calculado
+Todo monto automático de asistencia se puede ajustar antes de enviar el mes a gerencia (H-11). El ajuste no borra nada: queda unido a su línea y se ven lo calculado, el ajuste y el resultado, con su motivo, quién lo hizo y cuándo.
+
+| Qué se hace | Cuándo se usa | Permiso | Ve soles |
+|---|---|---|---|
+| **Corregir un hecho** | La marca falta o está mal, o hubo un permiso | `attendance:review` | No |
+| **Ajustar el tiempo** | El hecho es correcto, pero se perdona: 20 de 40 minutos, o una falta. El sistema recalcula | `attendance:adjust` | No |
+| **Ajustar en soles** | Hay que cambiar el monto de una línea | `attendance_pay:adjust` | Sí, solo las líneas de asistencia de su gente; no el sueldo, las comisiones, los adelantos ni el total |
+
+**Ejemplo para las pruebas** (S/ 1 500, mes de 30): tardanza de 40 minutos, −4.17. Se perdonan 20 minutos. Ajuste +2.09, resultado −2.08.
+
+**Cómo se delega.** En Administración › Perfiles y permisos (CU-19), por perfil y sucursal, sin programar. El Supervisor o encargado empieza con los dos ajustes apagados.
+- Al encender el ajuste en soles, la pantalla advierte que esa persona podrá deducir sueldos (RNF-20).
+- **Tope de tiempo:** límite nuevo del perfil, en minutos ajustados por persona y mes. La pantalla propone 60 y se puede cambiar. Lo que pasa del tope queda pendiente hasta que lo apruebe alguien con `attendance:approve`.
+- Una falta perdonada cuenta por las horas de ese día. Con un tope de 60, perdonar una falta siempre pasa por RR. HH. **(propuesta)**.
+- El encargado ajusta solo los días de su sucursal. Si la persona trabajó en dos, el ajuste en soles lo hace RR. HH. **(propuesta)**.
+
+**Fijo para todos los perfiles:** nadie ajusta lo suyo, el motivo es obligatorio y un mes aprobado o cerrado no se ajusta. En revisión tampoco, salvo que gerencia lo devuelva. Los adelantos de sueldo y las comisiones no se ajustan ni se delegan por esta vía.
+
+**Reglas**
+- Un ajuste no descuenta más que lo calculado ni paga menos horas extra que las aprobadas. Si el cálculo quedó corto, se corrige el hecho **(propuesta)**.
+- Perdonar una falta quita también su parte del descanso semanal.
+- Si el cálculo cambia después, el ajuste se conserva y queda **por revisar**.
+- RR. HH. ve todos los ajustes y puede revertirlos. Gerencia los ve al aprobar el mes.
+- Con ajustes pendientes o por revisar no se puede enviar el mes a gerencia **(propuesta)**.
+
+Estados: `PENDIENTE` → `APLICADO` o `RECHAZADO`; dentro del tope nace `APLICADO`; `APLICADO` → `POR_REVISAR` → `APLICADO`; `APLICADO` o `POR_REVISAR` → `REVERTIDO`.
+
+### 5.6 Adelantos de sueldo
 Se llama siempre **adelanto de sueldo**: «adelanto» a secas ya es el pago de una separación (glosario).
 
 1. RR. HH. registra monto, fecha, cuotas y sube la autorización firmada. Sin ella no se guarda.
@@ -206,15 +240,17 @@ Tablas previstas, a detallar en `data-model.md`:
 | `workforce.mark_correction` | Hora correcta, motivo, quién y cuándo. Solo inserción |
 | `workforce.attendance_day` | Resultado del día; se puede volver a calcular desde marcas, correcciones y horario |
 | `workforce.leave`, `workforce.overtime` | Permisos; tiempo de más y su decisión |
+| `workforce.time_adjustment` | Día, minutos perdonados, motivo, estado, quién lo hizo, lo aprobó o lo revirtió, y cuándo. No se borra |
 | `workforce.mark_source`, `workforce.mark_identity` | Periféricos por sucursal; código de tarjeta o reloj de cada colaborador |
 | `workforce.attendance_rule` | Tolerancia, minutos mínimos de horas extra y formas de marcar, con vigencia. Va aquí porque `workforce` no puede leer `compensation` |
 | `compensation.pay_rule` | Días del mes, tasas y fracciones, con vigencia |
+| `compensation.pay_line_adjustment` | Línea, monto calculado al ajustar, ajuste y resultado (cifrados), motivo, estado, quién y cuándo. No se borra |
 | `compensation.salary_advance`, `compensation.advance_installment` | Adelanto y sus cuotas, montos cifrados |
 | `compensation.settlement_line` | Se agregan las líneas nuevas y la copia de la regla usada |
 
-**Eventos:** `AttendanceCorrected` (auditoría y aviso al colaborador), `AbsenceDetected` (aviso al supervisor), `SalaryAdvanceApproved` (auditoría). `workforce` escucha `SellerVerified` para el aviso de venta sin entrada.
+**Eventos:** `AttendanceCorrected` (auditoría y aviso al colaborador), `AbsenceDetected` (aviso al supervisor), `AttendanceAdjusted` y `PayLineAdjusted` (auditoría; el segundo, sin montos), `SalaryAdvanceApproved` (auditoría). `workforce` escucha `SellerVerified` para el aviso de venta sin entrada.
 
-**Cambios en lo existente:** `identity` da PIN a quien no vende y envía a cada tablet los PIN de todo el personal de la sucursal, no solo de vendedores; marcar tiene su propia constancia firmada y su propio contador de fallos, y no sirve para vender. `sync` suma la operación `ATTENDANCE_MARKED`.
+**Cambios en lo existente:** `identity` da PIN a quien no vende y envía a cada tablet los PIN de todo el personal de la sucursal, no solo de vendedores; marcar tiene su propia constancia firmada y su propio contador de fallos, y no sirve para vender. `sync` suma la operación `ATTENDANCE_MARKED`. `identity.profile_limit` suma el tipo `ATTENDANCE_ADJUST_MINUTES`: cambian la base, el contrato, la pantalla de perfiles, CU-19 (paso 4) y RN-23, que hoy hablan solo de límites por monto. Un límite sin valor vale 0 (spec 007), por eso la pantalla propone 60 al encender el permiso.
 
 ## 7. Calidad
 | Atributo | Medida |
@@ -223,7 +259,8 @@ Tablas previstas, a detallar en `data-model.md`:
 | Rapidez | Marcar en 5 s o menos con PIN (p95), 3 toques sin contar el PIN |
 | Exactitud | Recalcular un mes da el mismo resultado al céntimo, con las tablas de §5.3 y las del contador |
 | Integridad | Una prueba intenta cambiar y borrar una marca, y la base lo rechaza |
-| Confidencialidad | Una prueba con el perfil Supervisor no encuentra ningún monto en respuestas ni pantallas |
+| Confidencialidad | Una prueba con el perfil Supervisor inicial no encuentra ningún monto en respuestas ni pantallas; con el ajuste en soles encendido, solo las líneas de asistencia de su sucursal |
+| Ajustes | Una prueba por cada regla fija de §5.5: lo propio, sin motivo, mes aprobado, tope superado y otra sucursal se rechazan o quedan pendientes |
 
 **Riesgos**
 | Riesgo | Cómo se reduce |
@@ -232,16 +269,19 @@ Tablas previstas, a detallar en `data-model.md`:
 | Reglas legales mal entendidas | Todo es parámetro; el contador valida antes de construir el cálculo |
 | Llega un reloj con formato desconocido | Un adaptador por formato; el primero se hace con un archivo real |
 | El PIN se prueba en una pantalla abierta | Contador propio con límite; lo revisa `security-reviewer` antes de construir |
+| Corregir una marca o dar un permiso para saltarse el tope de ajustes | RR. HH. ve juntos las correcciones, los permisos y los ajustes de cada persona, con su motivo y su autor |
 | Horas extra no aprobadas que igual se deben | Se muestran siempre, con el motivo de quien no las aprobó |
 
 ## 8. Pantallas
 | Dónde | Qué |
 |---|---|
 | Tablet, «Marcar» | Se abre desde la pantalla de bloqueo. Muestra «Entrada, 8:58» y se cierra sola |
-| App, «Mi asistencia» | Mis días del mes, correcciones y permisos |
-| Web, Personal › Asistencia | Hoy: quién llegó y qué falta resolver. También horarios, permisos, horas extra e importar |
+| App, «Mi asistencia» | Mis días del mes, correcciones, permisos y tiempo perdonado |
+| Web, Personal › Asistencia | Hoy: quién llegó y qué falta resolver. También horarios, permisos, horas extra, ajustes de tiempo e importar |
 | Web, Personal › Adelantos | Lista, saldo y cuotas |
-| Web, Sueldos | Líneas automáticas con su detalle; en Reglas, días del mes, tolerancia y tasas |
+| Web, Sueldos | Líneas automáticas con su detalle y su ajuste; en Reglas, días del mes, tolerancia y tasas |
+| Web, Personal › Asistencia, con ajuste en soles encendido | El encargado ve ahí los montos de esas líneas; no entra a Sueldos |
+| Web, Administración › Perfiles y permisos | Los dos ajustes, su tope y la advertencia |
 | Web, Administración › Dispositivos | Periféricos por sucursal |
 
 ## 9. Entrega
@@ -252,9 +292,11 @@ Tablas previstas, a detallar en `data-model.md`:
 | Sprint 9 | `employee` nace en `workforce` y todo el personal recibe PIN |
 | Sprint 15 (19/07 al 30/07) | Nada: es el soporte tras la salida, con Fiestas Patrias y la recomendación de congelar cambios |
 | Sprint 16 (02/08 al 13/08) | Horarios, tablet, lector de códigos, días y correcciones |
-| Sprint 17 (16/08 al 27/08) | Cálculo, horas extra, adelantos, tarjetas e importación del reloj |
+| Sprint 17 (16/08 al 27/08) | Cálculo, ajustes delegables, horas extra, adelantos, tarjetas e importación del reloj |
 | Septiembre | Prueba: se marca, se revisa y se compara, pero no se descuenta |
 | Cierre de octubre | Primera liquidación con descuentos automáticos |
+
+Si el Sprint 17 no alcanza, las tarjetas y la importación del reloj pasan al siguiente, porque son opcionales **(propuesta)**.
 
 **Costo:** el escáner de documentos y la extracción (Sprints 16 y 17, prioridad S) y lo que les sigue se atrasan dos sprints. ERP 1.0 no cambia: hasta octubre se usan los ajustes a mano.
 
@@ -270,6 +312,7 @@ Tablas previstas, a detallar en `data-model.md`:
 | ¿Qué datos exactos debe tener el registro de asistencia? | Contador | RF-ASI-10 |
 | ¿Hay ya un reloj o lector? ¿De qué marca? | RR. HH. | Orden y adaptador de §4 |
 | ¿Dónde marca la oficina central? | RR. HH. | Si hace falta otra tablet |
+| ¿El ajuste en soles también lleva un tope? Hoy no tiene; gerencia lo ve al aprobar | Negocio | §5.5 y los límites del perfil |
 | ¿Tolerancia de 5 minutos y tope de 50 % para cuotas? | Negocio | Valores iniciales |
 
 ## 11. Queda a criterio de quien construye
