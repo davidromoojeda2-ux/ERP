@@ -37,10 +37,12 @@
 ## Pasos
 | Paso | Resultado | Quién | Cuándo |
 |---|---|---|---|
-| 1 | Diseño aprobado | Persona responsable del proyecto | Antes de aplicar los instrumentos |
+| 1 | Diseño aprobado | Persona responsable del proyecto | Hecho el 2026-12-23 (H-17) |
 | 2 | Cuestionario 01 respondido, con su sección E | Contador | Enero de 2027 |
 | 3 | Entrevistas y observación registradas en `hallazgos.md` | Persona responsable del proyecto | Enero de 2027 |
 | 4 | Requisitos aceptados en `docs/01` y ADR del módulo | `analista-requisitos` y `arquitecto` | Antes del Sprint 7, junto con las reglas de remuneraciones |
 | 5 | Prototipo aprobado | `ux-designer` | Una semana antes del Sprint 16 |
 
 Una persona del equipo aplica los instrumentos; el agente no contacta al negocio.
+
+Las historias que siguen, su orden y sus fechas están en [plan-de-trabajo.md](plan-de-trabajo.md).

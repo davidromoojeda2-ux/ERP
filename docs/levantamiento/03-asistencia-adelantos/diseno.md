@@ -2,9 +2,10 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | **Por aprobar** por la persona responsable del proyecto |
+| Estado | **Aprobado** por la persona responsable del proyecto el 2026-12-23 (H-17). Siguen abiertas las preguntas de §10 y lo marcado (contador) o (negocio) |
 | Fecha | 2026-12-23 |
-| Origen | [hallazgos.md](hallazgos.md), H-01 a H-16 |
+| Origen | [hallazgos.md](hallazgos.md), H-01 a H-17 |
+| Plan de trabajo | [plan-de-trabajo.md](plan-de-trabajo.md) |
 | Relacionados | RF-REM-01, 08 a 10; RN-16, 18 y 19; CU-15 y CU-16; ADR-005, 011, 012 y 014; `docs/02` §4.4 y §6 |
 
 Los identificadores nuevos (RF-ASI, RF-REM-15 a 19) son provisionales hasta pasar a `docs/01`. Lo marcado **(propuesta)** lo decidió este diseño y se puede cambiar. Lo marcado **(contador)** o **(negocio)** espera su respuesta.
@@ -244,16 +245,30 @@ Tablas previstas, a detallar en `data-model.md`:
 | `workforce.attendance_day` | Resultado del día; se puede volver a calcular desde marcas, correcciones y horario |
 | `workforce.leave`, `workforce.overtime` | Permisos; tiempo de más y su decisión |
 | `workforce.time_adjustment` | Día, minutos perdonados, motivo, estado, quién lo hizo, lo aprobó o lo revirtió, y cuándo. No se borra |
+| `workforce.month_review` | Sucursal, mes, quién dio la asistencia por revisada y cuándo (§5.4) |
 | `workforce.mark_source`, `workforce.mark_identity` | Periféricos por sucursal; código de tarjeta o reloj de cada colaborador |
 | `workforce.attendance_rule` | Tolerancia, minutos mínimos de horas extra y formas de marcar, con vigencia. Va aquí porque `workforce` no puede leer `compensation` |
-| `compensation.pay_rule` | Días del mes, tasas y fracciones, con vigencia |
+| `compensation.pay_rule` | Días del mes, tasas y fracciones, con vigencia, y el mes desde el que se descuenta (§9) |
 | `compensation.pay_line_adjustment` | Línea, monto calculado al ajustar, ajuste y resultado (cifrados), motivo, estado, quién y cuándo. No se borra |
 | `compensation.salary_advance`, `compensation.advance_installment` | Adelanto y sus cuotas, montos cifrados |
-| `compensation.settlement_line` | Se agregan las líneas nuevas y la copia de la regla usada |
+| `compensation.settlement_line` | Sigue siendo una por persona y mes; se agrega la copia de la regla usada |
+| `compensation.attendance_pay_line` | Una por concepto: tardanza, falta, descanso, horas extra, feriado o diferencia; cantidad y monto calculado (cifrado). Aquí se une cada ajuste en soles |
 
 **Eventos:** `AttendanceCorrected` (auditoría y aviso al colaborador), `AbsenceDetected` (aviso al supervisor), `AttendanceAdjusted` y `PayLineAdjusted` (auditoría; el segundo, sin montos), `SalaryAdvanceApproved` (auditoría). `workforce` escucha `SellerVerified` para el aviso de venta sin entrada.
 
 **Cambios en lo existente:** `identity` da PIN a quien no vende y envía a cada dispositivo maestro los PIN de todo el personal de la sucursal, no solo de vendedores; marcar tiene su propia constancia firmada y su propio contador de fallos, y no sirve para vender. `sync` suma la operación `ATTENDANCE_MARKED`. `identity.profile_limit` suma el tipo `ATTENDANCE_ADJUST_MINUTES`: cambian la base, el contrato, la pantalla de perfiles, CU-19 (paso 4) y RN-23, que hoy hablan solo de límites por monto. Un límite sin valor vale 0 (spec 007), por eso la pantalla propone 60 al encender el permiso.
+
+**Diagramas UML**
+| Diagrama | Qué muestra |
+|---|---|
+| [19-casos-de-uso-asistencia](../../uml/svg/19-casos-de-uso-asistencia.svg) | Quién hace qué |
+| [20-componentes-asistencia](../../uml/svg/20-componentes-asistencia.svg) | `workforce` y los módulos con los que habla |
+| [21-clases-asistencia](../../uml/svg/21-clases-asistencia.svg) | Clases y datos de los dos módulos |
+| [22-secuencia-marcar-asistencia](../../uml/svg/22-secuencia-marcar-asistencia.svg) | Marcar con o sin internet, y corregir |
+| [23-estado-dia-asistencia](../../uml/svg/23-estado-dia-asistencia.svg) | Por qué pasos pasa un día |
+| [24-estado-ajuste-asistencia](../../uml/svg/24-estado-ajuste-asistencia.svg) | Ajuste de tiempo o en soles |
+| [25-estado-adelanto-sueldo](../../uml/svg/25-estado-adelanto-sueldo.svg) | Adelanto de sueldo |
+| [26-actividad-asistencia-liquidacion](../../uml/svg/26-actividad-asistencia-liquidacion.svg) | El mes completo, de la marca al pago |
 
 ## 7. Calidad
 | Atributo | Medida |
