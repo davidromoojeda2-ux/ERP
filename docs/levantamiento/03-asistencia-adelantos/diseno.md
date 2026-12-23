@@ -4,10 +4,12 @@
 |---|---|
 | Estado | **Por aprobar** por la persona responsable del proyecto |
 | Fecha | 2026-12-23 |
-| Origen | [hallazgos.md](hallazgos.md), H-01 a H-11 |
+| Origen | [hallazgos.md](hallazgos.md), H-01 a H-14 |
 | Relacionados | RF-REM-01, 08 a 10; RN-16, 18 y 19; CU-15 y CU-16; ADR-005, 011, 012 y 014; `docs/02` §4.4 y §6 |
 
 Los identificadores nuevos (RF-ASI, RF-REM-15 a 19) son provisionales hasta pasar a `docs/01`. Lo marcado **(propuesta)** lo decidió este diseño y se puede cambiar. Lo marcado **(contador)** o **(negocio)** espera su respuesta.
+
+**Dispositivo maestro:** equipo compartido de la tienda, tablet o celular, registrado en el ERP y sin persona asignada (H-12). No es el «maestro de sucursal» que descartó el ADR-005: no coordina a los demás equipos. El término entra al glosario de `docs/01` junto con los requisitos.
 
 ## 1. Para qué
 Hoy RR. HH. escribe a mano las faltas, tardanzas, horas extra y adelantos en la liquidación. Con este cambio el sistema los calcula solo, y cada monto se puede explicar hasta la marca o el adelanto que lo originó.
@@ -35,7 +37,7 @@ Hoy RR. HH. escribe a mano las faltas, tardanzas, horas extra y adelantos en la 
 **Forma de marcar:**
 | Alternativa | Decisión |
 |---|---|
-| Tablet de la tienda con fotocheck y PIN | **Base**, siempre disponible |
+| Dispositivo maestro con fotocheck y PIN | **Base**, siempre disponible |
 | Periféricos | **Opcionales**, por tienda (H-04, §4) |
 | Teléfono propio con ubicación | Descartada: rastrea a la persona y se puede falsear |
 
@@ -43,7 +45,7 @@ Hoy RR. HH. escribe a mano las faltas, tardanzas, horas extra y adelantos en la 
 | ID | Requisito | Prio | Sprint |
 |---|---|---|---|
 | RF-ASI-01 | Registrar el horario semanal de cada colaborador (entrada, salida, minutos de refrigerio y descanso) con fecha de inicio, y los feriados del año. Conservar el historial. | S | 16 |
-| RF-ASI-02 | Marcar entrada y salida en un dispositivo registrado de la sucursal, eligiendo el nombre o con el fotocheck, y con el PIN. Solo sirven tablets compartidas de la sucursal; el servidor rechaza marcas desde el teléfono asignado a una persona. La pantalla se abre sin iniciar sesión ni abrir caja. Nadie marca por otro. | S | 16 |
+| RF-ASI-02 | Marcar entrada y salida en un dispositivo maestro, eligiendo el nombre o con el fotocheck, y con el PIN. El servidor rechaza marcas desde un equipo asignado a una persona. La pantalla se abre sin iniciar sesión ni abrir caja. Nadie marca por otro. | S | 16 |
 | RF-ASI-03 | Marcar sin internet hasta 72 h. La marca se sincroniza una sola vez y conserva su hora. | S | 16 |
 | RF-ASI-04 | Usar periféricos opcionales para marcar, que el Administrador activa por sucursal (§4). Sin periférico, o si falla, siempre se puede marcar con RF-ASI-02. | S | 16 y 17 |
 | RF-ASI-05 | Clasificar cada día: puntual, tardanza, salida antes de hora, falta, permiso, descanso, feriado o incompleto. Mostrar primero lo que una persona debe resolver. | S | 16 |
@@ -63,15 +65,15 @@ Hoy RR. HH. escribe a mano las faltas, tardanzas, horas extra y adelantos en la 
 ### 4.1 Formas de marcar
 | Forma | Cómo se identifica | Qué hace falta | Cuándo |
 |---|---|---|---|
-| **Tablet (base)** | Nombre o fotocheck con la cámara, y PIN | Nada nuevo | Sprint 16 |
+| **Dispositivo maestro (base)** | Nombre o fotocheck con la cámara, y PIN | Nada nuevo | Sprint 16 |
 | Lector de códigos USB, Bluetooth o integrado | Fotocheck, y PIN | El lector escribe como un teclado o usa los lectores integrados que ya prevé el ADR-003 | Sprint 16 |
-| Lector de tarjetas o llaveros (NFC o RFID) | Tarjeta, y PIN | Lector que escriba como teclado, o tablet con NFC. Se registra la tarjeta de cada persona | Sprint 17 |
+| Lector de tarjetas o llaveros (NFC o RFID) | Tarjeta, y PIN | Lector que escriba como teclado, o dispositivo maestro con NFC. Se registra la tarjeta de cada persona | Sprint 17 |
 | Reloj marcador | Lo que use el equipo: código, tarjeta, huella o rostro | Importar su archivo. La conexión directa se decide cuando haya una marca y un modelo | Sprint 17, solo archivo |
 
 - La tarjeta y el fotocheck reemplazan elegir el nombre, no el PIN: se pueden prestar **(propuesta)**.
 - Todas las formas crean el mismo registro. El cálculo no distingue de dónde vino la marca.
-- El Administrador activa cada forma por sucursal. La de la tablet no se puede apagar.
-- Si un periférico falla, la tablet sigue disponible y RR. HH. ve desde cuándo no llegan marcas.
+- El Administrador activa cada forma por sucursal. La del dispositivo maestro no se puede apagar.
+- Si un periférico falla, el dispositivo maestro sigue disponible y RR. HH. ve desde cuándo no llegan marcas.
 
 ### 4.2 Reloj marcador
 - RR. HH. sube el archivo y ve una vista previa: marcas nuevas, repetidas, códigos sin colaborador y filas con error. Nada se guarda hasta confirmar.
@@ -83,10 +85,10 @@ Hoy RR. HH. escribe a mano las faltas, tardanzas, horas extra y adelantos en la 
 - La primera marca del día es la entrada y la última, la salida. Solo se piden esas dos; el refrigerio sale del horario **(propuesta)**.
 - Dos marcas de la misma persona en menos de 2 minutos cuentan como una; se guardan ambas **(propuesta)**.
 - Un solo lado del día (entrada o salida) deja el día **incompleto**: no descuenta hasta que alguien lo resuelva.
-- **Un solo camino, con o sin internet:** la tablet comprueba el PIN, firma la marca y la envía por `/sync/operations`, que ya acepta la firma del dispositivo sin sesión de usuario. Así no cambia el ADR-004.
-- Vale la hora de la tablet, ajustada con el desfase del lote (`docs/02` §4.4). Si el desfase pasa de 5 minutos, el día queda por revisar.
+- **Un solo camino, con o sin internet:** el dispositivo maestro comprueba el PIN, firma la marca y la envía por `/sync/operations`, que ya acepta la firma del dispositivo sin sesión de usuario. Así no cambia el ADR-004.
+- Vale la hora del dispositivo maestro, ajustada con el desfase del lote (`docs/02` §4.4). Si el desfase pasa de 5 minutos, el día queda por revisar.
 - Todo colaborador con horario necesita usuario y PIN, venda o no. Quien no debe marcar se registra como «No marca asistencia», con su motivo.
-- **PIN fallidos al marcar:** tienen su propio contador, con los límites del ADR-012 (5 seguidos en una tablet, 8 en 24 h en todas), y solo bloquean marcar. Como la pantalla está abierta a cualquiera, si contaran para las ventas alguien podría dejar a un vendedor sin vender. Con el bloqueo, el supervisor registra una corrección **(propuesta, la revisa `security-reviewer`)**.
+- **PIN fallidos al marcar:** tienen su propio contador, con los límites del ADR-012 (5 seguidos en un dispositivo maestro, 8 en 24 h en todos), y solo bloquean marcar. Como la pantalla está abierta a cualquiera, si contaran para las ventas alguien podría dejar a un vendedor sin vender. Con el bloqueo, el supervisor registra una corrección **(propuesta, la revisa `security-reviewer`)**.
 - **Una persona, una tienda por día:** cada día del horario lleva su sucursal, y puede cambiar de una semana a otra. Se puede marcar en cualquier sucursal asignada; resuelve el día el supervisor de la sucursal del horario. Un solo turno por día, que empieza y termina en la misma fecha **(propuesta)**.
 - Si alguien confirma una venta sin haber marcado entrada, el supervisor ve un aviso. No cambia nada solo.
 
@@ -110,6 +112,20 @@ Hoy RR. HH. escribe a mano las faltas, tardanzas, horas extra y adelantos en la 
 Nadie resuelve ni ajusta sus propios días, ni aprueba su propio adelanto: los días de RR. HH. los resuelve y ajusta el Gerente, y el adelanto del Gerente lo aprueba el Administrador.
 
 El supervisor ve minutos y días, no soles (RNF-20). La única excepción es que el Administrador le encienda `attendance_pay:adjust`. Ese permiso, los de adelantos y el de reglas de pago son sensibles y piden el código del celular; los demás de asistencia no, porque no muestran montos **(propuesta, la revisa `security-reviewer`)**.
+
+### 4.5 Ideas por confirmar
+Las planteó la persona responsable del proyecto; el detalle es **(propuesta)** y aún no lo confirma. No cuentan como requisitos. Si las acepta, serán RF-ASI-12 y RF-ASI-13, en el Sprint 16.
+
+**Designar el dispositivo maestro al registrarlo (H-13)**
+- Al registrar un equipo, el Administrador elige la tienda, el uso (maestro o asignado a una persona) y, si es maestro, si sirve para marcar.
+- Se puede cambiar después. Queda en la auditoría quién lo hizo y cuándo.
+- RF-ASI-02 ya obliga a distinguir un maestro de un equipo asignado; esta idea define dónde se indica.
+
+**Guardar la IP de cada marca (H-14)**
+- El servidor guarda la IP con la que llegó la marca y si se hizo sin internet.
+- Si la tienda tiene su IP registrada y la marca llega desde otra, el día queda por revisar. Nunca se rechaza la marca.
+- Si la tienda no tiene IP registrada, la IP solo se guarda.
+- **No lo cubre todo:** una marca hecha fuera y sin internet llega con la IP de la tienda cuando el equipo vuelve. Y si el proveedor cambia la IP, habrá avisos falsos hasta actualizarla.
 
 ## 5. Cálculo
 ### 5.1 Días del mes: 30 o días reales
@@ -250,7 +266,7 @@ Tablas previstas, a detallar en `data-model.md`:
 
 **Eventos:** `AttendanceCorrected` (auditoría y aviso al colaborador), `AbsenceDetected` (aviso al supervisor), `AttendanceAdjusted` y `PayLineAdjusted` (auditoría; el segundo, sin montos), `SalaryAdvanceApproved` (auditoría). `workforce` escucha `SellerVerified` para el aviso de venta sin entrada.
 
-**Cambios en lo existente:** `identity` da PIN a quien no vende y envía a cada tablet los PIN de todo el personal de la sucursal, no solo de vendedores; marcar tiene su propia constancia firmada y su propio contador de fallos, y no sirve para vender. `sync` suma la operación `ATTENDANCE_MARKED`. `identity.profile_limit` suma el tipo `ATTENDANCE_ADJUST_MINUTES`: cambian la base, el contrato, la pantalla de perfiles, CU-19 (paso 4) y RN-23, que hoy hablan solo de límites por monto. Un límite sin valor vale 0 (spec 007), por eso la pantalla propone 60 al encender el permiso.
+**Cambios en lo existente:** `identity` da PIN a quien no vende y envía a cada dispositivo maestro los PIN de todo el personal de la sucursal, no solo de vendedores; marcar tiene su propia constancia firmada y su propio contador de fallos, y no sirve para vender. `sync` suma la operación `ATTENDANCE_MARKED`. `identity.profile_limit` suma el tipo `ATTENDANCE_ADJUST_MINUTES`: cambian la base, el contrato, la pantalla de perfiles, CU-19 (paso 4) y RN-23, que hoy hablan solo de límites por monto. Un límite sin valor vale 0 (spec 007), por eso la pantalla propone 60 al encender el permiso.
 
 ## 7. Calidad
 | Atributo | Medida |
@@ -275,7 +291,7 @@ Tablas previstas, a detallar en `data-model.md`:
 ## 8. Pantallas
 | Dónde | Qué |
 |---|---|
-| Tablet, «Marcar» | Se abre desde la pantalla de bloqueo. Muestra «Entrada, 8:58» y se cierra sola |
+| Dispositivo maestro, «Marcar» | Se abre desde la pantalla de bloqueo. Muestra «Entrada, 8:58» y se cierra sola |
 | App, «Mi asistencia» | Mis días del mes, correcciones, permisos y tiempo perdonado |
 | Web, Personal › Asistencia | Hoy: quién llegó y qué falta resolver. También horarios, permisos, horas extra, ajustes de tiempo e importar |
 | Web, Personal › Adelantos | Lista, saldo y cuotas |
@@ -291,7 +307,7 @@ Tablas previstas, a detallar en `data-model.md`:
 | Desde el Sprint 7 | Fórmulas de §5 como dominio puro, con las tablas del contador, junto al motor de remuneraciones |
 | Sprint 9 | `employee` nace en `workforce` y todo el personal recibe PIN |
 | Sprint 15 (19/07 al 30/07) | Nada: es el soporte tras la salida, con Fiestas Patrias y la recomendación de congelar cambios |
-| Sprint 16 (02/08 al 13/08) | Horarios, tablet, lector de códigos, días y correcciones |
+| Sprint 16 (02/08 al 13/08) | Horarios, dispositivo maestro, lector de códigos, días y correcciones |
 | Sprint 17 (16/08 al 27/08) | Cálculo, ajustes delegables, horas extra, adelantos, tarjetas e importación del reloj |
 | Septiembre | Prueba: se marca, se revisa y se compara, pero no se descuenta |
 | Cierre de octubre | Primera liquidación con descuentos automáticos |
@@ -311,7 +327,9 @@ Si el Sprint 17 no alcanza, las tarjetas y la importación del reloj pasan al si
 | ¿Los horarios rotan cada semana o hay turnos partidos? | RR. HH. | Modelo del horario |
 | ¿Qué datos exactos debe tener el registro de asistencia? | Contador | RF-ASI-10 |
 | ¿Hay ya un reloj o lector? ¿De qué marca? | RR. HH. | Orden y adaptador de §4 |
-| ¿Dónde marca la oficina central? | RR. HH. | Si hace falta otra tablet |
+| ¿Se designa el dispositivo maestro al registrarlo y se guarda la IP de cada marca? | Persona responsable del proyecto | §4.5 |
+| Si se guarda la IP: ¿cada tienda tiene una IP fija? | Negocio | §4.5 |
+| ¿Dónde marca la oficina central? | RR. HH. | Si hace falta otro dispositivo maestro |
 | ¿El ajuste en soles también lleva un tope? Hoy no tiene; gerencia lo ve al aprobar | Negocio | §5.5 y los límites del perfil |
 | ¿Tolerancia de 5 minutos y tope de 50 % para cuotas? | Negocio | Valores iniciales |
 
