@@ -33,9 +33,9 @@
   const cfg = abrirVista(VISTAS, 'resultados'), SIMPLE = !!cfg.simple;
   const YO = USUARIOS.find((x) => x.u === (cfg.yo || 'cmendoza')), MIS = permsDe(YO), PUEDE = (a) => MIS.has(`marketing.${a}`);
 
-  // Menú: Campañas y Leads solo para quien los ve; Resultados se llama aparte porque el gerente entra únicamente aquí
+  // Menú: Campañas, Leads y Contactos solo para quien los ve; Resultados se llama aparte porque el gerente entra únicamente aquí
   $('#riel').innerHTML = riel(YO, PERFIL[YO.asig[0][0]].n, 'marketing', new Set([...menuDe(YO), 'marketing.ver']));
-  $('#riel .on').outerHTML = `${PUEDE('ver') ? piezaRiel('campanas', 'Campañas', 'web-campanas.html') + piezaRiel('leads', 'Leads', 'web-leads.html') : ''}${piezaRiel('meta', 'Resultados', 'web-panel-marketing.html', true)}`;
+  $('#riel .on').outerHTML = `${PUEDE('ver') ? piezaRiel('campanas', 'Campañas', 'web-campanas.html') + piezaRiel('leads', 'Leads', 'web-leads.html') + piezaRiel('clientes', 'Contactos', 'web-contactos-segmentos.html') : ''}${piezaRiel('meta', 'Resultados', 'web-panel-marketing.html', true)}`;
 
   // ---------- Filtros: valen para la lista y para el detalle ----------
   const HOY_N = dia(HOY_MKT), PERIODOS = [['7', '7 días'], ['30', '30 días'], ['mes', 'Este mes']], ORDEN = ['wsp', 'msg', 'ig', 'tik', 'form'];

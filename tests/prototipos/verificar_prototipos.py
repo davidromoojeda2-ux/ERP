@@ -1289,6 +1289,10 @@ def verificar_panel_marketing(page, fallas):
     def ventas(xs):
         return [x for x in xs if x["paso"] == 4 and not x["dev"]]
 
+    menu = page.locator("#riel [data-nombre]").evaluate_all("(xs) => xs.map((x) => x.dataset.nombre)")
+    marketing = [x for x in menu if x in ("Campañas", "Leads", "Contactos", "Resultados")]
+    espera(marketing == (["Resultados"] if vista == "gerente" else ["Campañas", "Leads", "Contactos", "Resultados"]), f"el menú de marketing muestra {marketing}")
+
     def fila(clave):
         return f"#filas > [data-fila='{clave}']"
 
