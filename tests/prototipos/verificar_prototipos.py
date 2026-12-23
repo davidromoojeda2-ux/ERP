@@ -203,9 +203,15 @@ SUELDOS_WEB = [
     "julio", "llego-a-la-meta", "entro-a-mitad", "sueldo-fijo", "con-ajuste", "sus-ventas", "una-venta", "sus-devoluciones", "una-tienda", "sumar",
     "descontar", "ajuste-falta", "descontar-de-mas", "ajuste-guardado", "enviar", "enviado", "gerente", "devolver", "devolver-falta",
     "devuelto-gerente", "aprobado-gerente", "devuelto", "aprobado", "cerrar", "cerrado", "contador", "mes-anterior", "mes-siguiente", "administrador",
-    "error",
+    "error", "con-descuentos", "tardanzas", "falta", "horas-extra", "feriado", "de-junio", "perdonar", "perdonar-minutos", "perdonar-falta",
+    "perdonado", "falta-perdonada", "sin-monto", "poner-monto", "poner-monto-falta", "falta-revisar", "no-se-puede-enviar", "gerente-perdonado",
+    "a-mano", "a-mano-descontar",
 ]
 PANTALLAS.update({f"web-sueldos.html?vista={v}": (1440, 900) for v in SUELDOS_WEB})
+REGLAS_ASISTENCIA = [
+    "reglas", "dias-del-mes", "febrero", "mas-tolerancia", "falta", "guardar", "guardado", "julio-enviado", "sin-cambios", "solo-mirar", "error",
+]
+PANTALLAS.update({f"web-sueldos-reglas.html?vista={v}": (1440, 900) for v in REGLAS_ASISTENCIA})
 REPORTES_WEB = [
     "hoy", "otro-dia", "dia-este-mes", "dia-de-una-tienda", "dia-sin-ventas", "ventas", "ventas-por-marca", "ventas-por-producto",
     "ventas-por-tienda", "ventas-de-una-tienda", "mes-anterior", "mes-sin-ventas", "mercaderia", "se-acaba", "no-se-vende", "producto",
@@ -2564,7 +2570,7 @@ def verificar_sueldos(page, fallas):
         return soles(page.locator(".su-suma > b").inner_text())
 
     if page.locator(".su-boleta").count():
-        partes = sum((-1 if "−" in t else 1) * soles(t) for t in page.locator(".su-boleta b").all_inner_texts())
+        partes = sum((-1 if "−" in t else 1) * soles(t) for t in page.locator(".su-boleta b").all_inner_texts() if t != "Sin monto")
         espera(abs(partes - soles(page.locator(".su-total b").inner_text())) < 0.01, "las partes no suman lo que se le paga (RF-REM-08)")
         espera("mínimo" not in page.locator(".su-ficha").inner_text().lower(), "la ficha habla de completar hasta el sueldo mínimo (RN-19)")
     if vista == "julio":
@@ -2578,7 +2584,7 @@ def verificar_sueldos(page, fallas):
         espera(page.locator(".su-yo h2").inner_text() == "Bruno Salcedo", "la fila no se abre con el teclado")
         espera(page.locator("[data-aprobar], [data-cerrar-mes]").count() == 0, "recursos humanos puede aprobar lo que prepara (CU-16)")
     if vista == "entro-a-mitad":
-        espera(page.evaluate("(() => { const q = pagoDe(PAGOS.find((x) => x.id === 'raguilar'), '2027-07'); return q.fijo === Math.round(113000 * 13 / 31); })()"), "el sueldo fijo no va por los días que trabajó (RN-18)")
+        espera(page.evaluate("(() => { const q = pagoDe(PAGOS.find((x) => x.id === 'raguilar'), '2027-07'); return q.fijo === Math.round(113000 * 13 / 30); })()"), "el sueldo fijo no va por los días que trabajó (RN-18)")
     if vista == "mes-anterior":
         espera(page.evaluate("pagosDe('2027-06').reduce((s, q) => s + q.pago, 0) === (18200 * 100) + VENDEDORES.reduce((s, q) => s + cuentas(q.id, '2027-06').gano, 0)"), "junio no coincide con lo que Finanzas anotó")
         espera(page.locator("[data-ajuste], [data-quita], [data-enviar]").count() == 0, "un mes cerrado se puede cambiar (CU-16)")
@@ -2630,6 +2636,91 @@ def verificar_sueldos(page, fallas):
         espera(page.locator("[data-enviar], [data-aprobar], [data-devolver], [data-cerrar-mes], [data-ajuste]").count() == 0, "el administrador puede mover el pago de sueldos")
     if vista == "contador":
         espera(page.locator("[data-bajar]").count() == 1 and page.locator("[data-ajuste]").count() == 0, "el contador no descarga o puede cambiar montos")
+    pedro = "pagoDe(PAGOS.find((x) => x.id === 'phuaman'), '2027-07')"
+    if vista == "con-descuentos":
+        espera(soles(page.locator(".su-total b").inner_text()) == 1267.60 and page.evaluate(pedro + ".bruto") == 146760, "no da lo del ejemplo del diseño de asistencia (RF-REM-15 a 19)")
+        espera("antes de AFP u ONP" in page.locator(".su-ficha").inner_text(), "no aclara que falta AFP u ONP (RN-19)")
+        espera(page.locator(".su-men").count() > 1 and "200.00" in page.locator(".su-boleta").inner_text(), "no se ve la cuota del adelanto o lo descontado")
+    if vista == "tardanzas":
+        espera(page.locator(".su-dias .su-dia").count() == 3 and page.locator(".su-dias").inner_text().count("min") == 3, "las tardanzas no dicen el día y los minutos (RNF-19)")
+    if vista == "perdonar":
+        espera(soles(page.locator("#p-queda").inner_text()) == 0, "perdonar todo no deja el descuento en cero")
+        page.click("#dlg [data-ok]")
+        espera(_campos_en_rojo(page) == ["p-mot"], "deja perdonar sin motivo")
+        page.check("#dlg [value=Otro]", force=True)
+        page.click("#dlg [data-ok]")
+        espera(_campos_en_rojo(page) == ["p-otro"], "deja «Otro» sin decir cuál")
+    if vista == "perdonar-falta":
+        espera(_campos_en_rojo(page) == ["p-mot", "p-n"] or _campos_en_rojo(page) == ["p-n", "p-mot"], "deja perdonar más minutos de los que llegó tarde")
+    if vista == "perdonado":
+        espera(page.evaluate(pedro + ".pago") == 126969 and "−S/ 2.08" in page.locator(".su-perdon").inner_text().replace("\u00a0", " "), "perdonar 20 minutos no da lo del ejemplo del diseño")
+        espera("Rosa Medina" in page.locator(".su-perdon").inner_text(), "no queda quién perdonó")
+        page.click("[data-deshacer]")
+        espera(page.evaluate(pedro + ".pago") == 126760, "deshacer no quita el perdón")
+    if vista == "falta-perdonada":
+        espera(page.evaluate(pedro + ".pago") == 126760 + 5167, "perdonar la falta no devuelve el día y su descanso")
+    if vista == "gerente-perdonado":
+        espera("Rosa Medina" in page.locator(".su-perdon").inner_text() and page.locator("[data-perdonar], [data-noperdonar]").count() == 0, "el gerente no ve quién perdonó o puede cambiarlo")
+    if vista == "sin-monto":
+        espera("Sin monto" in page.locator(".su-ficha").inner_text() and page.locator("[data-monto]").count() == 1, "las horas extra de quien gana solo comisión no piden su monto")
+    if vista == "poner-monto-falta":
+        espera(sorted(_campos_en_rojo(page)) == ["m-n", "m-por"], "deja poner el monto sin decir cuánto y cómo se calculó")
+        page.fill("#m-n", "25")
+        page.fill("#m-por", "Dos horas de la sucursal")
+        antes = total()
+        page.click("#dlg [data-ok]")
+        espera(abs(total() - antes - 25) < 0.01, "el monto puesto a mano no se suma")
+    if vista == "falta-revisar":
+        page.click("[data-enviar]")
+        espera(page.locator("#dlg .su-faltan li").count() == 2 and page.locator("#dlg [data-ok]").count() == 0, "deja enviar el mes con una tienda sin revisar o un monto pendiente")
+        espera("San Isidro" in page.locator("#dlg").inner_text() and "Marco" in page.locator("#dlg").inner_text(), "no dice qué falta para enviar")
+    if vista == "a-mano":
+        espera(page.evaluate("pagosDe('2027-07').every((q) => !q.cuota && !q.asi.length)"), "antes de octubre se descuenta solo y a mano a la vez")
+    if vista == "sumar":
+        page.click("[data-ajuste]")
+        page.check("#dlg [value=Descontar]", force=True)
+        espera("Tardanzas" not in page.locator("#dlg").inner_text() and "Adelanto" not in page.locator("#dlg").inner_text(), "se puede descontar a mano lo que ya se descuenta solo")
+
+
+def verificar_reglas_asistencia(page, fallas):
+    """Reglas de asistencia: mes de 30 o días reales con su ejemplo, desde qué mes empiezan y quién las cambia (RF-REM-15 a 17)."""
+    if "web-sueldos-reglas.html" not in page.url:
+        return
+    vista = page.url.split("vista=")[-1]
+
+    def espera(si, frase):
+        if not si:
+            fallas.append(f"{vista}: {frase}")
+
+    def gana():
+        return [soles(t) for t in page.locator("#prueba tfoot td").all_inner_texts()]
+
+    if vista == "reglas":
+        espera(gana() == [1467.60, 1468.65], "el ejemplo no da lo del diseño en julio (§4.4)")
+        page.select_option("#ej", "2027-09")
+        espera(len(set(gana())) == 1 and "da igual" in page.locator("#prueba").inner_text(), "un mes de 30 días no da lo mismo en las dos formas")
+        page.fill("#r-tolera", "10")
+        espera("−S/ 3.33" in page.locator("#prueba").inner_text().replace("\u00a0", " "), "cambiar la tolerancia no cambia el ejemplo")
+        page.focus("[name=dias]:checked")
+        page.keyboard.press("ArrowRight")
+        espera(page.locator("[name=dias][value=mes]").is_checked() and page.locator("thead .su-on").inner_text() == "Entre 30", "no se elige con el teclado")
+        espera(page.locator(".cr-cual a").count() == 2, "no se puede pasar a las reglas de comisiones")
+    if vista == "febrero":
+        espera(gana() == [1467.60, 1465.29], "el ejemplo no da lo del diseño en febrero (§4.4)")
+    if vista == "falta":
+        espera(sorted(_campos_en_rojo(page)) == ["cuota", "extra", "h2", "tolera"] and page.locator("#dlg").is_hidden(), "no marca todo lo que falta, o deja pagar menos del 25 % por horas extra (RNF-29)")
+    if vista == "guardar":
+        espera(page.locator("#dlg [value=Agosto]").is_checked() and "cerrados no cambian" in page.locator("#dlg").inner_text(), "no dice desde qué mes empieza ni que lo cerrado no cambia")
+    if vista == "guardado":
+        espera("Empieza en agosto" in page.locator(".hecho").inner_text() and page.evaluate("reglaAsi('2027-07').dias === 30 && reglaAsi('2027-08').dias === 'mes'"), "la regla nueva cambia un mes anterior")
+        page.click("[data-deshacer]")
+        espera(page.evaluate("reglaAsi('2027-08').dias === 30") and page.locator("[name=dias][value='30']").is_checked(), "deshacer no deja las reglas de antes")
+    if vista == "julio-enviado":
+        espera(page.locator("#dlg [name=g-mes]").count() == 2 and "Julio" not in " ".join(page.locator("#dlg [role=radiogroup]").all_inner_texts()), "deja cambiar un mes que ya se envió")
+    if vista == "sin-cambios":
+        espera(page.locator("#dlg").is_hidden() and "No cambiaste nada" in page.locator(".hecho").inner_text(), "guarda reglas iguales")
+    if vista == "solo-mirar":
+        espera(page.locator("[data-guardar], [data-r]").count() == 0 and page.locator("[name=dias]:enabled").count() == 0, "recursos humanos cambia reglas que solo cambia el administrador")
 
 
 def verificar_reportes(page, fallas):
@@ -3981,6 +4072,7 @@ def main() -> int:
             verificar_app_comisiones(page, fallas)
             verificar_finanzas(page, fallas)
             verificar_sueldos(page, fallas)
+            verificar_reglas_asistencia(page, fallas)
             verificar_reportes(page, fallas)
             verificar_app_reportes(page, fallas)
             verificar_auditoria(page, fallas)
