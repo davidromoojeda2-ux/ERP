@@ -1,0 +1,84 @@
+@startuml 19-casos-de-uso-asistencia
+title Casos de uso - Asistencia, ajustes y adelantos de sueldo (RF-ASI-01..11, RF-REM-15..19)
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+
+actor "Colaborador" as COL
+actor "Supervisor o\nencargado de tienda" as SUP
+actor "Responsable de\npersonal (RR. HH.)" as RRHH
+actor "Gerente" as GER
+actor "Administrador" as ADM
+actor "Contador" as CON
+
+rectangle "Plataforma TechStore" {
+  package "Marcar (dispositivo maestro)" {
+    usecase "Marcar entrada y salida\ncon nombre o fotocheck, y PIN\n(RF-ASI-02, 03)" as UCMAR
+    usecase "Marcar con un periférico\n(RF-ASI-04)" as UCPER
+  }
+  package "Asistencia (web y app)" {
+    usecase "Consultar mis marcas y días\n(RF-ASI-09)" as UCMIA
+    usecase "Registrar horarios y feriados\n(RF-ASI-01)" as UCHOR
+    usecase "Resolver días, corregir marcas\ny registrar permisos\n(RF-ASI-05, 06, 07)" as UCRES
+    usecase "Resolver horas extra\n(RF-ASI-08)" as UCEXT
+    usecase "Dar por revisado el mes\nde la tienda" as UCREV
+    usecase "Importar el archivo del reloj\n(RF-ASI-04)" as UCIMP
+    usecase "Exportar el registro\nde asistencia (RF-ASI-10)" as UCEXP
+  }
+  package "Ajustes delegables" {
+    usecase "Perdonar minutos o faltas\n(RF-ASI-11)" as UCTIE
+    usecase "Aprobar lo que pasa el tope" as UCTOP
+    usecase "Ajustar en soles una línea\n(RF-REM-19)" as UCSOL
+  }
+  package "Sueldos" {
+    usecase "Elegir días del mes y tasas\n(RF-REM-15)" as UCREG
+    usecase "Preparar la liquidación con\nlíneas automáticas (RF-REM-16)" as UCLIQ
+    usecase "Registrar un adelanto\nde sueldo (RF-REM-17)" as UCADE
+    usecase "Aprobar un adelanto" as UCAPA
+    usecase "Aprobar la liquidación\n(CU-16)" as UCAPL
+    usecase "Exportar bruto y cuotas\n(RF-REM-18)" as UCEXL
+  }
+  package "Administración" {
+    usecase "CU-19 Encender los ajustes\npor perfil y sucursal" as UCDEL
+    usecase "Activar periféricos\npor sucursal" as UCACT
+  }
+}
+
+COL --> UCMAR
+COL --> UCMIA
+UCPER .> UCMAR : <<extend>>
+SUP --> UCRES
+SUP --> UCEXT
+SUP --> UCREV
+SUP ..> UCTIE : si se lo encienden
+SUP ..> UCSOL : si se lo encienden
+RRHH --> UCHOR
+RRHH --> UCRES
+RRHH --> UCEXT
+RRHH --> UCREV
+RRHH --> UCIMP
+RRHH --> UCEXP
+RRHH --> UCTIE
+RRHH --> UCTOP
+RRHH --> UCSOL
+RRHH --> UCLIQ
+RRHH --> UCADE
+GER --> UCRES
+GER --> UCEXT
+GER --> UCTIE
+GER --> UCTOP
+GER --> UCAPA
+GER --> UCAPL
+ADM --> UCREG
+ADM --> UCDEL
+ADM --> UCACT
+ADM --> UCAPA
+UCLIQ .> UCREV : <<include>>
+CON --> UCEXL
+
+note as REGLAS
+  Nadie resuelve, ajusta ni aprueba lo suyo.
+  Los números de caso de uso se asignan al
+  pasar los requisitos a docs/01 (desde CU-27).
+end note
+@enduml

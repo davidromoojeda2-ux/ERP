@@ -131,9 +131,19 @@ SEPARACION_POS = [
     "vence-hoy", "cobrar", "escanear-caja", "efectivo-otro", "tarjeta", "yape", "transferencia", "una-parte", "una-parte-falta",
     "dos-medios", "agregar", "agregar-falta", "agregado", "agregado-aparte", "vendedor", "vendedor-mal", "listo", "listo-tarjeta",
     "listo-aparte", "listo-factura", "ya-no", "ya-no-mal", "ya-no-favor", "devolver", "cancelada", "cancelada-favor", "vencida",
-    "otra-tienda", "otra-tienda-hay", "entregar-igual", "traslado", "por-confirmar", "ya-entregada", "sin-internet", "sin-internet-cobrar", "sin-internet-listo",
+    "otra-tienda", "otra-tienda-hay", "entregar-igual", "traslado", "traslado-cancelado", "traslado-otra-vez", "traslado-sin-otro", "por-confirmar", "ya-entregada", "sin-internet", "sin-internet-cobrar", "sin-internet-listo",
 ]
 PANTALLAS.update({f"pos-cobro-separacion.html?vista={v}": (1280, 800) for v in SEPARACION_POS})
+# Cobro de una reparación (RF-SRV-07, CU-14), en la tablet de la caja
+REPARACION_POS = [
+    "lista", "lista-taller", "buscar", "buscar-nada", "vacio", "cobrar", "efectivo-otro", "tarjeta", "yape",
+    "transferencia", "una-parte", "una-parte-falta", "dos-medios", "dni", "dni-cobrar", "factura", "factura-mal",
+    "factura-nueva", "factura-nueva-falta", "factura-cobrar", "agregar", "agregar-falta", "agregado", "vendedor",
+    "vendedor-falta", "vendedor-mal", "listo", "listo-solo", "listo-producto", "listo-factura", "falta-traer",
+    "en-reparacion", "espera-respuesta", "en-garantia", "ya-cobrada", "sin-internet", "sin-internet-cobrar",
+    "sin-internet-listo",
+]
+PANTALLAS.update({f"pos-cobro-reparacion.html?vista={v}": (1280, 800) for v in REPARACION_POS})
 # Ventas sin internet que chocan al enviarse (CU-02 y CU-12), en la tablet de la caja
 POR_REVISAR_POS = [
     "enviando", "enviadas", "enviadas-revisar", "lista", "lista-gerencia", "lista-resueltas", "vacio", "sin-internet",
@@ -154,7 +164,7 @@ PANTALLAS.update({f"web-personal.html?vista={v}": (1440, 900) for v in PERSONAL}
 # Panel de marketing (CU-22): el completo y la primera versión del piloto
 PANEL_MARKETING = [
     "resultados", "siete-dias", "este-mes", "por-canal", "por-sucursal", "filtrar", "filtrar-mal", "febrero", "una-sucursal",
-    "detalle", "detalle-campana", "detalle-falta-gasto", "detalle-sin-campana", "detalle-canal", "detalle-sucursal",
+    "detalle", "detalle-campana", "detalle-falta-gasto", "detalle-sin-campana", "envios", "envio", "envio-anuncios", "detalle-canal", "detalle-sucursal",
     "anotar-gasto", "anotar-gasto-otras-fechas", "anotar-gasto-falta", "anotar-gasto-repetido", "gasto-anotado", "corregir-gasto",
     "gerente", "sin-personas", "vacio", "error", "primera-version", "primera-version-sucursal", "primera-version-canal",
 ]
@@ -208,6 +218,15 @@ REPORTES_APP = [
     "compra-sin-internet", "error",
 ]
 PANTALLAS.update({f"app-proyecciones.html?vista={v}": (412, 915) for v in REPORTES_APP})
+# Auditoría (RF-SEC-10, RNF-10), en el ERP web
+AUDITORIA_WEB = [
+    "inicio", "segunda-pagina", "hoy", "menu-dias", "menu-persona", "menu-que-hizo", "menu-tienda", "menu-equipo",
+    "descuentos", "ventas", "una-tienda", "un-equipo", "varios-filtros", "no-se-permitio", "no-se-permitio-nada",
+    "buscar", "buscar-nada", "descuento", "caja", "sueldo", "solo-miro", "sin-internet", "el-sistema", "una-persona",
+    "historia", "fechas", "fechas-falta", "fechas-mal", "fechas-elegidas", "sin-registros", "descargar",
+    "descargar-filtrado", "descargar-nada", "descargado", "no-cuadra", "registro-cambiado", "no-cargo", "solo-mirar",
+]
+PANTALLAS.update({f"web-auditoria.html?vista={v}": (1440, 900) for v in AUDITORIA_WEB})
 # app-garantia.html (CU-05): una vista por color del semáforo y la búsqueda sin resultado
 GARANTIAS_APP = {  # vista: (estado, días, botón principal)
     "por-vencer": ("POR_VENCER", "18 días", "Registrar reclamo"),
@@ -955,7 +974,7 @@ def verificar_separacion(page, fallas):
     if vista == "lista":
         filas = page.locator("[data-sep]")
         espera(filas.count() == 6 and "Julio" in filas.first.inner_text() and "Vence hoy" in filas.first.inner_text(), "lo que vence antes no va primero")
-        for tab, n in (("tienda", 2), ("confirmar", 1), ("vencida", 1)):
+        for tab, n in (("tienda", 4), ("confirmar", 1), ("vencida", 1)):
             page.click(f"[data-tab='{tab}']")
             espera(filas.count() == n, f"la lista «{tab}» no muestra {n}")
         espera("S/ 359.80" in texto(".seps li") and "Devolver" in texto(".seps li"), "la vencida no dice cuánto se devuelve")
@@ -1055,6 +1074,31 @@ def verificar_separacion(page, fallas):
         acc("trasladar")
         espera("Traslado pedido a Miraflores" in texto() and "Llega mañana, 09/03" in texto(), "no pide el traslado o no dice cuándo llega (RF-INV-06)")
         espera("Sofía lo recoge hasta el 10/03" in texto(), "el traslado no le deja un día desde que llega (RN-38)")
+    elif vista == "traslado-cancelado":
+        espera(not hay("lee") and "se canceló" in texto("h1"), "deja cobrar un equipo que ya no llega")
+        espera(page.locator(".hechos li").count() == 3 and hay("trasladar") and hay("enviar") and hay("devuelve"), "no deja elegir otro igual, recogerlo allá o su adelanto (RN-36)")
+        acc("trasladar")
+        espera("Traslado pedido a San Isidro" in texto() and "Raúl lo recoge hasta el 10/03" in texto() and "Está en San Isidro" in texto(".hoy"), "no pide el traslado de otro igual")
+        acc("a-lista")
+        page.click("[data-tab='tienda']")
+        espera("Raúl" in page.locator("[data-sep]").first.inner_text() and "Se canceló su traslado" in page.locator("[data-sep]").first.inner_text(), "el traslado cancelado no va primero")
+        ines = page.locator("[data-sep]", has_text="Inés").inner_text().replace("\u00a0", " ")
+        espera("S/ 1 059.80" in ines and "Por devolver" in ines and "No hay otro" in ines, "la lista no dice que a Inés se le devuelve todo")
+        page.locator("[data-sep]").first.click()
+        acc("devuelve")
+        espera("Se devuelve todo" in texto(".dialog") and "a favor" not in texto(".dialog"), "aceptó saldo a favor y no se le devuelve todo (RN-36)")
+        pin()
+        ade = page.evaluate("Math.round(PRODUCTOS.find((p) => p.id === 'ip15').v[0].pub * 20 / 100)")
+        espera(f"S/ {ade / 100:.2f}" in texto("h1"), "no devuelve el adelanto completo")
+        acc("devuelto")
+        espera("Adelanto devuelto" in texto() and "a favor" not in texto(), "no termina de devolver el adelanto")
+    elif vista == "traslado-sin-otro":
+        espera(not hay("lee") and not hay("trasladar") and "no hay otro igual" in texto(), "ofrece un equipo que no hay")
+        espera("Falta pagar" not in texto(".hoy") and "S/ 1 059.80" in texto("[data-abajo]"), "pide pagar un equipo que no hay")
+        acc("devuelve")
+        pin()
+        acc("devuelto")
+        espera("Adelanto devuelto" in texto(), "no termina de devolver el adelanto")
     elif vista == "otra-tienda-hay":
         espera(not hay("lee") and not hay("trasladar"), "habiendo uno igual aquí, ofrece traerlo de otra tienda")
         acc("de-aqui")
@@ -1071,6 +1115,121 @@ def verificar_separacion(page, fallas):
         espera(texto(".medl").count("Se revisa después") == 2 and not hay("devuelve"), "no avisa qué pagos se revisan después o deja devolver")
     elif vista == "sin-internet-listo":
         espera("vuelva internet" in texto() and not hay("enviar"), "sin internet ofrece enviar la boleta")
+
+
+def verificar_reparacion(page, fallas):
+    """RF-SRV-07, CU-14, RF-WAR-09, RF-SEC-13: se cobra lo que entregó el taller, con su precio, y solo un producto pide PIN."""
+    if "pos-cobro-reparacion.html" not in page.url:
+        return
+    url, vista = page.url, page.locator(".screen").get_attribute("data-vista")
+
+    def espera(condicion, mensaje):
+        if not condicion:
+            fallas.append(f"reparación: {mensaje}")
+
+    def texto(sel=".esc2"):
+        return page.locator(sel).inner_text().replace("\u00a0", " ")
+
+    def rojos():
+        return [x.replace("\u00a0", " ") for x in page.locator(".falta:visible").all_inner_texts()]
+
+    def hay(acc):
+        return page.locator(f"[data-acc='{acc}']").count() > 0
+
+    def acc(a):
+        page.click(f"[data-acc='{a}']")
+
+    espera(page.locator(".mueve .sigue:visible").count() <= 1, "hay más de un botón principal")
+    espera(page.locator("button:disabled:visible").count() == 0, "hay un botón apagado")
+    if vista == "lista":
+        filas = page.locator("[data-orden]")
+        espera(filas.count() == 5 and "Hugo" in filas.first.inner_text() and "Hace 9 días" in filas.last.inner_text(), "lo que acaba de entregar el taller no va primero")
+        page.click("[data-tab='taller']")
+        espera(filas.count() == 4 and page.locator(".seps .btn--cobra").count() == 0, "deja cobrar lo que sigue en el taller")
+        for q in ("OS-2027-0395", "919 554 370", "hugo", "motorola"):
+            page.fill("#q", q)
+            espera(filas.count() == 1 and "Hugo" in texto(".seps"), f"no encuentra con {q}")
+        # de principio a fin: elegir, cobrar en efectivo y entregar, sin PIN porque no hay producto
+        filas.first.locator("button").click()
+        espera("Cobra S/ 180.00" in texto("h1") and "120.00" in texto(".llevas") and "60.00" in texto(".llevas"), "no suma repuestos y mano de obra")
+        espera("370" in texto(".mueve .baja"), "no dice cómo reconocer al cliente")
+        page.click("[data-da='20000']")
+        espera("S/ 20.00" in texto("[data-vuelto]") and "Boleta" in texto(".hoy"), "no dice el vuelto, no sale la boleta o pide un PIN de más")
+        espera("08/09/2027" in texto(".hechos"), "la garantía de la reparación no es de 90 días (RF-WAR-09)")
+        espera("su cargador y funda" in texto(".hechos"), "no recuerda entregar lo que dejó el cliente")
+        acc("enviar")
+        espera("Enviado" in texto(".hechos") and not hay("enviar"), "no confirma el envío")
+        acc("termina")
+        espera(filas.count() == 4 and "Hugo" not in texto(".seps"), "la reparación pagada sigue por cobrar")
+        page.fill("#q", "hugo")
+        espera("Ya se pagó" in texto(".seps") and page.locator(".seps .btn--cobra").count() == 0, "deja cobrar dos veces")
+    elif vista == "buscar-nada":
+        espera("No tiene nada en reparación" in texto(), "no dice que no la encontró")
+    elif vista == "efectivo-otro":
+        for _ in range(3):
+            page.keyboard.press("Backspace")
+        page.keyboard.type("100")
+        acc("recibir")
+        espera("Faltan S/ 80.00" in texto("h1") and hay("sin-pagos"), "pagar una parte no deja el resto por cobrar")
+        espera(not hay("agregar") and not hay("factura"), "deja cambiar la cuenta con un pago ya hecho")
+    elif vista == "una-parte":
+        acc("recibir")
+        acc("entro")
+        espera("Faltan S/ 80.00" in texto("h1") and not hay("sin-pagos"), "no resta la parte pagada o deja borrarla")
+    elif vista == "una-parte-falta":
+        espera(rojos() == ["Escribe cuánto paga."], "no dice que falta el monto")
+        page.keyboard.type("999")
+        acc("recibir")
+        espera(rojos() == ["Solo falta pagar S/ 180.00."], "deja cobrar de más con Yape")
+    elif vista == "tarjeta":
+        acc("entro")
+        espera("Entrega el equipo" in texto("h1") and not hay("sin-pagos"), "tras la tarjeta no pasa a entregar")
+    elif vista == "dni":
+        espera("S/ 700.00" in texto() and not page.locator("[data-medio]").count(), "deja cobrar más de S/ 700 sin DNI")
+        page.keyboard.type("1236")
+        espera("Cobra S/ 800.00" in texto("h1") and "DNI 45871236" in texto(".hoy"), "con el DNI completo no pasa a cobrar")
+    elif vista == "factura":
+        page.keyboard.type("20999000127")
+        espera("Cobra S/ 420.00" in texto("h1") and "RUC 20999000127" in texto(".hoy"), "con el RUC de un cliente no pasa a cobrar")
+        acc("boleta")
+        espera("RUC" not in texto(".hoy"), "no deja volver a la boleta")
+    elif vista == "factura-mal":
+        espera("mal escrito" in texto(".pide") and not page.locator("[data-medio]").count(), "acepta un RUC mal escrito")
+    elif vista == "factura-nueva-falta":
+        espera(rojos() == ["Escribe la razón social.", "Escribe la dirección."], "no marca lo que falta de la empresa")
+        page.fill("[data-emp='n']", "Librería Sol E.I.R.L.")
+        page.fill("[data-emp='dir']", "Av. Sol 120, Lima")
+        espera(rojos() == [], "lo rojo no se va al escribir")
+        acc("guarda-empresa")
+        espera("Librería Sol" in texto(".hoy") and "RUC 20999000208" in texto(".hoy") and "Cobra" in texto("h1"), "no guarda la empresa nueva")
+    elif vista == "agregar-falta":
+        espera(rojos() == ["Elige un producto o escanéalo."], "no dice que falta elegir el producto")
+        page.click("[data-mas='cable']")
+        acc("agregado")
+        espera("Cobra S/ 219.00" in texto("h1"), "no suma el producto")
+        page.click("[data-da='21900']")
+        espera("¿Quién vendió" in texto("h1") and "Entrega" not in texto(), "entrega un producto sin saber quién lo vendió (RF-SEC-13)")
+        page.keyboard.type("1")
+        espera("Primero toca quién vendió." in texto(".pide"), "no dice que falta elegir quién vendió")
+        page.click("[data-quien='Andrea Quispe']")
+        page.keyboard.type("000000")
+        espera("PIN incorrecto" in texto(".pide"), "acepta un PIN incorrecto")
+        page.keyboard.type("123456")
+        espera("Entrega el equipo" in texto("h1") and "Cable" in texto(".hechos"), "con el PIN no pasa a entregar todo")
+    elif vista == "agregado":
+        page.click("[data-saca='cable']")
+        espera("Cobra S/ 180.00" in texto("h1"), "no deja quitar el producto")
+    elif vista == "listo-factura":
+        espera("Factura F001" in texto(".hoy") and "Factura por WhatsApp" in texto(".hechos"), "no sale la factura")
+    elif vista in ("falta-traer", "en-reparacion", "espera-respuesta", "en-garantia", "ya-cobrada"):
+        espera(page.locator("[data-medio], .btn--cobra").count() == 0, "deja cobrar una reparación que no toca")
+    elif vista == "sin-internet-cobrar":
+        espera(page.locator(".medl small", has_text="Se revisa después").count() == 2, "sin internet no avisa que el pago se revisa después")
+    elif vista == "sin-internet-listo":
+        espera("se enviará sola" in texto(".hechos") and not hay("enviar"), "sin internet ofrece enviar por WhatsApp")
+    else:
+        return
+    page.goto(url)
 
 
 def verificar_por_revisar(page, fallas):
@@ -1326,7 +1485,10 @@ def verificar_panel_marketing(page, fallas):
 
     def datos(desde, hasta, **filtros):
         xs = page.evaluate("PERSONAS_MKT.map((x) => ({ ...x, dia: isoDe(x.d) }))")
-        return [x for x in xs if desde <= x["dia"] <= hasta and x["est"] != "DESCARTADO" and all(x[k] == v for k, v in filtros.items())]
+        # Los envíos a grupos (CU-24) van juntos en una fila; la primera versión no los tiene
+        es = lambda x, k, v: x["c"].startswith("envio-") if (k, v) == ("c", "ENVIOS") else x[k] == v
+        xs = [x for x in xs if not (vista.startswith("primera-version") and x["c"].startswith("envio-"))]
+        return [x for x in xs if desde <= x["dia"] <= hasta and x["est"] != "DESCARTADO" and all(es(x, k, v) for k, v in filtros.items())]
 
     def ventas(xs):
         return [x for x in xs if x["paso"] == 4 and not x["dev"]]
@@ -1402,6 +1564,8 @@ def verificar_panel_marketing(page, fallas):
         largos = page.evaluate("[...document.querySelectorAll('#filas .barra')].map((b) => b.offsetWidth)")
         n = [len(datos(*MES, c=c)) for c in page.evaluate("[...document.querySelectorAll('#filas > li')].map((l) => l.dataset.fila)")]
         espera(all(abs(w / largos[0] - x / n[0]) < 0.01 for w, x in zip(largos, n)), "el largo de las barras no corresponde a cuántas personas")
+        # Los envíos a grupos ocupan una sola fila
+        espera(hay("#filas [data-id='ENVIOS']") == 1 and hay("#filas [data-id^='envio-']") == 0, "los envíos a grupos no van juntos en una fila")
         # Abrir una fila y volver deja el cursor donde estaba
         page.click("[data-id='VERANO27']")
         espera(texto("h1") == "Liquidación de verano", "al tocar una campaña no abre su ficha")
@@ -1424,6 +1588,11 @@ def verificar_panel_marketing(page, fallas):
         cuadran_filas("c", *fechas)
         if vista == "gerente":
             espera(hay("[data-gasto]") == 0 and hay("a[href='web-leads.html']") == 0 and "Falta gasto" in texto(fila("GAMER-MAR27")), "el gerente no queda solo en mirar")
+            page.click("[data-id='ENVIOS']")
+            page.click("[data-id='envio-1']")
+            espera(hay(".head a, .head [data-gasto]") == 0, "el gerente puede entrar al grupo o tocar su gasto")
+            page.click("[data-volver]")
+            page.click("[data-volver]")
             page.click("[data-tab='t']")
             page.click("[data-id='SIS']")
             espera(hay(".head a") == 0, "el gerente puede repartir leads desde la ficha")
@@ -1485,6 +1654,41 @@ def verificar_panel_marketing(page, fallas):
             espera(page.input_value("#g-camp") == "GAMER-MAR27", "no propone la campaña de la ficha")
             page.keyboard.press("Escape")
             espera(hay("#dlg:visible") == 0 and page.evaluate("'gasto' in document.activeElement.dataset"), "al cerrar, el cursor no vuelve al botón")
+    elif vista == "envios":
+        cuadra(*MES, c="ENVIOS")
+        cuadra_camino(c="ENVIOS")
+        # Lo mismo que se ve en Contactos: a cuántos llegó, cuántos escribieron y cuántos compraron
+        usos = {f"envio-{u['id']}": u for u in page.evaluate("USOS")}
+        filas = page.locator(".mk-tabla--env .utm__row:not(.utm__row--head)").all()
+        for f in filas:
+            clave, n = f.locator("button").get_attribute("data-id"), [int(x) for x in f.locator("span[role='cell']").all_inner_texts()]
+            espera(n == [usos[clave][k] for k in ("personas", "escribio", "compro")], f"{clave} no dice lo mismo que Contactos")
+            espera(len(datos("2027-01-01", "2027-03-08", c=clave)) == usos[clave]["escribio"], f"{clave} no tiene a todos los que escribieron")
+        espera(len(filas) == len([u for u in usos.values() if u["d"] < 30]), "falta un envío de estas fechas")
+        gasto = sum(usos[k]["personas"] * 26 for k in usos if usos[k]["tipo"] == "wsp" and usos[k]["d"] < 30) + 37500
+        espera(f"Gastaste\n{soles(gasto, False)}" in texto(".ident") and f"Costó cada venta\n{soles(gasto / len(ventas(datos(*MES, c='ENVIOS'))))}" in texto(".ident"), "no cuadra lo que costaron los envíos")
+        page.click("[data-id='envio-3']")
+        espera(texto("h1") == "Vieron Apple y no compraron" and "ya llegó a tienda" in texto(".globo"), "al tocar un envío no abre su ficha")
+        page.click("[data-volver]")
+        espera(texto("h1") == "Envíos a grupos" and page.evaluate("document.activeElement.dataset.id") == "envio-3", "al volver no queda en el envío que se miró")
+        # Si a los anuncios les falta un día, se pide ahí mismo y no se inventa el costo
+        page.evaluate("GASTOS.filter((g) => g[0] === 'envio-1').forEach((g) => GASTOS.splice(GASTOS.indexOf(g), 1))")
+        page.click("[data-volver]")
+        espera(texto("h1") == "Resultados" and "Anotar gasto" in texto(fila("ENVIOS")), "la fila no pide el gasto de los anuncios")
+        page.click("[data-id='ENVIOS']")
+        espera("Gastaste, sin unos anuncios" in texto(".ident"), "no dice que falta el gasto de los anuncios")
+        page.click(".head [data-gasto]")
+        espera(page.input_value("#g-camp") == "envio-1" and "24 feb al 7 mar, falta anotar" in texto("#g-que option:checked"), "no propone los anuncios que faltan")
+        espera(page.locator("#g-camp option").all_inner_texts()[-1] == "Anuncios, Vieron Apple y no compraron" and page.locator("#g-camp option").count() == 6, "pide a mano el gasto de los mensajes de WhatsApp")
+    elif vista in ("envio", "envio-anuncios"):
+        clave = {"envio": "envio-3", "envio-anuncios": "envio-1"}[vista]
+        uso = page.evaluate("(n) => USOS.find((u) => `envio-${u.id}` === n)", clave)
+        cuadra(*MES, c=clave)
+        espera([int(n) for n in page.locator(".mk-pasos b").all_inner_texts()] == [uso["personas"], uso["escribio"], uso["compro"]], "el camino no compara a cuántos llegó con cuántos escribieron y compraron")
+        espera(hay(".head [data-gasto]") == (1 if vista == "envio-anuncios" else 0), "pide a mano el gasto de WhatsApp o no deja corregir el de los anuncios")
+        page.click(".head a")
+        page.wait_for_selector(".screen[data-vista='grupo']")
+        espera(page.locator("h1").inner_text() == "Vieron Apple y no compraron", "«Ver el grupo» no abre ese grupo")
     elif vista == "anotar-gasto":
         espera("5 al 7 mar, falta anotar" in texto("#g-que option:checked") and hay("#de") == 0 and foco() == "g-tik", "no propone los días que faltan con el cursor en el monto")
         page.fill("#g-tik", "abc")
@@ -2102,6 +2306,158 @@ def verificar_app_comisiones(page, fallas):
         espera("Sin internet" in page.locator("[role=status]").inner_text() and page.locator(".gano").count() == 1, "sin internet no muestra lo último guardado")
     page.goto(page.url)
     page.wait_for_load_state("networkidle")
+
+
+def verificar_auditoria(page, fallas):
+    """RF-SEC-10 y RNF-10: quién, qué, cuándo, desde qué equipo, antes y después; solo se mira y avisa si un registro cambió."""
+    if "web-auditoria.html" not in page.url:
+        return
+    url, vista = page.url, page.locator(".screen").get_attribute("data-vista")
+    filas = page.locator("[data-r]")
+
+    def espera(si, frase):
+        if not si:
+            fallas.append(f"auditoría: {frase}")
+
+    def texto(sel):
+        return page.locator(sel).inner_text().replace("\u00a0", " ")
+
+    def rojos():
+        return page.locator(".falta:visible").all_inner_texts()
+
+    def elige(menu, opcion):
+        page.click(f'[data-menu="{menu}"]')
+        page.click(f'.au-menu [data-v="{opcion}"]')
+
+    def dias():
+        return page.locator('[data-menu="dia"]').inner_text().strip()
+
+    botones = " ".join(page.locator("#main button").all_inner_texts()).lower()
+    espera(not any(x in botones for x in ("editar", "borrar", "eliminar", "corregir")), "deja cambiar o borrar lo registrado (RNF-10)")
+    if filas.count():
+        ficha = texto(".au-ficha")
+        espera(all(x in ficha for x in ("Quién", "Cuándo")), "la ficha no dice quién o cuándo")
+        espera("Desde" in ficha or "El sistema" in ficha, "la ficha no dice desde qué equipo")
+        horas = page.evaluate("[...document.querySelectorAll('.au-lista time')].map((x) => x.textContent)")
+        espera(page.locator(".au-dia").count() > 1 or horas == sorted(horas, reverse=True), "lo más reciente no va primero")
+        espera(page.locator(".foot").count() == 0 or page.evaluate("(() => { const l = document.querySelector('.au-lista'); return l.scrollHeight <= l.clientHeight + 1; })()"), "la lista tapa el cambio de página")
+    if vista == "inicio":
+        espera(filas.count() == 8 and "de 22" in texto(".foot"), "no muestra los últimos 7 días")
+        espera(all(x in texto(".au-ficha") for x in ("S/ 899.00", "S/ 791.12", "Cliente frecuente", "Patricia León", "Tablet de la caja 2")), "la ficha no da el antes, el después, el motivo, quién autorizó y el equipo")
+        page.click("[data-pag='1']")
+        espera(texto(".foot").startswith("9 a 16"), "no pasa de página")
+        page.focus("[data-r] >> nth=2")
+        page.keyboard.press("Enter")
+        espera(filas.nth(2).get_attribute("aria-pressed") == "true", "no se elige con el teclado")
+        espera("Revisado hoy a las 02:00" in texto(".au-bien"), "no dice cuándo se revisó (RNF-10)")
+        elige("tie", "MIR")
+        elige("dia", "hoy")
+        espera("No pasó nada" in texto("#zona"), "no dice que no hubo nada")
+        page.click('[data-quita="tie"]')
+        espera(filas.count() == 5 and dias() == "Hoy", "Hoy no filtra o la equis no quita la tienda")
+        page.click("[data-todo]") if page.locator("[data-todo]").count() else elige("dia", "semana")
+        page.fill("#q", "galaxy a55")
+        espera(filas.count() == 3 and dias() == "Cualquier día", "buscar no mira todos los días")
+        page.fill("#q", "lucia vargas")
+        espera(filas.count() == 2, "no encuentra a la persona sin tilde")
+        page.fill("#q", "")
+        espera(dias() == "Últimos 7 días" and "de 22" in texto(".foot"), "al borrar la búsqueda no vuelve a los 7 días")
+        elige("hizo", "productos")
+        page.locator("[data-r]", has_text="Cambió un precio").click()
+        page.click("[data-historia]")
+        espera(filas.count() == 3 and "Creó un producto" in texto(".au-lista") and "S/ 1 549.00 a S/ 1 499.00" in texto(".au-lista"), "no cuenta toda la historia del producto")
+        page.click("[data-soltar]")
+        page.click("[data-persona]")
+        espera(filas.count() == 4 and all("Elena" in x for x in filas.all_inner_texts()), "no sigue a la persona")
+        espera("Elena Paredes" in texto('[data-menu="quien"]'), "el filtro no dice a quién se sigue")
+    elif vista.startswith("menu-"):
+        nums = [int(x.split()[0]) for x in page.locator(".au-menu .au-op > b").all_inner_texts()]
+        if vista == "menu-que-hizo":
+            areas = [int(x.split()[0]) for x in page.locator(".au-op--area > b").all_inner_texts()]
+            espera(sum(areas) == 22 and sum(nums) == 44, "los números de Qué hizo no suman el total")
+            page.click('.au-menu [data-v="Precios"]')
+            espera(filas.count() == 1, "elegir Precios no filtra")
+        elif vista == "menu-persona":
+            espera(sum(nums) == 22 and nums == sorted(nums, reverse=True), "los números de Persona no suman o no van de más a menos")
+        elif vista == "menu-equipo":
+            espera(sum(nums) == 21, "los números de Equipo no suman (el sistema no usa equipo)")
+        page.goto(url)
+        for boton in page.locator(".au-menu .au-op[data-v]").all()[:3]:
+            valor, n = boton.get_attribute("data-v"), int(boton.locator("b").inner_text().split()[0]) if boton.locator("b").count() else -1
+            boton.click()
+            pie = texto(".foot span >> nth=0")
+            espera(n == -1 or pie.split(" de ")[-1].split()[0] == str(n), f"el menú dice {n} en {valor} y la lista muestra {pie}")
+            page.goto(url)
+        page.keyboard.press("Escape")
+        espera(page.locator(".au-menu").count() == 0, "Escape no cierra el menú")
+    elif vista == "ventas":
+        espera(page.locator(".au-lista .au-ico:not(.au-ico--ventas)").count() == 0, "mezcla otras áreas")
+    elif vista == "descuentos":
+        espera(filas.count() == 2 and all("descuento" in x for x in filas.all_inner_texts()), "mezcla otras acciones")
+    elif vista == "un-equipo":
+        espera(filas.count() == 4, "no filtra por equipo")
+    elif vista == "varios-filtros":
+        espera(filas.count() == 2 and page.locator(".au-f--on").count() == 3, "no junta los filtros")
+        page.click('[data-menu="quien"]')
+        espera(page.locator('.au-menu [data-v="lvargas"]').count() == 1, "el menú esconde a las otras personas")
+    elif vista == "no-se-permitio":
+        espera(filas.count() == 3 == page.locator(".au-no").count(), "mezcla lo que sí se permitió")
+        espera(page.locator(".au-nega", has_text="No se permitió").count() == 1 and page.locator(".au-cambio").count() == 0, "no dice por qué no se permitió")
+        page.click("#no")
+        espera("de 22" in texto(".foot"), "el interruptor no se apaga")
+    elif vista == "sueldo":
+        espera("S/" not in texto(".au-ficha") and "permiso en Personal" in texto(".au-ficha"), "muestra el monto del sueldo")
+    elif vista == "sin-internet":
+        espera("llegó a las 15:20" in texto(".au-ficha"), "no dice que se hizo sin internet")
+    elif vista == "el-sistema":
+        espera("El sistema" in texto(".au-ficha") and page.locator("[data-persona]").count() == 0, "no dice que lo hizo el sistema")
+    elif vista == "fechas":
+        page.keyboard.press("Escape")
+        espera(page.locator("#dlg").is_hidden() and dias() == "Últimos 7 días", "Escape no deja todo como estaba")
+        elige("dia", "otro")
+        espera(page.locator("#dlg").is_visible(), "no deja elegir fechas")
+    elif vista == "fechas-falta":
+        espera(rojos() == ["Elige desde qué día.", "Elige hasta qué día."], "no marca las fechas que faltan")
+    elif vista == "fechas-mal":
+        espera(rojos() == ["Es antes del primer día."], "acepta las fechas al revés")
+        page.fill("#hasta", "2027-06-09")
+        espera(rojos() == [], "lo rojo no se va al corregir")
+        page.click("#dlg [data-ok]")
+        espera(dias() == "8 jun a 9 jun", "no dice qué fechas se ven")
+    elif vista == "fechas-elegidas":
+        espera(filas.count() == 6, "no respeta las fechas elegidas")
+    elif vista == "descargar":
+        d = texto("#dlg")
+        espera("22" in d and "todas las tiendas" in d and page.locator(".au-antes li").count() == 3, "no dice qué baja o quién bajó antes")
+        page.check('[value="PDF"]')
+        page.click("#dlg [data-ok]")
+        espera(".pdf con 22 registros" in texto(".hecho"), "no baja en PDF")
+        espera("Descargó la auditoría" in filas.first.inner_text() and "Nuria" in filas.first.inner_text(), "la descarga no queda anotada")
+    elif vista == "descargar-filtrado":
+        espera(all(x in texto(".au-lleva") for x in ("5", "Ventas y caja", "Centro")), "no dice con qué filtros baja")
+    elif vista == "descargar-nada":
+        espera(rojos() == ["No hay registros. Elige otros días o quita un filtro."], "deja bajar un archivo vacío")
+    elif vista == "descargado":
+        espera(".xlsx con 6 registros" in texto(".hecho") and "Quedó anotado" in texto(".hecho"), "no dice qué se descargó o que quedó anotado")
+    elif vista == "no-cuadra":
+        if not page.locator(".au-roto", has_text="Alguien cambió un registro").count():
+            fallas.append("auditoría: no avisa que un registro cambió (RNF-10)")
+            return
+        espera(all(x in texto(".au-roto") for x in ("Día del Padre", "S/ 1 200.00", "S/ 900.00")), "el aviso no dice cuál, qué decía y qué dice")
+        espera(page.locator(".au-bien").count() == 0, "dice que nada cambió junto al aviso rojo")
+        page.click("[data-roto]")
+        espera("Fue cambiado" in page.locator(".table__row--sel").inner_text(), "no lleva al registro cambiado")
+    elif vista == "registro-cambiado":
+        espera("S/ 900.00" in texto(".au-mal"), "la ficha no dice qué cambió")
+        espera(page.evaluate("(() => { const f = document.querySelector('.au-ficha'); return f.scrollHeight <= f.clientHeight + 1; })()"), "la ficha no entra entera")
+    elif vista == "no-cargo":
+        page.click("[data-reintentar]")
+        espera(filas.count() == 8, "no vuelve a cargar")
+    elif vista == "solo-mirar":
+        espera(page.locator("[data-baja]").count() == 0, "deja descargar sin permiso")
+    else:
+        return
+    page.goto(url)
 
 
 def verificar_finanzas(page, fallas):
@@ -3615,6 +3971,7 @@ def main() -> int:
             verificar_caja(page, fallas)
             verificar_devolucion(page, fallas)
             verificar_separacion(page, fallas)
+            verificar_reparacion(page, fallas)
             verificar_por_revisar(page, fallas)
             verificar_personal(page, fallas)
             verificar_panel_marketing(page, fallas)
@@ -3626,6 +3983,7 @@ def main() -> int:
             verificar_sueldos(page, fallas)
             verificar_reportes(page, fallas)
             verificar_app_reportes(page, fallas)
+            verificar_auditoria(page, fallas)
             verificar_comision(page, fallas)
             verificar_campanas(page, fallas)
             verificar_stock(page, fallas)

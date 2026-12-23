@@ -1,0 +1,25 @@
+@startuml 24-estado-ajuste-asistencia
+title Máquina de estados - Ajuste de tiempo o en soles (RF-ASI-11, RF-REM-19)
+
+[*] --> APLICADO : attendance:adjust dentro del tope,\no attendance_pay:adjust;\ncon motivo
+[*] --> PENDIENTE : attendance:adjust que pasa el tope\nde minutos por persona y mes
+PENDIENTE --> APLICADO : attendance:approve acepta
+PENDIENTE --> RECHAZADO : attendance:approve no acepta
+APLICADO --> POR_REVISAR : cambia el cálculo\nde ese día o línea
+POR_REVISAR --> APLICADO : se confirma o se corrige\nel ajuste
+APLICADO --> REVERTIDO : RR. HH. lo revierte
+POR_REVISAR --> REVERTIDO : RR. HH. lo revierte
+RECHAZADO --> [*]
+REVERTIDO --> [*]
+
+note right of APLICADO
+  Lo calculado no se borra: se ven
+  el cálculo, el ajuste y el resultado.
+  Solo con la liquidación ABIERTA.
+end note
+note right of PENDIENTE
+  Con ajustes PENDIENTES o POR_REVISAR
+  el mes no se envía a gerencia.
+  Nadie ajusta ni aprueba lo suyo.
+end note
+@enduml

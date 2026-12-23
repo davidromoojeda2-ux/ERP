@@ -1,0 +1,7 @@
+/* Solo de pos-cobro-reparacion.html. Lo demás sale de pos-venta.css, pos-caja.css, pos-devolucion.css y pos-cobro-separacion.css. */
+/* Lo que cuesta la reparación va pegado a su equipo */
+.hoy .llevas li.parte, .hoy .llevas li + li.parte { min-height: 34px; padding: 2px 10px 8px 66px; border-top: 0; font-weight: 400; }
+.hoy .llevas .parte b { font-weight: 600; }
+.hoy ul.llevas { border-bottom: 1px solid var(--linea); }
+.docu .pide { min-height: 30px; margin: 0; }
+.dialog--mas .mases { margin-top: 12px; }
