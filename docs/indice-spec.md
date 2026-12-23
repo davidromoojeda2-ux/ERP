@@ -14,7 +14,7 @@ No leas este índice completo ni los documentos completos:
 
 ## Mapa de secciones
 
-### `docs/01-especificacion-tecnica.md` (747 líneas)
+### `docs/01-especificacion-tecnica.md` (749 líneas)
 
 | Líneas | Sección |
 |---|---|
@@ -76,7 +76,7 @@ No leas este índice completo ni los documentos completos:
 | 683–706 |   7.2.1 Stream H: marketing y leads con bots de IA (paralelo… |
 | 707–716 |   7.3 Hitos y criterios de aceptación de la Fase 1 |
 | 717–721 |   7.4 Definición de terminado |
-| 722–747 | 8. Matriz de trazabilidad (extracto) |
+| 722–749 | 8. Matriz de trazabilidad (extracto) |
 
 ### `docs/02-diseno-sistema.md` (861 líneas)
 
@@ -339,7 +339,7 @@ Para leer la definición: `Read` en la línea indicada (una fila de tabla o el t
 
 | ID | Línea | Resumen |
 |---|---|---|
-| RF-FIN-01 | 253 | Cuentas por cobrar y por pagar con vencimientos. |
+| RF-FIN-01 | 253 | Cuentas por cobrar y por pagar con vencimientos. El Contado… |
 | RF-FIN-02 | 254 | Ingresos y egresos de caja; flujo de caja por sucursal. |
 | RF-FIN-03 | 255 | Exportar asientos/ventas/compras en formato para el softwar… |
 
