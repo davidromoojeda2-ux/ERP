@@ -1,0 +1,97 @@
+/* Solo de web-finanzas.html. Va después de personal.css. Lo propio empieza con fi-. */
+.head .segmentos { margin-left: 6px; }
+.head__acts .sel { width: 184px; }
+.head__acts .sel select { min-height: 48px; border-color: transparent; border-radius: var(--r-pildora); }
+.head__acts .btn { white-space: nowrap; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+#dlg { z-index: 20; }
+.falta { padding: 0; background: none; font-size: 16px; font-weight: 600; line-height: 1.3; white-space: normal; }
+
+/* Plazos: suman y filtran a la vez */
+.fi-plazos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 10px 6px 12px; border-bottom: 1px solid var(--linea); }
+.fi-plazos button { min-height: 70px; padding: 8px 16px; border: 0; border-radius: 22px; background: none; text-align: left; cursor: pointer; }
+.fi-plazos button:hover { background: var(--antiestatica); }
+.fi-plazos [aria-pressed="true"] { background: var(--antiestatica); box-shadow: inset 0 0 0 2px var(--grafito); }
+.fi-plazos span { display: block; font-size: 16px; color: var(--tinta-suave); }
+.fi-plazos b { display: block; font-size: 23px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
+.fi-plazos .fi-cero b { font-weight: 500; color: var(--tinta-suave); }
+.fi-lista .table__row { grid-template-columns: 46px minmax(0, 1fr) 176px 104px 138px; min-height: 66px; padding-block: 4px; }
+.fi-lista .table__row--head { min-height: 44px; }
+.fi-lista .table__row--head span:first-child { grid-column: span 2; }
+.fi-lista .pildora { padding: 9px 13px; font-size: 16px; }
+.fi-ico { width: 46px; height: 46px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 15px; background: var(--grafito-suave); color: var(--grafito); }
+.fi-ico svg { width: 27px; height: 27px; }
+.fi-ico--compra, .fi-ico--alquiler, .fi-ico--luz, .fi-ico--internet { color: var(--papel); }
+.fi-ico--compra { background: var(--placa-petroleo); }
+.fi-ico--alquiler { background: var(--placa-cobre); }
+.fi-ico--luz { background: var(--placa-violeta); }
+.fi-ico--internet { background: var(--placa-verde); }
+.fi-ico--letra { background: var(--cobalto-suave); color: var(--cobalto); font-size: 23px; font-weight: 600; }
+.fi-ico--g { width: 68px; height: 68px; border-radius: 22px; font-size: 32px; }
+.fi-ico--g svg { width: 38px; height: 38px; }
+.fi-monto { font-size: 19px; font-weight: 600; white-space: nowrap; }
+.fi-nada { padding: 28px; font-size: 18px; color: var(--tinta-suave); }
+
+.fi-lista .hecho { min-height: 92px; margin: 0; border-bottom: 1px solid var(--linea); border-radius: 0; }
+.fi-lista { display: flex; flex-direction: column; }
+.fi-lista > * { flex: none; }
+.fi-lista .foot { margin-top: auto; padding: 4px 18px 6px; }
+
+/* Ficha */
+.fi-quien { width: 100%; display: flex; align-items: center; gap: 16px; text-align: left; }
+.fi-quien h2 { line-height: 1.2; }
+.fi-quien small { font-size: 17px; color: var(--tinta-suave); }
+.fi-total { width: 100%; padding: 18px 0 8px; text-align: left; }
+.fi-total span { font-size: 17px; color: var(--tinta-suave); }
+.fi-total b { display: block; font-size: 40px; font-weight: 600; line-height: 1.12; white-space: nowrap; }
+.fi-va { height: 14px; margin-top: 12px; border-radius: 7px; background: var(--antiestatica); overflow: hidden; }
+.fi-va i { display: block; height: 100%; border-radius: 7px; background: var(--placa-verde); }
+.side .nota { margin-top: 12px; }
+
+/* Entradas y salidas: dos barras por tienda, con la misma medida para todas */
+.fi-flujo { display: flex; flex-direction: column; gap: 4px; padding: 14px; }
+.fi-tienda { flex: 1; align-content: center; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px 20px; padding: 18px 22px; border-radius: 24px; cursor: pointer; }
+.fi-tienda + .fi-tienda:not(.table__row--sel) { box-shadow: 0 -3px 0 -2px var(--linea); }
+.fi-tienda h2 { font-size: 22px; font-weight: 600; }
+.fi-tienda--todas { flex: none; min-height: 76px; }
+.fi-quedo { display: flex; align-items: baseline; gap: 10px; }
+.fi-quedo span { font-size: 17px; color: var(--tinta-suave); }
+.fi-quedo b { font-size: 26px; font-weight: 600; white-space: nowrap; }
+.fi-barras { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 6px; }
+.fi-barra { display: flex; align-items: center; gap: 12px; height: 36px; font-size: 17px; }
+.fi-barra span { width: 56px; flex: none; color: var(--tinta-suave); }
+.fi-barra i { height: 26px; flex: none; border-radius: 0 6px 6px 0; }
+.fi-barra--entra i { background: var(--cobalto); }
+.fi-barra--sale i { background: var(--placa-cobre); }
+.fi-barra em { font-style: normal; font-weight: 600; white-space: nowrap; }
+.side.fi-side { width: 400px; align-items: stretch; text-align: left; gap: 6px; padding-top: 26px; }
+.fi-lin { margin-top: 8px; }
+.fi-lin h3 { display: flex; align-items: center; gap: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--linea); font-size: 19px; font-weight: 600; }
+.fi-lin h3::before { content: ''; width: 14px; height: 14px; border-radius: 4px; background: var(--placa-cobre); }
+.fi-lin--entra h3::before { background: var(--cobalto); }
+.fi-lin h3 b { margin-left: auto; font-size: 22px; font-weight: 600; }
+.fi-lin button { width: 100%; display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 6px; border: 0; border-radius: 14px; background: none; font-size: 17px; text-align: left; cursor: pointer; }
+.fi-lin button:hover { background: var(--antiestatica); }
+.fi-lin button svg { width: 24px; height: 24px; flex: none; color: var(--grafito); }
+.fi-lin em { margin-left: auto; font-style: normal; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* Ventanas */
+.fi-dlg { width: 820px; }
+.fi-dos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 24px; align-items: start; }
+.fi-dos .campo input[type="text"] { min-height: 52px; }
+.fi-dos .campo .plata input[type="text"] { min-height: 52px; font-size: 21px; }
+.fi-dos .sel select { min-height: 52px; }
+.fi-ques { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.fi-ques label { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 92px; border: 1.5px solid var(--contorno); border-radius: 24px; font-size: 17px; font-weight: 500; cursor: pointer; }
+.fi-ques svg { width: 34px; height: 34px; }
+.fi-ques input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.fi-ques label:has(:checked) { border-color: transparent; box-shadow: inset 0 0 0 3px var(--grafito); background: var(--antiestatica); font-weight: 600; }
+.fi-ques label:has(:focus-visible) { outline: 2px solid var(--tinta); outline-offset: 3px; }
+.fi-ques[aria-invalid="true"] label { border-color: var(--falla); }
+.fi-lleva { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
+.fi-movs { list-style: none; max-height: 430px; overflow: hidden auto; }
+.fi-movs li { display: grid; grid-template-columns: 74px 1fr auto; align-items: center; gap: 12px; min-height: 58px; padding-right: 10px; border-bottom: 1px solid var(--linea); font-size: 18px; }
+.fi-movs li:last-child { border-bottom: 0; }
+.fi-movs time, .fi-movs small { color: var(--tinta-suave); }
+.fi-movs small { display: block; font-size: 16px; }
+.fi-movs b { font-weight: 600; white-space: nowrap; }
