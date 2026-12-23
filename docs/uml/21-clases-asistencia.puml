@@ -1,0 +1,232 @@
+@startuml 21-clases-asistencia
+title Clases de dominio - Asistencia, ajustes y adelantos (diseño §6)
+skinparam classAttributeIconSize 0
+hide empty methods
+
+package workforce {
+  class Employee <<AggregateRoot>> {
+    id: EmployeeId
+    userId: UserId
+    branchId: BranchId
+    hiredOn: LocalDate
+    terminatedOn: LocalDate
+    marksAttendance: boolean
+    noMarkReason: String
+  }
+  class WorkSchedule <<AggregateRoot>> {
+    employeeId: EmployeeId
+    validFrom: LocalDate
+    +dayFor(date): ScheduleDay
+  }
+  class ScheduleDay {
+    dayOfWeek: DayOfWeek
+    branchId: BranchId
+    startsAt: LocalTime
+    endsAt: LocalTime
+    breakMinutes: int
+    rest: boolean
+  }
+  class Holiday {
+    date: LocalDate
+    name: String
+  }
+  class TimeMark <<AggregateRoot>> {
+    employeeId: EmployeeId
+    branchId: BranchId
+    deviceId: DeviceId
+    source: MarkSourceType
+    markedAt: Instant
+    clockSkew: Duration
+    offline: boolean
+    signature: String
+  }
+  class MarkCorrection {
+    correctedAt: Instant
+    reason: String
+    correctedBy: UserId
+  }
+  class AttendanceDay <<AggregateRoot>> {
+    employeeId: EmployeeId
+    date: LocalDate
+    branchId: BranchId
+    result: DayResult
+    status: DayStatus
+    lateMinutes: int
+    earlyLeaveMinutes: int
+    +recalculate(marks, corrections, schedule)
+    +resolve(result, reason, by)
+  }
+  class Leave {
+    from: LocalDate
+    to: LocalDate
+    type: LeaveType
+    paid: boolean
+  }
+  class Overtime {
+    minutes: int
+    status: OvertimeStatus
+    reason: String
+    +approve(by)
+    +dismiss(reason, by)
+  }
+  class TimeAdjustment <<AggregateRoot>> {
+    minutesForgiven: int
+    reason: String
+    status: AdjustmentStatus
+    +apply(limit, by)
+    +approve(by)
+    +revert(by)
+  }
+  class MonthReview {
+    branchId: BranchId
+    period: YearMonth
+    reviewedBy: UserId
+    reviewedAt: Instant
+  }
+  class AttendanceRule {
+    toleranceMinutes: int = 5
+    overtimeFromMinutes: int = 15
+    validFrom: LocalDate
+  }
+  class MarkSource {
+    branchId: BranchId
+    type: MarkSourceType
+    enabled: boolean
+    lastMarkAt: Instant
+  }
+  class MarkIdentity {
+    employeeId: EmployeeId
+    type: MarkSourceType
+    externalCode: String
+  }
+  enum DayStatus {
+    PROGRAMADO
+    EN_CURSO
+    CLASIFICADO
+    POR_RESOLVER
+    RESUELTO
+    REVISADO
+  }
+  enum DayResult {
+    PUNTUAL
+    TARDANZA
+    SALIDA_ANTES
+    FALTA
+    PERMISO
+    DESCANSO
+    FERIADO
+    INCOMPLETO
+  }
+  enum MarkSourceType {
+    DISPOSITIVO_MAESTRO
+    LECTOR_CODIGO
+    TARJETA
+    RELOJ
+  }
+}
+
+package compensation {
+  class PayRule {
+    monthDays: MonthDays = TREINTA
+    restFraction: BigDecimal
+    overtimeRates: 25 %, 35 %
+    deductsFrom: YearMonth
+    validFrom: YearMonth
+  }
+  enum MonthDays {
+    TREINTA
+    DIAS_REALES
+  }
+  class PayPeriod <<AggregateRoot>> {
+    period: YearMonth
+    status: PayPeriodStatus
+  }
+  class SettlementLine {
+    employeeId: EmployeeId
+    fixedAmount: Money
+    payRuleSnapshot: PayRule
+    +grossTotal(): Money
+    +toPay(): Money
+  }
+  class AttendancePayLine {
+    type: AttendancePayType
+    quantity: BigDecimal
+    calculated: Money
+    +result(): Money
+  }
+  enum AttendancePayType {
+    TARDANZA
+    FALTA
+    DESCANSO
+    HORA_EXTRA
+    FERIADO
+    DIFERENCIA
+  }
+  class PayLineAdjustment {
+    calculatedBefore: Money
+    amount: Money
+    reason: String
+    status: AdjustmentStatus
+    adjustedBy: UserId
+  }
+  enum AdvanceStatus {
+    REGISTRADO
+    APROBADO
+    ENTREGADO
+    PAGADO
+    RECHAZADO
+    ANULADO
+  }
+  class SalaryAdvance <<AggregateRoot>> {
+    employeeId: EmployeeId
+    amount: Money
+    authorizationFileId: FileId
+    status: AdvanceStatus
+    +approve(by)
+    +deliver()
+    +balance(): Money
+  }
+  class AdvanceInstallment {
+    dueIn: YearMonth
+    amount: Money
+    settled: Money
+  }
+}
+
+Employee "1" <-- "*" WorkSchedule
+WorkSchedule "1" *-- "7" ScheduleDay
+Employee "1" <-- "*" TimeMark
+TimeMark "1" <-- "0..*" MarkCorrection
+Employee "1" <-- "*" AttendanceDay
+AttendanceDay ..> TimeMark : se recalcula desde
+AttendanceDay ..> ScheduleDay
+AttendanceDay ..> Holiday
+AttendanceDay ..> AttendanceRule
+AttendanceDay "1" *-- "0..1" Overtime
+AttendanceDay "*" --> "0..1" Leave
+AttendanceDay "1" <-- "*" TimeAdjustment
+Employee "1" <-- "*" MarkIdentity
+TimeMark ..> MarkSource
+MonthReview ..> AttendanceDay : da por revisados
+PayPeriod "1" *-- "*" SettlementLine
+SettlementLine "1" *-- "*" AttendancePayLine
+AttendancePayLine "1" *-- "0..*" PayLineAdjustment
+SettlementLine ..> PayRule
+SalaryAdvance "1" *-- "1..*" AdvanceInstallment
+AdvanceInstallment "*" --> "0..1" SettlementLine : se descuenta en
+AttendancePayLine ..> AttendanceDay : por WorkforceApi
+
+note bottom of TimeMark
+  Solo inserción: la base rechaza
+  cambiarla o borrarla (RF-ASI-06).
+end note
+note bottom of TimeAdjustment
+  AdjustmentStatus, en ambos ajustes:
+  PENDIENTE, APLICADO, RECHAZADO,
+  POR_REVISAR, REVERTIDO.
+end note
+note bottom of PayLineAdjustment
+  Montos cifrados. Nunca reemplaza
+  lo calculado (RF-REM-19).
+end note
+@enduml
