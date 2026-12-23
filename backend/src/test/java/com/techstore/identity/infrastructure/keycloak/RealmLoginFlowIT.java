@@ -33,7 +33,7 @@ import tools.jackson.databind.node.ObjectNode;
 
 /**
  * Flujo {@code techstore-ingreso}, códigos de un solo uso y permisos mínimos de {@code techstore-identity} sobre un
- * Keycloak 26.8.2 real con el realm del repositorio (specs/007, T028, research R10 y R11).
+ * Keycloak 26.8.4 real con el realm del repositorio (specs/007, T028, research R10 y R11).
  */
 class RealmLoginFlowIT {
 
@@ -66,7 +66,7 @@ class RealmLoginFlowIT {
 
     @BeforeAll
     static void startKeycloak() {
-        keycloak = new GenericContainer<>("quay.io/keycloak/keycloak:26.8.2")
+        keycloak = new GenericContainer<>("quay.io/keycloak/keycloak:26.8.4")
                 .withEnv("KC_BOOTSTRAP_ADMIN_USERNAME", "admin")
                 .withEnv("KC_BOOTSTRAP_ADMIN_PASSWORD", PASSWORD)
                 .withCommand("start-dev", "--import-realm")

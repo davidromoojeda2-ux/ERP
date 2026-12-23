@@ -35,7 +35,7 @@ import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
- * Adaptador {@link KeycloakAccounts} contra Keycloak 26.8.2 y frente a esperas largas (research R11, R12, R13, R15,
+ * Adaptador {@link KeycloakAccounts} contra Keycloak 26.8.4 y frente a esperas largas (research R11, R12, R13, R15,
  * T032, T046).
  */
 class KeycloakAccountsIT {
@@ -51,7 +51,7 @@ class KeycloakAccountsIT {
 
     @BeforeAll
     static void start() {
-        keycloak = new GenericContainer<>("quay.io/keycloak/keycloak:26.8.2")
+        keycloak = new GenericContainer<>("quay.io/keycloak/keycloak:26.8.4")
                 .withCommand("start-dev", "--import-realm")
                 .withCopyToContainer(Transferable.of(realmJson()), "/opt/keycloak/data/import/techstore-realm.json")
                 .withExposedPorts(8080)
