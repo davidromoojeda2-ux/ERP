@@ -2,6 +2,7 @@ package com.techstore.identity.infrastructure.keycloak;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.techstore.KeycloakServer;
 import com.techstore.channels.webbff.TestBrowser;
 import java.io.IOException;
 import java.net.URI;
@@ -10,7 +11,6 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.time.Duration;
 import java.time.Instant;
@@ -20,12 +20,8 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import org.testcontainers.containers.GenericContainer;
-import org.testcontainers.containers.wait.strategy.Wait;
-import org.testcontainers.images.builder.Transferable;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ArrayNode;
@@ -37,6 +33,7 @@ import tools.jackson.databind.node.ObjectNode;
  */
 class RealmLoginFlowIT {
 
+    private static final String REALM = "techstore-flujo";
     private static final String WEB_CLIENT = "techstore-web";
     private static final String APP_CLIENT = "techstore-app";
     private static final String IDENTITY_CLIENT = "techstore-identity";
@@ -59,30 +56,13 @@ class RealmLoginFlowIT {
     private static final UUID ANA_ID = UUID.fromString("01940000-0000-7000-8000-000000000214");
     private static final UUID EX_GROUP_ID = UUID.fromString("01940000-0000-7000-8000-000000000291");
 
-    private static GenericContainer<?> keycloak;
-    private static String baseUrl;
+    private static String issuer;
     private static final HttpClient HTTP =
             HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
 
     @BeforeAll
-    static void startKeycloak() {
-        keycloak = new GenericContainer<>("quay.io/keycloak/keycloak:26.8.4")
-                .withEnv("KC_BOOTSTRAP_ADMIN_USERNAME", "admin")
-                .withEnv("KC_BOOTSTRAP_ADMIN_PASSWORD", PASSWORD)
-                .withCommand("start-dev", "--import-realm")
-                .withCopyToContainer(Transferable.of(realmJson()), "/opt/keycloak/data/import/techstore-realm.json")
-                .withExposedPorts(8080)
-                .waitingFor(Wait.forHttp("/realms/techstore").forPort(8080))
-                .withStartupTimeout(Duration.ofMinutes(4));
-        keycloak.start();
-        baseUrl = "http://localhost:" + keycloak.getMappedPort(8080);
-    }
-
-    @AfterAll
-    static void stopKeycloak() {
-        if (keycloak != null) {
-            keycloak.stop();
-        }
+    static void createRealm() {
+        issuer = KeycloakServer.createRealm(REALM, realm());
     }
 
     @Test
@@ -156,8 +136,8 @@ class RealmLoginFlowIT {
     void R10_leavingGroupWithPhoneConnectedStillAsksForCode() throws Exception {
         String serviceToken = serviceAccountToken();
         String groupId = findGroupId(serviceToken, "codigo-celular");
-        HttpResponse<String> removed = adminRequest(
-                serviceToken, "DELETE", "/admin/realms/techstore/users/" + EX_GROUP_ID + "/groups/" + groupId, null);
+        HttpResponse<String> removed =
+                adminRequest(serviceToken, "DELETE", "/users/" + EX_GROUP_ID + "/groups/" + groupId, null);
         assertThat(removed.statusCode()).isEqualTo(204);
 
         TestBrowser browser = new TestBrowser(4200);
@@ -176,16 +156,13 @@ class RealmLoginFlowIT {
     void CU19_E36_deletingPhoneStopsOldSecretFromWorking() throws Exception {
         String serviceToken = serviceAccountToken();
         HttpResponse<String> credsResponse =
-                adminRequest(serviceToken, "GET", "/admin/realms/techstore/users/" + ANA_ID + "/credentials", null);
+                adminRequest(serviceToken, "GET", "/users/" + ANA_ID + "/credentials", null);
         assertThat(credsResponse.statusCode()).isEqualTo(200);
         JsonNode credentials = JsonMapper.shared().readTree(credsResponse.body());
         String otpCredentialId = findOtpCredentialId(credentials);
 
-        HttpResponse<String> deleted = adminRequest(
-                serviceToken,
-                "DELETE",
-                "/admin/realms/techstore/users/" + ANA_ID + "/credentials/" + otpCredentialId,
-                null);
+        HttpResponse<String> deleted =
+                adminRequest(serviceToken, "DELETE", "/users/" + ANA_ID + "/credentials/" + otpCredentialId, null);
         assertThat(deleted.statusCode()).isEqualTo(204);
 
         TestBrowser browser = new TestBrowser(4200);
@@ -224,49 +201,37 @@ class RealmLoginFlowIT {
     void R11_serviceClientManagesUsersAndGets403OutsideItsFourPermissions() throws Exception {
         String token = serviceAccountToken();
 
-        assertThat(adminRequest(token, "GET", "/admin/realms/techstore/users?max=5", null)
-                        .statusCode())
+        assertThat(adminRequest(token, "GET", "/users?max=5", null).statusCode())
                 .isEqualTo(200);
-        assertThat(adminRequest(token, "GET", "/admin/realms/techstore/groups", null)
-                        .statusCode())
-                .isEqualTo(200);
-        assertThat(adminRequest(
-                                token,
-                                "GET",
-                                "/admin/realms/techstore/events?type=USER_DISABLED_BY_TEMPORARY_LOCKOUT",
-                                null)
+        assertThat(adminRequest(token, "GET", "/groups", null).statusCode()).isEqualTo(200);
+        assertThat(adminRequest(token, "GET", "/events?type=USER_DISABLED_BY_TEMPORARY_LOCKOUT", null)
                         .statusCode())
                 .isEqualTo(200);
 
         // Prohibido cambiar el realm, leer o crear clientes o darse más permisos (research R11)
-        assertThat(adminRequest(token, "PUT", "/admin/realms/techstore", "{\"displayName\":\"Otro\"}")
-                        .statusCode())
+        assertThat(adminRequest(token, "PUT", "", "{\"displayName\":\"Otro\"}").statusCode())
                 .isEqualTo(403);
-        assertThat(adminRequest(token, "GET", "/admin/realms/techstore/clients", null)
-                        .statusCode())
-                .isEqualTo(403);
-        assertThat(adminRequest(token, "POST", "/admin/realms/techstore/clients", "{\"clientId\":\"intruso\"}")
+        assertThat(adminRequest(token, "GET", "/clients", null).statusCode()).isEqualTo(403);
+        assertThat(adminRequest(token, "POST", "/clients", "{\"clientId\":\"intruso\"}")
                         .statusCode())
                 .isEqualTo(403);
 
         String selfSub = claimsOf(token).get("sub").asString();
-        String master = masterAdminToken();
+        String master = KeycloakServer.adminToken();
         String realmMgmtId = findClientUuid(master, "realm-management");
-        String realmAdminRole = adminRequest(
-                        master, "GET", "/admin/realms/techstore/clients/" + realmMgmtId + "/roles/realm-admin", null)
+        String realmAdminRole = adminRequest(master, "GET", "/clients/" + realmMgmtId + "/roles/realm-admin", null)
                 .body();
         assertThat(adminRequest(
                                 token,
                                 "POST",
-                                "/admin/realms/techstore/users/" + selfSub + "/role-mappings/clients/" + realmMgmtId,
+                                "/users/" + selfSub + "/role-mappings/clients/" + realmMgmtId,
                                 "[" + realmAdminRole + "]")
                         .statusCode())
                 .isEqualTo(403);
     }
 
-    private static String realmJson() {
-        ObjectNode realm = (ObjectNode) JsonMapper.shared()
-                .readTree(Path.of("../infra/keycloak/realm-techstore.json").toFile());
+    private static ObjectNode realm() {
+        ObjectNode realm = KeycloakServer.repositoryRealm();
         realm.get("clients").forEach(client -> {
             String clientId = client.get("clientId").asString();
             if (WEB_CLIENT.equals(clientId)) {
@@ -282,7 +247,7 @@ class RealmLoginFlowIT {
         addUser(users, UUID.randomUUID(), "usuariomovil", List.of(GROUP_PATH), APP_OTP_SECRET);
         addUser(users, EX_GROUP_ID, "exdelicado", List.of(GROUP_PATH), EX_GROUP_OTP_SECRET);
         addUser(users, ANA_ID, "atorres", List.of(GROUP_PATH), ANA_OTP_SECRET);
-        return realm.toString();
+        return realm;
     }
 
     private static void addUser(ArrayNode users, UUID id, String username, List<String> groups, String otpSecret) {
@@ -306,8 +271,8 @@ class RealmLoginFlowIT {
     }
 
     private static String authUrl(String clientId, String redirectUri) {
-        return baseUrl
-                + "/realms/techstore/protocol/openid-connect/auth?client_id="
+        return issuer
+                + "/protocol/openid-connect/auth?client_id="
                 + clientId
                 + "&redirect_uri="
                 + URLEncoder.encode(redirectUri, StandardCharsets.UTF_8)
@@ -378,8 +343,7 @@ class RealmLoginFlowIT {
         if (WEB_CLIENT.equals(clientId)) {
             body.append("&client_secret=").append(URLEncoder.encode(WEB_SECRET, StandardCharsets.UTF_8));
         }
-        HttpRequest request = HttpRequest.newBuilder(
-                        URI.create(baseUrl + "/realms/techstore/protocol/openid-connect/token"))
+        HttpRequest request = HttpRequest.newBuilder(URI.create(issuer + "/protocol/openid-connect/token"))
                 .header("Content-Type", "application/x-www-form-urlencoded")
                 .POST(HttpRequest.BodyPublishers.ofString(body.toString()))
                 .build();
@@ -393,21 +357,7 @@ class RealmLoginFlowIT {
                 + IDENTITY_CLIENT
                 + "&client_secret="
                 + URLEncoder.encode(IDENTITY_SECRET, StandardCharsets.UTF_8);
-        HttpRequest request = HttpRequest.newBuilder(
-                        URI.create(baseUrl + "/realms/techstore/protocol/openid-connect/token"))
-                .header("Content-Type", "application/x-www-form-urlencoded")
-                .POST(HttpRequest.BodyPublishers.ofString(body))
-                .build();
-        HttpResponse<String> response = HTTP.send(request, HttpResponse.BodyHandlers.ofString());
-        assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
-        return JsonMapper.shared().readTree(response.body()).get("access_token").asString();
-    }
-
-    private static String masterAdminToken() throws IOException, InterruptedException {
-        String body = "grant_type=password&client_id=admin-cli&username=admin&password="
-                + URLEncoder.encode(PASSWORD, StandardCharsets.UTF_8);
-        HttpRequest request = HttpRequest.newBuilder(
-                        URI.create(baseUrl + "/realms/master/protocol/openid-connect/token"))
+        HttpRequest request = HttpRequest.newBuilder(URI.create(issuer + "/protocol/openid-connect/token"))
                 .header("Content-Type", "application/x-www-form-urlencoded")
                 .POST(HttpRequest.BodyPublishers.ofString(body))
                 .build();
@@ -417,15 +367,15 @@ class RealmLoginFlowIT {
     }
 
     private static String findClientUuid(String token, String clientId) throws IOException, InterruptedException {
-        HttpResponse<String> response =
-                adminRequest(token, "GET", "/admin/realms/techstore/clients?clientId=" + clientId, null);
+        HttpResponse<String> response = adminRequest(token, "GET", "/clients?clientId=" + clientId, null);
         assertThat(response.statusCode()).isEqualTo(200);
         return JsonMapper.shared().readTree(response.body()).get(0).get("id").asString();
     }
 
     private static HttpResponse<String> adminRequest(String token, String method, String path, String jsonBody)
             throws IOException, InterruptedException {
-        HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(baseUrl + path))
+        HttpRequest.Builder builder = HttpRequest.newBuilder(
+                        URI.create(KeycloakServer.url() + "/admin/realms/" + REALM + path))
                 .timeout(Duration.ofSeconds(5))
                 .header("Authorization", "Bearer " + token);
         if (jsonBody != null) {
@@ -438,7 +388,7 @@ class RealmLoginFlowIT {
     }
 
     private static String findGroupId(String token, String groupName) throws IOException, InterruptedException {
-        HttpResponse<String> response = adminRequest(token, "GET", "/admin/realms/techstore/groups", null);
+        HttpResponse<String> response = adminRequest(token, "GET", "/groups", null);
         assertThat(response.statusCode()).isEqualTo(200);
         for (JsonNode group : JsonMapper.shared().readTree(response.body())) {
             if (groupName.equals(group.get("name").asString())) {
