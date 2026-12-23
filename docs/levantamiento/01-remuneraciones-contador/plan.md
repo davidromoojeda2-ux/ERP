@@ -2,7 +2,7 @@
 
 ## Objetivo y alcance
 - **Qué habilita:** las tablas de ejemplo con las que se construye el motor de remuneraciones con pruebas desde el **Sprint 7** (29/03/2027, `docs/03` §3.2) y la confirmación final antes del Sprint 13.
-- **Qué cubre:** las cuatro reglas que ADR-011 deja como parámetros por validar: complemento a la RMV, prorrateo del sueldo fijo, redondeo y frecuencia y corte del periodo.
+- **Qué cubre:** las cuatro reglas que ADR-011 deja como parámetros por validar: complemento a la RMV, prorrateo del sueldo fijo, redondeo y frecuencia y corte del periodo. Desde el 2026-12-23 la sección E del cuestionario pregunta también por asistencia, horas extra y adelantos de sueldo ([levantamiento 03](../03-asistencia-adelantos/plan.md)).
 - **Qué queda fuera:** aportes, CTS, gratificaciones y PLAME, que siguen en el software de planillas (ADR-011). Tampoco se revisan aquí las políticas de comisión del negocio (tasas, tramos, topes), que configura gerencia en el ERP.
 
 ## Lo que ya se sabe
