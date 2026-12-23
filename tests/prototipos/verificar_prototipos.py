@@ -198,6 +198,15 @@ FINANZAS_WEB = [
     "gasto-guardado", "archivo", "archivo-nada", "archivo-listo", "error", "solo-mirar",
 ]
 PANTALLAS.update({f"web-finanzas.html?vista={v}": (1440, 900) for v in FINANZAS_WEB})
+# Auditoría (RF-SEC-10, RNF-10), en el ERP web
+AUDITORIA_WEB = [
+    "inicio", "segunda-pagina", "hoy", "menu-dias", "menu-persona", "menu-que-hizo", "menu-tienda", "menu-equipo",
+    "descuentos", "ventas", "una-tienda", "un-equipo", "varios-filtros", "no-se-permitio", "no-se-permitio-nada",
+    "buscar", "buscar-nada", "descuento", "caja", "sueldo", "solo-miro", "sin-internet", "el-sistema", "una-persona",
+    "historia", "fechas", "fechas-falta", "fechas-mal", "fechas-elegidas", "sin-registros", "descargar",
+    "descargar-filtrado", "descargar-nada", "descargado", "no-cuadra", "registro-cambiado", "no-cargo", "solo-mirar",
+]
+PANTALLAS.update({f"web-auditoria.html?vista={v}": (1440, 900) for v in AUDITORIA_WEB})
 # app-garantia.html (CU-05): una vista por color del semáforo y la búsqueda sin resultado
 GARANTIAS_APP = {  # vista: (estado, días, botón principal)
     "por-vencer": ("POR_VENCER", "18 días", "Registrar reclamo"),
@@ -2279,6 +2288,158 @@ def verificar_app_comisiones(page, fallas):
     page.wait_for_load_state("networkidle")
 
 
+def verificar_auditoria(page, fallas):
+    """RF-SEC-10 y RNF-10: quién, qué, cuándo, desde qué equipo, antes y después; solo se mira y avisa si un registro cambió."""
+    if "web-auditoria.html" not in page.url:
+        return
+    url, vista = page.url, page.locator(".screen").get_attribute("data-vista")
+    filas = page.locator("[data-r]")
+
+    def espera(si, frase):
+        if not si:
+            fallas.append(f"auditoría: {frase}")
+
+    def texto(sel):
+        return page.locator(sel).inner_text().replace("\u00a0", " ")
+
+    def rojos():
+        return page.locator(".falta:visible").all_inner_texts()
+
+    def elige(menu, opcion):
+        page.click(f'[data-menu="{menu}"]')
+        page.click(f'.au-menu [data-v="{opcion}"]')
+
+    def dias():
+        return page.locator('[data-menu="dia"]').inner_text().strip()
+
+    botones = " ".join(page.locator("#main button").all_inner_texts()).lower()
+    espera(not any(x in botones for x in ("editar", "borrar", "eliminar", "corregir")), "deja cambiar o borrar lo registrado (RNF-10)")
+    if filas.count():
+        ficha = texto(".au-ficha")
+        espera(all(x in ficha for x in ("Quién", "Cuándo")), "la ficha no dice quién o cuándo")
+        espera("Desde" in ficha or "El sistema" in ficha, "la ficha no dice desde qué equipo")
+        horas = page.evaluate("[...document.querySelectorAll('.au-lista time')].map((x) => x.textContent)")
+        espera(page.locator(".au-dia").count() > 1 or horas == sorted(horas, reverse=True), "lo más reciente no va primero")
+        espera(page.locator(".foot").count() == 0 or page.evaluate("(() => { const l = document.querySelector('.au-lista'); return l.scrollHeight <= l.clientHeight + 1; })()"), "la lista tapa el cambio de página")
+    if vista == "inicio":
+        espera(filas.count() == 8 and "de 22" in texto(".foot"), "no muestra los últimos 7 días")
+        espera(all(x in texto(".au-ficha") for x in ("S/ 899.00", "S/ 791.12", "Cliente frecuente", "Patricia León", "Tablet de la caja 2")), "la ficha no da el antes, el después, el motivo, quién autorizó y el equipo")
+        page.click("[data-pag='1']")
+        espera(texto(".foot").startswith("9 a 16"), "no pasa de página")
+        page.focus("[data-r] >> nth=2")
+        page.keyboard.press("Enter")
+        espera(filas.nth(2).get_attribute("aria-pressed") == "true", "no se elige con el teclado")
+        espera("Revisado hoy a las 02:00" in texto(".au-bien"), "no dice cuándo se revisó (RNF-10)")
+        elige("tie", "MIR")
+        elige("dia", "hoy")
+        espera("No pasó nada" in texto("#zona"), "no dice que no hubo nada")
+        page.click('[data-quita="tie"]')
+        espera(filas.count() == 5 and dias() == "Hoy", "Hoy no filtra o la equis no quita la tienda")
+        page.click("[data-todo]") if page.locator("[data-todo]").count() else elige("dia", "semana")
+        page.fill("#q", "galaxy a55")
+        espera(filas.count() == 3 and dias() == "Cualquier día", "buscar no mira todos los días")
+        page.fill("#q", "lucia vargas")
+        espera(filas.count() == 2, "no encuentra a la persona sin tilde")
+        page.fill("#q", "")
+        espera(dias() == "Últimos 7 días" and "de 22" in texto(".foot"), "al borrar la búsqueda no vuelve a los 7 días")
+        elige("hizo", "productos")
+        page.locator("[data-r]", has_text="Cambió un precio").click()
+        page.click("[data-historia]")
+        espera(filas.count() == 3 and "Creó un producto" in texto(".au-lista") and "S/ 1 549.00 a S/ 1 499.00" in texto(".au-lista"), "no cuenta toda la historia del producto")
+        page.click("[data-soltar]")
+        page.click("[data-persona]")
+        espera(filas.count() == 4 and all("Elena" in x for x in filas.all_inner_texts()), "no sigue a la persona")
+        espera("Elena Paredes" in texto('[data-menu="quien"]'), "el filtro no dice a quién se sigue")
+    elif vista.startswith("menu-"):
+        nums = [int(x.split()[0]) for x in page.locator(".au-menu .au-op > b").all_inner_texts()]
+        if vista == "menu-que-hizo":
+            areas = [int(x.split()[0]) for x in page.locator(".au-op--area > b").all_inner_texts()]
+            espera(sum(areas) == 22 and sum(nums) == 44, "los números de Qué hizo no suman el total")
+            page.click('.au-menu [data-v="Precios"]')
+            espera(filas.count() == 1, "elegir Precios no filtra")
+        elif vista == "menu-persona":
+            espera(sum(nums) == 22 and nums == sorted(nums, reverse=True), "los números de Persona no suman o no van de más a menos")
+        elif vista == "menu-equipo":
+            espera(sum(nums) == 21, "los números de Equipo no suman (el sistema no usa equipo)")
+        page.goto(url)
+        for boton in page.locator(".au-menu .au-op[data-v]").all()[:3]:
+            valor, n = boton.get_attribute("data-v"), int(boton.locator("b").inner_text().split()[0]) if boton.locator("b").count() else -1
+            boton.click()
+            pie = texto(".foot span >> nth=0")
+            espera(n == -1 or pie.split(" de ")[-1].split()[0] == str(n), f"el menú dice {n} en {valor} y la lista muestra {pie}")
+            page.goto(url)
+        page.keyboard.press("Escape")
+        espera(page.locator(".au-menu").count() == 0, "Escape no cierra el menú")
+    elif vista == "ventas":
+        espera(page.locator(".au-lista .au-ico:not(.au-ico--ventas)").count() == 0, "mezcla otras áreas")
+    elif vista == "descuentos":
+        espera(filas.count() == 2 and all("descuento" in x for x in filas.all_inner_texts()), "mezcla otras acciones")
+    elif vista == "un-equipo":
+        espera(filas.count() == 4, "no filtra por equipo")
+    elif vista == "varios-filtros":
+        espera(filas.count() == 2 and page.locator(".au-f--on").count() == 3, "no junta los filtros")
+        page.click('[data-menu="quien"]')
+        espera(page.locator('.au-menu [data-v="lvargas"]').count() == 1, "el menú esconde a las otras personas")
+    elif vista == "no-se-permitio":
+        espera(filas.count() == 3 == page.locator(".au-no").count(), "mezcla lo que sí se permitió")
+        espera(page.locator(".au-nega", has_text="No se permitió").count() == 1 and page.locator(".au-cambio").count() == 0, "no dice por qué no se permitió")
+        page.click("#no")
+        espera("de 22" in texto(".foot"), "el interruptor no se apaga")
+    elif vista == "sueldo":
+        espera("S/" not in texto(".au-ficha") and "permiso en Personal" in texto(".au-ficha"), "muestra el monto del sueldo")
+    elif vista == "sin-internet":
+        espera("llegó a las 15:20" in texto(".au-ficha"), "no dice que se hizo sin internet")
+    elif vista == "el-sistema":
+        espera("El sistema" in texto(".au-ficha") and page.locator("[data-persona]").count() == 0, "no dice que lo hizo el sistema")
+    elif vista == "fechas":
+        page.keyboard.press("Escape")
+        espera(page.locator("#dlg").is_hidden() and dias() == "Últimos 7 días", "Escape no deja todo como estaba")
+        elige("dia", "otro")
+        espera(page.locator("#dlg").is_visible(), "no deja elegir fechas")
+    elif vista == "fechas-falta":
+        espera(rojos() == ["Elige desde qué día.", "Elige hasta qué día."], "no marca las fechas que faltan")
+    elif vista == "fechas-mal":
+        espera(rojos() == ["Es antes del primer día."], "acepta las fechas al revés")
+        page.fill("#hasta", "2027-06-09")
+        espera(rojos() == [], "lo rojo no se va al corregir")
+        page.click("#dlg [data-ok]")
+        espera(dias() == "8 jun a 9 jun", "no dice qué fechas se ven")
+    elif vista == "fechas-elegidas":
+        espera(filas.count() == 6, "no respeta las fechas elegidas")
+    elif vista == "descargar":
+        d = texto("#dlg")
+        espera("22" in d and "todas las tiendas" in d and page.locator(".au-antes li").count() == 3, "no dice qué baja o quién bajó antes")
+        page.check('[value="PDF"]')
+        page.click("#dlg [data-ok]")
+        espera(".pdf con 22 registros" in texto(".hecho"), "no baja en PDF")
+        espera("Descargó la auditoría" in filas.first.inner_text() and "Nuria" in filas.first.inner_text(), "la descarga no queda anotada")
+    elif vista == "descargar-filtrado":
+        espera(all(x in texto(".au-lleva") for x in ("5", "Ventas y caja", "Centro")), "no dice con qué filtros baja")
+    elif vista == "descargar-nada":
+        espera(rojos() == ["No hay registros. Elige otros días o quita un filtro."], "deja bajar un archivo vacío")
+    elif vista == "descargado":
+        espera(".xlsx con 6 registros" in texto(".hecho") and "Quedó anotado" in texto(".hecho"), "no dice qué se descargó o que quedó anotado")
+    elif vista == "no-cuadra":
+        if not page.locator(".au-roto", has_text="Alguien cambió un registro").count():
+            fallas.append("auditoría: no avisa que un registro cambió (RNF-10)")
+            return
+        espera(all(x in texto(".au-roto") for x in ("Día del Padre", "S/ 1 200.00", "S/ 900.00")), "el aviso no dice cuál, qué decía y qué dice")
+        espera(page.locator(".au-bien").count() == 0, "dice que nada cambió junto al aviso rojo")
+        page.click("[data-roto]")
+        espera("Fue cambiado" in page.locator(".table__row--sel").inner_text(), "no lleva al registro cambiado")
+    elif vista == "registro-cambiado":
+        espera("S/ 900.00" in texto(".au-mal"), "la ficha no dice qué cambió")
+        espera(page.evaluate("(() => { const f = document.querySelector('.au-ficha'); return f.scrollHeight <= f.clientHeight + 1; })()"), "la ficha no entra entera")
+    elif vista == "no-cargo":
+        page.click("[data-reintentar]")
+        espera(filas.count() == 8, "no vuelve a cargar")
+    elif vista == "solo-mirar":
+        espera(page.locator("[data-baja]").count() == 0, "deja descargar sin permiso")
+    else:
+        return
+    page.goto(url)
+
+
 def verificar_finanzas(page, fallas):
     """Finanzas: vencimientos, pagos y cobros, entradas y salidas por tienda y el archivo del contador."""
     if "web-finanzas.html" not in page.url:
@@ -3639,6 +3800,7 @@ def main() -> int:
             verificar_comisiones_web(page, fallas)
             verificar_app_comisiones(page, fallas)
             verificar_finanzas(page, fallas)
+            verificar_auditoria(page, fallas)
             verificar_comision(page, fallas)
             verificar_campanas(page, fallas)
             verificar_stock(page, fallas)
