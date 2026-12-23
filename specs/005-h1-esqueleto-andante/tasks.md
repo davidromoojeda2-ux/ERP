@@ -224,8 +224,8 @@ H1-18 no espera a US1: empieza al cerrar H1-04.
 Necesita GitHub Pro o Team y la cuenta aparte para los PR de agentes.
 
 - [ ] T075 [US4] Prueba `H1-E22` que abre tres PR de prueba (prueba rota, límite violado y secreto falso), comprueba que GitHub no deja integrarlos, los cierra y borra sus ramas, en `tests/e2e/test_h1_publicacion.py`; la lanza una persona, porque escribe en GitHub
-- [ ] T076 [P] [US4] Verificación de la web (lint con las puertas de RNF-24, pruebas, build, cliente generado sin diferencias, dependencias y secretos) en `web/.github/workflows/verificar.yml`
-- [ ] T077 [P] [US4] Verificación de la app (`testDebugUnitTest`, ktlint, detekt, Android Lint, duplicación, cobertura, pruebas `androidTest` en un emulador con Android 10, límites de módulos, dependencias y secretos) en `mobile/.github/workflows/verificar.yml`
+- [X] T076 [P] [US4] Verificación de la web (lint con las puertas de RNF-24, pruebas, build, cliente generado sin diferencias, dependencias y secretos) en `web/.github/workflows/verificar.yml`
+- [X] T077 [P] [US4] Verificación de la app (`testDebugUnitTest`, ktlint, detekt, Android Lint, duplicación, cobertura, pruebas `androidTest` en un emulador con Android 10, límites de módulos, dependencias y secretos) en `mobile/.github/workflows/verificar.yml`
 - [ ] T078 [US4] Proteger `main` en los tres repositorios (resultado `verificar`, rama al día con `main` y una aprobación, del dueño si cambia `.github/`, sin excepciones) con la confirmación de una persona, y documentarlo en `infra/README.md`
 - [ ] T079 [US4] Ejecutar la prueba `H1-E22` de `tests/e2e/test_h1_publicacion.py` y dejar los enlaces de los PR en `specs/005-h1-esqueleto-andante/quickstart.md`
 
