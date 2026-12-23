@@ -138,7 +138,7 @@ Cada prototipo se aprueba la semana antes de su sprint (§3.1). La fecha es el �
 | 14 | Reportes, proyecciones y pago de sueldos | 02/07/2027 | Pendiente |
 | 15 | Cobro de una reparación en la caja (RF-SRV-07, CU-14) | 21/05/2027 | Aprobado el 2026-12-23 |
 | 16 | Auditoría (RF-SEC-10) | 29/01/2027 | Aprobado el 2026-12-23 |
-| 17 | Tiendas y almacenes (RF-INV-01) | 26/02/2027 | Pendiente |
+| 17 | Tiendas y almacenes (RF-INV-01) | 26/02/2027 | Dibujado el 2026-12-23; por aprobar |
 
 - Del 1 al 5 van antes del 7 de enero de 2027, para probarlos con la gente de tienda del 7 al 12 (Sprint 1). La venta va antes que el inventario porque de ella salen la devolución, la separación, la venta sin internet y la voz.
 - Del 11 al 14 no frenan la caja. Pueden esperar a después de ERP 1.0: configurar el bot, comparar cotizaciones, panel de garantías y sugerencias de reposición.

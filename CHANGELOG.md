@@ -137,6 +137,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - Envíos a grupos en el panel de marketing (RF-MKT-02, RF-MKT-15, RF-MKT-24, CU-22; `docs/01` v1.7.26, `docs/02` v1.7.34): se ven en una sola fila con su lista y una ficha por envío, y el gasto de WhatsApp lo pone el sistema.
 - Cobro de una reparación en la caja (RF-SRV-07, CU-14, RN-20; `docs/01` v1.7.28, `docs/02` v1.7.36, `docs/03` v1.2.17): prototipo `pos-cobro-reparacion.html`, aprobado el 2026-12-23; el taller deja el cobro pendiente en ventas, la caja lo cobra y la orden se cierra sola. El plan suma tres pantallas obligatorias que faltaban: esta, Auditoría y Tiendas y almacenes.
 - Auditoría en la web (RF-SEC-10, RNF-10; `docs/01` v1.7.29, `docs/02` v1.7.38, `docs/03` v1.2.18): prototipo `web-auditoria.html`, aprobado el 2026-12-23; se mira qué pasó, quién fue y qué cambió, sin poder corregirlo. El diseño suma la sucursal, quién autorizó y la hora de llegada, que la tabla ya creada todavía no guarda, y el permiso para descargar.
+- Tiendas y almacenes en la web (RF-INV-01): prototipo `web-tiendas.html`, por aprobar; tiendas con sus almacenes, tienda nueva en una pantalla y cierre sin borrar nada. Propone guardar la dirección y el horario de cada tienda.
 
 ## [0.1.0] - 2026-12-03
 ### Agregado
