@@ -5,7 +5,7 @@
 | Estado | **Aceptada** el 2026-12-05 por la persona responsable del proyecto. Las cuatro reglas legales (complemento a la RMV, prorrateo, redondeo y frecuencia) quedan como parámetros con valores supuestos hasta que **las valide el contador** con el cuestionario de `docs/levantamiento/01-remuneraciones-contador/`, antes del Sprint 7 |
 | Fecha | 2026-12-04; aceptada el 2026-12-05 |
 | Requisitos | RF-REM-01..14, RN-13..22, RNF-19, RNF-20; `docs/02` §6 |
-| Relacionados | ADR-001 (`compensation` escucha eventos de `sales` y `service`), ADR-012 (solo devenga el vendedor autenticado), ADR-014 (permisos de remuneraciones) |
+| Relacionados | ADR-001 (`compensation` escucha eventos de `sales` y `service`), ADR-012 (solo devenga el vendedor autenticado), ADR-014 (permisos de remuneraciones), ADR-027 (el colaborador es de `workforce`; `compensation` lo consulta) |
 
 ## Contexto
 Cada colaborador tiene un esquema de sueldo fijo, por porcentaje (comisión) o mixto, según las políticas del negocio, que se configuran en el ERP sin programar (`docs/01` §1.3). Necesidades:

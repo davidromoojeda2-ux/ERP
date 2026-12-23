@@ -22,7 +22,7 @@
 ## 2. Preparación (sin código)
 | Paso | Resultado | Quién | Hasta |
 |---|---|---|---|
-| P-1 | ADR-027: módulo `workforce` y el colaborador fuera de `compensation`. Al aceptarlo se actualizan `docs/02` §2.1 y §2.4 y los diagramas 02 y 04 | `arquitecto`; lo acepta una persona | Se puede empezar ya; antes del 26/03/2027 |
+| P-1 | [ADR-027](../../adr/ADR-027-modulo-workforce.md): módulo `workforce` y el colaborador fuera de `compensation`, con `docs/02` §2.1 y §2.4 y los diagramas 02, 04 y 20 | `arquitecto`; lo aceptó la persona responsable | **Hecho el 2026-12-23** (H-18) |
 | P-2 | Cuestionario del contador respondido | Contador | Enero de 2027 |
 | P-3 | Entrevistas a RR. HH. y supervisores, y observación en tienda | Persona del equipo | Enero de 2027 |
 | P-4 | Requisitos en `docs/01`: RF-ASI-01 a 11, RF-REM-15 a 19, casos de uso desde CU-27, reglas desde RN-46, glosario y calendario de los Sprints 16 en adelante | `analista-requisitos` | 26/03/2027, antes del Sprint 7 |
@@ -43,7 +43,7 @@ Cada historia usa la rama `feat/jor-NN-<slug>`. La letra **B** es la base (backe
 
 **Están listas cuando**
 - **JOR-01:** cumple las tres columnas de `diseno.md` §5.3 al céntimo (1 267.60, 1 268.65 y 1 265.29), y las tablas del contador. Los descuentos nunca superan el fijo; sin ningún día pagado, el resultado es 0 y no un monto negativo. Etiqueta `pair`.
-- **JOR-02:** `ApplicationModules.verify()` pasa con `workforce` en el nivel 3, y ningún otro módulo guarda datos del colaborador. Quien no marca asistencia queda registrado con su motivo.
+- **JOR-02:** `ApplicationModules.verify()` y `ModuleOrderTest` pasan con `workforce` en el nivel 3, y ningún otro módulo guarda datos del colaborador. Ninguna clase de `workforce` usa `Money`. `WorkforceApi` devuelve al colaborador de un usuario, que es lo que necesita la venta. La ficha guarda datos y sueldo juntos, o no guarda nada. Quien no marca asistencia queda registrado con su motivo.
 - **JOR-03:** una persona que no vende tiene PIN y no puede confirmar ventas con él. Un dispositivo maestro recibe solo los PIN de su sucursal. La revisa `security-reviewer`.
 
 ### Etapa 2. Sprint 16 (02/08 al 13/08): marcar
@@ -145,7 +145,7 @@ Ninguna historia se da por terminada sin los suyos.
 | Entregable | Quién | Cuándo |
 |---|---|---|
 | Ocho nuevos, del 19 al 26 (`diseno.md` §6) | `disenador-sistema` | **Hechos el 2026-12-23** |
-| `02-componentes` y `04-clases-dominio`: entra `workforce` y el colaborador sale de `compensation` | `disenador-sistema` | P-1, al aceptar el ADR-027 |
+| `02-componentes` y `04-clases-dominio`: entra `workforce` y el colaborador sale de `compensation` | `disenador-sistema` | **Hechos el 2026-12-23** |
 | `01-casos-de-uso`: casos de uso desde CU-27 | `disenador-sistema` | P-4 |
 | `06-secuencia-sincronizacion-offline`: operación `ATTENDANCE_MARKED` | `disenador-sistema` | JOR-05 |
 | `13-actividad-liquidacion`: líneas automáticas, ajustes y cuotas | `disenador-sistema` | JOR-09 y JOR-12 |
@@ -154,9 +154,9 @@ Ninguna historia se da por terminada sin los suyos.
 **Documentos y contratos**
 | Entregable | Quién | Cuándo |
 |---|---|---|
-| ADR-027 | `arquitecto` | P-1 |
+| ADR-027 | `arquitecto` | **Aceptado el 2026-12-23** |
 | `docs/01`: requisitos, casos de uso, reglas, glosario, calendario y matriz | `analista-requisitos` | P-4 |
-| `docs/02`: módulos, eventos, tablas, permisos por perfil, operaciones sin internet y §6 | `disenador-sistema` | P-1 y cada historia que lo cambie |
+| `docs/02`: módulos, eventos, tablas, permisos por perfil, operaciones sin internet y §6 | `disenador-sistema` | §2.1 y §2.4, hechos con el ADR-027; el resto, en cada historia que lo cambie |
 | `spec.md`, `plan.md`, `data-model.md` y `tasks.md` | `spec-writer`, `arquitecto`, `disenador-sistema` | Antes de programar cada historia |
 | Contratos de la web, la app y la sincronización, esquemas de eventos, ejemplos y simulador | `contract-designer` | Primero en cada historia que los use |
 | Prototipos en `prototipos-v2/` y sus marcos en Figma | `ux-designer` | P-5 y P-6 |
