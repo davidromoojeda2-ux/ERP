@@ -2,7 +2,7 @@
 // Usa catalogo-datos.js, leads-datos.js, taller.js y marketing-datos.js. Los primeros contactos son las personas de web-leads.html.
 const HOY_C = dia(HOY_MKT);
 // Recurrencia (RN-40), con palabras de la tienda: [una persona, varias]
-const TIPOS = { NUEVO: ['Nuevo', 'Nuevos'], RECURRENTE: ['Volvió', 'Volvieron'], CLIENTE: ['Cliente', 'Clientes'], CLIENTE_FRECUENTE: ['Frecuente', 'Frecuentes'], INACTIVO: ['Ausente', 'Ausentes'] };
+const TIPOS = { NUEVO: ['Nuevo', 'Nuevos'], RECURRENTE: ['Volvió a escribir', 'Volvieron a escribir'], CLIENTE: ['Cliente', 'Clientes'], CLIENTE_FRECUENTE: ['Frecuente', 'Frecuentes'], INACTIVO: ['Ausente', 'Ausentes'] };
 // En qué quedó (RF-MKT-22)
 const ETAPAS = { abierto: 'Conversando', separo: 'Separó', vencio: 'No recogió', compro: 'Compró', cerro: 'No compró' };
 const GUSTOS = { cel: 'Celulares', lap: 'Laptops', mon: 'Monitores', acc: 'Accesorios', aud: 'Audio' };
@@ -10,6 +10,7 @@ const gustoDe = (p) => GUSTOS[p.cat] ? p.cat : raizDe(p.cat);
 const TOPE_SEMANA = 2, MIN_ANUNCIO = 100;                  // RN-39 y mínimo de Meta y TikTok
 
 // hist = [días atrás, qué, producto, más]. qué: 'lead' escribió, 'sep' separó, 'compra' compró. sep.hasta = días que faltan (negativo: venció)
+// sep.adel = adelanto (20 % del precio, RN-36). vend = quién atendió la última vez ('' = el bot); doc = DNI o RUC y mail, si los dejó
 // promo y anun = día en que aceptó (null = no aceptó); deja = día en que pidió no recibir más; semana = promociones recibidas en 7 días
 const CONTACTOS = (() => {
   let s = 20270309;
@@ -23,9 +24,9 @@ const CONTACTOS = (() => {
   };
   LEADS.filter((l) => l.est !== 'DESCARTADO').forEach((l) => {
     const h = [[l.d, 'lead', l.p.id, { canal: l.canal, camp: l.camp }], ...(ANTES[l.id] || [])];
-    if (l.sep) h.unshift([l.d, 'sep', l.p.id, { hasta: l.id === 'rosa' ? 2 : 1 }]);
+    if (l.sep) h.unshift([l.d, 'sep', l.p.id, { hasta: l.id === 'rosa' ? 2 : 1, adel: adelanto(l) }]);
     if (l.est === 'GANADO') h.unshift([l.d - 1, 'compra', l.p.id]);
-    xs.push({ id: l.id, n: l.n, tel: l.tel, canal: l.canal, suc: l.suc, abierto: !CERRADOS.includes(l.est), h, promo: l.acepta ? h[h.length - 1][0] : null, anun: l.acepta && !['luis', 'tania', 'percy'].includes(l.id) ? h[h.length - 1][0] : null, deja: null, semana: 0 });
+    xs.push({ id: l.id, n: l.n, tel: l.tel, canal: l.canal, suc: l.suc, vend: l.vend, abierto: !CERRADOS.includes(l.est), h, promo: l.acepta ? h[h.length - 1][0] : null, anun: l.acepta && !['luis', 'tania', 'percy'].includes(l.id) ? h[h.length - 1][0] : null, deja: null, semana: 0 });
   });
   const NOMBRES = 'Adriana Alberto Alonso Ángela Beatriz Brenda César Claudia Cristian Daniela Edgar Elena Erick Fabiola Fernando Gina Gonzalo Héctor Irene Jaime Javier Jimena Karina Leonardo Lorena Lucas Mariela Martín Milagros Noelia Óscar Paola Ricardo Rocío Sergio Vanessa Víctor Yolanda Abel Ana Aurora Blanca Bryan Carlos Cecilia Dante Dora Eduardo Emilia Fátima Flor Gloria Iván Joel Jorge Laura Liz Manuel Mónica Nancy Pedro Raquel Rubén Silvia Teresa Walter'.split(' ');
   const APELLIDOS = 'Aguilar Arias Benites Bravo Cáceres Calderón Campos Cárdenas Chávez Cornejo Delgado Espinoza Farfán Gallardo Gutiérrez Herrera Huerta Ibáñez Jara León Llanos Maldonado Mejía Navarro Núñez Palomino Paredes Quiroz Ramírez Rengifo Salazar Sánchez Tapia Ugarte Valdivia Vílchez Yupanqui Zavala Acosta Alva Barrios Bazán Carrillo Castillo Cruz Dávila Escobar Flores Guevara Inga Lozano Luna Mendoza Montoya Ochoa Ortega Pacheco Peña Prado Ríos Robles Rosales Soto Torres Vargas Vera'.split(' ');
@@ -46,7 +47,14 @@ const CONTACTOS = (() => {
   }
   const AUX = new Set();
   xs.forEach((x) => { while (AUX.has(x.tel)) x.tel = `9${entre(10, 99)} ${entre(100, 999)} ${entre(100, 999)}`; AUX.add(x.tel);
-    x.h = x.h.map(([d, que, p, mas = {}]) => { const a = prod(p); return { d, que, p: a, monto: que === 'compra' ? a.v[0].pub : 0, canal: x.canal, camp: '', ...mas }; }); });
+    x.h = x.h.map(([d, que, p, mas = {}]) => { const a = prod(p); return { d, que, p: a, monto: que === 'compra' ? a.v[0].pub : 0, adel: que === 'sep' ? Math.round(a.v[0].pub * 20 / 100) : 0, canal: x.canal, camp: '', ...mas }; }); });
+  // Con otro azar, para no mover lo anterior. Quien compró por S/ 700 o más dejó su documento
+  s = 270308;
+  xs.forEach((x) => { const compras = x.h.filter((e) => e.que === 'compra'), d = entre(10000000, 79999999), conDoc = azar() < .7, conMail = azar() < .35, ruc = azar() < .08, v = azar();
+    if (x.vend === undefined) x.vend = VENDEDORES[x.suc][Math.floor(v * VENDEDORES[x.suc].length)];
+    x.doc = compras.some((e) => e.monto >= 70000) || (compras.length && conDoc) ? (ruc ? `10${d}${d % 9}` : String(d)) : '';
+    x.mail = x.canal === 'form' || conMail ? `${norm(x.n).replace(/ /g, '.')}@correo.pe` : ''; });
+  Object.assign(xs.find((x) => x.id === 'rosa'), { doc: '45218903', mail: 'rosa.medina@correo.pe' });
   return xs;
 })();
 const CONTACTO = Object.fromEntries(CONTACTOS.map((x) => [x.id, x]));
@@ -74,18 +82,26 @@ const GRUPOS = [
   { id: 'iphone', n: 'Vieron Apple y no compraron', q: '--placa-verde', ico: TRAZOS.cel, r: regla0({ marca: 'Apple', compro: 'nunca' }) },
   { id: 'frecuentes', n: 'Clientes frecuentes', q: '--placa-cobre', ico: ICONOS.corazon, r: regla0({ tipo: ['CLIENTE_FRECUENTE'] }) },
   { id: 'ausentes', n: 'Hace tiempo no vienen', q: '--cobalto', ico: ICONOS.hora, r: regla0({ tipo: ['INACTIVO'] }) },
-  { id: 'norecogio', n: 'No recogieron lo que separaron', q: '--grafito', ico: ICONOS.catalogo, r: regla0({ etapa: ['vencio'] }) },
   { id: 'audio', n: 'Audífonos y parlantes', q: '--placa-violeta', ico: TRAZOS.dif, r: regla0({ gusto: ['aud'] }) },
   { id: 'sorteo', n: 'Sorteo de San Isidro', q: '--canal-ig', ico: ICONOS.lugar, ids: CONTACTOS.filter((x) => x.suc === 'SIS' && x.promo !== null && x.ult < 60).slice(0, 48).map((x) => x.id) },
 ];
+// Ejemplos para empezar un grupo: traen nombre y condiciones. Los que ya tienen grupo con ese nombre no se ofrecen
+const EJEMPLOS = [
+  { n: 'No recogieron su separación', q: '--grafito', ico: ICONOS.catalogo, r: { etapa: ['vencio'] } },
+  { n: 'Preguntaron y no compraron', q: '--placa-petroleo', ico: ICONOS.leads, r: { etapa: ['cerro'], compro: 'nunca' } },
+  { n: 'Buscan un celular', q: '--placa-verde', ico: TRAZOS.cel, r: { gusto: ['cel'], compro: 'nunca' } },
+  { n: 'Nuevos de este mes', q: '--cobalto', ico: ICONOS.persona, r: { tipo: ['NUEVO'], escribio: '30' } },
+  { n: 'Clientes sin comprar hace 60 días', q: '--placa-cobre', ico: ICONOS.hora, r: { tipo: ['CLIENTE', 'CLIENTE_FRECUENTE'], compro: 's60' } },
+  { n: 'Gastaron más de S/ 2 000', q: '--placa-violeta', ico: ICONOS.vender, r: { compro: 'mucho' } },
+];
 const delGrupo = (g) => g.ids ? CONTACTOS.filter((x) => g.ids.includes(x.id)) : CONTACTOS.filter((x) => cumple(g.r, x));
 
-// Mensajes que WhatsApp ya revisó. {n} = primer nombre
+// Mensajes que WhatsApp ya revisó. {n} = primer nombre; m = motivo que le corresponde
 const MENSAJES = [
-  { id: 'especial', n: 'Precio especial', t: 'Hola {n}, lo que buscabas tiene precio especial hasta el 15 de marzo. ¿Te lo separo?' },
-  { id: 'llego', n: 'Ya llegó', t: 'Hola {n}, ya llegó a tienda lo que estabas buscando. ¿Quieres venir a verlo?' },
-  { id: 'extranamos', n: 'Te esperamos', t: 'Hola {n}, hace tiempo no nos visitas. Esta semana tienes envío gratis en tu compra.' },
-  { id: 'doble', n: 'Doble descuento', t: 'Hola {n}, lleva dos y paga uno solo por hoy.', mal: true },
+  { id: 'especial', n: 'Precio especial', m: 'Promoción', t: 'Hola {n}, lo que buscabas tiene precio especial hasta el 15 de marzo. ¿Te lo separo?' },
+  { id: 'llego', n: 'Ya llegó', m: 'Recordatorio', t: 'Hola {n}, ya llegó a tienda lo que estabas buscando. ¿Quieres venir a verlo?' },
+  { id: 'extranamos', n: 'Te esperamos', m: 'Que vuelvan', t: 'Hola {n}, hace tiempo no nos visitas. Esta semana tienes envío gratis en tu compra.' },
+  { id: 'doble', n: 'Doble descuento', m: 'Promoción', t: 'Hola {n}, lleva dos y paga uno solo por hoy.', mal: true },
 ];
 const SALIDA = 'Responde NO y no te escribimos más.';
 // Lo que ya se usó: por WhatsApp o como anuncio. personas = a cuántas llegó; escribio y compro = lo que pasó después
