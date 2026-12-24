@@ -1,13 +1,14 @@
 @startuml 23-estado-dia-asistencia
-title Máquina de estados - Día de asistencia (RF-ASI-05, 06, 07)
+title Máquina de estados - Día de asistencia (RF-ASI-05 a 08)
 
 [*] --> PROGRAMADO : hay horario para ese día
 PROGRAMADO --> CLASIFICADO : descanso, feriado o permiso\nregistrado antes del día
 PROGRAMADO --> EN_CURSO : primera marca (entrada)
 EN_CURSO --> CLASIFICADO : última marca (salida)\n/ puntual, tardanza o salida antes
 EN_CURSO --> POR_RESOLVER : termina el día con un solo lado\n(incompleto) o el desfase de hora\npasa de 5 minutos
+EN_CURSO --> POR_RESOLVER : última marca con tiempo de más\n(desde 15 minutos) o en su día libre
 PROGRAMADO --> POR_RESOLVER : termina el día sin marcas\n/ falta, AbsenceDetected
-POR_RESOLVER --> RESUELTO : attendance:review corrige la hora,\nregistra un permiso o confirma la falta,\ncon motivo / AttendanceCorrected
+POR_RESOLVER --> RESUELTO : attendance:review corrige la hora,\nregistra un permiso, confirma la falta o\nresponde por el tiempo de más,\ncon motivo / AttendanceCorrected
 POR_RESOLVER --> CLASIFICADO : llega la marca que faltaba\n(sin internet)
 CLASIFICADO --> RESUELTO : attendance:review corrige\n/ AttendanceCorrected
 RESUELTO --> RESUELTO : nueva corrección
@@ -18,7 +19,8 @@ REVISADO --> [*] : liquidación CERRADA
 
 note right of POR_RESOLVER
   No descuenta nada y no deja
-  enviar el mes a gerencia.
+  dar el mes por revisado ni
+  enviarlo a gerencia.
 end note
 note right of REVISADO
   Con la liquidación APROBADA o CERRADA,
