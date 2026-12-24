@@ -724,6 +724,7 @@ El cliente valida para avisar al instante; el servidor valida para decidir. Ning
 | 025 | [Rama `develop` para integrar cada historia y `main` solo para versiones](adr/ADR-025-rama-develop.md) | Aceptada (2026-12-21); punto 2 modificado por ADR-026 |
 | 026 | [Integración automática en `develop` de los PR no críticos](adr/ADR-026-integracion-automatica-develop.md) | Aceptada (2026-12-21) |
 | 027 | [Módulo `workforce`, dueño del colaborador, su horario y su asistencia; `compensation` solo calcula y paga](adr/ADR-027-modulo-workforce.md) | Aceptada (2026-12-23) |
+| 028 | [Una instalación por cliente, un solo programa y una licencia firmada que enciende paquetes](adr/ADR-028-licencias-por-paquete.md) | Aceptada (2026-12-23) |
 
 ---
 
