@@ -15,8 +15,8 @@ public interface PermissionCatalogStore {
 
     Stored stored();
 
-    /** Agrega o actualiza el módulo y sus permisos, y los deja vigentes. */
-    void save(AppModuleDefinition module);
+    /** Agrega o actualiza el módulo y sus permisos, y los deja vigentes; {@code available}, si se contrató. */
+    void save(AppModuleDefinition module, boolean available);
 
     /** Retira estos permisos: nadie los puede usar, pero se conserva quién los tenía. Devuelve a esos perfiles. */
     List<Holding> retirePermissions(Set<String> codes);
@@ -41,19 +41,28 @@ public interface PermissionCatalogStore {
     /** Sube la versión de los perfiles que cambiaron, con el sistema como autor. */
     void markChanged(Set<UUID> profileIds);
 
-    /** Códigos que había antes de sincronizar; los activos son los que no están retirados. */
-    record Stored(Set<String> activeModules, Set<String> activePermissions, Set<String> allPermissions) {
+    /**
+     * Códigos que había antes de sincronizar; los activos son los que no están retirados.
+     *
+     * @param availability si cada módulo guardado estaba contratado
+     */
+    record Stored(
+            Set<String> activeModules,
+            Set<String> activePermissions,
+            Set<String> allPermissions,
+            Map<String, Boolean> availability) {
 
         public Stored {
             activeModules = Set.copyOf(activeModules);
             activePermissions = Set.copyOf(activePermissions);
             allPermissions = Set.copyOf(allPermissions);
+            availability = Map.copyOf(availability);
         }
     }
 
     /** Perfil con el nombre que tiene ahora. */
     record ProfileRef(UUID id, String name) {}
 
-    /** Permiso que tiene un perfil. */
-    record Holding(ProfileRef profile, String moduleName, String label) {}
+    /** Permiso que tiene un perfil; {@code available}, si su módulo está contratado. */
+    record Holding(ProfileRef profile, String moduleName, String label, boolean available) {}
 }

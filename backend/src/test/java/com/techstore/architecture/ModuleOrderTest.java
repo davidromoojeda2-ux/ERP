@@ -16,7 +16,7 @@ class ModuleOrderTest {
     private static final List<List<String>> LEVELS = List.of(
             List.of("shared"),
             List.of("identity"),
-            List.of("pricing", "customers", "payments"),
+            List.of("pricing", "customers", "payments", "licensing"),
             List.of("catalog", "pos"),
             List.of("inventory"),
             List.of("purchasing", "sales"),

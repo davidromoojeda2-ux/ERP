@@ -313,6 +313,21 @@ powershell -NoProfile -File infra/keycloak/crear-cuentas.ps1 -Recrear
 - `-Recrear` cierra las sesiones abiertas y conserva las contraseñas. Después, entra otra vez desde `http://localhost:4200`.
 - No cambies la configuración en el panel de Keycloak (`http://localhost:18080`): `-Recrear` la borra y nadie más la recibe. Cambia el archivo, en una rama y con un PR.
 
+#### Paquetes contratados
+
+Cada instalación usa solo los módulos de sus paquetes (ADR-028). En tu equipo están todos encendidos. Para probar otra combinación, indícala antes de iniciar el servidor, en la misma terminal:
+
+```powershell
+$env:TECHSTORE_PACKAGES = "PURCHASING,REPORTS"
+```
+
+- Códigos: `PURCHASING` (Compras), `WARRANTY_SERVICE` (Garantías y taller), `FINANCE_PAYROLL` (Finanzas y remuneraciones), `MARKETING` y `REPORTS`. El Básico va siempre.
+- Solo el Básico: usa `BASIC`.
+- Para volver a tener todos: `Remove-Item Env:TECHSTORE_PACKAGES`.
+- Un código mal escrito no deja iniciar el servidor; el mensaje dice cuál es y cuáles valen.
+- En una instalación de un cliente, cambia la variable en **todos** sus servidores y reinícialos juntos: el último en iniciar decide qué está disponible.
+- Quitar un paquete no borra nada. Al devolverlo, los perfiles y los datos están como antes.
+
 ### 4.7 Staging 🕓
 
 No se publica a mano. Cuando un PR aprobado entra en `develop`, GitHub Actions publicará en staging el backend y la web; producción se publica desde `main`, en cada versión (ADR-025).

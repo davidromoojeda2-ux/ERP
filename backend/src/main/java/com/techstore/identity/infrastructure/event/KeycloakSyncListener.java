@@ -3,6 +3,7 @@ package com.techstore.identity.infrastructure.event;
 import com.techstore.identity.api.events.ProfileChanged;
 import com.techstore.identity.api.events.UserAccountChanged;
 import com.techstore.identity.api.events.UserProfilesChanged;
+import com.techstore.identity.application.port.in.system.ModuleAvailabilityChanged;
 import com.techstore.identity.application.port.in.system.SyncPhoneGroupUseCase;
 import org.springframework.modulith.events.ApplicationModuleListener;
 import org.springframework.stereotype.Component;
@@ -28,6 +29,12 @@ class KeycloakSyncListener {
         } else {
             syncPhoneGroup.syncProfile(event.profileId());
         }
+    }
+
+    /** Un paquete que se enciende puede dar accesos delicados a quien no usaba el código (specs/008, R5). */
+    @ApplicationModuleListener(propagation = Propagation.NOT_SUPPORTED)
+    void on(ModuleAvailabilityChanged event) {
+        syncPhoneGroup.syncAll();
     }
 
     @ApplicationModuleListener(propagation = Propagation.NOT_SUPPORTED)

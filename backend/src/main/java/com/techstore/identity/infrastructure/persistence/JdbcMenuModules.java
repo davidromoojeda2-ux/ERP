@@ -22,16 +22,23 @@ class JdbcMenuModules implements MenuModules {
             return List.of();
         }
         return db.sql("""
-                        select app_module.code, app_module.name, app_module.menu_group
-                        from identity.app_module
-                        join identity.permission on permission.module_code = app_module.code
-                        where permission.action = 'VIEW' and permission.code in (:permissions)
-                            and permission.retired_at is null and app_module.retired_at is null
-                        order by app_module.menu_order, app_module.name
+                        select module_code as code, module_name as name, menu_group
+                        from identity.v_permission
+                        where action = 'VIEW' and code in (:permissions)
+                        order by menu_order, module_name
                         """)
                 .param("permissions", permissions)
                 .query((rs, row) ->
                         new MenuModule(rs.getString("code"), rs.getString("name"), rs.getString("menu_group")))
+                .list();
+    }
+
+    @Override
+    public List<String> available() {
+        // Todo módulo tiene un solo permiso para ver (RN-24)
+        return db.sql(
+                        "select module_code from identity.v_permission where action = 'VIEW' order by menu_order, module_name")
+                .query(String.class)
                 .list();
     }
 }

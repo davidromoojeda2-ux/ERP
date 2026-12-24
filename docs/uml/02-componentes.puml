@@ -21,6 +21,7 @@ package "techstore-backend (Spring Boot + Spring Modulith)" {
   package "seguridad transversal" {
     [identity\n(permisos, sucursales,\ndispositivos, PIN de turno\ny PIN de vendedor)] as IDN
     [audit\n(hash encadenado)] as AUD
+    [licensing\n(paquetes contratados;\nADR-028)] as LIC
   }
   package "dominio" {
     [catalog] as CAT
@@ -119,6 +120,7 @@ CMP --> FIN : provisión del periodo
 SAL --> WFC : colaborador\nde quien vendió
 CMP --> WFC : colaborador,\nminutos y días
 POS ..|> IDN : SupervisorAuthorizationCheck
+LIC ..|> IDN : ContractedPackages
 
 SAL --> EVT : SaleConfirmed
 PUR --> EVT : GoodsReceived

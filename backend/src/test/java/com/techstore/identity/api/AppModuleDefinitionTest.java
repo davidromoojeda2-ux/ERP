@@ -55,6 +55,7 @@ class AppModuleDefinitionTest {
     }
 
     private static AppModuleDefinition module(PermissionDefinition... permissions) {
-        return new AppModuleDefinition("sales", "Ventas", null, 40, List.of(permissions), Set.of(), List.of());
+        return new AppModuleDefinition(
+                "sales", "Ventas", PackageCode.BASIC, null, 40, List.of(permissions), Set.of(), List.of());
     }
 }

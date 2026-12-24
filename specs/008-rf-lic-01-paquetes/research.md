@@ -8,6 +8,7 @@
 ## R2. No usar «retirado» para lo no contratado
 - **Decision**: una marca aparte, `available`.
 - **Rationale**: retirar un permiso publica cambios de perfil en la auditoría con el nombre del módulo, y eso lo haría visible. Son además dos hechos distintos: el código dejó de tenerlo o el cliente no lo contrató.
+- **También al llegar un módulo nuevo**: si no está contratado, los perfiles iniciales reciben sus permisos guardados, pero ni la auditoría ni ningún aviso lo nombran.
 - **Consecuencia**: `removeNotAllowed` sigue mirando solo `retired_at`, así que lo asignado no se borra (E11, E12).
 
 ## R3. Quién responde qué se contrató
