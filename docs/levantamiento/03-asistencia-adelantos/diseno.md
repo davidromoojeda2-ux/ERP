@@ -4,7 +4,7 @@
 |---|---|
 | Estado | **Aprobado** por la persona responsable del proyecto el 2026-12-23 (H-17). Siguen abiertas las preguntas de §10 y lo marcado (contador) o (negocio) |
 | Fecha | 2026-12-23 |
-| Origen | [hallazgos.md](hallazgos.md), H-01 a H-19 |
+| Origen | [hallazgos.md](hallazgos.md), H-01 a H-20 |
 | Plan de trabajo | [plan-de-trabajo.md](plan-de-trabajo.md) |
 | Relacionados | RF-REM-01, 08 a 10; RN-16, 18 y 19; CU-15 y CU-16; ADR-005, 011, 012 y 014; `docs/02` §4.4 y §6 |
 
@@ -118,6 +118,8 @@ Nadie resuelve ni ajusta sus propios días, ni aprueba su propio adelanto: los d
 
 El supervisor ve minutos y días, no soles (RNF-20). La única excepción es que el Administrador le encienda `attendance_pay:adjust`. Ese permiso, los de adelantos y el de reglas de pago son sensibles y piden el código del celular; los demás de asistencia no, porque no muestran montos **(propuesta, la revisa `security-reviewer`)**.
 
+**«Asistencia» es un módulo propio en el menú y en Perfiles y permisos** (H-20), aparte de «Personal y remuneraciones»: así el supervisor entra a la asistencia de su tienda sin acercarse a los sueldos.
+
 ## 5. Cálculo
 ### 5.1 Días del mes: 30 o días reales
 El Administrador elige en Sueldos › Reglas:
@@ -184,6 +186,9 @@ Sueldo fijo de S/ 1 500, 8 horas diarias. En el mes: 40 minutos de tardanza, 1 f
 ### 5.4 De la asistencia a la liquidación
 - Al preparar el mes, Sueldos trae cada línea con su detalle: qué días, cuántos minutos, qué adelanto.
 - **Nada se descuenta sin que una persona lo vea.** Las faltas y los días incompletos se resuelven uno por uno. Las tardanzas y salidas antes de hora no: el supervisor ve el resumen de su tienda y da el mes por revisado; RR. HH. lo hace con quien no tiene supervisor.
+- **El mes se da por revisado desde el día 1 del mes siguiente y solo si no queda nada por resolver** (H-20). Cuenta también el tiempo de más y los días libres trabajados que nadie respondió, y los días del propio supervisor, que resuelve RR. HH.
+- **Corregir un día de un mes ya revisado obliga a revisarlo otra vez** (H-20), mientras la liquidación siga abierta. Si ese mes ya se pagó, sigue cerrado y la diferencia va al siguiente.
+- **Si faltó la salida, la pantalla recuerda la hora de la última venta de ese día** (H-20). Es solo una ayuda: la hora la elige quien resuelve.
 - Con días por resolver o tiendas sin revisar no se puede enviar a gerencia; el aviso dice cuáles.
 - **Correcciones y marcas que llegan tarde:** con el mes abierto, se vuelve a calcular. En revisión, los montos no cambian; se avisa y gerencia puede devolverlo (CU-16 5a). Aprobado o cerrado, el sistema agrega la diferencia al mes siguiente como una línea propia, y RR. HH. la ve antes de enviar.
 - «Sumar o descontar» sigue para casos especiales, como un bono. Sus motivos «Faltas», «Tardanzas», «Horas extra» y «Adelanto» se retiran cuando el cálculo automático empiece, para no descontar dos veces: desde entonces se ajusta la línea calculada (§5.5).
@@ -257,7 +262,7 @@ Tablas previstas, a detallar en `data-model.md`:
 | `compensation.settlement_line` | Sigue siendo una por persona y mes; se agrega la copia de la regla usada |
 | `compensation.attendance_pay_line` | Una por concepto: tardanza, falta, descanso, horas extra, feriado o diferencia; cantidad y monto calculado (cifrado). Aquí se une cada ajuste en soles |
 
-**Eventos:** `AttendanceCorrected` (auditoría y aviso al colaborador), `AbsenceDetected` (aviso al supervisor), `AttendanceAdjusted` y `PayLineAdjusted` (auditoría; el segundo, sin montos), `SalaryAdvanceApproved` (auditoría). `workforce` escucha `SellerVerified` para el aviso de venta sin entrada.
+**Eventos:** `AttendanceCorrected` (auditoría y aviso al colaborador), `AbsenceDetected` (aviso al supervisor), `AttendanceAdjusted` y `PayLineAdjusted` (auditoría; el segundo, sin montos), `SalaryAdvanceApproved` (auditoría). `workforce` escucha `SellerVerified` para el aviso de venta sin entrada y para recordar la hora de la última venta; no lee tablas de `sales`.
 
 **Cambios en lo existente:** `identity` da PIN a quien no vende y envía a cada dispositivo maestro los PIN de todo el personal de la sucursal, no solo de vendedores; marcar tiene su propia constancia firmada y su propio contador de fallos, y no sirve para vender. `sync` suma la operación `ATTENDANCE_MARKED`. `identity.profile_limit` suma el tipo `ATTENDANCE_ADJUST_MINUTES`: cambian la base, el contrato, la pantalla de perfiles, CU-19 (paso 4) y RN-23, que hoy hablan solo de límites por monto. Un límite sin valor vale 0 (spec 007), por eso la pantalla propone 60 al encender el permiso.
 
@@ -299,10 +304,10 @@ Tablas previstas, a detallar en `data-model.md`:
 |---|---|
 | Dispositivo maestro, «Marcar» | Se abre desde la pantalla de bloqueo. Muestra «Entrada, 8:58» y se cierra sola. Prototipo aprobado el 2026-12-23: `pos-marcar.html` y `app-marcar.html` |
 | App, «Mi asistencia» | Mis días del mes, correcciones, permisos y tiempo perdonado |
-| Web, Personal › Asistencia | Hoy: quién llegó y qué falta resolver. También horarios, permisos, horas extra, ajustes de tiempo e importar |
+| Web, Asistencia | El día: quién llegó y qué falta resolver. El mes: una casilla por día, y se da por revisado. Prototipo aprobado el 2026-12-23: `web-asistencia.html`. También horarios, permisos de varios días, ajustes de tiempo e importar, por dibujar |
 | Web, Personal › Adelantos | Lista, saldo y cuotas |
 | Web, Sueldos | Líneas automáticas con su detalle y su ajuste; en Reglas, días del mes, tolerancia y tasas |
-| Web, Personal › Asistencia, con ajuste en soles encendido | El encargado ve ahí los montos de esas líneas; no entra a Sueldos |
+| Web, Asistencia, con ajuste en soles encendido | El encargado ve ahí los montos de esas líneas; no entra a Sueldos |
 | Web, Administración › Perfiles y permisos | Los dos ajustes, su tope y la advertencia |
 | Web, Administración › Dispositivos | Periféricos por sucursal |
 
