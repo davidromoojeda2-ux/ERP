@@ -16,6 +16,8 @@ package workforce {
   class WorkSchedule <<AggregateRoot>> {
     employeeId: EmployeeId
     validFrom: LocalDate
+    onlyThatWeek: boolean
+    createdBy: UserId
     +dayFor(date): ScheduleDay
   }
   class ScheduleDay {
@@ -57,10 +59,16 @@ package workforce {
     +resolve(result, reason, by)
   }
   class Leave {
+    employeeId: EmployeeId
     from: LocalDate
     to: LocalDate
     type: LeaveType
     paid: boolean
+    reason: String
+    grantedBy: UserId
+    voidedAt: Instant
+    voidReason: String
+    +void(reason, by)
   }
   class Overtime {
     minutes: int
@@ -98,6 +106,11 @@ package workforce {
     employeeId: EmployeeId
     type: MarkSourceType
     externalCode: String
+  }
+  enum LeaveType {
+    VACACIONES
+    DESCANSO_MEDICO
+    PERMISO
   }
   enum DayStatus {
     PROGRAMADO
@@ -219,6 +232,15 @@ AttendancePayLine ..> AttendanceDay : por WorkforceApi
 note bottom of TimeMark
   Solo inserción: la base rechaza
   cambiarla o borrarla (RF-ASI-06).
+end note
+note bottom of Leave
+  Motivo solo en PERMISO: la enfermedad
+  no se guarda. Sin permiso en un día
+  trabajado (RF-ASI-07).
+end note
+note bottom of WorkSchedule
+  Empieza como pronto mañana; el
+  anterior se conserva (RF-ASI-01).
 end note
 note bottom of TimeAdjustment
   AdjustmentStatus, en ambos ajustes:
