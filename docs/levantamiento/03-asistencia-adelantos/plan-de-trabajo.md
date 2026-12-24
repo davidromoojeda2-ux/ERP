@@ -26,7 +26,7 @@
 | P-2 | Cuestionario del contador respondido | Contador | Enero de 2027 |
 | P-3 | Entrevistas a RR. HH. y supervisores, y observación en tienda | Persona del equipo | Enero de 2027 |
 | P-4 | Requisitos en `docs/01`: RF-ASI-01 a 11, RF-REM-15 a 19, casos de uso desde CU-27, reglas desde RN-46, glosario y calendario de los Sprints 16 en adelante | `analista-requisitos` | 26/03/2027, antes del Sprint 7 |
-| P-5 | Prototipos de marcar, asistencia, horarios y permisos | `ux-designer` | 30/07/2027 |
+| P-5 | Prototipos de marcar, asistencia, horarios y permisos. Marcar, **aprobado el 2026-12-23** (`pos-marcar.html` y `app-marcar.html`); faltan asistencia, horarios y permisos | `ux-designer` | 30/07/2027 |
 | P-6 | Prototipos de reglas, líneas automáticas, ajustes, adelantos y «Mi asistencia». Reglas, líneas automáticas y ajustes, **aprobados el 2026-12-23** con el prototipo de Sueldos (`web-sueldos.html` y `web-sueldos-reglas.html`); faltan adelantos y «Mi asistencia» | `ux-designer` | 13/08/2027 |
 
 **Sin P-2 no se cierra JOR-01**, y sin JOR-01 no hay cálculo. Es la dependencia que más pesa.
@@ -57,7 +57,7 @@ Cada historia usa la rama `feat/jor-NN-<slug>`. La letra **B** es la base (backe
 **Están listas cuando**
 - **JOR-04:** un cambio de horario desde el lunes no altera la semana anterior. Cada día lleva su sucursal.
 - **JOR-05:** la misma marca enviada dos veces se guarda una. Una marca desde un equipo asignado a una persona se rechaza. La base rechaza cambiar o borrar una marca. Con 6 minutos de desfase, el día queda por revisar y no como tardanza.
-- **JOR-06:** marcar toma 5 s o menos con PIN (p95) y 3 toques. Tras 72 h sin internet llegan todas las marcas, sin repetir. Con 5 PIN fallidos se bloquea marcar, y la persona aún puede vender.
+- **JOR-06:** marcar toma 5 s o menos con PIN (p95) y 3 toques. Tras 72 h sin internet llegan todas las marcas, sin repetir. Pasadas las 72 h no se marca más y se dice quién anota las horas. Con 5 PIN fallidos se bloquea marcar, y la persona aún puede vender. Si falta más de una hora para la salida se pregunta antes, y «Todavía no» no guarda ninguna marca. La lista de fotos no muestra horas.
 - **JOR-07:** con entrada a las 8:00, marcar 8:05 es puntual y 8:06 son 6 minutos de tardanza. Una sola marca deja el día incompleto y sin descuento. Un supervisor ve solo los días de su sucursal, también si la persona cambió de tienda en el mes. Quien recibe una corrección es avisado. Vender sin haber marcado entrada avisa al supervisor y no cambia nada solo.
 
 ### Etapa 3. Sprint 17 (16/08 al 27/08): calcular y descontar

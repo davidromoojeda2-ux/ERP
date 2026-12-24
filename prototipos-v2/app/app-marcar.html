@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=412">
+<title>Marcar asistencia, celular de la tienda (v2)</title>
+<link rel="stylesheet" href="../compartido/styles.css">
+<link rel="stylesheet" href="phone.css"><link rel="stylesheet" href="../compartido/admin.css">
+<link rel="stylesheet" href="../compartido/base.css">
+<link rel="stylesheet" href="pos-venta.css">
+<link rel="stylesheet" href="marcar.css">
+<!--
+  Marcar entrada y salida en el dispositivo maestro (RF-ASI-02 y 03, JOR-06, Sprint 16; docs/levantamiento/03-asistencia-adelantos/diseno.md §4). La misma pantalla en tablet (pos-marcar.html) y en el celular de la tienda (app-marcar.html): todo está en marcar.js.
+  Se abre sin iniciar sesión ni abrir caja. Tres pasos: marcar, tu foto (o tu fotocheck) y tu PIN. La primera marca del día es la entrada y la última, la salida; el refrigerio no se marca.
+  Con un lector de códigos conectado, el fotocheck se lee desde la lista sin tocar nada. El equipo asignado a una persona no muestra «Marcar asistencia» y el servidor rechaza sus marcas.
+  La lista no dice horas ni tardanzas: está a la vista de todos. Eso solo lo ve la propia persona después de poner su PIN.
+  Aprobada el 2026-12-23 con cuatro reglas (diseno.md §4.3): preguntar antes de la salida si falta más de una hora, decir a la persona sus minutos después de su hora o de más, recordarle la salida que faltó ayer y dejar de marcar pasadas 72 horas sin internet.
+  Los datos son inventados.
+-->
+<script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+</head>
+<body>
+<div class="screen screen--phone"></div>
+<nav class="proto" aria-label="Vistas del prototipo"><b>Para probar: cualquier PIN de 6 números funciona, menos 000000.</b><div id="proto-links"></div></nav>
+<script src="../compartido/admin.js"></script>
+<script src="../compartido/catalogo-datos.js"></script>
+<script src="../compartido/catalogo-dibujos.js"></script>
+<script src="../compartido/base.js"></script>
+<script src="pos-dibujos.js"></script>
+<script src="../compartido/personal-datos.js"></script>
+<script src="marcar.js"></script>
+</body>
+</html>

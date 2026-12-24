@@ -25,9 +25,19 @@ alt PIN incorrecto
     El supervisor registra una corrección.
   end note
 else PIN correcto
+  opt ya marcó su entrada y falta\nmás de una hora para su salida
+    APP --> COL : «¿ya te vas?»
+    COL -> APP : «Marcar mi salida»
+    note right of APP : Con «Todavía no» no se guarda nada.
+  end
   APP -> APP : firma la marca con la\nclave del dispositivo
   APP -> ROOM : guarda ATTENDANCE_MARKED\n(idempotencyKey)
   APP --> COL : «Entrada, 8:58» y se cierra sola
+  note right of APP
+    Pasadas 72 h sin internet no se marca:
+    el supervisor registra las horas
+    como corrección.
+  end note
 end
 
 == Enviar (al momento o al volver internet, hasta 72 h) ==

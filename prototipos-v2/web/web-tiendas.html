@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>Web, Tiendas y almacenes (v2)</title>
+<link rel="stylesheet" href="../compartido/styles.css">
+<link rel="stylesheet" href="../compartido/admin.css">
+<link rel="stylesheet" href="../compartido/catalogo.css">
+<link rel="stylesheet" href="../compartido/base.css">
+<link rel="stylesheet" href="../compartido/taller.css">
+<link rel="stylesheet" href="tiendas.css">
+<!--
+  Tiendas y almacenes en el ERP web (RF-INV-01, Sprint 5). Formas suaves (base.css, docs/04). Una pantalla de 1440 × 900 con ?vista=<nombre>.
+  Persona: Elena Paredes, administradora. Está en Configuración: cambia quien tiene «editar» ahí; quien solo tiene «ver» no encuentra botones (RN-23).
+  A la izquierda, las tiendas; a la derecha, la elegida con sus datos y sus almacenes. Cada tienda tiene siempre un almacén «Tienda» y los demás que necesite.
+  Tienda y depósito se venden y cuentan para el aviso de stock bajo; servicio técnico y mermas, no (RN-41).
+  Una tienda nueva se llena en una sola pantalla. Al guardarla solo entra el Administrador, hasta que se elija quién trabaja ahí (spec 007).
+  Nada se borra (RN-27): un almacén se deja de usar y una tienda se cierra, los dos cuando ya no les queda nada. Se pueden volver a usar.
+  El bot y los vendedores responden con la dirección y el horario de cada tienda. Aprobada el 2026-12-23.
+-->
+<script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+</head>
+<body>
+<div class="screen screen--web"><nav class="riel" id="riel" aria-label="Módulos"></nav><main class="main" id="main"></main><div class="scrim" id="dlg" hidden></div></div>
+<nav class="proto" aria-label="Vistas del prototipo"><b>Vistas del prototipo (tiendas y almacenes)</b><div id="proto-links"></div></nav>
+<script src="../compartido/admin.js"></script>
+<script src="../compartido/catalogo-datos.js"></script>
+<script src="../compartido/catalogo-dibujos.js"></script>
+<script src="../compartido/base.js"></script>
+<script src="../compartido/taller.js"></script>
+<script src="../compartido/inventario-datos.js"></script>
+<script src="../compartido/tiendas-datos.js"></script>
+<script src="tiendas.js"></script>
+</body>
+</html>
