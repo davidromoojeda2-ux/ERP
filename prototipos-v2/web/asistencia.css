@@ -1,0 +1,127 @@
+/* Solo de web-asistencia.html. Va después de base.css, taller.css y reloj.css. */
+.btn--papel { background: var(--papel); }
+.head .sel { width: 230px; }
+.cara { width: 48px; height: 48px; flex: none; border-radius: 50%; overflow: hidden; background: var(--grafito-suave); }
+.cara > svg { display: block; width: 100%; height: 100%; }
+
+/* Por resolver: lo primero que se atiende */
+.cola { flex: 0 0 348px; min-height: 0; display: flex; flex-direction: column; padding: 24px 16px 16px; border-radius: var(--r-caja); background: var(--papel); }
+.cola h2, .dia-t__c h2 { font-size: 24px; font-weight: 600; line-height: 1.2; }
+.cola h2 { display: flex; align-items: center; gap: 12px; padding: 0 12px 12px; }
+.cola h2 b { min-width: 34px; padding: 5px 10px; border-radius: var(--r-pildora); background: var(--etiqueta); color: var(--grafito-profundo); font-size: 18px; line-height: 1.3; text-align: center; }
+.cola__l { min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 4px; }
+.cola__l > * { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 92px; padding: 10px 12px; border: 0; border-radius: 22px; background: none; font-size: 17px; line-height: 1.3; text-align: left; }
+.cola__l > button:focus-visible, .li:focus-visible { outline-offset: -2px; }
+.cola__l > button:hover { background: var(--antiestatica); }
+.cola__l span:last-child { min-width: 0; }
+.cola__l span > b { display: block; font-size: 19px; font-weight: 600; }
+.cola__l small { display: block; font-size: 16px; color: var(--tinta-suave); }
+.cola__v { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding-bottom: 60px; font-size: 19px; }
+
+/* El día: la jornada de la tienda como una línea de horas */
+.dia-t, .mes { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; padding: 18px 28px 22px 20px; border-radius: var(--r-caja); background: var(--papel); }
+.dia-t__c { flex: none; display: flex; align-items: center; gap: 4px; min-height: 52px; }
+.dia-t__c .btn { margin-left: auto; }
+.dia-t__c .bola:disabled { opacity: .3; cursor: default; }
+.as-aviso { flex: none; display: flex; align-items: center; gap: 12px; margin: 8px 0 0; padding: 12px 18px; border-radius: 20px; background: var(--etiqueta-suave); font-size: 17px; }
+.as-aviso svg { width: 26px; height: 26px; flex: none; }
+.lineas { isolation: isolate; --lado: 262px; position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; margin-top: 14px; padding-top: 34px; }
+.ejes, .reja { position: absolute; top: 0; bottom: 0; left: var(--lado); right: 0; pointer-events: none; }
+.ejes span { position: absolute; top: 4px; transform: translateX(-50%); font-size: 16px; line-height: 1; color: var(--tinta-suave); font-variant-numeric: tabular-nums; }
+.reja i { position: absolute; top: 30px; bottom: 0; width: 1px; background: var(--linea); }
+.reja em { position: absolute; z-index: 2; top: 26px; bottom: 0; width: 2px; margin-left: -1px; background: var(--tinta); font-style: normal; }
+.reja em b { position: absolute; top: -28px; left: 50%; transform: translateX(-50%); padding: 6px 11px; border-radius: var(--r-pildora); background: var(--tinta); color: var(--papel); font-size: 16px; font-weight: 600; line-height: 1; }
+.lineas h3 { flex: none; padding: 12px 8px 4px; font-size: 18px; font-weight: 600; }
+.li { position: relative; flex: 0 1 98px; min-height: 58px; display: flex; align-items: center; gap: 14px; width: 100%; padding: 0 0 0 8px; border: 0; border-radius: 20px; background: none; text-align: left; }
+.li:hover { background: rgba(236, 236, 237, .6); }
+.li__n { flex: 0 0 184px; font-size: 16px; line-height: 1.25; }
+.li__n b { display: block; font-size: 19px; font-weight: 600; }
+.li__n small { display: block; font-size: 16px; color: var(--tinta-suave); }
+.li--espera .li__n small, .li--por .li__n small { color: var(--tinta); font-weight: 600; }
+.li__b { position: absolute; top: 0; bottom: 0; left: var(--lado); right: 0; }
+.li__b i { position: absolute; top: 50%; height: 34px; margin-top: -17px; border-radius: 17px; }
+.li__va { background: var(--antiestatica); }
+.li__va--falta { background: none; box-shadow: inset 0 0 0 2px var(--falla); }
+.li__va--permiso, .li__va--medico { background: var(--cobalto-suave); }
+.li__es { background: var(--etiqueta); }
+.li__t { background: var(--placa-verde); }
+.li__b .li__t--va { border-radius: 17px 0 0 17px; }
+.li__b .li__t--duda { background: linear-gradient(90deg, var(--placa-verde) 40%, transparent); border-radius: 17px 0 0 17px; }
+.li__b .li__m { border-radius: 0 17px 17px 0; margin-left: 2px; background: var(--cobalto); }
+.li__b .li__m--por { background: var(--etiqueta); }
+.li__b .li__m--no { background: var(--borde); }
+.li__h { position: absolute; top: 50%; transform: translateY(-50%); z-index: 1; font-size: 16px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.li__h--e { padding-left: 12px; color: var(--papel); }
+.li__h--s { padding-left: 8px; color: var(--tinta); }
+.li__h--in { padding: 0 12px 0 0; transform: translate(-100%, -50%); color: var(--papel); }
+.li__h--q { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; margin-left: -17px; padding: 0; border-radius: 50%; background: var(--etiqueta); font-size: 19px; }
+
+/* El mes: una casilla por día */
+.mes__e { display: flex; align-items: center; gap: 8px; margin-left: auto; font-size: 17px; color: var(--tinta-suave); }
+.mes__e svg { width: 24px; height: 24px; }
+.mes__t { flex: 1; min-height: 0; overflow: auto; margin-top: 10px; }
+.mes table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.mes th, .mes td { padding: 0; font-weight: 400; text-align: center; font-variant-numeric: tabular-nums; }
+.mes thead th { height: 54px; font-size: 16px; color: var(--tinta-suave); line-height: 1.25; }
+.mes thead small { display: block; font-size: 15px; }
+.mes thead .hoy { color: var(--tinta); font-weight: 600; }
+.mes thead th:first-child { width: 150px; }
+.mes thead .to { width: 72px; vertical-align: bottom; padding-bottom: 6px; text-align: right; }
+.mes tbody tr { border-top: 1px solid var(--linea); }
+.mes tbody th { display: flex; align-items: center; gap: 12px; height: 76px; font-size: 18px; font-weight: 600; text-align: left; }
+.mes tbody th .cara { width: 40px; height: 40px; }
+.mes tbody td.to { font-size: 17px; font-weight: 600; text-align: right; white-space: nowrap; }
+.mes__s th[scope] { display: table-cell; height: 36px; vertical-align: bottom; padding-bottom: 6px; }
+.mes tbody:has(.mes__s) tr:not(.mes__s) th { height: 52px; }
+.ca button { display: flex; align-items: center; justify-content: center; width: 100%; height: 44px; padding: 0; border: 0; background: none; }
+.ca i { display: flex; align-items: center; justify-content: center; width: 26px; height: 32px; border-radius: 10px; font-style: normal; font-size: 16px; font-weight: 600; line-height: 1; }
+.ca i svg { width: 20px; height: 20px; }
+.ca--ok i { height: 26px; background: var(--placa-verde-suave); }
+.ca--ok i::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--placa-verde); }
+.ca--tarde i { background: var(--grafito-suave); }
+.ca--falta i { background: var(--falla); color: var(--papel); }
+.ca--permiso i, .ca--medico i { background: var(--cobalto-suave); color: var(--cobalto); }
+.ca--mas i { background: var(--cobalto); color: var(--papel); }
+.ca--suyo i { background: var(--placa-verde); color: var(--papel); }
+.ca--por i { background: var(--etiqueta); }
+.ca--espera i { box-shadow: inset 0 0 0 2px var(--etiqueta); }
+.ca button:hover i { outline: 2px solid var(--contorno); outline-offset: 1px; }
+.clave { flex: none; display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 0; padding: 14px 4px 0; list-style: none; font-size: 16px; }
+.clave li { display: flex; align-items: center; gap: 9px; }
+
+/* La ventana de un día */
+.as-v { --q: var(--placa-verde); width: 920px; flex-direction: row; align-items: stretch; gap: 0; padding: 0; overflow: hidden; }
+.as-v--sale { --q: var(--cobalto); }
+.as-v__r { flex: 0 0 344px; display: flex; align-items: center; justify-content: center; background: var(--placa-verde-suave); }
+.as-v--sale .as-v__r { background: var(--cobalto-suave); }
+.as-v .yo { width: 322px; height: 309px; }
+.as-v .yo text { font-size: 28px; }
+.as-v .yo__c { width: 180px; height: 180px; }
+.as-v__d { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 18px; padding: 32px 36px; }
+.as-v h2:focus { outline: none; }
+.as-v__s { line-height: 1.4; }
+.as-v__s b { font-weight: 600; }
+.as-v .datos div { min-height: 50px; padding: 6px 0; align-items: flex-start; }
+.as-v .datos svg { margin-top: 1px; }
+.as-v .datos dd { max-width: 300px; }
+.as-v .datos small { display: block; font-size: 16px; font-weight: 400; line-height: 1.3; color: var(--tinta-suave); }
+.as-v .campo__label { font-size: 17px; }
+.ops-g { display: flex; flex-wrap: wrap; gap: 8px; }
+.ops-g label { position: relative; display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 0 18px; border: 1.5px solid var(--contorno); border-radius: var(--r-pildora); font-size: 18px; font-weight: 500; cursor: pointer; }
+.ops-g svg { width: 24px; height: 24px; flex: none; }
+.ops-g input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.ops-g label:has(:checked) { background: var(--grafito); border-color: var(--grafito); color: var(--papel); }
+.ops-g label:has(:focus-visible) { outline: 2px solid var(--tinta); outline-offset: 2px; }
+.ops-g[aria-invalid="true"] label { border-color: var(--falla); }
+.ops-g--dos { display: grid; grid-template-columns: 1fr 1fr; }
+.ops-g--dos label { min-height: 58px; border-radius: 22px; }
+.dos-h { display: flex; gap: 20px; }
+.campo.campo--h input { width: 180px; }
+.campo.campo--h input[type="text"] { min-height: 58px; font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.campo input[aria-invalid="true"] { border-color: var(--falla) !important; }
+.nota { margin: 0; padding: 14px 18px; border-radius: 22px; background: var(--antiestatica); font-size: 17px; line-height: 1.35; }
+.dialog p.nota { font-size: 17px; }
+.dialog .cola__l { margin: 0 -12px; max-height: 484px; }
+.res { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 0; padding: 0; }
+.res li { padding: 16px 18px; border-radius: 22px; background: var(--antiestatica); font-size: 17px; line-height: 1.3; }
+.res b { display: block; font-size: 30px; font-weight: 600; line-height: 1.2; }
