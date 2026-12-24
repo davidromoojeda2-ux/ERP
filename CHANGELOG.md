@@ -142,6 +142,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - Auditoría en la web (RF-SEC-10, RNF-10; `docs/01` v1.7.29, `docs/02` v1.7.38, `docs/03` v1.2.18): prototipo `web-auditoria.html`, aprobado el 2026-12-23; se mira qué pasó, quién fue y qué cambió, sin poder corregirlo. El diseño suma la sucursal, quién autorizó y la hora de llegada, que la tabla ya creada todavía no guarda, y el permiso para descargar.
 - Tiendas y almacenes en la web (RF-INV-01; `docs/01` v1.7.31, `docs/02` v1.7.40, `docs/03` v1.2.20): prototipo `web-tiendas.html`, aprobado el 2026-12-23. Cada tienda guarda su dirección, teléfono y horario, y con ellos responden el bot y los vendedores; una tienda se cierra solo cuando no le queda nada pendiente, y nada se borra.
 - Venta por paquetes y licencia de cada instalación (ADR-028, RF-LIC-01 a 09; `docs/01` v1.7.32), aprobada el 2026-12-23: seis paquetes, tres planes comerciales y trabajo por fases. Incluye la especificación de la Fase 1, su plan técnico y sus 29 tareas (`specs/008-rf-lic-01-paquetes`): un módulo no contratado no se ve en ninguna parte, tampoco para el Administrador, y al devolver un paquete se recupera todo. Todavía sin código.
+- El servidor aplica los paquetes contratados (RF-LIC-01 a 04; contrato web 0.3.0, `docs/02` v1.7.41): cada módulo declara el suyo, `TECHSTORE_PACKAGES` dice cuáles tiene la instalación y lo no contratado no vale ni se nombra para nadie. Módulo nuevo `licensing`.
 
 ## [0.1.0] - 2026-12-03
 ### Agregado

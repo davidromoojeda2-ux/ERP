@@ -7,7 +7,6 @@ Cambio compatible en `contracts/openapi/admin-api.yaml`, para `contract-designer
 ```yaml
 availableModules:
   type: array
-  uniqueItems: true
   description: Códigos de los módulos que tiene la instalación, aunque la persona no pueda abrirlos. Nunca nombra los que faltan (RF-LIC-03).
   items: { type: string, example: users }
 ```

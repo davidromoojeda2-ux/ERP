@@ -212,16 +212,16 @@ description: "Tareas de usuarios, perfiles y permisos (CU-19, Sprint 3)"
 ### Tests for User Story 2 ⚠️
 
 - [ ] T054 [P] [US2] Pruebas de dominio: «Ver» con el resto, límites, nombre sin tildes ni mayúsculas, copia independiente y diferencias (`CU19_E9`, `CU19_E10`, `CU19_E11`, `CU19_E16`) en `test/identity/domain/profile/ProfileTest.java`
-- [ ] T055 [P] [US2] Pruebas de integración: los doce iniciales, resumen con personas y código, motivo, efecto en la solicitud siguiente, apagar y encender (`CU19_E8`, `CU19_E13`, `CU19_E14`, `CU19_E17`, `CU19_E37`) en `test/identity/application/ProfilesIT.java`
-- [ ] T056 [P] [US2] Pruebas de contrato de las operaciones de perfiles y del catálogo en `test/identity/infrastructure/web/ProfilesContractTest.java`
+- [ ] T055 [P] [US2] Pruebas de integración: los doce iniciales, resumen con personas y código, motivo, efecto en la solicitud siguiente, apagar y encender (`CU19_E8`, `CU19_E13`, `CU19_E14`, `CU19_E17`, `CU19_E37`) en `test/identity/application/ProfilesIT.java`. Con Compras sin contratar, cambiar otro módulo conserva lo que el perfil tenía en Compras (`RFLIC01_E12`) y agregar un permiso de Compras se rechaza y no cambia nada (`RFLIC01_E15`)
+- [ ] T056 [P] [US2] Pruebas de contrato de las operaciones de perfiles y del catálogo en `test/identity/infrastructure/web/ProfilesContractTest.java`. El catálogo y el perfil no nombran lo no contratado (`RFLIC01_E14`)
 
 ### Implementation for User Story 2
 
 - [ ] T057 [US2] Dominio de `Profile`, `ProfileName`, `Limits` y `ProfileDiff` (FR-007, FR-008, FR-010) en `identity/domain/profile/` según `data-model.md` `profile.name`, `profile.status`, `profile_permission.permission_code` y `profile_limit.value`
-- [ ] T058 [US2] `createProfile`, `getProfile`, `updateProfile`, `previewProfileChange`, `deactivateProfile` y `activateProfile` (FR-011, FR-013, FR-036) en `identity/application/`, e `identity/infrastructure/web/ProfilesController.java`
-- [ ] T059 [US2] `getPermissionCatalog` en `identity/application/GetPermissionCatalog.java`
+- [ ] T058 [US2] `createProfile`, `getProfile`, `updateProfile`, `previewProfileChange`, `deactivateProfile` y `activateProfile` (FR-011, FR-013, FR-036) en `identity/application/`, e `identity/infrastructure/web/ProfilesController.java`. Al guardar, lo no contratado se conserva y agregarlo recibe el mismo 422 que un permiso que no existe (specs/008, FR-009 y FR-010)
+- [ ] T059 [US2] `getPermissionCatalog` en `identity/application/GetPermissionCatalog.java`, que lee de `identity.v_permission` y no trae módulos, permisos ni límites no contratados (specs/008, `RF-LIC-01-E14`)
 - [ ] T060 [P] [US2] Componentes `level-picker`, `banner` y `tabs` en `web/libs/ui/`, con Storybook, pruebas y teclado
-- [ ] T061 [US2] Pantalla Perfiles y permisos: lista, crear, un módulo a la vez, límites, revisar cambios, descartar y apagar en `web/app/perfiles/`, con pruebas de componentes con todos los módulos del prototipo (`CU-19-E11` a `CU-19-E16`)
+- [ ] T061 [US2] Pantalla Perfiles y permisos: lista, crear, un módulo a la vez, límites, revisar cambios, descartar y apagar en `web/app/perfiles/`, con pruebas de componentes con todos los módulos del prototipo (`CU-19-E11` a `CU-19-E16`). Muestra solo los módulos y límites que trae el catálogo (specs/008, `RF-LIC-01-E14`)
 - [ ] T062 [US2] Prueba de navegador con los módulos que existen (`CU-19-E8`, `CU-19-E9`, `CU-19-E11`, `CU-19-E14`, `CU-19-E15`, `CU-19-E17`) en `tests/e2e/test_cu19_perfiles.py`
 
 **Checkpoint**: la tienda reparte los permisos a su manera.
