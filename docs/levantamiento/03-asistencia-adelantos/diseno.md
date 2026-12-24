@@ -4,7 +4,7 @@
 |---|---|
 | Estado | **Aprobado** por la persona responsable del proyecto el 2026-12-23 (H-17). Siguen abiertas las preguntas de §10 y lo marcado (contador) o (negocio) |
 | Fecha | 2026-12-23 |
-| Origen | [hallazgos.md](hallazgos.md), H-01 a H-20 |
+| Origen | [hallazgos.md](hallazgos.md), H-01 a H-21 |
 | Plan de trabajo | [plan-de-trabajo.md](plan-de-trabajo.md) |
 | Relacionados | RF-REM-01, 08 a 10; RN-16, 18 y 19; CU-15 y CU-16; ADR-005, 011, 012 y 014; `docs/02` §4.4 y §6 |
 
@@ -97,6 +97,14 @@ Hoy RR. HH. escribe a mano las faltas, tardanzas, horas extra y adelantos en la 
 - **Una persona, una tienda por día:** cada día del horario lleva su sucursal, y puede cambiar de una semana a otra. Se puede marcar en cualquier sucursal asignada; resuelve el día el supervisor de la sucursal del horario. Un solo turno por día, que empieza y termina en la misma fecha **(propuesta)**.
 - Si alguien confirma una venta sin haber marcado entrada, el supervisor ve un aviso. No cambia nada solo.
 
+**Horarios, permisos y feriados** (H-21):
+- **Un cambio de horario empieza como pronto al día siguiente.** Vale de ahí en adelante o solo por una semana; después de esa semana vuelve el horario de siempre. Lo que ya pasó no cambia y cada horario anterior queda guardado.
+- Quien todavía no tiene horario aparece primero, con la fecha en que entra. Si el horario pasa de 48 horas a la semana se avisa, pero se puede guardar **(contador)**.
+- **Vacaciones y descanso médico siempre se pagan; en un permiso se pregunta**, junto con su motivo **(contador)**. Del descanso médico se guardan solo los días, nunca la enfermedad, porque es un dato sensible (Ley 29733).
+- **No hay permiso en un día trabajado ni dos permisos el mismo día.** Si otra persona de la misma tienda falta esos días, se avisa y se puede guardar.
+- Un permiso no se borra: se anula con su motivo, y la persona vuelve a su horario. Si el mes ya se pagó, la diferencia va en el pago siguiente (§5.4).
+- Los feriados nacionales ya vienen puestos en cada año, con Semana Santa en su fecha. Recursos humanos agrega o quita feriados que todavía no llegan, y valen para todas las tiendas **(la lista la confirma el contador)**.
+
 ### 4.4 Quién hace qué
 | Permiso | Para qué | Por defecto |
 |---|---|---|
@@ -106,7 +114,7 @@ Hoy RR. HH. escribe a mano las faltas, tardanzas, horas extra y adelantos en la 
 | `attendance:adjust` | Perdonar minutos o faltas (§5.5) | RR. HH. y Gerente, todas. Supervisor: **apagado** |
 | `attendance:approve` | Aprobar ajustes de tiempo que pasan el tope; quien lo tiene no lleva tope | RR. HH. y Gerente, todas |
 | `attendance_pay:adjust` | Ajustar en soles las líneas de asistencia (§5.5) | RR. HH., todas. Supervisor: **apagado** |
-| `schedule:edit` | Horarios y feriados | RR. HH. |
+| `schedule:edit` | Cambiar horarios y feriados; el supervisor solo los mira, con `attendance:view` (H-21) | RR. HH. |
 | `attendance:import` | Subir el archivo del reloj | RR. HH. |
 | `attendance_rule:edit` | Tolerancia, minutos mínimos de horas extra y periféricos | Administrador |
 | `pay_rule:edit` | Días del mes, tasas y fracciones | Administrador |
@@ -114,7 +122,7 @@ Hoy RR. HH. escribe a mano las faltas, tardanzas, horas extra y adelantos en la 
 | `salary_advance:create` | Registrar, entregar o anular un adelanto | RR. HH. |
 | `salary_advance:approve` | Aprobarlo | Gerente y Administrador |
 
-Nadie resuelve ni ajusta sus propios días, ni aprueba su propio adelanto: los días de RR. HH. los resuelve y ajusta el Gerente, y el adelanto del Gerente lo aprueba el Administrador.
+Nadie resuelve ni ajusta sus propios días, ni anota o cambia sus propios permisos (H-21), ni aprueba su propio adelanto: los días de RR. HH. los resuelve y ajusta el Gerente, y el adelanto del Gerente lo aprueba el Administrador.
 
 El supervisor ve minutos y días, no soles (RNF-20). La única excepción es que el Administrador le encienda `attendance_pay:adjust`. Ese permiso, los de adelantos y el de reglas de pago son sensibles y piden el código del celular; los demás de asistencia no, porque no muestran montos **(propuesta, la revisa `security-reviewer`)**.
 
@@ -247,11 +255,11 @@ Tablas previstas, a detallar en `data-model.md`:
 | Tabla | Contenido |
 |---|---|
 | `workforce.employee` | La que era `compensation.employee`, más `marks_attendance` y su motivo |
-| `workforce.work_schedule`, `workforce.holiday` | Horario con vigencia y sucursal de cada día; feriados |
+| `workforce.work_schedule`, `workforce.holiday` | Horario con fecha de inicio, si vale solo esa semana, y sucursal de cada día; feriados |
 | `workforce.time_mark` | Colaborador, sucursal, dispositivo, forma, hora, desfase, sin conexión, firma. Solo inserción, protegida por un disparador como `audit_entry` |
 | `workforce.mark_correction` | Hora correcta, motivo, quién y cuándo. Solo inserción |
 | `workforce.attendance_day` | Resultado del día; se puede volver a calcular desde marcas, correcciones y horario |
-| `workforce.leave`, `workforce.overtime` | Permisos; tiempo de más y su decisión |
+| `workforce.leave`, `workforce.overtime` | Permisos: días, tipo, si se paga, motivo (nunca la enfermedad) y su anulación; tiempo de más y su decisión |
 | `workforce.time_adjustment` | Día, minutos perdonados, motivo, estado, quién lo hizo, lo aprobó o lo revirtió, y cuándo. No se borra |
 | `workforce.month_review` | Sucursal, mes, quién dio la asistencia por revisada y cuándo (§5.4) |
 | `workforce.mark_source`, `workforce.mark_identity` | Periféricos por sucursal; código de tarjeta o reloj de cada colaborador |
@@ -304,7 +312,8 @@ Tablas previstas, a detallar en `data-model.md`:
 |---|---|
 | Dispositivo maestro, «Marcar» | Se abre desde la pantalla de bloqueo. Muestra «Entrada, 8:58» y se cierra sola. Prototipo aprobado el 2026-12-23: `pos-marcar.html` y `app-marcar.html` |
 | App, «Mi asistencia» | Mis días del mes, correcciones, permisos y tiempo perdonado |
-| Web, Asistencia | El día: quién llegó y qué falta resolver. El mes: una casilla por día, y se da por revisado. Prototipo aprobado el 2026-12-23: `web-asistencia.html`. También horarios, permisos de varios días, ajustes de tiempo e importar, por dibujar |
+| Web, Asistencia | El día: quién llegó y qué falta resolver. El mes: una casilla por día, y se da por revisado. Prototipo aprobado el 2026-12-23: `web-asistencia.html`. Faltan por dibujar los ajustes de tiempo e importar |
+| Web, Asistencia › Horarios, Permisos y Feriados | La semana de cada persona, cinco semanas de permisos y los feriados del año. Prototipo aprobado el 2026-12-23: `web-horarios.html` |
 | Web, Personal › Adelantos | Lista, saldo y cuotas |
 | Web, Sueldos | Líneas automáticas con su detalle y su ajuste; en Reglas, días del mes, tolerancia y tasas |
 | Web, Asistencia, con ajuste en soles encendido | El encargado ve ahí los montos de esas líneas; no entra a Sueldos |
@@ -335,7 +344,8 @@ Si el Sprint 17 no alcanza, las tarjetas y la importación del reloj pasan al si
 | ¿Cómo se pagan horas extra y feriados a quien gana solo comisión, y qué base usa el mixto? | Contador | §5.2 |
 | ¿Un feriado trabajado suma dos días de pago o uno? | Contador | §5.2 |
 | ¿Pagan quincena? ¿Qué porcentaje? | Negocio | §5.2 y el motor desde el Sprint 7 |
-| ¿Los horarios rotan cada semana o hay turnos partidos? | RR. HH. | Modelo del horario |
+| ¿Hay turnos partidos? Lo que rota cada semana ya se cubre con el horario de una sola semana | RR. HH. | Modelo del horario |
+| ¿Vale el aviso de 48 horas a la semana, el pago del descanso médico y la lista de feriados del año? | Contador | §4.3 |
 | ¿Qué datos exactos debe tener el registro de asistencia? | Contador | RF-ASI-10 |
 | ¿Hay ya un reloj o lector? ¿De qué marca? | RR. HH. | Orden y adaptador de §4 |
 | ¿Dónde marca la oficina central? | RR. HH. | Si hace falta otro dispositivo maestro |
