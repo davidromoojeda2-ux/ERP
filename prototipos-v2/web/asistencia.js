@@ -1,6 +1,6 @@
-// Asistencia del día y del mes (RF-ASI-05 a 08). Usa admin.js, base.js, taller.js, pos-dibujos.js, reloj.js, personal-datos.js y asistencia-datos.js.
+// Asistencia del día y del mes (RF-ASI-05 a 08). Usa admin.js, base.js, taller.js, pos-dibujos.js, reloj.js, personal-datos.js, asistencia-datos.js y asistencia-piezas.js.
 {
-  const { h, hora, dura, persona } = RELOJ;
+  const { h, hora, dura, persona } = RELOJ, { DIASEM, MESES, iso, semana, delMes, mayus, fechaDe, nombre, cara, lee, faltaMotivo: faltaMot, porque: porQue } = ASI;
   const TOLERA = 5, MAS = 15;                                              // minutos: tolerancia y desde cuándo cuenta el tiempo de más (diseno.md §5)
   const FIN = '2027-03-01', PUESTAS = [['dramos', '2027-02-20', { que: 'vino', s: 1080, mot: 'Se olvidó' }], ['aquispe', '2027-02-19', { que: 'falta' }], ['lvargas', '2027-02-19', { que: 'demas', si: true }], ['ktorres', '2027-02-15', { que: 'libre', si: true, otro: true }]];
   const VISTAS = {
@@ -52,11 +52,7 @@
   const HOYES = cfg.hoy || EL_DIA, SON = h(cfg.son || '16:20');
   let TIE = TODAS ? '' : YO.asig[0][1], DIA = cfg.d || HOYES, MES = cfg.mes || '', HECHO = '', VUELVE = '';
   const REV = { 'CEN 2027-01': [PAT, '2027-02-01'], 'MIR 2027-01': [ANA, '2027-02-01'] };
-  const iso = (n) => new Date(n * 864e5).toISOString().slice(0, 10), semana = (f) => new Date(dia(f) * 864e5).getUTCDay(), nombre = (c) => c.n.split(' ')[0];
-  const DIASEM = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'], MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'setiembre', 'octubre', 'noviembre', 'diciembre'];
-  const delMes = (m) => MESES[Number(m.slice(5, 7)) - 1], mayus = (s) => s[0].toUpperCase() + s.slice(1), fechaDe = (f) => `${DIASEM[semana(f)]} ${Number(f.slice(8))} de ${delMes(f)}`;
   const gente = () => COLABORADORES.filter((c) => HORARIO[c.id] && (!TIE || c.t === TIE)), de = (u) => COLABORADORES.find((c) => c.id === u);
-  const cara = (n) => `<span class="cara">${retrato(n)}</span>`;
   if (cfg.desfase) DISTINTO.mhuaman['2027-02-18'] = { e: '16:07', por: 'equipo', cree: '15:58' };
   if (cfg.vendio) DISTINTO.lvargas[EL_DIA] = { e: '', por: 'vendio', venta: '15:42' };
   if (cfg.son) DISTINTO.mhuaman[EL_DIA] = { e: '', fijo: { que: 'vino', e: '16:05', mot: 'No pudo con su PIN', quien: PAT, f: EL_DIA } };
@@ -146,7 +142,7 @@
 
   function pintar(enfocar) {
     const lado = MES ? 'mes' : 'dia', cierra = MES && TIE && MES < HOYES.slice(0, 7) && !REV[`${TIE} ${MES}`] && PUEDE('resolver');
-    $('#main').innerHTML = `<header class="head"><h1>Asistencia${TODAS ? '' : ` de ${SUCURSALES[TIE]}`}</h1><nav class="segmentos" aria-label="Qué ver"><button type="button" data-ver="dia"${lado === 'dia' ? ' aria-current="page"' : ''}>Día</button><button type="button" data-ver="mes"${lado === 'mes' ? ' aria-current="page"' : ''}>Mes</button></nav>
+    $('#main').innerHTML = `<header class="head"><h1>Asistencia${TODAS ? '' : ` de ${SUCURSALES[TIE]}`}</h1>${ASI.partes(lado, ['dia', 'mes'], YO.u)}
         <div class="head__acts">${TODAS ? `<span class="sel"><select id="tie" aria-label="Tienda"><option value="">Todas las tiendas</option>${['CEN', 'MIR'].map((k) => `<option value="${k}"${k === TIE ? ' selected' : ''}>${SUCURSALES[k]}</option>`).join('')}</select></span>` : ''}${MES && PUEDE('exportar') ? '<button class="btn btn--sec btn--papel" type="button" data-bajar>Descargar Excel</button>' : ''}${cierra ? `<button class="btn btn--pri" type="button" data-revisar>Dar ${delMes(MES)} por revisado</button>` : ''}</div></header>
       ${HECHO ? `<p class="hecho" role="status">${linea(ICONOS.listo)}${HECHO}</p>` : ''}
       ${cfg.error ? `<section class="panel">${vacio('sinRed', 'No pudimos cargar la asistencia', 'Revisa la conexión y vuelve a intentar.', '<button class="btn btn--pri" type="button" data-reintentar>Volver a intentar</button>')}</section>` : MES ? mes() : `<div class="body">${PUEDE('resolver') ? cola() : ''}${linea1()}</div>`}`;
@@ -156,14 +152,10 @@
   // ---------- La ventana de un día: su reloj a la izquierda y una sola pregunta a la derecha ----------
   // E = lo que se está respondiendo: { que, hora, e, s, mot, otro, pago, si, libre }
   let D = null, E = {}, MARCAS = false;
-  const OTRO = 'Otro motivo', HORA = /^([01]?\d|2[0-3]):[0-5]\d$/, lee = (t) => HORA.test((t || '').trim()) ? h(t.trim()) : null;
-  const opciones = (id, xs, clase = '') => `<div class="ops-g ${clase}" role="radiogroup" aria-labelledby="t-${id}" aria-describedby="falta-${id}" data-campo="${id}">${xs.map(([k, t, i]) => `<label><input type="radio" name="${id}" value="${k}"${E[id] === k ? ' checked' : ''}>${i ? linea(ICONOS[i]) : ''}${t}</label>`).join('')}</div>${aviso(id)}`;
-  const pide = (id, t, xs, clase) => `<div class="campo"><span class="campo__label" id="t-${id}">${t}</span>${opciones(id, xs, clase)}</div>`;
+  const pide = (id, t, xs, clase) => ASI.pide(id, t, xs, E[id], clase);
   const campoHora = (id, t) => `<label class="campo campo--h"><span class="campo__label">${t}</span><input type="text" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="${hora(D.va ? D.va[id === 'e' ? 0 : 1] : id === 'e' ? 600 : 1140)}" data-campo="${id}" aria-describedby="falta-${id}" value="${esc(E[id] || '')}">${aviso(id)}</label>`;
-  const MOTIVOS = ['Se olvidó', 'Falló el equipo', 'No pudo con su PIN', OTRO];
-  const pideMotivo = (t, xs = MOTIVOS) => `${pide('mot', t, xs.map((x) => [x, x]), 'ops-g--dos')}${E.mot === OTRO ? `<label class="campo"><span class="campo__label">¿Cuál?</span><input type="text" autocomplete="off" maxlength="120" data-campo="otro" aria-describedby="falta-otro" value="${esc(E.otro || '')}">${aviso('otro')}</label>` : ''}`;
-  const faltaMotivo = () => [['mot', E.mot ? '' : 'Elige uno.'], ...(E.mot === OTRO ? [['otro', (E.otro || '').trim() ? '' : 'Escribe el motivo.']] : [])];
-  const porque = () => E.mot === OTRO ? (E.otro || '').trim() : E.mot;
+  const MOTIVOS = ['Se olvidó', 'Falló el equipo', 'No pudo con su PIN'];
+  const pideMotivo = (t, xs = MOTIVOS) => ASI.pideMotivo(E, t, xs), faltaMotivo = () => faltaMot(E), porque = () => porQue(E);
   const pagado = () => D.f <= PAGADO, enQue = () => pagado() ? `${mayus(delMes(D.f))} ya se pagó: el cambio irá en el pago de ${delMes(HOYES)}.` : '';
   const malHora = (id) => { const v = lee(E[id]), e = id === 's' ? lee(E.e) ?? D.e : null; return v == null ? 'Escríbela así: 9:05.' : D.hoy && v > SON ? 'Esa hora todavía no llega.' : id === 's' && e != null && v <= e ? `Entró a las ${hora(e)}. La salida va después.` : ''; };
   // Lo que se ve en el reloj mientras se responde
@@ -184,11 +176,11 @@
       falta: () => [['hora', E.hora ? '' : 'Elige una.'], ...(E.hora === 'otra' ? [['e', malHora('e')]] : [])], ok: 'Guardar entrada',
       fijo: () => ({ que: 'vino', e: E.hora === 'suya' ? D.x.cree : hora(lee(E.e)), mot: 'El equipo tenía mal la hora' }), hecho: `Entrada de ${nombre(D.c)} guardada. Ya le avisamos.` }),
     demas: () => ({ q: `¿${nombre(D.c)} trabajó esos ${dura(D.mas)}?`, sabe: `Su salida era a las ${hora(D.va[1])} y marcó a las ${hora(D.s)}.`,
-      html: `${pide('si', 'Después de su hora', [['Sí, trabajó', 'Sí, trabajó'], ['No', 'No']])}${E.si === 'No' ? pideMotivo('¿Por qué se quedó?', ['Se quedó por su cuenta', 'Marcó tarde al irse', OTRO]) : E.si ? '<p class="nota">Contarán como horas extra.</p>' : ''}`,
+      html: `${pide('si', 'Después de su hora', [['Sí, trabajó', 'Sí, trabajó'], ['No', 'No']])}${E.si === 'No' ? pideMotivo('¿Por qué se quedó?', ['Se quedó por su cuenta', 'Marcó tarde al irse']) : E.si ? '<p class="nota">Contarán como horas extra.</p>' : ''}`,
       falta: () => [['si', E.si ? '' : 'Elige una.'], ...(E.si === 'No' ? faltaMotivo() : [])], ok: 'Guardar respuesta',
       fijo: () => ({ que: 'demas', si: E.si !== 'No', mot: E.si === 'No' ? porque() : '' }), hecho: E.si === 'No' ? `Guardado: ${nombre(D.c)} no tiene horas extra ese día. Ya le avisamos.` : `Horas extra de ${nombre(D.c)} guardadas. Ya le avisamos.` }),
     libre: () => ({ q: `¿${nombre(D.c)} trabajó en su día libre?`, sabe: `Marcó de ${hora(D.e)} a ${hora(D.s)}.`,
-      html: `${pide('si', 'Ese día', [['Sí, trabajó', 'Sí, trabajó'], ['No', 'No']])}${E.si === 'No' ? pideMotivo('¿Por qué vino?', ['Vino a otra cosa', 'Marcó por error', OTRO]) : E.si ? pide('libre', '¿Le darán otro día libre?', [['Sí', 'Sí'], ['No', 'No, se le paga']]) : ''}`,
+      html: `${pide('si', 'Ese día', [['Sí, trabajó', 'Sí, trabajó'], ['No', 'No']])}${E.si === 'No' ? pideMotivo('¿Por qué vino?', ['Vino a otra cosa', 'Marcó por error']) : E.si ? pide('libre', '¿Le darán otro día libre?', [['Sí', 'Sí'], ['No', 'No, se le paga']]) : ''}`,
       falta: () => [['si', E.si ? '' : 'Elige una.'], ...(E.si === 'No' ? faltaMotivo() : E.si ? [['libre', E.libre ? '' : 'Elige una.']] : [])], ok: 'Guardar respuesta',
       fijo: () => ({ que: 'libre', si: E.si !== 'No', otro: E.libre === 'Sí', mot: E.si === 'No' ? porque() : '' }), hecho: `Día de ${nombre(D.c)} guardado. Ya le avisamos.` }),
     // La misma pregunta sirve para un día sin marcas, para corregir y para avisar un permiso

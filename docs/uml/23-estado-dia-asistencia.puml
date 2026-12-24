@@ -3,6 +3,7 @@ title Máquina de estados - Día de asistencia (RF-ASI-05 a 08)
 
 [*] --> PROGRAMADO : hay horario para ese día
 PROGRAMADO --> CLASIFICADO : descanso, feriado o permiso\nregistrado antes del día
+CLASIFICADO --> PROGRAMADO : se anula el permiso\nantes del día
 PROGRAMADO --> EN_CURSO : primera marca (entrada)
 EN_CURSO --> CLASIFICADO : última marca (salida)\n/ puntual, tardanza o salida antes
 EN_CURSO --> POR_RESOLVER : termina el día con un solo lado\n(incompleto) o el desfase de hora\npasa de 5 minutos

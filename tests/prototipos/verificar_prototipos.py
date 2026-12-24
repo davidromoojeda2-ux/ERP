@@ -261,6 +261,18 @@ ASISTENCIA_WEB = [
     "recursos-humanos-mes", "solo-mirar", "error",
 ]
 PANTALLAS.update({f"web-asistencia.html?vista={v}": (1440, 900) for v in ASISTENCIA_WEB})
+# web-horarios.html (RF-ASI-01 y 07): horarios de la semana, permisos de varios días y feriados
+HORARIOS_WEB = [
+    "horarios", "horarios-proxima", "horarios-feriado", "horarios-pasada", "horario", "horario-un-dia",
+    "horario-otra-tienda", "horario-solo-semana", "horario-esta-semana", "horario-muchas-horas", "horario-mal", "horario-guardado",
+    "horario-nuevo", "horario-nuevo-falta", "horario-no-marca", "horario-anteriores",
+    "permisos", "permisos-antes", "permisos-vacio", "permiso-nuevo", "permiso-falta", "permiso-vacaciones",
+    "permiso-medico", "permiso-sin-pago", "permiso-se-cruza", "permiso-ya-tiene", "permiso-vino", "permiso-guardado",
+    "permiso", "permiso-cambiar", "permiso-anular", "permiso-anulado", "permiso-mes-pagado",
+    "feriados", "feriados-siguiente", "feriado-nuevo", "feriado-falta", "feriado-guardado", "feriado-quitar",
+    "jefa-horarios", "jefa-horario", "jefa-permisos", "jefa-permiso-nuevo", "jefa-mi-permiso", "jefa-feriados", "error",
+]
+PANTALLAS.update({f"web-horarios.html?vista={v}": (1440, 900) for v in HORARIOS_WEB})
 # app-garantia.html (CU-05): una vista por color del semáforo y la búsqueda sin resultado
 GARANTIAS_APP = {  # vista: (estado, días, botón principal)
     "por-vencer": ("POR_VENCER", "18 días", "Registrar reclamo"),
@@ -2540,6 +2552,228 @@ def verificar_asistencia(page, fallas):
     ir(vista)
 
 
+def verificar_horarios(page, fallas):
+    """RF-ASI-01 y 07: el horario anterior queda guardado, nadie anota sus permisos, sin la enfermedad ni montos, y campos en rojo (RNF-29)."""
+    if "web-horarios.html" not in page.url:
+        return
+    url, vista = page.url, page.locator(".screen").get_attribute("data-vista")
+
+    def espera(si, frase):
+        if not si:
+            fallas.append(f"horarios: {frase}")
+
+    def texto(sel="#main"):
+        return page.locator(sel).first.inner_text().replace("\u00a0", " ")
+
+    def hay(sel):
+        return page.locator(sel).count()
+
+    def rojos():
+        return page.locator(".falta:visible").all_inner_texts()
+
+    def elige(nombre, valor):
+        page.check(f"[name='{nombre}'][value='{valor}']", force=True)
+
+    def guarda():
+        page.click("#dlg [data-guardar]")
+
+    def abierta():
+        return page.locator("#dlg").is_visible()
+
+    def ir(otra):
+        page.goto(url.replace(f"vista={vista}", f"vista={otra}"))
+
+    def fila(u):
+        return " ".join(page.locator(f"tr:has([data-h='{u}'])").inner_text().split())
+
+    def foco():
+        return page.evaluate("JSON.stringify({ ...document.activeElement.dataset })")
+
+    espera("S/" not in texto(".screen"), "se ve un monto: esta pantalla solo muestra días y horas")
+    espera(hay("button:disabled:not(.bola):not(.cal button):not(.dias button)") == 0, "hay un botón apagado")
+    if vista != "error":
+        espera(page.locator("#main nav [aria-current]").count() == 1, "no se sabe en qué parte de Asistencia estamos")
+    if abierta():
+        espera(hay("#dlg .btn--pri") <= 1 and page.locator("#main").evaluate("x => x.inert"), "la ventana tiene más de un botón principal o deja tocar lo de atrás")
+        caja = page.locator("#dlg .dialog").bounding_box()
+        espera(caja["y"] >= 0 and caja["y"] + caja["height"] <= 900, "la ventana no cabe en la pantalla")
+    else:
+        for sel in (".sem", ".anio", ".pl"):
+            if hay(sel):
+                espera(page.locator(sel).evaluate("x => x.scrollHeight <= x.clientHeight + 1") or vista == "horario-guardado", f"{sel} queda cortado")
+
+    if vista == "horarios":
+        espera(hay(".sem tbody [data-h]") == 9, f"no están las nueve personas: {hay('.sem tbody [data-h]')}")
+        espera("9:00 a 18:00" in fila("aquispe") and fila("aquispe").count("9:00") == 1, "los días iguales no van en una sola barra")
+        espera("Permiso" in fila("ktorres"), "el permiso no se ve en la semana")
+        page.click("[data-sem='1']")
+        espera("Semana del 1 al 7 de marzo" in texto() and "Falta su horario" in fila("nmendoza"), "la persona nueva sin horario no se nota")
+        espera("solo esta semana" in fila("lvargas") and "Vacaciones" in fila("jramos"), "no se ve el cambio de una semana o las vacaciones")
+        page.click("[data-sem='1']")
+        espera("13:00 a 22:00" in fila("lvargas"), "el cambio de una semana se quedó para siempre")
+        page.click("[data-esta]")
+        espera("Esta semana" in texto(), "no vuelve a esta semana")
+        page.select_option("#tie", "MIR")
+        espera(hay(".sem tbody [data-h]") == 3 and "Andrea" not in texto(".sem"), "la tienda no filtra")
+        page.click("[data-ver='permisos']")
+        espera(hay(".pb") == 1 and hay("[data-ver='permisos'][aria-current]") == 1, "la tienda elegida no sigue en los permisos")
+        page.click("[data-ver='feriados']")
+        espera(hay(".fd") == 16 and hay("#tie") == 0, "los feriados son de todas las tiendas")
+    elif vista == "horarios-feriado":
+        espera("Jueves Santo" in texto(".sem thead") and "Feriado" in fila("aquispe"), "el feriado no se ve en la semana")
+    elif vista == "horario":
+        espera("mañana, martes 23 de febrero" in texto("#dlg"), "no dice desde cuándo empieza")
+        guarda()
+        espera(rojos() == ["Elige una."], f"no pide hasta cuándo: {rojos()}")
+        page.fill("#dlg [data-campo='s']", "17:00")
+        espera("42 horas a la semana" in texto("#dlg") and texto("#dlg .dias").count("a 17:00") == 6, "la hora no se pone en toda la semana")
+        page.click("[data-t='5']")
+        espera("sábado" in texto("#dlg .hv__f"), "tocar un día no lo elige solo a él")
+        elige("va", "No")
+        espera("35 horas" in texto("#dlg") and hay("#dlg [data-campo='e']") == 0, "el día no queda como descanso")
+        elige("vale", "siempre")
+        guarda()
+        espera("Vale desde el martes 23 de febrero" in texto(".hecho") and not abierta(), "no se guardó el horario")
+        espera("aquispe" in foco(), "al guardar se pierde el lugar")
+        espera("9:00 a 18:00 9:00 a 17:00" in fila("aquispe"), f"lo que ya pasó también cambió: {fila('aquispe')}")
+        page.click("[data-sem='-1']")
+        espera("17:00" not in fila("aquispe"), "la semana anterior cambió")
+        page.click("[data-h='aquispe']")
+        page.click("[data-antes]")
+        espera(hay(".antes li") == 3 and "Desde el 4 de enero de 2027" in texto(".antes"), "el horario anterior no quedó guardado")
+        page.click("[data-volver]")
+        espera("antes" in foco(), "al volver no queda en su botón")
+        page.keyboard.press("Escape")
+        espera(not abierta(), "Escape no cierra")
+    elif vista == "horario-otra-tienda":
+        elige("vale", "siempre")
+        guarda()
+        espera("en Miraflores" in fila("dramos"), "no se ve en qué tienda trabaja esos días")
+    elif vista == "horario-solo-semana":
+        guarda()
+        espera("solo por esa semana" in texto(".hecho") and "9:00 a 18:00" in fila("lvargas"), "no se guardó solo esa semana")
+        page.click("[data-sem='1']")
+        espera("13:00 a 22:00" in fila("lvargas"), "el cambio siguió después de esa semana")
+    elif vista == "horario-esta-semana":
+        espera(page.locator("[data-t='0']").is_disabled() and page.locator("[data-t='1']").is_enabled(), "deja cambiar un día que ya pasó")
+    elif vista == "horarios-pasada":
+        page.click("[data-h='aquispe']")
+        espera("mañana, martes 23" in texto("#dlg") and "Solo esta semana" in texto("#dlg"), "deja cambiar una semana que ya pasó")
+    elif vista == "horario-muchas-horas":
+        espera("60 horas a la semana" in texto("#dlg") and "Pasa de 48" in texto("#dlg"), "no avisa que pasa de 48 horas")
+    elif vista == "horario-mal":
+        espera("Entra a las 9:00. La salida va después." in rojos() and hay(".dias .mal") == 1, f"no dice qué está mal: {rojos()}")
+        page.fill("#dlg [data-campo='s']", "14:00")
+        espera(rojos() == ["Elige una."] and hay(".dias .mal") == 0, "lo corregido sigue en rojo")
+        page.fill("#dlg [data-campo='s']", "7:00")
+        page.click("[data-t='0']")
+        page.click("[data-t='5']")
+        guarda()
+        espera(hay("[data-toda][aria-pressed='true']") == 1 and any("va después" in x for x in rojos()), "el error de otro día queda escondido")
+    elif vista == "horario-nuevo":
+        espera("Horario de Nadia" in texto("#dlg") and "lunes 1 de marzo" in texto("#dlg") and hay("[data-antes]") == 0, "el primer horario no empieza el día que entra")
+        page.fill("#dlg [data-campo='e']", "10:00")
+        page.fill("#dlg [data-campo='s']", "19:00")
+        guarda()
+        espera("10:00 a 19:00" in fila("nmendoza") and hay(".falta-h") == 0, "sigue el aviso de que falta su horario")
+    elif vista == "horario-nuevo-falta":
+        espera(rojos() == ["Escríbela así: 9:00.", "Escríbela así: 18:00."], f"no dice qué falta: {rojos()}")
+        for i in range(6):
+            page.click(f"[data-t='{i}']")
+        elige("va", "No")
+        guarda()
+        espera("Elige al menos un día de trabajo." in rojos(), "deja un horario sin días de trabajo")
+    elif vista == "horario-no-marca":
+        guarda()
+        espera(rojos() == ["Elige uno."], "no pide el motivo de no marcar")
+        elige("mot", "Trabaja fuera de la tienda")
+        guarda()
+        espera("No marca asistencia" in fila("nmendoza"), "no se ve que no marca")
+    elif vista == "permisos":
+        espera(hay(".pb") == 4 and hay(".pl__f") == 4, "no están los cuatro permisos")
+        page.click("[data-cinco='-1']")
+        espera("Descanso médico" in texto(".pl"), "no se ven los que ya pasaron")
+        page.click("[data-nuevo]")
+        page.select_option("[data-campo='quien']", "ktorres")
+        elige("que", "vacaciones")
+        page.click("[data-cal='1']")
+        page.click("[data-c='2027-03-08']")
+        espera("toca también el último" in texto(".pv__c"), "no dice que falta el último día")
+        page.click("[data-c='2027-03-14']")
+        espera("7 días, del 8 al 14 de marzo. Vuelve el martes 16 de marzo." in texto(".pv__c"), f"los días o la vuelta están mal: {texto('.pv__t')}")
+        guarda()
+        espera("Vacaciones de Kevin guardadas" in texto(".hecho") and hay(".pb[aria-label^='Vacaciones de Kevin']") == 1, "no se guardaron las vacaciones o no se ven")
+        page.click("[data-ver='horarios']")
+        page.click("[data-sem='1']")
+        page.click("[data-sem='1']")
+        espera("Vacaciones" in fila("ktorres"), "las vacaciones no llegan al horario")
+    elif vista == "permiso-falta":
+        espera(rojos() == ["Toca los días en el calendario.", "Elige a la persona.", "Elige una."], f"no dice todo lo que falta: {rojos()}")
+        page.click("[data-c='2027-02-26']")
+        espera("Toca los días en el calendario." not in rojos(), "lo corregido sigue en rojo")
+        elige("que", "permiso")
+        guarda()
+        espera("Elige uno." in rojos(), "el permiso no pide su motivo")
+    elif vista == "permiso-medico":
+        espera(hay("#dlg input[type='text']") == 0 and hay("#dlg textarea") == 0 and hay("[name='mot']") == 0, "pide escribir la enfermedad")
+        espera(hay("[name='pago']") == 0, "pregunta si se paga un descanso médico")
+        guarda()
+        espera("Descanso médico de Pedro guardado, jueves 18 de febrero" in texto(".hecho"), "no se guardó el descanso médico")
+    elif vista == "permiso-se-cruza":
+        espera("Del 15 al 22 de marzo también falta Diego." in texto("#dlg"), "no avisa que falta otra persona")
+        guarda()
+        espera(not abierta(), "el aviso no deja guardar")
+    elif vista == "permiso-ya-tiene":
+        espera(rojos() == ["Diego ya tiene vacaciones del 15 al 29 de marzo."], f"deja dos permisos el mismo día: {rojos()}")
+        espera("2027-03-18" in foco(), "el cursor no va al día que falla")
+    elif vista == "permiso-vino":
+        espera(rojos() == ["Andrea vino el lunes 22 de febrero. Ese día no puede ir."], f"deja un permiso en un día trabajado: {rojos()}")
+    elif vista == "permiso":
+        espera(all(x in texto("#dlg") for x in ("Del 1 al 15 de marzo", "Martes 16 de marzo", "Rosa Medina")), "faltan datos del permiso")
+    elif vista == "permiso-cambiar":
+        page.click("[data-c='2027-03-15']")
+        page.click("[data-c='2027-03-21']")
+        guarda()
+        espera("del 15 al 21 de marzo" in texto(".hecho") and hay(".pb") == 4, "no se cambiaron las fechas")
+    elif vista == "permiso-anular":
+        guarda()
+        espera(rojos() == ["Elige uno."], "anula sin motivo")
+        elige("mot", "Se anotó por error")
+        guarda()
+        espera("Permiso de Kevin anulado" in texto(".hecho") and hay(".pb") == 3, "no se anuló")
+    elif vista == "permiso-mes-pagado":
+        espera("Enero ya se pagó: el cambio irá en el pago de febrero." in texto("#dlg"), "no avisa que el mes ya se pagó")
+    elif vista == "feriados":
+        espera(hay(".fd") == 16 and hay(".anio section") == 12 and hay(".fd--ya button") == 0, "no están los feriados del año")
+        page.click("[data-anio='1']")
+        espera("2028" in texto() and "Jueves Santo" in texto(".anio section:nth-child(4)"), "Semana Santa no se mueve con el año")
+    elif vista == "feriado-falta":
+        espera(rojos() == ["Toca el día en el calendario.", "Escribe el nombre."], f"no dice qué falta: {rojos()}")
+        espera(page.locator("[data-c='2027-02-22']").is_disabled(), "deja poner un feriado en un día que ya pasó")
+    elif vista == "feriado-nuevo":
+        guarda()
+        espera("Feriado por elecciones" in texto(".anio section:nth-child(4)") and hay(".fd") == 17, "no se agregó el feriado")
+    elif vista == "feriado-quitar":
+        guarda()
+        espera("ya no es feriado" in texto(".hecho") and hay(".fd") == 15, "no se quitó el feriado")
+    elif vista == "jefa-horarios":
+        espera(hay(".sem tbody [data-h]") == 6 and hay(".sem__s") == 0 and hay("#tie") == 0, "la jefa ve otras tiendas")
+        page.click("[data-h='aquispe']")
+        espera(hay("#dlg input") == 0 and "recursos humanos" in texto("#dlg"), "la jefa puede cambiar horarios")
+    elif vista == "jefa-permiso-nuevo":
+        nombres = page.locator("[data-campo='quien'] option").all_inner_texts()
+        espera("Patricia León" not in nombres and len(nombres) == 6, f"la jefa puede darse un permiso o ve a otra tienda: {nombres}")
+    elif vista == "jefa-mi-permiso":
+        espera(hay("[data-cambiar], [data-anular]") == 0 and "Tus permisos los ve recursos humanos." in texto("#dlg"), "la jefa puede cambiar su propio permiso")
+    elif vista == "jefa-feriados":
+        espera(hay("[data-feriado]") == 0 and hay("button.fd") == 0, "la jefa puede cambiar los feriados")
+    elif vista == "error":
+        page.click("[data-reintentar]")
+        espera(hay(".sem tbody [data-h]") == 9, "volver a intentar no carga")
+    if page.locator(".screen").get_attribute("data-vista") != vista or page.url != url:
+        ir(vista)
+
+
 def verificar_tiendas(page, fallas):
     """RF-INV-01: tiendas y sus almacenes; tienda nueva en una pantalla, nada se borra (RN-27), permisos (RN-23) y campos en rojo (RNF-29)."""
     if "web-tiendas.html" not in page.url:
@@ -4567,6 +4801,7 @@ def main() -> int:
             verificar_auditoria(page, fallas)
             verificar_tiendas(page, fallas)
             verificar_asistencia(page, fallas)
+            verificar_horarios(page, fallas)
             verificar_comision(page, fallas)
             verificar_campanas(page, fallas)
             verificar_stock(page, fallas)

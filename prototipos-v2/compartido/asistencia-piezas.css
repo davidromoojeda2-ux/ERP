@@ -1,0 +1,40 @@
+/* Piezas comunes de Asistencia (web): las usan web-asistencia.html y web-horarios.html. Va después de base.css, taller.css y reloj.css. */
+.btn--papel { background: var(--papel); }
+.head .sel { width: 230px; }
+.cara { width: 48px; height: 48px; flex: none; border-radius: 50%; overflow: hidden; background: var(--grafito-suave); }
+.cara > svg { display: block; width: 100%; height: 100%; }
+.dia-t__c { flex: none; display: flex; align-items: center; gap: 4px; min-height: 52px; }
+.dia-t__c .btn { margin-left: auto; }
+.dia-t__c .bola:disabled { opacity: .3; cursor: default; }
+.as-aviso { flex: none; display: flex; align-items: center; gap: 12px; margin: 8px 0 0; padding: 12px 18px; border-radius: 20px; background: var(--etiqueta-suave); font-size: 17px; }
+.as-aviso svg { width: 26px; height: 26px; flex: none; }
+.as-v { --q: var(--placa-verde); width: 920px; flex-direction: row; align-items: stretch; gap: 0; padding: 0; overflow: hidden; }
+.as-v--sale { --q: var(--cobalto); }
+.as-v__r { flex: 0 0 344px; display: flex; align-items: center; justify-content: center; background: var(--placa-verde-suave); }
+.as-v--sale .as-v__r { background: var(--cobalto-suave); }
+.as-v .yo { width: 322px; height: 309px; }
+.as-v .yo text { font-size: 28px; }
+.as-v .yo__c { width: 180px; height: 180px; }
+.as-v__d { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 18px; padding: 32px 36px; }
+.dialog h2:focus { outline: none; }
+.as-v__s { line-height: 1.4; }
+.as-v__s b { font-weight: 600; }
+.as-v .datos div { min-height: 50px; padding: 6px 0; align-items: flex-start; }
+.as-v .datos svg { margin-top: 1px; }
+.as-v .datos dd { max-width: 300px; }
+.as-v .datos small { display: block; font-size: 16px; font-weight: 400; line-height: 1.3; color: var(--tinta-suave); }
+.as-v .campo__label { font-size: 17px; }
+.ops-g { display: flex; flex-wrap: wrap; gap: 8px; }
+.ops-g label { position: relative; display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 0 18px; border: 1.5px solid var(--contorno); border-radius: var(--r-pildora); font-size: 18px; font-weight: 500; cursor: pointer; }
+.ops-g svg { width: 24px; height: 24px; flex: none; }
+.ops-g input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.ops-g label:has(:checked) { background: var(--grafito); border-color: var(--grafito); color: var(--papel); }
+.ops-g label:has(:focus-visible) { outline: 2px solid var(--tinta); outline-offset: 2px; }
+.ops-g[aria-invalid="true"] label { border-color: var(--falla); }
+.ops-g--dos { display: grid; grid-template-columns: 1fr 1fr; }
+.ops-g--dos label { min-height: 58px; border-radius: 22px; }
+.campo.campo--h input { width: 180px; }
+.campo.campo--h input[type="text"] { min-height: 58px; font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.campo input[aria-invalid="true"] { border-color: var(--falla) !important; }
+.nota { margin: 0; padding: 14px 18px; border-radius: 22px; background: var(--antiestatica); font-size: 17px; line-height: 1.35; }
+.dialog p.nota { font-size: 17px; }
