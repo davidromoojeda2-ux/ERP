@@ -14,6 +14,7 @@ import com.techstore.identity.api.AppModuleDefinition;
 import com.techstore.identity.api.IncompatiblePair;
 import com.techstore.identity.api.InitialProfile;
 import com.techstore.identity.api.LimitType;
+import com.techstore.identity.api.PackageCode;
 import com.techstore.identity.api.PermissionAction;
 import com.techstore.identity.api.PermissionDefinition;
 import java.util.List;
@@ -28,6 +29,7 @@ public final class SampleModules {
     public static final AppModuleDefinition CATALOG = new AppModuleDefinition(
             "catalog",
             "Catálogo",
+            PackageCode.BASIC,
             null,
             10,
             List.of(
@@ -43,6 +45,7 @@ public final class SampleModules {
     public static final AppModuleDefinition INVENTORY = new AppModuleDefinition(
             "inventory",
             "Inventario",
+            PackageCode.BASIC,
             null,
             20,
             List.of(
@@ -58,6 +61,7 @@ public final class SampleModules {
     public static final AppModuleDefinition PURCHASING = new AppModuleDefinition(
             "purchasing",
             "Compras",
+            PackageCode.PURCHASING,
             null,
             30,
             List.of(
@@ -76,6 +80,7 @@ public final class SampleModules {
     public static final AppModuleDefinition SALES = new AppModuleDefinition(
             "sales",
             "Ventas",
+            PackageCode.BASIC,
             null,
             40,
             List.of(
@@ -91,6 +96,7 @@ public final class SampleModules {
     public static final AppModuleDefinition CUSTOMERS = new AppModuleDefinition(
             "customers",
             "Clientes",
+            PackageCode.BASIC,
             null,
             60,
             List.of(
@@ -105,6 +111,7 @@ public final class SampleModules {
     public static final AppModuleDefinition FINANCE = new AppModuleDefinition(
             "finance",
             "Finanzas",
+            PackageCode.FINANCE_PAYROLL,
             null,
             110,
             List.of(
@@ -118,6 +125,7 @@ public final class SampleModules {
     public static final AppModuleDefinition STAFF = new AppModuleDefinition(
             "staff",
             "Personal y remuneraciones",
+            PackageCode.FINANCE_PAYROLL,
             null,
             120,
             List.of(

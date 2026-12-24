@@ -34,13 +34,13 @@ class JdbcProfileAssignments implements ProfileAssignments {
                         select profile.code, profile.status, assigned.branch_id,
                             array(
                                 select permission.code from identity.profile_permission
-                                join identity.permission on permission.code = permission_code
-                                where profile_id = profile.id and retired_at is null and not sensitive
+                                join identity.v_permission as permission on permission.code = permission_code
+                                where profile_id = profile.id and not sensitive
                             ) as normal,
                             array(
                                 select permission.code from identity.profile_permission
-                                join identity.permission on permission.code = permission_code
-                                where profile_id = profile.id and retired_at is null and sensitive
+                                join identity.v_permission as permission on permission.code = permission_code
+                                where profile_id = profile.id and sensitive
                             ) as sensitive,
                             coalesce(limits.discount, 0) as discount,
                             coalesce(limits.void, 0) as void,
@@ -53,7 +53,7 @@ class JdbcProfileAssignments implements ProfileAssignments {
                                 max(value) filter (where limit_type = 'VOID_AMOUNT') as void,
                                 max(value) filter (where limit_type = 'RETURN_AMOUNT') as return,
                                 max(value) filter (where limit_type = 'PO_APPROVAL_AMOUNT') as approval
-                            from identity.profile_limit where profile_id = profile.id
+                            from identity.v_profile_limit where profile_id = profile.id
                         ) as limits
                         where assigned.user_id = ?
                         """).param(userId).query((rs, row) -> assignment(rs)).list();

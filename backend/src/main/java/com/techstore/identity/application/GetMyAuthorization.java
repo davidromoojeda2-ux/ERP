@@ -38,6 +38,7 @@ public class GetMyAuthorization implements GetMyAuthorizationUseCase {
         return new MyAuthorization(
                 access.administrator(),
                 modules.openedBy(anywhere),
+                modules.available(),
                 access.grants().entrySet().stream()
                         .map(entry -> new BranchAccess(entry.getKey(), entry.getValue()))
                         .toList());

@@ -127,7 +127,7 @@ class UserProfilesIT {
     void CU19_E24_removingAProfileRemovesWhatOnlyItAllowedOnTheNextRequest() throws Exception {
         replace(elena, version(JORGE), jorgeWithStaffInCentro(), "Cubre vacaciones");
         String jorge = web.session(JORGE_SUB);
-        assertThat(web.get(jorge, "/api/me/authorization").body()).contains("\"staff\"");
+        assertThat(web.get(jorge, "/api/me/authorization").body()).contains("\"code\":\"staff\"");
 
         String onlyBuyer = "[{\"profileId\":\"%s\",\"allBranches\":false,\"branchIds\":[\"%s\",\"%s\"]}]"
                 .formatted(buyer, MIRAFLORES, SAN_ISIDRO);
@@ -135,7 +135,7 @@ class UserProfilesIT {
 
         assertThat(removed.statusCode()).isEqualTo(200);
         assertThat(rowsOfJorge()).containsExactlyInAnyOrder("COMPRADOR|Miraflores", "COMPRADOR|San Isidro");
-        assertThat(web.get(jorge, "/api/me/authorization").body()).doesNotContain("\"staff\"");
+        assertThat(web.get(jorge, "/api/me/authorization").body()).doesNotContain("\"code\":\"staff\"");
     }
 
     @Test

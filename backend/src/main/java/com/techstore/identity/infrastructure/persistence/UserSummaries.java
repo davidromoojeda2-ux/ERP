@@ -109,12 +109,11 @@ class UserSummaries {
 
     private List<MenuModule> modules(UUID userId) {
         return db.sql("""
-                        select distinct m.code, m.name, m.menu_group, m.menu_order
+                        select distinct p.module_code as code, p.module_name as name, p.menu_group, p.menu_order
                         from identity.v_user_access v
-                        join identity.permission p on p.code = v.permission_code
-                        join identity.app_module m on m.code = p.module_code
-                        where v.user_id = ? and p.action = 'VIEW' and m.retired_at is null
-                        order by m.menu_order
+                        join identity.v_permission p on p.code = v.permission_code
+                        where v.user_id = ? and p.action = 'VIEW'
+                        order by p.menu_order
                         """)
                 .param(userId)
                 .query((rs, n) ->

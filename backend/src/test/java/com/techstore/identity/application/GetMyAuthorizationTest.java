@@ -2,7 +2,9 @@ package com.techstore.identity.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.techstore.identity.application.port.in.MyAuthorization.MenuModule;
 import com.techstore.identity.application.port.out.CurrentAccess.UserAccess;
+import com.techstore.identity.application.port.out.MenuModules;
 import com.techstore.identity.domain.AppUser;
 import com.techstore.identity.domain.Branch;
 import com.techstore.identity.domain.Status;
@@ -23,11 +25,20 @@ class GetMyAuthorizationTest {
         Branch miraflores = new Branch(UUID.randomUUID(), "Miraflores", Status.ACTIVO);
         Grants grants = new Grants(Set.of(permissions), new Limits(0, 0, 0, 0));
         Set<String> asked = new HashSet<>();
+        MenuModules modules = new MenuModules() {
+            @Override
+            public List<MenuModule> openedBy(Set<String> views) {
+                asked.addAll(views);
+                return List.of();
+            }
+
+            @Override
+            public List<String> available() {
+                return List.of();
+            }
+        };
         new GetMyAuthorization(
-                        () -> new UserAccess(ana, new EffectiveAccess(false, Map.of(miraflores, grants))), views -> {
-                            asked.addAll(views);
-                            return List.of();
-                        })
+                        () -> new UserAccess(ana, new EffectiveAccess(false, Map.of(miraflores, grants))), modules)
                 .execute();
         return asked;
     }

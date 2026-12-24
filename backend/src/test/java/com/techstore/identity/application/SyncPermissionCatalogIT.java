@@ -164,7 +164,14 @@ class SyncPermissionCatalogIT {
         List<AppModuleDefinition> smallSales = new ArrayList<>(IdentityPermissions.modules());
         AppModuleDefinition sales = SampleModules.SALES;
         smallSales.add(new AppModuleDefinition(
-                sales.code(), sales.name(), null, sales.menuOrder(), List.of(sales.view()), Set.of(), List.of()));
+                sales.code(),
+                sales.name(),
+                sales.packageCode(),
+                null,
+                sales.menuOrder(),
+                List.of(sales.view()),
+                Set.of(),
+                List.of()));
         sync(smallSales);
         db.sql("""
                 delete from identity.profile_permission using identity.profile
@@ -232,6 +239,7 @@ class SyncPermissionCatalogIT {
         AppModuleDefinition lonelyPair = new AppModuleDefinition(
                 "other",
                 "Otro",
+                sales.packageCode(),
                 null,
                 1,
                 SampleModules.CUSTOMERS.permissions(),
@@ -250,6 +258,7 @@ class SyncPermissionCatalogIT {
         AppModuleDefinition changed = new AppModuleDefinition(
                 sales.code(),
                 sales.name(),
+                sales.packageCode(),
                 sales.menuGroup(),
                 sales.menuOrder(),
                 sales.permissions().stream().map(change).toList(),
@@ -261,7 +270,7 @@ class SyncPermissionCatalogIT {
     }
 
     private SyncPermissionCatalog useCase(List<AppModuleDefinition> modules) {
-        return new SyncPermissionCatalog(modules, store, event -> events.add((ProfileChanged) event));
+        return new SyncPermissionCatalog(modules, code -> true, store, event -> events.add((ProfileChanged) event));
     }
 
     private void sync(List<AppModuleDefinition> modules) {

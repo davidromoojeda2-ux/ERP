@@ -160,7 +160,7 @@ class StrongLoginIT {
 
         // En la sesión sin código: Personal no aparece ni responde, lo demás sigue igual
         assertThat(probe.get("/api/me/authorization", "Cookie", weakCookie).body())
-                .doesNotContain("\"staff\"");
+                .doesNotContain("\"code\":\"staff\"");
         assertThat(probe.get("/api/ejemplo/personal", "Cookie", weakCookie).statusCode())
                 .isEqualTo(403);
         assertThat(probe.get("/mobile/ejemplo/personal", "Authorization", "Bearer " + weakToken)
@@ -179,7 +179,7 @@ class StrongLoginIT {
                                 .claim("auth_time", Instant.now().getEpochSecond()));
 
         assertThat(probe.get("/api/me/authorization", "Cookie", strongCookie).body())
-                .contains("\"staff\"");
+                .contains("\"code\":\"staff\"");
         assertThat(probe.get("/api/ejemplo/personal", "Cookie", strongCookie).statusCode())
                 .isEqualTo(200);
         assertThat(probe.get("/mobile/ejemplo/personal", "Authorization", "Bearer " + strongToken)

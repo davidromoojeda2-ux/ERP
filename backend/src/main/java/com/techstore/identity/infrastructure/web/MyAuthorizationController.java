@@ -37,7 +37,7 @@ class MyAuthorizationController {
                 mine.branches().stream().map(MyAuthorizationController::branch).toList();
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
-                .body(new MyAuthorization(mine.administrator(), modules, branches, List.of()));
+                .body(new MyAuthorization(mine.administrator(), modules, mine.availableModules(), branches, List.of()));
     }
 
     private static MyAuthorizationBranchesInner branch(BranchAccess access) {
