@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>Web, Horarios y permisos (v2)</title>
+<link rel="stylesheet" href="../compartido/styles.css">
+<link rel="stylesheet" href="../compartido/admin.css">
+<link rel="stylesheet" href="../compartido/base.css">
+<link rel="stylesheet" href="../compartido/taller.css">
+<link rel="stylesheet" href="../compartido/reloj.css">
+<link rel="stylesheet" href="../compartido/asistencia-piezas.css">
+<link rel="stylesheet" href="horarios.css">
+<!--
+  Horarios, permisos de varios días y feriados en el ERP web (RF-ASI-01 y 07, Sprint 16). Formas suaves (base.css, docs/04). Una pantalla de 1440 × 900 con ?vista=<nombre>.
+  Persona: Rosa Medina, de recursos humanos: pone los horarios y los feriados de todas las tiendas. Patricia León, jefa de Centro, mira los horarios de su tienda y anota los permisos de su gente, menos los suyos.
+  Horarios: una barra por cada tramo de días iguales. Un cambio empieza en una semana y vale en adelante o solo esa semana; lo que ya pasó no se toca y el horario anterior queda guardado (RF-ASI-01).
+  Permisos: vacaciones, descanso médico y permiso. Del descanso médico solo se guardan los días, nunca la enfermedad (Ley 29733).
+  Feriados: los de todo el país ya vienen puestos; se agrega el que falte.
+  Por aprobar.
+-->
+<script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+</head>
+<body>
+<div class="screen screen--web"><nav class="riel" id="riel" aria-label="Módulos"></nav><main class="main" id="main"></main><div class="scrim" id="dlg" hidden></div></div>
+<nav class="proto" aria-label="Vistas del prototipo"><b>Vistas del prototipo (horarios y permisos)</b><div id="proto-links"></div></nav>
+<script src="../compartido/admin.js"></script>
+<script src="../compartido/catalogo-datos.js"></script>
+<script src="../compartido/catalogo-dibujos.js"></script>
+<script src="../compartido/base.js"></script>
+<script src="../compartido/taller.js"></script>
+<script src="../app/pos-dibujos.js"></script>
+<script src="../compartido/reloj.js"></script>
+<script src="../compartido/personal-datos.js"></script>
+<script src="../compartido/asistencia-datos.js"></script>
+<script src="../compartido/asistencia-piezas.js"></script>
+<script src="horarios.js"></script>
+</body>
+</html>

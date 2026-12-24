@@ -1,4 +1,4 @@
-// Piezas comunes de Asistencia (web): fechas en palabras, opciones para tocar, motivos y las partes del módulo. Las usa asistencia.js.
+// Piezas comunes de Asistencia (web): fechas en palabras, opciones para tocar, motivos y las partes del módulo. Las usan asistencia.js y horarios.js.
 // Usa admin.js, base.js, taller.js, pos-dibujos.js y reloj.js.
 const ASI = (() => {
   const DIASEM = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'], MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'setiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -14,10 +14,10 @@ const ASI = (() => {
   const pideMotivo = (E, t, xs) => `${pide('mot', t, [...xs, OTRO].map((x) => [x, x]), E.mot, 'ops-g--dos')}${E.mot === OTRO ? `<label class="campo"><span class="campo__label">¿Cuál?</span><input type="text" autocomplete="off" maxlength="120" data-campo="otro" aria-describedby="falta-otro" value="${esc(E.otro || '')}">${aviso('otro')}</label>` : ''}`;
   const faltaMotivo = (E) => [['mot', E.mot ? '' : 'Elige uno.'], ...(E.mot === OTRO ? [['otro', (E.otro || '').trim() ? '' : 'Escribe el motivo.']] : [])];
   const porque = (E) => E.mot === OTRO ? (E.otro || '').trim() : E.mot;
-  // Las partes del módulo. aqui = las que cambian sin salir de la página; de = quién mira, para que los enlaces del prototipo sigan con la misma persona
-  const PARTES = [['dia', 'Día'], ['mes', 'Mes']];
-  const IR = { dia: ['hoy', 'recursos-humanos'], mes: ['mes', 'recursos-humanos-mes'] };
+  // Las cinco partes del módulo. aqui = las que cambian sin salir de la página; de = quién mira, para que los enlaces del prototipo sigan con la misma persona
+  const PARTES = [['dia', 'Día'], ['mes', 'Mes'], ['horarios', 'Horarios'], ['permisos', 'Permisos'], ['feriados', 'Feriados']];
+  const IR = { dia: ['hoy', 'recursos-humanos'], mes: ['mes', 'recursos-humanos-mes'], horarios: ['jefa-horarios', 'horarios'], permisos: ['jefa-permisos', 'permisos'], feriados: ['jefa-feriados', 'feriados'] };
   const partes = (activa, aqui, de) => `<nav class="segmentos" aria-label="Partes de Asistencia">${PARTES.map(([k, t]) => { const on = k === activa ? ' aria-current="page"' : '';
-    return aqui.includes(k) ? `<button type="button" data-ver="${k}"${on}>${t}</button>` : `<a href="web-asistencia.html?vista=${IR[k][de === 'pleon' ? 0 : 1]}">${t}</a>`; }).join('')}</nav>`;
+    return aqui.includes(k) ? `<button type="button" data-ver="${k}"${on}>${t}</button>` : `<a href="web-${k === 'dia' || k === 'mes' ? 'asistencia' : 'horarios'}.html?vista=${IR[k][de === 'pleon' ? 0 : 1]}">${t}</a>`; }).join('')}</nav>`;
   return { DIASEM, MESES, iso, semana, delMes, mayus, diaMes, fechaDe, nombre, cara, lee, opciones, pide, OTRO, pideMotivo, faltaMotivo, porque, partes };
 })();

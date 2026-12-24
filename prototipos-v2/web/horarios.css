@@ -1,0 +1,126 @@
+/* Solo de web-horarios.html. Va después de asistencia-piezas.css. */
+.hoja { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; padding: 18px 28px 22px 20px; border-radius: var(--r-caja); background: var(--papel); }
+.falta-h { flex: none; display: flex; align-items: center; gap: 16px; margin: 0 0 16px; padding: 12px 16px 12px 20px; border-radius: 22px; background: var(--etiqueta-suave); font-size: 18px; }
+.falta-h .btn { margin-left: auto; }
+
+/* La semana: una barra por cada tramo de días con el mismo horario */
+.sem { flex: 1; min-height: 0; overflow: auto; margin-top: 8px; }
+.sem table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.sem th, .sem td { padding: 0; font-weight: 400; text-align: left; }
+.sem thead th { height: 62px; padding-left: 6px; font-size: 17px; line-height: 1.25; color: var(--tinta-suave); vertical-align: middle; }
+.sem thead th:first-child { width: 224px; }
+.sem thead b { display: block; font-size: 20px; font-weight: 600; color: var(--tinta); }
+.sem thead .hoy b { width: fit-content; padding: 1px 12px; margin-left: -12px; border-radius: var(--r-pildora); background: var(--tinta); color: var(--papel); }
+.sem tbody tr { position: relative; border-top: 1px solid var(--linea); }
+.sem tbody tr:not(.sem__s):hover { background: rgba(236, 236, 237, .6); }
+.sem tbody th button { display: flex; align-items: center; gap: 14px; width: 100%; height: 74px; padding: 0 0 0 6px; border: 0; background: none; font-size: 19px; font-weight: 600; text-align: left; }
+.sem tbody th button::after { content: ''; position: absolute; inset: 0; border-radius: 18px; }
+.sem tbody th button:focus-visible { outline: none; }
+.sem tbody th button:focus-visible::after { outline: 2px solid var(--tinta); outline-offset: -3px; }
+.sem table:has(.sem__s) thead th { height: 52px; }
+.sem tbody:has(.sem__s) th button { height: 46px; }
+.sem tbody:has(.sem__s) .cara { width: 38px; height: 38px; }
+.sem tbody:has(.sem__s) .tra { height: 36px; }
+.sem__s th[scope] { height: 32px; padding: 0 0 4px 6px; vertical-align: bottom; font-size: 18px; font-weight: 600; }
+.tra { display: flex; align-items: center; gap: 9px; height: 42px; margin-right: 6px; padding: 0 14px; border-radius: 21px; background: var(--placa-verde-suave); font-size: 17px; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; }
+.tra b { font-weight: 600; }
+.tra svg { width: 22px; height: 22px; flex: none; }
+.tra--libre { padding-left: 6px; background: none; color: var(--tinta-suave); }
+.tra--solo { box-shadow: inset 0 0 0 2px var(--placa-verde); }
+.tra--per { background: var(--cobalto-suave); }
+.tra--per svg { color: var(--cobalto); }
+.tra--fer { background: var(--antiestatica); }
+.tra--falta { background: var(--etiqueta); font-weight: 600; }
+
+/* Cambiar un horario: la semana arriba, la pregunta abajo */
+.hv { width: 980px; gap: 20px; padding: 28px 34px 30px; }
+.hv__c { display: flex; align-items: center; gap: 16px; }
+.hv__c .cara { width: 64px; height: 64px; }
+.hv__c p { font-size: 18px; color: var(--tinta-suave); }
+.hv__c .btn { margin-left: auto; }
+.dias { display: grid; grid-template-columns: 128px repeat(7, 1fr); gap: 8px; }
+.dias button { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px; min-width: 0; height: 114px; padding: 0 12px; border: 2px solid transparent; border-radius: 22px; background: var(--placa-verde-suave); font-size: 17px; line-height: 1.2; text-align: left; font-variant-numeric: tabular-nums; }
+.dias button b { font-size: 17px; font-weight: 600; margin-bottom: 3px; }
+.dias button small { font-size: 15px; white-space: nowrap; }
+.dias .libre { background: var(--antiestatica); color: var(--tinta-suave); }
+.dias .libre b { color: var(--tinta); }
+.dias .toda { background: none; border-color: var(--contorno); }
+.dias [aria-pressed="true"] { border-color: var(--grafito); }
+.dias .toda[aria-pressed="true"] { background: var(--grafito); color: var(--papel); }
+.dias .mal { border-color: var(--falla); }
+.dias button:disabled { opacity: .45; cursor: default; }
+.hv__f { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 18px 24px; }
+.hv__f .corta { flex-basis: 100%; height: 0; margin-top: -18px; }
+.hv__f .sel { width: 200px; }
+.hv__f .sel select { min-height: 58px; }
+.hv__f .campo.campo--h input { width: 128px; }
+.hv__f .ops-g label { min-height: 58px; }
+.hv .campo__label, .pv .campo__label { font-size: 17px; }
+.hv .total { font-size: 18px; }
+.hv .total b { font-weight: 600; }
+.hv .perm { padding: 0; border-bottom: 0; font-size: 18px; }
+.antes { list-style: none; margin: 0; padding: 0; max-height: 440px; overflow: auto; }
+.antes li { padding: 14px 0; border-bottom: 1px solid var(--linea); font-size: 18px; line-height: 1.4; }
+.antes li:last-child { border-bottom: 0; }
+.antes b { display: block; font-weight: 600; }
+
+/* Permisos: cada persona en su línea de semanas */
+.pl { isolation: isolate; --lado: 224px; position: relative; flex: 1; min-height: 0; margin-top: 12px; padding-top: 40px; overflow: hidden; }
+.pl__e, .pl__r { position: absolute; top: 0; bottom: 0; left: var(--lado); right: 0; pointer-events: none; }
+.pl__e span { position: absolute; top: 6px; padding-left: 8px; font-size: 17px; line-height: 1; color: var(--tinta-suave); white-space: nowrap; }
+.pl__r i { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--borde); }
+.pl__r em { position: absolute; top: 34px; bottom: 0; background: rgba(236, 236, 237, .7); }
+.pl h3 { padding: 16px 6px 2px; font-size: 18px; font-weight: 600; }
+.pl__f { position: relative; display: flex; align-items: center; gap: 14px; height: 82px; padding-left: 6px; font-size: 19px; font-weight: 600; }
+.pl__b { position: absolute; top: 0; bottom: 0; left: var(--lado); right: 0; }
+.pb { position: absolute; top: 50%; display: flex; align-items: center; gap: 10px; height: 50px; margin-top: -25px; padding: 0 12px; border: 0; border-radius: 25px; background: var(--cobalto-suave); font-size: 17px; line-height: 1.2; text-align: left; white-space: nowrap; }
+.pb:hover { box-shadow: inset 0 0 0 2px var(--cobalto); }
+.pb svg { width: 26px; height: 26px; flex: none; color: var(--cobalto); }
+.pb b { font-weight: 600; }
+.pb--sigue { border-radius: 25px 0 0 25px; }
+.pb--viene { border-radius: 0 25px 25px 0; }
+.pb--corto { height: 44px; margin-top: -22px; justify-content: center; padding: 0; border-radius: 14px; }
+.pb--corto span { position: absolute; left: calc(100% + 4px); padding: 4px 6px; background: var(--papel); }
+.pb--corto.pb--fin span { left: auto; right: calc(100% + 4px); }
+
+/* Ventana de un permiso o un feriado: el calendario a la izquierda */
+.pv { width: 1000px; flex-direction: row; align-items: stretch; gap: 0; padding: 0; overflow: hidden; }
+.pv__c { flex: 0 0 388px; display: flex; flex-direction: column; gap: 12px; padding: 30px 26px; background: var(--cobalto-suave); }
+.pv--fer .pv__c { background: var(--antiestatica); }
+.pv__d { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 18px; padding: 32px 36px; }
+.pv__q { display: flex; align-items: center; gap: 14px; font-size: 20px; font-weight: 600; }
+.pv__d .dialog__acts { margin-top: auto; padding-top: 8px; }
+.pv__d .sel select { min-height: 58px; font-size: 18px; }
+.pv .datos div { min-height: 52px; }
+.pv .datos small { display: block; font-size: 16px; font-weight: 400; color: var(--tinta-suave); }
+.cal__c { display: flex; align-items: center; justify-content: space-between; }
+.cal__c b { font-size: 20px; font-weight: 600; }
+.cal__c .bola { background: none; }
+.cal__c .bola:disabled { opacity: .3; }
+.cal { display: grid; grid-template-columns: repeat(7, 48px); row-gap: 4px; }
+.cal > span { height: 30px; font-size: 16px; line-height: 30px; text-align: center; color: var(--tinta-suave); }
+.cal button { position: relative; width: 48px; height: 46px; padding: 0; border: 0; border-radius: 23px; background: none; font-size: 18px; font-variant-numeric: tabular-nums; }
+.cal button:hover:not(:disabled) { background: rgba(255, 255, 255, .7); }
+.cal button:disabled { color: var(--tinta-suave); cursor: default; }
+.cal .en { border-radius: 0; background: var(--papel); font-weight: 600; }
+.cal .pri { border-radius: 23px 0 0 23px; }
+.cal .ult { border-radius: 0 23px 23px 0; }
+.cal .pri.ult { border-radius: 23px; }
+.cal .en.pri, .cal .en.ult, .cal .en:hover:not(:disabled) { background: var(--cobalto); color: var(--papel); }
+.pv--fer .cal .en.pri { background: var(--grafito); }
+.cal .fer::after { content: ''; position: absolute; left: 50%; bottom: 4px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: var(--falla); }
+.cal .en.pri.fer::after, .cal .en.ult.fer::after { background: var(--papel); }
+.pv__t { min-height: 48px; font-size: 18px; line-height: 1.35; }
+.dialog .pv__t b { font-weight: 600; }
+.pv__t.falta { padding: 0; background: none; font-size: 17px; white-space: normal; }
+
+/* Feriados: doce meses, cada día como la hoja de un calendario */
+.anio { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, 1fr); align-content: space-between; gap: 6px 26px; margin-top: 10px; }
+.anio section { min-width: 0; padding-top: 12px; border-top: 1px solid var(--linea); }
+.anio h3 { padding: 0 6px 6px; font-size: 19px; font-weight: 600; }
+.anio p { padding: 6px; font-size: 17px; color: var(--tinta-suave); }
+.fd { display: flex; align-items: center; gap: 13px; width: 100%; min-height: 56px; padding: 4px 6px; border: 0; border-radius: 18px; background: none; font-size: 17px; line-height: 1.25; text-align: left; }
+.fd:hover { background: var(--antiestatica); }
+.fd small { display: block; font-size: 16px; color: var(--tinta-suave); }
+.hojita { flex: 0 0 46px; height: 48px; display: flex; align-items: flex-end; justify-content: center; border-radius: 12px; background: linear-gradient(var(--falla) 11px, var(--antiestatica) 11px); font-size: 22px; font-weight: 600; line-height: 36px; font-variant-numeric: tabular-nums; }
+.fd--ya .hojita { background: linear-gradient(var(--borde) 11px, var(--antiestatica) 11px); color: var(--tinta-suave); }
