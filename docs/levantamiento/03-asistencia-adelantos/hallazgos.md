@@ -21,6 +21,7 @@
 | H-17 | Conversación, persona responsable del proyecto, 2026-12-23 | «Apruebo el diseño» | Regla | `diseno.md` completo | Nuevo; aceptado |
 | H-18 | Conversación, persona responsable del proyecto, 2026-12-23 | «Acepto el ADR-027» | Regla | ADR-027; `docs/02` §2.1 y §2.4 | Nuevo; aceptado |
 | H-19 | Conversación, persona responsable del proyecto, 2026-12-23 | «Aprobar», ante el prototipo para marcar y sus cuatro reglas nuevas: preguntar antes de una salida si falta más de una hora, decir a la persona sus minutos de retraso o de más, recordarle la salida que faltó ayer y dejar de marcar pasadas 72 h sin internet | Regla | `diseno.md` §4.3; `pos-marcar.html` y `app-marcar.html` | Nuevo; aceptado |
+| H-20 | Conversación, persona responsable del proyecto, 2026-12-23 | «Aprobar», ante el prototipo de la asistencia en la web y sus cuatro reglas nuevas: recordar la última venta si faltó la salida, no dar el mes por revisado con tiempo de más sin responder, revisarlo otra vez si se corrige un día y tener «Asistencia» como módulo propio | Regla | `diseno.md` §4.4, §5.4, §6 y §8; `web-asistencia.html` | Nuevo; aceptado |
 
 Los hallazgos H-05 a H-10 salen de resúmenes, notas y copias publicadas por terceros, no del portal oficial de cada norma. El contador los confirma antes de usarlos.
 

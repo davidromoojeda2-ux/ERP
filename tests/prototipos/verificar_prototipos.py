@@ -250,6 +250,17 @@ TIENDAS_WEB = [
     "cerrar", "cerrar-falta", "cerrar-hecho", "abierta-otra-vez",
 ]
 PANTALLAS.update({f"web-tiendas.html?vista={v}": (1440, 900) for v in TIENDAS_WEB})
+# web-asistencia.html (RF-ASI-05 a 08): asistencia del día y del mes
+ASISTENCIA_WEB = [
+    "hoy", "hoy-tarde", "al-dia", "vendio-sin-marcar", "sin-internet", "dia-anterior",
+    "no-abre", "salida", "salida-otra", "salida-falta", "salida-mal", "salida-guardada",
+    "no-marco", "no-marco-falto", "no-marco-permiso", "no-marco-vino", "no-marco-falta", "no-marco-guardado",
+    "de-mas", "de-mas-no", "de-mas-guardado", "en-su-descanso", "hora-del-equipo", "todavia-no-llega",
+    "ya-llego", "su-dia", "su-dia-corregido", "corregir", "mi-dia", "mes",
+    "mes-falta", "mes-listo", "mes-revisado", "mes-pagado", "mes-pagado-corregir", "recursos-humanos",
+    "recursos-humanos-mes", "solo-mirar", "error",
+]
+PANTALLAS.update({f"web-asistencia.html?vista={v}": (1440, 900) for v in ASISTENCIA_WEB})
 # app-garantia.html (CU-05): una vista por color del semáforo y la búsqueda sin resultado
 GARANTIAS_APP = {  # vista: (estado, días, botón principal)
     "por-vencer": ("POR_VENCER", "18 días", "Registrar reclamo"),
@@ -2331,6 +2342,204 @@ def verificar_app_comisiones(page, fallas):
     page.wait_for_load_state("networkidle")
 
 
+def verificar_asistencia(page, fallas):
+    """RF-ASI-05 a 08: lo pendiente primero, la marca no cambia, nadie resuelve sus días, sin sueldos (RNF-20) y campos en rojo (RNF-29)."""
+    if "web-asistencia.html" not in page.url:
+        return
+    url, vista = page.url, page.locator(".screen").get_attribute("data-vista")
+
+    def espera(si, frase):
+        if not si:
+            fallas.append(f"asistencia: {frase}")
+
+    def texto(sel="#main"):
+        return page.locator(sel).first.inner_text().replace("\u00a0", " ")
+
+    def hay(sel):
+        return page.locator(sel).count()
+
+    def rojos():
+        return page.locator(".falta:visible").all_inner_texts()
+
+    def elige(nombre, valor):
+        page.check(f"[name='{nombre}'][value='{valor}']", force=True)
+
+    def pone(campo, valor):
+        page.fill(f"#dlg input[data-campo='{campo}']", valor)
+
+    def guarda():
+        page.click("#dlg [data-guardar]")
+
+    def abierta():
+        return page.locator("#dlg").is_visible()
+
+    def ir(otra):
+        page.goto(url.replace(f"vista={vista}", f"vista={otra}"))
+
+    def foco():
+        return page.evaluate("JSON.stringify({ ...document.activeElement.dataset })")
+
+    def cola():
+        return [t.replace("\u00a0", " ") for t in page.locator(".cola__l > button").all_inner_texts()]
+
+    espera("S/" not in texto(".screen"), "se ve un monto: esta pantalla solo muestra minutos y días")
+    espera(hay("button:disabled:not(.bola)") == 0, "hay un botón apagado")
+    if abierta():
+        espera(hay("#dlg .btn--pri") <= 1 and page.locator("#main").evaluate("x => x.inert"), "la ventana tiene más de un botón principal o deja tocar lo de atrás")
+        caja = page.locator("#dlg .dialog").bounding_box()
+        espera(caja["y"] >= 0 and caja["y"] + caja["height"] <= 900, "la ventana no cabe en la pantalla")
+        page.keyboard.press("Escape")
+        espera(not abierta() and not page.locator("#main").evaluate("x => x.inert"), "Escape no cierra la ventana")
+        ir(vista)
+
+    if vista == "hoy":
+        espera([t.split("\n")[0] for t in cola()] == ["Diego", "Andrea", "Lucía", "Kevin"], "lo pendiente no sale de lo más nuevo a lo más viejo, o sale lo de Patricia")
+        espera(hay(".li") == 6 and "Todavía no llega" in texto(".li:has-text('Marco')") and "Hoy descansa" in texto(".li:has-text('Kevin')"), "no dice quién falta y quién descansa")
+        espera("Personal" not in texto("#riel") and hay("#riel a[href='web-personal.html']") == 0, "la jefa de tienda ve el módulo de sueldos")
+        # Todo lo pendiente, de principio a fin
+        page.click(".cola__l > button:has-text('Diego')")
+        elige("hora", "suya")
+        elige("mot", "Se olvidó")
+        guarda()
+        page.click(".cola__l > button:has-text('Andrea')")
+        elige("que", "falta")
+        guarda()
+        page.click(".cola__l > button:has-text('Lucía')")
+        elige("si", "No")
+        elige("mot", "Otro motivo")
+        guarda()
+        espera(rojos() == ["Escribe el motivo."], "acepta «Otro motivo» sin escribirlo")
+        pone("otro", "Esperó a su familia")
+        guarda()
+        page.click(".cola__l > button:has-text('Kevin')")
+        elige("si", "Sí, trabajó")
+        guarda()
+        espera(rojos() == ["Elige una."], "no pregunta si le darán otro día libre")
+        elige("libre", "Sí")
+        guarda()
+        espera(hay(".cola__l") == 0 and "Todo está resuelto" in texto(".cola") and "Ya le avisamos" in texto(".hecho"), "al resolver todo queda algo en la lista")
+        # La marca queda como estaba y se ve quién puso la hora
+        page.click("[data-ver='mes']")
+        page.click("[data-abre='dramos 2027-02-20']")
+        espera("No marcó: se olvidó. Lo puso Patricia el 22 de febrero" in texto("#dlg"), "no se ve que la hora se puso después ni quién la puso")
+        page.click("#dlg [data-cerrar]")
+        espera("dramos 2027-02-20" in foco(), "al cerrar, el cursor no vuelve al día")
+        page.click("[data-abre='lvargas 2027-02-19']")
+        espera("22:45" in texto("#dlg") and "Esperó a su familia" in texto("#dlg"), "se perdió la hora que marcó o el motivo")
+    elif vista == "hoy-tarde":
+        espera(texto().count("Ya se fue") == 3 and texto().count("En la tienda") == 2, "por la tarde no dice quién ya se fue")
+    elif vista == "al-dia":
+        espera("Todo está resuelto" in texto(".cola"), "sin pendientes no lo dice")
+    elif vista == "vendio-sin-marcar":
+        espera(cola()[0].startswith("Lucía\nVendió y no marcó su entrada"), "no avisa que alguien vendió sin marcar")
+        page.click(".cola__l > button >> nth=0")
+        elige("que", "vino")
+        pone("e", "17:00")
+        elige("mot", "Se olvidó")
+        guarda()
+        espera(rojos() == ["Esa hora todavía no llega."], "acepta una hora que todavía no llega")
+        pone("e", "12:58")
+        espera(rojos() == [], "el rojo no se va al corregir")
+        guarda()
+        espera("Entrada de Lucía guardada" in texto(".hecho") and "En la tienda" in texto(".li:has-text('Lucía')"), "no guarda la entrada de hoy")
+    elif vista == "sin-internet":
+        espera("sin internet desde las 15:10" in texto(".as-aviso"), "no avisa que pueden faltar marcas")
+    elif vista == "dia-anterior":
+        page.click("[data-dia='1']")
+        espera("Sábado 20" in texto(".dia-t__c"), "no pasa al día siguiente")
+        page.click("[data-hoy]")
+        espera("Hoy" in texto(".dia-t__c") and hay("[data-dia='1']:disabled") == 1, "no vuelve a hoy o deja ver días que no llegan")
+    elif vista == "no-abre":
+        espera("Nadie trabaja este día" in texto(".dia-t"), "el domingo no dice que nadie trabaja")
+    elif vista == "salida":
+        espera("Su última venta fue a las 17:48" in texto("#dlg"), "no recuerda su última venta")
+        guarda()
+        espera(len(rojos()) == 2, "no marca los dos datos que faltan")
+        elige("hora", "otra")
+        for mala in ("", "25:00", "8:5", "tarde"):
+            pone("s", mala)
+            espera("Escríbela así: 9:05." in rojos(), f"acepta la hora «{mala}»")
+        pone("s", "18:20")
+        elige("mot", "Se olvidó")
+        guarda()
+        # 20 minutos después de su hora: la salida queda puesta, pero falta decir si los trabajó
+        espera(cola()[0].startswith("Diego\nSe quedó 20 minutos más"), "al poner la salida, el tiempo de más se cuenta sin preguntar")
+    elif vista == "salida-mal":
+        espera(rojos() == ["Entró a las 8:57. La salida va después."], "acepta una salida antes de su entrada")
+        pone("s", "18:14")
+        guarda()
+        espera(all("Diego" not in t for t in cola()), "14 minutos después de su hora ya cuentan como tiempo de más")
+    elif vista == "no-marco-falta":
+        espera(rojos() == ["Elige una."] and '"que"' not in foco(), "no marca que falta elegir")
+        elige("que", "permiso")
+        espera(rojos() == ["Elige una."], "no pide si el permiso se paga")
+        elige("pago", "No")
+        guarda()
+        page.click("[data-ver='mes']")
+        page.click("[data-abre='aquispe 2027-02-19']")
+        espera("Permiso, no se le paga" in texto("#dlg"), "no guarda si el permiso se paga")
+    elif vista == "de-mas":
+        espera("Su salida era a las 22:00 y marcó a las 22:45" in texto("#dlg"), "no dice cuánto se quedó")
+    elif vista == "hora-del-equipo":
+        elige("hora", "suya")
+        guarda()
+        page.click("[data-ver='mes']")
+        page.click("[data-abre='mhuaman 2027-02-18']")
+        espera("15:58" in texto("#dlg") and "Marcó 16:07" in texto("#dlg") and "tarde" not in texto("#dlg"), "la hora corregida no reemplaza a la mala o borra la que marcó")
+    elif vista == "todavia-no-llega":
+        espera(hay("#dlg [value='falta']") == 0, "deja poner una falta antes de que termine el día")
+    elif vista == "su-dia-corregido":
+        espera("No marcó: se olvidó. Lo puso Patricia el 4 de febrero" in texto("#dlg"), "no dice quién corrigió ni por qué")
+    elif vista == "corregir":
+        espera(page.locator("#dlg input[data-campo='e']").input_value() == "9:11", "no trae la hora que marcó")
+        guarda()
+        espera(rojos() == ["Elige uno."], "deja corregir sin motivo")
+        pone("e", "9:05")
+        elige("mot", "Falló el equipo")
+        guarda()
+        page.click("[data-ver='mes']")
+        espera("A su hora" in (page.locator("[data-abre='dramos 2027-02-09']").get_attribute("aria-label") or ""), "llegar a las 9:05 cuenta como tarde")
+    elif vista == "mi-dia":
+        espera(hay("#dlg [data-guardar], #dlg [data-corregir]") == 0 and "Tus días los revisa recursos humanos" in texto("#dlg"), "la jefa puede resolver sus propios días")
+    elif vista == "mes":
+        espera(hay("[data-revisar]") == 0 and hay("[data-bajar]") == 0, "deja revisar un mes que no termina, o descargar sin permiso")
+        espera(hay(".ca--por button") == 5 and "18 min" in texto("tbody tr:has-text('Andrea')"), "el mes no cuenta los pendientes o los minutos")
+        # 11 minutos tarde y 9 minutos tarde: los de 5 o menos no se cuentan
+        minutos = [int(n) for n in page.locator("tbody .ca--tarde i").all_inner_texts()]
+        espera(sorted(minutos) == [9, 11, 18] and min(minutos) > 5, "los minutos tarde no coinciden con las marcas")
+    elif vista == "mes-falta":
+        espera(hay("#dlg [data-si]") == 0 and "Falta resolver 5 días" in texto("#dlg") and hay("#dlg .cola__l > button") == 4, "deja dar por revisado con días pendientes")
+        page.click("#dlg .cola__l > button >> nth=0")
+        espera("¿A qué hora se fue Diego?" in texto("#dlg"), "desde la lista no se llega al día")
+    elif vista == "mes-listo":
+        page.click("#dlg [data-si]")
+        espera(hay("[data-revisar]") == 0 and "Lo revisó Patricia el 1 de marzo" in texto(".mes"), "no queda dicho quién revisó el mes")
+        page.click("[data-abre='dramos 2027-02-09']")
+        page.click("#dlg [data-corregir]")
+        elige("mot", "Se olvidó")
+        guarda()
+        espera(hay("[data-revisar]") == 1 and "otra vez por revisar" in texto(".hecho"), "corregir un mes revisado no pide revisarlo otra vez")
+    elif vista == "mes-pagado-corregir":
+        elige("mot", "Falló el equipo")
+        guarda()
+        espera(hay("[data-revisar]") == 0 and "Lo revisó Patricia" in texto(".mes"), "corregir un mes pagado lo vuelve a abrir")
+    elif vista == "recursos-humanos":
+        espera(any(t.startswith("Patricia") for t in cola()) and any("Miraflores" in t for t in cola()), "recursos humanos no ve los días de la jefa o de otras tiendas")
+        page.click(".cola__l > button:has-text('Patricia')")
+        espera(hay("#dlg [data-guardar]") == 1, "recursos humanos no puede resolver el día de la jefa")
+        page.keyboard.press("Escape")
+        page.select_option("#tie", "MIR")
+        espera(hay(".li") == 3 and len(cola()) == 1, "el filtro por tienda no filtra")
+    elif vista == "solo-mirar":
+        espera(hay(".cola") == 0, "quien solo mira ve lo que otros deben resolver")
+        page.click(".li:has-text('Marco')")
+        espera(hay("#dlg [data-guardar], #dlg [data-corregir]") == 0, "quien solo mira puede corregir")
+    elif vista == "error":
+        page.click("[data-reintentar]")
+        espera(hay(".li") == 6, "volver a intentar no carga el día")
+    ir(vista)
+
+
 def verificar_tiendas(page, fallas):
     """RF-INV-01: tiendas y sus almacenes; tienda nueva en una pantalla, nada se borra (RN-27), permisos (RN-23) y campos en rojo (RNF-29)."""
     if "web-tiendas.html" not in page.url:
@@ -4357,6 +4566,7 @@ def main() -> int:
             verificar_app_reportes(page, fallas)
             verificar_auditoria(page, fallas)
             verificar_tiendas(page, fallas)
+            verificar_asistencia(page, fallas)
             verificar_comision(page, fallas)
             verificar_campanas(page, fallas)
             verificar_stock(page, fallas)

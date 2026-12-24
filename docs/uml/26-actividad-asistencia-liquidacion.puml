@@ -13,6 +13,8 @@ repeat while (¿Quedan días por resolver?) is (sí)
 note right
   RR. HH. revisa a quien no tiene
   supervisor; el Gerente, a RR. HH.
+  Corregir después un día obliga a
+  revisar el mes otra vez.
 end note
 |Responsable de personal|
 :Abre la liquidación del mes;

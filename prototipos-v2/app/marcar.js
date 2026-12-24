@@ -1,8 +1,7 @@
 // Marcar la asistencia en el dispositivo maestro (RF-ASI-02 y 03). Lo usan pos-marcar.html (tablet) y app-marcar.html (celular).
-// Usa admin.js, base.js, pos-dibujos.js y personal-datos.js. Datos inventados: lunes 22/02/2027, tienda Centro. Las horas van en minutos desde las 0:00.
+// Usa admin.js, base.js, pos-dibujos.js, reloj.js y personal-datos.js. Datos inventados: lunes 22/02/2027, tienda Centro. Las horas van en minutos desde las 0:00.
 (() => {
-  const h = (t) => { const [a, b] = t.split(':').map(Number); return a * 60 + b; };
-  const hora = (m) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+  const { h, hora, dura, punto } = RELOJ;
   const TOLERA = 5, REPETIDA = 2, MAS = 15;               // minutos: tolerancia, marca repetida y tiempo de más (diseno.md §4.3 y §5)
   const ANTES = 60;                                       // si falta más de una hora para su salida, se pregunta antes de marcarla
   // Horario de hoy: entra, sale y refrigerio. donde = no le toca aquí
@@ -55,7 +54,6 @@
     else if (!seguro && !x.donde && h(x.va[1]) - E.son > ANTES) E.paso = 'pregunta';
     else { ya[1] = E.son; E.que = 'salida'; }
   }
-  const dura = (m) => { const a = Math.floor(m / 60), b = m % 60; return [a && plural(a, 'hora', 'horas'), b && plural(b, 'minuto', 'minutos')].filter(Boolean).join(' y ').replace(/ /g, '\u00a0').replace('\u00a0y', ' y'); };
   function frase(x) {                                      // una sola frase: lo más útil para esa persona
     const [e, s] = E.ya[x.u], r = revisa(x.u);
     if (E.que === 'repetida') return 'No hace falta marcar otra vez.';
@@ -72,8 +70,6 @@
   }
 
   // ---------- El reloj ----------
-  const punto = (m, r) => { const a = (m % 720) / 720 * 2 * Math.PI; return [(Math.sin(a) * r).toFixed(1), (-Math.cos(a) * r).toFixed(1)]; };
-  const arco = (clase, de, a) => `<circle class="${clase}" r="168" pathLength="720" stroke-dasharray="${a - de} ${720 - (a - de)}" transform="rotate(${(de % 720) / 2 - 90})"/>`;
   const marcas = (r1, r2) => Array.from({ length: 12 }, (_, i) => { const [a, b] = punto(i * 60, r1), [c, d] = punto(i * 60, r2); return `<path d="M${a} ${b}L${c} ${d}"/>`; }).join('');
   function relojPared() {
     const aguja = (m, largo, ancho) => { const [x, y] = punto(m, largo); return `<path d="M0 0L${x} ${y}" stroke-width="${ancho}"/>`; };
@@ -83,10 +79,8 @@
   }
   // El mismo reloj, de una persona: su horario alrededor de su cara y, encima, desde que entró
   function relojDe(x) {
-    const [e, s] = E.ya[x.u] || [], hasta = s ?? (E.paso === 'pregunta' ? E.son : 0), v = x.va && !(x.donde) ? x.va.map(h) : null;
-    const letra = (m) => { const [a, b] = punto(m, 214); return `<text x="${a}" y="${b}">${hora(m)}</text>`; }, bolita = (m) => { const [a, b] = punto(m, 168); return `<circle class="yo__p" cx="${a}" cy="${b}" r="15"/>`; };
-    const dice = v ? `Tu horario es de ${x.va[0]} a ${x.va[1]}. ` : '';
-    return `<div class="yo" role="img" aria-label="${dice}Entraste a las ${hora(e)}${s ? ` y saliste a las ${hora(s)}` : ''}."><svg viewBox="-246 -236 492 472"><circle class="yo__f" r="168"/>${v ? arco('yo__h', v[0], v[1]) : ''}${hasta > e ? arco('yo__t', e, hasta) : ''}${bolita(e)}${s ? bolita(s) : ''}${v ? letra(v[0]) + letra(v[1]) : ''}</svg><span class="yo__c">${retrato(x.n)}</span></div>`;
+    const [e, s] = E.ya[x.u] || [];
+    return RELOJ.persona(x.n, x.va && !x.donde ? x.va.map(h) : null, e, s, s ?? (E.paso === 'pregunta' ? E.son : 0));
   }
 
   // ---------- Piezas ----------
