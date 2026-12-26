@@ -15,7 +15,9 @@
   Componentes para la librería ui (research R13): barra de filtros, insignia de estado, selector múltiple
   (chips), campo de solo lectura con copiar (ui-copy-field), diálogo con motivo y botón con permiso.
   Formas suaves (base.css, docs/04), aprobadas el 2026-12-08. La lista es una línea de tiempo: lo que ya pasó va pintado y lo que falta, en blanco.
-  Los leads por campaña no salen aquí: llegan con el panel de marketing (RF-MKT-15, Sprint 10).
+  Los leads por campaña no salen aquí: están en Resultados (web-panel-marketing.html, RF-MKT-15, Sprint 10).
+  Los mensajes y anuncios a grupos (CU-24) van juntos en una sola fila, «Envíos a grupos», como en Resultados: cada raya es un mensaje enviado y la barra, los anuncios.
+  Se crean en Contactos, y al tocarlos se ven en Resultados. No tienen estado, así que solo salen en «Todas».
 -->
 <script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
 </head>
@@ -306,6 +308,9 @@ const CAMPANAS = [
   { codigo: 'VERANO27', ico: ICONOS.sol, q: '--placa-cobre', nombre: 'Liquidación de verano', estado: 'ACTIVA', inicio: '2027-01-15', fin: '2027-03-15', canales: ['WHATSAPP', 'MESSENGER', 'INSTAGRAM'], sucursales: ['CEN', 'MIR', 'SIS'] },
 ];
 
+// Envíos a grupos: los mismos de contactos-datos.js (USOS). Mensajes = día en que se enviaron; anuncios = desde cuándo están activos
+const ENVIOS = { nombre: 'Envíos a grupos', mensajes: ['2027-02-05', '2027-02-11', '2027-02-18', '2027-02-27', '2027-03-02', '2027-03-04'], anuncios: '2027-02-24', canales: ['WHATSAPP', 'INSTAGRAM', 'TIKTOK'] };
+
 // ---------- Permisos (ADR-014) y transiciones (data-model.md) ----------
 const PERFILES = {
   marketing: { nombre: 'Carla Mendoza', perfil: 'Responsable de marketing', sede: 'Todas las sucursales',
@@ -371,7 +376,7 @@ const soles = (n) => `S/ ${n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')}`;
 const dias = (n) => `${n} ${n === 1 ? 'día' : 'días'}`;
 
 // ---------- Permisos y perfil en la interfaz ----------
-const MODULOS = [['inicio', 'Inicio'], ...(PERFIL === 'supervisor' ? [['inventario', 'Inventario'], ['vender', 'Ventas y caja'], ['garantias', 'Garantías', 'web-garantias.html'], ['servicio', 'Servicio técnico', 'web-servicio.html']] : []), ['campanas', 'Campañas', '?vista=lista'], ['reportes', 'Reportes']];
+const MODULOS = [['inicio', 'Inicio'], ...(PERFIL === 'supervisor' ? [['inventario', 'Inventario'], ['vender', 'Ventas y caja'], ['garantias', 'Garantías', 'web-garantias.html'], ['servicio', 'Servicio técnico', 'web-servicio.html']] : []), ['campanas', 'Campañas', '?vista=lista'], ['leads', 'Leads', `web-leads.html${PERFIL === 'supervisor' ? '?yo=atorres' : ''}`], ['clientes', 'Contactos', 'web-contactos-segmentos.html'], ['meta', 'Resultados', 'web-panel-marketing.html'], ...(PERFIL === 'supervisor' ? [['reportes', 'Reportes', 'web-reportes.html']] : [])];
 screen.insertAdjacentHTML('afterbegin', rielWeb('campanas', MODULOS, `${yo.nombre}, ${yo.perfil}`));
 $$('[data-ico]').forEach((el) => { el.insertAdjacentHTML('afterbegin', linea(ICONOS[el.dataset.ico])); if (el.tagName === 'SPAN' && !el.className) el.style.display = 'contents'; });
 $$('[data-perm]').forEach((el) => { el.hidden = !yo.permisos.includes(el.dataset.perm); });
@@ -414,6 +419,18 @@ function fila(c, i, xs) {
     <div><b>${abre ? `<a href="?vista=detalle">${esc(c.nombre)}</a>` : esc(c.nombre)}</b><span class="crono__cod"><small>${c.codigo}</small><span class="sellos">${c.canales.map((k) => sello(k)).join('')}</span></span><small title="${tiendas.join(', ')}">${tiendas.length > 2 ? `${tiendas.length} tiendas` : tiendas.join(', ')}</small></div>${botones ? `<details class="mas${i > 3 && i >= xs.length - 2 ? ' mas--sube' : ''}"><summary class="bola bola--lisa" aria-label="Acciones de ${esc(c.nombre)}">${linea(ICONOS.opciones)}</summary><div class="flota">${botones}</div></details>` : ''}</div>
     <div class="crono__b">${barra(c)}</div></div>`;
 }
+// Todos los envíos en una fila: una raya por mensaje y una barra para los anuncios, que siguen activos
+function filaEnvios() {
+  const x = (f) => pos(f).toFixed(2), n = ENVIOS.mensajes.length;
+  return `<div class="crono__f crono__f--env" data-envios><div class="crono__q"><span class="crono__i" style="--q:var(--placa-verde)">${linea(ICONOS.enviar)}</span>
+    <div><b><a href="web-panel-marketing.html?vista=envios">${ENVIOS.nombre}</a></b><span class="crono__cod"><span class="sellos">${ENVIOS.canales.map((k) => sello(k)).join('')}</span></span><small>Todas las tiendas</small></div></div>
+    <div class="crono__b">${ENVIOS.mensajes.map((f) => `<i class="env" style="left:${x(f)}%"></i>`).join('')}<i class="env--an" style="left:${x(ENVIOS.anuncios)}%;width:${(pos(diaSig(HOY)) - pos(ENVIOS.anuncios)).toFixed(2)}%"></i>
+      <div class="fuera" style="left:calc(${x(diaSig(HOY))}% + 12px)"><b>${n} mensajes enviados</b><small>Y anuncios activos desde el 24 de febrero</small></div></div></div>`;
+}
+const conEnvios = () => {
+  const can = $('#f-canal').value, q = norm($('#f-q').value.trim()), desde = isoDe($('#f-desde').value), hasta = isoDe($('#f-hasta').value);
+  return !estadoF() && (!can || ENVIOS.canales.includes(can)) && (!q || norm(ENVIOS.nombre).includes(q)) && (!desde || HOY >= desde) && (!hasta || ENVIOS.mensajes[0] <= hasta);
+};
 const estadoF = () => ($('#f-estado input:checked') || { value: '' }).value;
 
 function filtrar() {
@@ -424,12 +441,12 @@ function filtrar() {
     && (!desde || c.fin >= desde) && (!hasta || c.inicio <= hasta));
 }
 function pintarLista() {
-  const filas = filtrar();
-  $('#filas').innerHTML = filas.map(fila).join('');
-  $('#tabla').hidden = !filas.length;
-  $('#sin-resultados').hidden = filas.length > 0;
+  const filas = filtrar(), env = conEnvios(), hay = env || filas.length > 0;
+  $('#filas').innerHTML = (env ? filaEnvios() : '') + filas.map(fila).join('');
+  $('#tabla').hidden = !hay;
+  $('#sin-resultados').hidden = hay;
   $('#filtro').classList.toggle('filtro--con', ['#f-canal', '#f-suc', '#f-desde', '#f-hasta'].some((s) => $(s).value));
-  $('#vivo').textContent = `${filas.length} de ${visibles.length} campañas`;
+  $('#vivo').textContent = `${filas.length} de ${visibles.length} campañas${env ? ', y los envíos a grupos' : ''}`;
 }
 function iniciarLista() {
   $('#fondo').innerHTML = EJE.meses.map(([m, t], i) => `<span class="crono__mes" style="left:${pos(m).toFixed(2)}%;width:${(pos((EJE.meses[i + 1] || [EJE.hasta])[0]) - pos(m)).toFixed(2)}%${m.slice(0, 7) === HOY.slice(0, 7) ? `;padding-left:${Math.round((pos(HOY) - pos(m)) * ANCHO / 100) + 38}px` : ''}">${t}</span>`).join('')

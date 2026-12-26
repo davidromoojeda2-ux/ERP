@@ -56,8 +56,8 @@ const enlace = (l) => `?vista=lead&lead=${l.id}&yo=${YO.u}`;
 const lista0 = `?vista=lista&yo=${YO.u}`;
 const CARGO = { cmendoza: 'Responsable de marketing', atorres: 'Supervisora', dramos: 'Vendedor', lvargas: 'Cajera y vendedora' }[YO.u];
 $('#riel').innerHTML = riel(YO, CARGO, 'marketing');
-// Marketing son dos pantallas: campañas y leads. Quien atiende ve solo sus leads
-$('#riel .on').outerHTML = `${SOLO_MIOS ? '' : piezaRiel('campanas', 'Campañas', 'web-campanas.html')}${piezaRiel('leads', 'Leads', lista0, true)}`;
+// Marketing son cuatro pantallas: campañas, leads, contactos y resultados. Quien atiende ve solo sus leads
+$('#riel .on').outerHTML = `${SOLO_MIOS ? '' : piezaRiel('campanas', 'Campañas', 'web-campanas.html')}${piezaRiel('leads', 'Leads', lista0, true)}${SOLO_MIOS ? '' : piezaRiel('clientes', 'Contactos', 'web-contactos-segmentos.html') + piezaRiel('meta', 'Resultados', 'web-panel-marketing.html')}`;
 $$('[data-ico]').forEach((el) => { const s = linea(ICONOS[el.dataset.ico]); if (el.matches('.bola')) el.innerHTML = s; else el.outerHTML = s; });
 
 // ---------- Piezas ----------
