@@ -48,7 +48,7 @@
   let MES = cfg.mes || '2027-07', TIE = cfg.t || (MIAS.length > 1 ? '' : MIAS[0]), SEL = cfg.sel || '', F = cfg.f || '', PAG = cfg.pag || 0, VENTA = null, HECHO = '', E = null, ENROJO = false;
   const cara = (n) => `<span class="cara">${CARAS[n] ? retrato(n) : linea(ICONOS.persona)}</span>`;
   const cerrado = () => MES < '2027-07', mes = () => NOMBRE_MES[MES];
-  const pestanas = (yo) => TODO ? `<nav class="segmentos" aria-label="Personal"><a href="web-personal.html">Colaboradores</a>${[['', 'Comisiones'], ['1', 'Reglas']].map(([k, n]) => `<button type="button" data-pes="${k}"${!!k === !!yo ? ' aria-current="page"' : ''}>${n}</button>`).join('')}<a href="web-sueldos.html">Sueldos</a></nav>` : '';
+  const pestanas = (yo) => TODO ? `<nav class="segmentos" aria-label="Personal"><a href="web-personal.html">Colaboradores</a>${[['', 'Comisiones'], ['1', 'Reglas']].map(([k, n]) => `<button type="button" data-pes="${k}"${!!k === !!yo ? ' aria-current="page"' : ''}>${n}</button>`).join('')}<a href="web-sueldos.html">Sueldos</a><a href="web-adelantos.html">Adelantos</a></nav>` : '';
   const elige = (id, dice, xs, v) => `<span class="sel"><select id="${id}" data-campo="${id}" aria-label="${dice}" aria-describedby="falta-${id}">${xs.map(([k, n]) => `<option value="${k}"${String(k) === String(v) ? ' selected' : ''}>${n}</option>`).join('')}</select></span>`;
 
   // ---------- La carrera hacia la meta ----------

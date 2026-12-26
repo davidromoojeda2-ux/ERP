@@ -50,6 +50,10 @@
     'administrador': { yo: 'eparedes', titulo: 'Administrador, solo mira' },
     'a-mano': { mano: true, sel: 'rdiaz', titulo: 'Hasta setiembre, todo a mano' },
     'a-mano-descontar': { mano: true, sel: 'phuaman', dlg: 'ajuste', signo: 'Descontar', pon: { 'a-monto': '200' }, mot: 'Adelanto', titulo: 'Hasta setiembre, descontar a mano' },
+    'quincena': { mes: '2027-08', quincena: true, titulo: 'Quincena por pagar' },
+    'quincena-sin-alguien': { mes: '2027-08', quincena: true, sinQ: 'dramos', titulo: 'Alguien no la recibe' },
+    'quincena-pagada': { mes: '2027-08', quincena: true, pagaQ: true, titulo: 'Quincena pagada' },
+    'con-quincena': { sel: 'phuaman', quincena: true, titulo: 'Fin de mes con quincena' },
     'error': { error: true, titulo: 'No cargó' },
   };
   const cfg = abrirVista(VISTAS, 'julio'), YO = USUARIOS.find((x) => x.u === (cfg.yo || 'rmedina')), PUEDE = (a) => permsDe(YO).has(`personal.${a}`);
@@ -61,6 +65,9 @@
   const EST = { '2027-06': 'cerrado', '2027-07': cfg.est || 'abierto' };
   // Hasta que empiece el descuento automático (cierre de octubre), estos motivos se anotan a mano; después se retiran para no descontar dos veces
   if (cfg.mano) { ASISTENCIA['2027-07'] = {}; CUOTAS['2027-07'] = {}; AJUSTES['2027-07'].rdiaz = [[8000, 'Horas extra']]; }
+  // La quincena es opcional: se enciende en Reglas y cada persona puede preferir todo a fin de mes
+  if (cfg.quincena) { REGLAS_ASI[0].quincena = 40; QUINCENAS['2027-07'] = Object.fromEntries(PAGOS.map((q) => [q.id, quincenaDe(q, '2027-07')])); }
+  if (cfg.sinQ) SIN_QUINCENA.add(cfg.sinQ);
   if (cfg.sinMonto) ASISTENCIA['2027-07'].mhuaman = { extra: [[16, 120, '20:00']] };
   if (cfg.perdona) PERDONES['2027-07'].phuaman = { tarde: { min: 20, mot: 'Fue por la tienda', quien: 'Rosa Medina', f: '2027-08-02' } };
   // Tiendas que no dieron su mes por revisado: con una sola no se envía (diseno.md §5.4)
@@ -105,7 +112,7 @@
   }
   const distinto = (q) => q.dias < q.total ? `Trabajó ${q.dias} días` : asiste(q) ? asiste(q) : q.cuota ? 'Cuota de su adelanto' : q.aj.length ? q.aj[0][1] : q.faltan.length ? est() === 'cerrado' ? `Una venta pasó a ${sigue()}` : `${plural(q.faltan.length, 'venta', 'ventas')} sin internet` : '';
   const GRUPOS = [['Algo distinto este mes', (q) => !!distinto(q)], ['Los demás', (q) => !distinto(q)]], grupoDe = (q) => distinto(q) ? 0 : 1;
-  const fila = (q, tope) => { const d = distinto(q), f = Math.max(0, Math.min(q.fijo, q.pago)), v = Math.max(0, q.pago - f), pct = (x) => (x / tope * 100).toFixed(2); return `<div class="table__row fila${q.id === SEL ? ' table__row--sel' : ''}" data-g="${q.id}" data-pago="${q.pago}" role="button" tabindex="0" aria-pressed="${q.id === SEL}" aria-label="${q.n}, ${S(q.pago)}${d ? `. ${d}` : ''}">
+  const fila = (q, tope) => { const d = distinto(q), f = Math.max(0, Math.min(q.fijo - q.quincena, q.pago)), v = Math.max(0, q.pago - f), pct = (x) => (x / tope * 100).toFixed(2); return `<div class="table__row fila${q.id === SEL ? ' table__row--sel' : ''}" data-g="${q.id}" data-pago="${q.pago}" role="button" tabindex="0" aria-pressed="${q.id === SEL}" aria-label="${q.n}, ${S(q.pago)}${d ? `. ${d}` : ''}">
       ${cara(q.n)}<div><div class="cell-main">${q.n}</div><div class="cell-sub">${d || `${q.cargo}, ${SUCURSALES[q.t]}`}</div></div>
       <span class="su-barra" title="Sueldo fijo ${S(q.fijo)}, comisiones y otros ${S(q.mas)}, descuentos ${S(q.menos)}">${f ? `<i class="su-fijo" style="width:${pct(f)}%"></i>` : ''}${v ? `<i class="su-com" style="width:${pct(v)}%"></i>` : ''}${q.menos ? `<i class="su-men" style="width:${pct(-q.menos)}%"></i>` : ''}</span><b class="num su-monto">${S(q.pago)}</b></div>`; };
 
@@ -145,21 +152,29 @@
         ${q.premio ? li('su-l--com', 'Premio por llegar a su meta', `${q.c.sube} % más`, q.premio) : ''}${q.dev ? li('su-l--dev', 'Devoluciones', plural(q.c.xs.filter((v) => v.est === 'dev').length, 'venta devuelta', 'ventas devueltas'), q.dev, 'dev') : ''}
         ${q.asi.map((x) => x.k === 'antes' ? li('su-l--aj', x.n, `Faltó pagarlas en ${NOMBRE_MES[x.de]}`, x.queda) : li(x.queda < 0 || x.p ? 'su-l--dev' : 'su-l--aj', x.n, { tarde: `${x.min} minutos${x.p && x.p.min ? `, se perdonaron ${x.p.min}` : x.p ? ', con perdón' : ''}`, faltas: x.p ? 'Con perdón' : `${plural(x.dias.length, 'día', 'días')} y parte de su descanso`, extra: horas(x.horas), feriado: plural(x.dias.length, 'día', 'días') }[x.k], x.sinMonto ? null : x.queda, x.k)).join('')}
         ${q.aj.map(([m, mot], i) => `<li class="su-l--aj${m < 0 ? ' su-l--dev' : ''}"><span>${esc(mot)}<small>${m < 0 ? 'Se descuenta' : 'Se suma'}</small></span><b>${S(m)}</b>${edita() ? `<button class="bola bola--lisa su-quita" type="button" data-quita="${i}" aria-label="Quitar ${esc(mot)}">${linea(ICONOS.cerrar)}</button>` : ''}</li>`).join('')}
-        ${q.cu ? li('su-l--dev', 'Adelanto de sueldo', q.cuota < q.cu.monto ? `${S(q.cu.monto - q.cuota)} pasan a ${sigue()}` : `Cuota ${q.cu.n} de ${q.cu.de}${q.cu.n < q.cu.de ? `, quedan ${S(q.cu.total - q.cu.monto * q.cu.n)}` : ', la última'}`, -q.cuota) : ''}</ul>
+        ${q.quincena ? li('su-l--dev', 'Quincena', `Ya se le pagó el ${DIA_QUINCENA} de ${mes()}`, -q.quincena) : ''}${q.cu ? li('su-l--dev', 'Adelanto de sueldo', q.cuota < q.cu.monto ? `${S(q.cu.monto - q.cuota)} pasan a ${sigue()}` : `Cuota ${q.cu.n} de ${q.cu.de}${q.cu.n < q.cu.de ? `, quedan ${S(q.cu.total - q.cu.monto * q.cu.n)}` : ', la última'}`, -q.cuota) : ''}</ul>
       ${q.faltan.length && est() !== 'cerrado' ? `<p class="nota" role="note">Falta que llegue 1 venta sin internet. Si no llega, sus ${S(espera)} se pagan en ${sigue()}.</p>` : ''}
       ${edita() ? '<div class="side__acts"><button class="btn btn--sec btn--block" type="button" data-ajuste>Sumar o descontar</button></div>' : ''}`;
+  }
+
+  // ---------- La quincena del mes que empieza: cuánto recibe cada quien y quién no la quiere ----------
+  const TAMQ = 9; let PAGQ = 0;
+  function quincena() {
+    const xs = PAGOS.filter((q) => q.fijo && (!TIE || q.t === TIE)), pagada = QUINCENAS[MES], monto = (q) => pagada ? pagada[q.id] || 0 : quincenaDe(q, MES), { filas, pie } = pagina(xs, PAGQ, TAMQ), van = xs.filter(monto).length;
+    return `<div class="body"><section class="table su-lista su-quin" aria-label="Quincena de ${mes()}"><div class="su-cab"><div class="su-suma"><span>${pagada ? 'Quincena pagada' : 'Quincena por pagar'}, ${DIA_QUINCENA} de ${mes()}</span><b>${S(xs.reduce((s, q) => s + monto(q), 0))}</b></div><p>${reglaAsi(MES).quincena} % del sueldo fijo de ${plural(van, 'persona', 'personas')}. Lo demás se paga a fin de mes.</p></div>${HECHO ? `<p class="hecho" role="status">${linea(ICONOS.listo)}<span>${HECHO}</span>${VOLVER ? '<button class="btn btn--sec" type="button" data-deshacer>Deshacer</button>' : ''}</p>` : ''}
+      ${filas.map((q) => `<div class="table__row">${cara(q.n)}<div><div class="cell-main">${q.n}</div><div class="cell-sub">${q.cargo}, ${SUCURSALES[q.t]}</div></div><span class="su-q-dice">${monto(q) ? '' : 'Todo a fin de mes'}</span><b class="num su-monto">${S(monto(q))}</b>${!pagada && PUEDE('preparar') ? `<input class="tog" type="checkbox" role="switch" data-q="${q.id}" aria-label="${q.n} recibe quincena"${SIN_QUINCENA.has(q.id) ? '' : ' checked'}>` : '<span></span>'}</div>`).join('')}${pie ? `<div class="foot"><span>${PAGQ * TAMQ + 1} a ${Math.min(xs.length, (PAGQ + 1) * TAMQ)} de ${xs.length} personas</span>${pie.replace(/data-pag/g, 'data-pagq')}</div>` : ''}</section></div>`;
   }
 
   function pintar(enfocar) {
     const futuro = MES > '2027-07', todos = futuro ? [] : pagosDe(MES), xs = todos.filter((q) => !TIE || q.t === TIE).sort((a, b) => grupoDe(a) - grupoDe(b) || b.asi.some((x) => x.sinMonto) - a.asi.some((x) => x.sinMonto) || (grupoDe(a) ? 0 : a.menos - b.menos) || b.pago - a.pago);
     if (!xs.some((q) => q.id === SEL)) { SEL = xs.length ? xs[0].id : ''; VER = ''; VENTA = null; }
     const tope = Math.max(...todos.map((q) => q.pago - q.menos), 1), av = futuro ? '' : aviso1(todos), tam = av ? 8 : 9; if (PAG < 0) PAG = Math.max(0, Math.floor(xs.findIndex((q) => q.id === SEL) / tam));
-    const { filas, pie } = pagina(xs, PAG, tam), fijo = xs.reduce((s, q) => s + q.fijo, 0), mas = xs.reduce((s, q) => s + q.mas, 0), menos = xs.reduce((s, q) => s + q.menos, 0);
-    $('#main').innerHTML = `<header class="head"><h1>Sueldos</h1><nav class="segmentos" aria-label="Personal"><a href="web-personal.html">Colaboradores</a><a href="web-comisiones.html">Comisiones</a><a href="web-comisiones.html?vista=reglas">Reglas</a><a href="web-sueldos.html" aria-current="page">Sueldos</a></nav>
-      <div class="head__acts">${elige('mes', 'Mes', Object.entries(NOMBRE_MES).map(([k, n]) => [k, `${n[0].toUpperCase()}${n.slice(1)}`]), MES)}${elige('tie', 'Tienda', [['', 'Todas las tiendas'], ...Object.entries(SUCURSALES)], TIE)}${futuro || cfg.error ? '' : boton(sumaPago(todos))}</div></header>
+    const { filas, pie } = pagina(xs, PAG, tam), fijo = xs.reduce((s, q) => s + q.fijo - q.quincena, 0), mas = xs.reduce((s, q) => s + q.mas, 0), menos = xs.reduce((s, q) => s + q.menos, 0);
+    $('#main').innerHTML = `<header class="head"><h1>Sueldos</h1><nav class="segmentos" aria-label="Personal"><a href="web-personal.html">Colaboradores</a><a href="web-comisiones.html">Comisiones</a><a href="web-comisiones.html?vista=reglas">Reglas</a><a href="web-sueldos.html" aria-current="page">Sueldos</a><a href="web-adelantos.html">Adelantos</a></nav>
+      <div class="head__acts">${elige('mes', 'Mes', Object.entries(NOMBRE_MES).map(([k, n]) => [k, `${n[0].toUpperCase()}${n.slice(1)}`]), MES)}${elige('tie', 'Tienda', [['', 'Todas las tiendas'], ...Object.entries(SUCURSALES)], TIE)}${cfg.error ? '' : !futuro ? boton(sumaPago(todos)) : reglaAsi(MES).quincena && !QUINCENAS[MES] && PUEDE('preparar') ? '<button class="btn btn--pri" type="button" data-pagarq>Ya se pagó</button>' : ''}</div></header>
       ${cfg.error ? `<section class="panel">${vacio('sinRed', 'No pudimos cargar los sueldos', 'Revisa la conexión y vuelve a intentar.', '<button class="btn btn--pri" type="button" data-reintentar>Volver a intentar</button>')}</section>`
-        : futuro ? `<section class="panel">${vacio('fecha', 'Agosto recién empieza', 'Los sueldos se calculan solos y podrás revisarlos el 31 de agosto.', '<button class="btn btn--pri" type="button" data-julio>Ver julio</button>')}</section>`
-          : `<div class="body"><div class="izq"><section class="table su-lista" aria-label="Sueldos de ${mes()}"><div class="su-cab"><div class="su-suma"><span>${est() === 'cerrado' ? `Sueldos de ${mes()}` : `Por pagar de ${mes()}`}</span><b>${S(sumaPago(xs))}</b><dl><div><dt><i class="su-fijo"></i>Sueldo fijo</dt><dd>${enteros(fijo / 100)}</dd></div><div><dt><i class="su-com"></i>Comisiones y otros</dt><dd>${enteros(mas / 100)}</dd></div>${menos ? `<div><dt><i class="su-men"></i>Descuentos</dt><dd>${enteros(-menos / 100)}</dd></div>` : ''}</dl></div>${pasos()}</div>${av}
+        : futuro && reglaAsi(MES).quincena ? quincena() : futuro ? `<section class="panel">${vacio('fecha', 'Agosto recién empieza', 'Los sueldos se calculan solos y podrás revisarlos el 31 de agosto.', '<button class="btn btn--pri" type="button" data-julio>Ver julio</button>')}</section>`
+          : `<div class="body"><div class="izq"><section class="table su-lista" aria-label="Sueldos de ${mes()}"><div class="su-cab"><div class="su-suma"><span>${est() === 'cerrado' ? `Sueldos de ${mes()}` : `Por pagar de ${mes()}${QUINCENAS[MES] ? ', sin la quincena' : ''}`}</span><b>${S(sumaPago(xs))}</b><dl><div><dt><i class="su-fijo"></i>Sueldo fijo</dt><dd>${enteros(fijo / 100)}</dd></div><div><dt><i class="su-com"></i>Comisiones y otros</dt><dd>${enteros(mas / 100)}</dd></div>${menos ? `<div><dt><i class="su-men"></i>Descuentos</dt><dd>${enteros(-menos / 100)}</dd></div>` : ''}</dl></div>${pasos()}</div>${av}
             ${filas.map((q, i) => `${i && grupoDe(filas[i - 1]) === grupoDe(q) || !xs.some((x) => distinto(x)) ? '' : `<h2 class="su-grupo">${GRUPOS[grupoDe(q)][0]}</h2>`}${fila(q, tope)}`).join('')}${pie ? `<div class="foot"><span>${PAG * tam + 1} a ${Math.min(xs.length, (PAG + 1) * tam)} de ${xs.length} personas</span>${pie}</div>` : ''}</section></div>
             <aside class="side su-ficha" aria-label="Su pago">${ficha(xs.find((q) => q.id === SEL))}</aside></div>`}`;
     if (enfocar && $(enfocar)) $(enfocar).focus();
@@ -237,6 +252,8 @@
     if (!b || b.closest('#dlg')) return;
     const d = b.dataset, vuelve = VOLVER; HECHO = ''; VOLVER = null;
     if ('pag' in d) { PAG += Number(d.pag); const n = Number(d.pag); pintar(); const x = $(`[data-pag="${n}"]:not(:disabled)`) || $('[data-pag]:not(:disabled)'); if (x) x.focus(); } else if ('pagv' in d) { PAGV += Number(d.pagv); pintar(); const x = $(`[data-pagv="${d.pagv}"]:not(:disabled)`) || $('[data-pagv]:not(:disabled)'); if (x) x.focus(); }
+    else if ('pagq' in d) { PAGQ += Number(d.pagq); pintar(); const x = $(`[data-pagq="${d.pagq}"]:not(:disabled)`) || $('[data-pagq]:not(:disabled)'); if (x) x.focus(); }
+    else if ('pagarq' in d) { const m = MES; QUINCENAS[m] = Object.fromEntries(PAGOS.map((q) => [q.id, quincenaDe(q, m)])); HECHO = 'Quincena anotada. Se resta sola a fin de mes.'; VOLVER = () => { delete QUINCENAS[m]; HECHO = ''; }; pintar('[data-deshacer]'); }
     else if ('ver' in d) { VER = d.ver; PAGV = 0; VENTA = null; pintar('[data-salir]'); } else if ('v' in d) { VENTA = VENTAS[Number(d.v)]; pintar('[data-salir]'); } else if ('salir' in d) { if (VENTA) { const v = VENTA.id; VENTA = null; pintar(`[data-v="${v}"]`); } else { const k = VER; VER = ''; pintar(`[data-ver="${k}"]`); } }
     else if ('deshacer' in d) { vuelve(); PAG = -1; pintar(`[data-g="${SEL}"]`); } else if ('quita' in d) { const xs = AJUSTES[MES][SEL], i = Number(d.quita), [a] = xs.splice(i, 1); HECHO = `Se quitó «${esc(a[1])}».`; VOLVER = () => { xs.splice(i, 0, a); HECHO = ''; }; PAG = -1; pintar('[data-deshacer]'); }
     else if ('perdonar' in d) { cfg.cuanto = ''; abrirDlg('perdonar', '[data-perdonar]'); } else if ('monto' in d) abrirDlg('monto', '[data-monto]');
@@ -248,9 +265,10 @@
     if (e.key === 'Escape' && !$('#dlg').hidden) cerrarDlg();
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-g]')) { e.preventDefault(); e.target.click(); }
   });
-  document.addEventListener('change', (e) => { const t = e.target; if (t.id !== 'mes' && t.id !== 'tie') return; HECHO = ''; VOLVER = null; PAG = -1; VER = ''; VENTA = null; if (t.id === 'mes') MES = t.value; else TIE = t.value; pintar(`#${t.id}`); });
+  document.addEventListener('change', (e) => { const t = e.target; if (t.dataset.q) { if (t.checked) SIN_QUINCENA.delete(t.dataset.q); else SIN_QUINCENA.add(t.dataset.q); pintar(`[data-q="${t.dataset.q}"]`); return; } if (t.id !== 'mes' && t.id !== 'tie') return; HECHO = ''; VOLVER = null; PAG = -1; PAGQ = 0; VER = ''; VENTA = null; if (t.id === 'mes') MES = t.value; else TIE = t.value; pintar(`#${t.id}`); });
 
   pintar();
+  if (cfg.pagaQ) $('[data-pagarq]').click();
   if (cfg.aprueba) $('[data-aprobar]').click();
   if (cfg.dlg) abrirDlg(cfg.dlg, `[data-${{ cerrar: 'cerrar-mes', pendiente: 'enviar' }[cfg.dlg] || cfg.dlg}]`);
   const toca = (n, v) => { const o = $(`#dlg [name="${n}"][value="${v}"]`); o.checked = true; o.dispatchEvent(new Event('input', { bubbles: true })); };

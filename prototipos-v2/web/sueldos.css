@@ -1,5 +1,5 @@
 /* Solo de web-sueldos.html y web-sueldos-reglas.html. Va después de comisiones.css: ventas, abierta y foto son las de Comisiones. Lo propio empieza con su-. */
-.head__acts .sel { width: 196px; }
+.head__acts .sel { width: 184px; }
 .head__acts #mes { min-width: 0; }
 .head__acts .sel:has(#mes) { width: 124px; }
 
@@ -100,6 +100,13 @@
 .su-perdon dd { font-weight: 600; white-space: nowrap; }
 .su-perdon .su-mas { color: var(--placa-verde); }
 
+/* Quincena: quien no la quiere se apaga en su fila */
+.su-lista.su-quin { flex: 1; }
+.su-lista.su-quin .table__row { grid-template-columns: 44px 300px minmax(0, 1fr) 140px 76px; min-height: 62px; }
+.su-quin .su-cab p { max-width: 380px; font-size: 18px; color: var(--tinta-suave); }
+.su-quin .tog { justify-self: end; }
+.su-q-dice { font-size: 17px; color: var(--tinta-suave); }
+
 /* Ventanas */
 .su-dlg { width: 560px; gap: 16px; }
 .su-dlg > p { font-size: 18px; line-height: 1.4; }
@@ -152,7 +159,7 @@
 .su-ejemplo #prueba { min-height: 262px; }
 .su-ejemplo p { padding-top: 12px; font-size: 17px; }
 .su-regs { list-style: none; }
-.su-regs li { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; align-items: center; gap: 0 14px; min-height: 84px; padding: 8px 0; border-bottom: 1px solid var(--linea); font-size: 18px; }
+.su-regs li { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; align-items: center; gap: 0 14px; min-height: 78px; padding: 6px 0; border-bottom: 1px solid var(--linea); font-size: 18px; }
 .su-regs li:last-child { border-bottom: 0; }
 .su-regs li > span b { display: block; font-weight: 600; line-height: 1.25; }
 .su-regs small { font-size: 16px; line-height: 1.25; color: var(--tinta-suave); }
@@ -164,6 +171,8 @@
 .su-regs .su-ico-masHoras { background: var(--placa-cobre); }
 .su-regs .su-ico-finanzas { background: var(--placa-verde); }
 .su-regs li > b { font-weight: 600; }
+.su-prende { display: flex; align-items: center; gap: 14px; }
+.su-regs .su-ico-fecha { background: var(--placa-petroleo); }
 .su-caj { width: 122px; }
 .su-caj input { padding-right: 58px; }
 .su-regs .sel { width: 190px; }
