@@ -71,6 +71,7 @@ function pintarAviso() {
   pantalla.innerHTML = `<div class="bloq${cfg.abierto ? ' bloq--abierto' : ''}">
     <div class="bloq__h">${cfg.recojo ? '10:00' : '10:14'}</div><div class="bloq__f">${cfg.recojo ? 'Martes 9 de marzo' : 'Lunes 8 de marzo'}</div>
     <section class="not" aria-label="Aviso de Tech Solutions"><div class="not__t">${icoLead(l, 'ico--l')}<div><small>Tech Solutions</small>${cuerpo}</div></div>${pie}</section></div>`;
+  if ($('#a-texto')) vigilar($('.escribe'), $('#a-enviar'));
 }
 
 // ---------- Inicio: un cliente a la vez; los demás esperan abajo ----------
@@ -130,6 +131,7 @@ function pintarLead() {
     <section class="charla" id="charla" tabindex="0" aria-label="Mensajes" aria-live="polite">${i ? '<button class="link" type="button" id="todo">Ver lo que habló con el bot</button>' : ''}${i && L.fuera ? burbuja(MS[0]) : ''}${MS.slice(i).filter(([q, t]) => todo || q !== 'e' || !t.startsWith('El bot pasó')).filter(([q, t]) => todo || q !== 'b').map((m, k, xs) => mensaje(m, xs[k + 1])).join('')}${sale ? '<button class="btn btn--sec deshace" type="button" id="deshacer">Deshacer</button>' : ''}</section>
     <section class="turno" id="turno" aria-label="Tu respuesta">${turno()}</section><div class="scrim" id="dlg" hidden></div>`;
   $('#charla').scrollTop = todo ? 0 : 1e6;
+  if ($('#texto')) vigilar($('.escribe'), $('#enviar'));
 }
 const VENCE = '11/03';                                      // vigencia de la política de separación (RN-36)
 function pedirSeparacion() {
@@ -144,7 +146,7 @@ const DIALOGOS = {
   },
   foto() { mostrarDialogo(caja('¿Enviar esta foto?', `<span class="foto foto--l" role="img" aria-label="Foto de ${esc(L.p.n)}">${foto(L.p.cat)}</span><div class="dialog__acts"><button class="btn btn--pri" type="button" data-ok>Enviar foto</button>${cancelar}</div>`), () => enviar(FOTO)); },
   separar() {                                               // CU-23 pedido por el vendedor: el ERP calcula el adelanto y otra persona confirma el pago (RN-37)
-    mostrarDialogo(caja(`Separar para ${primero(L)}`, `<p class="monto"><span>Adelanto</span><b data-adelanto>${soles(adelanto(L))}</b></p><label class="campo"><span class="campo__label">DNI de ${primero(L)}</span><input type="text" inputmode="numeric" maxlength="8" id="dni" data-pide="Escribe el DNI."></label><p>Se lo guardamos 2 horas mientras paga.</p><div class="dialog__acts"><button class="btn btn--pri" type="button" data-ok>Enviar datos de pago</button>${cancelar}</div>`), pedirSeparacion, () => [['#dni', /^\d{8}$/.test($('#dni').value.trim()) ? '' : 'El DNI tiene 8 números.']]);
+    mostrarDialogo(caja(`Separar para ${primero(L)}`, `<p class="monto"><span>Adelanto</span><b data-adelanto>${soles(adelanto(L))}</b></p><label class="campo"><span class="campo__label">DNI de ${primero(L)}</span><input type="text" inputmode="numeric" maxlength="8" id="dni" data-pide="Escribe el DNI." data-formato="dni"></label><p>Se lo guardamos 2 horas mientras paga.</p><div class="dialog__acts"><button class="btn btn--pri" type="button" data-ok>Enviar datos de pago</button>${cancelar}</div>`), pedirSeparacion);
   },
   datos() {
     const atiendo = L.est === 'EN_ATENCION' && !L.pide, abierto = !L.fin && !L.sep && !L.pide && !CON_BOT.includes(L.est);
@@ -184,9 +186,9 @@ document.addEventListener('click', (e) => {
   else if (b('[data-lista]')) { const f = LISTAS_R[b('[data-lista]').dataset.lista][2]; if (L) enviar(f(L), true); else { enviado = f(LEAD[cfg.id]); pintarAviso(); } }
   else if (b('[data-plantilla]')) enviar(PLANTILLAS[b('[data-plantilla]').dataset.plantilla][1](L), true);
   else if (b('#deshacer')) { clearTimeout(reloj); MS.pop(); Object.assign(L, sale); sale = null; pintarLead(); }
-  else if (b('#enviar')) { if (!revisarCampos($('.escribe'))) return; const t = borrador.trim(); borrador = ''; enviar(t); }
+  else if (b('#enviar')) { const t = borrador.trim(); borrador = ''; enviar(t); }
   else if (b('#llamar')) llamar();
-  else if (b('#a-enviar')) { if (!revisarCampos($('.escribe'))) return; enviado = $('#a-texto').value.trim(); pintarAviso(); }
+  else if (b('#a-enviar')) { enviado = $('#a-texto').value.trim(); pintarAviso(); }
   else if (b('#a-deshacer')) { enviado = ''; pintarAviso(); }
   else if (b('#si')) { cfg.modo = ''; pintarCobro(); }
   else if (b('#no')) pintarListo(null);

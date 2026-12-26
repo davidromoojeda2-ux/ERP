@@ -107,7 +107,7 @@ function validar(id) {                                     // la primera regla q
   return id === 'celular' ? [['#c0', dice('codigo')]] : [['#c1', dice('largo') || dice('usuario') || dice('facil')], ['#c2', dice('igual')]];
 }
 function abrir(id) {
-  mostrarDialogo(DLG[id](), id === 'celular' ? () => { location.href = 'web-acceso.html?vista=mfa-configurar'; } : null, () => validar(id));
+  mostrarDialogo(DLG[id](), id === 'celular' ? () => { location.href = 'web-acceso.html?vista=mfa-configurar'; } : null, null, () => validar(id));
   const revisar = () => {
     const ok = REGLAS[id]($('#c1')?.value, $('#c2')?.value);
     $$('[data-regla]').forEach((li) => li.classList.toggle('ok', ok[li.dataset.regla]));

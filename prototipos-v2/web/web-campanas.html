@@ -112,7 +112,7 @@
               <div class="tokens" id="c-items" aria-labelledby="c-items-l"></div>
             </div>
             <label class="campo" data-campo="url"><span class="campo__label">Página a la que llevan los anuncios <em>(opcional)</em></span>
-              <input type="text" id="c-url" inputmode="url" autocomplete="off" placeholder="https://">
+              <input type="text" id="c-url" inputmode="url" autocomplete="off" maxlength="2048" placeholder="https://">
               <span class="campo__error" hidden></span>
             </label>
           </div>
@@ -362,7 +362,7 @@ const ir = (v) => { location.search = `?vista=${v}`; };
 // ---------- Utilidades de fecha, texto y dinero ----------
 const dia = (iso) => { const [y, m, d] = iso.split('-').map(Number); return Date.UTC(y, m - 1, d) / 864e5; };
 const dmy = (iso) => iso.split('-').reverse().join('/');
-const isoDe = (s) => { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec((s || '').trim()); return m ? `${m[3]}-${m[2]}-${m[1]}` : null; };
+const isoDe = (s) => { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec((s || '').trim()), iso = m && `${m[3]}-${m[2]}-${m[1]}`, d = iso && new Date(iso); return d && !Number.isNaN(+d) && d.toISOString().slice(0, 10) === iso ? iso : null; };      // 31/02 no es una fecha
 const sinTildes = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '');
 const norm = (s) => sinTildes(s).toLowerCase();
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -544,29 +544,32 @@ function iniciarForm() {
   $('#c-nombre').addEventListener('input', actualizarProp);
   $('#c-inicio').addEventListener('input', () => { actualizarProp(); actualizarDur(); });
   $('#c-fin').addEventListener('input', actualizarDur);
-  $('#code-usar-prop').addEventListener('click', () => { cod.value = $('#code-prop').textContent; actualizarUsos(); if (intento) validar(f); });
-  $('#code-usar-sug').addEventListener('click', () => { cod.value = $('#code-usar-sug').dataset.codigo; $('#code-repetido').hidden = true; $('#codebox').classList.remove('codebox--error'); cod.removeAttribute('aria-invalid'); actualizarUsos(); if (intento) validar(f); });
+  $('#code-usar-prop').addEventListener('click', () => { cod.value = $('#code-prop').textContent; actualizarUsos(); validar(f); });
+  $('#code-usar-sug').addEventListener('click', () => { cod.value = $('#code-usar-sug').dataset.codigo; actualizarUsos(); validar(f); });
   actualizarProp(); actualizarUsos(); actualizarDur();
 
-  let intento = !!f.validarAlAbrir;
   $('#form').addEventListener('submit', (ev) => {
     ev.preventDefault();
     if (cfg.conflicto) return; // el servidor respondió CAMPAIGN_VERSION_CONFLICT: primero recargar
+    f.intento = true;
     if (validar(f)) { ir(f.fijo ? 'detalle' : 'detalle-borrador'); return; }
-    intento = true;
     $('#form [aria-invalid="true"]').focus();
   });
-  $('#form').addEventListener('input', () => { if (intento) validar(f); });      // el rojo se quita al corregir
-  if (f.validarAlAbrir) validar(f);
+  // El rojo sale al dejar el campo que se escribió, o en todos al tocar el botón apagado; se quita al corregir
+  const zona = (el) => el.id === 'c-codigo' ? 'codigo' : el.closest('[data-campo]')?.dataset.campo, escritos = new Set();
+  $('#form').addEventListener('input', (e) => { escritos.add(zona(e.target)); if (e.target.type === 'checkbox') f.vistos.add(zona(e.target)); validar(f); });
+  $('#form').addEventListener('focusout', (e) => { const z = zona(e.target); if (!escritos.has(z) || (e.relatedTarget && zona(e.relatedTarget) === z)) return; trasToque(() => { f.vistos.add(z); validar(f); }); });
+  f.intento = !!f.validarAlAbrir; f.vistos = new Set();
+  validar(f);
 }
 
 // MKT-01-E3, E4: cada campo muestra su motivo; el código repetido trae una sugerencia libre
 function validar(f) {
-  const errores = {};
+  const errores = {}, ver = (k) => f.intento || f.vistos.has(k);
   const pon = (campo, msg) => { errores[campo] = msg; };
   if (!$('#c-nombre').value.trim()) pon('nombre', 'Escribe el nombre de la campaña.');
   const a = isoDe($('#c-inicio').value), b = isoDe($('#c-fin').value);
-  if (!a || !b) pon('fechas', 'Usa el formato dd/mm/aaaa en las dos fechas.');
+  if (!a || !b) pon('fechas', 'Escribe las dos fechas así: 31/03/2027.');
   else if (b < a) pon('fechas', 'El fin no puede ser antes del inicio.');
   if (!$$('#c-canales input:checked').length) pon('canales', 'Elige al menos un canal.');
   if (!$$('#c-sucursales input:checked').length) pon('sucursales', 'Elige al menos una sucursal.');
@@ -577,7 +580,7 @@ function validar(f) {
   if (url && !/^https:\/\/[^\s/]+\.[^\s]+$/.test(url)) pon('url', 'Debe empezar con https://');
 
   $$('#form [data-campo]').forEach((el) => {
-    const msg = errores[el.dataset.campo];
+    const msg = ver(el.dataset.campo) && errores[el.dataset.campo];
     el.classList.toggle('campo--error', !!msg);
     $$('input, textarea', el).forEach((c) => { if (msg) c.setAttribute('aria-invalid', 'true'); else c.removeAttribute('aria-invalid'); });
     const span = $(':scope > .campo__error', el);
@@ -590,7 +593,7 @@ function validar(f) {
   rep.hidden = true;
   if (!f.fijo) {
     if (!/^[A-Z0-9-]{4,20}$/.test(cod)) {
-      codigoMal = true; rep.hidden = false;
+      codigoMal = true; rep.hidden = !ver('codigo');
       $('#code-repetido-txt').textContent = 'Usa de 4 a 20 letras sin tilde ni ñ, números o guion.';
       $('#code-usar-sug').hidden = true;
     } else if (f.tomados.includes(cod)) {
@@ -598,17 +601,19 @@ function validar(f) {
       let n = 2; while (f.tomados.includes(`${cod}-${n}`)) n += 1;
       const sug = `${cod}-${n}`;
       const duenio = CAMPANAS.find((c) => c.codigo === cod);
-      rep.hidden = false;
+      rep.hidden = !ver('codigo');
       $('#code-repetido-txt').innerHTML = `<b>${cod}</b> ya es de "${esc(duenio ? duenio.nombre : 'otra campaña')}".`;
       const usar = $('#code-usar-sug');
       usar.hidden = false; usar.dataset.codigo = sug; usar.textContent = `Usar ${sug}`;
     }
   }
-  $('#codebox').classList.toggle('codebox--error', codigoMal);
-  if (codigoMal) $('#c-codigo').setAttribute('aria-invalid', 'true'); else $('#c-codigo').removeAttribute('aria-invalid');
-  const total = Object.keys(errores).length + (codigoMal ? 1 : 0);
-  $('#form-resumen').hidden = total === 0;
-  $('#form-resumen-txt').textContent = `Revisa ${total} ${total === 1 ? 'campo' : 'campos'} para guardar.`;
+  const codigoRojo = codigoMal && ver('codigo');
+  $('#codebox').classList.toggle('codebox--error', codigoRojo);
+  if (codigoRojo) $('#c-codigo').setAttribute('aria-invalid', 'true'); else $('#c-codigo').removeAttribute('aria-invalid');
+  const total = Object.keys(errores).length + (codigoMal ? 1 : 0), rojos = Object.keys(errores).filter(ver).length + (codigoRojo ? 1 : 0);
+  $('#form-resumen').hidden = rojos === 0;
+  $('#form-resumen-txt').textContent = `Revisa ${rojos} ${rojos === 1 ? 'campo' : 'campos'} para guardar.`;
+  apagar($('#form-guardar'), total > 0);
   return total === 0;
 }
 
@@ -658,14 +663,14 @@ function iniciarDetalle() {
   }
   let inicial = `${num.value}|${msg.value}`;
 
-  let intento = false;                                     // el rojo sale al guardar
+  let intento = false;                                     // el rojo sale al dejar el mensaje o al tocar el botón apagado
   const pintarWa = () => {
     const texto = msg.value;
     const ok = new RegExp(`(^|[^A-Za-z0-9-])${DET.codigo}($|[^A-Za-z0-9-])`, 'i').test(texto) && texto.length <= 500;
     $('#wa-msg-ayuda').textContent = `Debe incluir ${DET.codigo}. ${texto.length} de 500.`;
     const err = $('#wa-msg-error');
     err.hidden = ok || !intento;
-    err.textContent = ok ? '' : texto.length > 500 ? 'Máximo 500 letras.' : `Falta el código ${DET.codigo}.`;
+    err.textContent = ok ? '' : !texto.trim() ? 'Escribe el mensaje.' : texto.length > 500 ? 'Máximo 500 letras.' : `Falta el código ${DET.codigo}.`;
     msg.closest('.campo').classList.toggle('campo--error', !ok && intento);
     if (!ok && intento) msg.setAttribute('aria-invalid', 'true'); else msg.removeAttribute('aria-invalid');
     $('#wa-copy').classList.toggle('copy--error', !ok);
@@ -676,12 +681,14 @@ function iniciarDetalle() {
     $('#wa-prev').innerHTML = partes.map((p, i) => (i % 2 ? `<mark>${esc(p)}</mark>` : esc(p))).join('');
     const cambio = `${num.value}|${texto}` !== inicial;
     const numeroMal = 'inactivo' in opt.dataset;
-    $('#wa-guardar').disabled = !cambio;
+    $('#wa-guardar').disabled = !cambio; apagar($('#wa-guardar'), !ok || numeroMal);
+    if (ok && !numeroMal) intento = false;
     marcarCampo(num, numeroMal && intento ? 'Elige un número activo.' : '');
     $('#wa-pie-txt').textContent = numeroMal && intento ? '' : numeroMal ? 'Elige un número activo para guardar.' : cambio ? 'Después copia el enlace nuevo en tus anuncios.' : '';
     return ok && !numeroMal;
   };
   msg.addEventListener('input', pintarWa);
+  msg.addEventListener('change', () => trasToque(() => { intento = true; pintarWa(); }));
   num.addEventListener('change', pintarWa);
   $('#wa-guardar').addEventListener('click', () => { intento = true; if (!pintarWa()) { $('#wa-numero[aria-invalid], #wa-msg[aria-invalid]').focus(); return; } intento = false; inicial = `${num.value}|${msg.value}`; pintarWa(); $('#wa-pie-txt').textContent = 'Guardado. Copia el enlace nuevo en tus anuncios.'; });
   pintarWa();

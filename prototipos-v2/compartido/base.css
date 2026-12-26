@@ -127,6 +127,8 @@ button, input, textarea { font: inherit; color: inherit; }
 .vacio p { max-width: 460px; font-size: 18px; color: var(--tinta-suave); margin-bottom: 10px; }
 .vacio .btn { font-size: 18px; padding-inline: 26px; }
 
+/* Botón apagado: hueco mientras falta algo, lleno cuando ya se puede. Si lo tocan, dice qué falta (regla 8) */
+.screen .btn:disabled, .screen .btn[aria-disabled="true"], .screen .bola[aria-disabled="true"] { background: transparent; color: var(--tinta-suave); border: 1.5px dashed var(--contorno); box-shadow: none; opacity: 1; cursor: not-allowed; }
 /* Campo con un dato que falta o está mal: contorno rojo y su frase debajo (regla 8) */
 .aviso-campo { display: block; font-size: 17px; font-weight: 500; line-height: 1.3; color: var(--falla); }
 .aviso-campo[hidden] { display: none; }

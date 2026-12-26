@@ -178,12 +178,13 @@ const porEnviar = () => !RED.no ? '' : `<div class="hoja hoja--d" id="cola"${RED
 
 // ---------- Botones de abajo: a la izquierda lo opcional, a la derecha lo que sigue. Si no hay nada que confirmar, no hay botón verde ----------
 const textoPct = () => V.pct > MIO ? 'Pedir aprobación' : V.pct ? `Dar ${V.pct} %` : 'Dar descuento';
+const parteBien = () => { const n = Number(V.teclas) * 100; return n > 0 && n < falta(); };
 function acts(otros = '') {
-  const b = (txt, acc) => `<button class="btn btn--pri sigue" type="button" data-acc="${acc}">${txt}</button>`;
+  const b = (txt, acc, falta) => `<button class="btn btn--pri sigue" type="button" data-acc="${acc}"${falta ? ' aria-disabled="true"' : ''}>${txt}</button>`;      // falta: apagado hasta escribir bien el dato
   const sigue = {
-    productos: () => V.sub === 'descuento' ? b(textoPct(), 'dar-pct') : V.sub ? '' : b('Cobrar', 'cobrar'),
+    productos: () => V.sub === 'descuento' ? b(textoPct(), 'dar-pct', !V.pct) : V.sub ? '' : b('Cobrar', 'cobrar'),
     cliente: () => ['nuevo', 'ce'].includes(V.sub) ? b('Seguir', 'guardar-cliente') : V.sub ? '' : V.cli ? b(`Seguir con ${nombre(V.cli.n)}`, 'cobrar') : exigeNombre() ? '' : b('Seguir sin nombre', 'sin-nombre'),
-    pago: () => V.sub === 'otrom' ? b('Recibir', 'recibir') : V.sub === 'parte' ? b('Seguir', 'parte-ok') : V.sub === 'tar' ? b('Ya pasó', 'entro') : ['qr', 'tra'].includes(V.sub) ? b(RED.no ? 'Ya pagó' : 'Ya llegó el pago', 'entro') : '',
+    pago: () => V.sub === 'otrom' ? b('Recibir', 'recibir', !Number(V.teclas)) : V.sub === 'parte' ? b('Seguir', 'parte-ok', !parteBien()) : V.sub === 'tar' ? b('Ya pasó', 'entro') : ['qr', 'tra'].includes(V.sub) ? b(RED.no ? 'Ya pagó' : 'Ya llegó el pago', 'entro') : '',
     vendedor: () => V.vend.length && !V.sub ? b('Confirmar venta', 'confirmar') : '',
     listo: () => b('Nueva venta', 'nueva'),
   }[V.paso]();
@@ -203,7 +204,7 @@ const intentos = () => { const q = 5 - V.fallos; return V.fallos ? `PIN incorrec
 const pidePin = (n, baja, quien, botones, otra = '') => `<h1>${nombre(n)}, pon tu PIN${otra}</h1>${baja ? `<p class="baja">${baja}</p>` : ''}<div class="dosc"><div class="solo">${quien}${puntos(V.teclas.length, V.fallos && !V.teclas)}<p class="pide" role="alert">${intentos()}</p></div>${teclado()}</div>${acts(botones)}`;
 // Supervisor: se elige por su fotocheck, que dice hasta cuánto aprueba. Aprueba con su PIN o escaneando su fotocheck (RF-SEC-06)
 const pinJefe = (baja, salir, pct = 0, mas = '') => pidePin(JEFES[V.jefe][0], baja, `<div class="jefes" role="radiogroup" aria-label="Quién aprueba">${JEFES.map(([n, l], k) => `<button type="button" role="radio" aria-checked="${k === V.jefe}" data-jefe="${k}"${pct > l ? ' disabled' : ''}>${fotocheck(n, pct ? `${pct > l ? 'Solo hasta' : 'Hasta'} ${l} %` : '', pct > l ? 'foto--no' : '')}</button>`).join('')}</div>`, `${boton('Cancelar', salir)}${mas}${boton(`${linea(ICONOS.escanear)}Escanear fotocheck`, 'fotocheck-jefe')}`);
-const campo = (t, k, pide) => `<label class="campo"><span class="campo__label">${t}</span><input type="text" data-campo="${k}" autocomplete="off" data-pide="${pide}"></label>`;
+const campo = (t, k, pide, formato, largo) => `<label class="campo"><span class="campo__label">${t}</span><input type="text" data-campo="${k}" autocomplete="off" maxlength="${largo}" data-pide="${pide}" data-formato="${formato}"></label>`;
 const persona = (x) => `<button type="button" data-quien="${x.u}">${fotocheck(x.n, x.bloqueado ? 'Bloqueado' : '', x.bloqueado ? 'foto--no' : '', x.bloqueado ? 'no' : '')}</button>`;
 const rucValido = (r) => /^(10|15|17|20)\d{9}$/.test(r) && (11 - [...r.slice(0, 10)].reduce((s, d, i) => s + d * [5, 4, 3, 2, 7, 6, 5, 4, 3, 2][i], 0) % 11) % 10 === Number(r[10]);
 // Documento del cliente: los números caen dentro del dibujo del DNI o de la ficha del RUC
@@ -251,9 +252,9 @@ const PANTALLAS = {
   camara() { return `<h1>Pon el DNI frente a la cámara</h1><button class="visor" type="button" data-acc="lee-dni" aria-label="Simular la cámara">${documento(false, '')}</button>${acts(boton('Escribir el DNI', 'a-cliente'))}`; },
   nuevo() {
     const f = V.comp === 'Factura';
-    return `<h1>${f ? '¿Cómo se llama la empresa?' : '¿Cómo se llama?'}</h1><p class="baja">Es su primera compra, con ${f ? 'RUC' : 'DNI'} ${V.teclas}.</p><form class="datos-c">${f ? campo('Razón social', 'n', 'Escribe la razón social.') + campo('Dirección', 'dir', 'Escribe la dirección.') : campo('Nombre completo', 'n', 'Escribe el nombre completo.')}</form>${acts(boton('Volver', 'a-cliente'))}`;
+    return `<h1>${f ? '¿Cómo se llama la empresa?' : '¿Cómo se llama?'}</h1><p class="baja">Es su primera compra, con ${f ? 'RUC' : 'DNI'} ${V.teclas}.</p><form class="datos-c">${f ? campo('Razón social', 'n', 'Escribe la razón social.', 'titulo', 120) + campo('Dirección', 'dir', 'Escribe la dirección.', 'direccion', 160) : campo('Nombre completo', 'n', 'Escribe el nombre completo.', 'nombre', 80)}</form>${acts(boton('Volver', 'a-cliente'))}`;
   },
-  ce() { return `<h1>¿Qué documento tiene?</h1><form class="datos-c"><div class="cual" role="radiogroup" aria-label="Documento">${['Carné de extranjería', 'Pasaporte'].map((x, i) => `<button type="button" role="radio" aria-checked="${!i}" data-docu="${x}">${x}</button>`).join('')}</div>${campo('Número', 'doc', 'Escribe el número del documento.')}${campo('Nombre completo', 'n', 'Escribe el nombre completo.')}</form>${acts(boton('Volver', 'a-cliente'))}`; },
+  ce() { return `<h1>¿Qué documento tiene?</h1><form class="datos-c"><div class="cual" role="radiogroup" aria-label="Documento">${['Carné de extranjería', 'Pasaporte'].map((x, i) => `<button type="button" role="radio" aria-checked="${!i}" data-docu="${x}">${x}</button>`).join('')}</div>${campo('Número', 'doc', 'Escribe el número del documento.', 'documento', 12)}${campo('Nombre completo', 'n', 'Escribe el nombre completo.', 'nombre', 80)}</form>${acts(boton('Volver', 'a-cliente'))}`; },
 
   // ---------- Pago ----------
   pago() {
@@ -273,7 +274,7 @@ const PANTALLAS = {
   tra() { return cobroFuera('Que transfiera a esta cuenta', '<dl class="cta"><dt>BCP, soles</dt><dd>000-0000000-0-00</dd><dt>Desde otro banco</dt><dd>002-000-000000000000-00</dd><dt>A nombre de</dt><dd>Tech Solutions</dd></dl>', ''); },
   parte() {
     const n = Number(V.teclas) * 100, mal = n >= falta();
-    return `<h1>¿Cuánto paga con ${MEDIOS[V.con][0]}?</h1><div class="dosc">${cifras(V.rojo || mal ? V.rojo || 'Pon menos que el total' : n ? `Faltarían ${S(falta() - n)}` : '', nbsp(`S/ ${monto(Number(V.teclas) || 0)}`), V.rojo)}${teclado()}</div>${acts(boton('Volver', 'a-pago'))}`;
+    return `<h1>¿Cuánto paga con ${MEDIOS[V.con][0]}?</h1><div class="dosc">${cifras(V.rojo || mal ? V.rojo || 'Pon menos que el total' : n ? `Faltarían ${S(falta() - n)}` : '', nbsp(`S/ ${monto(Number(V.teclas) || 0)}`), V.rojo || mal)}${teclado()}</div>${acts(boton('Volver', 'a-pago'))}`;
   },
 
   // ---------- Vendedor ----------
@@ -305,8 +306,7 @@ const PANTALLAS = {
 const DIALOGOS = {
   borrar: () => mostrarDialogo(caja('¿Borrar esta venta?', `<p>${V.items.length > 1 ? `Se quitan los ${V.items.length} productos.` : 'Se quita el producto.'}</p><div class="dialog__acts"><button class="btn btn--falla" type="button" data-ok>Borrar venta</button><button class="btn btn--sec" type="button" data-cerrar>Seguir vendiendo</button></div>`), () => { V = nueva(); pintar(); }),
   cobrado: () => { const c = yaEntro().reduce((s, [, m]) => s + m, 0); mostrarDialogo(caja(`Ya se cobraron ${S(c)}`, `<p>Para cambiar la venta, primero devuelve ese pago al cliente.</p><div class="dialog__acts"><button class="btn btn--pri" type="button" data-cerrar>Dejar la venta igual</button><button class="btn btn--sec" type="button" data-ok>Ya lo devolví</button></div>`), () => { V.vend = []; sinPagos(); ir('productos'); }); },
-  enviar: (correo) => mostrarDialogo(caja(`Enviar la ${V.comp.toLowerCase()} por ${correo ? 'correo' : 'WhatsApp'}`, `<label class="campo"><span class="campo__label">${correo ? 'Correo del cliente' : 'Celular'}</span><input type="text" inputmode="${correo ? 'email' : 'numeric'}" id="destino" data-pide="${correo ? 'Escribe el correo.' : 'Escribe el celular.'}" value="${!correo && V.cli && V.cli.tel || ''}"></label><div class="dialog__acts"><button class="btn btn--pri" type="button" data-ok>Enviar</button><button class="btn btn--sec" type="button" data-cerrar>Cancelar</button></div>`), () => { V.enviada = esc($('#destino').value.trim()); pintar(); },
-    () => { const t = $('#destino').value.trim(); return [['#destino', correo ? /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t) ? '' : 'Escribe el correo completo, como ana@ejemplo.pe.' : /^9\d{8}$/.test(t.replace(/\s/g, '')) ? '' : 'El celular tiene 9 números y empieza con 9.']]; }),
+  enviar: (correo) => mostrarDialogo(caja(`Enviar la ${V.comp.toLowerCase()} por ${correo ? 'correo' : 'WhatsApp'}`, `<label class="campo"><span class="campo__label">${correo ? 'Correo del cliente' : 'Celular'}</span><input type="text" inputmode="${correo ? 'email' : 'numeric'}" id="destino" data-pide="${correo ? 'Escribe el correo.' : 'Escribe el celular.'}" data-formato="${correo ? 'correo' : 'celular'}" value="${!correo && V.cli && V.cli.tel || ''}"></label><div class="dialog__acts"><button class="btn btn--pri" type="button" data-ok>Enviar</button><button class="btn btn--sec" type="button" data-cerrar>Cancelar</button></div>`), () => { V.enviada = esc($('#destino').value.trim()); pintar(); }),
 };
 
 // ---------- Pintar y tocar ----------
@@ -320,6 +320,7 @@ function pintar() {
   if (otra && h) h.focus({ preventScroll: true });          // pantalla nueva: el lector de pantalla empieza por la pregunta
   else if (foco.tecla || foco.acc) { const el = $(foco.tecla ? `[data-tecla="${foco.tecla}"]` : `.acts [data-acc="${foco.acc}"]`); if (el) el.focus({ preventScroll: true }); }
   antes = donde;
+  if ($('.datos-c')) vigilar($('.datos-c'), $('.sigue'));
   if (V.paso === 'listo' && !V.reloj) { const esta = V; V.reloj = setTimeout(() => { esta.callado = true; if (V === esta) $('.cami').outerHTML = camino(); }, 8000); }
 }
 function jefeAprueba() {
@@ -357,7 +358,7 @@ function moverRegla(n) {                                    // sin volver a pint
   r.value = V.pct; r.setAttribute('aria-valuetext', `${V.pct} %`);
   $('.reg').style.setProperty('--p', V.pct / MAXIMO); $('.reg').classList.toggle('reg--pide', V.pct > MIO);
   $('#pct').textContent = `${V.pct} %`; $('#queda').textContent = S(conPct(i, V.pct)); $('#antes').hidden = !V.pct; $('#aprueba').textContent = quienAprueba();
-  b.textContent = textoPct(); $('#aprueba').classList.remove('quien--mal'); r.removeAttribute('aria-invalid');
+  b.textContent = textoPct(); apagar(b, !V.pct); $('#aprueba').classList.remove('quien--mal'); r.removeAttribute('aria-invalid');
 }
 const pideDescuento = () => { $('#aprueba').textContent = 'Elige cuánto descuento dar.'; $('#aprueba').classList.add('quien--mal'); $('#regla').setAttribute('aria-invalid', 'true'); $('#regla').focus(); };
 // Con el teclado de la caja no hay campo donde escribir: el monto sale en rojo con su frase
@@ -377,10 +378,10 @@ const ACCIONES_V = {
   'a-busca': () => ir('productos', 'busca', { q: '' }), camara: () => ir('cliente', 'camara'), 'otro-monto': () => ir('pago', 'otrom'), 'a-efectivo': () => ir('pago', 'efe'),
   hablar: () => { agregar('cable', 0, 2); V.voz = 'agrega dos cables'; pintar(); },
   'lee-dni': () => { V.cli = CLIENTES.maria; cobrar(); }, 'sin-dni': () => ir('cliente', 'ce'), 'sin-nombre': () => { V.cli = null; ir(falta() ? 'pago' : 'vendedor'); },
-  'guardar-cliente': () => { if (!revisarCampos($('.datos-c'))) return; const d = (k) => { const el = $(`[data-campo="${k}"]`); return el ? el.value.trim() : ''; }; V.cli = { n: esc(d('n')), t: V.comp === 'Factura' ? 'RUC' : V.sub === 'ce' ? $('[data-docu][aria-checked="true"]').dataset.docu : 'DNI', doc: esc(d('doc') || V.teclas) }; cobrar(); },
+  'guardar-cliente': () => { const d = (k) => { const el = $(`[data-campo="${k}"]`); return el ? el.value.trim() : ''; }; V.cli = { n: esc(d('n')), t: V.comp === 'Factura' ? 'RUC' : V.sub === 'ce' ? $('[data-docu][aria-checked="true"]').dataset.docu : 'DNI', doc: esc(d('doc') || V.teclas) }; cobrar(); },
   recibir: () => Number(V.teclas) ? pagar('efe', Number(V.teclas) * 100) : enRojo('Escribe con cuánto paga'), entro: () => { const m = V.parcial || falta(), k = V.sub; V.parcial = 0; pagar(k, m); },
   'no-paso': () => ir('pago', '', { parcial: 0, aviso: 'La tarjeta no pasó. Elige otra forma de pago.' }),
-  parte: () => ir('pago', 'parte', { con: V.sub }), 'parte-ok': () => { const n = Number(V.teclas) * 100; if (n && n < falta()) ir('pago', V.con, { parcial: n }); else enRojo(n ? 'Pon menos que el total' : 'Escribe cuánto paga'); }, 'sin-pagos': () => { sinPagos(); ir('pago'); },
+  parte: () => ir('pago', 'parte', { con: V.sub }), 'parte-ok': () => { const n = Number(V.teclas) * 100; if (parteBien()) ir('pago', V.con, { parcial: n }); else enRojo(n ? 'Pon menos que el total' : 'Escribe cuánto paga'); }, 'sin-pagos': () => { sinPagos(); ir('pago'); },
   otro: () => ir('vendedor', 'otro'), 'a-soltar': () => ir('vendedor', 'soltar', { jefe: 0, fallos: 0 }), 'lead-si': () => { V.lead = 'julia'; ir('vendedor'); }, 'lead-no': () => ir('vendedor'),
   confirmar: () => ir('listo'), enviar: () => DIALOGOS.enviar(), correo: () => DIALOGOS.enviar(true), imprimir: () => { V.papel = false; pintar(); },
 };

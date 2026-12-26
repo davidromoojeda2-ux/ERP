@@ -116,7 +116,9 @@ const ORIG = cfg.nuevo ? vacio() : PRODUCTOS.find((p) => p.id === (cfg.id || 'ip
 // Cada variante guardada lleva su id y sus valores, leídos del nombre
 const decir = (a, x) => a === 'color' ? x.toLowerCase() : x;
 if (!cfg.nuevo) ORIG.v.forEach((v, i) => { v.id = i; v.val = {}; CAT[ORIG.cat].at.forEach((a) => { const x = (ORIG.ejes[a] || []).find((y) => ` ${v.k} `.includes(` ${decir(a, y)} `)); if (x) v.val[a] = x; }); });
-let D = structuredClone(ORIG), PARTE = cfg.paso || cfg.parte || 'datos', VER = 0, PROPIA = null, INTENTO = !!cfg.mal;       // PROPIA = garantía solo de este producto
+let D = structuredClone(ORIG), PARTE = cfg.paso || cfg.parte || 'datos', VER = 0, PROPIA = null, INTENTO = !!cfg.mal, G_MAL = {};       // PROPIA = garantía solo de este producto; G_MAL = sus meses mal escritos
+const MESES_MAX = { tienda: 24, fab: 60 };                 // FR-017 de la especificación 004
+const VISTOS = new Set();                                  // campos que ya se llenaron y se dejaron: si están mal, salen en rojo
 const ORIG_G = cfg.nuevo ? null : busca('Producto', ORIG.id) || null;
 if (ORIG_G) PROPIA = { ...ORIG_G };
 const garantiaD = () => PROPIA || garantiaGeneral(D);
@@ -132,11 +134,12 @@ function errores() {                                       // una frase por camp
   if (!D.marca) e.marca = 'Elige la marca.';
   D.v.forEach((v, i) => {
     const mismo = (k) => otros.find((o) => o[k] === v[k]) || D.v.map((o, j) => ({ ...o, n: nombreV(D, o), j })).find((o) => o.j < i && o[k] && o[k] === v[k]);
-    if (!v.sku) e[`sku${i}`] = 'Falta el código.'; else if (mismo('sku')) e[`sku${i}`] = `Ya es de ${mismo('sku').n}.`;
+    if (!v.sku) e[`sku${i}`] = 'Falta el código.'; else if (!/^[A-Za-z0-9._/-]{1,40}$/.test(v.sku)) e[`sku${i}`] = 'Solo letras, números y guion.'; else if (mismo('sku')) e[`sku${i}`] = `Ya es de ${mismo('sku').n}.`;
     if (v.ean && !eanValido(v.ean)) e[`ean${i}`] = 'Revisa los números.'; else if (v.ean && mismo('ean')) e[`ean${i}`] = `Ya es de ${mismo('ean').n}.`;
     Object.keys(LISTAS).forEach((l) => { if (v[l] === null) e[`${l}${i}`] = 'Solo números.'; });
     if (v.pub === 0 && puede('precios') && (cfg.nuevo || origV(v)?.pub)) e[`pub${i}`] = 'Falta el precio.';     // sin esa facultad, el precio lo pone el Administrador
   });
+  Object.keys(G_MAL).forEach((k) => { e[`g${k}`] = `Escribe de 0 a ${MESES_MAX[k]} meses.`; });
   return e;
 }
 const PARTES = {
@@ -144,8 +147,8 @@ const PARTES = {
   variantes: ['Variantes', () => D.v.length > 1 ? `${D.v.filter((v) => v.activa).length} activas` : 'Una sola', /^(sku|ean)/],
   precios: ['Precios', () => { const d = desde(D); return d.m ? `${soles(d.m)}${d.varios ? ' o más' : ''}` : 'Sin precio'; }, /^(pub|may|web)/],
   stock: ['Stock', () => plural(unidades(D, MIS_SUC), 'unidad', 'unidades'), /^$/],
-  garantia: ['Garantía', () => `${meses(garantiaD().tienda)} de tienda`, /^$/],
-  fotos: ['Fotos', () => D.fotos ? plural(D.fotos, 'foto', 'fotos') : 'Ninguna', /^$/],
+  garantia: ['Garantía', () => `${meses(garantiaD().tienda)} de tienda`, /^g(tienda|fab)$/],
+  fotos: ['Fotos', () => D.fotos ? plural(D.fotos, 'foto', 'fotos') : 'Ninguna', cfg.nuevo ? /^g(tienda|fab)$/ : /^$/],
   cambios: ['Historial', () => `Último, ${cambiosDe(ORIG)[0].f.slice(0, 5)}`, /^$/],
 };
 // Pasos al crear: [parte, nombre corto, título]. Quien no puede cambiar precios se salta ese paso.
@@ -160,22 +163,22 @@ const CUERPO = {
     ${avisoDato()}<div class="grid grid--var"><div class="grid__h"><span>Variante</span><span>Código</span><span>Código de barras</span><span>Activa</span></div>${D.v.map((v, i) => `<div class="${!cfg.nuevo && !origV(v) ? 'nueva' : ''}" data-var><b>${esc(v.k) || 'Única'}</b><span><input class="in" type="text" data-v="${i}.sku" value="${esc(v.sku)}" aria-label="Código de ${esc(v.k) || 'el producto'}"><span class="error" data-e="sku${i}"></span></span><span><input class="in" type="text" inputmode="numeric" data-v="${i}.ean" value="${v.ean}" placeholder="Escanea la caja" aria-label="Código de barras de ${esc(v.k) || 'el producto'}"><span class="error" data-e="ean${i}"></span></span><input class="tog" type="checkbox" role="switch" data-va="${i}" aria-label="${esc(v.k) || 'Variante'} activa"${v.activa ? ' checked' : ''}></div>`).join('')}</div>`,
   precios: () => `${cfg.nuevo ? '' : togGana()}<div class="grid grid--pre"><div class="grid__h"><span>Variante</span>${Object.values(LISTAS).map((l) => `<span class="num-in">${l.n}, ${l.mon === 'USD' ? 'US$' : 'S/'}</span>`).join('')}</div>${D.v.map((v, i) => `<div><b>${esc(v.k) || 'Única'}${GANA && v.costo ? `<small>Costo S/ ${cifra(v.costo)}</small>` : ''}</b>${Object.entries(LISTAS).map(([k, l]) => `<span>${puede('precios') ? `<input class="in num-in" type="text" inputmode="decimal" data-v="${i}.${k}" value="${cifra(v[k] || 0)}" aria-label="${l.n}, ${esc(v.k) || 'producto'}">` : `<span class="fijo num-in">${cifra(v[k] || 0)}</span>`}<span class="eq" data-eq="${i}.${k}"></span><span class="error" data-e="${k}${i}"></span></span>`).join('')}</div>`).join('')}</div>${puede('precios') ? '' : '<p class="campo__ayuda">Los precios los cambia el Administrador.</p>'}`,
   stock: () => `<div class="grid grid--st" style="--n:${MIS_SUC.length + 1}"><div class="grid__h"><span>Variante</span>${MIS_SUC.map((s) => `<span class="num-in">${SUCURSALES[s]}</span>`).join('')}<span class="num-in">Total</span></div>${D.v.filter((v) => v.activa).map((v) => `<div data-st><b>${esc(v.k) || 'Única'}</b>${MIS_SUC.map((s) => { const n = v.st[Object.keys(SUCURSALES).indexOf(s)]; return `<span class="uni${n ? '' : ' uni--0'}">${n}</span>`; }).join('')}<span class="uni uni--t">${unidades({ v: [v] }, MIS_SUC)}</span></div>`).join('')}</div>`,
-  garantia: () => { const g = garantiaGeneral(D); return !puede('garantias') ? `<p class="dato">${textoG(garantiaD())}</p>` : `${tog(`Usar la garantía de ${nombreG(g)}`, !PROPIA, 'data-hereda', textoG(g))}${PROPIA ? `<div class="dos">${campo('Meses de tienda', `<input type="text" inputmode="numeric" data-g="tienda" value="${PROPIA.tienda}">`)}${campo('Meses del fabricante', `<input type="text" inputmode="numeric" data-g="fab" value="${PROPIA.fab}">`)}</div>${tog('Se alarga si se repara', PROPIA.alarga, 'data-g="alarga"')}` : ''}${cfg.nuevo ? '' : '<p class="campo__ayuda">El cambio vale solo para ventas nuevas.</p>'}`; },
+  garantia: () => { const g = garantiaGeneral(D); return !puede('garantias') ? `<p class="dato">${textoG(garantiaD())}</p>` : `${tog(`Usar la garantía de ${nombreG(g)}`, !PROPIA, 'data-hereda', textoG(g))}${PROPIA ? `<div class="dos">${campo('Meses de tienda', `<input type="text" inputmode="numeric" data-g="tienda" value="${esc(G_MAL.tienda ?? PROPIA.tienda)}">`, 'gtienda')}${campo('Meses del fabricante', `<input type="text" inputmode="numeric" data-g="fab" value="${esc(G_MAL.fab ?? PROPIA.fab)}">`, 'gfab')}</div>${tog('Se alarga si se repara', PROPIA.alarga, 'data-g="alarga"')}` : ''}${cfg.nuevo ? '' : '<p class="campo__ayuda">El cambio vale solo para ventas nuevas.</p>'}`; },
   fotos: () => `<div class="fotos">${Array.from({ length: D.fotos }, (_, i) => `<div class="foto ico--${raizDe(D.cat)}">${dibujo(D.cat)}${i ? '<button class="link" type="button" data-foto="-1">Quitar</button>' : 'Principal'}</div>`).join('')}<button class="foto" type="button" data-foto="1">Agregar foto</button></div>${cfg.nuevo ? `<div>${CUERPO.garantia()}</div>` : ''}`,
   cambios: () => historial(cambiosDe(ORIG)),
 };
 function pintarAviso() {                                   // lo que cambia al escribir, sin tocar el campo activo
-  const e = errores(), n = cambios(), avisar = INTENTO;
-  $$('#det [data-e]').forEach((s) => { const t = avisar ? e[s.dataset.e] || '' : ''; s.textContent = t; const i = s.parentElement.querySelector('input, select'); if (i) i.setAttribute('aria-invalid', String(!!t)); });
+  const e = errores(), n = cambios(), hay = Object.keys(e), avisar = (k) => INTENTO || VISTOS.has(k);
+  $$('#det [data-e]').forEach((s) => { const t = avisar(s.dataset.e) ? e[s.dataset.e] || '' : ''; s.textContent = t; const i = s.parentElement.querySelector('input, select'); if (i) i.setAttribute('aria-invalid', String(!!t)); });
   $$('#det [data-eq]').forEach((s) => { const [i, k] = s.dataset.eq.split('.'); pintarSub(s, D.v[i], k, D); });
   $$('#det [data-v]').forEach((i) => { const [j, k] = i.dataset.v.split('.'), o = origV(D.v[j]); i.classList.toggle('in--cambio', !cfg.nuevo && !!LISTAS[k] && !!o && o[k] !== D.v[j][k]); });
   $('#lado').hidden = PARTE === 'categoria';
   $('#lado').innerHTML = `${etiqueta(D, D.v[VER] || D.v[0], garantiaD())}${D.v.length > 1 ? `<label class="sel"><span class="sr">Variante de la etiqueta</span><select id="ver">${D.v.map((v, i) => `<option value="${i}"${i === VER ? ' selected' : ''}>${esc(v.k)}</option>`).join('')}</select></label>` : ''}`;
-  if (cfg.nuevo) return;
-  $('#partes').innerHTML = Object.entries(PARTES).map(([k, [t, r, mal]]) => { const falla = avisar && Object.keys(e).some((x) => mal.test(x)); return `<a role="button" tabindex="0" data-parte="${k}" class="${falla ? 'mal' : ''}"${k === PARTE ? ' aria-current="true"' : ''}>${t}<span>${falla ? 'Por corregir' : r()}</span></a>`; }).join('');
+  if (cfg.nuevo) { const b = $('#barra-ed [data-paso="1"]'); if (b) apagar(b, hay.some((k) => PARTES[PARTE][2].test(k))); return; }
+  $('#partes').innerHTML = Object.entries(PARTES).map(([k, [t, r, mal]]) => { const falla = hay.some((x) => mal.test(x) && avisar(x)); return `<a role="button" tabindex="0" data-parte="${k}" class="${falla ? 'mal' : ''}"${k === PARTE ? ' aria-current="true"' : ''}>${t}<span>${falla ? 'Por corregir' : r()}</span></a>`; }).join('');
   $('#cambios').textContent = n ? `${plural(n, 'cambio', 'cambios')} sin guardar` : 'Sin cambios';
   $('#porque').hidden = !(cambiaPrecio() || cambiaGarantia());
-  $('#descartar').disabled = !n; $('#guardar').disabled = !n || !!cfg.conflicto;
+  $('#descartar').disabled = !n; $('#guardar').disabled = (!n && !hay.length) || !!cfg.conflicto; apagar($('#guardar'), hay.length > 0);
 }
 function pintarFicha() {
   $('#ed-n').textContent = cfg.nuevo ? 'Crear producto' : ORIG.n;
@@ -261,21 +264,22 @@ function pintarPrecios() {
   $('#p-filas').innerHTML = filas.map((t) => `<div class="table__row"><div class="con-ico">${ico(t.p.cat)}<div><div class="cell-main">${esc(nombreV(t.p, t.v))}</div><span class="sub">${GANA ? (t.v.costo ? `Costo S/ ${cifra(t.v.costo)}` : 'Sin costo aún') : t.v.sku}</span></div></div>${Object.keys(LISTAS).map((k) => `<span><input class="in num-in" type="text" inputmode="decimal" data-pre="${TODAS.indexOf(t)}.${k}" value="${t.v[k] === null ? esc(t.escrito[k]) : cifra(t.v[k] || 0)}" aria-label="${LISTAS[k].n}, ${esc(nombreV(t.p, t.v))}"><span class="eq"></span></span>`).join('')}</div>`).join('');
   $('#p-pag').innerHTML = pie; $('#p-total').textContent = `${plural(xs.length, 'variante', 'variantes')} de ${plural(new Set(xs.map((t) => t.p)).size, 'producto', 'productos')}`; avisoPrecios();
 }
-let INTENTO_P = false;                                     // el rojo sale al guardar, no al escribir
+let INTENTO_P = false;                                     // el rojo sale al dejar el precio o al tocar guardar, no al escribir
+const VISTOS_P = new Set();
 const malPrecio = ({ v, o }, k) => v[k] === null || (v[k] === 0 && o[k] !== 0);
 function avisoPrecios() {
   $$('[data-pre]').forEach((i) => {
-    const [j, k] = i.dataset.pre.split('.'), t = TODAS[j], malo = malPrecio(t, k), mal = malo && INTENTO_P, falta = !malo && !t.v[k] && k === 'pub', sub = i.nextElementSibling;
+    const [j, k] = i.dataset.pre.split('.'), t = TODAS[j], malo = malPrecio(t, k), mal = malo && (INTENTO_P || VISTOS_P.has(i.dataset.pre)), falta = !malo && !t.v[k] && k === 'pub', sub = i.nextElementSibling;
     i.classList.toggle('in--cambio', t.v[k] !== t.o[k]); i.classList.toggle('in--falta', falta); i.setAttribute('aria-invalid', String(mal));
-    if (malo || falta) { sub.textContent = mal ? 'Escribe un precio' : falta ? 'Falta el precio' : ''; sub.classList.toggle('eq--mal', mal); } else pintarSub(sub, t.v, k, t.p, true);
+    if (malo || falta) { sub.textContent = mal ? (t.v[k] === null ? 'Solo números' : 'Escribe un precio') : falta ? 'Falta el precio' : ''; sub.classList.toggle('eq--mal', mal); } else pintarSub(sub, t.v, k, t.p, true);
   });
   const ks = Object.keys(LISTAS), n = TODAS.reduce((s, { v, o }) => s + ks.filter((k) => v[k] !== o[k]).length, 0);
   $('#p-cambios').textContent = n ? `${plural(n, 'precio cambiado', 'precios cambiados')}, sin guardar` : $('#p-total').textContent;
-  $('#p-porque').hidden = !n; $('#p-guardar').disabled = !n;
+  $('#p-porque').hidden = !n; $('#p-guardar').disabled = !n; apagar($('#p-guardar'), TODAS.some((t) => ks.some((k) => malPrecio(t, k))));
 }
 function guardarPrecios() {
   const mal = (t) => Object.keys(LISTAS).some((k) => malPrecio(t, k)), malos = TODAS.filter(mal), i = TODAS.indexOf(malos[0]);
-  INTENTO_P = malos.length > 0;
+  INTENTO_P = malos.length > 0; VISTOS_P.clear();
   if (!INTENTO_P) { TODAS.forEach((t) => { t.o = { ...t.v }; }); $('#p-porque input').value = ''; pintarPrecios(); return; }
   if (!malos.some((t) => $(`[data-pre^="${TODAS.indexOf(t)}."]`))) { $('#p-cat').value = ''; $('#p-mar').value = ''; pag = Math.floor(i / (cfg.sinCambio ? 7 : 8)); pintarPrecios(); }
   avisoPrecios(); $('[data-pre][aria-invalid="true"]').focus();
@@ -301,10 +305,12 @@ const cuantos = (c) => PRODUCTOS.filter((p) => enFiltro(p, c.id)).length;
 function pintarCategorias() {
   $('#arbol').innerHTML = CATEGORIAS.map((c) => `<button type="button" data-cat="${c.id}" class="${c.padre ? 'hija' : ''}"${c.id === CSEL ? ' aria-current="true"' : ''}>${ico(c.id, 'ico--s')}${c.n}<span class="cuenta">${cuantos(c)}</span></button>`).join('');
   const c = CAT[CSEL], g = busca('Categoría', c.id) || busca('Categoría', c.padre);
-  $('#c-det').innerHTML = `<div class="con-ico">${ico(c.id, 'ico--l')}<h2>${c.n}</h2></div><div class="dos">${campo('Nombre', `<input type="text" value="${c.n}" data-pide="Escribe el nombre.">`)}${campo('Está dentro de', selector(`<select><option value="">Ninguna</option>${opciones(CATS.filter(([k]) => !CAT[k].padre && k !== c.id), c.padre)}</select>`))}</div>
+  $('#c-det').innerHTML = `<div class="con-ico">${ico(c.id, 'ico--l')}<h2>${c.n}</h2></div><div class="dos">${campo('Nombre', `<input type="text" id="c-nombre" value="${c.n}" maxlength="60" data-pide="Escribe el nombre." data-formato="titulo">`)}${campo('Está dentro de', selector(`<select><option value="">Ninguna</option>${opciones(CATS.filter(([k]) => !CAT[k].padre && k !== c.id), c.padre)}</select>`))}</div>
     <div id="c-pide"></div><div><h3>Garantía</h3><p class="dato">${textoG(g)}${g.de === c.id ? '' : `, como ${nombreG(g)}`}.</p></div><div><button class="btn btn--pri" type="button" id="c-guardar" disabled>Guardar categoría</button></div>`;
-  pintarPide();
+  pintarPide(); vigilar($('#c-det'), $('#c-guardar'), () => [['#c-nombre', repetida(CATEGORIAS, '#c-nombre', c)]]);
 }
+// Dos categorías o dos marcas no se llaman igual
+const repetida = (xs, s, menos) => { const v = norm($(s).value.trim()), x = xs.find((y) => y !== menos && norm(y.n) === v); return x ? `Ya existe ${x.n}.` : ''; };
 function pintarMarcas() {
   $('#m-filas').innerHTML = MARCAS.map((m, i) => { const g = busca('Marca', m.n); return `<div class="table__row${m.activa ? '' : ' fila--off'}"><div class="cell-main">${m.n}</div><div class="cell">${g ? meses(g.tienda) : 'La de cada categoría'}</div><div class="num-r">${PRODUCTOS.filter((p) => p.marca === m.n).length}</div><input class="tog" type="checkbox" role="switch" data-marca="${i}" aria-label="${m.n} activa"${m.activa ? ' checked' : ''}></div>`; }).join('');
   $('#m-pie').textContent = plural(MARCAS.length, 'marca', 'marcas');
@@ -328,14 +334,14 @@ const DLG = {
   desactivar: (id = 'ip15') => { const p = PRODUCTOS.find((x) => x.id === id), n = unidades(p, Object.keys(SUCURSALES)); return [caja(`Desactivar ${esc(p.n)}`, `<p>${n ? (n === 1 ? 'Queda 1 unidad y ya no se podrá vender.' : `Quedan ${n} unidades y ya no se podrán vender.`) : 'Ya no aparecerá en las ventas.'}</p>${porque('Por ejemplo, ya no llega de fábrica')}${actos('Desactivar producto', 'btn--falla')}`), () => { p.activo = false; repintar(); }]; },
   eliminar: () => [caja(`Eliminar ${esc(ORIG.n)}`, `<p>Nunca se vendió ni tuvo stock, así que se puede eliminar.</p>${porque('Por ejemplo, se creó dos veces')}${actos('Eliminar producto', 'btn--falla')}`), () => { location.search = '?vista=lista'; }],
   porcentaje: () => [caja('Cambiar precios por porcentaje', `${elegir('Qué hacer', { sube: 'Subir', baja: 'Bajar' }, 'baja', 'sen')}<div class="dos">${campo('Porcentaje', '<input type="text" inputmode="decimal" id="pc" value="5" data-pide="Escribe un porcentaje de 1 a 50.">')}<div class="campo"><span class="campo__label">Redondeo</span>${tog('A enteros', true, 'id="pc-ent"')}</div></div>${elegir('Lista', { pub: 'Público', may: 'Mayorista', web: 'Web', todas: 'Todas' }, 'pub', 'lis')}
-    <div class="dos">${campo('Categoría', selector(`<select id="pc-cat">${opciones(TODAS_CAT, 'cel')}</select>`))}${campo('Marca', selector(`<select id="pc-mar">${opciones(TODAS_MAR, '')}</select>`))}</div><dl class="kv" id="pc-ver" aria-live="polite"></dl>${actos('Ver en la tabla')}`), () => aplicar(leerPorcentaje()), () => { const { ok, k, c, m } = leerPorcentaje(); return !ok ? [['#pc', 'Escribe un porcentaje de 1 a 50.']] : alcance(k, c, m).length ? [] : 'Ningún precio coincide. Cambia la categoría, la marca o la lista.'; }],
-  cambio: () => [caja('Tipo de cambio de hoy', `${campo('Soles por un dólar', `<input type="text" inputmode="decimal" id="tc" value="${cfg.sinCambio ? '' : cambioTxt(CAMBIO)}" data-pide="Escribe el tipo de cambio.">`)}<dl class="kv"><div><dt>Ayer</dt><dd>3.738</dd></div><div><dt>20/02</dt><dd>3.745</dd></div></dl>${actos('Guardar tipo de cambio')}`), () => { const t = $('#tc').value.trim(); if (/^\d(\.\d{1,3})?$/.test(t)) { CAMBIO = Math.round(t * 1000); cfg.sinCambio = false; pintarPrecios(); } }, () => [['#tc', /^[1-9](\.\d{1,3})?$/.test($('#tc').value.trim()) ? '' : 'Escribe un número como 3.742.']]],
+    <div class="dos">${campo('Categoría', selector(`<select id="pc-cat">${opciones(TODAS_CAT, 'cel')}</select>`))}${campo('Marca', selector(`<select id="pc-mar">${opciones(TODAS_MAR, '')}</select>`))}</div><dl class="kv" id="pc-ver" aria-live="polite"></dl>${actos('Ver en la tabla')}`), () => aplicar(leerPorcentaje()), null, () => { const { ok, k, c, m } = leerPorcentaje(); return !ok ? [['#pc', 'Escribe un porcentaje de 1 a 50.']] : alcance(k, c, m).length ? [] : 'Ningún precio coincide. Cambia la categoría, la marca o la lista.'; }],
+  cambio: () => [caja('Tipo de cambio de hoy', `${campo('Soles por un dólar', `<input type="text" inputmode="decimal" id="tc" value="${cfg.sinCambio ? '' : cambioTxt(CAMBIO)}" data-pide="Escribe el tipo de cambio.">`)}<dl class="kv"><div><dt>Ayer</dt><dd>3.738</dd></div><div><dt>20/02</dt><dd>3.745</dd></div></dl>${actos('Guardar tipo de cambio')}`), () => { const t = $('#tc').value.trim(); if (/^\d(\.\d{1,3})?$/.test(t)) { CAMBIO = Math.round(t * 1000); cfg.sinCambio = false; pintarPrecios(); } }, null, () => [['#tc', /^[1-9](\.\d{1,3})?$/.test($('#tc').value.trim()) ? '' : 'Escribe un número como 3.742.']]],
   lista: (k = 'may') => { const l = LISTAS[k]; return [caja(`Lista ${l.n}`, `${elegir('Moneda', { PEN: 'Soles', USD: 'Dólares' }, l.mon, 'mon')}${tog('Los precios incluyen IGV', l.igv, 'id="l-igv"')}<p>Los montos no se convierten: revísalos después de guardar.</p>${porque('Por ejemplo, pedido de los mayoristas')}${actos('Guardar lista')}`), () => { l.mon = elegido('mon'); l.igv = $('#l-igv').checked; pintarPrecios(); }]; },
-  dato: (v = '') => [caja('Agregar dato', `${campoMas('Nombre', 'talla', v)}<p>También servirá para las demás categorías.</p>${actos('Agregar')}`), agregarDato],
-  opciones: () => [caja('Agregar opciones', `<div class="opciones" id="op"></div><p>También servirán para los demás productos.</p>${actos('Agregar')}`), agregarOpciones],
-  categoria: () => [caja('Crear categoría', `${campo('Nombre', '<input type="text" value="Relojes" data-pide="Escribe el nombre.">')}${campo('Está dentro de', selector(`<select><option>Ninguna</option>${opciones(CATS.filter(([k]) => !CAT[k].padre))}</select>`))}${actos('Crear categoría')}`)],
-  marca: () => [caja('Crear marca', `${campo('Nombre', '<input type="text" data-pide="Escribe el nombre.">')}${actos('Crear marca')}`)],
-  garantia: (id, alarga) => { const g = GARANTIAS.find((x) => x.id === id) || { tienda: 12, fab: 12, alarga: true }; return [caja(id ? `Garantía de ${esc(nombreG(g))}` : 'Crear garantía', `${id ? '' : `${elegir('Para', { Producto: 'Producto', Marca: 'Marca', Categoría: 'Categoría' }, 'Marca', 'para')}${campo('Cuál', selector('<select id="g-cual"></select>'))}`}<div class="dos">${campo('Meses de tienda', `<input type="text" inputmode="numeric" id="g-t" value="${g.tienda}">`)}${campo('Meses del fabricante', `<input type="text" inputmode="numeric" id="g-f" value="${g.fab}">`)}</div>${campo('Marcar por vencer cuando falten (días)', `<input type="text" inputmode="numeric" id="g-d" value="${g.dias || 30}">`)}${tog('Se alarga si se repara', alarga ?? g.alarga, 'id="g-a"')}${id ? porque('Por ejemplo, nuevo acuerdo con la marca') : ''}<p>El cambio vale solo para ventas nuevas.</p>${actos('Guardar garantía')}`), () => { if (id) { Object.assign(g, { tienda: Math.min(Number($('#g-t').value) || 0, 60), fab: Math.min(Number($('#g-f').value) || 0, 60), dias: Math.min(Number($('#g-d').value) || 30, 365), alarga: $('#g-a').checked }); pintarGarantias(); } }, () => [['#g-t', entre('#g-t', 0, 60) ? '' : 'Escribe de 0 a 60 meses.'], ['#g-f', entre('#g-f', 0, 60) ? '' : 'Escribe de 0 a 60 meses.'], ['#g-d', entre('#g-d', 1, 365) ? '' : 'Escribe de 1 a 365 días.']]]; },
+  dato: (v = '') => [caja('Agregar dato', `${campoMas('Nombre', 'talla', v, '', 'data-pide="Escribe el nombre." data-formato="titulo"')}<p>También servirá para las demás categorías.</p>${actos('Agregar')}`), agregarDato, null, () => [['#mas', Object.values(ATRIBUTOS).some(([n]) => norm(n) === norm(escrito())) ? 'Ya está en la lista.' : '']]],
+  opciones: () => [caja('Agregar opciones', `<div class="opciones" id="op"></div><p>También servirán para los demás productos.</p>${actos('Agregar')}`), agregarOpciones, null, () => { if (!$('#mas')) return []; const t = escrito(); return [['#mas', yaEsta(t) ? `${yaEsta(t)} ya está encendido.` : t || PON.xs.length ? '' : 'Escribe el nombre.']]; }],
+  categoria: () => [caja('Crear categoría', `${campo('Nombre', '<input type="text" id="n-cat" value="Relojes" maxlength="60" data-pide="Escribe el nombre." data-formato="titulo">')}${campo('Está dentro de', selector(`<select><option>Ninguna</option>${opciones(CATS.filter(([k]) => !CAT[k].padre))}</select>`))}${actos('Crear categoría')}`), null, null, () => [['#n-cat', repetida(CATEGORIAS, '#n-cat')]]],
+  marca: () => [caja('Crear marca', `${campo('Nombre', '<input type="text" id="n-mar" maxlength="60" data-pide="Escribe el nombre.">')}${actos('Crear marca')}`), null, null, () => [['#n-mar', repetida(MARCAS, '#n-mar')]]],
+  garantia: (id, alarga) => { const g = GARANTIAS.find((x) => x.id === id) || { tienda: 12, fab: 12, alarga: true }; return [caja(id ? `Garantía de ${esc(nombreG(g))}` : 'Crear garantía', `${id ? '' : `${elegir('Para', { Producto: 'Producto', Marca: 'Marca', Categoría: 'Categoría' }, 'Marca', 'para')}${campo('Cuál', selector('<select id="g-cual"></select>'))}`}<div class="dos">${campo('Meses de tienda', `<input type="text" inputmode="numeric" id="g-t" value="${g.tienda}">`)}${campo('Meses del fabricante', `<input type="text" inputmode="numeric" id="g-f" value="${g.fab}">`)}</div>${campo('Marcar por vencer cuando falten (días)', `<input type="text" inputmode="numeric" id="g-d" value="${g.dias || 30}">`)}${tog('Se alarga si se repara', alarga ?? g.alarga, 'id="g-a"')}${id ? porque('Por ejemplo, nuevo acuerdo con la marca') : ''}<p>El cambio vale solo para ventas nuevas.</p>${actos('Guardar garantía')}`), () => { if (id) { Object.assign(g, { tienda: Number($('#g-t').value), fab: Number($('#g-f').value), dias: Number($('#g-d').value), alarga: $('#g-a').checked }); pintarGarantias(); } }, null, () => [['#g-t', entre('#g-t', 0, 24) ? '' : 'Escribe de 0 a 24 meses.'], ['#g-f', entre('#g-f', 0, 60) ? '' : 'Escribe de 0 a 60 meses.'], ['#g-d', entre('#g-d', 1, 90) ? '' : 'Escribe de 1 a 90 días.']]]; },
 };
 const entre = (s, lo, hi) => { const v = $(s).value.trim(); return /^\d+$/.test(v) && v >= lo && v <= hi; };
 const cuales = (tipo) => { if ($('#g-cual')) $('#g-cual').innerHTML = opciones(tipo === 'Marca' ? MARS : tipo === 'Producto' ? PRODUCTOS.map((p) => [p.id, p.n]) : CATS); };
@@ -347,15 +353,12 @@ function abrir(id, ...args) {
 const repintar = () => { D.activo = ORIG.activo; if (cfg.pane === 'lista') pintarLista(); if (cfg.pane === 'editar') pintarFicha(); };
 
 // ---------- Agregar un dato a la categoría, u opciones al producto ----------
-const campoMas = (t, ej, v = '', junto = '') => `<div class="campo"><label class="campo__label" for="mas">${esc(t)}</label><div class="junto"><input type="text" id="mas" maxlength="40" value="${esc(v)}" placeholder="Por ejemplo, ${esc(ej)}" aria-describedby="mas-mal">${junto}</div><span class="error" id="mas-mal" role="alert"></span></div>`;
+const campoMas = (t, ej, v = '', junto = '', extra = '') => `<div class="campo"><label class="campo__label" for="mas">${esc(t)}</label><div class="junto"><input type="text" id="mas" maxlength="40" value="${esc(v)}" placeholder="Por ejemplo, ${esc(ej)}" ${extra}>${junto}</div></div>`;
 const escrito = () => $('#mas').value.trim().replace(/\s+/g, ' ');
-// Con error, el modal sigue abierto y dice qué corregir
-const malMas = (m) => { $('#dlg').hidden = false; $('#mas-mal').textContent = m; $('#mas').setAttribute('aria-invalid', 'true'); $('#mas').focus(); return false; };
+const yaEsta = (t) => (D.ejes[PON.a] || []).find((x) => norm(x) === norm(t));      // opción que el producto ya tiene
+const malMas = (m) => { marcarCampo($('#mas'), m); $('#mas').focus(); return false; };
 function agregarDato() {
-  const t = escrito();
-  if (!t) return malMas('Escribe el nombre.');
-  if (Object.values(ATRIBUTOS).some(([n]) => norm(n) === norm(t))) return malMas('Ya está en la lista.');
-  const id = `n${Object.keys(ATRIBUTOS).length}`; ATRIBUTOS[id] = [t, []];
+  const id = `n${Object.keys(ATRIBUTOS).length}`; ATRIBUTOS[id] = [escrito(), []];
   if (PIDE.size < 3) { PIDE.add(id); $('#c-guardar').disabled = false; }
   pintarPide(); $('[data-abrir="dato"]').focus();
 }
@@ -368,7 +371,7 @@ function pintarOpciones(v) {
     ${PON.xs.length ? `<ul class="puestas" aria-label="Se agregarán">${PON.xs.map(([a, x], i) => `<li><span>${esc(ATRIBUTOS[a][0])}</span> <b>${esc(x)}</b><button type="button" data-quita="${i}" aria-label="Quitar ${esc(x)}">${linea(ICONOS.cerrar)}</button></li>`).join('')}</ul>` : ''}`;
 }
 function sumar() {                                         // pasa lo escrito a la lista; si ya existía apagada, se enciende
-  const t = escrito(), a = PON.a, igual = (x) => norm(x) === norm(t), ya = (D.ejes[a] || []).find(igual);
+  const t = escrito(), a = PON.a, igual = (x) => norm(x) === norm(t), ya = yaEsta(t);
   if (ya) return malMas(`${ya} ya está encendido.`);
   if (t && !PON.xs.some(([b, x]) => b === a && igual(x))) PON.xs.push([a, ATRIBUTOS[a][1].find(igual) || t]);
   pintarOpciones(); $('#mas').focus(); return true;
@@ -376,7 +379,6 @@ function sumar() {                                         // pasa lo escrito a 
 function abrirPestana(a) { if (sumar()) { PON.a = a; pintarOpciones(); $('#mas').focus(); } }      // lo escrito no se pierde al cambiar
 function agregarOpciones() {
   if (!sumar()) return;
-  if (!PON.xs.length) { malMas('Escribe el nombre.'); return; }
   PON.xs.forEach(([a, x]) => { if (!ATRIBUTOS[a][1].includes(x)) ATRIBUTOS[a][1].push(x); eje(a, x, true); });
   pintarFicha(); $('[data-abrir="opciones"]').focus();
 }
@@ -402,24 +404,30 @@ document.addEventListener('click', (e) => {
   else if (d.serie || d.imp) { if (d.serie) D.serie = d.serie; else D.imp = d.imp; pintarAviso(); }
   else if (d.para) cuales(d.para);
   else if (d.foto) { D.fotos += Number(d.foto); pintarFicha(); }
-  else if (b.id === 'descartar' || b.id === 'recargar') { D = structuredClone(ORIG); PROPIA = ORIG_G && { ...ORIG_G }; FUERA.clear(); TOMA = primeros(); VER = 0; cfg.conflicto = false; INTENTO = false; pintarFicha(); }
+  else if (b.id === 'descartar' || b.id === 'recargar') { D = structuredClone(ORIG); PROPIA = ORIG_G && { ...ORIG_G }; FUERA.clear(); TOMA = primeros(); VER = 0; cfg.conflicto = false; INTENTO = false; VISTOS.clear(); G_MAL = {}; pintarFicha(); }
   else if (b.id === 'guardar') guardar();
   else if (b.id === 'p-guardar') guardarPrecios();
   else if (d.cat) { CSEL = d.cat; PIDE = new Set(CAT[CSEL].at); pintarCategorias(); }
-  else if (b.id === 'c-guardar') { if (!revisarCampos($('#c-det'))) return; CAT[CSEL].at = [...PIDE]; b.disabled = true; }
+  else if (b.id === 'c-guardar') { CAT[CSEL].at = [...PIDE]; b.disabled = true; }
 });
 document.addEventListener('input', (e) => {
   const t = e.target, d = t.dataset;
   if (t.closest('#c-det')) $('#c-guardar').disabled = false;
   if (t.id.startsWith('pc')) verPorcentaje();
-  if (t.id === 'mas') { $('#mas-mal').textContent = ''; t.removeAttribute('aria-invalid'); }
   if (d.f) { D[d.f] = t.value; pintarAviso(); }
   else if (d.v) {
     const [i, k] = d.v.split('.'), v = D.v[i], antes = v[k]; v[k] = LISTAS[k] ? aCentimos(t.value) : t.value.trim();
     if (cfg.nuevo && k === 'pub' && v.web === antes) { v.web = v.pub; $(`[data-v="${i}.web"]`).value = cifra(v.web || 0); }     // la web empieza con el mismo precio
     pintarAviso();
   } else if (d.pre) { const [i, k] = d.pre.split('.'); TODAS[i].v[k] = aCentimos(t.value); (TODAS[i].escrito ??= {})[k] = t.value; avisoPrecios(); }
-  else if (d.g && t.type === 'text') { PROPIA[d.g] = Math.min(Number(t.value.replace(/\D/g, '')) || 0, 60); pintarAviso(); }
+  else if (d.g && t.type === 'text') { const v = t.value.trim(); if (/^\d+$/.test(v) && v <= MESES_MAX[d.g]) { PROPIA[d.g] = Number(v); delete G_MAL[d.g]; } else G_MAL[d.g] = t.value; pintarAviso(); }
+  if (d.f || d.v || d.pre || d.g) t.dataset.tocado = '1';
+});
+// Al dejar un campo mal lleno, sale en rojo con su frase
+document.addEventListener('focusout', (e) => {
+  const d = e.target.dataset; if (!d.tocado) return;
+  if (d.pre) trasToque(() => { VISTOS_P.add(d.pre); avisoPrecios(); });
+  else { const s = e.target.closest('label, span:not(.sel)')?.querySelector('[data-e]'); if (s) trasToque(() => { VISTOS.add(s.dataset.e); pintarAviso(); }); }
 });
 document.addEventListener('change', (e) => {
   const t = e.target, d = t.dataset;
@@ -434,7 +442,7 @@ document.addEventListener('change', (e) => {
   else if (d.marca) { MARCAS[d.marca].activa = t.checked; pintarMarcas(); }
   else if (t.id === 'ver') { VER = Number(t.value); pintarAviso(); }
 });
-const heredar = (si) => { const { tienda, fab, alarga } = garantiaGeneral(D); PROPIA = si ? null : { tipo: 'Producto', de: D.id, tienda, fab, alarga }; };
+const heredar = (si) => { G_MAL = {}; const { tienda, fab, alarga } = garantiaGeneral(D); PROPIA = si ? null : { tipo: 'Producto', de: D.id, tienda, fab, alarga }; };
 document.addEventListener('keydown', (e) => { if (e.target.id === 'mas' && e.key === 'Enter') { e.preventDefault(); ($('#op') && escrito() ? $('[data-suma]') : $('#dlg [data-ok]')).click(); } else if (e.target.dataset.op && /^Arrow(Left|Right)$/.test(e.key)) { const at = CAT[D.cat].at, a = at[(at.indexOf(PON.a) + (e.key === 'ArrowRight' ? 1 : at.length - 1)) % at.length]; abrirPestana(a); $(`[data-op="${PON.a}"]`).focus(); } else if (e.key === 'Escape' && !$('#dlg').hidden) $('#dlg [data-cerrar]').click(); else if (e.key === 'Enter' && e.target.matches('.fila, [data-parte]')) { const s = e.target.dataset.p; e.target.click(); if (s) $(`[data-p="${s}"]`).focus(); } });
 
 // ---------- Inicio ----------

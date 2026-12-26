@@ -2181,6 +2181,7 @@ def verificar_inventario(page, fallas):
         espera(page.locator("[data-aprobar]").count() == 0 and page.locator(".segmentos b").inner_text() == "1", "aprobar no cierra el conteo")
         page.goto(url)
     elif vista == "ajuste-imei-malo":
+        espera(page.locator(".aviso-campo:visible").all_inner_texts() == ["El IMEI tiene 15 números."] and not page.locator("[data-fin]").is_enabled(), "el IMEI incompleto no queda en rojo con el botón apagado")
         page.fill("#serie", "356845213304171")
         page.click("[data-fin]")
         espera(page.locator(".dialog").count() == 0, "rechaza un IMEI válido")
@@ -3538,15 +3539,8 @@ def verificar_acceso(page, fallas):
             for clave, vale in (("gato-27", False), ("gatos-27", True)):
                 page.fill("#n1", clave)
                 page.fill("#n2", clave)
-                page.evaluate("() => { document.querySelector('#n-ok').dataset.ir = 'contrasena-nueva#ok'; }")
-                url = page.url
-                page.locator("#n-ok").click()
-                page.wait_for_load_state("networkidle")
-                guardo = page.url != url
-                if guardo:
-                    page.goto(url)
-                    page.wait_for_load_state("networkidle")
-                if guardo != vale:
+                page.wait_for_timeout(30)
+                if page.locator("#n-ok").is_enabled() != vale:
                     fallas.append(f"contraseña de {len(clave)} caracteres: se espera {'aceptarla' if vale else 'rechazarla'} (mínimo 8, RF-SEC-09)")
             page.fill("#n2", "")
         if vista in ("sin-acceso", "sin-perfil"):
@@ -3603,36 +3597,71 @@ def verificar_designada(page, archivo, vista, fallas):
         fallas.append("la persona designada puede apagar perfiles sin ese permiso (RN-28)")
 
 
+def tocar_apagado(page, boton, fallas):
+    """El botón debe verse apagado porque algo falta; aun así se puede tocar para que diga qué (docs/04, regla 8)."""
+    page.wait_for_timeout(30)                               # el botón se actualiza justo después del cambio
+    if page.locator(boton).get_attribute("aria-disabled") != "true":
+        fallas.append(f"{boton} sigue encendido aunque falta algo (docs/04, regla 8)")
+    page.locator(boton).click(force=True)
+
+
 def guarda_con_aviso(page, aviso, fallas, boton="#dlg [data-ok]"):
-    """Al guardar con algo pendiente no se guarda: el campo queda en rojo, dice qué falta y recibe el cursor (docs/04, regla 8)."""
-    page.locator(boton).click()
+    """Con algo pendiente el botón está apagado; al tocarlo, el campo queda en rojo y dice qué falta (docs/04, regla 8)."""
+    tocar_apagado(page, boton, fallas)
     avisos = page.locator(".screen .aviso-campo:visible").all_inner_texts()
     if avisos != [aviso]:
-        fallas.append(f"al guardar se espera «{aviso}» y sale {avisos}")
+        fallas.append(f"al tocar el botón apagado se espera «{aviso}» y sale {avisos}")
 
 
-def verificar_campos_en_rojo(page, fallas):
-    """Regla 8 de «Formas suaves»: en toda ventana o formulario, el botón no se apaga por un dato y al tocarlo se marca cada campo vacío."""
-    page.goto(page.url)
-    page.wait_for_load_state("networkidle")
+MAL_ESCRITO = {"correo": "ana@", "celular": "812345678", "dni": "1234", "usuario": "ana torres", "nombre": "Ana", "titulo": "---", "documento": "12", "direccion": "Jr"}
+
+
+def caja_de_campos(page):
+    """La ventana o el formulario que depende de sus campos, y su botón."""
     caja = page.locator(".screen .dialog:visible")
     if not caja.count():
         caja = page.locator(":is(form, section):visible:has([data-revisa])")
-    if not caja.count() or not caja.last.locator("[data-pide]:visible").count():
+    if not caja.count() or not caja.last.locator(":is([data-pide], [data-formato]):visible").count():
+        return None, None
+    return caja.last, caja.last.locator("[data-ok], [data-revisa], #dlg-ok").first
+
+
+def verificar_campos_en_rojo(page, fallas):
+    """Regla 8 de «Formas suaves»: el botón sigue apagado mientras algo falta, y al tocarlo se marca cada campo vacío."""
+    page.goto(page.url)
+    page.wait_for_load_state("networkidle")
+    caja, boton = caja_de_campos(page)
+    if not caja:
         return
-    caja = caja.last
-    boton = caja.locator("[data-ok], [data-revisa], #dlg-ok").first
-    if not boton.is_enabled():
-        fallas.append("el botón está apagado por un dato que falta (docs/04, regla 8)")
-        return
+    antes = page.url
     if caja.locator(".aviso-campo:visible").count():
-        fallas.append("el rojo sale antes de tocar el botón (docs/04, regla 8)")
+        fallas.append("el rojo sale antes de que la persona escriba o toque el botón (docs/04, regla 8)")
+    # Cada formato: el rojo sale al dejar el campo, con el botón apagado, y se quita al corregir
+    for campo in caja.locator("[data-formato]:visible").all():
+        formato, bien, ya_mal = campo.get_attribute("data-formato"), campo.input_value(), campo.get_attribute("aria-invalid") == "true"
+        campo.fill(MAL_ESCRITO[formato])
+        if not ya_mal and campo.get_attribute("aria-invalid") == "true":
+            fallas.append(f"{formato}: el rojo sale mientras todavía se escribe (docs/04, regla 8)")
+        campo.press("Tab")
+        if campo.get_attribute("aria-invalid") != "true" or not caja.locator(".aviso-campo:visible").count() or boton.is_enabled():
+            fallas.append(f"{formato} mal escrito: no queda en rojo con su regla o el botón no se apaga (docs/04, regla 8)")
+        campo.fill(bien)
+        if bien and campo.get_attribute("aria-invalid") == "true":
+            fallas.append(f"{formato}: el rojo no se quita al corregir (docs/04, regla 8)")
+    if not caja.locator("[data-pide]:visible").count():
+        page.goto(antes)
+        page.wait_for_load_state("networkidle")
+        return
     caja.evaluate("""(d) => d.querySelectorAll('[data-pide]').forEach((c) => {
         const xs = c.matches('input, textarea') ? [c] : [...c.querySelectorAll('input')];
         xs.forEach((x) => { if (/radio|checkbox/.test(x.type)) x.checked = false; else x.value = ''; });
+        if (c.matches('.cod')) c.lastElementChild.textContent = '';
+        c.dispatchEvent(new Event('input', { bubbles: true }));
     })""")
-    antes = page.url
-    boton.click()
+    page.wait_for_timeout(30)
+    if boton.is_enabled():
+        fallas.append("el botón está encendido con campos vacíos (docs/04, regla 8)")
+    boton.click(force=True)
     if page.url != antes or not boton.is_visible():
         fallas.append("guarda con campos vacíos (docs/04, regla 8)")
     else:
@@ -3651,6 +3680,77 @@ def verificar_campos_en_rojo(page, fallas):
         if cortado:
             fallas.append("con los avisos, la ventana se sale de la pantalla")
     page.goto(antes)
+    page.wait_for_load_state("networkidle")
+
+
+JS_FRASE_CAMPO = """(c) => { if (c.getAttribute('aria-invalid') !== 'true') return '';
+  const xs = [...(c.getAttribute('aria-describedby') || '').split(' ').filter(Boolean).map((i) => document.getElementById(i)),
+    ...(((c.matches('[data-campo]') ? null : c.closest('[data-campo]')) || c.closest('.campo') || c.closest('label, span'))?.querySelectorAll('.campo__error, .error, .aviso-campo') || [])];
+  const a = xs.find((x) => x && x.offsetParent && /campo__error|error|aviso-campo/.test(x.className) && x.textContent.trim()); return a ? a.textContent.trim() : 'en rojo sin frase'; }"""
+
+
+def con_regla(page, campo, casos, fallas, boton="#dlg [data-ok]", frase_en=None):
+    """Cada valor deja el campo con su frase y el botón apagado; '' = está bien y el botón se enciende."""
+    for valor, frase in casos:
+        page.locator(campo).fill(valor)
+        page.locator(campo).press("Tab")
+        page.wait_for_timeout(60)
+        sale = page.locator(campo).evaluate(JS_FRASE_CAMPO) if not frase_en else page.locator(frase_en).inner_text() if page.locator(frase_en).is_visible() else ""
+        if sale != frase or page.locator(boton).is_enabled() != (not frase):
+            fallas.append(f"{campo} «{valor[:40]}»: se espera «{frase}» y sale «{sale}», botón {'encendido' if page.locator(boton).is_enabled() else 'apagado'}")
+
+
+CORTO_CORREO, NUEVE = "Escribe el correo completo, como ana@ejemplo.pe.", "El celular tiene 9 números y empieza con 9."
+REGLAS_CAMPOS = {                                           # archivo y vista: campo y sus casos; el último siempre está bien
+    ("web-usuarios.html", "usuario-nuevo"): [
+        ("#nu-nombre", [("", "Escribe su nombre y apellido."), ("Rocío", "Escribe el nombre y el apellido."), ("Rocío 2", "Usa solo letras."), ("Rocío Salinas", "")]),
+        ("#nu-usuario", [("", "Escribe el usuario."), ("ab", "Usa 3 letras o más."), ("rocío s", "Usa letras sin tilde, números, punto o guion, sin espacios."), ("ATORRES", "Ese usuario ya es de Ana Torres."), ("rsalinas", "")]),
+        ("#nu-correo", [("rocio@", CORTO_CORREO), ("", ""), ("rocio@ejemplo.pe", "")])],
+    ("web-usuarios.html", "dispositivo-nuevo"): [("#eq-nombre", [("", "Escribe el nombre del equipo."), ("--", "Escribe un nombre con letras."), ("caja 1", "Ya hay un equipo con ese nombre en San Isidro."), ("Caja 2", "")])],
+    ("web-perfiles.html", "nuevo"): [("#p-nombre", [("", "Escribe el nombre del perfil."), ("administrador", "Ya existe el perfil Administrador."), ("Almacén de noche", "")])],
+    ("web-catalogo.html", "garantia-editar"): [
+        ("#g-t", [("25", "Escribe de 0 a 24 meses."), ("doce", "Escribe de 0 a 24 meses."), ("12", "")]),
+        ("#g-f", [("61", "Escribe de 0 a 60 meses."), ("12", "")]), ("#g-d", [("0", "Escribe de 1 a 90 días."), ("91", "Escribe de 1 a 90 días."), ("30", "")])],
+    ("web-catalogo.html", "marcas"): [("#n-mar", [("samsung", "Ya existe Samsung."), ("", "Escribe el nombre."), ("Sony", "")])],
+    ("web-catalogo.html", "categoria-nueva"): [("#n-cat", [("", "Escribe el nombre."), ("CELULARES", "Ya existe Celulares."), ("Relojes", "")])],
+    ("web-catalogo.html", "editar-variantes"): [
+        ('[data-v="0.sku"]', [("", "Falta el código."), ("IP 15", "Solo letras, números y guion."), ("IP15-NUEVO", "")], "#guardar"),
+        ('[data-v="0.ean"]', [("1234", "Revisa los números."), ("", "")], "#guardar")],
+    ("web-mi-cuenta.html", "contrasena"): [
+        ("#c1", [("corta", "Usa 8 caracteres o más."), ("atorres-27", "No incluyas tu usuario.")])],
+    ("web-mi-cuenta.html", "pin"): [("#c1", [("12", "Escribe 6 números."), ("123456", "No uses números seguidos ni repetidos."), ("111111", "No uses números seguidos ni repetidos.")])],
+    ("web-acceso.html", "contrasena-nueva"): [("#n1", [("corta", "Usa 8 caracteres o más."), ("", "Escribe tu contraseña nueva.")], "#n-ok")],
+    ("web-campanas.html", "nueva"): [
+        ("#c-nombre", [("", "Escribe el nombre de la campaña."), ("Vuelta a clases 2027", "")], "#form-guardar"),
+        ("#c-presupuesto", [("mil", "Escribe un monto en soles, por ejemplo 3 000.00."), ("-5", "No puede ser negativo."), ("", ""), ("3 000.00", "")], "#form-guardar"),
+        ("#c-url", [("facebook.com", "Debe empezar con https://"), ("https://www.facebook.com/x", "")], "#form-guardar"),
+        ("#c-fin", [("31/02/2027", "Escribe las dos fechas así: 31/03/2027."), ("28/02/2027", "El fin no puede ser antes del inicio."), ("31/03/2027", "")], "#form-guardar"),
+        ("#c-codigo", [("ab", "Usa de 4 a 20 letras sin tilde ni ñ, números o guion."), ("VERANO27", 'VERANO27 ya es de "Liquidación de verano".'), ("CLASES27", "")], "#form-guardar", "#code-repetido-txt")],
+    ("web-campanas.html", "detalle"): [("#wa-msg", [("Hola", "Falta el código CLASES27."), ("", "Escribe el mensaje."), ("Hola, quiero CLASES27", "")], "#wa-guardar")],
+    ("web-stock-minimo.html", "minimos"): [("#s-min", [("-1", "Escribe un número entero de 0 o más."), ("2.5", "Escribe un número entero de 0 o más."), ("7", "")], '#s-form [type="submit"]')],
+    ("web-inventario.html", "ajuste-imei-malo"): [("#serie", [("", "Escribe el IMEI."), ("35684521330417", "El IMEI tiene 15 números."), ("35684521330417X", "Usa solo números."), ("356845213304172", "Ese IMEI está mal escrito, revísalo.")], "[data-fin]")],
+    ("web-leads.html", "exportar"): [("#dlg textarea, #dlg input", [("x", ""), ("", "Escribe el motivo."), ("Reporte", "")])],
+    ("pos-venta.html", "cliente-nuevo"): [("[data-campo=n]", [("Ana", "Escribe el nombre y el apellido."), ("Ana 5", "Usa solo letras."), ("Ana Ríos", "")], ".sigue")],
+    ("pos-venta.html", "factura-nueva"): [("[data-campo=n]", [("---", "Escribe un nombre con letras.")], ".sigue"), ("[data-campo=dir]", [("Jr", "Escribe la calle y el número.")], ".sigue")],
+    ("app-acceso.html", "login"): [('[autocomplete="username"]', [("d ramos", "Usa letras sin tilde, números, punto o guion, sin espacios.")], "[data-revisa]:visible")],
+    ("app-mis-leads.html", "lead-separar"): [("#dni", [("1234567", "El DNI tiene 8 números."), ("", "Escribe el DNI."), ("45123780", "")])],
+}
+
+
+def verificar_reglas_campos(page, fallas):
+    """Cada campo dice la regla que no cumple y el botón se enciende solo cuando todas se cumplen (RNF-29; docs/04, regla 8)."""
+    u = urlsplit(page.url)
+    vista = (parse_qs(u.query).get("vista") or [""])[0]
+    casos = REGLAS_CAMPOS.get((u.path.rsplit("/", 1)[-1], vista))
+    if not casos:
+        return
+    page.goto(page.url)
+    page.wait_for_load_state("networkidle")
+    if vista == "marcas":
+        page.locator('[data-abrir="marca"]').click()
+    for campo, xs, *resto in casos:
+        con_regla(page, campo, xs, fallas, *resto)
+    page.goto(page.url)
     page.wait_for_load_state("networkidle")
 
 
@@ -3770,12 +3870,8 @@ def verificar_mi_cuenta(page, vista, fallas):
     for valor, vale in casos:
         page.fill("#c1", valor)
         page.fill("#c2", valor)
-        page.locator("#dlg [data-ok]").click()
-        guardo = not page.locator("#dlg").is_visible()
-        if guardo:
-            page.evaluate("(id) => abrir(id)", vista)
-            page.fill("#c0", "actual")
-        if guardo != vale:
+        page.wait_for_timeout(30)
+        if page.locator("#dlg [data-ok]").is_enabled() != vale:
             fallas.append(f"{vista} «{valor}»: se espera {'aceptar' if vale else 'rechazar'}")
     for campo in ("#c0", "#c1", "#c2"):
         page.fill(campo, "")
@@ -3882,7 +3978,7 @@ def verificar_catalogo(page, fallas):
     if vista == "editar-errores" and (page.locator("#det .error:visible").count() != 3):
         fallas.append("los códigos repetidos o inválidos deben avisar junto al campo e impedir guardar (RNF-29)")
     if vista == "editar-errores":
-        page.locator("#guardar").click()
+        tocar_apagado(page, "#guardar", fallas)
         if parse_qs(urlsplit(page.url).query)["vista"][0] != vista or page.evaluate("() => document.activeElement.getAttribute('aria-invalid')") != "true":
             fallas.append("se guarda un producto con códigos en rojo (docs/04, regla 8)")
     if vista == "precios":
@@ -3900,17 +3996,12 @@ def verificar_catalogo(page, fallas):
         campo = page.locator('[data-pre="1.pub"]')
         for valor, vale in (("3 550.00", True), ("caro", False), ("0", False), ("3 599.00", False)):
             campo.fill(valor)
-            boton = page.locator("#p-guardar")
-            if valor == "3 599.00":                         # el precio de antes: no hay nada que guardar
-                if boton.is_enabled():
-                    fallas.append("deja guardar precios sin cambios")
-                continue
-            if page.locator('[data-pre][aria-invalid="true"]').count():
-                fallas.append("el precio sale en rojo antes de guardar (docs/04, regla 8)")
-            boton.click()
-            if (campo.get_attribute("aria-invalid") != "true") != vale or (not vale and campo.input_value() != valor):
+            if page.locator("#p-guardar").is_enabled() != vale:                                # el último es el de antes: no hay nada que guardar
                 fallas.append(f"precio «{valor}»: se espera {'poder' if vale else 'no poder'} guardar")
-            page.evaluate("() => { TODAS[1].v.pub = TODAS[1].o.pub = 359900; INTENTO_P = false; pintarPrecios(); }")
+            if valor in ("caro", "0"):
+                tocar_apagado(page, "#p-guardar", fallas)
+                if campo.get_attribute("aria-invalid") != "true" or campo.input_value() != valor:
+                    fallas.append(f"precio «{valor}»: al tocar el botón apagado no queda en rojo")
     if vista in ("precios-ganancia", "precios-aplicado"):
         cambio = Decimal(page.evaluate("() => CAMBIO")) / 1000
         for campo in page.locator("[data-pre]").all():
@@ -3934,15 +4025,8 @@ def verificar_catalogo(page, fallas):
     if vista == "precios-porcentaje":
         for valor, vale in (("0", False), ("51", False), ("diez", False), ("7.5", True), ("5", True)):
             page.fill("#pc", valor)
-            if vale:
-                page.evaluate("() => { $('#dlg [data-ok]').click(); }")
-                acepto = not page.locator("#dlg").is_visible()
-                page.goto(page.url)
-                page.wait_for_load_state("networkidle")
-            else:
-                page.locator("#dlg [data-ok]").click()
-                acepto = page.locator("#pc").get_attribute("aria-invalid") != "true"
-            if acepto != vale:
+            page.wait_for_timeout(30)
+            if page.locator("#dlg [data-ok]").is_enabled() != vale:
                 fallas.append(f"porcentaje «{valor}»: se espera {'aceptar' if vale else 'rechazar'} (RF-CAT-10)")
     if vista in ("importar-revision", "importar-comprador"):
         listos, mal = (int(n) for n in re.findall(r"\d+", page.locator("#imp h2").inner_text()))
@@ -3995,16 +4079,14 @@ def verificar_valor_nuevo(page, fallas):
     if modal.count() or not abrir.evaluate("(e) => e === document.activeElement"):
         fallas.append("Escape no cierra el modal o no vuelve a «Agregar opciones»")
     abrir.click()
-    agregar.click()
-    if page.locator("#mas-mal").inner_text() != "Escribe el nombre.":
-        fallas.append("se agrega una opción vacía (RNF-29)")
+    guarda_con_aviso(page, "Escribe el nombre.", fallas)
     page.get_by_role("tab", name="Almacenamiento").focus()
     page.keyboard.press("ArrowRight")
     if page.get_by_role("tab", name="Color").get_attribute("aria-selected") != "true":
         fallas.append("las pestañas no se recorren con las flechas del teclado")
     page.fill("#mas", "negro")
     page.keyboard.press("Enter")
-    if page.locator("#mas-mal").inner_text() != "Negro ya está encendido.":
+    if page.locator("#dlg .aviso-campo:visible").all_inner_texts() != ["Negro ya está encendido."]:
         fallas.append("no avisa que la opción ya está encendida")
     page.fill("#mas", " AZUL ")
     page.keyboard.press("Enter")
@@ -4058,9 +4140,7 @@ def verificar_dato_nuevo(page, fallas):
         fallas.append("una categoría deja pedir más de tres datos (FR-003)")
     page.locator('[data-abrir="dato"]').click()
     page.fill("#mas", "memoria")
-    page.locator("#dlg [data-ok]").click()
-    if not page.locator("#mas-mal").is_visible():
-        fallas.append("se repite un dato que ya existe")
+    guarda_con_aviso(page, "Ya está en la lista.", fallas)
     page.goto(inicio)
     page.wait_for_load_state("networkidle")
 
@@ -4073,7 +4153,7 @@ def verificar_pasos(page, fallas):
     page.locator('[data-hoja="dif"]').click()
     if page.locator('[data-serie="serie"]').get_attribute("aria-checked") != "true":
         fallas.append("al elegir Audífonos no se propone el control por serie")
-    siguiente.click()
+    tocar_apagado(page, '[data-paso="1"]', fallas)
     if titulo() != "¿Cómo se llama?" or page.locator("#det .error:visible").count() != 2:
         fallas.append("se avanza sin nombre ni marca (RNF-29)")
     page.fill('[data-f="n"]', "JBL Tune 720BT")
@@ -4082,7 +4162,7 @@ def verificar_pasos(page, fallas):
     if page.input_value('[data-v="0.sku"]') != "T720BT":
         fallas.append("no se propone un código para el producto nuevo")
     siguiente.click()
-    siguiente.click()
+    tocar_apagado(page, '[data-paso="1"]', fallas)
     if titulo() != "¿A cuánto se vende?":
         fallas.append("se avanza sin precio (RNF-29)")
     page.fill('[data-v="0.pub"]', "299")
@@ -4185,7 +4265,7 @@ def verificar_leads(page, fallas):
     if vista == "adelanto-propio" and page.locator("#confirmar, [data-paso], [data-abre=rechazar]").count():
         fallas.append("se puede confirmar o rechazar el adelanto del propio lead (RN-37)")
     if vista == "tiempos-error":
-        page.locator("#t-guardar").click()
+        tocar_apagado(page, "#t-guardar", fallas)
         if not page.locator("[data-min][aria-invalid]").count() or page.locator("#t-avisos").get_by_text("Minutos guardados").count():
             fallas.append("se guardan minutos fuera de rango (RF-MKT-10)")
     if vista == "tiempos":
@@ -4361,16 +4441,12 @@ def verificar_minutos(page, fallas):
         fallas.append("deja guardar minutos sin cambios")
     for valor, vale in (("4", False), ("5", True), ("60", True), ("61", False), ("", False), ("12", True)):
         page.fill('[data-min="CEN 0"]', valor)
-        if page.locator("[data-min][aria-invalid]").count():
-            fallas.append("los minutos salen en rojo antes de guardar (docs/04, regla 8)")
-        guardar.click()
-        guardo = page.evaluate("MIN0 === JSON.stringify(MIN)")
-        page.evaluate("() => { MIN0 = JSON.stringify(TIEMPOS); intentoT = false; pintarTiempos(); }")
-        if guardo != vale:
+        if guardar.is_enabled() != vale:
             fallas.append(f"{valor or 'vacío'} minutos {'se rechaza' if vale else 'se acepta'} (entre 5 y 60)")
     page.fill('[data-min="CEN 1"]', "13")
-    guardar.click()
-    if page.evaluate("MIN0 === JSON.stringify(MIN)") or not page.locator('[data-min="CEN 1"][aria-invalid]').count():
+    page.locator('[data-min="CEN 1"]').press("Tab")
+    page.wait_for_timeout(60)
+    if guardar.is_enabled() or not page.locator('[data-min="CEN 1"][aria-invalid]').count():
         fallas.append("quien ya separó puede esperar más que los demás (RF-MKT-20)")
     page.fill('[data-min="CEN 1"]', "3")
     page.uncheck("#igual")
@@ -4589,15 +4665,15 @@ def verificar_venta(page, fallas):
         if paso() != "pago," or "María Huamán" not in page.locator(".cami").inner_text():
             fallas.append("la cámara no reconoce al cliente")
     if vista in ("cliente-nuevo", "factura-nueva"):
-        page.click(".sigue")
+        tocar_apagado(page, ".sigue", fallas)
         faltan = page.locator(".aviso-campo:visible").all_inner_texts()
         if faltan != (["Escribe el nombre completo."] if vista == "cliente-nuevo" else ["Escribe la razón social.", "Escribe la dirección."]):
             fallas.append(f"al seguir sin nombre no dice qué falta: {faltan}")
-        page.fill("[data-campo=n]", "Ana <b>Ríos</b>")
+        page.fill("[data-campo=n]", "Ana <b>Ríos</b>" if vista == "factura-nueva" else "Ana Ríos")
         if vista == "factura-nueva":
             page.fill("[data-campo=dir]", "Jr. Lampa 100, Lima")
         page.click(".sigue")
-        if paso() != "pago," or "Ana <b>Ríos</b>" not in page.locator(".bol__c").text_content():
+        if paso() != "pago," or ("Ana <b>Ríos</b>" if vista == "factura-nueva" else "Ana Ríos") not in page.locator(".bol__c").text_content():
             fallas.append("el cliente nuevo no queda en el comprobante")
     if vista == "factura-ruc-mal":
         if "mal escrito" not in page.locator(".pide").inner_text() or page.locator(".sigue").count():
@@ -4623,7 +4699,7 @@ def verificar_venta(page, fallas):
     if vista == "pago-tarjeta":
         acc("parte")
         teclas(4000)
-        page.click(".sigue")
+        tocar_apagado(page, ".sigue", fallas)
         if not page.locator(".monto--mal").count() or page.locator(".monto").inner_text().split("\n")[-1] != "Pon menos que el total":
             fallas.append("deja pagar una parte mayor que el total")
         page.click('[data-tecla="b"]')
@@ -4905,6 +4981,7 @@ def main() -> int:
 
             page.locator(".screen").screenshot(path=str(CAPTURAS / nombre_captura(archivo)))
             verificar_campos_en_rojo(page, fallas)
+            verificar_reglas_campos(page, fallas)
             page.close()
             resultados[archivo] = fallas
         browser.close()

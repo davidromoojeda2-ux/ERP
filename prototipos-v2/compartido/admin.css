@@ -5,7 +5,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; }
 .btn { font-size: 17px; padding: 13px 20px; }
-.btn:disabled { opacity: .45; cursor: not-allowed; }
 .btn--sm { font-size: 16px; padding: 10px 16px; }
 .btn--falla { background: var(--falla); color: var(--papel); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

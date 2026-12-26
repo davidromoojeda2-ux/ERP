@@ -178,15 +178,15 @@ const correoDe = (x) => x.correo ?? `${x.u}@ejemplo.pe`;
 const perfilesZona = () => { const suyos = persona().asig.filter(([, y]) => enZona(y)).map(([p, y]) => ({ p, on: true, fijo: y !== ZONA || !puedeAsignar(PERFIL[p]) }));
   return [...suyos, ...PERFILES.filter((p) => !p.inactivo && puedeAsignar(p) && !suyos.some((s) => s.p === p.id)).map((p) => ({ p: p.id, on: false, fijo: false }))]; };
 const DLG = {
-  nuevo: () => caja('Crear usuario', `<div class="dos"><label class="campo"><span class="campo__label">Nombre y apellido</span><input type="text" value="Rocío Salinas" data-pide="Escribe su nombre y apellido."></label><label class="campo"><span class="campo__label">Usuario</span><input type="text" value="rsalinas" data-pide="Escribe el usuario."></label></div>
-    <label class="campo"><span class="campo__label">Correo (opcional, para recuperar su contraseña)</span><input type="text" id="nu-correo" inputmode="email"></label>
+  nuevo: () => caja('Crear usuario', `<div class="dos"><label class="campo"><span class="campo__label">Nombre y apellido</span><input type="text" id="nu-nombre" value="Rocío Salinas" maxlength="80" autocomplete="off" data-pide="Escribe su nombre y apellido." data-formato="nombre"></label><label class="campo"><span class="campo__label">Usuario</span><input type="text" id="nu-usuario" value="rsalinas" maxlength="30" autocomplete="off" autocapitalize="none" data-pide="Escribe el usuario." data-formato="usuario"></label></div>
+    <label class="campo"><span class="campo__label">Correo (opcional, para recuperar su contraseña)</span><input type="text" id="nu-correo" inputmode="email" autocomplete="off" data-formato="correo"></label>
     <label class="campo"><span class="campo__label">Perfil</span><span class="sel"><select>${opcionesPerfil('cajero')}</select></span></label>${togSucursales(['SIS'])}${actos('Crear usuario')}`),
   creado: () => secreto('Rocío'),
   temporal: () => secreto(nombre()),
   reactivado: () => secreto(nombre(), `${persona().n} recupera sus perfiles.`),
   datos: () => caja(`Corregir datos de ${nombre()}`, `<label class="campo"><span class="campo__label">Usuario (no cambia)</span><input type="text" value="${persona().u}" readonly></label>
-    <label class="campo"><span class="campo__label">Nombre y apellido</span><input type="text" id="da-nombre" maxlength="80" autocomplete="off" value="${esc(persona().n)}" data-pide="Escribe su nombre y apellido."></label>
-    <label class="campo"><span class="campo__label">Correo (opcional)</span><input type="text" id="da-correo" inputmode="email" autocomplete="off" value="${esc(correoDe(persona()))}" aria-describedby="da-ayuda"><span class="campo__ayuda" id="da-ayuda">Sirve para recuperar su contraseña.</span></label>
+    <label class="campo"><span class="campo__label">Nombre y apellido</span><input type="text" id="da-nombre" maxlength="80" autocomplete="off" value="${esc(persona().n)}" data-pide="Escribe su nombre y apellido." data-formato="nombre"></label>
+    <label class="campo"><span class="campo__label">Correo (opcional)</span><input type="text" id="da-correo" inputmode="email" data-formato="correo" autocomplete="off" value="${esc(correoDe(persona()))}" aria-describedby="da-ayuda"><span class="campo__ayuda" id="da-ayuda">Sirve para recuperar su contraseña.</span></label>
     ${motivos(['Estaba mal escrito', 'Cambió de correo', 'Cambió de nombre'])}${actos('Guardar datos')}`),
   'asignar-zona': () => caja(`Perfiles de ${nombre()} en ${SUCURSALES[ZONA]}`, `<div class="da" role="group" aria-label="Perfiles">${perfilesZona().map(({ p, on, fijo }) => tog(PERFIL[p].n, on, `data-perfil="${p}"${fijo ? ' disabled' : ''}`, fijo ? 'Solo lo cambia el administrador' : PERFIL[p].d)).join('')}</div>
     <p id="as-efecto" role="status"></p>
@@ -197,9 +197,9 @@ const DLG = {
   celular: () => caja(`${nombre()} cambió de celular`, `<div class="banner banner--ate"><p>Confirma en persona o por videollamada que es ${persona().n}.</p></div><p>Se cerrarán sus sesiones y conectará su nuevo celular al entrar.</p>${motivo('Por ejemplo, perdió su celular')}${actos('Quitar celular anterior')}`),
   historial: () => { const xs = HISTORIAL.filter((h) => h.o === persona().n); return caja(`Historial de ${persona().n}`, `${xs.length ? historial(xs) : '<p>Sus perfiles no han cambiado.</p>'}<div class="dialog__acts"><button class="btn btn--sec" type="button" data-cerrar>Cerrar</button></div>`); },
   baja: () => caja(`Dar de baja a ${persona().n}`, `<p>Ya no podrá entrar ni usar su PIN; su historial se conserva.</p>${motivo('Por ejemplo, dejó la empresa')}${actos('Dar de baja', 'btn--falla')}`),
-  equipo: () => caja('Registrar equipo', `<label class="campo"><span class="campo__label">Sucursal</span><span class="sel"><select><option>Centro</option><option>Miraflores</option><option selected>San Isidro</option></select></span></label>
+  equipo: () => caja('Registrar equipo', `<label class="campo"><span class="campo__label">Sucursal</span><span class="sel"><select id="eq-tienda"><option value="CEN">Centro</option><option value="MIR">Miraflores</option><option value="SIS" selected>San Isidro</option></select></span></label>
     <label class="campo"><span class="campo__label">Para qué se usará</span><span class="sel"><select><option selected>Caja</option><option>Depósito</option><option>Celular de una persona</option></select></span></label>
-    <label class="campo"><span class="campo__label">Nombre</span><input type="text" value="Caja 2" data-pide="Escribe el nombre del equipo."></label>${actos('Generar código')}`),
+    <label class="campo"><span class="campo__label">Nombre</span><input type="text" id="eq-nombre" value="Caja 2" maxlength="60" autocomplete="off" data-pide="Escribe el nombre del equipo." data-formato="titulo"></label>${actos('Generar código')}`),
   codigo: () => caja('Código para Caja 2 de San Isidro', `<p>Escríbelo en la app del equipo; sirve una sola vez.</p><div class="secreto secreto--codigo"><b>K7M4 92QX</b><button class="btn btn--sec btn--sm" type="button">Copiar</button></div><div>${reglaTiempo(15, 2, 5)}<div class="tiempo__pie"><span>Vence a las 10:33</span><span>15 min</span></div></div><div class="dialog__acts"><button class="btn btn--pri" type="button" data-cerrar>Listo</button><button class="btn btn--sec" type="button" data-cerrar>Anular código</button></div>`),
   quitar: () => { const d = equipo(); return caja(`Quitar ${d.uso} de ${SUCURSALES[d.s]}`, `${d.lejos ? `<div class="banner banner--ate" data-ventas><p>Si vendió sin internet desde el ${d.ult.replace(' ', ' a las ')}, esas ventas se perderán.</p></div>` : ''}<p>El equipo borrará sus datos y dejará de funcionar.</p>${motivo('Por ejemplo, se perdió en el traslado')}${actos('Quitar equipo', 'btn--falla')}`); },
 };
@@ -213,12 +213,14 @@ function efectoZona() {                                    // A qué entrará en
   const x = persona(), perms = new Set(elegidos().flatMap((p) => [...PERFIL[p].perms])), a = lista(nombresDe(perms));
   $('#as-efecto').textContent = !a ? `${nombre()} no podrá entrar a nada en ${SUCURSALES[ZONA]}.` : `Entrará a ${a}${exigeMfa(perms) && !x.mfa ? ', con un código del celular' : ''}.`;
 }
-// Al guardar, lo que no se sabe solo por estar vacío (RNF-29)
-const CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/, faltaCorreo = (c) => !c || CORREO.test(c) ? '' : 'Escribe el correo completo, como ana@ejemplo.pe.';
-const VALIDAR = {
-  nuevo: () => [['#nu-correo', faltaCorreo($('#nu-correo').value.trim())]],
+// Lo que depende de otros datos: que no se repita y que algo cambie (RNF-29)
+const igualA = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+const correoOcupado = (c, menos) => { const x = c && USUARIOS.find((y) => y !== menos && igualA(correoDe(y), c)); return x ? `Ese correo ya es de ${x.n}.` : ''; };
+const REGLAS_DLG = {
+  nuevo: () => { const x = USUARIOS.find((y) => igualA(y.u, $('#nu-usuario').value)); return [['#nu-usuario', x ? `Ese usuario ya es de ${x.n}.` : ''], ['#nu-correo', correoOcupado($('#nu-correo').value)]]; },
+  equipo: () => { const s = $('#eq-tienda').value, n = $('#eq-nombre').value; return [['#eq-nombre', EQUIPOS.some((d) => d.s === s && d.e !== 'sin' && igualA(d.uso, n)) ? `Ya hay un equipo con ese nombre en ${SUCURSALES[s]}.` : '']]; },
   datos: () => { const n = $('#da-nombre').value.trim(), c = $('#da-correo').value.trim(), x = persona();
-    return n === x.n && c === correoDe(x) ? 'Cambia el nombre o el correo para guardar.' : [['#da-correo', faltaCorreo(c)]]; },
+    return n === x.n && c === correoDe(x) ? 'Cambia el nombre o el correo para guardar.' : [['#da-correo', correoOcupado(c, x)]]; },
   'asignar-zona': () => perfilesZona().every(({ p, on }) => on === elegidos().includes(p)) ? 'Enciende o apaga un perfil para guardar.' : [],
 };
 const AL_ACEPTAR = {
@@ -233,7 +235,7 @@ const AL_ACEPTAR = {
 };
 function abrir(id) {
   if (id === 'asignar' && ZONA) id = 'asignar-zona';
-  mostrarDialogo(DLG[id](), AL_ACEPTAR[id], VALIDAR[id]);
+  mostrarDialogo(DLG[id](), AL_ACEPTAR[id], null, REGLAS_DLG[id]);
   if (id === 'asignar-zona') efectoZona();
   if ($('#as-perfil')) { $('#as-perfil').addEventListener('change', efecto); efecto(); }
 }

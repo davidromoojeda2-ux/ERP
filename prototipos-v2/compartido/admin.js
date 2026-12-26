@@ -132,11 +132,12 @@ const opcionesPerfil = (v, cuales = () => true) => PERFILES.filter((p) => !p.ina
 const historial = (xs) => `<ul class="hist">${xs.map((h) => `<li><time>${h.f}</time><div>${h.c}<small>${h.q}. ${h.m}.</small></div></li>`).join('')}</ul>`;
 // Motivo con un toque; «Otro» abre dónde escribirlo
 const motivos = (xs) => `<div class="campo"><span class="campo__label" id="mo-t">Motivo</span><div class="motivos" role="radiogroup" aria-labelledby="mo-t" data-pide="Elige un motivo.">${[...xs, 'Otro'].map((t) => `<label><input type="radio" name="motivo" value="${t}">${t}</label>`).join('')}</div><textarea id="mo-otro" rows="2" maxlength="300" aria-label="Escribe el motivo" data-pide="Escribe el motivo." hidden></textarea></div>`;
-// El botón nunca se apaga por un dato: al tocarlo se marca lo que falta (revisarCampos, base.js) y la ventana sigue abierta
-function mostrarDialogo(html, alAceptar, validar) {        // validar: lo que no se sabe solo por estar vacío
+// El botón sigue apagado hasta que todo esté completo y bien escrito (vigilar, base.js).
+// validar: la ventana revisa y marca por su cuenta, y devuelve si se puede guardar. reglas: [[campo, frase]] de lo que depende de otros datos
+function mostrarDialogo(html, alAceptar, validar, reglas) {
   const d = $('#dlg'); d.innerHTML = html; d.hidden = false;
   const ok = $('[data-ok]', d);
-  if (ok) ok.addEventListener('click', () => { if (!revisarCampos(d, validar ? validar() : [])) return; d.hidden = true; if (alAceptar) alAceptar(); });
+  if (ok) { ok.addEventListener('click', () => { if (validar && !validar()) return; d.hidden = true; if (alAceptar) alAceptar(); }); vigilar($('.dialog', d), ok, reglas); }
   $$('[data-cerrar]', d).forEach((b) => b.addEventListener('click', () => { d.hidden = true; }));
   $$('[name="motivo"]', d).forEach((r) => r.addEventListener('input', () => { const o = $('#mo-otro'); o.hidden = r.value !== 'Otro'; marcarCampo(o, ''); if (!o.hidden) o.focus(); }));
 }

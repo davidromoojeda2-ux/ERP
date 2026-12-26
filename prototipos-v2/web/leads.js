@@ -182,6 +182,7 @@ function pintarLead() {
     ${datos([['cuando', 'Para cuándo', L.cuando], ['paga', 'Paga con', L.paga], ['pres', 'Presupuesto', L.pres.replace('Hasta ', '')], ['tienda', 'Tienda', SUCURSALES[L.suc]]])}
     <div class="side__acts"><button class="btn btn--sec" type="button" data-abre="historial">Ver datos e historial</button></div>`;
   $('#charla').scrollTop = 1e6;
+  if ($('#texto')) vigilar($('.turno__f'), $('#enviar'));
 }
 
 // ---------- Diálogos ----------
@@ -221,14 +222,15 @@ const DIALOGOS = {
 
 // ---------- Minutos para responder (RF-MKT-10, RF-MKT-20): iguales en todas las tiendas o por tienda ----------
 const GUARDADO = '<div class="banner banner--info" role="status"><p>Minutos guardados.</p></div>';
-let MIN = JSON.parse(JSON.stringify(TIEMPOS)), MIN0 = JSON.stringify(MIN), igual = !cfg.porTienda, intentoT = !!cfg.mins;       // intentoT: el rojo sale al guardar
+let MIN = JSON.parse(JSON.stringify(TIEMPOS)), MIN0 = JSON.stringify(MIN), igual = !cfg.porTienda, intentoT = !!cfg.mins;       // el rojo sale al dejar los minutos o al tocar guardar (intentoT)
+const EDIT_T = new Set(), VISTOS_T = new Set();            // minutos que se escribieron y que ya se dejaron
 if (cfg.mins) Object.keys(MIN).forEach((s) => { MIN[s] = [...cfg.mins]; });
 if (cfg.porTienda) MIN.CEN = [10, 5];
 const tope = (s, i) => i ? [1, Math.min(60, Math.max(5, MIN[s][0]))] : [5, 60];      // quien ya separó nunca espera más que los demás
 const malo = (s, i) => { const [lo, hi] = tope(s, i); return MIN[s][i] >= lo && MIN[s][i] <= hi ? '' : `Escribe entre ${lo} y ${hi}`; };
 const CLIENTES = [['chat', 'Cliente que escribe', 'Si nadie responde, pasa a otro vendedor.'], ['separo', 'Cliente que ya separó', 'Siempre va primero.']];
 const minutos = (s, i) => {
-  const de = `${CLIENTES[i][1]}${igual ? '' : `, ${SUCURSALES[s]}`}`, e = intentoT && malo(s, i), b = (d, t, p) => `<button type="button" data-mas="${s} ${i} ${d}" aria-label="${t} minutos, ${de}">${trazo(`<path d="${p}"/>`)}</button>`;
+  const de = `${CLIENTES[i][1]}${igual ? '' : `, ${SUCURSALES[s]}`}`, e = (intentoT || VISTOS_T.has(`${s} ${i}`)) && malo(s, i), b = (d, t, p) => `<button type="button" data-mas="${s} ${i} ${d}" aria-label="${t} minutos, ${de}">${trazo(`<path d="${p}"/>`)}</button>`;
   return `<div class="cuantos-caja"><div class="cuantos">${b(-1, 'Menos', 'M12 24H36')}<label><span class="sr">${de}</span><input type="text" inputmode="numeric" maxlength="2" data-min="${s} ${i}" value="${MIN[s][i] || ''}"${e ? ' aria-invalid="true"' : ''}><span>min</span></label>${b(1, 'Más', 'M12 24H36M24 12V36')}</div>${e ? `<span class="mal" role="alert">${e}</span>` : ''}</div>`;
 };
 function pintarTiempos(foco) {
@@ -237,8 +239,8 @@ function pintarTiempos(foco) {
     : `<div class="mins-t"><span></span>${CLIENTES.map(([d, n]) => `<b><span class="mins__d mins__d--${d}">${trazo(DIB[d])}</span>${n}</b>`).join('')}${Object.keys(MIN).map((s) => `<h2>${SUCURSALES[s]}</h2>${minutos(s, 0)}${minutos(s, 1)}`).join('')}</div>`}
     <p>El cambio vale para los clientes que lleguen desde ahora.</p>`;
   const cambio = JSON.stringify(MIN) !== MIN0, mal = Object.keys(MIN).some((s) => malo(s, 0) || malo(s, 1));
-  $('#t-estado').textContent = mal && intentoT ? 'Revisa los minutos en rojo' : cambio ? 'Cambios sin guardar' : 'Sin cambios';
-  $('#t-guardar').disabled = !cambio; $('#t-descartar').disabled = !cambio;
+  $('#t-estado').textContent = mal && $('#t-cuerpo [aria-invalid]') ? 'Revisa los minutos en rojo' : cambio ? 'Cambios sin guardar' : 'Sin cambios';
+  $('#t-guardar').disabled = !cambio; apagar($('#t-guardar'), mal); $('#t-descartar').disabled = !cambio;
   if (foco) { const x = $(foco); x.focus(); if (x.type === 'text') x.setSelectionRange(9, 9); }
 }
 function guardarMin() {
@@ -256,7 +258,7 @@ document.addEventListener('click', (e) => {
   else if (b('[data-paso]')) { paso += Number(b('[data-paso]').dataset.paso); pintarLista(); }
   else if (b('[data-ficha]')) b('[data-ficha]').setAttribute('aria-pressed', b('[data-ficha]').getAttribute('aria-pressed') !== 'true');
   else if (b('[data-mas]')) { const [s, i, d] = b('[data-mas]').dataset.mas.split(' ').map((x) => Number(x) || (x === '0' ? 0 : x)), [lo, hi] = tope(s, i); ponMin(s, i, Math.min(hi, Math.max(lo, MIN[s][i] + d * (i ? 1 : 5)))); pintarTiempos(`[data-mas="${s} ${i} ${d}"]`); }
-  else if (b('#t-descartar')) { MIN = JSON.parse(MIN0); intentoT = false; $('#t-motivo').value = ''; pintarTiempos(); }
+  else if (b('#t-descartar')) { MIN = JSON.parse(MIN0); intentoT = false; EDIT_T.clear(); VISTOS_T.clear(); $('#t-motivo').value = ''; pintarTiempos(); }
   else if (b('#t-guardar')) guardarMin();
   else if (b('[data-abre]')) DIALOGOS[b('[data-abre]').dataset.abre]();
   else if (b('#filtrar')) DIALOGOS.filtros();
@@ -265,13 +267,21 @@ document.addEventListener('click', (e) => {
   else if (b('#confirmar')) { const l = LEAD[sel]; l.adel = null; paso = 0; l.est = 'SEPARADO'; l.int = 'pri'; l.sep = { cod: 'SEP-2027-000121', hasta: '11/03', dias: 3 }; aviso(`Adelanto confirmado. El equipo de ${primero(l)} queda guardado hasta el 11/03.`); pintarLista(); }
   else if (b('#tomar')) { L.espera = null; if (!L.sep) L.est = 'EN_ATENCION'; suceso(`${YO.n} tomó la conversación`); pintarLead(); if ($('#texto')) $('#texto').focus(); }
   else if (b('[data-plantilla]')) { plantilla = Number(b('[data-plantilla]').dataset.plantilla); pintarLead(); }
-  else if (b('#enviar')) { if ($('#texto') && !revisarCampos($('.turno__f'))) return; MS.push(['v', L.fuera ? PLANTILLAS[plantilla][1](L) : $('#texto').value.trim(), hora(AHORA)]); pintarLead(); }
+  else if (b('#enviar')) { MS.push(['v', L.fuera ? PLANTILLAS[plantilla][1](L) : $('#texto').value.trim(), hora(AHORA)]); pintarLead(); }
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('[data-lead]')) e.target.click(); if (e.key === 'Escape') $('#dlg').hidden = true; });
 document.addEventListener('input', (e) => {
   if (e.target.id === 'q' || e.target.id === 'f-suc') pintarLista();
-  if (e.target.matches('[data-min]')) { const [s, i] = e.target.dataset.min.split(' '); ponMin(s, Number(i), Number(e.target.value.replace(/[^0-9]/g, ''))); pintarTiempos(`[data-min="${s} ${i}"]`); }
+  if (e.target.matches('[data-min]')) { const [s, i] = e.target.dataset.min.split(' '); EDIT_T.add(`${s} ${i}`); ponMin(s, Number(i), Number(e.target.value.replace(/[^0-9]/g, ''))); pintarTiempos(`[data-min="${s} ${i}"]`); }
   if (e.target.id === 'igual') { igual = e.target.checked; if (igual) Object.keys(MIN).forEach((s) => { MIN[s] = [...MIN.CEN]; }); pintarTiempos('#igual'); }
+});
+
+document.addEventListener('focusout', (e) => {
+  const k = e.target.dataset.min; if (!k || !EDIT_T.has(k) || VISTOS_T.has(k) || !e.target.isConnected) return;
+  trasToque(() => setTimeout(() => {
+    const a = document.activeElement, d = a.dataset; if (d.min === k) return;                     // sigue escribiendo: solo se volvió a pintar
+    VISTOS_T.add(k); pintarTiempos(d.min ? `[data-min="${d.min}"]` : d.mas ? `[data-mas="${d.mas}"]` : a.id ? `#${a.id}` : '');
+  }));
 });
 
 // ---------- Inicio ----------

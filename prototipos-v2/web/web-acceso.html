@@ -110,7 +110,7 @@
     <form class="paso" data-paso="login" novalidate>
       <h1>Inicia sesión</h1>
       <div class="banner banner--falla" role="alert" data-solo="login-error"><p>El usuario o la contraseña no coinciden.</p></div>
-      <label class="campo"><span class="campo__label">Usuario</span><input type="text" id="usuario" autocomplete="username" autocapitalize="none" spellcheck="false" data-pide="Escribe tu usuario."></label>
+      <label class="campo"><span class="campo__label">Usuario</span><input type="text" id="usuario" autocomplete="username" autocapitalize="none" spellcheck="false" data-pide="Escribe tu usuario." data-formato="usuario" maxlength="30"></label>
       <label class="campo"><span class="campo__label">Contraseña</span><input type="password" id="clave" autocomplete="current-password" data-pide="Escribe tu contraseña."></label>
       <div class="pie"><label class="perm"><span>Mostrar contraseña</span><input class="tog" type="checkbox" role="switch" data-mostrar="clave"></label><button class="link" type="button" data-ir="recuperar">Olvidé mi contraseña</button></div>
       <button class="btn btn--pri" type="button" data-ir="mfa-codigo" data-revisa>Iniciar sesión</button>
@@ -125,7 +125,7 @@
     <form class="paso" data-paso="recuperar" novalidate>
       <h1>Recupera tu contraseña</h1>
       <p>Te enviaremos un enlace a tu correo del trabajo.</p>
-      <label class="campo"><span class="campo__label">Usuario</span><input type="text" autocomplete="username" autocapitalize="none" data-pide="Escribe tu usuario."></label>
+      <label class="campo"><span class="campo__label">Usuario</span><input type="text" autocomplete="username" autocapitalize="none" data-pide="Escribe tu usuario." data-formato="usuario" maxlength="30"></label>
       <button class="btn btn--pri" type="button" data-ir="recuperar-enviado" data-revisa>Enviar enlace</button>
       <div class="pie"><button class="link" type="button" data-ir="login">Volver</button></div>
     </form>
@@ -138,8 +138,8 @@
 
     <form class="paso" data-paso="nueva" novalidate>
       <h1>Crea tu contraseña</h1>
-      <label class="campo"><span class="campo__label">Contraseña nueva</span><input type="password" id="n1" autocomplete="new-password"></label>
-      <label class="campo"><span class="campo__label">Repítela</span><input type="password" id="n2" autocomplete="new-password"></label>
+      <label class="campo"><span class="campo__label">Contraseña nueva</span><input type="password" id="n1" autocomplete="new-password" data-pide="Escribe tu contraseña nueva."></label>
+      <label class="campo"><span class="campo__label">Repítela</span><input type="password" id="n2" autocomplete="new-password" data-pide="Repite la contraseña."></label>
       <label class="perm"><span>Mostrar contraseña</span><input class="tog" type="checkbox" role="switch" data-mostrar="n1 n2"></label>
       <ul class="reglas" aria-live="polite">
         <li data-regla="largo">8 caracteres o más</li>
@@ -262,15 +262,10 @@ const reglas = () => {
   $$('[data-regla]').forEach((li) => li.classList.toggle('ok', ok[li.dataset.regla]));
   return ok;
 };
-// Al guardar, el campo que no cumple queda en rojo con su frase
-document.addEventListener('click', (e) => {
-  if (!e.target.closest('#n-ok')) return;
-  const ok = reglas(), a = $('#n1').value, b = $('#n2').value;
-  if (!revisarCampos($('[data-paso="nueva"]'), [['#n1', !a ? 'Escribe tu contraseña nueva.' : !ok.largo ? 'Usa 8 caracteres o más.' : !ok.usuario ? 'No incluyas tu usuario.' : ''], ['#n2', !b ? 'Repite la contraseña.' : !ok.igual ? 'No coincide con la nueva.' : '']])) e.stopImmediatePropagation();
-}, true);
 ['#n1', '#n2'].forEach((s) => $(s).addEventListener('input', reglas));
 if (VISTA === 'contrasena-nueva') $('#n1').value = 'x'.repeat(8);
 reglas();
+vigilar($('[data-paso="nueva"]'), $('#n-ok'), () => { const ok = reglas(); return [['#n1', !ok.largo ? 'Usa 8 caracteres o más.' : !ok.usuario ? 'No incluyas tu usuario.' : ''], ['#n2', !ok.igual ? 'No coincide con la nueva.' : '']]; });
 
 // QR de ejemplo: patrón fijo, no contiene datos
 (() => {

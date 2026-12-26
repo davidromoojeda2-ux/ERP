@@ -440,7 +440,7 @@ function pintarSide() {
 }
 function validarMin(mostrar) {
   const ok = /^\d+$/.test($('#s-min').value.trim());
-  $('#s-min').setAttribute('aria-invalid', String(mostrar && !ok));
+  $('#s-min').setAttribute('aria-invalid', String(mostrar && !ok)); apagar($('#s-form [type="submit"]'), !ok);
   $('#s-min-error').hidden = !(mostrar && !ok);
   return ok;
 }
@@ -462,7 +462,8 @@ function iniciarMin() {
     SEL = f.dataset.sku; cfg.conflicto = false; cfg.invalido = undefined; pintarMin();
   });
   $('#m-filas').addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.target.click(); } });
-  $('#s-min').addEventListener('input', () => validarMin(!$('#s-min-error').hidden));   // el rojo sale al guardar
+  $('#s-min').addEventListener('input', () => validarMin(!$('#s-min-error').hidden));
+  $('#s-min').addEventListener('change', () => trasToque(() => validarMin(true)));   // el rojo sale al dejar el campo
   $('#s-form').addEventListener('submit', (ev) => {
     ev.preventDefault();
     if (!validarMin(true)) { $('#s-min').focus(); return; }
@@ -499,9 +500,9 @@ function abrirDialogo(p) {
 const cerrarDialogo = () => { $('#dlg').hidden = true; $('#s-reponer').focus(); };
 $('#dlg-cancel').addEventListener('click', cerrarDialogo);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#dlg').hidden) cerrarDialogo(); });
+vigilar($('#dlg-form'), $('#dlg-ok'));
 $('#dlg-form').addEventListener('submit', (ev) => {
   ev.preventDefault();
-  if (!revisarCampos($('#dlg-form'))) return;
   const motivo = $('#dlg-motivo').value.trim();
   const p = prod();
   p.repone = false; p.motivoOff = motivo;
