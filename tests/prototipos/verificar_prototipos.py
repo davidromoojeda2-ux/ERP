@@ -279,8 +279,22 @@ ASISTENCIA_WEB = [
     "de-mas", "de-mas-no", "de-mas-guardado", "en-su-descanso", "hora-del-equipo", "todavia-no-llega",
     "ya-llego", "su-dia", "su-dia-corregido", "corregir", "mi-dia", "mes",
     "mes-falta", "mes-listo", "mes-revisado", "mes-pagado", "mes-pagado-corregir", "recursos-humanos",
-    "recursos-humanos-mes", "solo-mirar", "error",
+    "recursos-humanos-mes", "solo-mirar", "error", "reloj-traido",
+    "perdonar", "perdonar-parte", "perdonar-faltan-datos", "perdonar-mal", "perdonar-guardado", "perdonar-pasa", "perdonar-pedido",
+    "perdon-por-aprobar", "perdon-aprobar", "perdon-no", "perdon-no-aprobado", "perdon-por-revisar", "dia-perdonado",
+    "soles-mes", "soles-persona", "soles-cambiar", "soles-mal", "soles-guardado", "soles-extra", "soles-por-revisar",
 ]
+# Con qué se marca en cada tienda y traer las marcas de un reloj (RF-ASI-04)
+FORMAS_WEB = [
+    "miraflores", "centro", "san-isidro", "encendido", "apagado", "sin-responder", "tarjetas", "tarjeta-acercar",
+    "tarjeta-de-otra-persona", "tarjeta-lista", "huella", "huella-falta", "huella-encendida", "error",
+]
+PANTALLAS.update({f"web-formas-de-marcar.html?vista={v}": (1440, 900) for v in FORMAS_WEB})
+RELOJ_WEB = [
+    "elegir", "archivo-malo", "revisar", "revisar-ya-estaban", "revisar-sin-persona", "revisar-con-persona",
+    "revisar-errores", "guardado", "repetido", "sin-reloj",
+]
+PANTALLAS.update({f"web-marcas-reloj.html?vista={v}": (1440, 900) for v in RELOJ_WEB})
 PANTALLAS.update({f"web-asistencia.html?vista={v}": (1440, 900) for v in ASISTENCIA_WEB})
 # web-horarios.html (RF-ASI-01 y 07): horarios de la semana, permisos de varios días y feriados
 HORARIOS_WEB = [
@@ -333,7 +347,7 @@ VISTAS_ACCESO = {
         "mfa-configurar", "mfa-codigo", "mfa-error", "sesion-vencida", "ingreso-caido", "cuenta-sin-acceso",
         "sin-acceso", "sin-perfil")),
     "web-perfiles.html": ((1440, 900), (
-        "lista", "lista-designada", "nuevo", "editar", "editar-solo-ver", "editar-separacion", "editar-sensible", "editar-conflicto", "editar-rechazo",
+        "lista", "lista-designada", "nuevo", "editar", "editar-solo-ver", "editar-separacion", "editar-sensible", "editar-perdonar", "editar-soles", "editar-sin-tope", "editar-conflicto", "editar-rechazo",
         "editar-designada", "resumen", "ver-como", "desactivar", "comparar", "designados", "designar", "historial")),
     "web-usuarios.html": ((1440, 900), (
         "usuarios", "usuario-bloqueado", "usuario-nuevo", "usuario-creado", "usuario-asignar", "usuario-celular",
@@ -382,7 +396,7 @@ VISTAS_VENTA = (
     "factura-nueva", "pago", "pago-efectivo", "pago-efectivo-otro", "pago-tarjeta", "pago-no-paso", "pago-yape", "pago-transferencia",
     "pago-dos-medios", "pago-ya-cobrado", "vendedor", "vendedor-pin", "vendedor-pin-mal", "vendedor-bloqueado", "vendedor-desbloquear",
     "vendedor-listo", "vendedor-dos", "vendedor-cambio-venta", "vendedor-lead", "listo", "listo-tarjeta", "listo-enviar", "listo-boleta",
-    "listo-sin-papel", "listo-sunat", "sin-internet", "sin-internet-por-enviar", "sin-internet-descuento", "sin-internet-pago", "sin-internet-yape",
+    "listo-sin-papel", "listo-sunat", "mas", "sin-internet", "sin-internet-por-enviar", "sin-internet-descuento", "sin-internet-pago", "sin-internet-yape",
     "sin-internet-pin", "sin-internet-listo", "sin-internet-sin-boletas", "volvio-internet")
 PANTALLAS.update({f"pos-venta.html?vista={v}": (1280, 800) for v in VISTAS_VENTA})
 
@@ -2402,7 +2416,7 @@ def verificar_asistencia(page, fallas):
         page.fill(f"#dlg input[data-campo='{campo}']", valor)
 
     def guarda():
-        page.click("#dlg [data-guardar]")
+        page.locator("#dlg [data-guardar]").click(force=True)  # apagado mientras falta algo, pero responde
 
     def abierta():
         return page.locator("#dlg").is_visible()
@@ -2416,7 +2430,12 @@ def verificar_asistencia(page, fallas):
     def cola():
         return [t.replace("\u00a0", " ") for t in page.locator(".cola__l > button").all_inner_texts()]
 
-    espera("S/" not in texto(".screen"), "se ve un monto: esta pantalla solo muestra minutos y días")
+    # RNF-20: sin el permiso de cambiar el descuento no se ve ningún monto; con él, solo en el mes y en la ventana de esas líneas
+    enciende = vista.startswith("soles-") or vista == "recursos-humanos-mes"
+    con_soles = page.evaluate("permsDe(USUARIOS.find((x) => x.u === (document.querySelector('.screen').dataset.vista === 'recursos-humanos-mes' ? 'rmedina' : 'pleon'))).has('asistencia.soles')")
+    espera(con_soles == enciende, "el permiso de ver montos no empieza apagado para la jefa")
+    fuera = page.evaluate("""() => { const x = document.querySelector('.screen').cloneNode(true); x.querySelectorAll('.to--s, .so-v, .hecho').forEach((e) => e.remove()); return x.textContent; }""")
+    espera("S/" not in (fuera if enciende else texto(".screen")), "se ve un monto fuera de lo que sale de la asistencia")
     espera(hay("button:disabled:not(.bola)") == 0, "hay un botón apagado")
     if abierta():
         espera(hay("#dlg .btn--pri") <= 1 and page.locator("#main").evaluate("x => x.inert"), "la ventana tiene más de un botón principal o deja tocar lo de atrás")
@@ -2537,7 +2556,9 @@ def verificar_asistencia(page, fallas):
         espera(hay("#dlg [data-guardar], #dlg [data-corregir]") == 0 and "Tus días los revisa recursos humanos" in texto("#dlg"), "la jefa puede resolver sus propios días")
     elif vista == "mes":
         espera(hay("[data-revisar]") == 0 and hay("[data-bajar]") == 0, "deja revisar un mes que no termina, o descargar sin permiso")
-        espera(hay(".ca--por button") == 5 and "18 min" in texto("tbody tr:has-text('Andrea')"), "el mes no cuenta los pendientes o los minutos")
+        espera(hay(".ca--por button") == 5 and "8 min" in texto("tbody tr:has-text('Andrea')").split("\t")[-3:][0], "el mes no cuenta los pendientes o no resta lo perdonado")
+        espera(hay(".ca--per button") == 1, "no se nota el día con perdón")
+        espera("S/" not in texto(".screen") and hay("[data-soles]") == 0, "la jefa ve montos sin que se lo enciendan (RNF-20)")
         # 11 minutos tarde y 9 minutos tarde: los de 5 o menos no se cuentan
         minutos = [int(n) for n in page.locator("tbody .ca--tarde i").all_inner_texts()]
         espera(sorted(minutos) == [9, 11, 18] and min(minutos) > 5, "los minutos tarde no coinciden con las marcas")
@@ -2571,7 +2592,188 @@ def verificar_asistencia(page, fallas):
     elif vista == "error":
         page.click("[data-reintentar]")
         espera(hay(".li") == 6, "volver a intentar no carga el día")
+    # ---------- Perdonar (RF-ASI-11) ----------
+    elif vista == "su-dia":
+        espera(hay("#dlg [data-perdonar]") == 0, "la jefa puede perdonar sin que se lo enciendan")
+    elif vista == "perdonar":
+        espera("hasta 60 minutos" in texto("#tope") and page.locator("#dlg [data-guardar]").get_attribute("aria-disabled") == "true", "no dice su tope o deja guardar sin responder")
+        guarda()
+        espera(rojos() == ["Elige una.", "Elige uno."], f"no marca lo que falta: {rojos()}")
+        elige("cuanto", "parte")
+        elige("mot", "Avisó a tiempo")
+        for mala in ("", "0", "11", "dos"):
+            pone("min", mala)
+            guarda()
+            espera(rojos() == ["Escribe de 1 a 10."], f"acepta perdonar «{mala}» minutos")
+        pone("min", "4")
+        espera(rojos() == [] and "4 de 60 minutos" in texto("#tope"), "no suma lo que se está perdonando")
+        guarda()
+        page.click("[data-ver='mes']")
+        espera("7 min" in texto("tbody tr:has-text('Diego')"), "el mes no resta lo perdonado")
+        page.click("[data-abre='dramos 2027-02-09']")
+        espera(all(t in texto("#dlg") for t in ("9:11", "11 minutos tarde", "4 minutos", "7 minutos", "Avisó a tiempo. Patricia, 22 de febrero")), "no se ve lo que pasó, lo perdonado y lo que cuenta")
+        page.click("#dlg [data-quitar]")
+        espera("11 min" in texto("tbody tr:has-text('Diego')") and "Se quitó el perdón" in texto(".hecho"), "quitar el perdón no vuelve a contar los minutos")
+        # Corregido el día, el perdón se revisa
+        page.click("[data-abre='dramos 2027-02-09']")
+        page.click("#dlg [data-perdonar]")
+        elige("cuanto", "todo")
+        elige("mot", "Fue por la tienda")
+        guarda()
+        page.click("[data-abre='dramos 2027-02-09']")
+        page.click("#dlg [data-corregir]")
+        pone("e", "9:20")
+        elige("mot", "Falló el equipo")
+        guarda()
+        page.click("[data-ver='dia']")
+        espera(any("Su día cambió" in t for t in cola()), "al corregir el día, el perdón no queda por revisar")
+    elif vista == "perdonar-pasa":
+        espera("Lo aprobará recursos humanos" in texto("#tope") and texto("#dlg [data-guardar]") == "Pedir aprobación", "perdonar una falta no pasa del tope de 60")
+        guarda()
+        page.click("[data-ver='mes']")
+        espera("4 horas" not in texto() and hay(".ca--per button") == 1, "lo pedido ya cuenta antes de que lo aprueben")
+        page.click("[data-abre='mhuaman 2027-02-04']")
+        espera("Falta que lo aprueben" in texto("#dlg"), "no dice que falta aprobarlo")
+    elif vista == "perdon-aprobar":
+        espera("Lo pide Patricia" in texto("#dlg"), "no dice quién lo pide")
+        elige("si", "No")
+        guarda()
+        espera(rojos() == ["Elige uno."], "deja no aprobar sin motivo")
+        elige("si", "Sí")
+        guarda()
+        espera(all("Marco" not in t for t in cola()), "lo aprobado sigue por resolver")
+        page.click("[data-ver='mes']")
+        page.click("[data-abre='mhuaman 2027-02-04']")
+        espera("Faltó" in texto("#dlg") and "Se le perdonó" in texto("#dlg") and "Rosa" in texto("#dlg"), "la falta perdonada no sigue señalada en su día")
+    elif vista == "soles-mes":                              # RF-REM-19: solo lo que sale de la asistencia, nunca el sueldo
+        montos = [t.replace("\u00a0", " ") for t in page.locator("[data-soles]").all_inner_texts()]
+        espera(montos == ["S/ 0.00", "−S/ 0.92", "−S/ 44.77", "S/ 6.51", "S/ 0.00"], f"los montos no son los de las reglas: {montos}")
+        espera(hay("[data-soles='pleon']") == 0, "la jefa puede cambiar lo suyo")
+        page.click("[data-soles='mhuaman']")
+        espera("gana solo comisión" in texto("#dlg") and hay("#dlg [data-linea]") == 0, "descuenta a quien gana solo comisión")
+        page.keyboard.press("Escape")
+        espera(page.evaluate("document.activeElement.dataset.soles") == "mhuaman", "el cursor no vuelve al monto")
+        page.click("[data-mes='-1']")
+        page.locator("[data-soles]").first.click()
+        espera(hay("#dlg [data-linea]") == 0, "deja cambiar un mes que ya se pagó")
+    elif vista == "soles-persona":
+        page.click("[data-linea='falta']")
+        tocar_apagado(page, "[data-guardar-soles]", fallas)
+        espera(rojos() == ["Elige una.", "Elige uno."], "guarda sin monto o sin motivo")
+        page.check("#dlg [value='parte']", force=True)
+        for malo in ("", "0", "44.77", "50", "abc", "1.234"):
+            page.fill("#dlg [data-campo='monto']", malo)
+            espera("Escribe menos de S/ 44.77." in [t.replace("\u00a0", " ") for t in rojos()], f"acepta descontar «{malo}»")
+        page.check("#dlg [value='nada']", force=True)
+        page.check("#dlg [value='Avisó a tiempo']", force=True)
+        page.click("[data-guardar-soles]")
+        espera("no se le descontará nada" in texto(".hecho") and "S/ 0.00" in texto("[data-soles='ktorres']").replace("\u00a0", " "), "no descontar nada no queda en cero")
+        page.click("[data-soles='ktorres']")
+        espera(all(t in texto("#dlg").replace("\u00a0", " ") for t in ("Se calculó −S/ 44.77", "Avisó a tiempo. Patricia, 22 de febrero")), "se pierde lo calculado, el motivo o quién lo cambió")
+        page.click("[data-linea='falta']")
+        page.click("[data-quitar-soles]")
+        espera("−S/ 44.77" in texto("[data-soles='ktorres']").replace("\u00a0", " "), "quitar el cambio no vuelve a lo calculado")
+    elif vista == "soles-extra":
+        page.fill("#dlg [data-campo='monto']", "5")
+        tocar_apagado(page, "[data-guardar-soles]", fallas)
+        espera([t.replace("\u00a0", " ") for t in rojos()] == ["Escribe más de S/ 6.51."], "deja pagar menos de las horas extra aprobadas")
+    elif vista == "soles-por-revisar":
+        espera("Su asistencia cambió" in texto("#dlg") and texto("#dlg [data-linea]") == "Revisar", "un cambio viejo no queda por revisar")
+    elif vista == "reloj-traido":
+        espera(all("Pedro" not in t for t in cola()), "después de traer las marcas del reloj, Pedro sigue por resolver")
+    elif vista == "perdon-no-aprobado":
+        espera("No se perdonó" in texto("#dlg") and "No avisó. Rosa" in texto("#dlg"), "no dice quién no lo aprobó ni por qué")
+    elif vista == "mes-pagado":
+        page.click("[data-abre='dramos 2027-01-14']")
+        espera(hay("#dlg [data-perdonar], #dlg [data-quitar]") == 0, "deja cambiar el perdón de un mes pagado")
+    if vista == "mi-dia":
+        ir("perdonar")
+        page.keyboard.press("Escape")
+        page.click("[data-ver='mes']")
+        page.click("[data-abre='pleon 2027-02-17']")
+        espera(hay("#dlg [data-perdonar]") == 0, "alguien puede perdonarse a sí mismo")
     ir(vista)
+
+
+def verificar_formas_de_marcar(page, fallas):
+    """RF-ASI-04: el equipo de la tienda no se apaga, la tarjeta es de una sola persona y la huella pide confirmar tres cosas."""
+    if "web-formas-de-marcar.html" not in page.url:
+        return
+    vista = page.locator(".screen").get_attribute("data-vista")
+
+    def espera(si, frase):
+        if not si:
+            fallas.append(f"con qué se marca: {frase}")
+
+    def texto(sel="#main"):
+        return page.locator(sel).first.inner_text().replace("\u00a0", " ")
+
+    def hay(sel):
+        return page.locator(sel).count()
+
+    if vista != "error":
+        espera(hay(".fm") == 4 and hay("[data-forma]") == 3 and "Siempre encendido" in texto(".fm"), "el equipo de la tienda se puede apagar")
+        espera(page.locator(".det").evaluate("x => x.scrollHeight <= x.clientHeight + 1"), "lo de la tienda no cabe")
+    if vista == "miraflores":
+        page.click("[data-t='SIS']")
+        page.click("[data-forma='tarjetas']")
+        espera("ya se puede usar el lector de tarjetas" in texto(".hecho"), "no dice qué se encendió")
+        page.click("[data-volver]")
+        espera(not page.locator("[data-forma='tarjetas']").is_checked(), "deshacer no lo apaga")
+    elif vista == "sin-responder":
+        espera("se marca en el equipo de la tienda" in texto(".fm__mal") and "hoy a las 9:12" in texto(".fm__mal"), "no dice desde cuándo falla ni con qué se marca")
+    elif vista == "tarjetas":
+        page.click("[data-registra='rsalazar']")
+        page.click("[data-leyo]")
+        espera("Rocío ya puede marcar" in texto("#dlg") and hay("[data-registra]") == 0, "no registra la tarjeta")
+        page.click("[data-quita='phuaman']")
+        page.keyboard.press("Escape")
+        espera("2 de 3 personas" in texto(".det") and "tarjetas" in page.evaluate("Object.keys(document.activeElement.dataset).join()"), "no cuenta las tarjetas o pierde el lugar")
+    elif vista == "tarjeta-de-otra-persona":
+        espera("ya es de Pedro Huamán" in texto("#dlg"), "una tarjeta sirve para dos personas")
+    elif vista == "huella":
+        tocar_apagado(page, "#dlg [data-ok]", fallas)
+        espera("Confirma las tres" in texto("#dlg"), "no dice qué falta confirmar")
+        for i in range(3):
+            page.locator("[data-confirma]").nth(i).check()
+        page.wait_for_timeout(30)
+        page.click("#dlg [data-ok]")
+        espera(page.locator("[data-huella]").is_checked(), "con las tres cosas no se enciende")
+    page.goto(page.url)
+
+
+def verificar_marcas_reloj(page, fallas):
+    """RF-ASI-04 (diseno.md §4.2): nada se guarda sin confirmar, no se repite y un código tiene una sola persona."""
+    if "web-marcas-reloj.html" not in page.url:
+        return
+    vista = page.locator(".screen").get_attribute("data-vista")
+
+    def espera(si, frase):
+        if not si:
+            fallas.append(f"marcas de un reloj: {frase}")
+
+    def texto(sel="#main"):
+        return page.locator(sel).first.inner_text().replace("\u00a0", " ")
+
+    def cuantas():
+        return [int(t) for t in page.locator(".grupos b").all_inner_texts()]
+
+    if vista == "elegir":
+        page.click("[data-archivo]")
+        espera(cuantas() == [22, 2, 10, 1], f"no reparte bien lo que trae: {cuantas()}")
+        espera(page.locator(".mr tbody tr").count() * 2 == 22, "la lista no suma las marcas nuevas")
+        page.click("[data-g='sin']")
+        page.check("[name='une'][value='rsalazar']", force=True)
+        espera(cuantas() == [32, 2, 0, 1] and "Guardar 32 marcas" in texto(".head"), "unir el código con su persona no suma sus marcas")
+        page.click("[data-guardar]")
+        espera("32 marcas guardadas" in texto() and "sin guardar" not in texto(), "no dice cuántas guardó")
+    elif vista == "guardado":
+        espera("Quedaron 10 sin guardar" in texto(), "no avisa lo que quedó sin guardar")
+    elif vista == "repetido":
+        espera(cuantas()[0] == 0 and page.locator("[data-guardar]").count() == 0, "deja guardar dos veces el mismo archivo")
+    elif vista == "sin-reloj":
+        espera(page.locator("[data-archivo]").count() == 0, "pide un archivo sin tener reloj")
+    page.goto(page.url)
 
 
 def verificar_horarios(page, fallas):
@@ -3449,6 +3651,70 @@ def verificar_comision(page, fallas):
         fallas.append(f"aviso de comisión ({aviso}) no coincide con su última venta ({fila})")
 
 
+def verificar_enlaces(page, fallas):
+    """De la venta se llega a lo demás de la caja y se vuelve; Campañas y Leads abren las cuatro pantallas de marketing."""
+    archivo, q = urlsplit(page.url).path.rsplit("/", 1)[-1], parse_qs(urlsplit(page.url).query)
+    vista = q.get("vista", [""])[0]
+    aqui = page.url
+    if archivo == "pos-venta.html":
+        lleva = page.locator("[data-total]").count()
+        if page.locator("[data-acc='otras']").count() != (0 if lleva else 1):
+            fallas.append("«Más» solo se ofrece sin una venta empezada")
+        if vista in ("inicio", "sin-internet"):
+            page.click("[data-acc='otras']")
+            rutas = page.locator("#otras a").evaluate_all("(xs) => xs.map((x) => x.href)")
+            if [urlsplit(r).path.rsplit("/", 1)[-1] for r in rutas] != ["pos-cobro-separacion.html", "pos-cobro-reparacion.html", "pos-devolucion.html", "pos-por-revisar.html", "pos-caja.html"]:
+                fallas.append(f"«Más» lleva a {rutas}")
+            page.keyboard.press("Escape")
+            if page.locator("#otras").is_visible() or page.evaluate("document.activeElement.dataset.acc") != "otras":
+                fallas.append("Escape no cierra «Más» o el cursor no vuelve a su botón")
+            for r in rutas:
+                page.goto(r)
+                pedida, real = parse_qs(urlsplit(r).query).get("vista", [""])[0], page.locator(".screen").get_attribute("data-vista")
+                if pedida and pedida != real:
+                    fallas.append(f"{r} abre la vista {real}")
+                if vista == "inicio":
+                    page.locator("[data-acc='vender']").first.click()
+                    page.wait_for_url("**/pos-venta.html*")
+    elif archivo in ("web-campanas.html", "web-leads.html") and vista in ("lista", "lista-supervisor", "lista-supervisora", "lista-vendedor"):
+        menu = page.locator(".riel [data-nombre]").evaluate_all("(xs) => xs.filter((x) => ['Campañas', 'Leads', 'Contactos', 'Resultados'].includes(x.dataset.nombre)).map((x) => [x.dataset.nombre, x.href])")
+        esperado = ["Leads"] if vista == "lista-vendedor" else ["Campañas", "Leads", "Contactos", "Resultados"]
+        if [n for n, _ in menu] != esperado:
+            fallas.append(f"el menú de marketing muestra {[n for n, _ in menu]}")
+        for n, ruta in menu:
+            page.goto(ruta)
+            if page.locator(".riel .on").get_attribute("data-nombre") != n:
+                fallas.append(f"«{n}» no abre su pantalla: {ruta}")
+        page.goto(aqui)
+        if archivo == "web-campanas.html":
+            # Los envíos son los mismos que se ven en Contactos y en Resultados
+            aca = page.evaluate("({ m: ENVIOS.mensajes, a: ENVIOS.anuncios })")
+            otra = page.context.browser.new_page()
+            otra.goto(aqui.split("web-campanas.html")[0] + "web-panel-marketing.html")
+            alla = otra.evaluate("""(() => { const f = (u) => isoDe(dia(HOY_MKT) - u.d), t = (k) => USOS.filter((u) => u.tipo === k).map(f).sort(); return { m: t('wsp'), a: t('red')[0] }; })()""")
+            otra.close()
+            if aca != alla:
+                fallas.append(f"los envíos no son los de Contactos: {aca} y {alla}")
+            if page.locator("[data-envios]").count() != 1 or page.locator(".env").count() != len(aca["m"]):
+                fallas.append("los envíos a grupos no van en una sola fila, con una raya por mensaje")
+            page.locator("#f-estado label").nth(1).click()
+            if page.locator("[data-envios]").count():
+                fallas.append("los envíos a grupos no tienen estado y salen en «Activas»")
+            page.goto(aqui)
+            page.fill("#f-q", "envios")
+            if page.locator("[data-envios]").count() != 1 or page.locator(".crono__f").count() != 1:
+                fallas.append("buscar «envios» no encuentra los envíos a grupos")
+            if page.locator("#filas").evaluate("(x) => x.scrollHeight > x.clientHeight + 1"):
+                fallas.append("la lista de campañas no cabe")
+            page.goto(aqui)
+            page.click("[data-envios] a")
+            if page.locator(".screen").get_attribute("data-vista") != "envios":
+                fallas.append("los envíos a grupos no abren Resultados")
+    else:
+        return
+    page.goto(aqui)
+
+
 def verificar_campanas(page, fallas):
     """Campañas (MKT-01): código en el enlace de WhatsApp, utm_campaign en minúsculas y acciones según estado y permiso."""
     pantalla = page.locator(".screen")
@@ -3833,6 +4099,21 @@ def verificar_editor_perfil(page, vista, fallas):
             fallas.append(f"la persona designada puede dar permisos que no tiene o designar: {demas} (RN-28)")
         if page.locator(".screen [data-activo]").is_enabled():
             fallas.append("la persona designada puede desactivar un perfil sin ese permiso (RN-28)")
+    if vista == "editar-perdonar":                          # RF-ASI-11: propone 60, se apaga con su permiso y quien aprueba no lleva tope
+        tope = lambda: page.evaluate("LIM[4]")
+        k = '[data-k="asistencia.perdonar"]'
+        if tope() != 60 or page.evaluate("PERFIL.supervisor.perms.has('asistencia.perdonar') || PERFIL.jefe.perms.has('asistencia.perdonar')"):
+            fallas.append("perdonar no empieza apagado o no propone 60 minutos (diseno.md §5.5)")
+        page.locator(k).uncheck()
+        if tope() != 0 or page.locator('[data-lim="4"]').count():
+            fallas.append("apagado perdonar, sigue su tope")
+        page.locator('[data-k="asistencia.tope"]').check()
+        if page.evaluate("LIM[4] === Infinity") is not True or "Sin tope" not in page.locator("#det").inner_text():
+            fallas.append("quien aprueba lleva tope (diseno.md §5.5)")
+        page.locator('[data-k="asistencia.tope"]').uncheck()
+        page.locator(k).check()
+    if vista == "editar-soles" and not (page.locator("[data-soles]").count() and page.locator("[data-mfa]").count()):
+        fallas.append("encender el ajuste en soles no advierte ni pide el código del celular (RNF-20)")
     if vista == "resumen":
         cambios = page.evaluate("() => ganados().length + perdidos().length + limCambiados().length")
         if page.locator("[data-cambio]").count() != cambios:
@@ -4803,7 +5084,7 @@ def verificar_venta(page, fallas):
 
 def verificar_marcar(page, fallas):
     """RF-ASI-02 y 03, JOR-06: tres pasos, entrada y salida solas, su propio límite de PIN y sin internet no se pierde nada."""
-    if "-marcar.html" not in page.url:
+    if not re.search(r"/(pos|app)-marcar\.html", page.url):
         return
     vista = page.locator(".screen").get_attribute("data-vista")
 
@@ -5273,6 +5554,8 @@ def main() -> int:
             verificar_tiendas(page, fallas)
             verificar_asistencia(page, fallas)
             verificar_horarios(page, fallas)
+            verificar_formas_de_marcar(page, fallas)
+            verificar_marcas_reloj(page, fallas)
             verificar_comision(page, fallas)
             verificar_campanas(page, fallas)
             verificar_stock(page, fallas)
@@ -5281,6 +5564,7 @@ def main() -> int:
             verificar_leads(page, fallas)
             verificar_app_leads(page, fallas)
             verificar_venta(page, fallas)
+            verificar_enlaces(page, fallas)
 
             page.locator(".screen").screenshot(path=str(CAPTURAS / nombre_captura(archivo)))
             verificar_campos_en_rojo(page, fallas)
