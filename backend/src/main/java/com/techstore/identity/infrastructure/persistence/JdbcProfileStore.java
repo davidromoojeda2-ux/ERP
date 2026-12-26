@@ -39,7 +39,7 @@ class JdbcProfileStore implements ProfileStore {
     @Override
     public Optional<StoredProfile> find(UUID profileId) {
         return db.sql("""
-                        select p.code, p.name, p.status, p.version, p.updated_at,
+                        select p.code, p.name, p.status = 'ACTIVO' as active, p.version, p.updated_at,
                                p.version > 0 or p.updated_by is not null as changed,
                                coalesce(editor.display_name, 'Sistema') as updated_by_name
                         from identity.profile p
@@ -47,20 +47,30 @@ class JdbcProfileStore implements ProfileStore {
                         where p.id = ?
                         """)
                 .param(profileId)
-                .query((rs, row) -> new StoredProfile(
+                .query(Row.class)
+                .optional()
+                .map(row -> new StoredProfile(
                         new Profile(
                                 profileId,
-                                AdministratorProfile.is(rs.getString("code")),
-                                new ProfileName(rs.getString("name")),
-                                "ACTIVO".equals(rs.getString("status")),
+                                AdministratorProfile.is(row.code()),
+                                new ProfileName(row.name()),
+                                row.active(),
                                 content(profileId)),
-                        rs.getString("code") != null,
-                        rs.getLong("version"),
-                        rs.getBoolean("changed"),
-                        rs.getString("updated_by_name"),
-                        rs.getTimestamp("updated_at").toInstant()))
-                .optional();
+                        row.code() != null,
+                        row.version(),
+                        row.changed(),
+                        row.updatedByName(),
+                        row.updatedAt().toInstant()));
     }
+
+    private record Row(
+            String code,
+            String name,
+            boolean active,
+            long version,
+            Timestamp updatedAt,
+            boolean changed,
+            String updatedByName) {}
 
     private ProfileContent content(UUID profileId) {
         Set<String> permissions =
@@ -72,8 +82,7 @@ class JdbcProfileStore implements ProfileStore {
                         """).param(profileId).query(String.class).set();
         Map<LimitKind, Integer> limits = new EnumMap<>(LimitKind.class);
         db.sql("""
-                        select limit_type, value from identity.profile_limit
-                        where profile_id = ? and limit_type in (select limit_type from identity.v_module_limit)
+                        select limit_type, value from identity.v_profile_limit where profile_id = ?
                         """).param(profileId).query((RowCallbackHandler)
                 rs -> limits.put(LimitKind.valueOf(rs.getString("limit_type")), rs.getInt("value")));
         return new ProfileContent(permissions, Limits.of(limit -> limits.getOrDefault(limit, 0)));

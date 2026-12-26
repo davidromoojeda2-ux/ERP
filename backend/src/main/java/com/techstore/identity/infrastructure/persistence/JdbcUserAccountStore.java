@@ -172,13 +172,13 @@ class JdbcUserAccountStore implements UserAccountStore {
     public ProfilesAccess accessOf(Set<UUID> profileIds) {
         String[] ids = strings(profileIds);
         List<MenuModule> modules = db.sql("""
-                        select distinct perm.module_code as code, perm.module_name as name, perm.menu_group,
-                            perm.menu_order
+                        select distinct opened.module_code as code, opened.module_name as name, opened.menu_group,
+                            opened.menu_order
                         from identity.profile p
                         join identity.profile_permission pp on pp.profile_id = p.id
-                        join identity.v_permission perm on perm.code = pp.permission_code and perm.action = 'VIEW'
+                        join identity.v_menu_opening opened on opened.permission_code = pp.permission_code
                         where p.id = any(cast(? as uuid[])) and p.status = 'ACTIVO'
-                        order by perm.menu_order
+                        order by opened.menu_order, opened.module_name
                         """)
                 .param(ids)
                 .query((rs, n) ->

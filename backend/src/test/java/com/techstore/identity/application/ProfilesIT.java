@@ -13,6 +13,8 @@ import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.sql.DataSource;
@@ -24,8 +26,10 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.session.SessionRepository;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -302,6 +306,10 @@ class ProfilesIT {
                 .hasValue("\"2\"");
         activate(STORE_MANAGER, 2);
         assertThat(activate(STORE_MANAGER, 2).headers().firstValue("etag")).hasValue("\"3\"");
+        await().atMost(Duration.ofSeconds(10))
+                .untilAsserted(() -> assertThat(audited("profile.activated")).hasSize(1));
+        assertThat(audited("profile.updated")).as("un reintento no se registra").hasSize(1);
+        assertThat(audited("profile.deactivated")).hasSize(1);
         assertThat(db.sql("select count(*) from audit.audit_entry where outcome = 'DENIED'")
                         .query(Integer.class)
                         .single())
@@ -361,6 +369,112 @@ class ProfilesIT {
                 .as("no puede perder lo de Usuarios y Perfiles")
                 .contains("purchase:approve")
                 .doesNotContain("profile:edit", "user:view", "profile:delegate");
+    }
+
+    /** Research R4: sin Usuarios en el menú no tendría cómo llegar a las personas a quienes les da el perfil. */
+    @Test
+    void CU19_E8_whoGivesProfilesAlsoSeesUsersInTheMenuEverywhere() throws Exception {
+        List<String> assigns = List.of("profile:view", "profile:assign");
+        List<String> menu = List.of("Usuarios", "Perfiles y permisos");
+
+        assertThat(json(preview(STORE_MANAGER, assigns, NO_LIMITS))
+                        .at("/modules")
+                        .findValuesAsString("name"))
+                .containsExactlyElementsOf(menu);
+        assertThat(update(STORE_MANAGER, 0, "Jefe de tienda", assigns, NO_LIMITS, "Da perfiles")
+                        .statusCode())
+                .isEqualTo(200);
+
+        assertThat(json(web.get(elena, "/api/profiles"))
+                        .valueStream()
+                        .filter(row -> row.at("/id").asString().equals(STORE_MANAGER.toString()))
+                        .findFirst()
+                        .orElseThrow()
+                        .at("/modules")
+                        .findValuesAsString("name"))
+                .containsExactlyElementsOf(menu);
+        assertThat(json(web.get(web.session(HUGO_SUB), "/api/me/authorization"))
+                        .at("/modules")
+                        .findValuesAsString("name"))
+                .containsExactlyElementsOf(menu);
+    }
+
+    /** Elena pasa la revisión de entrada y, mientras espera su turno, deja de ser Administradora. */
+    @Test
+    void R6_whoLosesTheAccessWhileWaitingForTheTurnSavesNothing() throws Exception {
+        List<String> before = stored(STORE_MANAGER);
+        CompletableFuture<HttpResponse<String>> saving = new CompletableFuture<>();
+
+        new TransactionTemplate(new DataSourceTransactionManager(dataSource)).executeWithoutResult(status -> {
+            JdbcClient turn = JdbcClient.create(dataSource);
+            turn.sql("select pg_advisory_xact_lock(190001)").query().singleRow();
+            Thread.startVirtualThread(() -> {
+                try {
+                    saving.complete(
+                            update(STORE_MANAGER, 0, "Jefe de tienda", plus("purchase:view"), NO_LIMITS, "Ayuda"));
+                } catch (Exception failed) {
+                    saving.completeExceptionally(failed);
+                }
+            });
+            await().atMost(Duration.ofSeconds(10)).until(this::someoneWaitsForTheTurn);
+            turn.sql("""
+                            delete from identity.user_profile using identity.profile, identity.app_user
+                            where profile.id = profile_id and profile.code = 'ADMIN'
+                              and app_user.id = user_id and app_user.display_name = 'Elena Paredes'
+                            """).update();
+        });
+
+        HttpResponse<String> response = saving.get(10, TimeUnit.SECONDS);
+        assertThat(response.statusCode()).isEqualTo(403);
+        assertThat(response.body()).contains("\"code\":\"ADMINISTRATOR_ONLY\"");
+        assertThat(stored(STORE_MANAGER)).isEqualTo(before);
+    }
+
+    private boolean someoneWaitsForTheTurn() {
+        return CompletableFuture.supplyAsync(() -> JdbcClient.create(dataSource)
+                                .sql("""
+                                select count(*) from pg_locks
+                                where locktype = 'advisory' and classid = 0 and objid = 190001 and not granted
+                                """)
+                                .query(Long.class)
+                                .single())
+                        .join()
+                > 0;
+    }
+
+    /** Cada una usa una sola conexión a la base: ninguna espera a otra. */
+    @Test
+    void CU19_E13_manyPreviewsAtOnceDoNotBlockEachOther() {
+        List<CompletableFuture<Integer>> previews = Stream.generate(() -> CompletableFuture.supplyAsync(
+                        () -> {
+                            try {
+                                return preview(STORE_MANAGER, HELD, NO_LIMITS).statusCode();
+                            } catch (Exception failed) {
+                                throw new IllegalStateException(failed);
+                            }
+                        },
+                        Thread::startVirtualThread))
+                .limit(60)
+                .toList();
+
+        assertThat(previews)
+                .allSatisfy(
+                        preview -> assertThat(preview.get(20, TimeUnit.SECONDS)).isEqualTo(200));
+    }
+
+    /** Un límite que no se ve en el perfil tampoco rige. */
+    @Test
+    void RFLIC01_E14_theLimitsInForceAreTheOnesTheProfileShows() throws Exception {
+        db.sql("update identity.app_module set limits = array_remove(limits, 'DISCOUNT_PCT')")
+                .update();
+
+        assertThat(detail(STORE_MANAGER).at("/limits/discountPct").asInt()).isZero();
+        assertThat(db.sql("select limit_type from identity.v_profile_limit where profile_id = ?")
+                        .param(STORE_MANAGER)
+                        .query(String.class)
+                        .list())
+                .contains("VOID_AMOUNT")
+                .doesNotContain("DISCOUNT_PCT");
     }
 
     @Test

@@ -18,6 +18,7 @@ import com.techstore.shared.error.ErrorKind;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Crea, edita, apaga y enciende perfiles. El cambio rige en la solicitud siguiente de quien lo usa: los accesos se leen
@@ -55,6 +56,7 @@ class ProfileChanges implements CreateProfileUseCase, EditProfileUseCase, Switch
     }
 
     @Override
+    @Transactional(readOnly = true)
     public ProfilePreview preview(UUID profileId, ProfileContent content) {
         accessChange.requireAdministrator();
         Profile profile = store.find(profileId)
@@ -69,7 +71,7 @@ class ProfileChanges implements CreateProfileUseCase, EditProfileUseCase, Switch
                 && catalog.actionsIn(content.permissions()).stream().anyMatch(Action::sensitive);
         return new ProfilePreview(
                 ProfileDiff.between(profile.content(), content, catalog),
-                menu.openedBy(MenuAccess.of(content.permissions())),
+                menu.openedBy(content.permissions()),
                 affected.stream().map(ViewProfile::person).toList(),
                 affected.stream()
                         .filter(holder -> sensitive && !holder.phoneConnected())
