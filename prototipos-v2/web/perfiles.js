@@ -7,6 +7,9 @@ const VISTAS = {
   'editar': { pane: 'editar', ...EJEMPLO, titulo: 'Editar, con cambios sin guardar' },
   'editar-separacion': { pane: 'editar', id: 'jefe', mod: 'compras', mas: ['compras.ver', 'compras.crear', 'compras.aprobar'], titulo: 'Crea y aprueba a la vez' },
   'editar-sensible': { pane: 'editar', id: 'jefe', mod: 'finanzas', mas: ['finanzas.ver'], titulo: 'Módulo que pide código' },
+  'editar-perdonar': { pane: 'editar', id: 'jefe', mod: 'asistencia', mas: ['asistencia.perdonar'], titulo: 'Encender perdonar, con su tope' },
+  'editar-soles': { pane: 'editar', id: 'jefe', mod: 'asistencia', mas: ['asistencia.perdonar', 'asistencia.soles'], titulo: 'Encender el ajuste en soles' },
+  'editar-sin-tope': { pane: 'editar', id: 'rrhh', mod: 'asistencia', titulo: 'Quien aprueba no lleva tope' },
   'editar-conflicto': { pane: 'editar', id: 'jefe', mod: 'reportes', mas: ['reportes.exportar'], conflicto: true, titulo: 'Otra persona lo cambió' },
   'editar-rechazo': { pane: 'editar', id: 'admin', mod: 'perfiles', menos: todas(MOD.perfiles).map((a) => `perfiles.${a}`), rechazo: true, titulo: 'Rechazo: sin administradores' },
   'editar-designada': { pane: 'editar', id: 'cajamir', mod: 'ventas', yo: 'atorres', mas: ['ventas.imprimir'], titulo: 'Editar como designada' },
@@ -31,7 +34,7 @@ const puedoDar = (k) => soloMira() ? false : esAdmin ? (k !== 'perfiles.designar
 // Por qué una persona designada solo puede mirar un perfil (RN-28, FR-032 y FR-033)
 const soloMira = () => esAdmin ? '' : superaA(YO, base) ? 'tiene permisos que tú no tienes' : YO.asig.some(([p]) => p === base.id) ? 'tú usas este perfil'
   : usuariosDe(base.id).some((x) => x.asig.some(([p, s]) => p === base.id && s !== YO.designada)) ? 'también lo usan en otra sucursal' : '';
-const TOPE = esAdmin ? [100, Infinity, Infinity, Infinity] : PERFIL[YO.asig[0][0]].lim;
+const TOPE = esAdmin ? [100, ...LIMITES.slice(1).map(() => Infinity)] : PERFIL[YO.asig[0][0]].lim;
 const pintarRiel = () => { $('#riel').innerHTML = riel(YO, esAdmin ? 'Administradora' : 'Supervisora', 'perfiles'); };
 pintarRiel();
 $$('.tabs').forEach((t) => { t.innerHTML = [['lista', 'Perfiles'], ['comparar', 'Comparar'], ['designados', 'Designados'], ['historial', 'Historial']].filter(([v]) => esAdmin || v !== 'designados').map(([v, n]) => `<a href="?vista=${v}"${v === cfg.pane ? ' aria-current="page"' : ''}>${n}</a>`).join(''); });
@@ -62,11 +65,17 @@ const INCOMPATIBLES = [['compras.crear', 'compras.aprobar', 'crear y aprobar ór
 const choques = () => INCOMPATIBLES.filter(([a, b]) => P.has(a) && P.has(b));
 const clavesDe = (m) => todas(m).map((a) => `${m.id}.${a}`);
 
+// Perdonar propone 60 minutos por persona y mes; quien aprueba no lleva tope (RF-ASI-11, diseno.md §5.5)
+function ponerTope() {
+  if (P.has('asistencia.tope')) LIM[4] = Infinity; else if (!P.has('asistencia.perdonar')) LIM[4] = 0; else if (!LIM[4] || LIM[4] === Infinity) LIM[4] = base.lim[4] > 0 && base.lim[4] < Infinity ? base.lim[4] : 60; else return;
+  delete LIM_MAL[4];
+}
 function marcar(k, on) {                                   // RN-24: sin "ver" no hay otra acción
   const [m, a] = k.split('.');
   if (on) { P.add(k); if (a !== 'ver') P.add(`${m}.ver`); }
   else if (a === 'ver') clavesDe(MOD[m]).forEach((x) => P.delete(x));
   else P.delete(k);
+  if (k.startsWith('asistencia.')) ponerTope();
 }
 // Un nivel se puede elegir si la persona puede dar o quitar todo lo que cambia
 const meta = (m, n) => new Set(n === 'nada' ? [] : n === 'ver' ? [`${m.id}.ver`] : clavesDe(m));
@@ -83,7 +92,7 @@ function pintarEditor() {
     const k = `${m.id}.${a}`, codigo = m.mfa && m.mfa !== 'todo' && sensible(m, a) ? ' <span class="estado estado--codigo">Pide código</span>' : '';
     return `<label class="perm${clase(k)}"><span>${textoAccion(m, a)}${codigo}</span><input class="tog" type="checkbox" role="switch" data-k="${k}"${P.has(k) ? ' checked' : ''}${puedoDar(k) ? '' : ' disabled'}></label>`;
   };
-  const campo = (i) => `<label class="lim${LIM[i] !== base.lim[i] ? ' lim--cambio' : ''}">${LIMITES[i][0]}<span>${LIMITES[i][1] === 'S/' ? 'S/' : ''}<input type="text" inputmode="numeric" data-lim="${i}" value="${LIM_MAL[i] === undefined ? monto(LIM[i]) : esc(LIM_MAL[i])}"${LIM_MAL[i] === undefined ? '' : ` aria-invalid="true" aria-describedby="lim-${i}"`}${TOPE[i] && !soloMira() ? '' : ' disabled'}>${LIMITES[i][1] === '%' ? '%' : ''}</span>${LIM_MAL[i] === undefined ? '' : `<span class="aviso-campo" id="lim-${i}" role="alert">${TOPE[i] === Infinity ? 'Escribe el monto solo con números.' : `Escribe un número de 0 a ${monto(TOPE[i])}.`}</span>`}</label>`;
+  const campo = (i) => LIMITES[i][1] === 'min' && LIM[i] === Infinity ? '<p class="lim lim--sin">Perdonar al mes, por persona<b>Sin tope</b></p>' : LIMITES[i][1] === 'min' && !P.has('asistencia.perdonar') ? '' : `<label class="lim${LIM[i] !== base.lim[i] ? ' lim--cambio' : ''}">${LIMITES[i][0]}<span>${LIMITES[i][1] === 'S/' ? 'S/' : ''}<input type="text" inputmode="numeric" data-lim="${i}" value="${LIM_MAL[i] === undefined ? monto(LIM[i]) : esc(LIM_MAL[i])}"${LIM_MAL[i] === undefined ? '' : ` aria-invalid="true" aria-describedby="lim-${i}"`}${TOPE[i] && !soloMira() ? '' : ' disabled'}>${LIMITES[i][1] === 'S/' ? '' : LIMITES[i][1]}</span>${LIM_MAL[i] === undefined ? '' : `<span class="aviso-campo" id="lim-${i}" role="alert">${LIMITES[i][1] === 'min' ? 'Escribe los minutos solo con números.' : TOPE[i] === Infinity ? 'Escribe el monto solo con números.' : `Escribe un número de 0 a ${monto(TOPE[i])}.`}</span>`}</label>`;
   $('#det').innerHTML = `<h2>${m.n}${m.mfa === 'todo' ? '<span class="estado estado--codigo">Pide código del celular</span>' : ''}</h2>
     <div class="niveles" role="radiogroup" aria-label="Nivel de acceso a ${m.n}">${Object.entries(NIVELES).map(([k, t]) => `<button type="button" role="radio" data-nivel="${k}" aria-checked="${k === n}"${puedeNivel(m, k) ? '' : ' disabled'}>${t}</button>`).join('')}</div>
     <div class="togs">${todas(m).map(accion).join('')}</div>${LIMITES_DE[m.id] ? `<div class="lims">${LIMITES_DE[m.id].map(campo).join('')}</div>` : ''}`;
@@ -97,11 +106,13 @@ function pintarEditor() {
     cfg.conflicto && '<div class="banner banner--falla" role="alert"><p>Beatriz Luna cambió este perfil a las 10:18.</p><button class="btn btn--sec btn--sm" type="button">Cargar su versión</button></div>',
     cfg.rechazo && '<div class="banner banner--falla" role="alert"><p>No se guardó: nadie podría administrar los perfiles.</p><button class="btn btn--sec btn--sm" type="button" id="restaurar">Deshacer</button></div>',
     ...choques().map(([, , t]) => `<div class="banner banner--ate" data-choque><p>Cuidado: la misma persona podrá ${t}.</p></div>`),
+    P.has('asistencia.soles') && !base.perms.has('asistencia.soles') && '<div class="banner banner--ate" data-soles><p>Cuidado: con esto podrá calcular cuánto gana su gente.</p></div>',
     nuevosMfa && sinMfa.length && `<div class="banner banner--info" data-mfa><p>${lista(sinMfa.map((x) => x.n))} ${sinMfa.length === 1 ? 'necesitará' : 'necesitarán'} un código del celular para entrar.</p></div>`,
   ].filter(Boolean).join('');
 }
 const deshacer = () => { LIM_MAL = {}; P = new Set(base.perms); LIM = [...base.lim]; cfg.rechazo = cfg.conflicto = false; };
 function iniciarEditor() {
+  if (SEL === 'asistencia') ponerTope();
   $('#ed-n').textContent = base.n;
   if (!esAdmin && superaA(YO, base)) $('.pane--editar [data-abrir="nuevo"]').hidden = true;   // duplicarlo también daría esos permisos
   $('#ed-act').innerHTML = `<label class="perm"><input class="tog" type="checkbox" role="switch" data-activo="${base.id}"${base.inactivo ? '' : ' checked'}${base.id === 'admin' || !MIOS.has('perfiles.desactivar') || soloMira() ? ' disabled' : ''}><span>Activo, ${plural(usuariosDe(base.id).length, 'usuario', 'usuarios')}</span></label>`;
@@ -116,7 +127,7 @@ function iniciarEditor() {
   document.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.sel) SEL = b.dataset.sel;
-    else if (b.dataset.nivel) { const m = MOD[SEL], n = b.dataset.nivel; if (n !== 'medida') clavesDe(m).forEach((k) => { if (meta(m, n).has(k)) P.add(k); else P.delete(k); }); }
+    else if (b.dataset.nivel) { const m = MOD[SEL], n = b.dataset.nivel; if (n !== 'medida') clavesDe(m).forEach((k) => { if (meta(m, n).has(k)) P.add(k); else P.delete(k); }); ponerTope(); }
     else if (b.id === 'descartar' || b.id === 'restaurar') deshacer();
     else if (b.id === 'ed-hist') { location.search = `?vista=historial&perfil=${base.id}`; return; }
     else if (b.id === 'revisar') {

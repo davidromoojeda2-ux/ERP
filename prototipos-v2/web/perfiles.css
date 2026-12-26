@@ -9,7 +9,7 @@
 /* Editor: módulos a la izquierda, un módulo por vez a la derecha */
 .ed { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
 .mods { width: 384px; flex: none; padding: 10px; border-radius: var(--r-caja); background: var(--papel); overflow: auto; }
-.mods button { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; height: 41px; padding: 0 18px; border: 0; border-radius: 16px; background: none; font-size: 17px; text-align: left; white-space: nowrap; }
+.mods button { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; height: 38px; padding: 0 18px; border: 0; border-radius: 16px; background: none; font-size: 17px; text-align: left; white-space: nowrap; }
 .mods button:hover { background: #F5F5F6; }
 .mods span { font-size: 16px; line-height: 1; color: var(--tinta-suave); }
 .mods .si { font-weight: 600; }
@@ -28,6 +28,7 @@
 .lim span:focus-within { outline: 2px solid var(--tinta); outline-offset: 2px; }
 .lim:has(input[aria-invalid="true"]) > span:not(.aviso-campo) { border-color: var(--falla); box-shadow: inset 0 0 0 1px var(--falla); }
 .lim:has(input:disabled) { opacity: .45; }
+.lim--sin b { padding: 12px 0; font-size: 20px; font-weight: 600; color: var(--tinta); }
 .lim--cambio > span:not(.aviso-campo) { background: var(--grafito-suave); border-color: var(--grafito); color: var(--grafito); }
 
 /* Resumen */

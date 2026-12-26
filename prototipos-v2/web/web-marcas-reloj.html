@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>Web, Marcas de un reloj (v2)</title>
+<link rel="stylesheet" href="../compartido/styles.css">
+<link rel="stylesheet" href="../compartido/admin.css">
+<link rel="stylesheet" href="../compartido/base.css">
+<link rel="stylesheet" href="../compartido/taller.css">
+<link rel="stylesheet" href="../compartido/asistencia-piezas.css">
+<link rel="stylesheet" href="marcas-reloj.css">
+<!--
+  Asistencia, traer las marcas de un reloj marcador (RF-ASI-04, Sprint 17; diseno.md §4.2). Formas suaves (base.css, docs/04). 1440 × 900 con ?vista=<nombre>.
+  Persona: Rosa Medina, de recursos humanos. Sube el archivo que descargó del reloj y ve qué trae antes de guardar: marcas nuevas, las que ya estaban, códigos sin persona y filas con error.
+  Nada se guarda hasta confirmar y repetir el archivo no duplica. El código se une a una persona una sola vez. El archivo solo trae código y hora, nunca huellas ni rostros.
+  Lo que no se resuelve no bloquea: esas marcas no se guardan y se pueden traer después con el mismo archivo. Aprobada el 2026-12-26.
+-->
+<script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+</head>
+<body>
+<div class="screen screen--web"><nav class="riel" id="riel" aria-label="Módulos"></nav><main class="main" id="main"></main></div>
+<nav class="proto" aria-label="Vistas del prototipo"><b>Vistas del prototipo (marcas de un reloj)</b><div id="proto-links"></div></nav>
+<script src="../compartido/admin.js"></script>
+<script src="../compartido/catalogo-datos.js"></script>
+<script src="../compartido/catalogo-dibujos.js"></script>
+<script src="../compartido/base.js"></script>
+<script src="../compartido/taller.js"></script>
+<script src="../app/pos-dibujos.js"></script>
+<script src="../compartido/reloj.js"></script>
+<script src="../compartido/personal-datos.js"></script>
+<script src="../compartido/asistencia-datos.js"></script>
+<script src="../compartido/asistencia-dias.js"></script>
+<script src="../compartido/asistencia-piezas.js"></script>
+<script src="../compartido/marcar-datos.js"></script>
+<script src="marcas-reloj.js"></script>
+</body>
+</html>
