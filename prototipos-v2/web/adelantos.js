@@ -99,12 +99,12 @@
   // ---------- Ventanas ----------
   const plata = (t) => { const x = String(t).trim().replace(/\s|,(?=\d{3})/g, '').replace(',', '.'); return /^\d{1,6}(\.\d{1,2})?$/.test(x) ? Math.round(Number(x) * 100) : 0; };
   const elegido = (n) => ($(`#dlg [name="${n}"]:checked`) || {}).value;
-  const vivas = (mal) => { let on = false; $('#dlg .dialog').addEventListener('input', () => { if (on) mal().forEach(([id, t]) => senalar(id, t)); }); return () => { on = true; return sinFaltas(mal()); }; };
+  // Lo que falta, con el aviso que ya tiene cada campo: el botón sigue apagado hasta completar (docs/04, regla 8; vigilar en base.js)
+  const reglas = (mal) => () => mal().map(([id, t]) => { const c = $(`#dlg [data-campo="${id}"]`); if (c && !AVISOS.has(c)) AVISOS.set(c, $(`#falta-${id}`)); return [c, t]; }).filter(([c]) => c);
   // Cambia el adelanto elegido y deja deshacer
   const cambia = (mas, dice) => { const a = de(SEL), antes = { ...a }; Object.assign(a, mas); HECHO = dice; VOLVER = () => { Object.keys(a).forEach((k) => delete a[k]); Object.assign(a, antes); FIN = fin(a); }; FIN = fin(a); pintar('[data-deshacer]'); };
-  const conMotivo = (id, titulo, xs, boton, listo) => { let revisa = null;
-    mostrarDialogo(caja(titulo, `${grupo(id, 'Motivo', xs, '')}<div id="${id}-o"></div>${actos(boton)}`, 'su-dlg'), () => listo(elegido(id) === 'Otro' ? $(`#${id}-otro`).value.trim() : elegido(id)), () => revisa());
-    revisa = vivas(() => [[id, elegido(id) ? '' : 'Elige el motivo.'], ...($(`#${id}-otro`) ? [[`${id}-otro`, $(`#${id}-otro`).value.trim() ? '' : 'Escribe el motivo.']] : [])]);
+  const conMotivo = (id, titulo, xs, boton, listo) => {
+    mostrarDialogo(caja(titulo, `${grupo(id, 'Motivo', xs, '')}<div id="${id}-o"></div>${actos(boton)}`, 'su-dlg'), () => listo(elegido(id) === 'Otro' ? $(`#${id}-otro`).value.trim() : elegido(id)), null, reglas(() => [[id, elegido(id) ? '' : 'Elige el motivo.'], ...($(`#${id}-otro`) ? [[`${id}-otro`, $(`#${id}-otro`).value.trim() ? '' : 'Escribe el motivo.']] : [])]));
     $('#dlg .dialog').addEventListener('input', (e) => { if (e.target.name !== id) return; const o = e.target.value === 'Otro'; $(`#${id}-o`).innerHTML = o ? `<label class="campo"><span class="campo__label">¿Cuál?</span><input type="text" id="${id}-otro" data-campo="${id}-otro" maxlength="60" autocomplete="off" aria-describedby="falta-${id}-otro">${aviso(`${id}-otro`)}</label>` : ''; if (o) $(`#${id}-otro`).focus(); });
     $(`#dlg [name="${id}"]`).focus(); };
   let N = null;
@@ -122,25 +122,24 @@
     };
     mostrarDialogo(`<div class="dialog ad-dlg" role="dialog" aria-modal="true" aria-labelledby="n-t"><div><p class="ad-paso">Nuevo adelanto, paso ${N.paso} de 3</p><h2 id="n-t" tabindex="-1">${T[N.paso]}</h2></div>${PASO[N.paso]()}<div class="dialog__acts"><button class="btn btn--pri" type="button" data-sigue>${N.paso === 3 ? 'Mandar a aprobar' : 'Seguir'}</button>${N.paso > 1 ? '<button class="btn btn--sec" type="button" data-antes>Atrás</button>' : ''}<button class="btn btn--sec" type="button" data-cerrar>Cancelar</button></div></div>`);
     if (N.paso === 2) talonN();
-    if (N.rojo) malN[N.paso]().forEach(([id, t]) => senalar(id, t));
+    vigilar($('#dlg .dialog'), $('#dlg [data-sigue]'), reglas(malN[N.paso]));
     const f = $(enfocar || { 1: '#n-busca', 2: '#n-monto', 3: '[data-imprimir]' }[N.paso]); if (f) f.focus();
   }
   const talonN = () => { const m = plata(N.monto); $('#n-talon').innerHTML = m && N.cuotas ? talon(partir(m, N.cuotas).map((x, i) => ({ mes: mesMas(N.desde, i), monto: x, e: 'falta' }))) : ''; };
   function sigueNuevo() {
-    N.rojo = true; if (!sinFaltas(malN[N.paso]())) return;
-    N.rojo = false; if (N.paso < 3) { N.paso += 1; pasoNuevo(); return; }
+    if (N.paso < 3) { N.paso += 1; pasoNuevo(); return; }
     const a = { id: `n${ADELANTOS.length + 1}`, q: N.q, monto: plata(N.monto), n: N.cuotas, desde: N.desde, reg: [YO.n, DIA_PAGO], est: 'aprobar' }; ADELANTOS.unshift(a); SEL = a.id; FIN = false; TIE = ''; HECHO = 'Guardado. Le avisamos a Raúl para que lo apruebe.'; VOLVER = null; $('#dlg').hidden = true; pintar(`[data-a="${a.id}"]`);
   }
   const VENTANAS = {
     nuevo: () => { N = { paso: 1, q: '', busca: cfg.busca || '', monto: '', cuotas: 0, desde: '2027-08', foto: false, ...cfg.n }; cfg.n = null; cfg.busca = ''; pasoNuevo(); },
     no: () => conMotivo('no-mot', `No aprobar el de ${nombre1(persona(de(SEL)))}`, ['Es mucho dinero', 'Todavía debe otro', 'Otro'], 'No aprobar', (m) => cambia({ est: 'no', no: [YO.n, DIA_PAGO, m] }, 'No se aprobó. Le avisamos a Rosa.')),
     anular: () => conMotivo('an-mot', `Anular el de ${nombre1(persona(de(SEL)))}`, ['Ya no lo necesita', 'Se registró mal', 'Otro'], 'Anular adelanto', (m) => cambia({ est: 'anulado', baja: [YO.n, DIA_PAGO, m] }, 'Se anuló. No se le descuenta nada.')),
-    entregar: () => { const a = de(SEL), q = persona(a); let revisa = null; const enCaja = () => elegido('e-como') === 'En la caja';
+    entregar: () => { const a = de(SEL), q = persona(a), enCaja = () => elegido('e-como') === 'En la caja';
       mostrarDialogo(caja(`Entregar ${S(a.monto)} a ${nombre1(q)}`, `${grupo('e-como', '¿Cómo se lo damos?', ['Transferencia', 'En la caja'], cfg.como || 'Transferencia')}<div id="e-c"></div>${actos('Guardar')}`, 'su-dlg'), () => {
         if (enCaja()) { const t = $('#e-t').value; cambia({ est: 'caja', t }, `Avisamos a la caja de ${SUCURSALES[t]}.`); } else cambia({ est: 'descuenta', como: 'tra', op: $('#e-op').value.trim(), dio: [YO.n, DIA_PAGO] }, `Entregado. Se descuenta desde ${mesN(a.desde)}.`);
-      }, () => revisa());
+      }, null, reglas(() => enCaja() || !$('#e-op') ? [] : [['e-op', /\d{4,}/.test($('#e-op').value) ? '' : 'Escribe el número que sale en la constancia.']]));
       const campo = () => { $('#e-c').innerHTML = enCaja() ? `<div class="campo"><label class="campo__label" for="e-t">¿En qué tienda lo recoge?</label>${elige('e-t', 'Tienda', Object.entries(SUCURSALES), a.t || q.t)}</div><p style="padding-top:14px;font-size:18px">${nombre1(q)} firma con su PIN al recibirlo.</p>` : `<label class="campo"><span class="campo__label">Número de operación</span><input type="text" id="e-op" data-campo="e-op" inputmode="numeric" maxlength="20" autocomplete="off" aria-describedby="falta-e-op">${aviso('e-op')}</label>`; $('#dlg [data-ok]').textContent = enCaja() ? 'Mandar a la caja' : 'Ya lo transferí'; };
-      campo(); revisa = vivas(() => enCaja() ? [] : [['e-op', /\d{4,}/.test($('#e-op').value) ? '' : 'Escribe el número que sale en la constancia.']]);
+      campo(); ponerBotones();
       $('#dlg .dialog').addEventListener('input', (e) => { if (e.target.name === 'e-como') campo(); }); $('#dlg [name="e-como"]:checked').focus(); },
     papel: () => { const a = de(SEL), q = persona(a), xs = partir(a.monto, a.n);
       mostrarDialogo(caja('Autorización firmada', `<div class="ad-firmada"><p>Yo, ${q.n}, recibo de Tech Solutions un adelanto de mi sueldo de <b>${S(a.monto)}</b>.</p><p>Autorizo que me lo descuenten en ${plural(a.n, 'cuota', 'cuotas')} de ${S(xs[0])}, desde mi sueldo de ${mesN(a.desde)}.</p><svg viewBox="0 0 190 64" role="img" aria-label="Firma de ${q.n}"><path d="M8 44C24 4 34 8 30 34S22 56 40 38S58 14 60 34S66 50 82 34S96 20 100 34S120 44 138 28S160 26 182 22" fill="none" stroke="var(--cobalto)" stroke-width="3" stroke-linecap="round"/></svg><p>${q.n}, ${corta(a.reg[1])}</p></div><div class="dialog__acts"><button class="btn btn--pri" type="button" data-cerrar>Cerrar</button></div>`, 'su-dlg')); $('#dlg [data-cerrar]').focus(); },
@@ -153,8 +152,8 @@
     if (f) { HECHO = ''; VOLVER = null; SEL = f.dataset.a; pintar(`[data-a="${SEL}"]`); return; }
     if (!b) return; const d = b.dataset;
     if ('cerrar' in d) { cerrarDlg(); return; }
-    if ('sigue' in d) { sigueNuevo(); return; } if ('antes' in d) { N.paso -= 1; N.rojo = false; pasoNuevo(); return; }
-    if ('imprimir' in d) { N.impresa = true; pasoNuevo('[data-imprimir]'); return; } if ('foto' in d) { N.foto = true; N.rojo = false; pasoNuevo('[data-sigue]'); return; }
+    if ('sigue' in d) { sigueNuevo(); return; } if ('antes' in d) { N.paso -= 1; pasoNuevo(); return; }
+    if ('imprimir' in d) { N.impresa = true; pasoNuevo('[data-imprimir]'); return; } if ('foto' in d) { N.foto = true; pasoNuevo('[data-sigue]'); return; }
     if (b.closest('#dlg')) return;
     const vuelve = VOLVER; HECHO = ''; VOLVER = null;
     if ('fin' in d) { FIN = !!d.fin; pintar(`[data-fin="${d.fin}"]`); } else if ('deshacer' in d) { vuelve(); pintar(`[data-a="${SEL}"]`); } else if ('reintentar' in d) { cfg.error = false; pintar(); }
@@ -170,8 +169,8 @@
     const t = e.target; if (!N || !t.closest('.ad-dlg')) return;
     if (t.id === 'n-busca') { N.busca = t.value; const c = t.selectionStart; pasoNuevo('#n-busca'); $('#n-busca').setSelectionRange(c, c); return; }
     if (t.name === 'n-q') N.q = t.value; else if (t.id === 'n-monto') N.monto = t.value; else if (t.name === 'n-cuotas') N.cuotas = Number(t.value); else if (t.name === 'n-desde') N.desde = INICIA.find((x) => mesN(x) === t.value.toLowerCase());
-    if (N.paso === 2) talonN(); if (N.rojo) malN[N.paso]().forEach(([id, x]) => senalar(id, x));
-  });
+    if (N.paso === 2) talonN();
+  }, true);                                                // antes que vigilar, que revisa con lo recién elegido
   document.addEventListener('change', (e) => { if (e.target.id !== 'tie') return; HECHO = ''; VOLVER = null; TIE = e.target.value; pintar('#tie'); });
 
   pintar();

@@ -53,6 +53,36 @@ def verificar_adelantos(v, page, fallas):
         return
     vista, espera = _espera(page, fallas)
     rojo = lambda: v._campos_en_rojo(page)
+    apagado = lambda: page.locator("#dlg [data-ok][aria-disabled=true], #dlg [data-sigue][aria-disabled=true]").count() == 1
+    # Regla 8 de docs/04: apagado hasta completar, sin rojo hasta que lo toquen
+    if vista in ("nuevo", "nuevo-buscar", "nuevo-firma", "no-aprobar", "anular", "entregar"):
+        espera(apagado() and rojo() == [], "el botón no espera apagado o marca en rojo antes de tiempo")
+    if vista in ("nuevo-cuanto", "entregar-caja"):
+        page.wait_for_timeout(50)
+        espera(not apagado(), "todo está completo y el botón sigue apagado")
+    if vista == "nuevo":
+        page.check("#dlg [name=n-q][value=ktorres]", force=True)
+        page.wait_for_timeout(50)
+        espera(not apagado() and rojo() == [], "elegir a la persona no enciende el botón")
+        page.click("[data-sigue]")
+        page.fill("#n-monto", "abc")
+        page.check("#dlg [name=n-cuotas][value='2']", force=True)
+        page.wait_for_timeout(120)
+        espera(apagado() and rojo() == ["n-monto"], "un monto mal escrito no sale en rojo al dejarlo")
+        page.fill("#n-monto", "300")
+        page.wait_for_timeout(50)
+        espera(not apagado() and rojo() == [], "corregir el monto no enciende el botón")
+    if vista == "entregar":
+        page.fill("#e-op", "00429107")
+        page.wait_for_timeout(50)
+        espera(not apagado(), "el número de operación no enciende el botón")
+    if vista == "anular":
+        page.check("#dlg [name=an-mot][value=Otro]", force=True)
+        page.wait_for_timeout(50)
+        espera(apagado() and rojo() == [], "«Otro» sin escribir enciende el botón")
+        page.fill("#an-mot-otro", "Cambió de idea")
+        page.wait_for_timeout(50)
+        espera(not apagado(), "el motivo escrito no enciende el botón")
     if vista == "adelantos":
         espera(page.locator("[data-si], [data-no]").count() == 0, "recursos humanos aprueba lo que registró (RN-26)")
         espera(page.evaluate("ADELANTOS.filter((a) => a.est === 'descuenta').every((a) => { const c = CUOTAS['2027-07'][a.q]; return c.total === a.monto && c.de === a.n && c.monto === talonario(a).find((x) => x.e === 'va').monto; })"), "las cuotas no son las que descuenta Sueldos")
@@ -78,6 +108,7 @@ def verificar_adelantos(v, page, fallas):
         espera("paso 3" in _t(page, ".ad-paso"), "no pasa al paso 3")
     if vista == "nuevo-firma-falta":
         espera(rojo() == ["n-foto"], "deja guardar sin la autorización firmada")
+        espera(page.evaluate("document.activeElement.hasAttribute('data-foto')"), "el cursor no va a la foto que falta")
         page.click("[data-foto]")
         page.click("[data-sigue]")
         espera(page.locator("#dlg").is_hidden() and "Kevin Torres" in _t(page, ".su-yo") and "Por aprobar" in _t(page, ".ad-lista"), "no queda por aprobar")

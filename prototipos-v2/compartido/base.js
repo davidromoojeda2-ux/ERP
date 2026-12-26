@@ -146,7 +146,7 @@ function revisarCampos(raiz, mas) {
   xs.forEach((t, c) => marcarCampo(c, t));
   if (pie) marcarCampo(pie, general);
   const [mal] = [...xs].filter(([, t]) => t).map(([c]) => c).sort((a, b) => a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
-  if (mal) (mal.matches('input, select, textarea') ? mal : mal.matches('[data-codigo]') ? [...mal.querySelectorAll('input')].find((i) => !i.value) : mal.querySelector(':checked') || mal.querySelector('input'))?.focus();
+  if (mal) (mal.matches('input, select, textarea') ? mal : mal.matches('[data-codigo]') ? [...mal.querySelectorAll('input')].find((i) => !i.value) : mal.querySelector(':checked') || mal.querySelector('input') || mal.querySelector('button'))?.focus();
   return !hay;
 }
 // Botón apagado que todavía se puede tocar: así dice qué falta
