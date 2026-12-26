@@ -93,3 +93,48 @@ const marcaRiel = (donde = '') => `<span class="riel__marca" role="img" aria-lab
 const yoRiel = (yo, href) => piezaRiel('persona', yo, href).replace(/^<(a|span)/, '<$1 class="riel__yo"');
 // modulos: [icono, nombre, enlace]
 const rielWeb = (activo, modulos, yo, donde) => `<nav class="riel" aria-label="Módulos">${marcaRiel(donde)}${modulos.map(([i, n, href]) => piezaRiel(i, n, href, i === activo)).join('')}${yoRiel(yo)}</nav>`;
+
+// ---------- Campos en rojo (docs/04, «Formas suaves», regla 8) ----------
+// data-pide="Escribe el motivo." en un campo (o en su grupo de opciones) es lo que se dice si queda vacío.
+// Al guardar se marcan todos los que faltan y el cursor va al primero; el rojo se quita al corregir.
+const AVISOS = new WeakMap();
+let nAviso = 0;
+function marcarCampo(c, texto) {
+  const pie = c.matches('.dialog__acts');                  // aviso de toda la ventana, sin campo que marcar
+  let a = AVISOS.get(c);
+  if (!a && texto) {
+    a = document.createElement('span'); a.className = 'aviso-campo'; a.id = `aviso-${nAviso += 1}`; a.setAttribute('role', 'alert');
+    const fila = pie ? c : c.closest('.escribe, .turno__f'), campo = c.closest('.campo');
+    if (fila) fila.before(a); else if (campo) campo.append(a); else c.after(a);
+    AVISOS.set(c, a);
+    if (!pie) c.setAttribute('aria-describedby', `${c.getAttribute('aria-describedby') || ''} ${a.id}`.trim());
+  }
+  if (a) { a.textContent = texto; a.hidden = !texto; }
+  if (pie) return;
+  if (texto) c.setAttribute('aria-invalid', 'true'); else c.removeAttribute('aria-invalid');
+}
+const vacioCampo = (c) => c.matches('input, select, textarea') ? !c.value.trim()
+  : c.matches('.cod') ? [...c.children].some((i) => !i.textContent)
+    : c.matches('[data-codigo]') ? [...c.querySelectorAll('input')].some((i) => !i.value)
+      : !c.querySelector(':checked');
+// mas: [[campo, frase o '']] con lo que no se sabe solo por estar vacío, o una frase para toda la ventana. Devuelve si se puede guardar
+function revisarCampos(raiz, mas = []) {
+  const general = typeof mas === 'string' ? mas : '', pie = raiz.querySelector('.dialog__acts');
+  const xs = new Map([...raiz.querySelectorAll('[data-pide]')].map((c) => [c, !general && c.offsetParent && vacioCampo(c) ? c.dataset.pide : '']));
+  if (!general) mas.forEach(([s, t]) => { const c = typeof s === 'string' ? raiz.querySelector(s) : s; if (!xs.get(c)) xs.set(c, t); });
+  xs.forEach((t, c) => marcarCampo(c, t));
+  if (pie) marcarCampo(pie, general);
+  const [mal] = [...xs].filter(([, t]) => t).map(([c]) => c).sort((a, b) => a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
+  if (mal) (mal.matches('input, select, textarea') ? mal : mal.matches('[data-codigo]') ? [...mal.querySelectorAll('input')].find((i) => !i.value) : mal.querySelector(':checked') || mal.querySelector('input'))?.focus();
+  return !mal && !general;
+}
+document.addEventListener('input', (e) => {
+  const c = e.target.closest('[aria-invalid="true"]'), pie = e.target.closest('.dialog')?.querySelector('.dialog__acts');
+  if (c && (AVISOS.has(c) || c.dataset.pide)) marcarCampo(c, '');
+  if (pie && AVISOS.has(pie)) marcarCampo(pie, '');
+});
+// Botones que llevan a otra vista del prototipo: con data-revisa, antes se revisan los campos
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-revisa]');
+  if (b && !revisarCampos(b.closest('.dialog, form, section'))) { e.preventDefault(); e.stopImmediatePropagation(); }
+}, true);

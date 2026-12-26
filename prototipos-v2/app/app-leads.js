@@ -66,7 +66,7 @@ function pintarAviso() {
     : enviado ? `<b>Enviado a ${n}</b><p>${esc(entero(enviado))}</p>`
       : cfg.abierto ? `<b>${n}</b><p>${esc(l.ult)}</p>` : `<b>${n} quiere un ${l.p.n}</b><p>Tienes ${l.espera[0]} min</p>`;
   const pie = enviado ? '<button class="btn btn--sec" type="button" id="a-deshacer">Deshacer</button>'
-    : cfg.abierto ? `${botonesListas(['precio', 'lugar', 'espero'])}<div class="escribe"><label><span class="sr">Mensaje para ${l.n}</span><textarea id="a-texto" rows="1" maxlength="1000" placeholder="Escribe a ${n}"></textarea></label>${bola('enviar', 'Enviar', 'id="a-enviar" disabled', 'bola--pri')}</div>`
+    : cfg.abierto ? `${botonesListas(['precio', 'lugar', 'espero'])}<div class="escribe"><label><span class="sr">Mensaje para ${l.n}</span><textarea id="a-texto" rows="1" maxlength="1000" data-pide="Escribe un mensaje." placeholder="Escribe a ${n}"></textarea></label>${bola('enviar', 'Enviar', 'id="a-enviar"', 'bola--pri')}</div>`
       : `<a class="btn btn--pri" href="?vista=${cfg.recojo ? 'lead&lead=rosa&tomado=1' : 'aviso-responder'}">${cfg.recojo ? 'Escribirle' : 'Responder'}</a>`;
   pantalla.innerHTML = `<div class="bloq${cfg.abierto ? ' bloq--abierto' : ''}">
     <div class="bloq__h">${cfg.recojo ? '10:00' : '10:14'}</div><div class="bloq__f">${cfg.recojo ? 'Martes 9 de marzo' : 'Lunes 8 de marzo'}</div>
@@ -116,7 +116,7 @@ function turno() {
   if (L.fuera && !L.contestado) return `${cfg.sinRed ? franja('Sin internet. Aún no puedes responder.') : ''}<h2>Toca un mensaje para enviarlo</h2><p>Ya pasaron 24 horas desde su mensaje.</p><div class="mens">${PLANTILLAS.map(([, f], i) => `<button type="button" data-plantilla="${i}"${cfg.sinRed ? ' disabled' : ''}>${esc(entero(f(L)))}</button>`).join('')}</div>`;
   if (L.fuera) return '<h2>Espera su respuesta</h2>';
   return `${cfg.sinRed ? franja(borrador ? 'Sin internet. Tu mensaje sigue aquí.' : 'Sin internet. Aún no puedes responder.') : ''}${L.espera ? queda(L) : ''}${botonesListas(listasDe(L))}
-    <div class="escribe">${bola('mas', L.sep || L.pide ? 'Enviar foto' : 'Enviar foto o separar', `data-abre="enviar"${cfg.sinRed ? ' disabled' : ''}`, 'bola--suave')}<label><span class="sr">Mensaje para ${L.n}</span><textarea id="texto" rows="1" maxlength="1000" placeholder="Escribe a ${primero(L)}">${esc(borrador)}</textarea></label>${bola('enviar', 'Enviar', `id="enviar"${cfg.sinRed || !borrador.trim() ? ' disabled' : ''}`, 'bola--pri')}</div>`;
+    <div class="escribe">${bola('mas', L.sep || L.pide ? 'Enviar foto' : 'Enviar foto o separar', `data-abre="enviar"${cfg.sinRed ? ' disabled' : ''}`, 'bola--suave')}<label><span class="sr">Mensaje para ${L.n}</span><textarea id="texto" rows="1" maxlength="1000" data-pide="Escribe un mensaje." placeholder="Escribe a ${primero(L)}">${esc(borrador)}</textarea></label>${bola('enviar', 'Enviar', `id="enviar"${cfg.sinRed ? ' disabled' : ''}`, 'bola--pri')}</div>`;
 }
 function tira() {                                           // qué se vende y el botón para cobrarlo
   const pieza = (dib, clase, texto, monto, boton = '') => `<div class="tira"><div><span class="bola ${clase}">${linea(dib)}</span><p>${monto}${texto}</p>${boton}</div></div>`;
@@ -144,8 +144,7 @@ const DIALOGOS = {
   },
   foto() { mostrarDialogo(caja('¿Enviar esta foto?', `<span class="foto foto--l" role="img" aria-label="Foto de ${esc(L.p.n)}">${foto(L.p.cat)}</span><div class="dialog__acts"><button class="btn btn--pri" type="button" data-ok>Enviar foto</button>${cancelar}</div>`), () => enviar(FOTO)); },
   separar() {                                               // CU-23 pedido por el vendedor: el ERP calcula el adelanto y otra persona confirma el pago (RN-37)
-    mostrarDialogo(caja(`Separar para ${primero(L)}`, `<p class="monto"><span>Adelanto</span><b data-adelanto>${soles(adelanto(L))}</b></p><label class="campo"><span class="campo__label">DNI de ${primero(L)}</span><input type="text" inputmode="numeric" maxlength="8" id="dni"></label><p>Se lo guardamos 2 horas mientras paga.</p><div class="dialog__acts"><button class="btn btn--pri" type="button" data-ok disabled>Enviar datos de pago</button>${cancelar}</div>`), pedirSeparacion);
-    $('#dni').addEventListener('input', (e) => { $('#dlg [data-ok]').disabled = !/^\d{8}$/.test(e.target.value); });
+    mostrarDialogo(caja(`Separar para ${primero(L)}`, `<p class="monto"><span>Adelanto</span><b data-adelanto>${soles(adelanto(L))}</b></p><label class="campo"><span class="campo__label">DNI de ${primero(L)}</span><input type="text" inputmode="numeric" maxlength="8" id="dni" data-pide="Escribe el DNI."></label><p>Se lo guardamos 2 horas mientras paga.</p><div class="dialog__acts"><button class="btn btn--pri" type="button" data-ok>Enviar datos de pago</button>${cancelar}</div>`), pedirSeparacion, () => [['#dni', /^\d{8}$/.test($('#dni').value.trim()) ? '' : 'El DNI tiene 8 números.']]);
   },
   datos() {
     const atiendo = L.est === 'EN_ATENCION' && !L.pide, abierto = !L.fin && !L.sep && !L.pide && !CON_BOT.includes(L.est);
@@ -154,10 +153,9 @@ const DIALOGOS = {
   },
   devolver() { mostrarDialogo(caja('¿Devolver al bot?', `<p>El bot volverá a responderle a ${primero(L)}.</p>${actos('Devolver al bot')}`), () => { L.est = 'EN_CONVERSACION'; L.antes = YO; L.vend = ''; sale = null; pintarLead(); }); },
   cerrar() {                                                // encuesta que el negocio dio por buena en la primera revisión
-    mostrarDialogo(caja(`¿Por qué no compró ${primero(L)}?`, `${opciones('mot', MOTIVOS.map((m) => [m, m]))}<label class="campo" id="otro" hidden><span class="campo__label">Cuéntanos cuál</span><input type="text" maxlength="300" id="otro-t"></label>${actos('Cerrar lead')}`),
+    mostrarDialogo(caja(`¿Por qué no compró ${primero(L)}?`, `${motivosLead()}${actos('Cerrar lead')}`),
       () => { const m = elegido('mot'); L.est = 'PERDIDO'; L.espera = null; L.fin = ['08/03', m === 'Otro motivo' ? esc($('#otro-t').value.trim()) : m]; sale = null; pintarLead(); });
-    const listo = () => { const m = elegido('mot'); $('#otro').hidden = m !== 'Otro motivo'; $('#dlg [data-ok]').disabled = !m || (m === 'Otro motivo' && !$('#otro-t').value.trim()); };
-    $('#dlg .dialog').addEventListener('input', listo); listo();
+    alElegirMotivo();
   },
 };
 
@@ -186,17 +184,16 @@ document.addEventListener('click', (e) => {
   else if (b('[data-lista]')) { const f = LISTAS_R[b('[data-lista]').dataset.lista][2]; if (L) enviar(f(L), true); else { enviado = f(LEAD[cfg.id]); pintarAviso(); } }
   else if (b('[data-plantilla]')) enviar(PLANTILLAS[b('[data-plantilla]').dataset.plantilla][1](L), true);
   else if (b('#deshacer')) { clearTimeout(reloj); MS.pop(); Object.assign(L, sale); sale = null; pintarLead(); }
-  else if (b('#enviar')) { const t = borrador.trim(); borrador = ''; enviar(t); }
+  else if (b('#enviar')) { if (!revisarCampos($('.escribe'))) return; const t = borrador.trim(); borrador = ''; enviar(t); }
   else if (b('#llamar')) llamar();
-  else if (b('#a-enviar')) { enviado = $('#a-texto').value.trim(); pintarAviso(); }
+  else if (b('#a-enviar')) { if (!revisarCampos($('.escribe'))) return; enviado = $('#a-texto').value.trim(); pintarAviso(); }
   else if (b('#a-deshacer')) { enviado = ''; pintarAviso(); }
   else if (b('#si')) { cfg.modo = ''; pintarCobro(); }
   else if (b('#no')) pintarListo(null);
   else if (b('#pagar')) pintarListo(C);
 });
 document.addEventListener('input', (e) => {
-  if (e.target.id === 'texto') { borrador = e.target.value; $('#enviar').disabled = cfg.sinRed || !borrador.trim(); }
-  if (e.target.id === 'a-texto') $('#a-enviar').disabled = !e.target.value.trim();
+  if (e.target.id === 'texto') borrador = e.target.value;
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#dlg')) $('#dlg').hidden = true; });
 

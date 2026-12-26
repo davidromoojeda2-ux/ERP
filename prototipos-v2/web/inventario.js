@@ -160,7 +160,7 @@
     if (id === 'tienda') { S.tienda = value; pintar('#tienda'); }
     if (id === 'pido') { S.sku = value; S.n = 1; pintar('#pido'); }
   });
-  pantalla.addEventListener('input', (ev) => { if (ev.target.id === 'q') { S.q = ev.target.value; S.pag = 0; $('#lista').innerHTML = listaStock(); } });
+  pantalla.addEventListener('input', (ev) => { if (ev.target.id === 'serie' && S.mal) { S.mal = ''; ev.target.removeAttribute('aria-invalid'); $('#serie-mal')?.remove(); } if (ev.target.id === 'q') { S.q = ev.target.value; S.pag = 0; $('#lista').innerHTML = listaStock(); } });
   pantalla.addEventListener('submit', (ev) => {
     ev.preventDefault();
     const d = S.q.replace(/\D/g, '');

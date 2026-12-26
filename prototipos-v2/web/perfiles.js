@@ -161,7 +161,7 @@ function pintarHistorial() {
 
 // ---------- Diálogos ----------
 const DLG = {
-  nuevo: () => caja('Crear perfil', `<label class="campo"><span class="campo__label">Nombre</span><input type="text" value="${cfg.pane === 'editar' ? `Copia de ${base.n}` : 'Cajero de campaña'}" maxlength="60"></label>
+  nuevo: () => caja('Crear perfil', `<label class="campo"><span class="campo__label">Nombre</span><input type="text" value="${cfg.pane === 'editar' ? `Copia de ${base.n}` : 'Cajero de campaña'}" maxlength="60" data-pide="Escribe el nombre del perfil."></label>
     <label class="campo"><span class="campo__label">Copiar permisos de</span><span class="sel"><select><option>Ninguno, empezar vacío</option>${opcionesPerfil(cfg.pane === 'editar' ? base.id : 'cajero', (p) => esAdmin || !superaA(YO, p))}</select></span></label>${actos('Crear perfil')}`),
   resumen: () => {
     const li = (k) => { const [m, a] = k.split('.'); return `<li data-cambio>${textoAccion(MOD[m], a)} <span>en ${MOD[m].n}</span></li>`; }, us = usuariosDe(base.id);
@@ -174,7 +174,7 @@ const DLG = {
   desactivar: (p = base) => { const us = usuariosDe(p.id); return caja(`Desactivar ${p.n}`, `<p>${us.length ? `${lista(us.map((x) => x.n))} ${us.length === 1 ? 'perderá' : 'perderán'} estos permisos.` : 'Nadie usa este perfil.'}</p>${motivo('Por ejemplo, ya no se usa')}${actos('Desactivar perfil', 'btn--falla')}`); },
   retirar: () => caja('Quitar designación de Ana Torres', `<p>Ya no podrá crear ni asignar perfiles.</p>${motivo('Por ejemplo, terminó la campaña')}${actos('Quitar designación', 'btn--falla')}`),
   designar: () => caja('Designar a alguien', `<label class="campo"><span class="campo__label">Usuario</span><span class="sel"><select>${USUARIOS.filter((x) => x.asig[0][0] !== 'admin' && !x.designada).map((x) => `<option${x.u === 'hsalas' ? ' selected' : ''}>${x.n}</option>`).join('')}</select></span></label>
-    <div class="campo"><span class="campo__label">Con los perfiles podrá</span><div class="togs">${[['Crear', 0], ['Editar', 1], ['Desactivar', 0], ['Asignar', 1]].map(([t, c]) => tog(t, c)).join('')}</div></div>${togSucursales(['SIS'])}${motivo('Por ejemplo, organiza los turnos')}${actos('Designar')}`),
+    <div class="campo"><span class="campo__label">Con los perfiles podrá</span><div class="togs" role="group" aria-label="Con los perfiles podrá" data-pide="Enciende al menos una opción.">${[['Crear', 0], ['Editar', 1], ['Desactivar', 0], ['Asignar', 1]].map(([t, c]) => tog(t, c)).join('')}</div></div>${togSucursales(['SIS'])}${motivo('Por ejemplo, organiza los turnos')}${actos('Designar')}`),
 };
 const abrir = (id) => mostrarDialogo(DLG[id]());
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-abrir]'); if (b) abrir(b.dataset.abrir); });

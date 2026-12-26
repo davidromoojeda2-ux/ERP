@@ -123,19 +123,22 @@ const dondeTrabaja = (x) => { const s = x.asig[0][1]; return s === '*' ? 'Todas 
 const riel = (x, cargo, activo, perms = menuDe(x)) => `${marcaRiel(dondeTrabaja(x))}${itemsRiel(perms, activo)}${yoRiel(`${x.n}, ${cargo}`, `web-mi-cuenta.html?usuario=${x.u}`)}`;
 
 // Piezas de diálogo
-const motivo = (ej, v = '') => `<label class="campo"><span class="campo__label">Motivo</span><textarea rows="2" maxlength="300" data-motivo placeholder="${ej}">${v}</textarea></label>`;
+const motivo = (ej, v = '') => `<label class="campo"><span class="campo__label">Motivo</span><textarea rows="2" maxlength="300" data-motivo data-pide="Escribe el motivo." placeholder="${ej}">${v}</textarea></label>`;
 const actos = (ok, clase = 'btn--pri') => `<div class="dialog__acts"><button class="btn ${clase}" type="button" data-ok>${ok}</button><button class="btn btn--sec" type="button" data-cerrar>Cancelar</button></div>`;
 const caja = (t, html, clase = '') => `<div class="dialog ${clase}" role="dialog" aria-modal="true" aria-label="${t}"><h2>${t}</h2>${html}</div>`;
 const tog = (texto, on, extra = '', sub = '') => `<label class="perm"><span>${texto}${sub ? `<small>${sub}</small>` : ''}</span><input class="tog" type="checkbox" role="switch"${on ? ' checked' : ''} ${extra}></label>`;
-const togSucursales = (on) => `<div class="campo"><span class="campo__label">Sucursales</span><div class="togs">${Object.entries(SUCURSALES).map(([k, t]) => tog(t, on.includes(k))).join('')}</div></div>`;
+const togSucursales = (on) => `<div class="campo"><span class="campo__label">Sucursales</span><div class="togs" role="group" aria-label="Sucursales" data-pide="Elige al menos una sucursal.">${Object.entries(SUCURSALES).map(([k, t]) => tog(t, on.includes(k))).join('')}</div></div>`;
 const opcionesPerfil = (v, cuales = () => true) => PERFILES.filter((p) => !p.inactivo && cuales(p)).map((p) => `<option value="${p.id}"${p.id === v ? ' selected' : ''}>${p.n}</option>`).join('');
 const historial = (xs) => `<ul class="hist">${xs.map((h) => `<li><time>${h.f}</time><div>${h.c}<small>${h.q}. ${h.m}.</small></div></li>`).join('')}</ul>`;
-function mostrarDialogo(html, alAceptar, validar) {        // sin motivo no se puede guardar; validar dice qué falta y deja abierto
+// Motivo con un toque; «Otro» abre dónde escribirlo
+const motivos = (xs) => `<div class="campo"><span class="campo__label" id="mo-t">Motivo</span><div class="motivos" role="radiogroup" aria-labelledby="mo-t" data-pide="Elige un motivo.">${[...xs, 'Otro'].map((t) => `<label><input type="radio" name="motivo" value="${t}">${t}</label>`).join('')}</div><textarea id="mo-otro" rows="2" maxlength="300" aria-label="Escribe el motivo" data-pide="Escribe el motivo." hidden></textarea></div>`;
+// El botón nunca se apaga por un dato: al tocarlo se marca lo que falta (revisarCampos, base.js) y la ventana sigue abierta
+function mostrarDialogo(html, alAceptar, validar) {        // validar: lo que no se sabe solo por estar vacío
   const d = $('#dlg'); d.innerHTML = html; d.hidden = false;
-  const m = $('[data-motivo]', d), ok = $('[data-ok]', d);
-  if (m) { ok.disabled = !m.value.trim(); m.addEventListener('input', () => { ok.disabled = !m.value.trim(); }); }
-  if (ok) ok.addEventListener('click', () => { if (validar && !validar()) return; d.hidden = true; if (alAceptar) alAceptar(); });
+  const ok = $('[data-ok]', d);
+  if (ok) ok.addEventListener('click', () => { if (!revisarCampos(d, validar ? validar() : [])) return; d.hidden = true; if (alAceptar) alAceptar(); });
   $$('[data-cerrar]', d).forEach((b) => b.addEventListener('click', () => { d.hidden = true; }));
+  $$('[name="motivo"]', d).forEach((r) => r.addEventListener('input', () => { const o = $('#mo-otro'); o.hidden = r.value !== 'Otro'; marcarCampo(o, ''); if (!o.hidden) o.focus(); }));
 }
 // Páginas de una tabla: devuelve la página y pinta los botones
 const pagina = (xs, n, tam) => ({ filas: xs.slice(n * tam, (n + 1) * tam), pie: xs.length > tam ? `<span class="pag">${bola('atras', 'Página anterior', `data-pag="-1"${n ? '' : ' disabled'}`)}${bola('atras', 'Página siguiente', `data-pag="1"${(n + 1) * tam < xs.length ? '' : ' disabled'}`, 'bola--sig')}</span>` : '' });

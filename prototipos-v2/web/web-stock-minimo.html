@@ -223,11 +223,11 @@
       <h2 id="dlg-t"></h2>
       <p id="dlg-txt"></p>
       <label class="campo"><span class="campo__label">Motivo</span>
-        <textarea rows="3" maxlength="300" id="dlg-motivo" placeholder="Por ejemplo, modelo descontinuado por la marca"></textarea>
+        <textarea rows="3" maxlength="300" id="dlg-motivo" data-pide="Escribe el motivo." placeholder="Por ejemplo, modelo descontinuado por la marca"></textarea>
         <span class="campo__ayuda">Obligatorio. Queda en la auditoría con tu nombre y la hora.</span>
       </label>
       <div class="dialog__acts">
-        <button class="btn btn--pri" type="submit" id="dlg-ok" disabled>Dejar de reponer</button>
+        <button class="btn btn--pri" type="submit" id="dlg-ok">Dejar de reponer</button>
         <button class="btn btn--sec" type="button" id="dlg-cancel">Cancelar</button>
       </div>
     </form>
@@ -462,7 +462,7 @@ function iniciarMin() {
     SEL = f.dataset.sku; cfg.conflicto = false; cfg.invalido = undefined; pintarMin();
   });
   $('#m-filas').addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.target.click(); } });
-  $('#s-min').addEventListener('input', () => validarMin(true));
+  $('#s-min').addEventListener('input', () => validarMin(!$('#s-min-error').hidden));   // el rojo sale al guardar
   $('#s-form').addEventListener('submit', (ev) => {
     ev.preventDefault();
     if (!validarMin(true)) { $('#s-min').focus(); return; }
@@ -492,17 +492,17 @@ function abrirDialogo(p) {
   $('#dlg-t').textContent = `Dejar de reponer ${p.nombre} en ${SUCURSALES[SUC]}`;
   $('#dlg-txt').textContent = `${p.aviso ? 'El aviso abierto se cierra y el' : 'El'} producto deja de avisar en ${SUCURSALES[SUC]} hasta que lo reanudes. En las demás sucursales no cambia nada.`;
   $('#dlg-motivo').value = '';
-  $('#dlg-ok').disabled = true;
+  marcarCampo($('#dlg-motivo'), '');
   $('#dlg').hidden = false;
   $('#dlg-motivo').focus();
 }
 const cerrarDialogo = () => { $('#dlg').hidden = true; $('#s-reponer').focus(); };
-$('#dlg-motivo').addEventListener('input', () => { $('#dlg-ok').disabled = !$('#dlg-motivo').value.trim(); });
 $('#dlg-cancel').addEventListener('click', cerrarDialogo);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#dlg').hidden) cerrarDialogo(); });
 $('#dlg-form').addEventListener('submit', (ev) => {
   ev.preventDefault();
-  const motivo = $('#dlg-motivo').value.trim(); if (!motivo) return;
+  if (!revisarCampos($('#dlg-form'))) return;
+  const motivo = $('#dlg-motivo').value.trim();
   const p = prod();
   p.repone = false; p.motivoOff = motivo;
   p.ultimo = `${yo.nombre}, ${dmy(HOY)} 11:20 (dejó de reponer)`;

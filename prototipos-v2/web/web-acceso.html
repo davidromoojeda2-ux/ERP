@@ -110,10 +110,10 @@
     <form class="paso" data-paso="login" novalidate>
       <h1>Inicia sesión</h1>
       <div class="banner banner--falla" role="alert" data-solo="login-error"><p>El usuario o la contraseña no coinciden.</p></div>
-      <label class="campo"><span class="campo__label">Usuario</span><input type="text" id="usuario" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
-      <label class="campo"><span class="campo__label">Contraseña</span><input type="password" id="clave" autocomplete="current-password"></label>
+      <label class="campo"><span class="campo__label">Usuario</span><input type="text" id="usuario" autocomplete="username" autocapitalize="none" spellcheck="false" data-pide="Escribe tu usuario."></label>
+      <label class="campo"><span class="campo__label">Contraseña</span><input type="password" id="clave" autocomplete="current-password" data-pide="Escribe tu contraseña."></label>
       <div class="pie"><label class="perm"><span>Mostrar contraseña</span><input class="tog" type="checkbox" role="switch" data-mostrar="clave"></label><button class="link" type="button" data-ir="recuperar">Olvidé mi contraseña</button></div>
-      <button class="btn btn--pri" type="button" data-ir="mfa-codigo">Iniciar sesión</button>
+      <button class="btn btn--pri" type="button" data-ir="mfa-codigo" data-revisa>Iniciar sesión</button>
     </form>
 
     <section class="paso" data-paso="bloqueado">
@@ -125,8 +125,8 @@
     <form class="paso" data-paso="recuperar" novalidate>
       <h1>Recupera tu contraseña</h1>
       <p>Te enviaremos un enlace a tu correo del trabajo.</p>
-      <label class="campo"><span class="campo__label">Usuario</span><input type="text" autocomplete="username" autocapitalize="none"></label>
-      <button class="btn btn--pri" type="button" data-ir="recuperar-enviado">Enviar enlace</button>
+      <label class="campo"><span class="campo__label">Usuario</span><input type="text" autocomplete="username" autocapitalize="none" data-pide="Escribe tu usuario."></label>
+      <button class="btn btn--pri" type="button" data-ir="recuperar-enviado" data-revisa>Enviar enlace</button>
       <div class="pie"><button class="link" type="button" data-ir="login">Volver</button></div>
     </form>
 
@@ -157,20 +157,20 @@
         <ol>
           <li>Abre una app de códigos, como Google Authenticator.</li>
           <li>Escanea este cuadro.</li>
-          <li>Escribe los 6 números que aparecen.<div class="codigo" data-codigo></div></li>
+          <li>Escribe los 6 números que aparecen.<div class="codigo" data-codigo role="group" aria-label="Código de 6 números" data-pide="Escribe los 6 números."></div></li>
         </ol>
       </div>
-      <button class="btn btn--pri" type="button" data-ir="sin-acceso">Conectar</button>
+      <button class="btn btn--pri" type="button" data-ir="sin-acceso" data-revisa>Conectar</button>
     </form>
 
     <form class="paso" data-paso="codigo" novalidate>
       <h1>Escribe tu código</h1>
       <p>Está en la app de códigos de tu celular.</p>
       <div class="banner banner--falla" role="alert" data-solo="mfa-error"><p>Código incorrecto. Espera el siguiente.</p></div>
-      <div class="codigo" data-codigo></div>
+      <div class="codigo" data-codigo role="group" aria-label="Código de 6 números" data-pide="Escribe los 6 números."></div>
       <div><div id="seg"></div><div class="tiempo__pie"><span>Cambia en 18 segundos</span></div></div>
       <label class="perm"><span>No pedirlo en este equipo por 7 días</span><input class="tog" type="checkbox" role="switch" id="recordar"></label>
-      <button class="btn btn--pri" type="button" data-ir="sin-acceso">Entrar</button>
+      <button class="btn btn--pri" type="button" data-ir="sin-acceso" data-revisa>Entrar</button>
     </form>
 
     <section class="paso" data-paso="vencida">
@@ -256,15 +256,21 @@ if (VISTA === 'login-error') { $('#usuario').value = 'jramos'; ['#usuario', '#cl
 $$('[data-mostrar]').forEach((t) => t.addEventListener('change', () => t.dataset.mostrar.split(' ').forEach((id) => { $(`#${id}`).type = t.checked ? 'text' : 'password'; })));
 
 // Contraseña nueva: cada regla se marca al cumplirse
-const revisar = () => {
+const reglas = () => {
   const a = $('#n1').value, b = $('#n2').value;
   const ok = { largo: a.length >= 8, usuario: a !== '' && !norm(a).includes('phuaman'), igual: a !== '' && a === b };
   $$('[data-regla]').forEach((li) => li.classList.toggle('ok', ok[li.dataset.regla]));
-  $('#n-ok').disabled = !Object.values(ok).every(Boolean);
+  return ok;
 };
-['#n1', '#n2'].forEach((s) => $(s).addEventListener('input', revisar));
+// Al guardar, el campo que no cumple queda en rojo con su frase
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('#n-ok')) return;
+  const ok = reglas(), a = $('#n1').value, b = $('#n2').value;
+  if (!revisarCampos($('[data-paso="nueva"]'), [['#n1', !a ? 'Escribe tu contraseña nueva.' : !ok.largo ? 'Usa 8 caracteres o más.' : !ok.usuario ? 'No incluyas tu usuario.' : ''], ['#n2', !b ? 'Repite la contraseña.' : !ok.igual ? 'No coincide con la nueva.' : '']])) e.stopImmediatePropagation();
+}, true);
+['#n1', '#n2'].forEach((s) => $(s).addEventListener('input', reglas));
 if (VISTA === 'contrasena-nueva') $('#n1').value = 'x'.repeat(8);
-revisar();
+reglas();
 
 // QR de ejemplo: patrón fijo, no contiene datos
 (() => {

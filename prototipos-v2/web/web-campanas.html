@@ -242,11 +242,11 @@
       <h2 id="dlg-pausar-t">Pausar CLASES27</h2>
       <p>Los enlaces publicados siguen abriendo el chat.</p>
       <label class="campo"><span class="campo__label">Motivo</span>
-        <textarea rows="3" maxlength="300" data-motivo>Sin stock de laptops Lenovo hasta el 12/03.</textarea>
+        <textarea rows="3" maxlength="300" data-motivo data-pide="Escribe el motivo.">Sin stock de laptops Lenovo hasta el 12/03.</textarea>
         <span class="campo__ayuda">Queda guardado con tu nombre y la hora.</span>
       </label>
       <div class="dialog__acts">
-        <button class="btn btn--pri" type="button" data-confirmar data-ir="detalle-pausada">Pausar campaña</button>
+        <button class="btn btn--pri" type="button" data-confirmar data-revisa data-ir="detalle-pausada">Pausar campaña</button>
         <button class="btn btn--sec" type="button" data-ir="detalle">Cancelar</button>
       </div>
     </div>
@@ -254,11 +254,11 @@
       <h2 id="dlg-cerrar-t">Cerrar CLASES27</h2>
       <p>Ya no podrás editarla ni activarla de nuevo.</p>
       <label class="campo"><span class="campo__label">Motivo</span>
-        <textarea rows="3" maxlength="300" data-motivo placeholder="Por ejemplo, se agotó el presupuesto"></textarea>
+        <textarea rows="3" maxlength="300" data-motivo data-pide="Escribe el motivo." placeholder="Por ejemplo, se agotó el presupuesto"></textarea>
         <span class="campo__ayuda">Queda guardado con tu nombre y la hora.</span>
       </label>
       <div class="dialog__acts">
-        <button class="btn btn--falla" type="button" data-confirmar data-ir="detalle-cerrada" disabled>Cerrar campaña</button>
+        <button class="btn btn--falla" type="button" data-confirmar data-revisa data-ir="detalle-cerrada">Cerrar campaña</button>
         <button class="btn btn--sec" type="button" data-ir="detalle">Cancelar</button>
       </div>
     </div>
@@ -266,7 +266,7 @@
       <h2 id="dlg-eliminar-t">Eliminar el borrador CLASES27</h2>
       <p>Su código no se podrá usar en otra campaña.</p>
       <div class="dialog__acts">
-        <button class="btn btn--falla" type="button" data-confirmar data-ir="lista">Eliminar borrador</button>
+        <button class="btn btn--falla" type="button" data-confirmar data-revisa data-ir="lista">Eliminar borrador</button>
         <button class="btn btn--sec" type="button" data-ir="detalle-borrador">Cancelar</button>
       </div>
     </div>
@@ -544,15 +544,19 @@ function iniciarForm() {
   $('#c-nombre').addEventListener('input', actualizarProp);
   $('#c-inicio').addEventListener('input', () => { actualizarProp(); actualizarDur(); });
   $('#c-fin').addEventListener('input', actualizarDur);
-  $('#code-usar-prop').addEventListener('click', () => { cod.value = $('#code-prop').textContent; actualizarUsos(); });
-  $('#code-usar-sug').addEventListener('click', () => { cod.value = $('#code-usar-sug').dataset.codigo; $('#code-repetido').hidden = true; $('#codebox').classList.remove('codebox--error'); actualizarUsos(); });
+  $('#code-usar-prop').addEventListener('click', () => { cod.value = $('#code-prop').textContent; actualizarUsos(); if (intento) validar(f); });
+  $('#code-usar-sug').addEventListener('click', () => { cod.value = $('#code-usar-sug').dataset.codigo; $('#code-repetido').hidden = true; $('#codebox').classList.remove('codebox--error'); cod.removeAttribute('aria-invalid'); actualizarUsos(); if (intento) validar(f); });
   actualizarProp(); actualizarUsos(); actualizarDur();
 
+  let intento = !!f.validarAlAbrir;
   $('#form').addEventListener('submit', (ev) => {
     ev.preventDefault();
     if (cfg.conflicto) return; // el servidor respondió CAMPAIGN_VERSION_CONFLICT: primero recargar
-    if (validar(f)) ir(f.fijo ? 'detalle' : 'detalle-borrador');
+    if (validar(f)) { ir(f.fijo ? 'detalle' : 'detalle-borrador'); return; }
+    intento = true;
+    $('#form [aria-invalid="true"]').focus();
   });
+  $('#form').addEventListener('input', () => { if (intento) validar(f); });      // el rojo se quita al corregir
   if (f.validarAlAbrir) validar(f);
 }
 
@@ -575,6 +579,7 @@ function validar(f) {
   $$('#form [data-campo]').forEach((el) => {
     const msg = errores[el.dataset.campo];
     el.classList.toggle('campo--error', !!msg);
+    $$('input, textarea', el).forEach((c) => { if (msg) c.setAttribute('aria-invalid', 'true'); else c.removeAttribute('aria-invalid'); });
     const span = $(':scope > .campo__error', el);
     if (span) { span.hidden = !msg; span.textContent = msg || ''; }
   });
@@ -600,6 +605,7 @@ function validar(f) {
     }
   }
   $('#codebox').classList.toggle('codebox--error', codigoMal);
+  if (codigoMal) $('#c-codigo').setAttribute('aria-invalid', 'true'); else $('#c-codigo').removeAttribute('aria-invalid');
   const total = Object.keys(errores).length + (codigoMal ? 1 : 0);
   $('#form-resumen').hidden = total === 0;
   $('#form-resumen-txt').textContent = `Revisa ${total} ${total === 1 ? 'campo' : 'campos'} para guardar.`;
@@ -652,14 +658,16 @@ function iniciarDetalle() {
   }
   let inicial = `${num.value}|${msg.value}`;
 
+  let intento = false;                                     // el rojo sale al guardar
   const pintarWa = () => {
     const texto = msg.value;
     const ok = new RegExp(`(^|[^A-Za-z0-9-])${DET.codigo}($|[^A-Za-z0-9-])`, 'i').test(texto) && texto.length <= 500;
     $('#wa-msg-ayuda').textContent = `Debe incluir ${DET.codigo}. ${texto.length} de 500.`;
     const err = $('#wa-msg-error');
-    err.hidden = ok;
+    err.hidden = ok || !intento;
     err.textContent = ok ? '' : texto.length > 500 ? 'Máximo 500 letras.' : `Falta el código ${DET.codigo}.`;
-    msg.closest('.campo').classList.toggle('campo--error', !ok);
+    msg.closest('.campo').classList.toggle('campo--error', !ok && intento);
+    if (!ok && intento) msg.setAttribute('aria-invalid', 'true'); else msg.removeAttribute('aria-invalid');
     $('#wa-copy').classList.toggle('copy--error', !ok);
     $('#wa-copiar').disabled = !ok;
     if (ok) $('#wa-link').textContent = `https://wa.me/${num.value}?text=${encodeURIComponent(texto)}`;
@@ -668,12 +676,14 @@ function iniciarDetalle() {
     $('#wa-prev').innerHTML = partes.map((p, i) => (i % 2 ? `<mark>${esc(p)}</mark>` : esc(p))).join('');
     const cambio = `${num.value}|${texto}` !== inicial;
     const numeroMal = 'inactivo' in opt.dataset;
-    $('#wa-guardar').disabled = !cambio || !ok || numeroMal;
-    $('#wa-pie-txt').textContent = numeroMal ? 'Elige un número activo para guardar.' : cambio ? 'Después copia el enlace nuevo en tus anuncios.' : '';
+    $('#wa-guardar').disabled = !cambio;
+    marcarCampo(num, numeroMal && intento ? 'Elige un número activo.' : '');
+    $('#wa-pie-txt').textContent = numeroMal && intento ? '' : numeroMal ? 'Elige un número activo para guardar.' : cambio ? 'Después copia el enlace nuevo en tus anuncios.' : '';
+    return ok && !numeroMal;
   };
   msg.addEventListener('input', pintarWa);
   num.addEventListener('change', pintarWa);
-  $('#wa-guardar').addEventListener('click', () => { inicial = `${num.value}|${msg.value}`; pintarWa(); $('#wa-pie-txt').textContent = 'Guardado. Copia el enlace nuevo en tus anuncios.'; });
+  $('#wa-guardar').addEventListener('click', () => { intento = true; if (!pintarWa()) { $('#wa-numero[aria-invalid], #wa-msg[aria-invalid]').focus(); return; } intento = false; inicial = `${num.value}|${msg.value}`; pintarWa(); $('#wa-pie-txt').textContent = 'Guardado. Copia el enlace nuevo en tus anuncios.'; });
   pintarWa();
 
   // UTM por canal (E9) y enlace con destino (E10)
@@ -722,10 +732,6 @@ function iniciarDetalle() {
     const d = $(`[data-dialogo="${cfg.dialogo}"]`);
     d.hidden = false;
     const motivo = $('[data-motivo]', d), ok = $('[data-confirmar]', d);
-    if (motivo) {
-      const revisar = () => { ok.disabled = !motivo.value.trim(); };
-      motivo.addEventListener('input', revisar); revisar();
-    }
     (motivo || ok).focus();
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') ir(cfg.estado === 'BORRADOR' ? 'detalle-borrador' : 'detalle'); });
   }

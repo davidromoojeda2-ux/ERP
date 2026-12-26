@@ -17,5 +17,8 @@ const hace = (m) => m ? `Hace ${duracion(m)}` : 'Ahora';
 const primero = (l) => l.n.split(' ')[0];
 const burbuja = ([q, t, h, dato], sig) => q === 'e' ? `<p class="m m--e">${t}</p>` : `<div class="linea linea--${q}${sig && sig[0] === q ? ' linea--sigue' : ''}"><div class="m m--${q}">${esc(t)}<small>${q === 'b' ? `Bot, ${dato ? dato[0].toLowerCase() + dato.slice(1) : h}` : q === 'v' ? `${(L.vend || L.antes).split(' ')[0]}, ${h}` : h}</small></div></div>`;
 const suceso = (t) => MS.push(['e', `${t}, ${hora(AHORA)}`]);
-const opciones = (nombre, xs, marcado) => `<div class="ops" role="radiogroup">${xs.map(([v, t, s]) => `<label><input type="radio" name="${nombre}" value="${v}"${v === marcado ? ' checked' : ''}>${t}${s ? `<small>${s}</small>` : ''}</label>`).join('')}</div>`;
+const opciones = (nombre, xs, marcado, pide) => `<div class="ops" role="radiogroup"${pide ? ` data-pide="${pide}"` : ''}>${xs.map(([v, t, s]) => `<label><input type="radio" name="${nombre}" value="${v}"${v === marcado ? ' checked' : ''}>${t}${s ? `<small>${s}</small>` : ''}</label>`).join('')}</div>`;
 const elegido = (n) => ($(`#dlg input[name="${n}"]:checked`) || {}).value;
+// «Otro motivo» abre dónde escribirlo
+const motivosLead = () => `${opciones('mot', MOTIVOS.map((m) => [m, m]), '', 'Elige un motivo.')}<label class="campo" id="otro" hidden><span class="campo__label">Cuéntanos cuál</span><input type="text" maxlength="300" id="otro-t" data-pide="Escribe el motivo."></label>`;
+const alElegirMotivo = () => $('#dlg .ops').addEventListener('input', () => { $('#otro').hidden = elegido('mot') !== 'Otro motivo'; marcarCampo($('#otro-t'), ''); });
