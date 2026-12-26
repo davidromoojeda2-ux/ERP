@@ -22,7 +22,7 @@
   // El ejemplo del diseño: S/ 1 500, 40 minutos tarde, 1 falta y 3 horas extra en tres días
   const EJ = { fijo: 150000, tarde: [12, 20, 8], faltas: 1, extra: [60, 60, 60] };
   const MESES_EJ = [['2027-07', 'Julio, 31 días'], ['2027-02', 'Febrero, 28 días'], ['2027-09', 'Setiembre, 30 días']];
-  let ULTIMA = REGLAS_ASI[REGLAS_ASI.length - 1], HECHO = '', ROJO = false, MES_EJ = cfg.mes || '2027-07', VOLVER = null;
+  let ULTIMA = REGLAS_ASI[REGLAS_ASI.length - 1], HECHO = '', MES_EJ = cfg.mes || '2027-07', VOLVER = null;
   const lee = (r) => ({ dias: r.dias, tolera: String(r.tolera), extra: String(r.extra), h2: String(r.h2), hmas: String(r.hmas), descanso: r.descanso, cuota: String(r.cuota), quin: r.quincena > 0, pct: String(r.quincena || 40) });
   let E = { ...lee(ULTIMA), ...(cfg.pon || {}) };
   const ent = (t) => /^\s*\d{1,3}\s*$/.test(t) ? Number(t) : null, mira = (k, a, b) => ent(E[k]) === null || ent(E[k]) < a || ent(E[k]) > b;
@@ -66,13 +66,13 @@
         ${regla('masHoras', 'Las demás horas', 'Cuánto más se pagan', caj('hmas', '%', 'Cuánto más se pagan las demás'), 'hmas')}
         ${regla('finanzas', 'Cuotas de adelantos', 'Lo más que se descuenta al mes', caj('cuota', '%', 'Tope de las cuotas'), 'cuota')}
         ${regla('fecha', 'Pagar quincena', E.quin ? `El ${DIA_QUINCENA}, del sueldo fijo` : 'Todo se paga a fin de mes', EDITA ? `<span class="su-prende">${E.quin ? caj('pct', '%', 'Qué parte del sueldo fijo') : ''}<input class="tog" type="checkbox" role="switch" id="r-quin" aria-label="Pagar quincena"${E.quin ? ' checked' : ''}></span>` : `<b>${E.quin ? `${E.pct} %` : 'No'}</b>`, E.quin ? 'pct' : '')}</ul></section></div>`}`;
-    if (!cfg.error) { prueba(); if (ROJO) mal().forEach(([k, t]) => senalar(k, t)); }
+    if (!cfg.error) { prueba(); esperar($('[data-guardar]'), mal, E); }
     if (enfocar && $(enfocar)) $(enfocar).focus();
   }
   // ---------- Guardar ----------
   const cerrarDlg = () => { $('#dlg').hidden = true; $('[data-guardar]').focus(); };
   function guardar() {
-    ROJO = true; if (!sinFaltas(mal())) { prueba(); return; }
+    if (!sinFaltas(mal())) { prueba(); return; }
     const n = escrita(), xs = cambios(ULTIMA, n); HECHO = ''; VOLVER = null;
     if (!xs.length) { HECHO = 'No cambiaste nada. Siguen las reglas de ahora.'; pintar('[data-guardar]'); return; }
     const op = cfg.enviado ? ['Agosto', 'Setiembre'] : ['Julio, que sigue abierto', 'Agosto'], de = { 'Julio, que sigue abierto': '2027-07', Agosto: '2027-08', Setiembre: '2027-09' };
@@ -89,7 +89,7 @@
     const t = e.target; if (t.closest('#dlg')) return;
     if (t.id === 'r-quin') { E.quin = t.checked; pintar('#r-quin'); return; }
     if (t.id === 'ej') MES_EJ = t.value; else if (t.name === 'dias') E.dias = t.value === '30' ? 30 : 'mes'; else if (t.dataset.r) E[t.dataset.r] = t.value; else return;
-    prueba(); if (ROJO) mal().forEach(([k, x]) => senalar(k, x));
+    prueba();
   });
   pintar();
   if (cfg.tocar) $('[data-guardar]').click();

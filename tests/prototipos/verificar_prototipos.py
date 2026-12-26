@@ -539,7 +539,7 @@ def verificar_garantias_web(page, fallas):
         page.click("[data-quitar-foto]")
         page.locator("#golpes").check()
         espera("La garantía no lo cubre" in texto() and texto("[data-guardar]") == "Rechazar reclamo", "el mal uso no se rechaza")
-        page.click("[data-guardar]")
+        tocar_apagado(page, "[data-guardar]", fallas)
         espera(page.locator("[data-campo=fotos][aria-invalid=true]").count() == 1, "el mal uso no pide fotos (RF-WAR-07)")
         espera(page.locator("[data-campo=quiere][aria-invalid=true]").count() == 1, "no pide qué prefiere el cliente")
     elif vista == "reclamo-mal-uso":
@@ -613,7 +613,7 @@ def verificar_servicio_web(page, fallas):
         page.locator("#golpes").check()
         espera("Paga el cliente" in texto(), "con golpes sigue cubierto")
         page.click(".chips label:has-text('Pantalla')")
-        page.click("[data-guardar]")
+        tocar_apagado(page, "[data-guardar]", fallas)
         espera(rojos() == ["Agrega una foto del golpe o del líquido."], "con golpes no pide foto")
     elif vista == "recibir-falta":
         espera(rojos() == ["Escanea o escribe el IMEI o la serie.", "Elige la falla."], f"al recibir vacío avisa {rojos()}")
@@ -627,7 +627,7 @@ def verificar_servicio_web(page, fallas):
     elif vista == "diagnostico":
         espera("S/" not in texto(".det"), "en garantía se muestran precios")
         page.fill("[data-a=diag]", "Falla la batería")
-        page.click("[data-sigue]")
+        tocar_apagado(page, "[data-sigue]", fallas)
         espera(rojos() == ["Elige cómo se arregla."], "no pide elegir cómo se arregla")
         page.click(".chips label:has-text('Reparar aquí')")
         page.select_option("#rep-mas", "camara")
@@ -639,7 +639,7 @@ def verificar_servicio_web(page, fallas):
     elif vista == "presupuesto-falta":
         espera(rojos() == ["Escribe qué encontraste.", "Escribe el precio con números."], f"el presupuesto vacío avisa {rojos()}")
     elif vista == "respuesta":
-        page.click("[data-sigue]")
+        tocar_apagado(page, "[data-sigue]", fallas)
         espera(rojos() == ["Elige qué respondió."], "no pide la respuesta del cliente")
         page.click(".chips label:text-is('Acepta')")
         page.click(".chips label:has-text('Firma aquí')")
@@ -658,7 +658,7 @@ def verificar_servicio_web(page, fallas):
     elif vista == "proveedor-cambio":
         espera(rojos() == ["Escanea o escribe el IMEI o la serie."], "la unidad nueva no pide su serie")
     elif vista == "entregar":
-        page.click("[data-sigue]")
+        tocar_apagado(page, "[data-sigue]", fallas)
         espera(rojos() == ["Marca todo lo que dejó el cliente."], "entrega sin devolver lo que dejó")
         espera("20 sep 2027" in texto(".det"), "la garantía no suma los días en el taller (RN-04)")
     elif vista == "entregar-cobrar":
@@ -739,7 +739,7 @@ def verificar_compras(page, fallas):
         espera("F014-0010120" in texto(), "la factura no se guarda")
     elif vista == "factura-distinta":
         espera("148.60 de más" in texto("#fac-nota"), f"no dice cuánto cambia: {texto('#fac-nota')}")
-        page.click("#dlg [data-ok]")
+        tocar_apagado(page, "#dlg [data-ok]", fallas)
         espera(rojos() == ["Escribe el motivo."], "acepta otro total sin motivo")
     elif vista == "nueva-falta":
         espera(rojos() == ["Elige el proveedor.", "Elige la tienda.", "Elige la fecha.", "Agrega al menos un producto."], f"la compra vacía avisa {rojos()}")
@@ -749,7 +749,7 @@ def verificar_compras(page, fallas):
     elif vista == "nueva-llena":
         espera("S/ 9 097.80" in texto() and "La aprueba un gerente" in texto(), f"el total no suma: {texto()}")
         page.fill("#c-0", "0")
-        page.click("[data-enviar]")
+        tocar_apagado(page, "[data-enviar]", fallas)
         espera(rojos() == ["Escribe cuántas unidades quieres."] and page.evaluate("document.activeElement.id") == "c-0", "no marca la cantidad en cero")
         page.fill("#c-0", "1")
         espera(rojos() == [], "el rojo de la cantidad no se quita")
@@ -856,12 +856,12 @@ def verificar_caja(page, fallas):
         teclas("123456")
         espera("S/ 3 702.00" in texto() and "S/ 200.00" in texto(), "no dice cuánto entregar y cuánto dejar")
     elif vista == "cerrar-corregir":
-        acc("guardar")
+        tocar_apagado(page, "[data-acc='guardar']", fallas)
         espera(rojos() == ["Escribe el monto."], "acepta un pago corregido sin monto")
         teclas("5096")
         acc("guardar")
         espera("Faltan S/ 90.00" in texto("h1"), "la tarjeta corregida no sale en el resultado")
-        acc("pedir")
+        tocar_apagado(page, "[data-acc='pedir']", fallas)
         espera(rojos() == ["Elige un motivo."], "cierra con diferencia sin motivo")
     elif vista == "cerrar-motivo-falta":
         espera(rojos() == ["Elige un motivo."], "cierra con diferencia sin motivo")
@@ -871,7 +871,7 @@ def verificar_caja(page, fallas):
         espera("Sobran S/ 20.00" in texto("h1"), "no dice cuánto sobra")
     elif vista == "dejar-otro":
         teclas("9999")
-        acc("guardar")
+        tocar_apagado(page, "[data-acc='guardar']", fallas)
         espera(rojos() == ["No hay tanto dinero en la caja."], "deja más dinero del que hay")
         teclas("bb")
         teclas("0")
@@ -954,7 +954,7 @@ def verificar_devolucion(page, fallas):
         chip("Cerrado")
         espera(rojos() == ["Elige un motivo.", "Elige qué le das."], "el rojo no se quita al responder")
         page.click("[data-da='cambio']")
-        acc("seguir")
+        tocar_apagado(page, "[data-acc='seguir']", fallas)
         espera(rojos() == ["Elige un motivo."], "sigue sin motivo")
     elif vista == "cantidad":
         page.click("[data-cuantos='1']")
@@ -964,7 +964,7 @@ def verificar_devolucion(page, fallas):
         espera("Va al taller" in texto() and "Vuelve a la venta" in texto(), "lo dañado y lo cerrado van al mismo lugar")
     elif vista == "sin-efectivo":
         espera(rojos() == ["En la caja solo hay S/ 412.00."], "no avisa que falta efectivo")
-        acc("seguir")
+        tocar_apagado(page, "[data-acc='seguir']", fallas)
         espera(page.locator(".dialog").count() == 0, "deja devolver sin efectivo")
         acc("transferir")
         espera(rojos() == [] and "Por transferencia" in texto(".vuelve"), "no cambia a transferencia")
@@ -1009,7 +1009,7 @@ def verificar_devolucion(page, fallas):
         acc("hecho")
         espera("Venta anulada" in texto() and "Nota de crédito" in texto(), "la anulación no genera nota de crédito (RN-07)")
     elif vista == "anular-sin-efectivo":
-        acc("anulada")
+        tocar_apagado(page, "[data-acc='anulada']", fallas)
         espera(rojos() == ["En la caja solo hay S/ 412.00."], "anula sin tener el efectivo")
         acc("transferir")
         acc("anulada")
@@ -1105,7 +1105,7 @@ def verificar_separacion(page, fallas):
         pin("9")
         espera(rojos() == [], "el rojo no se quita al escribir")
         pin("000")
-        acc("recibir")
+        tocar_apagado(page, "[data-acc='recibir']", fallas)
         espera(rojos() == ["Solo falta pagar S/ 2 879.20."], "deja cobrar de más por Yape")
     elif vista == "agregar-falta":
         espera(rojos() == ["Elige un producto o escanéalo."], f"sin producto avisa {rojos()}")
@@ -1260,7 +1260,7 @@ def verificar_reparacion(page, fallas):
     elif vista == "una-parte-falta":
         espera(rojos() == ["Escribe cuánto paga."], "no dice que falta el monto")
         page.keyboard.type("999")
-        acc("recibir")
+        tocar_apagado(page, "[data-acc='recibir']", fallas)
         espera(rojos() == ["Solo falta pagar S/ 180.00."], "deja cobrar de más con Yape")
     elif vista == "tarjeta":
         acc("entro")
@@ -1774,7 +1774,7 @@ def verificar_panel_marketing(page, fallas):
         espera("5 al 7 mar, falta anotar" in texto("#g-que option:checked") and hay("#de") == 0 and foco() == "g-tik", "no propone los días que faltan con el cursor en el monto")
         page.fill("#g-tik", "abc")
         page.fill("#g-ig", "0")
-        page.click("#dlg [data-ok]")
+        tocar_apagado(page, "#dlg [data-ok]", fallas)
         espera(rojos() == ["Escribe solo el monto, como 120.50."], "acepta letras o rechaza el cero")
         page.fill("#g-tik", "80.50")
         espera("S/ 80.50" in texto(".mk-suma"), "no suma mientras escribes")
@@ -1782,14 +1782,14 @@ def verificar_panel_marketing(page, fallas):
         espera(foco() == "de" and page.input_value("#g-tik") == "80.50", "al cambiar las fechas borra los montos")
         page.fill("#de", "05/03/2027")
         page.fill("#a", "08/03/2027")
-        page.click("#dlg [data-ok]")
+        tocar_apagado(page, "#dlg [data-ok]", fallas)
         espera(rojos() == ["La campaña corrió hasta el 7 mar."], "acepta días fuera de la campaña")
         page.select_option("#g-que", "falta")
         page.click("#dlg [data-ok]")
         espera("Gasto anotado: S/ 80.50" in texto("#aviso") and hay("#filas [data-gasto]") == 0 and "sin Mes gamer" not in texto(".ident"), "después de anotar sigue pidiendo el gasto")
         espera("S/ 80.50" in texto(fila("GAMER-MAR27")), "la fila no muestra lo que costó su venta")
     elif vista == "anotar-gasto-otras-fechas":
-        page.click("#dlg [data-ok]")
+        tocar_apagado(page, "#dlg [data-ok]", fallas)
         espera(rojos()[:2] == ["Pon desde qué día.", "Pon hasta qué día."] and len(rojos()) == 5 and foco() == "de", "no marca todo lo que falta")
     elif vista == "anotar-gasto-falta":
         espera(rojos() == ["Pon el monto. Si no gastaste, pon 0."] * 2 and foco() == "g-tik", "no marca los dos montos vacíos")
@@ -1965,16 +1965,16 @@ def verificar_contactos(page, fallas):
         espera(page.evaluate("CONTACTO.rosa.promo === null") and "Dejó de aceptar promociones" in texto(".ct-hist") and hay("[data-permiso='promo']") == 0, "no deja de escribirle o no queda en su historia")
     elif vista == "corregir":
         page.fill("#c-tel", "98712045")
-        page.click("#dlg [data-ok]")
+        tocar_apagado(page, "#dlg [data-ok]", fallas)
         espera(rojos() == ["Son 9 números y empieza con 9."] and foco() == "c-tel", "acepta un celular incompleto")
         page.fill("#c-tel", "987120456")
         page.fill("#c-doc", "4521890")
         page.fill("#c-mail", "rosa.medina")
-        page.click("#dlg [data-ok]")
+        tocar_apagado(page, "#dlg [data-ok]", fallas)
         espera(rojos() == ["El DNI tiene 8 números y el RUC, 11.", "Escribe el correo completo, con @."] and foco() == "c-doc", "acepta un documento o un correo mal escrito")
         page.fill("#c-doc", next(x["doc"] for x in todos() if x["doc"] and x["id"] != "rosa"))
         page.fill("#c-mail", "")
-        page.click("#dlg [data-ok]")
+        tocar_apagado(page, "#dlg [data-ok]", fallas)
         espera(len(rojos()) == 1 and rojos()[0].startswith("Ese documento es de "), "deja a dos personas con el mismo documento")
         page.fill("#c-doc", "10452189037")
         page.click("#dlg [data-ok]")
@@ -1985,7 +1985,7 @@ def verificar_contactos(page, fallas):
     elif vista == "borrar-datos":
         antes = page.evaluate("CONTACTOS.length")
         page.click("#dlg .chips label:has-text('Otro')")
-        page.click("#dlg [data-ok]")
+        tocar_apagado(page, "#dlg [data-ok]", fallas)
         espera(rojos() == ["Escribe el motivo."], "deja «Otro» sin escribir cuál")
         page.click("#dlg .chips label:has-text('Lo pidió')")
         page.click("#dlg [data-ok]")
@@ -2060,7 +2060,7 @@ def verificar_contactos(page, fallas):
         xs = [x for x in todos() if cumple(x, ("RECURRENTE",))]
         espera(cuantas() == gente(len(xs)) and f"Aceptan promociones\n{len(acepta(xs))}" in texto("#lateral"), "al tocar una condición no cambia la cuenta")
         page.fill("#nombre", "clientes FRECUENTES")
-        page.click("#form [type='submit']")
+        tocar_apagado(page, "#form [type='submit']", fallas)
         espera(rojos() == ["Ya hay un grupo con ese nombre."] and foco() == "nombre", "deja dos grupos con el mismo nombre")
         page.fill("#nombre", "Vuelta a clases")
         page.click("#form [type='submit']")
@@ -2070,7 +2070,7 @@ def verificar_contactos(page, fallas):
     elif vista == "grupo-nuevo-falta":
         espera(rojos() == ["Ponle un nombre.", "Elige un ejemplo."] and foco() == "ej", "no marca lo que falta")
         page.click("label:has-text('Con condiciones')")
-        page.click("#form [type='submit']")
+        tocar_apagado(page, "#form [type='submit']", fallas)
         espera(rojos() == ["Ponle un nombre.", "Elige al menos una condición."] and foco() == "nombre", "no marca lo que falta en las condiciones")
         page.click(".chips label:has-text('Celulares')")
         espera(rojos() == ["Ponle un nombre."], "la condición sigue en rojo después de elegirla")
@@ -2092,7 +2092,7 @@ def verificar_contactos(page, fallas):
         xs = [x for x in todos() if x["tipo"] == "CLIENTE" and any(e["gusto"] == "lap" for e in x["h"]) and x["compra"] > 60]
         espera(texto("#lateral .ct-cifra") == gente(len(xs)), "«No compra hace 60 días» no cuenta bien")
         page.click("label:has-text('Uno por uno')")
-        page.click("#form [type='submit']")
+        tocar_apagado(page, "#form [type='submit']", fallas)
         espera(rojos() == ["Agrega al menos a una persona."] and foco() == "busca", "guarda una lista vacía")
         page.click("#form [data-volver]")
         espera("Volvieron por una laptop" in texto("#titulo") and texto(".codigo__label") == gente(len(del_grupo("laptops"))), "cancelar cambia el grupo")
@@ -2150,7 +2150,7 @@ def verificar_contactos(page, fallas):
         n = len([x for x in del_grupo("laptops") if x["anun"]])
         espera(f"Faltan {gente(100 - n)}." in texto("#poco"), "no dice cuántas personas faltan")
         page.click("#dlg .chips label:has-text('Promoción')")
-        page.click("#dlg [data-ok]")
+        tocar_apagado(page, "#dlg [data-ok]", fallas)
         espera(hay(".ct-poco--mal[role='alert']") == 1 and hay("#dlg:visible") == 1, "deja mostrar anuncios con menos de 100 personas")
     elif vista == "anuncios-activos":
         espera("Activos desde hoy" in texto(".ct-usos") and hay("[data-detener]") == 1 and hay(".head [data-anuncios]") == 0, "los anuncios no quedan activos")
@@ -2325,7 +2325,7 @@ def verificar_comisiones_web(page, fallas):
         page.click("#r-desc")
         espera(dinero("[data-gana]") == 48.8, "apagar la regla del descuento no cambia el ejemplo")
         page.click("[data-tramo]")
-        page.click("[data-guardar]")
+        tocar_apagado(page, "[data-guardar]", fallas)
         espera(_campos_en_rojo(page) == ["ta1", "tb1"], "un premio vacío no queda en rojo")
         page.click("[data-quitatramo]")
         page.click("[data-otro]")
@@ -2847,7 +2847,7 @@ def verificar_horarios(page, fallas):
         espera("Jueves Santo" in texto(".sem thead") and "Feriado" in fila("aquispe"), "el feriado no se ve en la semana")
     elif vista == "horario":
         espera("mañana, martes 23 de febrero" in texto("#dlg"), "no dice desde cuándo empieza")
-        guarda()
+        tocar_apagado(page, "#dlg [data-guardar]", fallas)
         espera(rojos() == ["Elige una."], f"no pide hasta cuándo: {rojos()}")
         page.fill("#dlg [data-campo='s']", "17:00")
         espera("42 horas a la semana" in texto("#dlg") and texto("#dlg .dias").count("a 17:00") == 6, "la hora no se pone en toda la semana")
@@ -2892,7 +2892,7 @@ def verificar_horarios(page, fallas):
         page.fill("#dlg [data-campo='s']", "7:00")
         page.click("[data-t='0']")
         page.click("[data-t='5']")
-        guarda()
+        tocar_apagado(page, "#dlg [data-guardar]", fallas)
         espera(hay("[data-toda][aria-pressed='true']") == 1 and any("va después" in x for x in rojos()), "el error de otro día queda escondido")
     elif vista == "horario-nuevo":
         espera("Horario de Nadia" in texto("#dlg") and "lunes 1 de marzo" in texto("#dlg") and hay("[data-antes]") == 0, "el primer horario no empieza el día que entra")
@@ -2905,10 +2905,10 @@ def verificar_horarios(page, fallas):
         for i in range(6):
             page.click(f"[data-t='{i}']")
         elige("va", "No")
-        guarda()
+        tocar_apagado(page, "#dlg [data-guardar]", fallas)
         espera("Elige al menos un día de trabajo." in rojos(), "deja un horario sin días de trabajo")
     elif vista == "horario-no-marca":
-        guarda()
+        tocar_apagado(page, "#dlg [data-guardar]", fallas)
         espera(rojos() == ["Elige uno."], "no pide el motivo de no marcar")
         elige("mot", "Trabaja fuera de la tienda")
         guarda()
@@ -2936,7 +2936,7 @@ def verificar_horarios(page, fallas):
         page.click("[data-c='2027-02-26']")
         espera("Toca los días en el calendario." not in rojos(), "lo corregido sigue en rojo")
         elige("que", "permiso")
-        guarda()
+        tocar_apagado(page, "#dlg [data-guardar]", fallas)
         espera("Elige uno." in rojos(), "el permiso no pide su motivo")
     elif vista == "permiso-medico":
         espera(hay("#dlg input[type='text']") == 0 and hay("#dlg textarea") == 0 and hay("[name='mot']") == 0, "pide escribir la enfermedad")
@@ -2960,7 +2960,7 @@ def verificar_horarios(page, fallas):
         guarda()
         espera("del 15 al 21 de marzo" in texto(".hecho") and hay(".pb") == 4, "no se cambiaron las fechas")
     elif vista == "permiso-anular":
-        guarda()
+        tocar_apagado(page, "#dlg [data-guardar]", fallas)
         espera(rojos() == ["Elige uno."], "anula sin motivo")
         elige("mot", "Se anotó por error")
         guarda()
@@ -3062,7 +3062,7 @@ def verificar_tiendas(page, fallas):
         page.click("[data-reintentar]")
         espera(hay("[data-g]") == 4, "volver a intentar no carga las tiendas")
     elif vista == "nueva":
-        page.click("[data-guardar]")
+        tocar_apagado(page, "[data-guardar]", fallas)
         espera(len(rojos()) == 3 and foco() == "nom", "no marca los tres datos que faltan")
         page.fill("#nom", "miraflóres")
         espera(any("Ya hay una tienda Miraflores" in r for r in rojos()), "acepta un nombre repetido con otra tilde")
@@ -3073,7 +3073,7 @@ def verificar_tiendas(page, fallas):
         espera(rojos() == [], "el rojo no se va al corregir")
         for dia in (0, 1):
             page.uncheck(f"[data-dia='{dia}']")
-        page.click("[data-guardar]")
+        tocar_apagado(page, "[data-guardar]", fallas)
         espera(rojos() == ["Elige al menos un día."] and '"dia":"0"' in foco(), "deja guardar una tienda que nunca abre")
         page.check("[data-dia='2']")
         page.check("[data-con='MERMAS']")
@@ -3118,7 +3118,7 @@ def verificar_tiendas(page, fallas):
     elif vista == "cerrar":
         espera("Las 2 personas" in texto("#dlg"), "no dice a cuántas personas afecta")
         page.check("[name='motivo'][value='Otro motivo']", force=True)
-        page.click("#dlg [data-ok]")
+        tocar_apagado(page, "#dlg [data-ok]", fallas)
         espera(rojos() == ["Escribe el motivo."] and foco() == "cual", "no pide cuál es el otro motivo")
         page.fill("#cual", "Obra en la calle")
         page.click("#dlg [data-ok]")
@@ -3318,7 +3318,7 @@ def verificar_finanzas(page, fallas):
         espera(page.locator("[data-c]").count() == 9 and page.evaluate("CUENTAS.find((c) => c.doc === 'F032-0048817').pagos.length") == 0, "deshacer no devuelve la cuenta a la lista")
         page.click("[data-pago]")
         page.fill("#p-monto", "")
-        page.click("#dlg [data-ok]")
+        tocar_apagado(page, "#dlg [data-ok]", fallas)
         espera(_campos_en_rojo(page) == ["p-monto"], "deja anotar un pago sin monto")
         page.keyboard.press("Escape")
         espera(page.locator("#dlg").is_hidden(), "la ventana no se cierra con Escape")
@@ -3422,7 +3422,7 @@ def verificar_sueldos(page, fallas):
         page.fill("#a-monto", "150")
         espera(soles(page.locator("#a-queda").inner_text()) - soles(antes) == 150, "el total no cambia mientras se escribe")
         page.check("#dlg [value=Otro]", force=True)
-        page.click("#dlg [data-ok]")
+        tocar_apagado(page, "#dlg [data-ok]", fallas)
         espera(_campos_en_rojo(page) == ["a-otro"], "deja «Otro» sin decir cuál (RF-REM-09)")
         page.keyboard.press("Escape")
         espera(page.locator("#dlg").is_hidden(), "la ventana no se cierra con Escape")
@@ -3468,10 +3468,10 @@ def verificar_sueldos(page, fallas):
         espera(page.locator(".su-dias .su-dia").count() == 3 and page.locator(".su-dias").inner_text().count("min") == 3, "las tardanzas no dicen el día y los minutos (RNF-19)")
     if vista == "perdonar":
         espera(soles(page.locator("#p-queda").inner_text()) == 0, "perdonar todo no deja el descuento en cero")
-        page.click("#dlg [data-ok]")
+        tocar_apagado(page, "#dlg [data-ok]", fallas)
         espera(_campos_en_rojo(page) == ["p-mot"], "deja perdonar sin motivo")
         page.check("#dlg [value=Otro]", force=True)
-        page.click("#dlg [data-ok]")
+        tocar_apagado(page, "#dlg [data-ok]", fallas)
         espera(_campos_en_rojo(page) == ["p-otro"], "deja «Otro» sin decir cuál")
     if vista == "perdonar-falta":
         espera(_campos_en_rojo(page) == ["p-mot", "p-n"] or _campos_en_rojo(page) == ["p-n", "p-mot"], "deja perdonar más minutos de los que llegó tarde")
@@ -3972,17 +3972,22 @@ def verificar_campos_en_rojo(page, fallas):
 
 JS_FRASE_CAMPO = """(c) => { if (c.getAttribute('aria-invalid') !== 'true') return '';
   const xs = [...(c.getAttribute('aria-describedby') || '').split(' ').filter(Boolean).map((i) => document.getElementById(i)),
-    ...(((c.matches('[data-campo]') ? null : c.closest('[data-campo]')) || c.closest('.campo') || c.closest('label, span'))?.querySelectorAll('.campo__error, .error, .aviso-campo') || [])];
-  const a = xs.find((x) => x && x.offsetParent && /campo__error|error|aviso-campo/.test(x.className) && x.textContent.trim()); return a ? a.textContent.trim() : 'en rojo sin frase'; }"""
+    ...(((c.matches('[data-campo]') ? null : c.closest('[data-campo]')) || c.closest('.campo') || c.closest('label, span'))?.querySelectorAll('.campo__error, .error, .aviso-campo, .falta[role="alert"]') || [])];
+  const a = xs.find((x) => x && x.offsetParent && /campo__error|error|aviso-campo|falta/.test(x.className) && x.textContent.trim()); return a ? a.textContent.trim() : 'en rojo sin frase'; }"""
 
 
 def con_regla(page, campo, casos, fallas, boton="#dlg [data-ok]", frase_en=None):
     """Cada valor deja el campo con su frase y el botón apagado; '' = está bien y el botón se enciende."""
     for valor, frase in casos:
+        ya_mal = page.locator(campo).get_attribute("aria-invalid") == "true"
         page.locator(campo).fill(valor)
+        page.wait_for_timeout(20)
+        if not ya_mal and page.locator(campo).get_attribute("aria-invalid") == "true":
+            fallas.append(f"{campo} «{valor[:40]}»: el rojo sale mientras todavía se escribe (docs/04, regla 8)")
         page.locator(campo).press("Tab")
         page.wait_for_timeout(60)
         sale = page.locator(campo).evaluate(JS_FRASE_CAMPO) if not frase_en else page.locator(frase_en).inner_text() if page.locator(frase_en).is_visible() else ""
+        sale = sale.replace("\u00a0", " ").replace("\u202f", " ")   # los montos llevan espacios que no se parten
         if sale != frase or page.locator(boton).is_enabled() != (not frase):
             fallas.append(f"{campo} «{valor[:40]}»: se espera «{frase}» y sale «{sale}», botón {'encendido' if page.locator(boton).is_enabled() else 'apagado'}")
 
@@ -4020,6 +4025,18 @@ REGLAS_CAMPOS = {                                           # archivo y vista: c
     ("pos-venta.html", "cliente-nuevo"): [("[data-campo=n]", [("Ana", "Escribe el nombre y el apellido."), ("Ana 5", "Usa solo letras."), ("Ana Ríos", "")], ".sigue")],
     ("pos-venta.html", "factura-nueva"): [("[data-campo=n]", [("---", "Escribe un nombre con letras.")], ".sigue"), ("[data-campo=dir]", [("Jr", "Escribe la calle y el número.")], ".sigue")],
     ("app-acceso.html", "login"): [('[autocomplete="username"]', [("d ramos", "Usa letras sin tilde, números, punto o guion, sin espacios.")], "[data-revisa]:visible")],
+    ("web-tiendas.html", "nueva-llena"): [
+        ("#nom", [("", "Escribe el nombre de la tienda."), ("Los Olivos", "")], "[data-guardar]"),
+        ("#tel", [("98641", "Escribe 9 números si es celular, o 7 si es fijo."), ("986412740", "")], "[data-guardar]")],
+    ("web-personal.html", "nuevo-lleno"): [("#nom", [("Bruno", "Escribe también el apellido."), ("Bruno Salcedo", "")], "[data-guardar]")],
+    ("web-compras.html", "nueva-llena"): [("#c-0", [("", "Escribe cuántas unidades quieres."), ("5", "")], "[data-enviar]", "#falta-lin")],
+    ("web-comisiones.html", "metas"): [("#m-dramos", [("60 mil", "Escribe solo números, por ejemplo 60000."), ("60000", "")])],
+    ("web-contactos-segmentos.html", "corregir"): [("#c-n", [("", "Pon su nombre."), ("Rosa Medina", "")])],
+    ("web-finanzas.html", "otro-monto"): [("#p-monto", [("9000", "Es más de lo que falta: S/ 8 496.00."), ("4000", "")])],
+    ("web-sueldos-reglas.html", "dias-del-mes"): [("#r-tolera", [("", "Escribe de 0 a 60 minutos."), ("10", "")], "[data-guardar]")],
+    ("web-horarios.html", "horario-solo-semana"): [("[data-campo=s]", [("8:00", "Entra a las 9:00. La salida va después."), ("18:00", "")], "#dlg [data-guardar]")],
+    ("web-servicio.html", "presupuesto"): [("[data-campo=mano]", [("sesenta", "Escribe el precio con números."), ("60", "")], "[data-sigue]")],
+    ("app-recepcion.html", "escribir"): [("#imei", [("35210411870009", "Son 15 números, escribiste 14.")], "[data-agregar]")],
     ("app-mis-leads.html", "lead-separar"): [("#dni", [("1234567", "El DNI tiene 8 números."), ("", "Escribe el DNI."), ("45123780", "")])],
 }
 
@@ -4037,6 +4054,127 @@ def verificar_reglas_campos(page, fallas):
         page.locator('[data-abrir="marca"]').click()
     for campo, xs, *resto in casos:
         con_regla(page, campo, xs, fallas, *resto)
+    page.goto(page.url)
+    page.wait_for_load_state("networkidle")
+
+
+# Pantallas que dicen lo que falta con una lista (taller.js, esperar) o con vigilar: el botón y sus faltas van juntos
+CON_BOTON_APAGADO = (
+    "web-adelantos", "web-asistencia", "web-auditoria", "web-comisiones", "web-compras", "web-contactos-segmentos", "web-finanzas", "web-garantias",
+    "web-horarios", "web-panel-marketing", "web-personal", "web-servicio", "web-sueldos", "web-sueldos-reglas", "web-tiendas",
+    "app-recepcion", "pos-caja", "pos-devolucion", "pos-cobro-separacion", "pos-cobro-reparacion", "pos-por-revisar")
+JS_BOTON_Y_ROJO = """() => { const v = (e) => e.offsetParent !== null, raiz = [...document.querySelectorAll('.screen .dialog')].filter(v).pop() || document.querySelector('.screen');
+  document.querySelectorAll('[data-boton-prueba]').forEach((b) => b.removeAttribute('data-boton-prueba'));
+  const b = ['.sigue', '[data-ok]', '[data-guardar], [data-enviar], [data-sigue], [data-guardar-dano], [type="submit"]', '.btn--pri'].map((s) => [...raiz.querySelectorAll(s)].find(v)).find(Boolean);
+  if (b) b.dataset.botonPrueba = '';
+  return { apagado: !!b && b.getAttribute('aria-disabled') === 'true', hay: !!b, texto: b ? b.textContent.trim() : '',
+    rojos: [...raiz.querySelectorAll('.falta[role="alert"], .aviso-campo, .ct-poco--mal')].filter((x) => v(x) && x.textContent.trim() && !x.closest('#filtro')).map((x) => x.textContent.trim()) }; }"""
+
+
+def verificar_boton_apagado(page, fallas):
+    """Regla 8: el botón está apagado cuando algo falta, y solo entonces; al tocarlo apagado dice qué, y encendido no reclama nada (RNF-29)."""
+    archivo = urlsplit(page.url).path.rsplit("/", 1)[-1].removesuffix(".html")
+    if archivo not in CON_BOTON_APAGADO:
+        return
+    page.goto(page.url)
+    page.wait_for_load_state("networkidle")
+    page.wait_for_timeout(40)
+    url, antes = page.url, page.evaluate(JS_BOTON_Y_ROJO)
+    if not antes["hay"]:
+        return
+    if antes["rojos"] and not antes["apagado"]:
+        fallas.append(f"«{antes['texto']}» está encendido con campos en rojo: {antes['rojos']} (docs/04, regla 8)")
+    page.locator("[data-boton-prueba]").click(force=True)
+    page.wait_for_timeout(40)
+    page.wait_for_load_state("load")
+    if page.url == url:
+        despues = page.evaluate(JS_BOTON_Y_ROJO)
+        if antes["apagado"] and not despues["rojos"]:
+            fallas.append(f"«{antes['texto']}» está apagado y al tocarlo no dice qué falta (docs/04, regla 8)")
+        if despues["rojos"] and not antes["apagado"]:
+            fallas.append(f"«{antes['texto']}» estaba encendido y al tocarlo reclama: {despues['rojos']} (docs/04, regla 8)")
+    elif antes["apagado"]:
+        fallas.append(f"«{antes['texto']}» está apagado y aun así avanza (docs/04, regla 8)")
+    page.goto(url)
+    page.wait_for_load_state("networkidle")
+
+
+def radio(nombre, valor):
+    return ("marca", f'[name="{nombre}"][value="{valor}"]', "")
+
+
+def pon(campo, valor):
+    return ("escribe", campo, valor)
+
+
+def toca(sel):
+    return ("toca", sel, "")
+
+
+def quita(sel):
+    """Primer paso de una vista que ya viene llena: se quita lo elegido o lo escrito."""
+    return ("quita", sel, "")
+
+
+# Lo que se llena, paso a paso: el botón sigue apagado y sin rojos hasta el último paso, y ahí se enciende
+SE_ENCIENDE = {
+    ("web-auditoria.html", "fechas"): [pon("#desde", ""), pon("#desde", "2027-06-02")],
+    ("web-comisiones.html", "reglas-agregar"): [("elige", "#o-cual", ""), pon("#o-pct", "2")],
+    ("web-compras.html", "no-aprobar"): [pon("#motivo", "Está más caro que la vez pasada")],
+    ("web-compras.html", "proveedor-nuevo"): [pon("#p-n", "Distribuidora Sur"), pon("#p-ruc", "20512345674"), pon("#p-c", "Marta Ruiz"), pon("#p-tel", "987654321"), radio("p-pago", "15 días"), radio("p-gar", "6 meses")],
+    ("web-contactos-segmentos.html", "borrar-datos"): [radio("motivo", "Otro"), pon("#otro", "Lo pidió por carta")],
+    ("web-finanzas.html", "gasto"): [radio("g-que", "luz"), pon("#g-quien", "Luz del Sur"), pon("#g-monto", "120.50"), radio("g-tie", "Centro")],
+    ("web-garantias.html", "reclamo"): [toca("#golpes"), radio("falla", "No carga"), toca(".fotos__mas"), radio("quiere", "Llevárselo sin reparar")],
+    ("web-horarios.html", "horario-nuevo"): [pon("[data-campo=e]", "9:00"), pon("[data-campo=s]", "18:00")],
+    ("web-horarios.html", "permiso-anular"): [radio("mot", "Otro motivo"), pon("[data-campo=otro]", "Volvió antes")],
+    ("web-panel-marketing.html", "anotar-gasto"): [pon("#g-tik", "96.00"), pon("#g-ig", "0")],
+    ("web-personal.html", "salida"): [pon("#sale", "2027-02-22")],
+    ("web-servicio.html", "respuesta"): [radio("resp", "Acepta"), radio("via", "Firma aquí"), toca("[data-firma]")],
+    ("web-sueldos.html", "sumar"): [pon("#a-monto", "150"), radio("a-mot", "Bono")],
+    ("web-sueldos.html", "devolver"): [pon("#d-que", "Revisar las horas extra")],
+    ("web-tiendas.html", "nueva"): [pon("#nom", "Los Olivos"), pon("#dir", "Av. Alfredo Mendiola 3698"), pon("#tel", "986412740")],
+    ("web-tiendas.html", "cerrar"): [radio("motivo", "Otro motivo"), pon("#cual", "Se inundó el local")],
+    ("app-recepcion.html", "escribir"): [pon("#imei", "352104118700099")],
+    ("app-recepcion.html", "danado"): [radio("que", "Golpeado"), toca(".fotos__mas")],
+    ("pos-caja.html", "mi-caja"): [toca('[data-tecla="2"]'), toca('[data-tecla="5"]'), radio("por", "Movilidad")],
+    ("pos-caja.html", "cerrar"): [toca('[data-tecla="3"]')],
+    ("pos-devolucion.html", "elegido"): [radio("est0", "Abierto"), radio("por", "Cambió de idea"), toca('[data-da="dinero"]')],
+    ("pos-cobro-separacion.html", "agregar"): [quita('[data-mas="magsafe"]'), toca('[data-mas="mica"]')],
+    ("pos-cobro-reparacion.html", "factura-nueva"): [pon("[data-campo=n]", "Clínica Vida SAC"), pon("[data-campo=dir]", "Av. Brasil 1200")],
+    ("pos-por-revisar.html", "contar"): [quita('[data-tecla="b"]'), toca('[data-tecla="4"]')],
+}
+
+
+def verificar_se_enciende(page, fallas):
+    """Regla 8: mientras se llena por primera vez nada sale en rojo, y el botón se enciende recién con lo último que faltaba (RNF-29)."""
+    u = urlsplit(page.url)
+    pasos = SE_ENCIENDE.get((u.path.rsplit("/", 1)[-1], (parse_qs(u.query).get("vista") or [""])[0]))
+    if not pasos:
+        return
+    page.goto(page.url)
+    page.wait_for_load_state("networkidle")
+    llena = pasos[0][0] == "quita" or pasos[0] == ("escribe", pasos[0][1], "")   # la vista ya viene llena: el botón empieza encendido
+    for i, (que, sel, valor) in enumerate(pasos):
+        if i or not llena:
+            page.wait_for_timeout(40)
+            estado = page.evaluate(JS_BOTON_Y_ROJO)
+            if not estado["apagado"]:
+                fallas.append(f"«{estado['texto']}» está encendido antes de {que} {sel} (docs/04, regla 8)")
+            if estado["rojos"] and not llena:
+                fallas.append(f"sale en rojo {estado['rojos']} antes de {que} {sel}, sin haberlo dejado mal ni tocar el botón (docs/04, regla 8)")
+        x = page.locator(f".screen {sel}").last
+        if que == "escribe":
+            x.fill(valor)
+        elif que == "elige":
+            x.select_option(index=1)
+        elif que == "marca":
+            x.check(force=True)
+        else:
+            x.click()
+    page.wait_for_timeout(40)
+    estado = page.evaluate(JS_BOTON_Y_ROJO)
+    if estado["apagado"] or estado["rojos"]:
+        fallas.append(f"con todo lleno, «{estado['texto']}» sigue {'apagado' if estado['apagado'] else 'encendido'} y en rojo queda {estado['rojos']} (docs/04, regla 8)")
     page.goto(page.url)
     page.wait_for_load_state("networkidle")
 
@@ -5569,6 +5707,8 @@ def main() -> int:
             page.locator(".screen").screenshot(path=str(CAPTURAS / nombre_captura(archivo)))
             verificar_campos_en_rojo(page, fallas)
             verificar_reglas_campos(page, fallas)
+            verificar_boton_apagado(page, fallas)
+            verificar_se_enciende(page, fallas)
             page.close()
             resultados[archivo] = fallas
         browser.close()

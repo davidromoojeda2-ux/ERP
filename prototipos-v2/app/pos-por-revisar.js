@@ -66,7 +66,7 @@
   };
   const cfg = abrirVista(VISTAS, 'lista'), pantalla = $('.screen');
   // res = lo ya decidido, por caso; firmo = ya puso su PIN; va = a qué caso entra después del PIN; de = venta a la que se le corrige el IMEI
-  const E = { paso: 'lista', tab: 'revisar', sel: '', firmo: false, va: '', falta: 0, de: 1, anula: 1, n: '', via: '', enviada: false, dlg: '', pin: '', fallos: 0, marcas: false, ...cfg };
+  const E = { paso: 'lista', tab: 'revisar', sel: '', firmo: false, va: '', falta: 0, de: 1, anula: 1, n: '', via: '', enviada: false, dlg: '', pin: '', fallos: 0, llena: {}, ...cfg };
   E.res = { ...E.res };
   const X = () => CASOS.find((c) => c.id === E.sel);
   const hoyTocan = () => E.vacio ? [] : CASOS;
@@ -158,15 +158,15 @@
 
   function pintar(enfocar) {
     pantalla.innerHTML = `${cabecera()}<div class="cuerpo"${E.dlg ? ' inert' : ''}><main class="esc2">${E.paso === 'lista' ? lista2() : E.paso === 'envio' ? envio() : `<div class="mia">${hoja()}<div class="mueve">${DONDE[E.paso]()}</div></div>`}</main></div>${E.dlg ? DIALOGOS[E.dlg]() : ''}`;
-    if (E.marcas) faltan().forEach(([id, t]) => senalar(id, t));
+    esperar($('[data-acc="contado"]', pantalla), faltan, E.llena);
     const x = enfocar === true ? $(E.dlg ? '.dialog h2' : 'h1', pantalla) : enfocar && $(enfocar);
     if (x) { if (enfocar === true) x.tabIndex = -1; x.focus({ focusVisible: false }); }
   }
   // Lo que falta en lo que está abierto (RNF-29)
   const contando = () => E.paso === 'caso' && X().tipo === 'stock' && !E.dlg;
   const faltan = () => contando() ? [['n', E.n === '' ? 'Escribe cuántos quedan. Si no hay, pon 0.' : '']] : [];
-  const completo = () => { E.marcas = true; const xs = faltan(); xs.forEach(([id, t]) => senalar(id, t)); const mal = xs.find(([, t]) => t); if (mal) $(`[data-campo="${mal[0]}"]`).focus(); return !mal; };
-  const irA = (paso, mas = {}) => { Object.assign(E, { paso, dlg: '', marcas: false, pin: '', fallos: 0, enviada: false }, mas); pintar(true); };
+  const completo = () => { const xs = faltan(); dejarTodo(xs); marcarFaltas(xs); const mal = xs.find(([, t]) => t); if (mal) $(`[data-campo="${mal[0]}"]`).focus(); return !mal; };
+  const irA = (paso, mas = {}) => { Object.assign(E, { paso, dlg: '', llena: {}, pin: '', fallos: 0, enviada: false }, mas); pintar(true); };
   // Cada caso empieza limpio. Lo que decide gerencia y lo ya resuelto se mira sin PIN
   const entra = (id) => { const c = CASOS.find((x) => x.id === id), r = E.res[id];
     if (r) irA('listo', { sel: id }); else if (c.tipo !== 'quien' && !E.firmo) irA('lista', { dlg: 'pin', va: id }); else irA('caso', { sel: id, falta: 0, de: 1, anula: 1, n: '', via: '' }); };

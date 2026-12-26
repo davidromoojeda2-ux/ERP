@@ -39,7 +39,7 @@
   $('#riel').innerHTML = riel(YO, PERFIL[YO.asig[0][0]].n, 'configuracion');
 
   // E = la tienda que se está llenando
-  let SEL = cfg.sel || 'CEN', E = null, HECHO = '', MARCAS = false;
+  let SEL = cfg.sel || 'CEN', E = null, HECHO = '';
   const de = (id) => LOCALES.find((t) => t.id === id), vivos = (t) => t.alm.filter((a) => !a.sin), total2 = (t) => t.alm.reduce((s, a) => s + a.u, 0);
   const COLA = [];                                                       // traslados que ya no cuentan (vista de una tienda vacía)
   const caminos = (t) => COLA.includes(t.id) ? 0 : enCamino2(t.id);
@@ -84,7 +84,6 @@
   function abrir(id, pon = {}) {
     const t = de(id);
     E = { id, n: '', dir: '', tel: '', color: 'placa-verde', con: ['DEPOSITO'], ...t, hor: (t ? t.hor : [['10:00', '21:00'], ['10:00', '21:00'], null]).map((h) => h && [...h]), ...pon };
-    MARCAS = false;
   }
   function pintarForm(enfocar) {
     const t = de(E.id);
@@ -93,7 +92,7 @@
       <section class="det det--mas" aria-label="Horario y almacenes"><div class="bloque"><h2>Horario</h2><div id="dias">${DIAS.map((_, i) => diaDe(i)).join('')}</div>${aviso('hor').replace('<span', '<span data-campo="hor"')}</div>
         ${t ? '' : `<div class="bloque"><h2>¿Qué va a tener?</h2><div class="elige-alm"><div class="perm siempre">${cuadro('TIENDA')}<span class="texto">Tienda<small>${TIPOS_ALM.TIENDA[1]}</small></span><em>Siempre</em></div>${['DEPOSITO', 'SERVICIO_TECNICO', 'MERMAS'].map((k) => `<label class="perm">${cuadro(k)}<span class="texto">${TIPOS_ALM[k][0]}<small>${TIPOS_ALM[k][1]}</small></span><input class="tog" type="checkbox" role="switch" data-con="${k}"${E.con.includes(k) ? ' checked' : ''}></label>`).join('')}</div></div>`}
         <p class="nota" role="note">El bot y los vendedores les dan esta dirección y este horario a los clientes.</p></section></div>`;
-    if (MARCAS) marcar();
+    esperar($('[data-guardar]'), faltan, E);
     if (enfocar) $(enfocar).focus();
   }
   const numeros = (s) => s.replace(/[\s()-]/g, '');
@@ -103,11 +102,10 @@
       ['dir', E.dir.trim().length > 5 ? '' : 'Escribe la calle y el número.'], ['tel', /^(9\d{8}|(01)?\d{7})$/.test(numeros(E.tel)) ? '' : 'Escribe 9 números si es celular, o 7 si es fijo.'],
       ...E.hor.map((h, i) => [`hor${i}`, h && h[1] <= h[0] ? 'Tiene que cerrar después de abrir.' : '']), ['hor', E.hor.some(Boolean) ? '' : 'Elige al menos un día.']].filter(([id]) => $(`#falta-${id}`));
   }
-  const marcar = () => faltan().forEach(([id, t]) => senalar(id, t));
   // «Elige al menos un día» no es de un campo: el cursor va al primer interruptor
-  const guardable = () => { const xs = faltan(), mal = xs.filter(([, t]) => t); xs.forEach(([id, t]) => senalar(id, t)); if (!mal.length) return true; $(mal[0][0] === 'hor' ? '[data-dia="0"]' : `[data-campo="${mal[0][0]}"]`).focus(); return false; };
+  const guardable = () => { const xs = faltan(), mal = xs.filter(([, t]) => t); dejarTodo(xs); marcarFaltas(xs); if (!mal.length) return true; $(mal[0][0] === 'hor' ? '[data-dia="0"]' : `[data-campo="${mal[0][0]}"]`).focus(); return false; };
   function guardar() {
-    MARCAS = true; if (!guardable()) return;
+    if (!guardable()) return;
     const es = de(E.id), datos = { n: E.n.trim(), dir: E.dir.trim(), tel: numeros(E.tel), hor: E.hor };
     if (es) { Object.assign(es, datos); HECHO = 'Cambios guardados.'; }
     else {
@@ -119,11 +117,10 @@
   }
 
   // ---------- Ventanas ----------
-  // Cada ventana dice qué falta debajo del campo; desde el primer intento, se corrige al escribir
+  // Cada ventana dice qué falta debajo del campo, y su botón espera apagado
   function ventana(titulo, html, ok, mal, alGuardar, clase) {
-    let marcas = false;
-    mostrarDialogo(caja(titulo, `${html}${actos(ok, clase)}`), alGuardar, () => { marcas = true; return sinFaltas(mal()); });
-    $('#dlg').oninput = () => { if (marcas) mal().forEach(([id, t]) => senalar(id, t)); };
+    mostrarDialogo(caja(titulo, `${html}${actos(ok, clase)}`), alGuardar, () => sinFaltas(mal()));
+    esperar($('#dlg [data-ok]'), mal);
   }
   const nombreMal = (t, v, menos) => { const o = t.alm.find((a) => a.id !== menos && norm(a.n) === norm(v.trim())); return !v.trim() ? 'Escribe un nombre.' : o ? `Ya hay un almacén ${esc(o.n)} en esta tienda.` : ''; };
   const VENTANAS = {
@@ -187,7 +184,6 @@
     else if ('dia' in t.dataset) { const i = Number(t.dataset.dia); E.hor[i] = t.checked ? [...(E.hor.find(Boolean) || ['10:00', '21:00'])] : null; $('#dias').innerHTML = DIAS.map((_, k) => diaDe(k)).join(''); $(`[data-dia="${i}"]`).focus(); }
     else if ('hora' in t.dataset) { const [i, k] = t.dataset.hora.split('-'); E.hor[i][k] = v; }
     else if ('con' in t.dataset) E.con = Object.keys(TIPOS_ALM).filter((k) => k === t.dataset.con ? t.checked : E.con.includes(k));
-    if (MARCAS) marcar();
   });
   if ('edita' in cfg) { SEL = cfg.edita || SEL; abrir(cfg.edita, cfg.pon); }
   pintar();

@@ -180,12 +180,15 @@
       <div class="fpie"><button class="btn btn--pri" type="submit">Guardar grupo</button>${btn('Cancelar', 'volver')}</div></div>
       <aside class="fcode heroe" aria-labelledby="t-cuantas" aria-live="polite" id="lateral">${lateral()}</aside></div></form>`;
   }
-  function guardarGrupo() {
+  function faltasGrupo() {
     const n = ED.nombre.trim(), otro = GRUPOS.find((g) => g.id !== ED.id && norm(g.n) === norm(n));
     const xs = [['nombre', !n ? 'Ponle un nombre.' : otro ? 'Ya hay un grupo con ese nombre.' : ''], ED.fija ? ['gente', ED.ids.length ? '' : 'Agrega al menos a una persona.'] : ED.modo === 'ej' ? ['ej', ED.ej ? '' : 'Elige un ejemplo.'] : ['reglas', !hayRegla() ? 'Elige al menos una condición.' : !delForm().length ? 'Nadie cumple todo esto. Quita una condición.' : '']];
     if (ED.modo === 'ej') xs.reverse();                   // el ejemplo trae el nombre: el cursor va primero a él
-    if (!sinFaltas(xs)) return;
-    const g = ED.id ? grupoDe(ED.id) : { id: `g${GRUPOS.length}${n.length}`, q: ED.ej ? ED.ej.q : '--placa-petroleo', ico: ED.ej ? ED.ej.ico : ICONOS.clientes }, nuevo = !ED.id;
+    return xs;
+  }
+  function guardarGrupo() {
+    if (!sinFaltas(faltasGrupo())) return;
+    const n = ED.nombre.trim(), g = ED.id ? grupoDe(ED.id) : { id: `g${GRUPOS.length}${n.length}`, q: ED.ej ? ED.ej.q : '--placa-petroleo', ico: ED.ej ? ED.ej.ico : ICONOS.clientes }, nuevo = !ED.id;
     g.n = n; if (ED.fija) { g.ids = [...ED.ids]; delete g.r; } else { g.r = ED.r; delete g.ids; }
     if (nuevo) GRUPOS.unshift(g);
     ED = null; VER = g.id; pintar('[data-volver]'); avisar(nuevo ? 'Grupo guardado.' : 'Cambios guardados.');
@@ -195,6 +198,7 @@
   let D_ENVIO = false;                                     // ya se envió otro mensaje: se quita el aviso de rechazo
   function pintar(foco) {
     $('#main').innerHTML = ED ? form() : VER ? (TAB === 'p' ? persona(CONTACTO[VER]) : grupoFicha(grupoDe(VER))) : TAB === 'p' ? personas() : grupos();
+    if (ED) esperar($('#form [type="submit"]'), faltasGrupo, ED);
     if (foco) { const el = $(foco) || $('[data-volver]'); if (el) el.focus(); }
   }
   let reloj = 0;
@@ -219,12 +223,16 @@
   const VENTANAS = {
     corregir() {
       const x = CONTACTO[VER]; VOLVER = '.head [data-corregir]';
+      const lee = () => ({ n: val('c-n'), t: val('c-tel').replace(/\D/g, ''), doc: val('c-doc').replace(/\s/g, ''), mail: val('c-mail') });
+      const faltas = () => { const { n, t, doc, mail } = lee(), dup = CONTACTOS.find((y) => y !== x && y.tel.replace(/\s/g, '') === t), dup2 = doc && CONTACTOS.find((y) => y !== x && y.doc === doc);
+        return [['c-n', n ? '' : 'Pon su nombre.'], ['c-tel', !t ? 'Pon su celular.' : !/^9\d{8}$/.test(t) ? 'Son 9 números y empieza con 9.' : dup ? `Ese número es de ${dup.n}.` : ''],
+          ['c-doc', doc && !/^(\d{8}|(10|15|17|20)\d{9})$/.test(doc) ? 'El DNI tiene 8 números y el RUC, 11.' : dup2 ? `Ese documento es de ${dup2.n}.` : ''], ['c-mail', mail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail) ? 'Escribe el correo completo, con @.' : '']]; };
       mostrar(caja('Corregir datos', `<label class="campo"><span class="campo__label">Nombre</span><input type="text" id="c-n" data-campo="c-n" maxlength="60" autocomplete="off" aria-describedby="falta-c-n" value="${esc(x.n)}">${aviso('c-n')}</label><label class="campo"><span class="campo__label">Celular</span><input type="text" inputmode="tel" id="c-tel" data-campo="c-tel" maxlength="15" autocomplete="off" aria-describedby="falta-c-tel" value="${x.tel}">${aviso('c-tel')}</label>${campoC('c-doc', 'DNI o RUC (opcional)', x.doc, 11, 'numeric')}${campoC('c-mail', 'Correo (opcional)', x.mail, 80, 'email')}${actos('Guardar')}`), '#c-n', () => {
-        const n = val('c-n'), t = val('c-tel').replace(/\D/g, ''), dup = CONTACTOS.find((y) => y !== x && y.tel.replace(/\s/g, '') === t), doc = val('c-doc').replace(/\s/g, ''), mail = val('c-mail'), dup2 = doc && CONTACTOS.find((y) => y !== x && y.doc === doc);
-        if (!sinFaltas([['c-n', n ? '' : 'Pon su nombre.'], ['c-tel', !t ? 'Pon su celular.' : !/^9\d{8}$/.test(t) ? 'Son 9 números y empieza con 9.' : dup ? `Ese número es de ${dup.n}.` : ''],
-          ['c-doc', doc && !/^(\d{8}|(10|15|17|20)\d{9})$/.test(doc) ? 'El DNI tiene 8 números y el RUC, 11.' : dup2 ? `Ese documento es de ${dup2.n}.` : ''], ['c-mail', mail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail) ? 'Escribe el correo completo, con @.' : '']])) return;
+        if (!sinFaltas(faltas())) return;
+        const { n, t, doc, mail } = lee();
         x.n = n.replace(/\s+/g, ' '); x.tel = t.replace(/(\d{3})(?=\d)/g, '$1 '); x.doc = doc; x.mail = mail; cerrar(); pintar(VOLVER); avisar('Datos corregidos.');
       });
+      esperar($('#dlg [data-ok]'), faltas);
     },
     quitar(k) {
       const x = CONTACTO[VER], p = primero(x), promo = k === 'promo'; VOLVER = `[data-permiso="${k}"]`;
@@ -238,6 +246,7 @@
         if (!sinFaltas(faltaMotivo())) return;
         const n = x.n; CONTACTOS.splice(CONTACTOS.indexOf(x), 1); GRUPOS.forEach((g) => { if (g.ids) g.ids = g.ids.filter((i) => i !== x.id); }); VER = null; cerrar(); pintar('#q'); avisar(`Se borraron los datos de ${n}.`);
       });
+      esperar($('#dlg [data-ok]'), faltaMotivo);
     },
     eliminar() {
       const g = grupoDe(VER), activos = usosDe(g.id).some((u) => u.activo); VOLVER = '.ct-mas summary';
@@ -249,15 +258,17 @@
     },
     enviar(id) {
       const g = grupoDe(id || VER), xs = delGrupo(g), c = cuenta(xs), uno = xs.find((x) => acepta(x) && !alTope(x)), va = sugerido(g); VOLVER = id ? `[data-enviar="${id}"]` : '.head [data-enviar]'; let toco = false;
+      const faltas = () => [['mensaje', !c.llega ? 'Esta semana nadie de este grupo puede recibirlo.' : sig('mensaje') ? '' : 'Elige un mensaje.'], ...faltaMotivo()];
       const texto = (m) => m ? `<p class="globo">${m.t.replace('{n}', uno ? primero(uno) : 'Rosa')} ${SALIDA}</p>` : '<p class="ct-pista-txt">Elige un mensaje para verlo aquí.</p>';
       mostrar(caja(`Enviar WhatsApp a «${g.n}»`, `<div class="ct-envio"><div class="ct-envio__a"><div class="campo"><span class="campo__label" id="t-mensaje">Mensaje</span><div class="ops" role="radiogroup" aria-labelledby="t-mensaje" aria-describedby="falta-mensaje" data-campo="mensaje">${MENSAJES.map((m) => `<label><input type="radio" name="mensaje" value="${m.id}"${malo(m) ? ' disabled' : m === va ? ' checked' : ''}><span>${m.n}${malo(m) ? '<small>WhatsApp no lo aprobó</small>' : ''}</span></label>`).join('')}</div>${aviso('mensaje')}</div>${motivos(PORQUE, va.m)}</div>
         <aside class="heroe ct-envio__b"><div id="vista" aria-live="polite">${texto(va)}</div><dl class="ct-kv"><div><dt>Lo recibirán</dt><dd class="ct-cifra">${num(c.llega)}</dd></div><div><dt>No aceptan promociones</dt><dd>${num(c.n - c.promo)}</dd></div><div><dt>Con ${TOPE_SEMANA} mensajes esta semana</dt><dd>${num(c.tope)}</dd></div></dl></aside></div>${actos(c.llega ? `Enviar a ${personasN(c.llega)}` : 'Enviar')}`, 'dialog--ancho'), '[name="mensaje"]:checked', () => {
-        const m = MENSAJES.find((y) => sig('mensaje') && y.id === sig('mensaje').value);
-        if (!sinFaltas([['mensaje', !c.llega ? 'Esta semana nadie de este grupo puede recibirlo.' : m ? '' : 'Elige un mensaje.'], ...faltaMotivo()])) return;
+        if (!sinFaltas(faltas())) return;
+        const m = MENSAJES.find((y) => y.id === sig('mensaje').value);
         xs.filter((x) => acepta(x) && !alTope(x)).forEach((x) => { x.semana += 1; });
         USOS.push({ id: USOS.length, g: g.id, tipo: 'wsp', n: m.n, redes: [], d: 0, personas: c.llega, escribio: 0, compro: 0, activo: false }); D_ENVIO = true;
         cerrar(); pintar(VOLVER); avisar(`Mensaje enviado a ${personasN(c.llega)}.`);
       });
+      esperar($('#dlg [data-ok]'), faltas);
       // El motivo acompaña al mensaje mientras nadie lo cambie
       $('#dlg .dialog').addEventListener('change', (e) => { if (e.target.name === 'motivo') toco = true; if (e.target.name !== 'mensaje') return;
         const m = MENSAJES.find((y) => y.id === e.target.value); $('#vista').innerHTML = texto(m); if (!toco) $(`#dlg [name="motivo"][value="${m.m}"]`).checked = true; });
@@ -265,15 +276,18 @@
     anuncios() {
       const g = grupoDe(VER), xs = delGrupo(g).filter(anuncia), sin = xs.filter((x) => x.compra === null), otra = sin.length > 0 && sin.length < xs.length; VOLVER = '.head [data-anuncios]';
       const van = () => otra && $('#dlg #sincompra') && $('#dlg #sincompra').checked ? sin.length : xs.length, ya = usosDe(g.id).filter((u) => u.activo).flatMap((u) => u.redes);
+      const redes = () => $$('#dlg [data-red]:checked').map((i) => i.dataset.red), faltas = () => [['red', redes().length ? '' : 'Elige dónde mostrarlos.'], ...faltaMotivo()];
       const poco = (n) => n < MIN_ANUNCIO ? `<p class="ct-poco">${linea(ICONOS.clientes)}Faltan ${personasN(MIN_ANUNCIO - n)}. Meta y TikTok piden al menos ${MIN_ANUNCIO}.</p>` : '';
       mostrar(caja('Mostrar anuncios', `<div class="campo"><span class="campo__label" id="t-red">Dónde</span><div role="group" aria-labelledby="t-red" aria-describedby="falta-red" data-campo="red">${[['Meta', 'Facebook e Instagram'], ['TikTok', '']].map(([r, d]) => ya.includes(r) ? `<div class="perm"><span>${r}${d && `<small>${d}</small>`}</span><span class="ct-si">${linea(ICONOS.listo)}Ya activo</span></div>` : tog(r, !cfg.apaga, `data-red="${r}"`, d)).join('')}</div>${aviso('red')}</div>
         ${otra ? tog('No mostrar a quienes ya compraron', false, 'id="sincompra"') : ''}<dl class="ct-kv heroe"><div><dt>Los verán</dt><dd class="ct-cifra" id="van">${personasN(xs.length)}</dd></div><div id="poco">${poco(xs.length)}</div></dl>${motivos(PORQUE, 'Promoción')}${actos('Mostrar anuncios')}`, 'ct-anun'), '[data-red]', () => {
-        const rs = $$('#dlg [data-red]:checked').map((i) => i.dataset.red), n = van();
-        if (!sinFaltas([['red', rs.length ? '' : 'Elige dónde mostrarlos.'], ...faltaMotivo()])) return;
+        const rs = redes(), n = van();
+        if (!sinFaltas(faltas())) return;
         if (n < MIN_ANUNCIO) { $('#poco').innerHTML = poco(n).replace('ct-poco"', 'ct-poco ct-poco--mal" role="alert"'); return; }
         USOS.push({ id: USOS.length, g: g.id, tipo: 'red', n: `Anuncios en ${rs.join(' y ')}`, redes: rs, d: 0, personas: n, escribio: 0, compro: 0, activo: true });
         cerrar(); pintar(VOLVER); avisar(`${personasN(n)} verán tus anuncios desde mañana.`);
       });
+      // Que sean pocas personas no es de un campo: lo dice «poco», y también deja el botón apagado
+      esperar($('#dlg [data-ok]'), () => [...faltas(), ['poco', van() < MIN_ANUNCIO ? 'Son pocas personas.' : '']]);
       if (otra) $('#sincompra').addEventListener('change', () => { $('#van').textContent = personasN(van()); $('#poco').innerHTML = poco(van()); });
     },
   };
@@ -299,7 +313,7 @@
     if ('editar' in d) { abrirForm(VER); return pintar('#nombre'); }
     if ('afinar' in d) { ED.modo = 'sola'; return pintar('[data-regla]:checked'); }
     if ('descargar' in d) { $('.ct-mas').open = false; return avisar(`Archivo con los datos de ${CONTACTO[VER].n} listo.`); }
-    if ('agregar' in d || 'sacar' in d) { if ('agregar' in d) { ED.ids.unshift(d.agregar); senalar('gente', ''); } else ED.ids = ED.ids.filter((i) => i !== d.sacar); $('#fija').innerHTML = fija(); $('#lateral').innerHTML = lateral(); return $('#busca').focus(); }
+    if ('agregar' in d || 'sacar' in d) { if ('agregar' in d) { ED.ids.unshift(d.agregar); } else ED.ids = ED.ids.filter((i) => i !== d.sacar); $('#fija').innerHTML = fija(); $('#lateral').innerHTML = lateral(); return $('#busca').focus(); }
     if ('reintentar' in d) location.search = '?vista=personas';
     return undefined;
   });
@@ -309,9 +323,9 @@
     if (el.name === 'motivo') { $('#otro-c').hidden = el.value !== 'Otro'; if (el.value === 'Otro') $('#otro').focus(); return undefined; }
     if (!ED) return undefined;
     if (el.name === 'forma') { ED.modo = el.value; ED.fija = el.value === 'fija'; pintar(`[name="forma"][value="${el.value}"]`); return undefined; }
-    if (el.name === 'ej') { usarEjemplo(EJEMPLOS[el.value]); $('#nombre').value = ED.nombre; senalar('ej', ''); senalar('nombre', ''); $('#lateral').innerHTML = lateral(); return undefined; }
+    if (el.name === 'ej') { usarEjemplo(EJEMPLOS[el.value]); $('#nombre').value = ED.nombre; $('#lateral').innerHTML = lateral(); return undefined; }
     if (el.dataset.regla) ED.r[el.dataset.regla] = $$(`[data-regla="${el.dataset.regla}"]:checked`).map((i) => i.value); else if (el.id in ED.r) ED.r[el.id] = el.value; else return undefined;
-    senalar('reglas', ''); $('#lateral').innerHTML = lateral(); return undefined; });
+    $('#lateral').innerHTML = lateral(); return undefined; });
   document.addEventListener('input', (e) => { const el = e.target;
     if (el.id === 'q') { Q = el.value; PAG = 0; alFiltrar(); }
     if (el.id === 'nombre') ED.nombre = el.value;

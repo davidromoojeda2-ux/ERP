@@ -45,7 +45,7 @@
   DESTINOS.personal = 'web-personal.html'; DESTINOS.ventas = 'web-comisiones.html';
   $('#riel').innerHTML = riel(YO, PERFIL[YO.asig[0][0]].n, TODO ? 'personal' : 'ventas');
 
-  let MES = cfg.mes || '2027-07', TIE = cfg.t || (MIAS.length > 1 ? '' : MIAS[0]), SEL = cfg.sel || '', F = cfg.f || '', PAG = cfg.pag || 0, VENTA = null, HECHO = '', E = null, ENROJO = false;
+  let MES = cfg.mes || '2027-07', TIE = cfg.t || (MIAS.length > 1 ? '' : MIAS[0]), SEL = cfg.sel || '', F = cfg.f || '', PAG = cfg.pag || 0, VENTA = null, HECHO = '', E = null;
   const cara = (n) => `<span class="cara">${CARAS[n] ? retrato(n) : linea(ICONOS.persona)}</span>`;
   const cerrado = () => MES < '2027-07', mes = () => NOMBRE_MES[MES];
   const pestanas = (yo) => TODO ? `<nav class="segmentos" aria-label="Personal"><a href="web-personal.html">Colaboradores</a>${[['', 'Comisiones'], ['1', 'Reglas']].map(([k, n]) => `<button type="button" data-pes="${k}"${!!k === !!yo ? ' aria-current="page"' : ''}>${n}</button>`).join('')}<a href="web-sueldos.html">Sueldos</a><a href="web-adelantos.html">Adelantos</a></nav>` : '';
@@ -109,7 +109,6 @@
     const r = viene() || reglaDe(EL_DIA);
     E = { base: r.base, distintos: r.distintos.map((d) => [d[0], d[1], String(d[2])]), hayDesc: !!r.descuento, desde: String(r.descuento ? r.descuento[0] : 10), parte: r.descuento ? r.descuento[1] : 50, hayTramo: !!r.tramos.length, tramos: r.tramos.length ? r.tramos.map((t) => t.map(String)) : [['100', '25']],
       hayTope: r.tope !== null, tope: r.tope ? String(r.tope / 100) : '', credito: r.credito, hayGar: r.garantia !== null, gar: r.garantia ? String(r.garantia / 100) : '', avisa: r.avisa, prueba: { x: OFERTA.findIndex((o) => o.id === 'ip15'), desc: 0, q: 'dramos' } };
-    ENROJO = false;
   }
   const escrita = () => ({ desde: '', quien: YO.n, base: E.base, distintos: E.distintos.map(([t, k, p]) => [t, k, numero(p) || 0]), descuento: E.hayDesc ? [numero(E.desde), Number(E.parte)] : null, tramos: E.hayTramo ? E.tramos.map(([a, b]) => [numero(a), numero(b)]) : [],
     tope: E.hayTope ? Math.round(numero(E.tope) * 100) : null, credito: E.credito, garantia: E.hayGar ? Math.round(numero(E.gar) * 100) : null, avisa: E.avisa });
@@ -151,7 +150,7 @@
         ${regla('r-cred', 'Al crédito, gana cuando el cliente paga', E.credito)}
         ${regla('r-avisa', 'Avisar en la caja cuánto ganó', E.avisa)}</div>
         <div class="cr-prueba" id="prueba"></div></section></div>`;
-    pintarPrueba(true); if (ENROJO) faltanR().forEach(([id, t]) => senalar(id, t));
+    pintarPrueba(true); esperar($('[data-guardar]'), faltanR, E);
     if (enfocar && $(enfocar)) $(enfocar).focus();
   }
   // El ejemplo: qué le deja una venta a una persona con lo que está escrito
@@ -182,24 +181,27 @@
       const subir = (n) => xs.forEach(([q, v]) => { $(`#m-${q.id}`).value = v ? Math.round(v * (100 + n) / 50000) * 500 : ''; });
       mostrarDialogo(caja(`Metas de agosto${MIAS.length > 1 ? '' : `, ${SUCURSALES[MIAS[0]]}`}`, `<div class="chips" role="radiogroup" aria-label="Cambiar todas">${[[0, 'Igual que julio'], [5, '5 % más'], [10, '10 % más']].map(([n, t]) => `<label><input type="radio" name="m-t" value="${n}"${n === (cfg.sube || 0) ? ' checked' : ''}>${t}</label>`).join('')}</div>
         <ul class="cr-metas">${xs.map(([q, , v]) => `<li>${cara(q.n)}<span><b>${q.n}</b><small>En julio ${q.taller ? 'cobró' : 'vendió'} ${enteros(v)}</small><i class="cr-mini" id="b-${q.id}"></i></span><span class="cr-caj cr-caj--s"><i aria-hidden="true">S/</i><input type="text" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="Sin meta" id="m-${q.id}" data-campo="m-${q.id}" aria-label="Meta de ${q.n}" aria-describedby="falta-m-${q.id}"></span>${aviso(`m-${q.id}`)}</li>`).join('')}</ul>${actos('Guardar metas')}`, `dialog--ancho cr-dlg${xs.length < 4 ? ' cr-dlg--corta' : ''}`),
-        () => { METAS['2027-08'] = { ...METAS['2027-08'], ...Object.fromEntries(xs.map(([q]) => [q.id, lee(q) || 0])) }; HECHO = 'Metas de agosto guardadas.'; pintar(); $('[data-metas]').focus(); }, () => { marcas = true; return sinFaltas(mal()); });
+        () => { METAS['2027-08'] = { ...METAS['2027-08'], ...Object.fromEntries(xs.map(([q]) => [q.id, lee(q) || 0])) }; HECHO = 'Metas de agosto guardadas.'; pintar(); $('[data-metas]').focus(); }, () => sinFaltas(mal()));
+      esperar($('#dlg [data-ok]'), mal);
       subir(cfg.sube || 0); Object.entries(cfg.pon || {}).forEach(([k, v]) => { $(`#m-${k}`).value = v; }); barras();
-      $('#dlg .dialog').addEventListener('input', (e) => { if (e.target.name === 'm-t') subir(Number(e.target.value)); barras(); if (marcas) mal().forEach(([id, t]) => senalar(id, t)); }); $('[name="m-t"]:checked').focus(); },
+      $('#dlg .dialog').addEventListener('input', (e) => { if (e.target.name === 'm-t') subir(Number(e.target.value)); barras(); }); $('[name="m-t"]:checked').focus(); },
     otro: () => {
-      let t = 'cat', marcas = false; const ya = (k) => E.distintos.some((d) => d[0] === t && d[1] === k);
+      let t = 'cat'; const ya = (k) => E.distintos.some((d) => d[0] === t && d[1] === k);
       const opciones = () => (t === 'cat' ? CATEGORIAS.map((c) => [c.id, c.n]) : t === 'marca' ? MARCAS.map((m) => [m.n, m.n]) : PRODUCTOS.filter((p) => p.activo).map((p) => [p.id, p.n])).filter(([k]) => !ya(k));
       const lista2 = () => { $('#o-cual').innerHTML = `<option value="">Elige</option>${opciones().map(([k, n]) => `<option value="${esc(k)}">${esc(n)}</option>`).join('')}`; };
       const mal = () => [['o-cual', $('#o-cual').value ? '' : `Elige ${{ cat: 'la categoría', marca: 'la marca', prod: 'el producto' }[t]}.`], ['o-pct', numero($('#o-pct').value) === null || numero($('#o-pct').value) > 50 ? 'Escribe un número de 0 a 50. Con 0, no paga.' : '']];
       mostrarDialogo(caja('Agregar un porcentaje', `<div class="chips" role="radiogroup" aria-label="Para qué">${Object.entries(TIPO_D).map(([k, n]) => `<label><input type="radio" name="o-t" value="${k}"${k === t ? ' checked' : ''}>${n}</label>`).join('')}</div>
         <div class="cr-dos"><div class="campo"><label class="campo__label" for="o-cual">¿Cuál?</label><span class="sel"><select id="o-cual" data-campo="o-cual" aria-describedby="falta-o-cual"></select></span>${aviso('o-cual')}</div><div class="campo"><label class="campo__label" for="o-pct">Comisión</label>${cajita('o-pct', '', '%', 'Comisión')}${aviso('o-pct')}</div></div>${actos('Agregar')}`),
-      () => { E.distintos.push([t, $('#o-cual').value, String(numero($('#o-pct').value))]); pintarReglas('[data-guardar]'); }, () => { marcas = true; return sinFaltas(mal()); });
-      lista2(); $('#dlg .dialog').addEventListener('input', (e) => { if (e.target.name === 'o-t') { t = e.target.value; lista2(); } if (marcas) mal().forEach(([id, x]) => senalar(id, x)); }); $('#o-cual').focus(); },
+      () => { E.distintos.push([t, $('#o-cual').value, String(numero($('#o-pct').value))]); pintarReglas('[data-guardar]'); }, () => sinFaltas(mal()));
+      esperar($('#dlg [data-ok]'), mal);
+      lista2(); $('#dlg .dialog').addEventListener('input', (e) => { if (e.target.name === 'o-t') { t = e.target.value; lista2(); } }); $('#o-cual').focus(); },
     guardar: () => {
-      const n = escrita(), xs = cambios(vigente(), n); let c = `Desde el ${fechaLarga(AGO)}`, marcas = false;
+      const n = escrita(), xs = cambios(vigente(), n); let c = `Desde el ${fechaLarga(AGO)}`;
       const pinta = () => { $('#g-f').innerHTML = c === OTRO ? fecha('g-dia', 'Fecha', '') : ''; }, mal = () => c !== OTRO ? [] : [['g-dia', !$('#g-dia').value ? 'Elige la fecha.' : $('#g-dia').value <= EL_DIA ? 'Ya hay ventas de ese día. Elige desde mañana.' : '']];
       mostrarDialogo(caja('Guardar reglas', `<ul class="cr-camb">${xs.map((x) => `<li>${linea(ICONOS.listo)}${esc(x)}</li>`).join('')}</ul>${grupo('g-cuando', '¿Desde cuándo?', [c, OTRO], c)}<div id="g-f"></div><p>Lo vendido antes se queda como está.</p>${actos('Guardar reglas')}`),
-        () => { const f = c === OTRO ? $('#g-dia').value : AGO, hab = viene(); if (hab) REGLAS.pop(); REGLAS.push({ ...n, desde: f }); HECHO = `Guardado. Las reglas nuevas empiezan el ${fechaLarga(f)}.`; abrirReglas(); pintar(); $('[data-guardar]').focus(); }, () => { marcas = true; return sinFaltas(mal()); });
-      $('#dlg .dialog').addEventListener('input', (e) => { if (e.target.name === 'g-cuando') { c = e.target.value; pinta(); if (c === OTRO) $('#g-dia').focus(); } else if (marcas) mal().forEach(([id, t]) => senalar(id, t)); }); $('[name="g-cuando"]:checked').focus(); },
+        () => { const f = c === OTRO ? $('#g-dia').value : AGO, hab = viene(); if (hab) REGLAS.pop(); REGLAS.push({ ...n, desde: f }); HECHO = `Guardado. Las reglas nuevas empiezan el ${fechaLarga(f)}.`; abrirReglas(); pintar(); $('[data-guardar]').focus(); }, () => sinFaltas(mal()));
+      esperar($('#dlg [data-ok]'), mal);
+      $('#dlg .dialog').addEventListener('input', (e) => { if (e.target.name === 'g-cuando') { c = e.target.value; pinta(); if (c === OTRO) $('#g-dia').focus(); } }); $('[name="g-cuando"]:checked').focus(); },
     antes: () => {
       const xs = [...REGLAS].reverse();
       mostrarDialogo(caja('Reglas anteriores', `<ul class="cr-antes">${xs.map((r, i) => { const a = xs[i + 1]; return `<li><b>${r.desde > EL_DIA ? 'Empiezan' : i && xs[i - 1].desde <= EL_DIA ? 'Desde' : 'Las de ahora, desde'} el ${fechaLarga(r.desde)}</b><small>${r.quien}</small><p>${a ? cambios(a, r).map(esc).join('<br>') : cambios({ base: 'venta', distintos: [], descuento: null, tramos: [], tope: null, credito: false, garantia: null, avisa: true }, r).map(esc).join('<br>')}</p></li>`; }).join('')}</ul><div class="dialog__acts"><button class="btn btn--sec" type="button" data-cerrar>Cerrar</button></div>`)); $('#dlg [data-cerrar]').focus(); },
@@ -207,7 +209,7 @@
   let abrio = '';
   const abrirDlg = (k, de = k) => { abrio = `[data-${de}]`; VENTANAS[k](); };
   const cerrarDlg = () => { $('#dlg').hidden = true; const b = $(abrio); if (b) b.focus(); };
-  function guardarReglas() { ENROJO = true; if (!sinFaltas(faltanR())) { pintarPrueba(); return; } if (hayCambios()) abrirDlg('guardar'); else { HECHO = 'No cambiaste nada. Siguen las reglas de ahora.'; pintarReglas('[data-guardar]'); HECHO = ''; } }
+  function guardarReglas() { if (!sinFaltas(faltanR())) { pintarPrueba(); return; } if (hayCambios()) abrirDlg('guardar'); else { HECHO = 'No cambiaste nada. Siguen las reglas de ahora.'; pintarReglas('[data-guardar]'); HECHO = ''; } }
 
   // ---------- Eventos ----------
   const pintar = (enfocar) => { if (E) pintarReglas(enfocar); else pintarLista(); if (enfocar && $(enfocar)) $(enfocar).focus(); };
@@ -242,7 +244,7 @@
     if (t.id === 'p-q') E.prueba.q = v; else if (t.id === 'p-x') E.prueba.x = Number(v); else if (t.id === 'p-d') E.prueba.desc = Number(v);
     else if ((m = t.id.match(/^d(\d+)$/))) { E.distintos[m[1]][2] = v; const x = t.closest('li').querySelector('small'); x.textContent = `${TIPO_D[E.distintos[m[1]][0]]}${numero(v) === 0 ? ', no paga comisión' : ''}`; } else if ((m = t.id.match(/^t([ab])(\d)$/))) E.tramos[m[2]][m[1] === 'a' ? 0 : 1] = v;
     else if (['desde', 'parte', 'tope', 'gar'].includes(t.id)) E[t.id] = v;
-    pintarPrueba(); if (ENROJO) faltanR().forEach(([id, x]) => senalar(id, x));
+    pintarPrueba();
   });
 
   if (cfg.reglas) { abrirReglas(); const c = cfg.cambia || {}; if ('pct' in c) E.distintos[0][2] = c.pct; if ('tope' in c) { E.hayTope = true; E.tope = c.tope; } if (c.base) E.base = c.base; }

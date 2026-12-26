@@ -58,7 +58,7 @@
   };
   const cfg = abrirVista(VISTAS, 'buscar'), pantalla = $('.screen');
   const nombre = (n) => n.split(' ')[0], nbsp = (t) => t.replace(/ /g, '\u00a0'), S = (c) => nbsp(soles(c));
-  const E = { paso: '', q: '', venta: -1, sel: {}, est: {}, por: '', da: '', pide: -1, mal: false, en: {}, lleva: null, pideNuevo: '', paga: '', quien: '', anula: false, dlg: '', pin: '', fallos: 0, marcas: false, tarea: 0 };
+  const E = { paso: '', q: '', venta: -1, sel: {}, est: {}, por: '', da: '', pide: -1, mal: false, en: {}, lleva: null, pideNuevo: '', paga: '', quien: '', anula: false, dlg: '', pin: '', fallos: 0, llena: {}, tarea: 0 };
   Object.assign(E, cfg, { sel: { ...cfg.sel }, est: { ...cfg.est }, en: { ...cfg.en }, lleva: cfg.lleva ? prod(cfg.lleva) : null });
   const V = () => VENTAS[E.venta];
   if (!E.paso) E.paso = E.venta >= 0 ? 'venta' : 'buscar';
@@ -166,7 +166,8 @@
   function pintar(enfocar) {
     pantalla.innerHTML = `${cabecera()}<div class="cuerpo"${E.dlg ? ' inert' : ''}><main class="esc2">${PANTALLAS[E.paso]()}</main></div>${E.dlg ? DIALOGOS[E.dlg]() : ''}`;
     // Que no alcance el efectivo se dice al momento; lo demás, al tocar el botón
-    faltan().filter(([id]) => E.marcas || id === 'efectivo').forEach(([id, t]) => senalar(id, t));
+    marcarFaltas(faltan().filter(([id]) => id === 'efectivo'));
+    esperar($$('[data-acc="seguir"], [data-acc="cambiar"], [data-acc="anulada"]', pantalla).pop(), faltan, E.llena);   // los que piden algo
     const x = enfocar === true ? $(E.dlg ? '.dialog h2' : 'h1, h2', pantalla) : enfocar && $(enfocar);
     if (x) { if (enfocar === true) x.tabIndex = -1; x.focus({ focusVisible: false }); }
   }
@@ -179,13 +180,12 @@
     return [...elegidas().map(([, i]) => [`est${i}`, E.est[i] ? '' : 'Elige cómo llegó.']), ['por', E.por ? '' : 'Elige un motivo.'], ['da', E.da ? '' : 'Elige qué le das.'], ...(E.da === 'dinero' ? [pocoEfectivo()] : [])];
   }
   const completo = () => {
-    E.marcas = true;
     const xs = faltan(), mal = xs.find(([, t]) => t);
-    xs.forEach(([id, t]) => senalar(id, t));
+    dejarTodo(xs); marcarFaltas(xs);
     if (mal) { const c = $(`[data-campo="${mal[0]}"]`); ($('input, button', c) || c).focus(); }
     return !mal;
   };
-  const irA = (paso, mas = {}) => { Object.assign(E, { paso, dlg: '', marcas: false, pin: '', fallos: 0, mal: false }, mas); pintar(true); };
+  const irA = (paso, mas = {}) => { Object.assign(E, { paso, dlg: '', llena: {}, pin: '', fallos: 0, mal: false }, mas); pintar(true); };
   const abre = (dlg, mas) => irA(E.paso, { dlg, ...mas });
   const limpiar = { sel: {}, est: {}, por: '', da: '', pide: -1, en: {}, lleva: null, pideNuevo: '', paga: '', anula: false, tarea: 0 };
   const verVenta = (i) => irA('venta', { ...limpiar, venta: i, quien: VENDEN[0].n });

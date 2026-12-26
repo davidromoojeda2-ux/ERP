@@ -169,23 +169,24 @@
   // ---------- Elegir fechas ----------
   const campoFecha = (id, texto, v) => `<label class="campo"><span class="campo__label">${texto}</span><input type="date" id="${id}" data-campo="${id}" min="2022-06-10" max="${AHORA}" value="${v}" aria-describedby="falta-${id}">${aviso(id)}</label>`;
   function fechas() {
-    const [de, a] = rango(); let on = false;
+    const [de, a] = rango();
     const mal = () => { const x = $('#desde').value, y = $('#hasta').value; return [['desde', !x ? 'Elige desde qué día.' : x > AHORA ? 'Ese día todavía no llega.' : ''], ['hasta', !y ? 'Elige hasta qué día.' : y > AHORA ? 'Ese día todavía no llega.' : x && y < x ? 'Es antes del primer día.' : '']]; };
-    mostrarDialogo(caja('Elegir fechas', `<div class="au-dos">${campoFecha('desde', 'Desde', D === 'todo' && !RANGO ? '' : de)}${campoFecha('hasta', 'Hasta', a)}</div>${actos('Ver esos días')}`), () => { const x = [$('#desde').value, $('#hasta').value]; cambia(() => { RANGO = x; }, '[data-menu="dia"]'); }, () => { on = true; return sinFaltas(mal()); });
-    $('#dlg .dialog').addEventListener('input', () => { if (on) mal().forEach(([id, t]) => senalar(id, t)); });
+    mostrarDialogo(caja('Elegir fechas', `<div class="au-dos">${campoFecha('desde', 'Desde', D === 'todo' && !RANGO ? '' : de)}${campoFecha('hasta', 'Hasta', a)}</div>${actos('Ver esos días')}`), () => { const x = [$('#desde').value, $('#hasta').value]; cambia(() => { RANGO = x; }, '[data-menu="dia"]'); }, () => sinFaltas(mal()));
+    esperar($('#dlg [data-ok]'), mal);
     $('#dlg [data-cerrar]').addEventListener('click', () => pintar('[data-menu="dia"]')); $('#desde').focus();
   }
 
   // ---------- Descargar lo que se está viendo ----------
   const FORMATOS = { Excel: ['<rect x="7" y="9" width="34" height="30" rx="4"/><path d="M7 19H41M7 29H41M19 9V39"/>', 'Para ordenar y sumar', 'xlsx'], PDF: ['<path d="M11 5H29L38 14V43H11ZM29 5V14H38"/><path d="M18 24H31M18 33H31"/>', 'Para imprimir o enviar', 'pdf'] };
   function descargar() {
-    const n = cuales().length, dias = MENUS.dia[2](), con = [COSA ? `Historia de ${COSA}` : '', ...['quien', 'hizo', 'tie', 'eq'].map((k) => F[k] !== null ? MENUS[k][2]() : ''), !F.tie && !COSA ? 'todas las tiendas' : '', NO ? 'no se permitió' : '', Q ? `«${Q}»` : ''].filter(Boolean);
+    const n = cuales().length, mal = () => [['bajar', n ? '' : 'No hay registros. Elige otros días o quita un filtro.']], dias = MENUS.dia[2](), con = [COSA ? `Historia de ${COSA}` : '', ...['quien', 'hizo', 'tie', 'eq'].map((k) => F[k] !== null ? MENUS[k][2]() : ''), !F.tie && !COSA ? 'todas las tiendas' : '', NO ? 'no se permitió' : '', Q ? `«${Q}»` : ''].filter(Boolean);
     const antes = REG.filter((r) => r.que === 'Descargó la auditoría').sort((x, y) => `${y.f}${y.h}`.localeCompare(`${x.f}${x.h}`)).slice(0, 3);
     mostrarDialogo(caja('Descargar', `<div class="au-lleva"><b>${n}</b><p>${n === 1 ? 'registro' : 'registros'}<small>${esc([dias, ...con].join(', '))}</small></p></div>${aviso('bajar')}
       <fieldset class="au-formatos" data-campo="bajar" aria-describedby="falta-bajar"><legend class="sr">Archivo</legend>${Object.entries(FORMATOS).map(([k, [i, t]], j) => `<label><input type="radio" name="formato" value="${k}"${j ? '' : ' checked'}>${linea(i)}<span>${k}<small>${t}</small></span></label>`).join('')}</fieldset>
       <h3>Últimas descargas</h3><ul class="au-antes">${antes.map((r) => `<li>${cara(r.u)}<span>${persona(r.u)}<small>${esc(r.de)}</small></span><time>${corta(r.f)}, ${r.h}</time></li>`).join('')}</ul>${actos('Descargar')}`, 'au-baja'), () => { const k = $('[name="formato"]:checked').value;
       REG.push({ id: REG.length, f: AHORA, h: '16:40', u: YO.u, a: 'usuarios', t: '', que: 'Descargó la auditoría', de: `${[dias, ...con].join(', ')}, ${k}, ${plural(n, 'registro', 'registros')}`, eq: OFI });
-      HECHO = `Se descargó auditoria-10-06-2027.${FORMATOS[k][2]} con ${plural(n, 'registro', 'registros')}. Quedó anotado a tu nombre.`; PAG = -1; pintar('[data-baja]'); }, () => sinFaltas([['bajar', n ? '' : 'No hay registros. Elige otros días o quita un filtro.']]));
+      HECHO = `Se descargó auditoria-10-06-2027.${FORMATOS[k][2]} con ${plural(n, 'registro', 'registros')}. Quedó anotado a tu nombre.`; PAG = -1; pintar('[data-baja]'); }, () => sinFaltas(mal()));
+    esperar($('#dlg [data-ok]'), mal);
     $('#dlg [data-cerrar]').addEventListener('click', () => $('[data-baja]').focus()); $('[name="formato"]').focus();
   }
 
