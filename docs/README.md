@@ -48,7 +48,7 @@ También se pueden previsualizar con la extensión *PlantUML* de VS Code o Intel
 ## Prototipos en Figma
 
 ### v2 (vigente)
-Concepto «etiqueta técnica»: máscara verde de circuito, amarillo solo para lo urgente, letra Barlow, formas redondeadas y una regla de garantía de 12 meses que se vacía como una batería. Detalle en [04-direccion-visual-v2.md](04-direccion-visual-v2.md).
+Concepto «etiqueta técnica»: menú y monto principal en amarillo, encabezado en grafito, y rojo, ámbar y verde solo para lo que pide algo; letra Barlow, formas redondeadas y una regla de garantía de 12 meses que se vacía como una batería. Detalle en [04-direccion-visual-v2.md](04-direccion-visual-v2.md).
 
 - Página **v2, Diseño y prototipos**: colección de variables `TechStore v2` y componentes `Botón`, `Estado`, `Riel/Ítem`, `Campo de escaneo`.
 - Pantallas (capturadas desde HTML como capas editables). Desde el 2026-12-15 todas usan formas suaves, aprobadas ese día ([lista](04-direccion-visual-v2.md#formas-suaves-24-aprobadas-el-2026-12-08)) y su captura de Figma aún muestra la anterior:

@@ -69,7 +69,9 @@ Pedido del negocio: las pantallas se veían monótonas y todo pesaba lo mismo. C
 - **Nunca** letras amarillas ni ámbar sobre blanco: no se leen.
 - **Menú del ERP web:** conserva su forma ovalada, separado del borde; amarillo, con el módulo abierto en Grafito profundo. En la app, el módulo abierto es una píldora amarilla.
 - **Encabezado:** grafito, con la misma curva que el menú. Lo que se escribe o se elige va en blanco; lo secundario, en Grafito profundo; la acción principal, en amarillo. Si la ficha de la derecha ya pide una decisión, el botón del encabezado pasa a Grafito profundo. En la app, la hora, el título y el buscador forman un solo bloque grafito.
-- **Sin internet:** cinta amarilla con rayas grafito, pegada al encabezado.
+- **Caja:** encabezado grafito; en la boleta, lo hecho lleva su marca verde, el paso de ahora va en amarillo suave y el total en amarillo. El botón que cobra, recibe el pago o confirma la venta va en verde.
+- **Asistencia y calendarios:** ámbar para lo que falta resolver y rojo para la falta. El día o la hora de ahora va en Tinta, porque no es un estado.
+- **Sin internet:** cinta amarilla con rayas grafito, pegada al encabezado. En la caja, el encabezado entero pasa a ser la cinta.
 - **Dibujo de una fila:** línea grafito sobre un cuadro gris claro, igual en todas las listas del ERP web, la app y la caja. Solo la fila elegida lleva el cuadro amarillo. Si la fila ya es gris, el cuadro va en blanco. Así el color de la lista queda para los estados.
 - El color de la categoría va solo en las piezas grandes. Los del canal y del medio de pago no cambian: identifican, no avisan.
 
