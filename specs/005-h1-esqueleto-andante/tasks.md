@@ -162,19 +162,19 @@ Sus pruebas cierran E18, E19 y E20 de US3: ADR-004 las exige desde la primera ca
 
 Necesita aprobadas las vistas de ingreso de `prototipos-v2/app/app-acceso.html`.
 
-- [ ] T055 [P] [US2] Pruebas `H1_E7_…`, `H1_E8_…`, `H1_E9_…` y `H1_E12_…`, más servicio de ingreso caído y cuenta sin acceso, en `mobile/feature/session/src/test/` y `mobile/feature/session/src/androidTest/`
-- [ ] T056 [US2] Modelos `MyProfile` y `SessionState` y puertos `SessionRepository` y `ProfileRepository` en `mobile/core/domain/src/main/kotlin/com/techstore/core/domain/session/`
-- [ ] T057 [US2] Ingreso con AppAuth en el navegador del sistema (PKCE y `prompt=login`) y renovación del token de una en una en `mobile/core/network/src/main/kotlin/com/techstore/core/network/auth/`
-- [ ] T058 [US2] Tokens cifrados con Android Keystore en `mobile/core/security/src/main/kotlin/com/techstore/core/security/TokenStore.kt` y repositorios en `mobile/core/data/src/main/kotlin/com/techstore/core/data/session/`
-- [ ] T059 [US2] Pantallas de ingreso e Inicio (nombre, sucursales, sin sucursal, sin acceso, carga y error) en `mobile/feature/session/src/main/kotlin/com/techstore/feature/session/`
-- [ ] T060 [US2] Guía para usar la app contra el servidor local con `adb reverse` en `mobile/README.md`
+- [X] T055 [P] [US2] Pruebas `H1_E7_…`, `H1_E8_…`, `H1_E9_…` y `H1_E12_…`, más servicio de ingreso caído y cuenta sin acceso, en `mobile/feature/session/src/test/` (las pantallas corren con Robolectric, sin emulador; en un equipo Android corre la clave de cifrado, en `mobile/core/security/src/androidTest/`)
+- [X] T056 [US2] Modelos `MyProfile` y `SessionState` y puertos `SessionRepository` y `ProfileRepository` en `mobile/core/domain/src/main/kotlin/com/techstore/core/domain/session/`
+- [X] T057 [US2] Ingreso con AppAuth en el navegador del sistema (PKCE y `prompt=login`) y renovación del token de una en una en `mobile/core/network/src/main/kotlin/com/techstore/core/network/auth/`
+- [X] T058 [US2] Tokens cifrados con Android Keystore en `mobile/core/security/src/main/kotlin/com/techstore/core/security/TokenStore.kt` y repositorios en `mobile/core/data/src/main/kotlin/com/techstore/core/data/session/`
+- [X] T059 [US2] Pantallas de ingreso e Inicio (nombre, sucursales, sin sucursal, sin acceso, carga y error) en `mobile/feature/session/src/main/kotlin/com/techstore/feature/session/`
+- [X] T060 [US2] Guía para usar la app contra el servidor local con `adb reverse` en `mobile/README.md`
 
 ### H1-15 Datos sin conexión (app, `android-implementer`)
 
-- [ ] T061 [P] [US2] Pruebas `H1_E10_…` (datos, hora de Lima aunque el equipo use otra zona y aviso), `H1_E11_…` (se actualiza solo) y servidor caído con datos guardados en `mobile/core/data/src/test/` y `mobile/feature/session/src/androidTest/`
-- [ ] T062 [P] [US2] Prueba de que el archivo de la base no se puede leer sin su clave en `mobile/core/database/src/androidTest/`
-- [ ] T063 [US2] Base cifrada con `data-model.md` `ProfileEntity.sub`, `ProfileEntity.userId`, `ProfileEntity.displayName`, `ProfileEntity.updatedAt`, `BranchEntity.id` y `BranchEntity.name` en `mobile/core/database/src/main/kotlin/com/techstore/core/database/`, y su clave en `mobile/core/security/src/main/kotlin/com/techstore/core/security/DatabaseKeyStore.kt`
-- [ ] T064 [US2] Inicio lee siempre de Room y se actualiza al volver la conexión, en `mobile/core/data/src/main/kotlin/com/techstore/core/data/profile/`
+- [X] T061 [P] [US2] Pruebas `H1_E10_…` (datos, hora de Lima aunque el equipo use otra zona y aviso), `H1_E11_…` (se actualiza solo) y servidor caído con datos guardados en `mobile/core/data/src/test/` y `mobile/feature/session/src/test/` (las pantallas corren con Robolectric, sin emulador)
+- [X] T062 [P] [US2] Prueba de que el archivo de la base no se puede leer sin su clave en `mobile/core/database/src/androidTest/`
+- [X] T063 [US2] Base cifrada con `data-model.md` `ProfileEntity.sub`, `ProfileEntity.userId`, `ProfileEntity.displayName`, `ProfileEntity.updatedAt`, `BranchEntity.id` y `BranchEntity.name` en `mobile/core/database/src/main/kotlin/com/techstore/core/database/`, y su clave en `mobile/core/security/src/main/kotlin/com/techstore/core/security/DatabaseKeyStore.kt`
+- [X] T064 [US2] Inicio lee siempre de Room y se actualiza al volver la conexión, en `mobile/core/data/src/main/kotlin/com/techstore/core/data/profile/`
 
 **Checkpoint**: la app muestra lo mismo que la web, con y sin conexión.
 
@@ -196,11 +196,11 @@ Necesita aprobadas las vistas `sesion-vencida`, `cuenta-sin-acceso` e `ingreso-c
 
 ### H1-16 Cierre de sesión en la app (app, `android-implementer`)
 
-- [ ] T068 [P] [US3] Pruebas `H1_E17_…` de la regla de 12 h (research R10): con y sin conexión, reloj atrasado, ajuste menor de 5 min, reloj adelantado y equipo reiniciado, con el límite aceptado en la spec, en `mobile/core/domain/src/test/kotlin/com/techstore/core/domain/session/SessionLimitTest.kt`
-- [ ] T069 [P] [US3] Pruebas `H1_E14_…` y `H1_E15_…` (no queda base, token ni clave), cambio de persona y borrado con `NO_ACCESS` en `mobile/core/data/src/androidTest/`
-- [ ] T070 [US3] Regla `SessionLimit` en `mobile/core/domain/src/main/kotlin/com/techstore/core/domain/session/SessionLimit.kt` y marcas de la sesión cifradas en `mobile/core/security/src/main/kotlin/com/techstore/core/security/SessionClockStore.kt`; se revisa al abrir, al volver a la app y mientras está en pantalla
-- [ ] T071 [US3] Borrado y ocultamiento según la tabla de `data-model.md` (App) en `mobile/core/data/src/main/kotlin/com/techstore/core/data/session/`; cierre en Keycloak con `id_token_hint` si hay conexión
-- [ ] T072 [US3] Botón de cerrar sesión y aviso de sesión vencida en `mobile/feature/session/src/main/kotlin/com/techstore/feature/session/`
+- [X] T068 [P] [US3] Pruebas `H1_E17_…` de la regla de 12 h (research R10): con y sin conexión, reloj atrasado, ajuste menor de 5 min, reloj adelantado y equipo reiniciado, con el límite aceptado en la spec, en `mobile/core/domain/src/test/kotlin/com/techstore/core/domain/session/SessionLimitTest.kt`
+- [X] T069 [P] [US3] Pruebas `H1_E14_…` y `H1_E15_…` (no queda base, token ni clave), cambio de persona y borrado con `NO_ACCESS` en `mobile/core/data/src/androidTest/`
+- [X] T070 [US3] Regla `SessionLimit` en `mobile/core/domain/src/main/kotlin/com/techstore/core/domain/session/SessionLimit.kt` y marcas de la sesión cifradas en `mobile/core/security/src/main/kotlin/com/techstore/core/security/SessionClockStore.kt`; se revisa al abrir, al volver a la app y mientras está en pantalla
+- [X] T071 [US3] Borrado y ocultamiento según la tabla de `data-model.md` (App) en `mobile/core/data/src/main/kotlin/com/techstore/core/data/session/`; cierre en Keycloak con `id_token_hint` si hay conexión
+- [X] T072 [US3] Botón de cerrar sesión y aviso de sesión vencida en `mobile/feature/session/src/main/kotlin/com/techstore/feature/session/`
 
 **Checkpoint**: los 20 escenarios de US1 a US3 pasan en local, salvo E5, que se demuestra en staging.
 
@@ -224,14 +224,16 @@ H1-18 no espera a US1: empieza al cerrar H1-04.
 Necesita GitHub Pro o Team y la cuenta aparte para los PR de agentes.
 
 - [ ] T075 [US4] Prueba `H1-E22` que abre tres PR de prueba (prueba rota, límite violado y secreto falso), comprueba que GitHub no deja integrarlos, los cierra y borra sus ramas, en `tests/e2e/test_h1_publicacion.py`; la lanza una persona, porque escribe en GitHub
-- [ ] T076 [P] [US4] Verificación de la web (lint con las puertas de RNF-24, pruebas, build, cliente generado sin diferencias, dependencias y secretos) en `web/.github/workflows/verificar.yml`
-- [ ] T077 [P] [US4] Verificación de la app (`testDebugUnitTest`, ktlint, detekt, Android Lint, duplicación, cobertura, pruebas `androidTest` en un emulador con Android 10, límites de módulos, dependencias y secretos) en `mobile/.github/workflows/verificar.yml`
+- [X] T076 [P] [US4] Verificación de la web (lint con las puertas de RNF-24, pruebas, build, cliente generado sin diferencias, dependencias y secretos) en `web/.github/workflows/verificar.yml`
+- [X] T077 [P] [US4] Verificación de la app (`testDebugUnitTest`, ktlint, detekt, Android Lint, duplicación, cobertura, pruebas `androidTest` en un emulador con Android 10, límites de módulos, dependencias y secretos) en `mobile/.github/workflows/verificar.yml`
 - [ ] T078 [US4] Proteger `main` en los tres repositorios (resultado `verificar`, rama al día con `main` y una aprobación, del dueño si cambia `.github/`, sin excepciones) con la confirmación de una persona, y documentarlo en `infra/README.md`
 - [ ] T079 [US4] Ejecutar la prueba `H1-E22` de `tests/e2e/test_h1_publicacion.py` y dejar los enlaces de los PR en `specs/005-h1-esqueleto-andante/quickstart.md`
 
 ### H1-20 Servicios de staging (base, `devops-agent`)
 
 Necesita el VPS asegurado y el dominio.
+
+Archivos listos y probados en local (22/12/2026, [guía](../../infra/dokploy/README.md)). Las tareas se marcan al instalarlos en el VPS. El WAF de T082 espera una decisión: el plugin de ADR-018 tumba Traefik.
 
 - [ ] T080 [US4] Medir la memoria del VPS con sus servicios actuales y estimar la de staging en `infra/README.md`; si no alcanza, detenerse y avisar para ampliarlo (research R14)
 - [ ] T081 [US4] PostgreSQL, MongoDB y Keycloak de staging, sin puertos públicos salvo Keycloak por Traefik, secretos en Dokploy y cuentas ficticias creadas con `infra/keycloak/crear-cuentas.ps1`, la página de ingreso de `infra/keycloak/themes/techstore` dentro de la imagen de Keycloak y comprobada en staging, porque si falta Keycloak muestra la suya sin avisar, límite por IP en `/oauth2/**` y `/login/oauth2/**`, registro de Traefik sin los parámetros de la dirección, en `infra/dokploy/servicios.yml`

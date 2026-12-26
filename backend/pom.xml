@@ -28,6 +28,9 @@
         <mongodb-spring-session.version>4.0.0</mongodb-spring-session.version>
         <shedlock.version>7.12.0</shedlock.version>
         <archunit.version>1.5.1</archunit.version>
+        <!-- Sobre la 11.0.27 de Spring Boot 4.2.0 por CVE-2026-118028 (crítica, corregida en 11.0.29).
+             Quitar cuando Spring Boot traiga una versión igual o más nueva. -->
+        <tomcat.version>11.0.30</tomcat.version>
 
         <openapi-generator.version>7.28.0</openapi-generator.version>
         <spotless.version>2.44.5</spotless.version>
@@ -448,6 +451,8 @@
                         </goals>
                         <configuration>
                             <mainClass>net.sourceforge.pmd.cli.PmdCli</mainClass>
+                            <!-- PmdCli termina con System.exit: sin esto corta Maven y cpd-verification no corre. -->
+                            <blockSystemExit>true</blockSystemExit>
                             <includeProjectDependencies>false</includeProjectDependencies>
                             <includePluginDependencies>true</includePluginDependencies>
                             <arguments>

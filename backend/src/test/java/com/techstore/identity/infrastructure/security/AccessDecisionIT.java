@@ -3,12 +3,14 @@ package com.techstore.identity.infrastructure.security;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.techstore.ContainersTestConfig;
+import com.techstore.audit.AuditData;
 import com.techstore.channels.mobileapi.TestTokens;
 import com.techstore.channels.security.HttpProbe;
 import com.techstore.channels.webbff.KeycloakTestConfig;
 import com.techstore.channels.webbff.TestWebSessions;
 import com.techstore.identity.H1Data;
 import com.techstore.identity.api.CurrentAuthorization;
+import com.techstore.identity.api.PackageCode;
 import com.techstore.identity.application.CatalogData;
 import com.techstore.identity.application.port.out.ProfileAssignments;
 import com.techstore.identity.domain.Branch;
@@ -84,6 +86,9 @@ class AccessDecisionIT {
 
         @PreAuthorize("hasPermission(null, 'finance:view')")
         void finance();
+
+        @PreAuthorize("hasPermission(null, 'purchase:approve')")
+        void approvePurchase();
     }
 
     @TestConfiguration
@@ -119,6 +124,11 @@ class AccessDecisionIT {
                 public void finance() {
                     changes.incrementAndGet();
                 }
+
+                @Override
+                public void approvePurchase() {
+                    changes.incrementAndGet();
+                }
             };
         }
 
@@ -149,6 +159,11 @@ class AccessDecisionIT {
         @PostMapping({"/api/ejemplo/finanzas", "/mobile/ejemplo/finanzas"})
         void finance() {
             useCases.finance();
+        }
+
+        @PostMapping({"/api/ejemplo/compras", "/mobile/ejemplo/compras"})
+        void approvePurchase() {
+            useCases.approvePurchase();
         }
     }
 
@@ -313,9 +328,44 @@ class AccessDecisionIT {
         assertThat(changes).hasValue(0);
     }
 
+    @ParameterizedTest
+    @EnumSource
+    void RFLIC01_E2_E3_withoutThePackageNobodyUsesItAndTheAttemptIsRecorded(Channel channel) throws Exception {
+        assign("eparedes", "comprador", MIRAFLORES);
+        CatalogData.contract(dataSource, event -> {}, PackageCode.BASIC);
+        AuditData.clear(dataSource);
+
+        for (UUID person : List.of(JORGE, ELENA)) {
+            HttpResponse<String> response = post(channel, "/ejemplo/compras", login(channel, person));
+            assertForbidden(response);
+            assertThat(response.body()).doesNotContainIgnoringCase("purchas").doesNotContain("Compras");
+        }
+
+        assertThat(changes).hasValue(0);
+        assertThat(db.sql("select action || ' ' || outcome from audit.audit_entry order by seq")
+                        .query(String.class)
+                        .list())
+                .containsExactly("purchase:approve DENIED", "purchase:approve DENIED");
+        AuditData.clear(dataSource);
+    }
+
+    @ParameterizedTest
+    @EnumSource
+    void RFLIC01_E4_E5_thePackageDoesNotGivePermissionsButLetsThemWork(Channel channel) throws Exception {
+        CatalogData.contract(dataSource, event -> {}, PackageCode.BASIC, PackageCode.PURCHASING);
+
+        assertForbidden(post(channel, "/ejemplo/compras", login(channel, ROCIO)));
+        assertThat(changes).hasValue(0);
+
+        assertThat(post(channel, "/ejemplo/compras", login(channel, JORGE)).statusCode())
+                .isEqualTo(200);
+        assertThat(changes).hasValue(1);
+    }
+
     /** La vista la usan las listas de personas: si dijera otra cosa, mostraría accesos que el servidor no da. */
     @Test
     void theViewSaysTheSameAsTheServer(@Autowired ProfileAssignments stored) {
+        CatalogData.contract(dataSource, event -> {}, PackageCode.BASIC, PackageCode.FINANCE_PAYROLL);
         db.sql("update identity.permission set retired_at = now() where code = 'stock:view'")
                 .update();
         db.sql("update identity.profile set status = 'INACTIVO' where name_key = 'contador'")

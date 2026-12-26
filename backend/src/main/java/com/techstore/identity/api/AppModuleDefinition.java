@@ -2,12 +2,14 @@ package com.techstore.identity.api;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 /**
  * Lo que un módulo agrega a la pantalla de perfiles y al menú. Cada módulo publica los suyos como beans y
  * {@code identity} los guarda al arrancar (research R4).
  *
+ * @param packageCode con cuál se contrata (ADR-028)
  * @param menuGroup título que lo agrupa en el menú, o {@code null}
  * @param permissions en el orden en que se muestran
  * @param limits los que se fijan en este módulo
@@ -15,6 +17,7 @@ import java.util.Set;
 public record AppModuleDefinition(
         String code,
         String name,
+        PackageCode packageCode,
         String menuGroup,
         int menuOrder,
         List<PermissionDefinition> permissions,
@@ -22,6 +25,7 @@ public record AppModuleDefinition(
         List<IncompatiblePair> incompatiblePairs) {
 
     public AppModuleDefinition {
+        Objects.requireNonNull(packageCode, "todo módulo pertenece a un paquete");
         permissions = List.copyOf(permissions);
         limits = Set.copyOf(limits);
         incompatiblePairs = List.copyOf(incompatiblePairs);

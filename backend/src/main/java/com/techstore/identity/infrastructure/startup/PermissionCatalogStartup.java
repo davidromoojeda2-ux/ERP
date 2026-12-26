@@ -7,7 +7,10 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/** Publica los módulos de identity y pone al día el catálogo al arrancar. Si falla, el servidor no arranca. */
+/**
+ * Publica los módulos de identity y pone al día el catálogo al arrancar. Si falla, el servidor no arranca. Las órdenes
+ * de consola no lo tocan: usarían sus propios paquetes y cambiarían los del servidor en marcha.
+ */
 @Configuration(proxyBeanMethods = false)
 class PermissionCatalogStartup {
 
@@ -23,6 +26,10 @@ class PermissionCatalogStartup {
 
     @Bean
     ApplicationRunner syncPermissionCatalogAtStartup(SyncPermissionCatalogUseCase sync) {
-        return arguments -> sync.execute();
+        return arguments -> {
+            if (!arguments.containsOption(AdminAccountCommand.OPTION)) {
+                sync.execute();
+            }
+        };
     }
 }

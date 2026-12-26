@@ -26,6 +26,7 @@
   "failureFactor": 5,
   "waitIncrementSeconds": 900,
   "maxFailureWaitSeconds": 900,
+  "eventsListeners": [],
   "eventsEnabled": true,
   "eventsExpiration": 86400,
   "enabledEventTypes": ["USER_DISABLED_BY_TEMPORARY_LOCKOUT"],
@@ -368,7 +369,7 @@
         "providerId": "declarative-user-profile",
         "config": {
           "kc.user.profile.config": [
-            "{\"attributes\":[{\"name\":\"username\",\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\"]}},{\"name\":\"email\",\"validations\":{\"email\":{}},\"permissions\":{\"view\":[\"admin\"],\"edit\":[\"admin\"]}}]}"
+            "{\"attributes\":[{\"name\":\"username\",\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\"]}},{\"name\":\"email\",\"validations\":{\"email\":{}},\"permissions\":{\"view\":[\"admin\"],\"edit\":[\"admin\"]}},{\"name\":\"erp_key\",\"permissions\":{\"view\":[\"admin\"],\"edit\":[\"admin\"]}}]}"
           ]
         }
       }

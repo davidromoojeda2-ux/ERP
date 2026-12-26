@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.techstore.ContainersTestConfig;
 import com.techstore.identity.H1Data;
+import com.techstore.identity.api.PackageCode;
 import com.techstore.identity.application.CatalogData;
 import java.util.UUID;
 import javax.sql.DataSource;
@@ -86,6 +87,7 @@ class MyAuthorizationContractTest {
                          "modules":[{"code":"catalog","name":"Catálogo","group":null},
                                     {"code":"inventory","name":"Inventario","group":null},
                                     {"code":"purchasing","name":"Compras","group":null}],
+                         "availableModules":["catalog","inventory","purchasing","sales","customers","finance","staff","users","profiles"],
                          "branches":[{"id":"01940000-0000-7000-8000-000000000101","name":"Miraflores",%1$s,
                                      {"id":"01940000-0000-7000-8000-000000000102","name":"San Isidro",%1$s],
                          "delegatedBranches":[]}
@@ -95,7 +97,9 @@ class MyAuthorizationContractTest {
     @Test
     void CU19_E4_withoutProfilesEverythingIsEmpty() throws Exception {
         assertThat(authorization("219")).isEqualTo(json.readTree("""
-                        {"administrator":false,"modules":[],"branches":[],"delegatedBranches":[]}
+                        {"administrator":false,"modules":[],
+                         "availableModules":["catalog","inventory","purchasing","sales","customers","finance","staff","users","profiles"],
+                         "branches":[],"delegatedBranches":[]}
                         """));
     }
 
@@ -107,21 +111,30 @@ class MyAuthorizationContractTest {
                 from identity.app_user, identity.profile, identity.branch
                 where username = 'rsalinas' and name_key in ('cajero', 'supervisor') and branch.name = 'Miraflores'
                 """).update();
-        db.sql("""
-                update identity.profile_limit set value = 2500 from identity.profile
+        String supervisorReturnLimit = """
+                update identity.profile_limit set value = :value from identity.profile
                 where profile.id = profile_id and name_key = 'supervisor' and limit_type = 'RETURN_AMOUNT'
-                """).update();
+                """;
+        int initialReturnLimit = db.sql("""
+                        select value from identity.profile_limit join identity.profile on profile.id = profile_id
+                        where name_key = 'supervisor' and limit_type = 'RETURN_AMOUNT'
+                        """).query(Integer.class).single();
+        db.sql(supervisorReturnLimit).param("value", 2500).update();
+        try {
+            JsonNode miraflores = authorization("219").get("branches").get(0);
 
-        JsonNode miraflores = authorization("219").get("branches").get(0);
-
-        assertThat(miraflores.get("permissions"))
-                .extracting(JsonNode::asString)
-                .contains("sale:create", "sale:void", "customer:create", "stock:view")
-                .doesNotHaveDuplicates()
-                .isSorted();
-        assertThat(miraflores.get("limits"))
-                .isEqualTo(json.readTree(
-                        "{\"discountPct\":15,\"voidAmount\":3000,\"returnAmount\":2500,\"poApprovalAmount\":0}"));
+            assertThat(miraflores.get("permissions"))
+                    .extracting(JsonNode::asString)
+                    .contains("sale:create", "sale:void", "customer:create", "stock:view")
+                    .doesNotHaveDuplicates()
+                    .isSorted();
+            assertThat(miraflores.get("limits"))
+                    .isEqualTo(json.readTree(
+                            "{\"discountPct\":15,\"voidAmount\":3000,\"returnAmount\":2500,\"poApprovalAmount\":0}"));
+        } finally {
+            // Es un dato inicial de la migración y otras clases lo leen en la misma base (AccessSchemaIT FR-006).
+            db.sql(supervisorReturnLimit).param("value", initialReturnLimit).update();
+        }
     }
 
     @Test
@@ -159,5 +172,52 @@ class MyAuthorizationContractTest {
         assertThat(response.getContentAsString())
                 .contains("\"code\":\"NO_ACCESS\"")
                 .doesNotContain("Catálogo");
+    }
+
+    @Test
+    void RFLIC01_E1_withoutPurchasingJorgeDoesNotSeeItAndNothingNamesIt() throws Exception {
+        CatalogData.contract(dataSource, event -> {}, PackageCode.BASIC);
+
+        JsonNode jorge = authorization("212");
+
+        assertThat(jorge.get("modules"))
+                .extracting(module -> module.get("code").asString())
+                .containsExactly("catalog", "inventory");
+        assertThat(jorge.get("availableModules"))
+                .extracting(JsonNode::asString)
+                .containsExactly("catalog", "inventory", "sales", "customers", "users", "profiles");
+        assertThat(jorge.get("branches"))
+                .isNotEmpty()
+                .allSatisfy(branch -> assertThat(
+                                branch.get("limits").get("poApprovalAmount").asInt())
+                        .isZero());
+        assertThat(jorge.toString()).doesNotContain("purchas", "Compras", "finance", "staff");
+    }
+
+    @Test
+    void RFLIC01_E3_theAdministratorIsNotAnException() throws Exception {
+        db.sql("""
+                insert into identity.profile_permission (profile_id, permission_code)
+                select id, 'purchase:view' from identity.profile where code = 'ADMIN'
+                """).update();
+        try {
+            assertThat(authorization("210").toString()).contains("purchase:view", "Compras");
+
+            CatalogData.contract(dataSource, event -> {}, PackageCode.BASIC);
+
+            assertThat(authorization("210").toString()).doesNotContain("purchas", "Compras");
+        } finally {
+            db.sql("delete from identity.profile_permission where permission_code = 'purchase:view'")
+                    .update();
+        }
+    }
+
+    @Test
+    void RFLIC01_E5_withPurchasingAndPermissionItIsInTheMenu() throws Exception {
+        CatalogData.contract(dataSource, event -> {}, PackageCode.BASIC, PackageCode.PURCHASING);
+
+        assertThat(authorization("212").get("modules"))
+                .extracting(module -> module.get("code").asString())
+                .containsExactly("catalog", "inventory", "purchasing");
     }
 }

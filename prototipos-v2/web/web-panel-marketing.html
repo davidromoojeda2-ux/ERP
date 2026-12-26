@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>Web, Resultados de marketing (v2)</title>
+<link rel="stylesheet" href="../compartido/styles.css">
+<link rel="stylesheet" href="../compartido/admin.css">
+<link rel="stylesheet" href="../compartido/catalogo.css">
+<link rel="stylesheet" href="../compartido/base.css">
+<link rel="stylesheet" href="../compartido/taller.css">
+<link rel="stylesheet" href="campanas.css">
+<link rel="stylesheet" href="panel-marketing.css">
+<!--
+  Panel de marketing en el ERP web (CU-22, RF-MKT-02 y RF-MKT-15). Formas suaves (base.css, docs/04). Una pantalla de 1440 × 900 con ?vista=<nombre>.
+  Dos entregas: las vistas «primera-version» son lo que pide el piloto H-M1 (cuántas personas escribieron, por canal y campaña);
+  las demás son el panel completo del Sprint 10 (camino hasta la venta, tiempos de respuesta, gasto y costo).
+  Mismo estilo que Campañas y Leads (campanas.css): filas con barra, filtro en un botón, resumen arriba y una ficha aparte para cada fila.
+  En la barra, el largo es cuántas personas escribieron y lo pintado, cuántas compraron. Los filtros valen para la lista y para la ficha.
+  Cuenta a quienes escribieron en esas fechas y lo que ya compraron. El spam y las ventas devueltas no cuentan (docs/02 §13.5).
+  El costo sale solo de campañas con todo su gasto anotado; si falta un día, la fila lo pide en vez de mostrar un costo falso.
+  Los mensajes y anuncios a grupos (CU-24, paso 6) son campañas, pero van juntos en una sola fila, «Envíos a grupos»: su ficha los lista y cada uno tiene la suya.
+  El gasto de WhatsApp lo pone el sistema: mensajes enviados por su precio (decidido el 2026-12-23). El de los anuncios se anota a mano, como en las demás campañas.
+  La primera versión no los tiene: los envíos llegan después (Sprint 12).
+  Los datos son inventados y salen de marketing-datos.js, contactos-datos.js y envios-datos.js.
+-->
+<script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+</head>
+<body>
+<div class="screen screen--web"><nav class="riel" id="riel" aria-label="Módulos"></nav><main class="main" id="main"></main><div class="mk-aviso" id="aviso" role="status" hidden></div><div class="scrim" id="dlg" hidden></div></div>
+<nav class="proto" aria-label="Vistas del prototipo"><b>Vistas del prototipo (CU-22)</b><div id="proto-links"></div></nav>
+<script src="../compartido/admin.js"></script>
+<script src="../compartido/catalogo-datos.js"></script>
+<script src="../compartido/catalogo-dibujos.js"></script>
+<script src="../compartido/leads-datos.js"></script>
+<script src="../compartido/leads-piezas.js"></script>
+<script src="../compartido/base.js"></script>
+<script src="../compartido/taller.js"></script>
+<script src="../compartido/marketing-datos.js"></script>
+<script src="../compartido/contactos-datos.js"></script>
+<script src="../compartido/envios-datos.js"></script>
+<script src="panel-marketing.js"></script>
+</body>
+</html>

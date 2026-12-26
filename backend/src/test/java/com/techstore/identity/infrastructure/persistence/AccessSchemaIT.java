@@ -191,6 +191,7 @@ class AccessSchemaIT {
                 "update identity.app_user set creation_key = gen_random_uuid() where username = 'jramos'",
                 "update identity.app_user set creation_key = '01940000-0000-7000-8000-000000000001', creation_hash = repeat('a', 64)",
                 "insert into identity.app_module (code, name, menu_order) values ('Ventas', 'Ventas', 1)",
+                "update identity.app_module set package_code = 'basico'",
                 "insert into identity.permission values ('sin_accion', 'users', 'VIEW', 'Ver', 0, true, false)",
                 "insert into identity.permission values ('a:b', 'no_existe', 'VIEW', 'Ver', 0, true, false)",
                 "insert into identity.permission values ('a:b', 'users', 'OTRA', 'Ver', 0, true, false)",

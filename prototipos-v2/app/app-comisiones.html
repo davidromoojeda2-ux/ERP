@@ -7,80 +7,27 @@
 <link rel="stylesheet" href="../compartido/styles.css">
 <link rel="stylesheet" href="phone.css">
 <link rel="stylesheet" href="../compartido/admin.css">
+<link rel="stylesheet" href="../compartido/catalogo.css">
 <link rel="stylesheet" href="../compartido/base.css">
-<!-- Formas suaves (base.css, docs/04). Plantilla «Número»: lo ganado en grande, la meta en la única caja y, abajo, venta por venta. -->
-<style>
-  .num { white-space: nowrap; }
-  .titulo { padding-bottom: 12px; }
-  .titulo p { display: flex; align-items: center; justify-content: space-between; }
-  .titulo .pildora { margin: -4px 0; font-size: 15px; padding: 8px 12px; }
-  .cuerpo { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0 18px 6px; }
-  .toast { display: flex; gap: 12px; align-items: center; padding: 11px 16px; border-radius: 20px; background: var(--grafito-suave); color: var(--grafito); }
-  .toast svg { display: block; width: 28px; height: 28px; }
-  .toast p { flex: 1; }
-  .toast b { display: block; text-wrap: balance; font-size: 17px; font-weight: 600; line-height: 1.25; }
-  .toast small { font-size: 15px; }
-  .gano { padding: 12px 4px 4px; }
-  .gano p { font-size: 17px; color: var(--tinta-suave); }
-  .gano b { display: block; font-size: 50px; font-weight: 600; line-height: 1.1; white-space: nowrap; }
-  .gano + .datos { padding: 0 4px; }
-  .datos div { min-height: 34px; font-size: 16px; }
-  .meta { margin-top: 10px; padding: 14px 18px; font-size: 16px; line-height: 1.3; }
-  .meta__t { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-  .meta__t b { font-weight: 600; white-space: nowrap; }
-  .meta__b { height: 12px; margin: 10px 0; border-radius: 6px; background: var(--papel); overflow: hidden; }
-  .meta__b i { display: block; height: 100%; border-radius: 6px; background: var(--grafito); }
-  .meta p { font-size: 15px; color: var(--tinta-suave); }
-  .sub { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 4px 0; font-size: 16px; color: var(--tinta-suave); }
-  .sub h2 { font-size: 20px; font-weight: 600; line-height: 1.2; color: var(--tinta); }
-  .filas { padding: 0 4px; }
-  .mv { min-height: 54px; gap: 10px; }
-  .mv > :first-child { flex: 1; min-width: 0; }
-  .mv b { font-size: 16px; white-space: nowrap; }
-  .mv small { font-size: 15px; }
-  .mv__d { flex: none; text-align: right; }
-  .mv--espera .mv__amt { color: var(--tinta-suave); }
-  .mv--menos .mv__d, .mv--menos .mv__d small, .resta { color: var(--falla); }
-  .solo { margin: auto 0 0; padding: 4px 0 2px; font-size: 15px; line-height: 1.25; color: var(--tinta-suave); text-align: center; text-wrap: balance; }
-</style>
+<link rel="stylesheet" href="app-comisiones.css">
+<!--
+  Mis comisiones (RF-REM-11 y RF-REM-14, CU-18). Formas suaves (base.css, docs/04). Una pantalla de 412 × 915 con ?vista=<nombre>.
+  Lee los mismos datos que la web (comisiones-datos.js): lo que ve cada vendedor en su teléfono es lo que la tienda ve de esa persona.
+  Todo está en una sola pantalla: lo ganado y la meta arriba, sus ventas por día debajo, y tocar una venta la abre ahí mismo.
+  Lo ganado cuenta solo ventas confirmadas; lo vendido sin internet y lo vendido al crédito van aparte (RN-22). Cada quien ve solo lo suyo (RNF-20).
+-->
 <script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
 </head>
 <body>
-<div class="screen screen--phone">
-  <div class="status"><span>15:43</span><span>4G 64 %</span></div>
-  <header class="titulo"><h1>Mis comisiones</h1><p>Diego Ramos, julio 2027 <span class="pildora">Enviando 1 venta</span></p></header>
-
-  <main class="cuerpo">
-    <div class="toast" role="status"><span data-ico="listo"></span><p><b>Ganaste S/ 28.11 con la boleta <span class="num">B001-004512</span></b><small>iPhone 15, venta compartida con Lucía Vargas</small></p></div>
-
-    <div class="gano"><p>Ganado en julio, confirmado</p><b class="num">S/ 1 284.60</b></div>
-    <dl class="datos">
-      <div><dt>Pendiente, 1 venta sin enviar</dt><dd>S/ 15.24</dd></div>
-      <div><dt>Devoluciones, ya descontadas</dt><dd class="resta">−S/ 22.22</dd></div>
-    </dl>
-
-    <section class="heroe meta">
-      <div class="meta__t"><span>Meta de ventas del mes</span><b>S/ 42 780 de S/ 60 000</b></div>
-      <div class="meta__b"><i style="width:71.3%"></i></div>
-      <p>Llevas 71 %. Al llegar al 100 % tu tasa de comisión sube 25 %.</p>
-    </section>
-
-    <div class="sub"><h2>Venta por venta</h2><span>63 ventas este mes</span></div>
-    <div class="filas">
-      <div class="mv"><div><b class="mv__name">B001-004512, iPhone 15 y 2 más</b><small class="mv__sub">Hoy 15:42, base S/ 3 259.32, tu parte 50 %</small></div><div class="mv__d"><b class="mv__amt">S/ 28.11</b><small>Ganada</small></div></div>
-      <div class="mv mv--espera"><div><b class="mv__name">C901-000188, Galaxy A35 128 GB</b><small class="mv__sub">Hoy 13:05 sin señal, base S/ 1 016.10</small></div><div class="mv__d"><b class="mv__amt">S/ 15.24</b><small>Pendiente</small></div></div>
-      <div class="mv"><div><b class="mv__name">B001-004470, Redmi Note 13 256 GB</b><small class="mv__sub">Ayer 18:20, base S/ 931.36, tu parte 100 %</small></div><div class="mv__d"><b class="mv__amt">S/ 13.97</b><small>Ganada</small></div></div>
-      <div class="mv mv--menos"><div><b class="mv__name">Devolución de Galaxy Watch6 44 mm</b><small class="mv__sub">28 jul, nota de crédito BC01-000031</small></div><div class="mv__d"><b class="mv__amt">−S/ 22.22</b><small>Revertida</small></div></div>
-    </div>
-    <p class="solo">Solo tú ves estas cifras. Tu supervisor ve el total de la sucursal.</p>
-  </main>
-</div>
-
+<div class="screen screen--phone"><div class="status"><span>15:43</span><span id="senal">4G 64 %</span></div><div class="app" id="app"></div></div>
+<nav class="proto" aria-label="Vistas del prototipo"><b>Vistas del prototipo (mis comisiones)</b><div id="proto-links"></div></nav>
+<script src="../compartido/admin.js"></script>
+<script src="../compartido/catalogo-datos.js"></script>
 <script src="../compartido/catalogo-dibujos.js"></script>
 <script src="../compartido/base.js"></script>
-<script>
-document.querySelectorAll('[data-ico]').forEach((el) => { el.innerHTML = linea(ICONOS[el.dataset.ico]); });
-document.querySelector('.screen').insertAdjacentHTML('beforeend', menuApp('comisiones'));
-</script>
+<script src="../compartido/taller.js"></script>
+<script src="pos-dibujos.js"></script>
+<script src="../compartido/comisiones-datos.js"></script>
+<script src="app-comisiones.js"></script>
 </body>
 </html>

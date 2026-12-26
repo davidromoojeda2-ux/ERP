@@ -1,0 +1,104 @@
+/* Solo de web-finanzas.html. Va después de personal.css. Lo propio empieza con fi-. */
+.head .segmentos { margin-left: 6px; }
+.head__acts .sel { width: 184px; }
+.head__acts .sel select { min-height: 48px; border-color: transparent; border-radius: var(--r-pildora); }
+.head__acts .btn { white-space: nowrap; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+#dlg { z-index: 20; }
+.falta { padding: 0; background: none; font-size: 16px; font-weight: 600; line-height: 1.3; white-space: normal; }
+
+/* Por plazo: cada grupo dice cuánto suma */
+.fi-lista { display: flex; flex-direction: column; padding: 8px 10px; }
+.fi-lista > * { flex: none; }
+.fi-suma { display: flex; align-items: baseline; justify-content: space-between; min-height: 62px; padding: 12px 18px 4px; font-size: 19px; color: var(--tinta-suave); }
+.fi-suma b { font-size: 34px; font-weight: 600; line-height: 1.1; color: var(--tinta); white-space: nowrap; }
+.fi-lista .hecho { min-height: 62px; margin: 0; padding: 4px 12px 4px 18px; border-radius: 20px; background: var(--placa-verde-suave); color: var(--placa-verde); }
+.fi-lista .hecho .btn { margin-left: auto; background: var(--papel); }
+.fi-plazo { display: flex; align-items: center; justify-content: space-between; min-height: 42px; padding: 10px 18px 0; font-size: 18px; font-weight: 600; color: var(--tinta-suave); }
+.fi-plazo b { font-weight: 500; font-variant-numeric: tabular-nums; }
+.fi-plazo--ya { color: var(--tinta); }
+.fi-lista .table__row { grid-template-columns: 48px minmax(0, 1fr) 180px 150px; min-height: 62px; padding-block: 3px; }
+.fi-lista .pildora { padding: 8px 13px; font-size: 16px; }
+.fi-lista .foot { margin-top: auto; padding: 4px 18px 6px; }
+.fi-ico { width: 48px; height: 48px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 16px; background: var(--grafito-suave); color: var(--grafito); }
+.fi-ico svg { width: 29px; height: 29px; }
+.fi-ico--compra, .fi-ico--alquiler, .fi-ico--luz, .fi-ico--internet { color: var(--papel); }
+.fi-ico--compra { background: var(--placa-petroleo); }
+.fi-ico--alquiler { background: var(--placa-cobre); }
+.fi-ico--luz { background: var(--placa-violeta); }
+.fi-ico--internet { background: var(--placa-verde); }
+.fi-ico--letra { background: var(--cobalto-suave); color: var(--cobalto); font-size: 24px; font-weight: 600; }
+.fi-ico--g { width: 76px; height: 76px; border-radius: 24px; font-size: 36px; }
+.fi-ico--g svg { width: 44px; height: 44px; }
+.fi-monto { font-size: 19px; font-weight: 600; white-space: nowrap; }
+
+/* Ficha: cuánto falta y, abajo, anotarlo de un toque */
+.side.fi-ficha { width: 420px; }
+.fi-pagar { display: flex; flex-direction: column; gap: 10px; }
+.fi-pagar .chips { flex-wrap: nowrap; gap: 6px; }
+.fi-pagar .chips label { flex: 1 1 auto; padding: 0 12px; justify-content: center; white-space: nowrap; font-size: 16px; }
+.fi-pagar .campo { padding-bottom: 6px; text-align: left; }
+.fi-pagar .btn { width: 100%; }
+.fi-total small { display: block; padding-top: 6px; font-size: 16px; color: var(--tinta-suave); }
+.fi-quien { width: 100%; display: flex; align-items: center; gap: 16px; text-align: left; }
+.fi-quien h2 { line-height: 1.2; }
+.fi-quien small { font-size: 17px; color: var(--tinta-suave); }
+.fi-total { width: 100%; padding: 18px 0 8px; text-align: left; }
+.fi-total span { font-size: 17px; color: var(--tinta-suave); }
+.fi-total b { display: block; font-size: 40px; font-weight: 600; line-height: 1.12; white-space: nowrap; }
+.fi-va { height: 14px; margin-top: 12px; border-radius: 7px; background: var(--antiestatica); overflow: hidden; }
+.fi-va i { display: block; height: 100%; border-radius: 7px; background: var(--placa-verde); }
+.side .nota { margin-top: 12px; }
+
+/* Entradas y salidas: dos barras por tienda, con la misma medida para todas */
+.fi-flujo { display: flex; flex-direction: column; gap: 4px; padding: 14px; }
+.fi-tienda { flex: 1; align-content: center; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px 20px; padding: 18px 22px; border-radius: 24px; cursor: pointer; }
+.fi-tienda + .fi-tienda:not(.table__row--sel) { box-shadow: 0 -3px 0 -2px var(--linea); }
+.fi-tienda h2 { display: flex; align-items: center; gap: 12px; font-size: 23px; font-weight: 600; }
+.fi-tienda h2 svg { width: 32px; height: 32px; color: var(--grafito); }
+.fi-tienda--todas { flex: none; min-height: 76px; }
+.fi-quedo { display: flex; align-items: baseline; gap: 10px; }
+.fi-quedo span { font-size: 17px; color: var(--tinta-suave); }
+.fi-quedo b { font-size: 26px; font-weight: 600; white-space: nowrap; }
+.fi-barras { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 6px; }
+.fi-barra { display: flex; align-items: center; gap: 12px; height: 36px; font-size: 17px; }
+.fi-barra span { width: 56px; flex: none; color: var(--tinta-suave); }
+.fi-barra i { height: 28px; flex: none; border-radius: 0 8px 8px 0; }
+.fi-barra--entra i { background: var(--cobalto); }
+.fi-barra--sale i { background: var(--placa-cobre); }
+.fi-barra em { font-style: normal; font-weight: 600; white-space: nowrap; }
+.side.fi-side { width: 400px; align-items: stretch; text-align: left; gap: 6px; padding-top: 26px; }
+.fi-lin { margin-top: 8px; }
+.fi-lin h3 { display: flex; align-items: center; gap: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--linea); font-size: 19px; font-weight: 600; }
+.fi-lin h3::before { content: ''; width: 14px; height: 14px; border-radius: 4px; background: var(--placa-cobre); }
+.fi-lin--entra h3::before { background: var(--cobalto); }
+.fi-lin h3 b { margin-left: auto; font-size: 22px; font-weight: 600; }
+.fi-lin button { width: 100%; display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 0 6px; border: 0; border-radius: 14px; background: none; font-size: 17px; text-align: left; cursor: pointer; }
+.fi-lin button:hover { background: var(--antiestatica); }
+.fi-lin button > span { flex: 1; line-height: 1.2; }
+.fi-lin button i { display: block; height: 6px; margin-top: 4px; border-radius: 0 3px 3px 0; background: var(--placa-cobre); }
+.fi-lin--entra button i { background: var(--cobalto); }
+.fi-lin button svg { width: 28px; height: 28px; flex: none; color: var(--grafito); }
+.fi-lin em { margin-left: auto; font-style: normal; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* Ventanas */
+.fi-dlg { width: 820px; }
+.fi-dos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 24px; align-items: start; }
+.fi-dos .campo input[type="text"] { min-height: 52px; }
+.fi-dos .campo .plata input[type="text"] { min-height: 52px; font-size: 21px; }
+.fi-dos .campo:has([name="g-como"]) { grid-column: 1 / -1; }
+.fi-csv { background: none; border: 1.5px solid var(--contorno); }
+.fi-ques { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.fi-ques label { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 92px; border: 1.5px solid var(--contorno); border-radius: 24px; font-size: 17px; font-weight: 500; cursor: pointer; }
+.fi-ques svg { width: 34px; height: 34px; }
+.fi-ques input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.fi-ques label:has(:checked) { border-color: transparent; box-shadow: inset 0 0 0 3px var(--grafito); background: var(--antiestatica); font-weight: 600; }
+.fi-ques label:has(:focus-visible) { outline: 2px solid var(--tinta); outline-offset: 3px; }
+.fi-ques[aria-invalid="true"] label { border-color: var(--falla); }
+.fi-lleva { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
+.fi-movs { list-style: none; max-height: 430px; overflow: hidden auto; }
+.fi-movs li { display: grid; grid-template-columns: 74px 1fr auto; align-items: center; gap: 12px; min-height: 58px; padding-right: 10px; border-bottom: 1px solid var(--linea); font-size: 18px; }
+.fi-movs li:last-child { border-bottom: 0; }
+.fi-movs time, .fi-movs small { color: var(--tinta-suave); }
+.fi-movs small { display: block; font-size: 16px; }
+.fi-movs b { font-weight: 600; white-space: nowrap; }

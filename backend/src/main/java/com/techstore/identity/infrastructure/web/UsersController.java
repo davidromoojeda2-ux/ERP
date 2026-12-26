@@ -1,34 +1,128 @@
 package com.techstore.identity.infrastructure.web;
 
+import com.techstore.identity.application.port.in.AssignmentInput;
+import com.techstore.identity.application.port.in.CreateUserUseCase;
+import com.techstore.identity.application.port.in.CreateUserUseCase.CreateUserCommand;
+import com.techstore.identity.application.port.in.CreateUserUseCase.CreatedUser;
 import com.techstore.identity.application.port.in.RemoveUserPhoneUseCase;
 import com.techstore.identity.application.port.in.RemoveUserPhoneUseCase.RemoveUserPhoneCommand;
 import com.techstore.identity.application.port.in.RemoveUserPhoneUseCase.UserSummary;
+import com.techstore.identity.application.port.in.UpdateUserDataUseCase;
+import com.techstore.identity.application.port.in.UpdateUserDataUseCase.UpdateUserDataCommand;
+import com.techstore.identity.application.port.in.UserProfilesUseCase;
+import com.techstore.identity.application.port.in.UserProfilesUseCase.ProfilesPreview;
+import com.techstore.identity.application.port.in.UserProfilesUseCase.ReplaceUserProfilesCommand;
+import com.techstore.identity.application.port.in.ViewUsersUseCase;
+import com.techstore.identity.application.port.in.ViewUsersUseCase.UserPage;
+import com.techstore.identity.application.port.in.ViewUsersUseCase.UserView;
 import contract.admin.api.UsersApi;
-import contract.admin.model.AssignedProfile;
-import contract.admin.model.MenuModule;
-import contract.admin.model.NamedRef;
+import contract.admin.model.Assignment;
+import contract.admin.model.Assignments;
 import contract.admin.model.PhoneRemoval;
+import contract.admin.model.UserCreate;
+import contract.admin.model.UserDataUpdate;
 import contract.admin.model.UserDetail;
-import contract.admin.model.UserStatus;
+import contract.admin.model.UserProfilesUpdate;
+import contract.admin.model.UserWithPassword;
 import jakarta.validation.Valid;
-import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.http.CacheControl;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Operaciones de usuarios. En US5 expone {@code removeUserPhone}; el resto llega en US3 y US6. */
+/** Operaciones de usuarios (contracts/openapi/admin-api.yaml, tag Users). */
 @RestController
 class UsersController {
 
+    private final CreateUserUseCase createUser;
+    private final ViewUsersUseCase viewUsers;
+    private final UpdateUserDataUseCase updateUserData;
+    private final UserProfilesUseCase userProfiles;
     private final RemoveUserPhoneUseCase removeUserPhone;
 
-    UsersController(RemoveUserPhoneUseCase removeUserPhone) {
+    UsersController(
+            CreateUserUseCase createUser,
+            ViewUsersUseCase viewUsers,
+            UpdateUserDataUseCase updateUserData,
+            UserProfilesUseCase userProfiles,
+            RemoveUserPhoneUseCase removeUserPhone) {
+        this.createUser = createUser;
+        this.viewUsers = viewUsers;
+        this.updateUserData = updateUserData;
+        this.userProfiles = userProfiles;
         this.removeUserPhone = removeUserPhone;
+    }
+
+    @GetMapping(UsersApi.PATH_LIST_USERS)
+    ResponseEntity<contract.admin.model.UserPage> listUsers(
+            @RequestParam(name = "q", required = false) String q,
+            @RequestParam(name = "branchId", required = false) UUID branchId,
+            @RequestParam(name = "page", defaultValue = "0") int page,
+            @RequestParam(name = "size", defaultValue = "12") int size) {
+        UserSearchParams.check(q, page, size);
+        UserPage found = viewUsers.list(new ViewUsersUseCase.UserSearch(q, branchId, page, size));
+        return ResponseEntity.ok(UserMapping.page(found));
+    }
+
+    @PostMapping(UsersApi.PATH_CREATE_USER)
+    ResponseEntity<UserWithPassword> createUser(
+            @RequestHeader("Idempotency-Key") UUID idempotencyKey, @Valid @RequestBody UserCreate body) {
+        CreatedUser created = createUser.execute(new CreateUserCommand(
+                idempotencyKey,
+                body.getUsername(),
+                body.getDisplayName(),
+                body.getEmail(),
+                input(body.getAssignment())));
+        UserView view = viewUsers.get(created.user().id());
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .eTag(etag(created.user()))
+                .cacheControl(CacheControl.noStore())
+                .body(new UserWithPassword(
+                        UserMapping.detail(view), created.temporaryPassword(), UserMapping.time(created.expiresAt())));
+    }
+
+    @GetMapping(UsersApi.PATH_GET_USER)
+    ResponseEntity<UserDetail> getUser(@PathVariable("userId") UUID userId) {
+        UserView view = viewUsers.get(userId);
+        return ResponseEntity.ok().eTag(etag(view.user())).body(UserMapping.detail(view));
+    }
+
+    @PutMapping(UsersApi.PATH_UPDATE_USER_DATA)
+    ResponseEntity<UserDetail> updateUserData(
+            @PathVariable("userId") UUID userId,
+            @RequestHeader(HttpHeaders.IF_MATCH) String ifMatch,
+            @Valid @RequestBody UserDataUpdate body) {
+        UserSummary updated = updateUserData.execute(new UpdateUserDataCommand(
+                userId, Versions.parse(ifMatch), body.getDisplayName(), body.getEmail(), body.getReason()));
+        return detail(updated);
+    }
+
+    @PutMapping(UsersApi.PATH_REPLACE_USER_PROFILES)
+    ResponseEntity<UserDetail> replaceUserProfiles(
+            @PathVariable("userId") UUID userId,
+            @RequestHeader(HttpHeaders.IF_MATCH) String ifMatch,
+            @Valid @RequestBody UserProfilesUpdate body) {
+        UserSummary updated = userProfiles.replace(new ReplaceUserProfilesCommand(
+                userId, Versions.parse(ifMatch), inputs(body.getAssignments()), body.getReason()));
+        return detail(updated);
+    }
+
+    @PostMapping(UsersApi.PATH_PREVIEW_USER_PROFILES)
+    ResponseEntity<contract.admin.model.UserProfilesPreview> previewUserProfiles(
+            @PathVariable("userId") UUID userId, @Valid @RequestBody Assignments body) {
+        ProfilesPreview preview = userProfiles.preview(userId, inputs(body.getAssignments()));
+        return ResponseEntity.ok(new contract.admin.model.UserProfilesPreview(
+                preview.newModules().stream().map(UserMapping::module).toList(), preview.needsCode()));
     }
 
     @PostMapping(UsersApi.PATH_REMOVE_USER_PHONE)
@@ -36,31 +130,25 @@ class UsersController {
             @PathVariable("userId") UUID userId, @Valid @RequestBody PhoneRemoval body) {
         UserSummary updated = removeUserPhone.execute(
                 new RemoveUserPhoneCommand(userId, Boolean.TRUE.equals(body.getIdentityChecked()), body.getReason()));
-        return ResponseEntity.ok().eTag("\"" + updated.version() + "\"").body(toDetail(updated));
+        return detail(updated);
     }
 
-    private static UserDetail toDetail(UserSummary summary) {
-        List<AssignedProfile> profiles = summary.profiles().stream()
-                .map(p -> new AssignedProfile(
-                        p.profileId(),
-                        p.name(),
-                        p.active(),
-                        p.allBranches(),
-                        p.branches().stream()
-                                .map(b -> new NamedRef(b.id(), b.name()))
-                                .toList()))
-                .toList();
-        List<MenuModule> modules = summary.modules().stream()
-                .map(m -> new MenuModule(m.code(), m.name()).group(m.group()))
-                .toList();
-        OffsetDateTime lastLogin =
-                summary.lastLoginAt() == null ? null : OffsetDateTime.ofInstant(summary.lastLoginAt(), ZoneOffset.UTC);
-        return new UserDetail(summary.id(), summary.displayName(), profiles, modules, List.of())
-                .username(summary.username())
-                .email(summary.email())
-                .status(UserStatus.fromValue(summary.status()))
-                .phoneConnected(summary.phoneConnected())
-                .lastLoginAt(lastLogin)
-                .sessions(List.of());
+    /** La ficha completa después de un cambio, con lo que quien mira puede hacer ahora. */
+    private ResponseEntity<UserDetail> detail(UserSummary updated) {
+        UserView view = viewUsers.get(updated.id());
+        return ResponseEntity.ok().eTag(etag(view.user())).body(UserMapping.detail(view));
+    }
+
+    private static String etag(UserSummary summary) {
+        return "\"" + summary.version() + "\"";
+    }
+
+    private static List<AssignmentInput> inputs(List<Assignment> assignments) {
+        return assignments.stream().map(UsersController::input).toList();
+    }
+
+    private static AssignmentInput input(Assignment assignment) {
+        return new AssignmentInput(
+                assignment.getProfileId(), Boolean.TRUE.equals(assignment.getAllBranches()), assignment.getBranchIds());
     }
 }

@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.2.11 (agrega Spec Kit, versionado, avisos, pruebas de navegador y la alineación con perfiles y componentes; en 1.1.1, el árbol del repositorio incluye `tools/docs/`, `.agents/` y las carpetas de `tests/`; en 1.2, el stream H de marketing y leads con bots de IA, ADR-016; en 1.2.1, Angular Material en la librería `ui`, ADR-008; en 1.2.2, WAF Coraza en solo detección en el S2, ADR-018, y Claude como proveedor del LLM del stream H, ADR-016; en 1.2.3, el checklist técnico de la historia incluye la validación en dos capas, RNF-29; en 1.2.4, comprobantes con el modelo genérico y la OSE simulada en S10 y S12, e integración con la OSE real antes de la salida a producción, ADR-007; en 1.2.5, producción con dos servidores y réplica de PostgreSQL armada en S12 y S13 para la salida del S14, ADR-015; en 1.2.6, panel y staging en el VPS existente y primer servidor de producción en S5 para el piloto de marketing del S6, ADR-015; en 1.2.7, tres repositorios, ADR-019; en 1.2.8, orden de los prototipos para ERP 1.0, §3.3; en 1.2.9, estilos propios con CDK, pnpm y SeaweedFS, ADR-020 a 022; en 1.2.10, mapa de carpetas en `README.md`, simuladores del contrato en `contracts/mocks/` y Docker en `infra/docker-wsl/`, §2; en 1.2.11, el árbol de §2 sin `.agents/` ni `tools/scaffold/`) |
-| Fecha | 21 de diciembre de 2026 |
+| Versión | 1.2.20 (agrega Spec Kit, versionado, avisos, pruebas de navegador y la alineación con perfiles y componentes; en 1.1.1, el árbol del repositorio incluye `tools/docs/`, `.agents/` y las carpetas de `tests/`; en 1.2, el stream H de marketing y leads con bots de IA, ADR-016; en 1.2.1, Angular Material en la librería `ui`, ADR-008; en 1.2.2, WAF Coraza en solo detección en el S2, ADR-018, y Claude como proveedor del LLM del stream H, ADR-016; en 1.2.3, el checklist técnico de la historia incluye la validación en dos capas, RNF-29; en 1.2.4, comprobantes con el modelo genérico y la OSE simulada en S10 y S12, e integración con la OSE real antes de la salida a producción, ADR-007; en 1.2.5, producción con dos servidores y réplica de PostgreSQL armada en S12 y S13 para la salida del S14, ADR-015; en 1.2.6, panel y staging en el VPS existente y primer servidor de producción en S5 para el piloto de marketing del S6, ADR-015; en 1.2.7, tres repositorios, ADR-019; en 1.2.8, orden de los prototipos para ERP 1.0, §3.3; en 1.2.9, estilos propios con CDK, pnpm y SeaweedFS, ADR-020 a 022; en 1.2.10, mapa de carpetas en `README.md`, simuladores del contrato en `contracts/mocks/` y Docker en `infra/docker-wsl/`, §2; en 1.2.11, el árbol de §2 sin `.agents/` ni `tools/scaffold/`; en 1.2.12, complemento a la RMV apagado por defecto en el motor de remuneraciones, §3.2; en 1.2.14, panel de marketing aprobado y su primera versión en el S6, §3.3; en 1.2.15, contactos y grupos aprobado, §3.3; en 1.2.16, comisiones y finanzas aprobado, §3.3; en 1.2.17, tres pantallas obligatorias que faltaban en la lista, §3.3; en 1.2.18, Auditoría aprobada, §3.3; en 1.2.19, reportes, proyecciones y sueldos aprobado, §3.3; en 1.2.20, Tiendas y almacenes aprobado, §3.3) |
+| Fecha | 23 de diciembre de 2026 |
 | Objetivo | Reducir el tiempo de la Fase 1 trabajando en paralelo (personas + agentes de IA) sin perder calidad ni coherencia arquitectónica. |
 
 ---
@@ -105,7 +105,7 @@ S13 Comisiones depende de S9 (vendedor en la venta) y S10 (devoluciones); S14 Li
 - Los **comprobantes** se construyen en S10 y S12 con el modelo genérico de ADR-007: XML firmado en el backend con un certificado de prueba y la OSE simulada de `contracts/mocks/`. La integración con la OSE real es una historia aparte, apenas estén la OSE, el certificado y la validación del contador, y debe quedar probada antes de la salida a producción (S14).
 - La **producción con alta disponibilidad** de ADR-015 también es requisito del S14: el primer servidor de producción se arma en S5 para el piloto de marketing del S6; la compra del segundo se aprueba antes del S12, y en S12 y S13 el stream A arma el clúster, la réplica de PostgreSQL y los respaldos a B2, con el simulacro de caída y la prueba de restauración.
 - El **motor de garantías** (cálculo de plazos y estados) es dominio puro: se implementa con TDD desde S6 sin esperar a ventas.
-- El **motor de remuneraciones** (esquemas fijo, porcentaje y mixto; tasas por precedencia; tramos; prorrateo; complemento a la RMV) también es dominio puro: se implementa con TDD desde S7 con tablas de ejemplos validadas por el contador. Así en S13 solo se conecta a los eventos de venta.
+- El **motor de remuneraciones** (esquemas fijo, porcentaje y mixto; tasas por precedencia; tramos; prorrateo; complemento a la RMV, apagado por defecto) también es dominio puro: se implementa con TDD desde S7 con tablas de ejemplos validadas por el contador. Así en S13 solo se conecta a los eventos de venta.
 
 **Stream H (marketing y leads) fuera del camino crítico:** corre en paralelo con capacidad propia y solo consume API públicas ya planificadas.
 ```text
@@ -124,22 +124,26 @@ Cada prototipo se aprueba la semana antes de su sprint (§3.1). La fecha es el �
 |---|---|---|---|
 | 1 | Acceso, perfiles y usuarios (CU-08, CU-09 y CU-19) | 29/01/2027 | Aprobado el 2026-12-15 |
 | 2 | Venta completa en caja, con descuentos y sin internet (CU-01, CU-02, CU-03, CU-09 y CU-17) | 23/04/2027 | Aprobado el 2026-12-08 |
-| 3 | Abrir y cerrar caja | 23/04/2027 | Pendiente |
+| 3 | Abrir y cerrar caja | 23/04/2027 | Aprobado el 2026-12-22 |
 | 4 | Inventario | 26/02/2027 | Aprobado el 2026-12-08 |
-| 5 | Compras y recepción con escáner | 26/03/2027 | Pendiente |
-| 6 | Colaboradores y tipo de sueldo | 23/04/2027 | Pendiente |
-| 7 | Devoluciones, cambios y anulaciones | 07/05/2027 | Pendiente |
-| 8 | Garantías y servicio técnico | 21/05/2027 | Rehacer |
-| 9 | Cobro de una separación (CU-23) | 21/05/2027 | Pendiente |
-| 10 | Ventas sin internet que chocan al enviarse (CU-02) | 04/06/2027 | Pendiente; vender sin internet ya va en el 2 |
-| 11 | Panel de marketing | 07/05/2027 | Pendiente |
-| 12 | Contactos y segmentos (CU-24) | 09/04/2027 | Pendiente |
-| 13 | Comisiones y finanzas | 18/06/2027 | Pendiente |
-| 14 | Reportes, proyecciones y pago de sueldos | 02/07/2027 | Pendiente |
+| 5 | Compras y recepción con escáner | 26/03/2027 | Aprobado el 2026-12-22 |
+| 6 | Colaboradores y tipo de sueldo | 23/04/2027 | Aprobado el 2026-12-22 |
+| 7 | Devoluciones, cambios y anulaciones | 07/05/2027 | Aprobado el 2026-12-22 |
+| 8 | Garantías y servicio técnico | 21/05/2027 | Garantías, aprobada el 2026-12-22; servicio técnico, aprobado el 2026-12-22 |
+| 9 | Cobro de una separación (CU-23) | 21/05/2027 | Aprobado el 2026-12-22 |
+| 10 | Ventas sin internet que chocan al enviarse (CU-02 y CU-12) | 04/06/2027 | Aprobado el 2026-12-22 |
+| 11 | Panel de marketing | 07/05/2027 | Aprobado el 2026-12-23, con la primera versión para el piloto |
+| 12 | Contactos y segmentos (CU-24) | 09/04/2027 | Aprobado el 2026-12-23 |
+| 13 | Comisiones y finanzas | 18/06/2027 | Aprobado el 2026-12-23 |
+| 14 | Reportes, proyecciones y pago de sueldos (CU-13, CU-16) | 02/07/2027 | Aprobado el 2026-12-23 |
+| 15 | Cobro de una reparación en la caja (RF-SRV-07, CU-14) | 21/05/2027 | Aprobado el 2026-12-23 |
+| 16 | Auditoría (RF-SEC-10) | 29/01/2027 | Aprobado el 2026-12-23 |
+| 17 | Tiendas y almacenes (RF-INV-01) | 26/02/2027 | Aprobado el 2026-12-23 |
 
 - Del 1 al 5 van antes del 7 de enero de 2027, para probarlos con la gente de tienda del 7 al 12 (Sprint 1). La venta va antes que el inventario porque de ella salen la devolución, la separación, la venta sin internet y la voz.
 - Del 11 al 14 no frenan la caja. Pueden esperar a después de ERP 1.0: configurar el bot, comparar cotizaciones, panel de garantías y sugerencias de reposición.
-- Por resolver: el hito H-M1 (26/03) pide contar leads por canal y campaña, pero RF-MKT-15 está en el Sprint 10. Se propone una versión simple del panel, aprobada el 12/03.
+- Del 15 al 17 se agregaron el 2026-12-23, al comparar los requisitos obligatorios con las pantallas dibujadas. El número es el orden en que entraron; manda la fecha, así que Auditoría va antes que Tiendas y almacenes.
+- El hito H-M1 (26/03) pide contar leads por canal y campaña: lo cubre la primera versión del panel, que se construye en el Sprint 6. El panel completo (RF-MKT-15) sigue en el Sprint 10.
 
 ---
 

@@ -1,0 +1,120 @@
+# Bases y página de ingreso de staging (H1-20). Se instala en Dokploy como Compose; guía en README.md de esta carpeta.
+# Las claves van en la pestaña Environment de Dokploy, nunca aquí. Solo datos ficticios (ADR-015).
+# Los servicios llevan «techstore-» porque la red de Traefik es común a los demás proyectos del VPS.
+name: techstore-staging
+
+x-registros: &registros
+  driver: json-file
+  options: { max-size: 10m, max-file: "3" }
+
+services:
+  techstore-postgres:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_PASSWORD: ${TECHSTORE_PG_ADMIN_PASSWORD:?}
+      ERP_PASSWORD: ${TECHSTORE_PG_ERP_PASSWORD:?}
+      KEYCLOAK_PASSWORD: ${TECHSTORE_PG_KEYCLOAK_PASSWORD:?}
+    configs:
+      - source: postgres-init
+        target: /docker-entrypoint-initdb.d/10-bases.sh
+        mode: 0555
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    networks: [datos]
+    restart: unless-stopped
+    logging: *registros
+    mem_limit: 512m
+    healthcheck:
+      # Por TCP: durante la preparación solo atiende por socket
+      test: [CMD-SHELL, "pg_isready -h 127.0.0.1 -U postgres"]
+      interval: 3s
+      retries: 40
+
+  techstore-keycloak:
+    # Por digest: ghcr.io/<cuenta>/techstore-keycloak@sha256:...
+    image: ${TECHSTORE_KEYCLOAK_IMAGE:?}
+    environment:
+      KC_DB_URL: jdbc:postgresql://techstore-postgres:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${TECHSTORE_PG_KEYCLOAK_PASSWORD:?}
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${TECHSTORE_KEYCLOAK_ADMIN_PASSWORD:?}
+      KC_HOSTNAME: https://login-staging.${TECHSTORE_DOMINIO:?}
+      KC_HOSTNAME_ADMIN: http://localhost:${TECHSTORE_KEYCLOAK_PORT:-18081}
+      # Traefik termina el HTTPS y avisa de dónde viene cada visita
+      KC_HTTP_ENABLED: "true"
+      KC_PROXY_HEADERS: xforwarded
+    depends_on:
+      techstore-postgres:
+        condition: service_healthy
+    # La administración: solo desde el propio VPS, por un túnel SSH sobre Tailscale
+    ports:
+      - "127.0.0.1:${TECHSTORE_KEYCLOAK_PORT:-18081}:8080"
+    networks: [datos, traefik]
+    restart: unless-stopped
+    logging: *registros
+    mem_limit: 1g
+    healthcheck:
+      # La imagen no trae curl. Se mira el 200: mientras prepara su base responde 503, aunque una parte ya diga UP
+      test: [CMD-SHELL, "exec 3<>/dev/tcp/127.0.0.1/9000; printf 'GET /health/ready HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3; head -1 <&3 | grep -q ' 200 '"]
+      interval: 5s
+      retries: 50
+
+  techstore-mongo:
+    image: mongo:8.0.38
+    command: [--wiredTigerCacheSizeGB, "0.25"]
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: ${TECHSTORE_MONGO_ADMIN_PASSWORD:?}
+      ERP_PASSWORD: ${TECHSTORE_MONGO_ERP_PASSWORD:?}
+    configs:
+      - source: mongo-init
+        target: /docker-entrypoint-initdb.d/10-usuario.js
+        mode: 0444
+    volumes:
+      - mongo-data:/data/db
+      - mongo-config:/data/configdb
+    networks: [datos]
+    restart: unless-stopped
+    logging: *registros
+    mem_limit: 512m
+    healthcheck:
+      test: [CMD-SHELL, "mongosh --quiet --host 127.0.0.1 -u techstore -p \"$$ERP_PASSWORD\" --authenticationDatabase techstore techstore --eval 'db.runCommand({ping:1}).ok' | grep -q 1"]
+      interval: 5s
+      retries: 40
+
+networks:
+  # Sin salida a internet. El servidor (H1-21) entra también a esta red
+  datos:
+    name: techstore-staging-datos
+    internal: true
+  traefik:
+    external: true
+    name: ${TECHSTORE_RED_TRAEFIK:-dokploy-network}
+
+volumes:
+  postgres-data:
+  mongo-data:
+  mongo-config:
+
+configs:
+  # Cada usuario entra solo a su base (ADR-004, ADR-009). Los esquemas los crea Flyway.
+  postgres-init:
+    content: |
+      #!/bin/sh
+      set -eu
+      psql -v ON_ERROR_STOP=1 -v erp="$$ERP_PASSWORD" -v keycloak="$$KEYCLOAK_PASSWORD" -U postgres <<'SQL'
+      CREATE ROLE techstore LOGIN PASSWORD :'erp';
+      CREATE ROLE keycloak LOGIN PASSWORD :'keycloak';
+      CREATE DATABASE techstore OWNER techstore;
+      CREATE DATABASE keycloak OWNER keycloak;
+      REVOKE ALL ON DATABASE techstore, keycloak, postgres FROM PUBLIC;
+      SQL
+  # Sesiones y caché (ADR-015)
+  mongo-init:
+    content: |
+      db.getSiblingDB('techstore').createUser({
+        user: 'techstore',
+        pwd: process.env.ERP_PASSWORD,
+        roles: [{ role: 'readWrite', db: 'techstore' }]
+      });

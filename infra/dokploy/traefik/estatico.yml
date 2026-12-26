@@ -1,0 +1,17 @@
+
+# Se agrega al final de traefik.yml de Dokploy (H1-20). Vale para todos los proyectos del VPS.
+# Sin dirección, parámetros, cabeceras ni IP: el campo RequestPath incluye los parámetros, y ahí viaja el código de ingreso.
+# La ruta de cada visita la registra el servidor
+accessLog:
+  format: json
+  fields:
+    defaultMode: drop
+    names:
+      StartUTC: keep
+      RequestHost: keep
+      RequestMethod: keep
+      RouterName: keep
+      DownstreamStatus: keep
+      Duration: keep
+    headers:
+      defaultMode: drop

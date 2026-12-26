@@ -56,7 +56,7 @@
     inicio: () => `<h1 class="titulo">Inventario</h1>
       <form class="busca" role="search"><label class="search">${linea(ICONOS.buscar)}<span class="sr">Buscar producto, serie o IMEI</span><input id="q" type="search" autocomplete="off" placeholder="Producto o IMEI"></label><a class="bola bola--suave" href="?vista=unidad" aria-label="Escanear">${linea(ICONOS.escanear)}</a></form>
       <section class="espera heroe"><div class="espera__q"><span class="bola bola--lisa">${linea(ICONOS.traslado)}</span><div><h2>Llegan ${suma(LLEGA, 1)} de ${SUCURSALES[LLEGA.de]}</h2><p>Salieron a las ${LLEGA.f.slice(-5)}</p></div></div><a class="btn btn--pri" href="?vista=recibir">Recibir</a></section>
-      <main class="cuerpo"><div class="filas">${accion('vender', `${SUCURSALES[PIDE.a]} te pide ${suma(PIDE, 1)}`, '2 cargadores y 1 celular', 'enviar')}${accion('traslado', 'Enviar a otra tienda', '', 'enviar-a')}${accion('contar', 'Contar', 'Último: 15 de febrero', 'contar-que')}</div></main>${menuApp('inventario')}`,
+      <main class="cuerpo"><div class="filas">${accion('vender', `${SUCURSALES[PIDE.a]} te pide ${suma(PIDE, 1)}`, '2 cargadores y 1 celular', 'enviar')}${accion('recibir', 'Recibir una compra', 'Intcomex llega hoy', '').replace('?vista=', 'app-recepcion.html')}${accion('traslado', 'Enviar a otra tienda', '', 'enviar-a')}${accion('contar', 'Contar', 'Último: 15 de febrero', 'contar-que')}</div></main>${menuApp('inventario')}`,
     producto: () => {
       const x = VAR[S.sku], cam = enCamino(x.sku);
       return `${barra('Stock', 'inicio')}<main class="cuerpo ficha"><span class="retrato">${foto(x.cat)}</span><h2>${nom(x)}</h2><p class="sub">${x.sku}</p>

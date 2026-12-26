@@ -1,0 +1,21 @@
+@startuml 25-estado-adelanto-sueldo
+title Máquina de estados - Adelanto de sueldo (RF-REM-17)
+
+[*] --> REGISTRADO : salary_advance:create\ncon monto, cuotas y\nautorización firmada
+REGISTRADO --> APROBADO : salary_advance:approve\n(no quien lo registró ni quien lo recibe,\nRN-26) / SalaryAdvanceApproved
+REGISTRADO --> RECHAZADO : salary_advance:approve\nno acepta, con motivo
+REGISTRADO --> ANULADO : RR. HH. lo anula
+APROBADO --> ANULADO : RR. HH. lo anula\nantes de entregarlo
+APROBADO --> ENTREGADO : RR. HH. anota la entrega\n(FinanceApi registra la salida)
+ENTREGADO --> ENTREGADO : la liquidación descuenta la cuota;\nlo que pasa de 50 % del bruto\nva al mes siguiente
+ENTREGADO --> PAGADO : saldo en cero
+RECHAZADO --> [*]
+ANULADO --> [*]
+PAGADO --> [*]
+
+note bottom of PAGADO
+  Si la persona cesa con saldo, la
+  liquidación muestra lo pendiente y
+  el contador decide cómo cobrarlo.
+end note
+@enduml

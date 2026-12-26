@@ -11,10 +11,12 @@ import static org.mockito.Mockito.verify;
 
 import com.techstore.ContainersTestConfig;
 import com.techstore.identity.AccessData;
+import com.techstore.identity.api.PackageCode;
 import com.techstore.identity.api.events.Actor;
 import com.techstore.identity.api.events.ProfileChanged;
 import com.techstore.identity.api.events.UserAccountChanged;
 import com.techstore.identity.api.events.UserProfilesChanged;
+import com.techstore.identity.application.CatalogData;
 import com.techstore.identity.application.port.out.AccountProvider;
 import com.techstore.shared.error.BusinessException;
 import com.techstore.shared.error.ErrorKind;
@@ -48,6 +50,7 @@ class KeycloakSyncListenerIT {
 
     private static final UUID ELENA = UUID.fromString("01940000-0000-7000-8000-000000000010");
     private static final UUID ELENA_SUB = UUID.fromString("01940000-0000-7000-8000-000000000210");
+    private static final UUID SILVIA_SUB = UUID.fromString("01940000-0000-7000-8000-000000000217");
     private static final UUID MARCO = UUID.fromString("01940000-0000-7000-8000-000000000018");
     private static final UUID MARCO_SUB = UUID.fromString("01940000-0000-7000-8000-000000000218");
 
@@ -183,5 +186,35 @@ class KeycloakSyncListenerIT {
                 .param("%KeycloakSyncListener%")
                 .query(Integer.class)
                 .single();
+    }
+
+    @Test
+    void RFLIC01_turningOnAPackageReviewsWhoNeedsTheCodeAndRetriesIfKeycloakFails() {
+        doThrow(new BusinessException(ErrorKind.UNAVAILABLE, "IDENTITY_PROVIDER_UNAVAILABLE"))
+                .doNothing()
+                .when(accounts)
+                .setPhoneRequired(SILVIA_SUB, true);
+        CatalogData.load(dataSource);
+        try {
+            CatalogData.contract(dataSource, event -> {}, PackageCode.BASIC);
+            assertThat(requiresCode(SILVIA_SUB)).isFalse();
+
+            transaction.executeWithoutResult(
+                    status -> CatalogData.contract(dataSource, events, PackageCode.BASIC, PackageCode.FINANCE_PAYROLL));
+
+            await().atMost(Duration.ofSeconds(10)).until(() -> pendingForListener() == 1);
+            failedEvents.resubmit(ResubmissionOptions.defaults().withMinAge(Duration.ZERO));
+            await().atMost(Duration.ofSeconds(10)).until(() -> pendingForListener() == 0);
+            verify(accounts, org.mockito.Mockito.times(2)).setPhoneRequired(SILVIA_SUB, true);
+        } finally {
+            CatalogData.clear(dataSource);
+        }
+    }
+
+    private boolean requiresCode(UUID sub) {
+        return db.sql("""
+                        select exists (select 1 from identity.v_user_access v
+                        join identity.app_user u on u.id = v.user_id where u.keycloak_sub = ? and v.sensitive)
+                        """).param(sub).query(Boolean.class).single();
     }
 }

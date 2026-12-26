@@ -3,9 +3,12 @@ package com.techstore.identity.application;
 import com.techstore.fixtures.SampleModules;
 import com.techstore.identity.AccessData;
 import com.techstore.identity.api.AppModuleDefinition;
+import com.techstore.identity.api.ContractedPackages;
 import com.techstore.identity.api.IdentityPermissions;
+import com.techstore.identity.api.PackageCode;
 import com.techstore.identity.infrastructure.persistence.CatalogStoreData;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Stream;
 import javax.sql.DataSource;
 import org.springframework.context.ApplicationEventPublisher;
@@ -42,8 +45,22 @@ public final class CatalogData {
                 .toList();
     }
 
+    /** Vuelve a arrancar la instalación con otros paquetes contratados. */
+    public static void contract(DataSource dataSource, ApplicationEventPublisher events, PackageCode... packages) {
+        sync(dataSource, withSamples(), Set.of(packages)::contains, events);
+    }
+
     static void sync(DataSource dataSource, List<AppModuleDefinition> modules, ApplicationEventPublisher events) {
-        SyncPermissionCatalog useCase = new SyncPermissionCatalog(modules, CatalogStoreData.of(dataSource), events);
+        sync(dataSource, modules, code -> true, events);
+    }
+
+    static void sync(
+            DataSource dataSource,
+            List<AppModuleDefinition> modules,
+            ContractedPackages packages,
+            ApplicationEventPublisher events) {
+        SyncPermissionCatalog useCase =
+                new SyncPermissionCatalog(modules, packages, CatalogStoreData.of(dataSource), events);
         new TransactionTemplate(new DataSourceTransactionManager(dataSource))
                 .executeWithoutResult(status -> useCase.execute());
     }

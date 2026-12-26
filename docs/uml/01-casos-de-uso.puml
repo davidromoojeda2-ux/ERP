@@ -106,8 +106,8 @@ SYS --> UC07
 SYS --> UC25 : avisos, resumen\ny sugerencias
 UC25 <.. UCPO : <<extend>>\n(borrador de OC\ndesde la sugerencia)
 RRHH --> UCEMP
-RRHH --> UC15
-RRHH --> UCPOL
+ADM --> UC15
+ADM --> UCPOL
 RRHH --> UC16
 GER --> UCAPR
 CON --> UCEXP

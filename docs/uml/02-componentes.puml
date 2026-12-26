@@ -21,6 +21,7 @@ package "techstore-backend (Spring Boot + Spring Modulith)" {
   package "seguridad transversal" {
     [identity\n(permisos, sucursales,\ndispositivos, PIN de turno\ny PIN de vendedor)] as IDN
     [audit\n(hash encadenado)] as AUD
+    [licensing\n(paquetes contratados;\nADR-028)] as LIC
   }
   package "dominio" {
     [catalog] as CAT
@@ -28,6 +29,7 @@ package "techstore-backend (Spring Boot + Spring Modulith)" {
     [inventory] as INV
     [purchasing] as PUR
     [customers] as CUS
+    [workforce\n(colaboradores, horarios\ny asistencia; ADR-027)] as WFC
     [sales] as SAL
     [pos] as POS
     [invoicing] as IVC
@@ -88,17 +90,20 @@ BFF --> SRV
 BFF --> FIN
 BFF --> REP
 BFF --> CMP
+BFF --> WFC
 MAPI --> SAL
 MAPI --> POS
 MAPI --> INV
 MAPI --> WAR
 MAPI --> REP
 MAPI --> CMP : mis comisiones
+MAPI --> WFC : mi asistencia
 SAL --> IDN : consumir verificación\ndel vendedor
 CMP --> EVT : CommissionAccrued
 SYNC --> SAL
 SYNC --> INV
 SYNC --> IVC
+SYNC --> WFC : marcas de asistencia
 
 SAL --> INV : reservar, vender, separar,\nliberar y devolver
 SAL --> PRC
@@ -109,18 +114,24 @@ INV --> CAT : datos de la variante
 SAL --> CAT : qué se vende y a cuánto
 PUR --> INV : recibir mercadería
 SRV --> INV : repuestos y estado\nde la unidad
+SRV --> SAL : cobro pendiente\nde la reparación
 SRV --> WAR : cobertura, reclamo y\ngarantía de reparación
 CMP --> FIN : provisión del periodo
+SAL --> WFC : colaborador\nde quien vendió
+CMP --> WFC : colaborador,\nminutos y días
 POS ..|> IDN : SupervisorAuthorizationCheck
+LIC ..|> IDN : ContractedPackages
 
 SAL --> EVT : SaleConfirmed
 PUR --> EVT : GoodsReceived
 SRV --> EVT : ServiceOrderClosed
+EVT --> SRV : SaleConfirmed\n(cierra la orden cobrada)
 EVT --> WAR
 EVT --> IVC
 EVT --> FIN
 EVT --> CMP : SaleConfirmed / SaleReturned /\nServiceOrderClosed
 CMP --> EVT : PayPeriodClosed
+WFC --> EVT : Attendance* /\nAbsenceDetected
 EVT --> REP
 EVT --> NOT
 EVT --> AUD

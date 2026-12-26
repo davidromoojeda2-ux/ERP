@@ -5,8 +5,10 @@ title Máquina de estados - Separación con adelanto (CU-23, RN-36..38)
 PENDIENTE_PAGO --> EXPIRADA_SIN_PAGO : vence el bloqueo para pagar\n(por defecto 2 h) sin comprobante,\no se rechaza el pago con el\nbloqueo vencido; libera la unidad
 PENDIENTE_PAGO --> PENDIENTE_PAGO : pago rechazado con motivo\n(monto, titular o fecha no coinciden)\ndentro del bloqueo
 PENDIENTE_PAGO --> CONFIRMADA : pago verificado por la pasarela\no por separation:confirm_payment\n(no el vendedor del lead, RN-37)\n/ SeparationConfirmed
+CONFIRMADA --> CONFIRMADA : llega el traslado pedido;\nla fecha límite es al menos el día\nsiguiente a la recepción (RN-38)\n/ SeparationDeadlineChanged si cambió
+CONFIRMADA --> CONFIRMADA : se cancela el traslado;\nel cliente elige otra unidad igual\no todo su adelanto (CU-23, 9g)
 CONFIRMADA --> COMPLETADA : cobro del saldo en el POS\n(la venta descuenta el adelanto)\n/ SeparationCompleted
-CONFIRMADA --> VENCIDA : 23:59 America/Lima del último día\nde vigencia sin recoger\n/ SeparationExpired
+CONFIRMADA --> VENCIDA : 23:59 America/Lima del último día\nde vigencia sin recoger, salvo\nque espere un traslado\n/ SeparationExpired
 CONFIRMADA --> CANCELADA : el cliente cancela;\nseparation:refund aprueba\n/ SeparationCancelled
 EXPIRADA_SIN_PAGO --> [*]
 COMPLETADA --> [*]
@@ -33,6 +35,8 @@ note right of VENCIDA
   Se libera la unidad y se aplica la condición
   de devolución aceptada antes del pago
   (devolución total o saldo a favor, RN-36).
+  Si la tienda no pudo entregar la unidad
+  (full_refund), siempre devolución total.
   El contacto entra al segmento
   "separación vencida" para remarketing.
 end note

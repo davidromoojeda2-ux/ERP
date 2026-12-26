@@ -6,7 +6,7 @@ Infraestructura y operación de TechStore, según ADR-015: todo corre en la nube
 |---|---|---|
 | [`compose/`](compose/README.md) | `docker-compose` de desarrollo, con su guía: PostgreSQL, Keycloak, MongoDB (sesiones y caché); SeaweedFS (archivos S3, ADR-022) se suma con el catálogo (spec 004) | S1 |
 | [`keycloak/`](keycloak/README.md) | Cuentas ficticias, página de ingreso y realm `techstore` (clientes BFF y app, MFA), sin secretos | S1–S3 |
-| `dokploy/` | Configuración de staging y producción, Traefik (TLS, balanceo entre réplicas, rate limit, WAF Coraza con el OWASP CRS, ADR-018) | S1–S2 |
+| [`dokploy/`](dokploy/README.md) | Configuración de staging y producción, Traefik (TLS, balanceo entre réplicas, rate limit, WAF Coraza con el OWASP CRS, ADR-018) | S1–S2 |
 | `observability/` | OpenTelemetry, Prometheus, Grafana, Loki; paneles y alertas (`docs/02` §11) | S2 |
 | `backup/` | WAL-G o pgBackRest, PITR y runbook de restauración (RTO 4 h) | S2 |
 
@@ -19,7 +19,7 @@ powershell -NoProfile -File tools/usuarios/desactivar-usuario.ps1 -Usuario ana
 
 La corta primero en el ERP, en su siguiente solicitud, y después cierra sus sesiones e impide su ingreso en Keycloak. Si Keycloak falla, repite el comando.
 
-En staging indica además `-Entorno staging`, `-ServidorDocker`, `-Contenedor` (el de PostgreSQL) y `-ArchivoClaves`, un archivo fuera de git con `TECHSTORE_KEYCLOAK_URL` (con `https://`) y `TECHSTORE_KEYCLOAK_ADMIN_PASSWORD`. Falta probarlo contra el servidor real (H1-20).
+En staging indica además `-Entorno staging`, `-ServidorDocker`, `-Contenedor` (el de PostgreSQL) y `-ArchivoClaves`, un archivo fuera de git con `TECHSTORE_KEYCLOAK_URL=http://localhost:18081` y `TECHSTORE_KEYCLOAK_ADMIN_PASSWORD`, y abre antes el [túnel](dokploy/README.md#entrar-a-la-administración-de-keycloak). Falta probarlo contra el servidor real (H1-21).
 
 No hay comando para volver a activarla, y `crear-cuentas.ps1 -Recrear` solo la repone en Keycloak. En local, empieza de cero con `entorno.ps1 borrar-datos`. Se retira cuando CU-19 traiga la pantalla.
 
@@ -32,6 +32,16 @@ No hay comando para volver a activarla, y `crear-cuentas.ps1 -Recrear` solo la r
 | `contrato` | Lint, ejemplos y mocks del contrato | `pnpm test` en `contracts/mocks/` |
 | `documentos` | Índice de la especificación al día | `python tools/docs/generar_indice.py --check` |
 | `seguridad` | Secretos en toda la historia y vulnerabilidades de las herramientas | Mira los comandos en el workflow |
+
+La web y la app tienen su propio `verificar.yml`, con la misma forma (H1-19). Los dos revisan además secretos y vulnerabilidades en `seguridad`.
+
+| Repositorio | Trabajo | Qué revisa | Cómo repetirlo en tu equipo |
+|---|---|---|---|
+| `techstore-web` | `lint`, `pruebas`, `construir` | Formato, reglas y duplicados; pruebas; build de producción | `pnpm lint`, `pnpm test`, `pnpm build erp-admin` |
+| `techstore-web` | `cliente` | Que el cliente de la API salga de `contrato/`, sin cambios a mano | `pnpm generate:api` y luego `git status` |
+| `techstore-web` | `accesibilidad` | Componentes de `ui` con WCAG 2.2 AA | `pnpm test:storybook` |
+| `techstore-app` | `app` | Pruebas, formato, Android Lint, duplicados, cobertura del dominio y límites de módulo; APK | `./gradlew check assembleDebug` |
+| `techstore-app` | `equipo` | Pruebas en un emulador con Android 10 | El comando está en el `README.md` de la app |
 
 - **Si falla `servidor`:** mira el motivo con `gh run view <id> --log-failed`. Si fue Maven, la ejecución guarda además `informes-servidor` por 7 días.
 - **Si falla por una vulnerabilidad alta o crítica:** actualiza la librería. Puede aparecer sin que cambie el código, porque se publican cada día. Si no hay arreglo, una persona puede aceptarla en [`trivyignore.yaml`](../.github/trivyignore.yaml), con motivo y fecha de vencimiento.

@@ -42,6 +42,7 @@ public final class IdentityPermissions {
     private static final AppModuleDefinition USERS = new AppModuleDefinition(
             "users",
             "Usuarios",
+            PackageCode.BASIC,
             GROUP,
             140,
             List.of(
@@ -56,6 +57,7 @@ public final class IdentityPermissions {
     private static final AppModuleDefinition PROFILES = new AppModuleDefinition(
             "profiles",
             "Perfiles y permisos",
+            PackageCode.BASIC,
             GROUP,
             150,
             List.of(

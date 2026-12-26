@@ -18,6 +18,8 @@ spring:
     password: ${TECHSTORE_MONGO_ERP_PASSWORD}
 
 techstore:
+  # En local, todos
+  packages: ${TECHSTORE_PACKAGES:PURCHASING,WARRANTY_SERVICE,FINANCE_PAYROLL,MARKETING,REPORTS}
   web:
     url: http://localhost:4200
     issuer: http://localhost:${TECHSTORE_KEYCLOAK_PORT:18080}/realms/techstore

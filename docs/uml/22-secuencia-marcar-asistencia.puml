@@ -1,0 +1,84 @@
+@startuml 22-secuencia-marcar-asistencia
+title Secuencia - Marcar en el dispositivo maestro, con o sin internet (RF-ASI-02, 03, 05, 06)
+autonumber
+
+actor "Colaborador" as COL
+participant "App «Marcar»\n(dispositivo maestro)" as APP
+database "Room\n(cifrada)" as ROOM
+participant "sync" as SYN
+participant "workforce" as WFC
+participant "notifications" as NOT
+participant "audit" as AUD
+actor "Supervisor\n(attendance:review)" as SUP
+
+== Marcar ==
+COL -> APP : elige su nombre, o muestra\nsu fotocheck o tarjeta
+COL -> APP : PIN
+APP -> APP : comprueba el PIN contra\nel hash guardado en el equipo
+alt PIN incorrecto
+  APP -> ROOM : cuenta el fallo\n(contador propio de marcar)
+  APP --> COL : PIN incorrecto, quedan N intentos
+  note right of APP
+    Con 5 fallos en el equipo u 8 en 24 h en todos,
+    esa persona no puede marcar; sí puede vender.
+    Los fallos también se envían al servidor.
+    El supervisor registra una corrección.
+  end note
+else PIN correcto
+  opt ya marcó su entrada y falta\nmás de una hora para su salida
+    APP --> COL : «¿ya te vas?»
+    COL -> APP : «Marcar mi salida»
+    note right of APP : Con «Todavía no» no se guarda nada.
+  end
+  APP -> APP : firma la marca con la\nclave del dispositivo
+  APP -> ROOM : guarda ATTENDANCE_MARKED\n(idempotencyKey)
+  APP --> COL : «Entrada, 8:58» y se cierra sola
+  note right of APP
+    Pasadas 72 h sin internet no se marca:
+    el supervisor registra las horas
+    como corrección.
+  end note
+end
+
+== Enviar (al momento o al volver internet, hasta 72 h) ==
+APP -> SYN : POST /sync/operations\n(firma del dispositivo, sin sesión)
+alt dispositivo revocado
+  SYN --> APP : 401 (borra sus datos locales)
+else firma válida
+  SYN -> WFC : registrar marca (WorkforceApi)
+  alt equipo asignado a una persona, o sucursal\nque no es del colaborador
+    WFC --> SYN : rechazada con motivo
+  else la misma idempotencyKey ya llegó
+    WFC --> SYN : mismo resultado, sin duplicar
+  else válida
+    WFC -> WFC : INSERT time_mark\n(hora ajustada con el desfase)
+    WFC -> WFC : AttendanceDay.recalculate()
+    opt desfase mayor de 5 minutos
+      WFC -> WFC : el día queda POR_RESOLVER
+    end
+    WFC --> SYN : aceptada
+  end
+  SYN --> APP : resultado por operación
+  APP -> ROOM : marca como enviada
+end
+
+== Cierre del día ==
+WFC -> WFC : día con horario y sin marcas:\nfalta por resolver
+WFC -> NOT : AbsenceDetected
+NOT -> SUP : aviso de la falta
+
+== Corregir ==
+SUP -> WFC : corregir la hora, con motivo
+alt el día es suyo o de otra sucursal
+  WFC --> SUP : 403
+else sin motivo
+  WFC --> SUP : 422
+else válido
+  WFC -> WFC : INSERT mark_correction\n(la marca original no cambia)
+  WFC -> WFC : AttendanceDay.recalculate()
+  WFC -> AUD : AttendanceCorrected
+  WFC -> NOT : AttendanceCorrected
+  NOT -> COL : aviso de la corrección
+  WFC --> SUP : 200
+end
+@enduml

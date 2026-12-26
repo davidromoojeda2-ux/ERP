@@ -31,6 +31,10 @@ spring:
     resources:
       add-mappings: false
 
+techstore:
+  # Paquetes contratados, separados por comas; vacío es solo el Básico (docs/manual-comandos.md, ADR-028)
+  packages: ${TECHSTORE_PACKAGES:}
+
 server:
   shutdown: graceful
 

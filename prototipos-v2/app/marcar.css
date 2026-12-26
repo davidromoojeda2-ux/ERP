@@ -1,0 +1,144 @@
+/* Marcar la asistencia (pos-marcar.html y app-marcar.html). Va después de pos-venta.css: de ahí salen los botones, los fotochecks y el teclado. */
+.mc { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0 32px 28px; }
+.mc h1 { text-wrap: balance; }
+.mc .baja { margin-top: 6px; }
+.mc .acts { padding-top: 24px; }
+.mc .btn--sec { background: var(--papel); }
+
+/* Arriba: la hora siempre a la vista, porque es lo que se va a guardar */
+.mc__cab { flex: none; height: 72px; margin: 16px 0 20px; display: flex; align-items: center; gap: 12px; }
+.mc__cab p { flex: 1; display: flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 500; }
+.mc__cab p svg { width: 32px; height: 32px; }
+.mc__cab time { font-size: 44px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.mc__cab--no { padding: 0 26px 0 10px; border-radius: var(--r-pildora); background: var(--etiqueta); color: var(--grafito-profundo); }
+.mc__cab--no .bola { background: none; }
+.mc__pie { margin-top: auto; font-size: 20px; color: var(--tinta-suave); }
+.mc__mal { margin-top: 6px; font-size: 20px; font-weight: 600; color: var(--falla); }
+
+/* Pantalla de espera: el reloj de la tienda */
+.mc--inicio { padding: 0 72px; }
+.esp { flex: 1; display: flex; align-items: center; gap: 88px; }
+.reloj { width: 548px; height: 548px; flex: none; }
+.reloj__n { font: 600 44px/1 var(--sans); fill: var(--tinta); text-anchor: middle; dominant-baseline: central; }
+.esp__d { flex: 1; display: flex; flex-direction: column; align-items: stretch; }
+.esp__t { display: flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 600; }
+.esp__t img { width: 40px; height: 40px; }
+.esp__h { margin-top: 34px; font-size: 148px; font-weight: 600; line-height: .9; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.esp__f { margin: 16px 0 44px; font-size: 26px; color: var(--tinta-suave); }
+.esp .btn { min-height: 72px; }
+.esp .btn--pri { min-height: 104px; margin-bottom: 14px; font-size: 32px; }
+
+/* La lista: cada quien se busca por su cara */
+.mc .gente { align-items: stretch; padding-top: 24px; display: grid; grid-template-columns: repeat(5, 1fr); grid-auto-rows: 372px; gap: 20px; justify-content: stretch; }
+.mc .gente button { display: flex; }
+.mc .gente .foto { width: 100%; min-height: 0; padding: 12px 12px 14px; }
+.mc .gente .foto__r { position: relative; height: 0; flex: 1; }
+.mc .gente .foto__r svg { position: absolute; inset: 0; }
+.mc .gente .foto b { font-size: 30px; }
+.mc .gente .foto small { min-height: 24px; font-size: 19px; }
+.mc .gente .foto:not(:has(small))::after { content: ''; height: 24px; }
+.mc .gente .foto__m { right: -4px; }
+.foto--sale .foto__r { opacity: .5; }
+.foto--sale .foto__m { background: var(--cobalto); }
+
+/* Fotocheck frente a la cámara */
+.cam { flex: 1; min-height: 0; margin-top: 20px; padding: 14px 0; border-radius: var(--r-caja); overflow: hidden; background: var(--grafito-profundo); }
+.cam > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.cam__m { stroke: var(--papel); }
+.cam--no .cam__m { stroke: #FF8A7A; }
+
+/* PIN */
+.mc__pin { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 400px; align-items: center; gap: 48px; padding: 0 60px 20px; }
+.mc__pin .solo { gap: 26px; }
+.mc__pin .tecl { gap: 14px; }
+.mc__pin .tecl button { height: 112px; font-size: 42px; }
+.mc__pin .pide { min-height: 30px; font-size: 22px; }
+.mc__cara { position: relative; display: block; width: 250px; height: 250px; flex: none; }
+.mc__cara > svg { display: block; width: 100%; height: 100%; border-radius: 50%; }
+.mc__cara--no > svg { filter: grayscale(1); opacity: .55; }
+.mc__cara i { position: absolute; right: 6px; bottom: 6px; width: 72px; height: 72px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--falla); color: var(--papel); box-shadow: 0 0 0 6px var(--antiestatica); }
+.mc__cara i svg { width: 38px; height: 38px; }
+.mc__cara--ico { display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--etiqueta); color: var(--grafito-profundo); }
+.mc__cara--ico > svg { width: 140px; height: 140px; border-radius: 0; }
+
+/* No se puede marcar: a quién pedirle ayuda */
+.mc__no { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding-bottom: 60px; text-align: center; }
+.mc__no p { max-width: 620px; font-size: 24px; line-height: 1.35; color: var(--tinta-suave); text-wrap: balance; }
+.mc__no .btn { min-width: 280px; margin-top: 12px; font-size: 24px; }
+
+/* Lo que quedó marcado. Se lee de lejos: verde entra, azul sale */
+.mc--listo, .mc--pregunta { padding: 0; }
+.fin { --q: var(--grafito); --qs: var(--grafito-suave); position: relative; flex: 1; min-height: 0; display: flex; align-items: center; gap: 40px; padding: 0 72px 0 40px; background: var(--qs); }
+.fin--entra { --q: var(--placa-verde); --qs: var(--placa-verde-suave); }
+.fin--sale { --q: var(--cobalto); --qs: var(--cobalto-suave); }
+.fin__d { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
+.fin h1 { font-size: 40px; }
+.fin__q { display: flex; align-items: center; gap: 12px; margin-top: 26px; font-size: 36px; font-weight: 600; line-height: 1; color: var(--q); }
+.fin__q svg { width: 44px; height: 44px; }
+.fin strong { margin-top: 10px; font-size: 176px; font-weight: 600; line-height: .92; letter-spacing: -.03em; color: var(--q); font-variant-numeric: tabular-nums; }
+.fin__f, .fin--ask p { margin-top: 20px; font-size: 26px; line-height: 1.3; text-wrap: balance; }
+.fin__s { display: flex; align-items: center; gap: 12px; margin-top: 14px; font-size: 20px; }
+.fin__s svg { width: 30px; height: 30px; flex: none; }
+.fin .btn { min-width: 240px; min-height: 76px; margin-top: 34px; font-size: 26px; }
+.fin__b { display: flex; gap: 14px; }
+.fin--ask h1 { font-size: 52px; }
+/* La raya de abajo se va vaciando: cuando termina, vuelve el reloj para la siguiente persona */
+.fin__c { position: absolute; left: 0; right: 0; bottom: 0; height: 12px; background: var(--q); transform-origin: left; }
+.fin__c--va { animation: vacia 6s linear forwards; }
+@keyframes vacia { to { transform: scaleX(0); } }
+
+.yo { width: 600px; height: 576px; }
+.yo__c { width: 340px; height: 340px; }
+
+/* En el celular de la tienda, lo mismo en una columna */
+.screen--phone .mc { padding: 0 20px 24px; }
+.screen--phone .mc h1 { font-size: 34px; }
+.screen--phone .mc__cab { height: 60px; margin: 14px 0 14px; gap: 8px; }
+.screen--phone .mc__cab p { font-size: 18px; line-height: 1.15; }
+.screen--phone .mc__cab p svg { width: 28px; height: 28px; flex: none; }
+.screen--phone .mc__cab:not(.mc__cab--no) .bola { margin-left: -12px; }
+.screen--phone .mc__cab time { font-size: 36px; }
+.screen--phone .mc .btn--sec { background: var(--grafito-suave); }
+.screen--phone .esp { flex-direction: column; justify-content: center; gap: 28px; }
+.screen--phone .reloj { width: 300px; height: 300px; }
+.screen--phone .esp__d { flex: none; width: 100%; text-align: center; }
+.screen--phone .esp__t { order: -1; justify-content: center; font-size: 20px; }
+.screen--phone .esp__h { margin-top: 20px; font-size: 104px; }
+.screen--phone .esp__f { margin: 12px 0 28px; font-size: 22px; }
+.screen--phone .esp .btn--pri { min-height: 88px; font-size: 26px; }
+.screen--phone .mc .gente { padding-top: 18px; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 196px; gap: 14px 12px; align-content: start; }
+.screen--phone .mc .gente--pocos { grid-template-columns: 1fr 1fr; grid-auto-rows: 244px; }
+.screen--phone .mc .gente .foto { padding: 8px 8px 10px; background: var(--antiestatica); }
+.screen--phone .mc .gente .foto b { margin-top: 8px; font-size: 22px; }
+.screen--phone .mc .gente .foto small, .screen--phone .mc .gente .foto:not(:has(small))::after { min-height: 0; height: 21px; font-size: 17px; }
+.screen--phone .mc .gente .foto__m { top: -4px; width: 46px; height: 46px; box-shadow: 0 0 0 4px var(--papel); }
+.screen--phone .mc .acts { flex-direction: column; align-items: stretch; gap: 6px; padding-top: 14px; }
+.screen--phone .mc__pin { display: flex; flex-direction: column; align-items: stretch; gap: 14px; padding: 0; }
+.screen--phone .mc__pin .solo { flex: 1; gap: 16px; }
+.screen--phone .mc__pin .mc__cara { width: 150px; height: 150px; }
+.screen--phone .mc__pin .tecl { align-self: stretch; gap: 10px; }
+.screen--phone .mc__pin .tecl button { height: 80px; font-size: 34px; }
+.screen--phone .mc__pin .tecl button:not([data-tecla="b"]) { background: var(--antiestatica); }
+.screen--phone .mc__pin .tecl button:active { background: var(--grafito); }
+.screen--phone .ptos i { background: var(--antiestatica); }
+.screen--phone .ptos .on { background: var(--grafito); }
+.screen--phone .ptos--mal i { background: var(--falla-suave); }
+.screen--phone .mc__pin .pide { font-size: 19px; }
+.screen--phone .mc__no p { font-size: 21px; }
+.screen--phone .mc__cara i { box-shadow: 0 0 0 6px var(--papel); }
+.screen--phone .mc__no .btn { width: 100%; }
+.screen--phone .mc--listo, .screen--phone .mc--pregunta { padding: 0; }
+.screen--phone .fin { flex-direction: column; align-items: stretch; justify-content: center; gap: 12px; padding: 20px 24px 32px; }
+.screen--phone .yo { width: 364px; height: 349px; align-self: center; }
+.screen--phone .yo text { font-size: 28px; }
+.screen--phone .yo__c { width: 204px; height: 204px; }
+.screen--phone .fin__d { flex: none; align-items: center; text-align: center; }
+.screen--phone .fin__q { margin-top: 18px; font-size: 28px; }
+.screen--phone .fin strong { font-size: 124px; }
+.screen--phone .fin__f, .screen--phone .fin--ask p { margin-top: 14px; font-size: 22px; }
+.screen--phone .fin__s { font-size: 18px; text-align: left; }
+.screen--phone .fin .btn { width: 100%; min-height: 68px; margin-top: 26px; font-size: 24px; }
+.screen--phone .fin__b { width: 100%; flex-direction: column; gap: 0; }
+.screen--phone .fin__b .btn + .btn { margin-top: 10px; background: var(--papel); }
+
+@media (prefers-reduced-motion: reduce) { .fin__c--va { animation: none; } }

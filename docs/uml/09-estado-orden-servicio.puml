@@ -12,7 +12,9 @@ APROBADO --> EN_REPARACION
 EN_REPARACION --> LISTO : reparación terminada\n(consumo de repuestos)
 EN_RMA --> LISTO : unidad reparada/reemplazada\npor el proveedor
 RECHAZADO --> LISTO : devolver sin reparar
-LISTO --> ENTREGADO : entrega + cobro en POS\n/ ServiceOrderClosed
+LISTO --> LISTO : el técnico la entrega a la caja\n/ SalesApi.registerPendingCharge
+LISTO --> ENTREGADO : SaleConfirmed con su cobro\n/ ServiceOrderClosed
+LISTO --> ENTREGADO : [nada por pagar]\nentrega en el taller\n/ ServiceOrderClosed
 ENTREGADO --> [*]
 
 note right of ENTREGADO

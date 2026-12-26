@@ -167,25 +167,38 @@ description: "Tareas de usuarios, perfiles y permisos (CU-19, Sprint 3)"
 
 ### Tests for User Story 3 ⚠️
 
-- [ ] T039 [P] [US3] Pruebas de crear: datos válidos, usuario repetido aunque esté de baja, reintento sin duplicar y cada corte entre Keycloak y PostgreSQL (`CU19_E18`, `CU19_E21`, `CU19_E22`) en `test/identity/application/CreateUserIT.java`
-- [ ] T040 [P] [US3] Pruebas de la contraseña temporal: obliga a crear una propia, rechaza las reglas de FR-022, vence a las 24 horas y no aparece en registros, en `platform.event_publication` ni en `audit.audit_entry` (`CU19_E19`, `CU19_E20`) en `test/identity/application/TemporaryPasswordIT.java`
-- [ ] T041 [P] [US3] Pruebas de asignar: vista previa, varios perfiles y sucursales, quitar, perfil inactivo, dato corregido y versión (`CU19_E23`, `CU19_E24`, `CU19_E25`) en `test/identity/application/UserProfilesIT.java`
-- [ ] T042 [P] [US3] Pruebas de la lista: búsqueda, filtro, orden por atención y Keycloak caído (`CU19_E26`) en `test/identity/application/ListUsersIT.java`
-- [ ] T043 [P] [US3] Pruebas de contrato de las operaciones de usuarios en `test/identity/infrastructure/web/UsersContractTest.java`
+- [x] T039 [P] [US3] Pruebas de crear: datos válidos, usuario repetido aunque esté de baja, reintento sin duplicar y cada corte entre Keycloak y PostgreSQL (`CU19_E18`, `CU19_E21`, `CU19_E22`) en `test/identity/application/CreateUserIT.java`
+- [x] T040 [P] [US3] Pruebas de la contraseña temporal: obliga a crear una propia, rechaza las reglas de FR-022, vence a las 24 horas y no aparece en registros, en `platform.event_publication` ni en `audit.audit_entry` (`CU19_E19`, `CU19_E20`) en `test/identity/application/TemporaryPasswordIT.java`
+- [x] T041 [P] [US3] Pruebas de asignar: vista previa, varios perfiles y sucursales, quitar, perfil inactivo, dato corregido y versión (`CU19_E23`, `CU19_E24`, `CU19_E25`) en `test/identity/application/UserProfilesIT.java`
+- [x] T042 [P] [US3] Pruebas de la lista: búsqueda, filtro, orden por atención y Keycloak caído (`CU19_E26`) en `test/identity/application/ListUsersIT.java`
+- [x] T043 [P] [US3] Pruebas de contrato de las operaciones de usuarios en `test/identity/infrastructure/web/UsersContractTest.java`
 
 ### Implementation for User Story 3
 
-- [ ] T044 [US3] Dominio de `UserAccount`, `Username`, `Assignment` y `TemporaryPassword` en `identity/domain/user/` según `data-model.md` `app_user.username`, `app_user.display_name`, `app_user.email`, `user_profile.branch_id` y `temporary_password.expires_at`, con el generador de R13
-- [ ] T045 [US3] `AccessLock` (R6): un cambio de accesos a la vez y contexto releído, en `identity/application/port/out/AccessLock.java` y dentro de `identity/application/AccessChange.java`. La lectura única de `RequestAccess` ya pasó al comprobar el permiso: tras el bloqueo hace falta otra, por JDBC, con su prueba de dos cambios a la vez
-- [ ] T046 [US3] `createUser` con el orden de research R12 (FR-015, FR-021) en `identity/application/CreateUser.java`, y el trabajo que vence contraseñas en `identity/infrastructure/scheduling/ExpireTemporaryPasswordsJob.java`
-- [ ] T047 [US3] `previewUserProfiles`, `replaceUserProfiles` y `updateUserData` en `identity/application/`, con motivo, `If-Match` y evento (FR-016, FR-017, FR-036)
-- [ ] T048 [US3] `listUsers` y `getUser` (estado con bloqueo, módulos, último ingreso; FR-019) en `identity/application/ListUsers.java` e `identity/application/GetUser.java`; `listProfiles` en `identity/application/ListProfiles.java`
-- [ ] T049 [US3] Comandos `--techstore.admin=crear` y `recuperar` en `identity/infrastructure/cli/AdminAccountCommand.java`, con su prueba en `test/identity/infrastructure/cli/AdminAccountCommandIT.java` y el procedimiento en `docs/operacion/recuperar-administrador.md` (research R18)
-- [ ] T050 [P] [US3] Página «Crea tu contraseña» en `infra/keycloak/themes/techstore/login/`, con las reglas que faltan a la vista (FR-021, FR-022)
-- [ ] T051 [P] [US3] Componentes `page-header`, `filter-bar`, `data-table`, `paginator`, `side-panel`, `form-field`, `dialog` (Angular CDK), `badge`, `switch`, `secret-box` y `action-button` en `web/libs/ui/`, con Storybook, pruebas y teclado (SC-008)
-- [ ] T052 [US3] Pantalla Usuarios: lista, ficha, crear, contraseña visible una vez, cambiar perfiles y corregir datos en `web/app/usuarios/` (skill `pantalla-crud`), con pruebas de cada error en su campo (FR-039)
-- [ ] T053 [US3] Prueba de navegador de crear a Rocío, su primer ingreso y sus perfiles (`CU-19-E18` a `CU-19-E26`, `CU-19-E35`) en `tests/e2e/test_cu19_usuarios.py`
+- [x] T044 [US3] Dominio de `UserAccount`, `Username`, `Assignment` y `TemporaryPassword` en `identity/domain/user/` según `data-model.md` `app_user.username`, `app_user.display_name`, `app_user.email`, `user_profile.branch_id` y `temporary_password.expires_at`, con el generador de R13
+- [x] T045 [US3] `AccessLock` (R6): un cambio de accesos a la vez y contexto releído, en `identity/application/port/out/AccessLock.java` y dentro de `identity/application/AccessChange.java`. La lectura única de `RequestAccess` ya pasó al comprobar el permiso: tras el bloqueo hace falta otra, por JDBC, con su prueba de dos cambios a la vez
+- [x] T046 [US3] `createUser` con el orden de research R12 (FR-015, FR-021) en `identity/application/CreateUser.java`, y el trabajo que vence contraseñas en `identity/infrastructure/scheduling/ExpireTemporaryPasswordsJob.java`
+- [x] T047 [US3] `previewUserProfiles`, `replaceUserProfiles` y `updateUserData` en `identity/application/`, con motivo, `If-Match` y evento (FR-016, FR-017, FR-036)
+- [x] T048 [US3] `listUsers` y `getUser` (estado con bloqueo, módulos, último ingreso; FR-019) en `identity/application/ListUsers.java` e `identity/application/GetUser.java`; `listProfiles` en `identity/application/ListProfiles.java`
+- [x] T049 [US3] Comandos `--techstore.admin=crear` y `recuperar` en `identity/infrastructure/startup/AdminAccountCommand.java`, con su prueba en `test/identity/infrastructure/startup/AdminAccountCommandIT.java` y el procedimiento en `docs/operacion/recuperar-administrador.md` (research R18)
+- [x] T050 [P] [US3] Página «Crea tu contraseña» en `infra/keycloak/themes/techstore/login/`, con las reglas que faltan a la vista (FR-021, FR-022)
+- [x] T051 [P] [US3] Componentes `page-header`, `filter-bar`, `data-table`, `paginator`, `side-panel`, `form-field`, `dialog` (Angular CDK), `badge`, `switch`, `secret-box` y `action-button` en `web/libs/ui/`, con Storybook, pruebas y teclado (SC-008)
+- [x] T052 [US3] Pantalla Usuarios: lista, ficha, crear, contraseña visible una vez, cambiar perfiles y corregir datos en `web/app/usuarios/` (skill `pantalla-crud`), con pruebas de cada error en su campo (FR-039)
+- [x] T053 [US3] Prueba de navegador de crear a Rocío, su primer ingreso y sus perfiles (`CU-19-E18` a `CU-19-E26`, `CU-19-E35`) en `tests/e2e/test_cu19_usuarios.py`
 
+**Ajustes al construir** (2026-12-22):
+- T039 a T043: las pruebas se escribieron junto con el código y no antes. Para comprobar que la de dos cambios a la vez (R6) sirve, se quitó la segunda lectura de `AccessChange`: la prueba falló y se devolvió el código.
+- T045: el turno es `pg_advisory_xact_lock(190001)` en `JdbcAccessLock`, para todo cambio de accesos. `PhoneRemovalWriter` también lo usa ahora.
+- T046: la contraseña temporal vence en Keycloak: si la persona todavía no creó la suya, se borra su credencial. Si Keycloak no responde, la fila queda y se reintenta al minuto siguiente.
+- T046: los pasos de R12 están en `AccountCreation`, que comparten la pantalla y el comando de R18. La cuenta de Keycloak lleva el atributo `erp_key`, solo para la cuenta de servicio, y un reintento adopta la que tenga la misma clave.
+- T048: la lista y la ficha están juntas en `ViewUsers.java`, porque comparten la visibilidad por sucursal y el recorte de FR-034. `allowedActions` solo trae lo que ya existe: `EDIT_DATA`, `ASSIGN` y `REMOVE_PHONE`. El resto llega con US6. La ficha todavía no trae `lock`, `sessions` ni `delegation`: llegan con US6 y US7.
+- T049: el comando va en `identity/infrastructure/startup/`, porque corre al arrancar y esa capa ya solo puede usar puertos de entrada. Para no abrir puertos arranca con `server.port=-1`: sin la web, las cadenas de seguridad no se pueden armar.
+- T050: el Keycloak de las pruebas monta el tema del repositorio (`KeycloakTestConfig`), así que las pruebas ven las mismas páginas que la tienda.
+- `LAST_ADMINISTRATOR` todavía no se revisa al quitar perfiles: llega con `AdministratorPolicy` de US4 (T063 en adelante).
+- T051: `dialog` usa el `<dialog>` del navegador y no Angular CDK: deja el teclado dentro, cierra con Esc y devuelve el foco sin sumar una dependencia, que además iría en otra rama. Las columnas de `data-table` se dan por tamaño (`narrow`, `wide`) y no por ancho libre, porque el lint prohíbe estilos sueltos.
+- T052: la pantalla usa sus propios tipos en `usuarios/models.ts`, porque solo `data/` puede usar `api-client`. La ficha muestra perfiles, sucursales, módulos y el último ingreso; el bloqueo, las sesiones y la delegación llegan con US6 y US7. «Corregir datos» y «Cambiar perfiles» salen según `allowedActions` del servidor.
+- T053: Rocío ya existe en los datos de ejemplo, así que la prueba crea a «Carla Quispe» con un usuario nuevo en cada corrida. Elena (Administradora) entra con su código; Luis, sin el permiso, no ve el módulo y su dirección dice «Sin acceso» (cumple la nota de T027). Además de crear, la prueba cubre el usuario ocupado, el motivo obligatorio, cambiar perfiles y el primer ingreso con «Crea tu contraseña».
+- `OwnDataIT` (H1-E19): `/api/users/{id}` ya existe en la web; sin `user:view` responde 403 y no 404, siempre sin datos de la otra persona.
 **Checkpoint**: una persona nueva trabaja sin ayuda de un técnico.
 
 ---
@@ -199,16 +212,16 @@ description: "Tareas de usuarios, perfiles y permisos (CU-19, Sprint 3)"
 ### Tests for User Story 2 ⚠️
 
 - [ ] T054 [P] [US2] Pruebas de dominio: «Ver» con el resto, límites, nombre sin tildes ni mayúsculas, copia independiente y diferencias (`CU19_E9`, `CU19_E10`, `CU19_E11`, `CU19_E16`) en `test/identity/domain/profile/ProfileTest.java`
-- [ ] T055 [P] [US2] Pruebas de integración: los doce iniciales, resumen con personas y código, motivo, efecto en la solicitud siguiente, apagar y encender (`CU19_E8`, `CU19_E13`, `CU19_E14`, `CU19_E17`, `CU19_E37`) en `test/identity/application/ProfilesIT.java`
-- [ ] T056 [P] [US2] Pruebas de contrato de las operaciones de perfiles y del catálogo en `test/identity/infrastructure/web/ProfilesContractTest.java`
+- [ ] T055 [P] [US2] Pruebas de integración: los doce iniciales, resumen con personas y código, motivo, efecto en la solicitud siguiente, apagar y encender (`CU19_E8`, `CU19_E13`, `CU19_E14`, `CU19_E17`, `CU19_E37`) en `test/identity/application/ProfilesIT.java`. Con Compras sin contratar, cambiar otro módulo conserva lo que el perfil tenía en Compras (`RFLIC01_E12`) y agregar un permiso de Compras se rechaza y no cambia nada (`RFLIC01_E15`)
+- [ ] T056 [P] [US2] Pruebas de contrato de las operaciones de perfiles y del catálogo en `test/identity/infrastructure/web/ProfilesContractTest.java`. El catálogo y el perfil no nombran lo no contratado (`RFLIC01_E14`)
 
 ### Implementation for User Story 2
 
 - [ ] T057 [US2] Dominio de `Profile`, `ProfileName`, `Limits` y `ProfileDiff` (FR-007, FR-008, FR-010) en `identity/domain/profile/` según `data-model.md` `profile.name`, `profile.status`, `profile_permission.permission_code` y `profile_limit.value`
-- [ ] T058 [US2] `createProfile`, `getProfile`, `updateProfile`, `previewProfileChange`, `deactivateProfile` y `activateProfile` (FR-011, FR-013, FR-036) en `identity/application/`, e `identity/infrastructure/web/ProfilesController.java`
-- [ ] T059 [US2] `getPermissionCatalog` en `identity/application/GetPermissionCatalog.java`
+- [ ] T058 [US2] `createProfile`, `getProfile`, `updateProfile`, `previewProfileChange`, `deactivateProfile` y `activateProfile` (FR-011, FR-013, FR-036) en `identity/application/`, e `identity/infrastructure/web/ProfilesController.java`. Al guardar, lo no contratado se conserva y agregarlo recibe el mismo 422 que un permiso que no existe (specs/008, FR-009 y FR-010)
+- [ ] T059 [US2] `getPermissionCatalog` en `identity/application/GetPermissionCatalog.java`, que lee de `identity.v_permission` y no trae módulos, permisos ni límites no contratados (specs/008, `RF-LIC-01-E14`)
 - [ ] T060 [P] [US2] Componentes `level-picker`, `banner` y `tabs` en `web/libs/ui/`, con Storybook, pruebas y teclado
-- [ ] T061 [US2] Pantalla Perfiles y permisos: lista, crear, un módulo a la vez, límites, revisar cambios, descartar y apagar en `web/app/perfiles/`, con pruebas de componentes con todos los módulos del prototipo (`CU-19-E11` a `CU-19-E16`)
+- [ ] T061 [US2] Pantalla Perfiles y permisos: lista, crear, un módulo a la vez, límites, revisar cambios, descartar y apagar en `web/app/perfiles/`, con pruebas de componentes con todos los módulos del prototipo (`CU-19-E11` a `CU-19-E16`). Muestra solo los módulos y límites que trae el catálogo (specs/008, `RF-LIC-01-E14`)
 - [ ] T062 [US2] Prueba de navegador con los módulos que existen (`CU-19-E8`, `CU-19-E9`, `CU-19-E11`, `CU-19-E14`, `CU-19-E15`, `CU-19-E17`) en `tests/e2e/test_cu19_perfiles.py`
 
 **Checkpoint**: la tienda reparte los permisos a su manera.

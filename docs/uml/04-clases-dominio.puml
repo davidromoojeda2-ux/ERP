@@ -74,11 +74,18 @@ package pricing {
 }
 
 package inventory {
-  class Warehouse {
-    code: String
-    type: WarehouseType
+  class Warehouse <<AggregateRoot>> {
+    name: String
+    kind: WarehouseKind
     branchId: BranchId
+    inactiveSince: LocalDate?
+    +deactivate()
+    +reactivate()
   }
+  note bottom of Warehouse
+    Se deja de usar solo vacío y nunca
+    el último de tienda (RF-INV-01)
+  end note
   class InventoryUnit <<AggregateRoot>> {
     id: UnitId
     serial: String
@@ -280,6 +287,23 @@ package service {
 }
 
 package identity {
+  class Branch <<AggregateRoot>> {
+    id: BranchId
+    name: String
+    address: String?
+    phone: String?
+    openingHours: OpeningHours?
+    status: BranchStatus
+    closedAt: Instant?
+    closedReason: String?
+    version: long
+    close(reason)
+    reopen()
+  }
+  note bottom of Branch
+    Se cierra solo sin nada pendiente y
+    si queda otra abierta (RF-INV-01)
+  end note
   class SellerVerification {
     id: UUID
     userId: UserId
@@ -356,7 +380,7 @@ package identity {
   }
 }
 
-package compensation {
+package workforce {
   class Employee <<AggregateRoot>> {
     id: EmployeeId
     docNumber: String
@@ -366,14 +390,27 @@ package compensation {
     fullTime: boolean
     hiredOn: LocalDate
     terminatedOn: LocalDate
+  }
+}
+
+package compensation {
+  class PaySchemeHistory <<AggregateRoot>> {
+    employeeId: EmployeeId
     +schemeOn(date): PayScheme
+    +change(scheme, from)
   }
   class PayScheme {
     type: PaySchemeType
     baseSalary: Money
+    commissionRate: BigDecimal
+    commissionSource: CommissionSource
     validFrom: LocalDate
     validTo: LocalDate
     +validate()
+  }
+  enum CommissionSource {
+    SALES
+    LABOR
   }
   enum PaySchemeType {
     FIJO
@@ -462,6 +499,8 @@ Claim "1" --> "1" ServiceOrder
 ServiceOrder "*" --> "0..1" InventoryUnit
 ServiceOrder "1" *-- "0..*" PartUsage
 UserAccount "1" *-- "0..*" UserProfile : por sucursal
+UserProfile ..> Branch : branchId
+Warehouse ..> Branch : branchId
 UserProfile "*" --> "1" Profile
 Profile "*" --> "*" Permission
 Profile "1" *-- "0..*" ProfileLimit
@@ -474,8 +513,9 @@ SaleSeller "*" --> "1" Employee
 SaleSeller "1" --> "1" SellerVerification : un solo uso
 SellerVerification "*" --> "1" UserAccount
 Employee "0..1" --> "0..1" UserAccount : usuario del sistema
-Employee "1" *-- "1..*" PayScheme : historial
-PayScheme "*" --> "0..1" CommissionPolicy : PORCENTAJE / MIXTO
+PaySchemeHistory "0..1" --> "1" Employee
+PaySchemeHistory "1" *-- "1..*" PayScheme : uno vigente\npor fecha (RN-13)
+PayScheme "*" --> "0..1" CommissionPolicy : opcional
 CommissionEntry "*" --> "1" Employee
 CommissionEntry ..> Sale : SaleConfirmed / SaleReturned
 CommissionEntry ..> ServiceOrder : ServiceOrderClosed
