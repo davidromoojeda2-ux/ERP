@@ -23,9 +23,9 @@ public record PermissionCatalog(List<CatalogModule> modules, List<Pair> pairs) {
                 .flatMap(module -> module.actions().stream())
                 .map(Action::code)
                 .collect(Collectors.toSet());
-        pairs = pairs.stream()
+        pairs = List.copyOf(pairs.stream()
                 .filter(pair -> known.contains(pair.first()) && known.contains(pair.second()))
-                .toList();
+                .toList());
     }
 
     /**
