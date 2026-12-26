@@ -84,6 +84,7 @@ legend.campo__label { margin-bottom: 6px; }
 .fechas { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: end; }
 .fechas__dur { position: absolute; top: 0; right: 4px; font-size: 16px; font-weight: 600; white-space: nowrap; }
 .campo--error input[type="text"], .campo--error .monto, .campo--error .chip, .campo--error textarea { border-color: var(--falla) !important; }
+.campo--error .monto input { border: 0 !important; box-shadow: none; }
 .campo--error .campo__ayuda { display: none; }
 .chips { display: flex; flex-wrap: wrap; gap: 10px; }
 .chip { position: relative; display: inline-flex; align-items: center; gap: 9px; min-height: 46px; padding: 0 18px; border: 1.5px solid var(--contorno); border-radius: var(--r-pildora); font-size: 17px; cursor: pointer; }

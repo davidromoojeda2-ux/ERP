@@ -93,3 +93,100 @@ const marcaRiel = (donde = '') => `<span class="riel__marca" role="img" aria-lab
 const yoRiel = (yo, href) => piezaRiel('persona', yo, href).replace(/^<(a|span)/, '<$1 class="riel__yo"');
 // modulos: [icono, nombre, enlace]
 const rielWeb = (activo, modulos, yo, donde) => `<nav class="riel" aria-label="Módulos">${marcaRiel(donde)}${modulos.map(([i, n, href]) => piezaRiel(i, n, href, i === activo)).join('')}${yoRiel(yo)}</nav>`;
+
+// ---------- Campos en rojo y botón apagado (docs/04, «Formas suaves», regla 8) ----------
+// data-pide="Escribe el motivo." en un campo (o en su grupo de opciones): lo que se dice si queda vacío.
+// data-formato="correo": la regla que debe cumplir lo escrito. Un campo opcional solo lleva la suya.
+// El botón que guarda sigue apagado mientras algo falte o esté mal. Lo que falla sale en rojo al dejar el campo; si tocan el botón apagado, todo lo que falta.
+const FORMA_CAMPO = {                                      // cada una devuelve la frase, o '' si está bien
+  nombre: (t) => /[^\p{L}\s'’.-]/u.test(t) ? 'Usa solo letras.' : t.split(/\s+/).length < 2 ? 'Escribe el nombre y el apellido.' : '',
+  titulo: (t) => /\p{L}/u.test(t) ? '' : 'Escribe un nombre con letras.',
+  usuario: (t) => /[^A-Za-z0-9.-]/.test(t) ? 'Usa letras sin tilde, números, punto o guion, sin espacios.' : t.length < 3 ? 'Usa 3 letras o más.' : t.length > 30 ? 'Usa 30 letras como máximo.' : '',
+  correo: (t) => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t) ? 'Escribe el correo completo, como ana@ejemplo.pe.' : t.length > 254 ? 'Ese correo es muy largo.' : '',
+  celular: (t) => /^9\d{8}$/.test(t.replace(/\s/g, '')) ? '' : 'El celular tiene 9 números y empieza con 9.',
+  dni: (t) => /^\d{8}$/.test(t) ? '' : 'El DNI tiene 8 números.',
+  documento: (t) => /^[A-Za-z0-9]{6,12}$/.test(t) ? '' : 'Usa de 6 a 12 letras o números, sin espacios.',
+  direccion: (t) => t.length > 5 ? '' : 'Escribe la calle y el número.',
+};
+const AVISOS = new WeakMap();
+let nAviso = 0;
+function marcarCampo(c, texto) {
+  const pie = c.matches('.dialog__acts');                  // aviso de toda la ventana, sin campo que marcar
+  let a = AVISOS.get(c);
+  if (!a && texto) {
+    a = document.createElement('span'); a.className = 'aviso-campo'; a.id = `aviso-${nAviso += 1}`; a.setAttribute('role', 'alert');
+    const fila = pie ? c : c.closest('.escribe, .turno__f'), campo = c.closest('.campo');
+    if (fila) fila.before(a); else if (campo) campo.append(a); else c.after(a);
+    AVISOS.set(c, a);
+    if (!pie) c.setAttribute('aria-describedby', `${c.getAttribute('aria-describedby') || ''} ${a.id}`.trim());
+  }
+  if (a) { if (a.textContent !== texto) a.textContent = texto; a.hidden = !texto; }
+  if (pie) return;
+  if (texto) c.setAttribute('aria-invalid', 'true'); else c.removeAttribute('aria-invalid');
+}
+const deEscribir = (c) => c.matches('input, select, textarea, [data-codigo], .cod');
+const vacioCampo = (c) => c.matches('input, select, textarea') ? !c.value.trim()
+  : c.matches('.cod') ? [...c.children].some((i) => !i.textContent)
+    : c.matches('[data-codigo]') ? [...c.querySelectorAll('input')].some((i) => !i.value)
+      : !c.querySelector(':checked');
+function problemaCampo(c) {
+  if (!c.offsetParent) return '';
+  if (vacioCampo(c)) return c.dataset.pide || '';
+  return c.dataset.formato ? FORMA_CAMPO[c.dataset.formato](c.value.trim()) : '';
+}
+// mas: [[campo, frase o '']] con las reglas que dependen de otros datos, o una frase para toda la ventana
+function problemasDe(raiz, mas = []) {
+  const general = typeof mas === 'string' ? mas : '', xs = new Map([...raiz.querySelectorAll('[data-pide], [data-formato]')].map((c) => [c, general ? '' : problemaCampo(c)]));
+  if (!general) mas.forEach(([s, t]) => { const c = typeof s === 'string' ? raiz.querySelector(s) : s; if (c && !xs.get(c)) xs.set(c, t); });
+  return { general, xs, hay: !!general || [...xs.values()].some(Boolean) };
+}
+// Marca todo lo que falta y lleva el cursor al primero. Devuelve si se puede guardar
+function revisarCampos(raiz, mas) {
+  const { general, xs, hay } = problemasDe(raiz, mas), pie = raiz.querySelector('.dialog__acts');
+  xs.forEach((t, c) => marcarCampo(c, t));
+  if (pie) marcarCampo(pie, general);
+  const [mal] = [...xs].filter(([, t]) => t).map(([c]) => c).sort((a, b) => a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
+  if (mal) (mal.matches('input, select, textarea') ? mal : mal.matches('[data-codigo]') ? [...mal.querySelectorAll('input')].find((i) => !i.value) : mal.querySelector(':checked') || mal.querySelector('input'))?.focus();
+  return !hay;
+}
+// Botón apagado que todavía se puede tocar: así dice qué falta
+const apagar = (b, si) => { if (si) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled'); };
+const GUARDIAS = new Set(), EDITADOS = new WeakSet(), DEJADOS = new WeakSet();
+const ponerBoton = (g) => { if (g.boton.offsetParent) apagar(g.boton, problemasDe(g.raiz, g.mas()).hay); };
+const ponerBotones = () => GUARDIAS.forEach((g) => { if (g.boton.isConnected) ponerBoton(g); else GUARDIAS.delete(g); });
+// Desde aquí el botón depende de los campos de raiz y de las reglas de mas()
+function vigilar(raiz, boton, mas = () => []) {
+  GUARDIAS.forEach((g) => { if (g.boton === boton || !g.boton.isConnected) GUARDIAS.delete(g); });
+  const g = { raiz, boton, mas }; GUARDIAS.add(g); ponerBoton(g);
+}
+const guardiaDe = (el) => [...GUARDIAS].find((g) => g.raiz.isConnected && g.raiz.contains(el));
+const campoDe = (el, xs) => [...xs.keys()].find((c) => c.contains(el));
+document.addEventListener('input', (e) => {
+  const g = guardiaDe(e.target);
+  if (g) {
+    const { xs } = problemasDe(g.raiz, g.mas()), c = campoDe(e.target, xs), pie = g.raiz.querySelector('.dialog__acts');
+    if (c) { EDITADOS.add(c); if (!deEscribir(c)) marcarCampo(c, xs.get(c)); }
+    xs.forEach((t, x) => { if (x.getAttribute('aria-invalid') === 'true' || (x !== c && DEJADOS.has(x))) marcarCampo(x, t); });      // al corregir, el rojo se quita o dice lo que todavía falta
+    if (pie && AVISOS.has(pie)) marcarCampo(pie, '');
+  }
+  setTimeout(ponerBotones);                                // después de lo que cambie la página
+});
+['change', 'click'].forEach((t) => document.addEventListener(t, () => setTimeout(ponerBotones)));
+// Al dejar un campo que se llenó mal sale su frase. Si lo dejó por tocar un botón, espera al toque: la ventana no se mueve bajo el dedo
+let tocando = false;
+document.addEventListener('pointerdown', () => { tocando = true; }, true);
+['pointerup', 'pointercancel'].forEach((t) => document.addEventListener(t, () => setTimeout(() => { tocando = false; }), true));
+const trasToque = (fn) => { if (tocando) setTimeout(() => trasToque(fn), 30); else fn(); };
+document.addEventListener('focusout', (e) => {
+  const g = guardiaDe(e.target); if (!g) return;
+  const c = campoDe(e.target, problemasDe(g.raiz, g.mas()).xs);
+  if (!c || !EDITADOS.has(c) || c.contains(e.relatedTarget)) return;
+  DEJADOS.add(c);
+  trasToque(() => { if (c.isConnected && c.offsetParent) marcarCampo(c, problemasDe(g.raiz, g.mas()).xs.get(c) || ''); });
+});
+document.addEventListener('click', (e) => {
+  const g = [...GUARDIAS].find((x) => x.boton.contains(e.target));
+  if (g && !revisarCampos(g.raiz, g.mas())) { e.preventDefault(); e.stopImmediatePropagation(); ponerBoton(g); }
+}, true);
+// data-revisa: botón que depende solo de los campos de su formulario
+document.addEventListener('DOMContentLoaded', () => { document.querySelectorAll('[data-revisa]').forEach((b) => vigilar(b.closest('.dialog, form, section'), b)); ponerBotones(); });
