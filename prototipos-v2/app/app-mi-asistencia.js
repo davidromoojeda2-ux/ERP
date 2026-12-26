@@ -105,7 +105,9 @@
   // Un mes que ya pasó: en lugar de hoy, quién lo revisó
   const cerrado = () => `<section class="hoy hoy--nada" aria-label="El mes">${persona(YO.n, null, null, null)}<div><b class="hoy__t">${mayus(delMes(MES))} ya se pagó</b><p>${REVISA} lo revisó el 1 de ${delMes(ESTE)}.</p></div></section>`;
 
-  const MENU = [...MODULOS_APP.filter(([i]) => ({ leads: 'marketing', inventario: 'inventario', garantias: 'garantias' })[i] ? permsDe(USUARIOS.find((x) => x.u === YO.id)).has(`${{ leads: 'marketing', inventario: 'inventario', garantias: 'garantias' }[i]}.ver`) : YO.vende), ['asistencia', 'Asistencia', 'app-mi-asistencia.html']];
+  // Solo los módulos de su perfil; vender y comisiones, a quien vende
+  const PIDE = { leads: 'marketing.ver', inventario: 'inventario.ver', garantias: 'garantias.ver' }, SUYO = permsDe(USUARIOS.find((x) => x.u === YO.id));
+  const MENU = MODULOS_APP.filter(([i]) => i === 'asistencia' || (PIDE[i] ? SUYO.has(PIDE[i]) : YO.vende));
   function pintar(enfocar) {
     const y = $('.cuerpo') ? $('.cuerpo').scrollTop : 0, meses = ['2027-01', '2027-02', '2027-03'].filter((m) => m <= ESTE), ds = delMesDias(MES), nada = cfg.error || cfg.noMarca;
     $('#app').innerHTML = `<header class="titulo"><h1>Mi asistencia</h1>${nada ? '' : `<span class="sel"><select id="mes" aria-label="Mes">${meses.map((m) => `<option value="${m}"${m === MES ? ' selected' : ''}>${mayus(delMes(m))}</option>`).join('')}</select></span>`}</header>
