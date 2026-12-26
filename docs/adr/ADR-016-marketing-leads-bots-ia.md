@@ -3,21 +3,21 @@
 | Campo | Valor |
 |---|---|
 | Estado | Aceptada |
-| Fecha | 2026-12-04 · Actualizada: 2026-12-05 (proveedor del LLM y número único de WhatsApp) |
+| Fecha | 2026-12-04 · Actualizada: 2026-12-05 (proveedor del LLM y número único de WhatsApp) y 2026-12-26 (orden de las redes: WhatsApp primero) |
 | Requisitos | RF-MKT-01..24, CU-20..24, RN-29..40, RNF-25..28 |
 | Relacionados | ADR-001 (monolito modular), ADR-009 (esquema por módulo), ADR-014 (perfiles), ADR-006 (LLM como respaldo, fase 2), ADR-015 (despliegue en la nube: `marketing` corre en la nube, como todo el backend; la tienda no tiene servidor local) |
 
 ## Contexto
 El negocio pide que el seguimiento de leads de campañas, captados por canales digitales y atendidos por bots de IA, sea **prioridad desde los primeros sprints**. Hasta ahora marketing estaba en la Fase 4 (Sprints 28–33, 2028) y el calendario de la Fase 1 (Sprints 1–14) está lleno con el camino crítico del POS.
 
-Canales del MVP: **WhatsApp Business**, **Facebook Messenger e Instagram Direct** (más formularios Meta Lead Ads) y **TikTok** (formularios de Lead Generation y, si la API está disponible en Perú, mensajes directos). El canal **web** y la **tienda física** quedan como proyección documentada (`docs/02` §13.7).
+Canales previstos (su orden, en el punto 11 de la decisión): **WhatsApp Business**, **Facebook Messenger e Instagram Direct** (más formularios Meta Lead Ads) y **TikTok** (formularios de Lead Generation y, si la API está disponible en Perú, mensajes directos). El canal **web** y la **tienda física** quedan como proyección documentada (`docs/02` §13.7).
 
 Autonomía de los bots decidida por el negocio: **califican, derivan y ayudan a separar con adelanto**. Responden preguntas de catálogo, precios de lista, stock, horarios y políticas con datos del ERP, califican al lead, lo derivan a un vendedor y, si el cliente quiere asegurar el producto, solicitan una separación con adelanto; el adelanto pagado da prioridad de seguimiento. Nunca ofrecen descuentos, nunca dan por confirmado un pago, no reciben datos de tarjeta y no cierran ventas.
 
 Además, el sistema debe **guardar y clasificar a todos los contactos**, en especial a los que vuelven a escribir o a comprar (recurrentes), para hacer **remarketing** por segmentos.
 
 Restricciones:
-- Las apps de Meta y TikTok exigen verificación del negocio y revisión de permisos, que toma de 2 a 6 semanas. Hay que empezar el trámite en el Sprint 1, no en el 15 como decía el calendario anterior.
+- Las apps de Meta y TikTok exigen verificación del negocio y revisión de permisos, que toma de 2 a 6 semanas. El de WhatsApp, que también pide verificar el negocio en Meta, empieza en el Sprint 1.
 - Ley 29733: aviso de privacidad, finalidad y consentimiento para seguimiento comercial. El cliente debe saber que habla con un asistente automático.
 - Antes del go-live (Sprint 14) el ERP no tiene datos reales de catálogo ni de stock en producción.
 - El equipo es pequeño. El stream nuevo no puede quitar capacidad a los streams B, C y D del camino crítico.
@@ -44,8 +44,9 @@ Se elige el **módulo `marketing` dentro del monolito** (Spring Modulith, hexago
 8. **Separaciones con adelanto en `sales`, no en `marketing`:** el agregado `Separation` vive en `sales` porque maneja dinero, precio congelado y el paso a venta. El bot solo tiene una herramienta de escritura, `requestSeparation`, idempotente y ligada al lead por el caso de uso. El monto, la vigencia y la condición de devolución los calcula `sales` con la política vigente. El pago se confirma por la pasarela o por una persona con `separation:confirm_payment` que no sea el vendedor del lead (RN-37); recién entonces `inventory` reserva la unidad, `invoicing` emite el comprobante del adelanto y `marketing` sube el lead a `PRIORITARIO`.
 9. **Contactos y remarketing en `marketing`:** un `contact` único por persona agrupa leads, canales, separaciones y compras, y se clasifica a diario por recurrencia (RN-40), intereses, etapa y valor. Los segmentos se materializan a diario y se activan con plantillas de WhatsApp o con audiencias de Meta y TikTok cifradas con SHA-256 (puerto `AudienceGateway`), solo con consentimiento y con tope de frecuencia (RN-39).
 10. **Prioridad sin romper el camino crítico:** el stream H tiene su propia capacidad (una persona más los agentes `backend-implementer` y `angular-implementer`). Solo consume las API públicas que entregan los otros streams y no les pide trabajo, salvo la pantalla "Mis leads" y el vínculo en el POS (Sprint 9, con el stream D) y el agregado `Separation` en `sales` con el cobro del saldo en el POS (Sprint 11, revisado por el stream B).
+11. **WhatsApp primero, las demás redes al final** (decidido el 2026-12-26): ERP 1.0 sale solo con WhatsApp y su número se tramita ya. Los trámites y la conexión de Messenger, Instagram, Meta Lead Ads y TikTok (RF-MKT-04, RF-MKT-05), y las audiencias de Meta y TikTok (RF-MKT-24), van después de ERP 1.0. El módulo no se aplaza: campañas, bandeja, bot, separaciones, contactos y panel siguen su calendario. Un anuncio en Instagram o TikTok con un enlace a WhatsApp sigue sirviendo y su lead entra por WhatsApp. Los puertos por canal no cambian; solo se agregan sus adaptadores más adelante.
 
-Aceptada por la persona responsable del proyecto el 4 de diciembre de 2026, incluidas las separaciones con adelanto por el bot y la clasificación de contactos para remarketing. El 5 de diciembre de 2026 confirmó a Claude (API de Anthropic) como proveedor del LLM y un solo número de WhatsApp para el bot y los avisos transaccionales.
+Aceptada por la persona responsable del proyecto el 4 de diciembre de 2026, incluidas las separaciones con adelanto por el bot y la clasificación de contactos para remarketing. El 5 de diciembre de 2026 confirmó a Claude (API de Anthropic) como proveedor del LLM y un solo número de WhatsApp para el bot y los avisos transaccionales. El 26 de diciembre de 2026 decidió el orden de las redes (punto 11).
 
 ## Consecuencias
 - Más fácil: medir costo por lead y por venta por canal y campaña; reutilizar los permisos, la auditoría y la observabilidad; que el bot use los datos del ERP; reutilizar las cuentas conectadas para la publicación de contenido de la Fase 4.
@@ -55,5 +56,6 @@ Aceptada por la persona responsable del proyecto el 4 de diciembre de 2026, incl
 - Separaciones: suman trabajo a `sales`, `inventory`, `invoicing` y `payments`, y una bandeja de verificación de adelantos que debe atenderse en ≤ 15 min (RNF-28). Riesgo de comprobantes de pago falsos (mitigación: verificación contra el extracto de la billetera o del banco y, cuando se pueda, enlace de pago de la pasarela).
 - Remarketing: exige inscribir el banco de datos, consentimientos separados y vigilar la tasa de bloqueos y reportes de spam en WhatsApp, que puede bajar la calidad del número.
 - Número compartido: la calificación de calidad y los límites de envío del número son los mismos para el bot, el remarketing y los avisos transaccionales. Si los reportes de spam de una campaña bajan la calidad, también se afectan los comprobantes y los avisos de servicio técnico. Mitigación: consentimiento y tope de frecuencia (RN-39), plantillas con la categoría correcta (utilidad para los avisos, marketing para el remarketing), alerta cuando la calidad baje y pausa de los envíos de remarketing hasta que se recupere.
-- Riesgos: rechazo o demora en la revisión de las apps (mitigación: trámite en el Sprint 1, WhatsApp primero y TikTok al final); que la API de mensajería de TikTok no esté disponible en Perú (mitigación: solo formularios de Lead Generation); alucinaciones (mitigación: herramientas, filtro de salida, evaluación y derivación).
+- Riesgos: rechazo o demora en la revisión de las apps (mitigación: el trámite de WhatsApp en el Sprint 1; el de las demás redes no frena ERP 1.0); que la API de mensajería de TikTok no esté disponible en Perú (mitigación: solo formularios de Lead Generation); alucinaciones (mitigación: herramientas, filtro de salida, evaluación y derivación).
+- Hasta conectar las demás redes, quien escriba por Messenger, Instagram o TikTok no llega a la bandeja ni al bot: la tienda responde a mano o lo invita a escribir por WhatsApp.
 - Revisar al cierre del Sprint 6 (piloto H-M1) y del Sprint 12 (H-M2), y antes de la Fase 2, cuando el puerto `LeadAssistant` pasa al módulo `ai`.

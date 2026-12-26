@@ -14,7 +14,7 @@ No leas este índice completo ni los documentos completos:
 
 ## Mapa de secciones
 
-### `docs/01-especificacion-tecnica.md` (779 líneas)
+### `docs/01-especificacion-tecnica.md` (780 líneas)
 
 | Líneas | Sección |
 |---|---|
@@ -71,13 +71,13 @@ No leas este índice completo ni los documentos completos:
 | 581–590 |   CU-25 Gestionar el stock mínimo y atender los avisos de sto… |
 | 591–602 |   CU-26 Identificar o registrar un producto con la cámara |
 | 603–654 | 6. Reglas de negocio |
-| 655–747 | 7. Plan de entregas, prioridades y calendario |
+| 655–748 | 7. Plan de entregas, prioridades y calendario |
 | 657–667 |   7.1 Fases (prioridad: sistema interno primero) |
 | 668–708 |   7.2 Calendario detallado |
-| 709–732 |   7.2.1 Stream H: marketing y leads con bots de IA (paralelo… |
-| 733–742 |   7.3 Hitos y criterios de aceptación de la Fase 1 |
-| 743–747 |   7.4 Definición de terminado |
-| 748–779 | 8. Matriz de trazabilidad (extracto) |
+| 709–733 |   7.2.1 Stream H: marketing y leads con bots de IA (paralelo… |
+| 734–743 |   7.3 Hitos y criterios de aceptación de la Fase 1 |
+| 744–748 |   7.4 Definición de terminado |
+| 749–780 | 8. Matriz de trazabilidad (extracto) |
 
 ### `docs/02-diseno-sistema.md` (878 líneas)
 
@@ -142,31 +142,31 @@ No leas este índice completo ni los documentos completos:
 | 873–875 |   14.5 Sin movimiento |
 | 876–878 |   14.6 Pantallas y contratos |
 
-### `docs/03-plan-orquestacion.md` (380 líneas)
+### `docs/03-plan-orquestacion.md` (381 líneas)
 
 | Líneas | Sección |
 |---|---|
 | 11–22 | 1. Idea central |
 | 23–67 | 2. Estructura de los repositorios |
-| 68–149 | 3. Flujos de trabajo paralelos (workstreams) |
+| 68–150 | 3. Flujos de trabajo paralelos (workstreams) |
 | 81–92 |   3.1 Ritmo dentro de un sprint |
-| 93–119 |   3.2 Camino crítico de la Fase 1 |
-| 120–149 |   3.3 Orden de los prototipos para ERP 1.0 |
-| 150–199 | 4. Definición de "historia lista para agente" |
-| 183–199 |   4.1 Especificación en el repositorio con Spec Kit (ADR-013) |
-| 200–325 | 5. Agentes y herramientas |
-| 202–220 |   5.1 Subagentes especializados (.claude/agents/) |
-| 221–238 |   5.2 Comandos/skills de andamiaje |
-| 239–247 |   5.3 Hooks y guardas automáticas (.claude/settings.json + CI) |
-| 248–259 |   5.3.1 Versionado y commits |
-| 260–264 |   5.3.2 Avisos |
-| 265–272 |   5.4 Servidores MCP útiles para el desarrollo |
-| 273–299 |   5.5 Orquestación de sesiones paralelas |
-| 300–325 |   5.6 Pruebas de navegador con Playwright (Python) |
-| 326–341 | 6. Aceleradores técnicos |
-| 342–354 | 7. Plan de arranque (Sprints 1–2) |
-| 355–368 | 8. Métricas de la orquestación |
-| 369–380 | 9. Riesgos de acelerar con agentes y cómo controlarlos |
+| 93–120 |   3.2 Camino crítico de la Fase 1 |
+| 121–150 |   3.3 Orden de los prototipos para ERP 1.0 |
+| 151–200 | 4. Definición de "historia lista para agente" |
+| 184–200 |   4.1 Especificación en el repositorio con Spec Kit (ADR-013) |
+| 201–326 | 5. Agentes y herramientas |
+| 203–221 |   5.1 Subagentes especializados (.claude/agents/) |
+| 222–239 |   5.2 Comandos/skills de andamiaje |
+| 240–248 |   5.3 Hooks y guardas automáticas (.claude/settings.json + CI) |
+| 249–260 |   5.3.1 Versionado y commits |
+| 261–265 |   5.3.2 Avisos |
+| 266–273 |   5.4 Servidores MCP útiles para el desarrollo |
+| 274–300 |   5.5 Orquestación de sesiones paralelas |
+| 301–326 |   5.6 Pruebas de navegador con Playwright (Python) |
+| 327–342 | 6. Aceleradores técnicos |
+| 343–355 | 7. Plan de arranque (Sprints 1–2) |
+| 356–369 | 8. Métricas de la orquestación |
+| 370–381 | 9. Riesgos de acelerar con agentes y cómo controlarlos |
 
 ### `docs/04-direccion-visual-v2.md` (190 líneas)
 
