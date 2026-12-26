@@ -161,7 +161,7 @@ feriado      = valor_dia × 2 × feriados o descansos trabajados    sin otro dí
 
 bruto        = fijo − tardanzas − faltas − descanso + horas_extra + feriado
              + comisiones + complemento + ajustes                 lo demás, igual que hoy (docs/02 §6.4)
-a_pagar      = bruto − cuotas de adelantos                        antes de AFP u ONP
+a_pagar      = bruto − quincena pagada − cuotas de adelantos      antes de AFP u ONP
 ```
 - Cada línea de asistencia entra al bruto con su ajuste, si lo tiene (§5.5).
 - **Tope:** tardanzas, faltas y descanso juntos nunca pasan del fijo.
@@ -175,7 +175,7 @@ a_pagar      = bruto − cuotas de adelantos                        antes de AFP
 - **Mixto:** todo se calcula sobre su parte fija **(contador)**.
 - Permisos pagados, vacaciones y descansos médicos no descuentan. Subsidios de EsSalud: los ve el contador.
 - Las tasas, la tolerancia y las fracciones son parámetros con fecha de inicio.
-- **Periodo:** la asistencia y sus descuentos se calculan siempre por mes calendario. Si la tienda paga quincena, la primera es un pago a cuenta: un porcentaje del fijo que se define una vez, sin autorización cada mes y fuera del tope de adelantos. Los descuentos van en el pago de fin de mes **(negocio: ¿pagan quincena?)**.
+- **Periodo:** la asistencia y sus descuentos se calculan siempre por mes calendario. La quincena es opcional (H-23): viene apagada y el Administrador la enciende en las reglas, desde un mes. Es un pago a cuenta el día 15: un porcentaje del fijo que se define una vez, sin autorización cada mes y fuera del tope de adelantos; se propone 40 % **(negocio)**. Con la quincena encendida, RR. HH. puede apagarla a quien prefiera todo a fin de mes **(propuesta)**. No la recibe quien gana solo comisión ni quien entró después del 15 **(propuesta)**. A fin de mes se resta solo lo que se marcó como pagado, y los descuentos van en ese pago.
 
 ### 5.3 Ejemplo que deben cumplir las pruebas
 Sueldo fijo de S/ 1 500, 8 horas diarias. En el mes: 40 minutos de tardanza, 1 falta injustificada, 3 horas extra en tres días distintos y una cuota de S/ 200. Descanso con la fracción 1/30.
@@ -235,11 +235,14 @@ Se llama siempre **adelanto de sueldo**: «adelanto» a secas ya es el pago de u
 
 1. RR. HH. registra monto, fecha, cuotas y sube la autorización firmada. Sin ella no se guarda.
 2. El Gerente aprueba. Nadie aprueba el suyo ni el que registró (RN-26).
-3. RR. HH. anota la entrega y la salida queda en Finanzas. En esta versión no se entrega con dinero de la caja de una tienda, para no afectar su arqueo **(propuesta)**.
-4. Cada liquidación descuenta la cuota. El total de cuotas de un mes no pasa del 50 % del bruto **(negocio)**; lo que no entra pasa al mes siguiente y se avisa.
+3. RR. HH. elige cómo se entrega y la salida queda en Finanzas:
+   - **Transferencia:** anota el número de operación.
+   - **En la caja de una tienda** (H-22): el adelanto aparece en la caja abierta de esa tienda y la persona firma con su PIN o su fotocheck al recibirlo. Sale como un movimiento más, así que el arqueo lo cuenta. No pide otra firma del encargado, porque gerencia ya lo aprobó **(propuesta)**.
+   - No se entrega si no alcanza el efectivo, si no hay internet (para no pagarlo dos veces) ni a la misma persona que está en la caja **(propuesta)**. Mientras nadie lo recoja, RR. HH. puede quitarlo de la caja y nada se descuenta.
+4. Cada liquidación descuenta la cuota. El total de cuotas de un mes no pasa del 50 % del bruto **(negocio)** ni de lo que queda después de la quincena; lo que no entra pasa al mes siguiente y se avisa.
 5. Si la persona cesa con saldo, la liquidación muestra lo pendiente y el contador decide cómo cobrarlo.
 
-Estados: `REGISTRADO` → `APROBADO` → `ENTREGADO` → `PAGADO`; `RECHAZADO` y `ANULADO` antes de entregar.
+Estados: `REGISTRADO` → `APROBADO` → (`EN_CAJA`) → `ENTREGADO` → `PAGADO`; `RECHAZADO` y `ANULADO` antes de entregar. `EN_CAJA` solo si se recoge en una tienda; desde ahí puede volver a `APROBADO`.
 
 ## 6. Módulos y datos
 **Módulo nuevo `workforce`** ([ADR-027](../../adr/ADR-027-modulo-workforce.md), aceptado el 2026-12-23) (colaboradores, horarios, marcas, permisos y horas extra), en el nivel 3 de dependencias, junto a `pricing` y `customers`. `compensation` conserva esquemas, comisiones, reglas de cálculo, adelantos y liquidación, y consulta a `WorkforceApi`.
@@ -314,7 +317,9 @@ Tablas previstas, a detallar en `data-model.md`:
 | App, «Mi asistencia» | Mis días del mes, correcciones, permisos y tiempo perdonado |
 | Web, Asistencia | El día: quién llegó y qué falta resolver. El mes: una casilla por día, y se da por revisado. Prototipo aprobado el 2026-12-23: `web-asistencia.html`. Faltan por dibujar los ajustes de tiempo e importar |
 | Web, Asistencia › Horarios, Permisos y Feriados | La semana de cada persona, cinco semanas de permisos y los feriados del año. Prototipo aprobado el 2026-12-23: `web-horarios.html` |
-| Web, Personal › Adelantos | Lista, saldo y cuotas |
+| Web, Personal › Adelantos | Lista, saldo y cuotas; registrar en tres pasos, aprobar y entregar. Prototipo por aprobar: `web-adelantos.html` |
+| Caja, «Mi caja» | El adelanto que espera en esa caja y la firma de quien lo recibe. Prototipo por aprobar: vistas `adelanto` de `pos-caja.html` |
+| Web, Sueldos y Reglas, quincena | Encenderla en Reglas; en Sueldos, cuánto recibe cada quien el 15 y quién no la quiere. Prototipo por aprobar |
 | Web, Sueldos | Líneas automáticas con su detalle y su ajuste; en Reglas, días del mes, tolerancia y tasas |
 | Web, Asistencia, con ajuste en soles encendido | El encargado ve ahí los montos de esas líneas; no entra a Sueldos |
 | Web, Administración › Perfiles y permisos | Los dos ajustes, su tope y la advertencia |
@@ -343,7 +348,7 @@ Si el Sprint 17 no alcanza, las tarjetas y la importación del reloj pasan al si
 | ¿Qué fracción del descanso semanal se pierde por una falta? | Contador | §5.2 |
 | ¿Cómo se pagan horas extra y feriados a quien gana solo comisión, y qué base usa el mixto? | Contador | §5.2 |
 | ¿Un feriado trabajado suma dos días de pago o uno? | Contador | §5.2 |
-| ¿Pagan quincena? ¿Qué porcentaje? | Negocio | §5.2 y el motor desde el Sprint 7 |
+| ¿Qué porcentaje del fijo va en la quincena? Es opcional (H-23); se propone 40 % | Negocio | §5.2 y el motor desde el Sprint 7 |
 | ¿Hay turnos partidos? Lo que rota cada semana ya se cubre con el horario de una sola semana | RR. HH. | Modelo del horario |
 | ¿Vale el aviso de 48 horas a la semana, el pago del descanso médico y la lista de feriados del año? | Contador | §4.3 |
 | ¿Qué datos exactos debe tener el registro de asistencia? | Contador | RF-ASI-10 |
