@@ -323,7 +323,7 @@ Tablas previstas, a detallar en `data-model.md`:
 | Caja, «Mi caja» | El adelanto que espera en esa caja y la firma de quien lo recibe. Prototipo aprobado el 2026-12-26: vistas `adelanto` de `pos-caja.html` |
 | Web, Sueldos y Reglas, quincena | Encenderla en Reglas; en Sueldos, cuánto recibe cada quien el 15 y quién no la quiere. Prototipo aprobado el 2026-12-26 |
 | Web, Sueldos | Líneas automáticas con su detalle y su ajuste; en Reglas, días del mes, tolerancia y tasas |
-| Web, Asistencia, con ajuste en soles encendido | El encargado ve ahí los montos de esas líneas; no entra a Sueldos |
+| Web, Asistencia, con ajuste en soles encendido | El encargado ve ahí los montos de esas líneas, en el mes de `web-asistencia.html`, y los cambia con un motivo; no entra a Sueldos. Dibujado el 2026-12-26, por aprobar |
 | Web, Administración › Perfiles y permisos | Los dos ajustes, su tope y la advertencia. Dibujado el 2026-12-26 en `web-perfiles.html`, por aprobar |
 | Web, Administración › Dispositivos | Periféricos por sucursal, en la pestaña «Para marcar asistencia». Dibujado el 2026-12-26: `web-formas-de-marcar.html`, por aprobar |
 

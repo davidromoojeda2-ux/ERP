@@ -95,3 +95,31 @@
 .tope__es { background: var(--placa-verde); }
 .tope__mas { background: var(--etiqueta); }
 .dialog #tope p { margin-top: 10px; font-size: 17px; line-height: 1.35; }
+
+/* En soles: una columna más en el mes, y cada línea con lo calculado y lo que queda */
+.mes .con-s thead .to { width: 62px; }
+.mes .con-s .to--s, .mes .con-s thead .to--s { width: 118px; }
+.mes .con-s .ca i { width: 25px; }
+.to--s button { min-height: 44px; padding: 0 12px; border: 0; border-radius: 16px; background: var(--antiestatica); color: var(--tinta); font: inherit; }
+.to--s button:focus-visible { outline-offset: -3px; }
+.to--s button:hover { background: var(--grafito-suave); }
+.to--s .por { background: var(--etiqueta); }
+.dialog.so-v { width: 720px; }
+.so { list-style: none; margin: 0; padding: 0; }
+.so li { display: flex; align-items: center; gap: 16px; padding: 16px 0; }
+.so li + li { border-top: 1px solid var(--linea); }
+.so__i { display: flex; align-items: center; justify-content: center; width: 52px; height: 52px; flex: none; border-radius: 18px; background: var(--grafito); color: var(--papel); }
+.so__i--falta { background: var(--falla); }
+.so__i--extra { background: var(--cobalto); }
+.so__i svg { width: 28px; height: 28px; }
+.so__t { flex: 1; min-width: 0; }
+.so__t b { display: block; font-size: 20px; font-weight: 600; }
+.so__t small { display: block; font-size: 17px; line-height: 1.35; color: var(--tinta-suave); }
+.so__t .so__m { margin-top: 6px; padding: 8px 12px; border-radius: 14px; background: var(--etiqueta); color: var(--tinta); }
+.so strong { font-size: 22px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cam { display: grid; gap: 8px; padding: 16px 18px; border-radius: 22px; background: var(--antiestatica); }
+.cam__f { display: grid; grid-template-columns: 96px 1fr 96px; align-items: center; gap: 14px; font-size: 17px; }
+.cam__f i::after { content: ''; display: block; width: var(--w); height: 18px; border-radius: 9px; background: var(--c); }
+.cam__a { --c: var(--contorno); }
+.cam__b { --c: var(--placa-verde); }
+.cam__f b { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }

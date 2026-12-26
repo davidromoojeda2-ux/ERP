@@ -282,6 +282,7 @@ ASISTENCIA_WEB = [
     "recursos-humanos-mes", "solo-mirar", "error", "reloj-traido",
     "perdonar", "perdonar-parte", "perdonar-faltan-datos", "perdonar-mal", "perdonar-guardado", "perdonar-pasa", "perdonar-pedido",
     "perdon-por-aprobar", "perdon-aprobar", "perdon-no", "perdon-no-aprobado", "perdon-por-revisar", "dia-perdonado",
+    "soles-mes", "soles-persona", "soles-cambiar", "soles-mal", "soles-guardado", "soles-extra", "soles-por-revisar",
 ]
 # Con qué se marca en cada tienda y traer las marcas de un reloj (RF-ASI-04)
 FORMAS_WEB = [
@@ -2429,7 +2430,12 @@ def verificar_asistencia(page, fallas):
     def cola():
         return [t.replace("\u00a0", " ") for t in page.locator(".cola__l > button").all_inner_texts()]
 
-    espera("S/" not in texto(".screen"), "se ve un monto: esta pantalla solo muestra minutos y días")
+    # RNF-20: sin el permiso de cambiar el descuento no se ve ningún monto; con él, solo en el mes y en la ventana de esas líneas
+    enciende = vista.startswith("soles-") or vista == "recursos-humanos-mes"
+    con_soles = page.evaluate("permsDe(USUARIOS.find((x) => x.u === (document.querySelector('.screen').dataset.vista === 'recursos-humanos-mes' ? 'rmedina' : 'pleon'))).has('asistencia.soles')")
+    espera(con_soles == enciende, "el permiso de ver montos no empieza apagado para la jefa")
+    fuera = page.evaluate("""() => { const x = document.querySelector('.screen').cloneNode(true); x.querySelectorAll('.to--s, .so-v, .hecho').forEach((e) => e.remove()); return x.textContent; }""")
+    espera("S/" not in (fuera if enciende else texto(".screen")), "se ve un monto fuera de lo que sale de la asistencia")
     espera(hay("button:disabled:not(.bola)") == 0, "hay un botón apagado")
     if abierta():
         espera(hay("#dlg .btn--pri") <= 1 and page.locator("#main").evaluate("x => x.inert"), "la ventana tiene más de un botón principal o deja tocar lo de atrás")
@@ -2552,6 +2558,7 @@ def verificar_asistencia(page, fallas):
         espera(hay("[data-revisar]") == 0 and hay("[data-bajar]") == 0, "deja revisar un mes que no termina, o descargar sin permiso")
         espera(hay(".ca--por button") == 5 and "8 min" in texto("tbody tr:has-text('Andrea')").split("\t")[-3:][0], "el mes no cuenta los pendientes o no resta lo perdonado")
         espera(hay(".ca--per button") == 1, "no se nota el día con perdón")
+        espera("S/" not in texto(".screen") and hay("[data-soles]") == 0, "la jefa ve montos sin que se lo enciendan (RNF-20)")
         # 11 minutos tarde y 9 minutos tarde: los de 5 o menos no se cuentan
         minutos = [int(n) for n in page.locator("tbody .ca--tarde i").all_inner_texts()]
         espera(sorted(minutos) == [9, 11, 18] and min(minutos) > 5, "los minutos tarde no coinciden con las marcas")
@@ -2638,6 +2645,40 @@ def verificar_asistencia(page, fallas):
         page.click("[data-ver='mes']")
         page.click("[data-abre='mhuaman 2027-02-04']")
         espera("Faltó" in texto("#dlg") and "Se le perdonó" in texto("#dlg") and "Rosa" in texto("#dlg"), "la falta perdonada no sigue señalada en su día")
+    elif vista == "soles-mes":                              # RF-REM-19: solo lo que sale de la asistencia, nunca el sueldo
+        montos = [t.replace("\u00a0", " ") for t in page.locator("[data-soles]").all_inner_texts()]
+        espera(montos == ["S/ 0.00", "−S/ 0.92", "−S/ 44.77", "S/ 6.51", "S/ 0.00"], f"los montos no son los de las reglas: {montos}")
+        espera(hay("[data-soles='pleon']") == 0, "la jefa puede cambiar lo suyo")
+        page.click("[data-soles='mhuaman']")
+        espera("gana solo comisión" in texto("#dlg") and hay("#dlg [data-linea]") == 0, "descuenta a quien gana solo comisión")
+        page.keyboard.press("Escape")
+        espera(page.evaluate("document.activeElement.dataset.soles") == "mhuaman", "el cursor no vuelve al monto")
+        page.click("[data-mes='-1']")
+        page.locator("[data-soles]").first.click()
+        espera(hay("#dlg [data-linea]") == 0, "deja cambiar un mes que ya se pagó")
+    elif vista == "soles-persona":
+        page.click("[data-linea='falta']")
+        tocar_apagado(page, "[data-guardar-soles]", fallas)
+        espera(rojos() == ["Elige una.", "Elige uno."], "guarda sin monto o sin motivo")
+        page.check("#dlg [value='parte']", force=True)
+        for malo in ("", "0", "44.77", "50", "abc", "1.234"):
+            page.fill("#dlg [data-campo='monto']", malo)
+            espera("Escribe menos de S/ 44.77." in [t.replace("\u00a0", " ") for t in rojos()], f"acepta descontar «{malo}»")
+        page.check("#dlg [value='nada']", force=True)
+        page.check("#dlg [value='Avisó a tiempo']", force=True)
+        page.click("[data-guardar-soles]")
+        espera("no se le descontará nada" in texto(".hecho") and "S/ 0.00" in texto("[data-soles='ktorres']").replace("\u00a0", " "), "no descontar nada no queda en cero")
+        page.click("[data-soles='ktorres']")
+        espera(all(t in texto("#dlg").replace("\u00a0", " ") for t in ("Se calculó −S/ 44.77", "Avisó a tiempo. Patricia, 22 de febrero")), "se pierde lo calculado, el motivo o quién lo cambió")
+        page.click("[data-linea='falta']")
+        page.click("[data-quitar-soles]")
+        espera("−S/ 44.77" in texto("[data-soles='ktorres']").replace("\u00a0", " "), "quitar el cambio no vuelve a lo calculado")
+    elif vista == "soles-extra":
+        page.fill("#dlg [data-campo='monto']", "5")
+        tocar_apagado(page, "[data-guardar-soles]", fallas)
+        espera([t.replace("\u00a0", " ") for t in rojos()] == ["Escribe más de S/ 6.51."], "deja pagar menos de las horas extra aprobadas")
+    elif vista == "soles-por-revisar":
+        espera("Su asistencia cambió" in texto("#dlg") and texto("#dlg [data-linea]") == "Revisar", "un cambio viejo no queda por revisar")
     elif vista == "reloj-traido":
         espera(all("Pedro" not in t for t in cola()), "después de traer las marcas del reloj, Pedro sigue por resolver")
     elif vista == "perdon-no-aprobado":
