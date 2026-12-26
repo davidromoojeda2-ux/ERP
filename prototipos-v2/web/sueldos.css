@@ -1,5 +1,5 @@
 /* Solo de web-sueldos.html y web-sueldos-reglas.html. Va después de comisiones.css: ventas, abierta y foto son las de Comisiones. Lo propio empieza con su-. */
-.head__acts .sel { width: 196px; }
+.head__acts .sel { width: 184px; }
 .head__acts #mes { min-width: 0; }
 .head__acts .sel:has(#mes) { width: 124px; }
 

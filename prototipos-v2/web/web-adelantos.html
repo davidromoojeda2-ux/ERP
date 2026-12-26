@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>Web, Adelantos de sueldo (v2)</title>
+<link rel="stylesheet" href="../compartido/styles.css">
+<link rel="stylesheet" href="../compartido/admin.css">
+<link rel="stylesheet" href="../compartido/catalogo.css">
+<link rel="stylesheet" href="../compartido/base.css">
+<link rel="stylesheet" href="../compartido/taller.css">
+<link rel="stylesheet" href="personal.css">
+<link rel="stylesheet" href="comisiones.css">
+<link rel="stylesheet" href="sueldos.css">
+<link rel="stylesheet" href="adelantos.css">
+<!--
+  Adelantos de sueldo en el ERP web (RF-REM-17, Sprint 17; diseno.md §5.6). Formas suaves (base.css, docs/04). Una pantalla de 1440 × 900 con ?vista=<nombre>.
+  Recursos humanos registra con la autorización firmada; el gerente aprueba. Nadie aprueba el suyo ni el que registró (RN-26).
+  Se entrega por transferencia o en la caja de una tienda (H-22): en la caja, la persona firma con su PIN en pos-caja.html.
+  Cada cuota es un cupón de su mes. Las cuotas de un mes no pasan del tope de las reglas; lo que no entra pasa al mes siguiente.
+-->
+<script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+</head>
+<body>
+<div class="screen screen--web"><nav class="riel" id="riel" aria-label="Módulos"></nav><main class="main" id="main"></main><div class="scrim" id="dlg" hidden></div></div>
+<nav class="proto" aria-label="Vistas del prototipo"><b>Vistas del prototipo (adelantos de sueldo)</b><div id="proto-links"></div></nav>
+<script src="../compartido/admin.js"></script>
+<script src="../compartido/catalogo-datos.js"></script>
+<script src="../compartido/catalogo-dibujos.js"></script>
+<script src="../compartido/base.js"></script>
+<script src="../compartido/taller.js"></script>
+<script src="../app/pos-dibujos.js"></script>
+<script src="../compartido/comisiones-datos.js"></script>
+<script src="../compartido/sueldos-datos.js"></script>
+<script src="../compartido/adelantos-datos.js"></script>
+<script src="adelantos.js"></script>
+</body>
+</html>

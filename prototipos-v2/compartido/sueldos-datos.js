@@ -38,7 +38,7 @@ const ASISTENCIA = { '2027-06': {}, '2027-07': {
   nvega: { antes: [['2027-06', [120], 'Horas extra del 29 de junio']] },
 } };
 // Cuotas de adelantos de sueldo (RF-REM-17): qué cuota toca, de cuántas, cuánto y de qué adelanto
-const CUOTAS = { '2027-06': {}, '2027-07': { phuaman: { n: 1, de: 2, monto: 20000, total: 40000, dado: '2027-07-12' }, lvargas: { n: 2, de: 3, monto: 15000, total: 45000, dado: '2027-05-20' } } };
+const CUOTAS = { '2027-06': {}, '2027-07': { phuaman: { n: 1, de: 2, monto: 20000, total: 40000, dado: '2027-07-12' }, lvargas: { n: 1, de: 3, monto: 15000, total: 45000, dado: '2027-07-05' } } };
 // Lo perdonado o cambiado, unido a su línea: nada se borra. { min } perdona minutos, { todo } todo y { monto } fija lo que se descuenta
 const PERDONES = { '2027-06': {}, '2027-07': {} };
 // Lo que se suma o se descuenta a mano, siempre con su motivo: [monto, motivo]
