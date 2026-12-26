@@ -1,0 +1,70 @@
+/* Solo de web-adelantos.html. Va después de sueldos.css: lista, ficha, total y ventanas son las de Sueldos. Lo propio empieza con ad-. */
+.ad-cab { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 12px 18px 10px; }
+.ad-filtros { display: flex; align-items: center; gap: 12px; }
+.ad-filtros .segmentos { background: var(--antiestatica); }
+.ad-filtros .segmentos [aria-pressed="true"] { background: var(--grafito); color: var(--papel); font-weight: 600; }
+.ad-filtros .sel { width: 196px; }
+.su-lista.ad-lista .table__row { grid-template-columns: 48px 238px minmax(0, 1fr) 128px; min-height: 72px; }
+.ad-lista .table__row .cara { width: 48px; height: 48px; }
+.ad-lista .vacio { padding-block: 40px; }
+
+/* El talonario: un cupón por mes, con su línea de corte */
+.ad-tiras { display: flex; gap: 4px; }
+.ad-tira { position: relative; min-width: 52px; height: 38px; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 0 8px; border: 2px solid var(--contorno); border-radius: 10px; font-size: 16px; font-weight: 500; line-height: 1; }
+.ad-tira svg { width: 16px; height: 16px; stroke-width: 6; }
+.ad-tira--ya { border-color: var(--placa-verde); background: var(--placa-verde-suave); color: var(--placa-verde); }
+.ad-tira--va { border-color: var(--cobalto); background: var(--cobalto-suave); font-weight: 600; }
+.ad-tiras--no .ad-tira { border-style: dashed; color: var(--tinta-suave); }
+.ad-talon { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 6px 0 14px; list-style: none; }
+.ad-talon li { display: flex; flex-direction: column; min-height: 104px; border-radius: 18px; background: var(--antiestatica); text-align: center; line-height: 1.2; }
+.ad-talon time { padding: 8px 4px 7px; border-bottom: 2px dashed var(--papel); font-size: 16px; font-weight: 500; }
+.ad-talon b { margin-top: 8px; font-size: 20px; font-weight: 600; white-space: nowrap; }
+.ad-talon small { padding: 0 6px 8px; font-size: 15px; color: var(--tinta-suave); }
+.ad-talon .ad-c--ya { background: var(--placa-verde-suave); color: var(--placa-verde); }
+.ad-talon .ad-c--va { background: var(--cobalto-suave); box-shadow: inset 0 0 0 2px var(--cobalto); }
+.ad-talon .ad-c--ya small, .ad-talon .ad-c--va small { color: inherit; }
+
+/* Quién hizo qué */
+.ad-pasos { list-style: none; border-top: 1px solid var(--linea); }
+.ad-pasos li, .ad-papel { display: flex; align-items: center; gap: 14px; min-height: 60px; border-bottom: 1px solid var(--linea); font-size: 17px; font-weight: 500; line-height: 1.25; }
+.ad-pasos .cara { width: 40px; height: 40px; }
+.ad-pasos small { display: block; font-size: 16px; font-weight: 400; color: var(--tinta-suave); }
+.ad-papel { width: 100%; padding: 0; border-width: 0 0 1px; border-style: solid; border-color: var(--linea); background: none; text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: var(--contorno); text-underline-offset: 4px; }
+.ad-papel svg { width: 28px; height: 28px; margin: 0 6px; flex: none; }
+.su-ficha .side__acts { margin-top: auto; }
+
+/* Nuevo adelanto, un paso a la vez */
+.ad-dlg { width: 720px; gap: 18px; }
+.ad-paso { font-size: 17px; color: var(--tinta-suave); }
+.ad-gente { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: min-content; gap: 8px; height: 356px; padding: 4px; overflow-y: auto; border-radius: 22px; }
+.ad-gente label { position: relative; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 6px 12px 6px 8px; border: 2px solid transparent; border-radius: 20px; font-size: 17px; font-weight: 600; line-height: 1.2; cursor: pointer; }
+.ad-gente label:hover { background: var(--antiestatica); }
+.ad-gente input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.ad-gente label:has(:checked) { border-color: var(--cobalto); background: var(--cobalto-suave); }
+.ad-gente label:has(:focus-visible) { outline: 3px solid var(--tinta); outline-offset: 1px; }
+.ad-gente[aria-invalid="true"] { box-shadow: inset 0 0 0 2px var(--falla); }
+.ad-gente .cara { width: 46px; height: 46px; flex: none; }
+.ad-gente small { display: block; font-size: 15px; font-weight: 400; color: var(--tinta-suave); }
+.ad-gente p { grid-column: 1 / -1; padding: 40px; font-size: 18px; text-align: center; color: var(--tinta-suave); }
+.ad-dlg .search { background: var(--antiestatica); }
+.ad-dos { display: grid; grid-template-columns: 220px 1fr; gap: 24px; align-items: start; }
+.ad-dlg .chips label { min-width: 52px; justify-content: center; }
+.ad-dlg .ad-talon { grid-template-columns: repeat(6, 1fr); gap: 8px; padding: 0; min-height: 84px; }
+.ad-dlg .ad-talon li { min-height: 84px; }
+.ad-dlg .ad-talon b { font-size: 18px; }
+.ad-tope { font-size: 17px; color: var(--tinta-suave); }
+.ad-resumen { display: flex; align-items: center; gap: 16px; padding: 14px 20px; border-radius: 22px; background: var(--antiestatica); font-size: 18px; line-height: 1.3; }
+.ad-resumen .cara { width: 56px; height: 56px; flex: none; }
+.ad-resumen b { display: block; font-size: 22px; font-weight: 600; }
+.ad-hoja { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.ad-hoja button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 168px; border: 1.5px solid var(--contorno); border-radius: 24px; background: none; font-size: 18px; font-weight: 600; cursor: pointer; }
+.ad-hoja button:hover { background: var(--antiestatica); }
+.ad-hoja svg { width: 48px; height: 48px; stroke-width: 2.4; }
+.ad-hoja small { font-size: 16px; font-weight: 400; color: var(--tinta-suave); }
+.ad-foto { display: grid; }
+.ad-hoja [aria-invalid="true"] button { border-color: var(--falla); }
+.ad-hoja .ad-ya { border-color: var(--placa-verde); background: var(--placa-verde-suave); color: var(--placa-verde); }
+.ad-hoja .ad-ya small { color: inherit; }
+.ad-firmada { padding: 30px 36px; border: 1.5px solid var(--borde); border-radius: 10px; font-size: 18px; line-height: 1.5; }
+.ad-firmada p + p { margin-top: 14px; }
+.ad-firmada svg { display: block; width: 190px; height: 64px; margin-top: 18px; }

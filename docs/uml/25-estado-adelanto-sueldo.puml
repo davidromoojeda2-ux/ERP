@@ -6,7 +6,10 @@ REGISTRADO --> APROBADO : salary_advance:approve\n(no quien lo registró ni quie
 REGISTRADO --> RECHAZADO : salary_advance:approve\nno acepta, con motivo
 REGISTRADO --> ANULADO : RR. HH. lo anula
 APROBADO --> ANULADO : RR. HH. lo anula\nantes de entregarlo
-APROBADO --> ENTREGADO : RR. HH. anota la entrega\n(FinanceApi registra la salida)
+APROBADO --> ENTREGADO : RR. HH. anota la transferencia\n(FinanceApi registra la salida)
+APROBADO --> EN_CAJA : RR. HH. lo manda a la caja\nde una tienda (H-22)
+EN_CAJA --> APROBADO : RR. HH. lo quita de la caja
+EN_CAJA --> ENTREGADO : quien lo recibe firma con su PIN\n(sale como movimiento de caja)
 ENTREGADO --> ENTREGADO : la liquidación descuenta la cuota;\nlo que pasa de 50 % del bruto\nva al mes siguiente
 ENTREGADO --> PAGADO : saldo en cero
 RECHAZADO --> [*]
