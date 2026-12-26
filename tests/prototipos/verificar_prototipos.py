@@ -142,6 +142,14 @@ MARCAR = [
 ]
 PANTALLAS.update({f"pos-marcar.html?vista={v}": (1280, 800) for v in MARCAR})
 PANTALLAS.update({f"app-marcar.html?vista={v}": (412, 915) for v in MARCAR})
+# Mi asistencia (RF-ASI-09), en el celular de cada persona
+MI_ASISTENCIA_APP = [
+    "hoy", "hoy-antes", "hoy-tarde", "hoy-sin-marca", "hoy-equipo-sin-internet", "hoy-salio", "hoy-descansa", "hoy-vacaciones", "todo-bien",
+    "mes-anterior", "dia-normal", "dia-tarde", "dia-perdonado", "dia-perdonado-todo", "dia-sin-salida", "dia-sin-marcas", "dia-corregido",
+    "dia-extra-espera", "dia-extra-si", "dia-extra-no", "dia-libre-trabajado", "dia-falta", "dia-falta-perdonada", "dia-permiso",
+    "dia-permiso-sin-pago", "dia-medico", "dia-que-viene", "dia-libre", "jefa", "sin-internet", "no-marca", "error",
+]
+PANTALLAS.update({f"app-mi-asistencia.html?vista={v}": (412, 915) for v in MI_ASISTENCIA_APP})
 # Cobro de una reparación (RF-SRV-07, CU-14), en la tablet de la caja
 REPARACION_POS = [
     "lista", "lista-taller", "buscar", "buscar-nada", "vacio", "cobrar", "efectivo-otro", "tarjeta", "yape",
@@ -4883,6 +4891,118 @@ def verificar_marcar(page, fallas):
     page.wait_for_load_state("networkidle")
 
 
+def verificar_mi_asistencia(page, fallas):
+    """RF-ASI-09: cada quien ve solo lo suyo, en minutos y sin soles, con las mismas cuentas que la web, y no puede cambiar nada."""
+    if "app-mi-asistencia.html" not in page.url:
+        return
+    vista = page.locator(".screen").get_attribute("data-vista")
+
+    def espera(condicion, mensaje):
+        if not condicion:
+            fallas.append(f"mi asistencia: {mensaje}")
+
+    def texto(sel=".app"):
+        return page.locator(sel).first.inner_text().replace("\u00a0", " ")
+
+    def dia(f):
+        page.click(f".cal [data-abre='{f}']")
+        return texto(".dialog")
+
+    todo = texto(".screen")
+    espera("S/" not in todo, "muestra soles (RNF-20)")
+    espera(not re.search(r"\b(tablet|dispositivo maestro|marcación|tardanza|undefined|null|NaN)\b", todo, re.I), "usa palabras que no son de la tienda")
+    espera(page.locator(".screen button:disabled").count() == 0, "hay un botón apagado")
+    espera(page.locator(".screen input, .screen textarea").count() == 0, "deja cambiar algo: es solo para mirar")
+    chicos = page.evaluate("() => [...document.querySelectorAll('.screen button, .screen a, .screen select')].filter(e => { const r = e.getBoundingClientRect(); return r.width < 48 || r.height < 48; }).map(e => e.textContent.trim() || e.ariaLabel)")
+    espera(not chicos, f"botones chicos para el dedo: {chicos}")
+    sin_nombre = page.evaluate("() => [...document.querySelectorAll('.cal button')].filter(e => !/: .+/.test(e.ariaLabel)).length")
+    espera(sin_nombre == 0, "hay días que no se entienden sin ver el color")
+    if vista.startswith("dia-") or vista == "jefa":
+        caja = page.locator(".dialog").bounding_box()
+        espera(caja["y"] >= 40 and page.locator(".dialog").evaluate("e => e.scrollHeight <= e.clientHeight + 1"), "la ventana del día no entra en la pantalla")
+        espera(page.evaluate("document.activeElement.id") == "dia-t", "el lector de pantalla no va a la ventana")
+    if vista == "hoy":
+        espera("Hoy entraste a las" in texto(".hoy") and "8:58" in texto(".hoy") and "Sales a las 18:00" in texto(".hoy"), "no dice si su marca de hoy quedó")
+        espera(page.locator(".cal button").count() == 28, "no están todos los días del mes")
+        espera("20" in page.locator(".dias li").first.inner_text(), "lo que se está revisando no va primero")
+        espera("Vacaciones" in texto(".dias >> nth=1") and "Del 15 al 29 de marzo" in texto(".dias >> nth=1"), "no dice sus vacaciones que vienen")
+        espera("11 minutos tarde" in texto(".van") and "Sin faltas" in texto(".van"), "cuenta mal el mes")
+        ultima, cuerpo = page.locator(".dias li").last, page.locator(".cuerpo")
+        ultima.scroll_into_view_if_needed()
+        a, b = ultima.bounding_box(), cuerpo.bounding_box()
+        espera(a["y"] + a["height"] <= b["y"] + b["height"] + 1, "no se llega al final deslizando")
+        espera("Llegaste a tu hora" in dia("2027-02-18"), "un día normal no lo dice")
+        page.keyboard.press("Escape")
+        espera(page.locator("#dlg").is_hidden() and page.evaluate("document.activeElement.dataset.abre") == "2027-02-18", "Escape no cierra o pierde el lugar")
+        page.locator(".dias button").first.press("Enter")
+        espera("17:48" in texto(".dialog") and "avísale a Patricia" in texto(".dialog"), "no recuerda su última venta ni a quién avisar")
+        page.mouse.click(200, 60)
+        espera(page.locator("#dlg").is_hidden(), "tocar fuera no cierra")
+        page.select_option("#mes", "2027-01")
+        espera("Enero ya se pagó" in texto() and page.locator(".cal button").count() == 31, "no cambia de mes")
+        # Las mismas cuentas que la web: la casilla de cada persona y cada día de febrero
+        cuentas = """(app) => { const lee = DIAS.lector(EL_DIA, RELOJ.h('16:20')); return Object.keys(HORARIO).map((u) => { const c = COLABORADORES.find((x) => x.id === u); return [u, Array.from({ length: 28 }, (_, i) => DIAS.tipo(lee(c, `2027-02-${String(i + 1).padStart(2, '0')}`)))]; }); }"""
+        mios = {u: ks for u, ks in page.evaluate(cuentas)}
+        otra = page.context.browser.new_page()
+        otra.goto(page.url.split("/app/")[0] + "/web/web-asistencia.html?vista=recursos-humanos-mes")
+        otra.wait_for_load_state("networkidle")
+        en_web = otra.evaluate("() => Object.fromEntries([...document.querySelectorAll('.mes tbody tr:not(.mes__s)')].map((tr) => [tr.querySelector('th').textContent.trim(), [...tr.querySelectorAll('.ca')].map((x) => x.className.match(/ca--(\\w+)/)[1])]))")
+        nombres = page.evaluate("Object.fromEntries(COLABORADORES.map((c) => [c.id, c.n.split(' ')[0]]))")
+        espera(len(en_web) == len(mios) and all(en_web.get(nombres[u]) == ks for u, ks in mios.items()), "no muestra lo mismo que la web")
+        otra.close()
+    elif vista == "hoy-antes":
+        espera("Hoy entras a las" in texto(".hoy") and "9:00" in texto(".hoy"), "antes de entrar no dice su horario")
+    elif vista == "hoy-tarde":
+        espera("14 minutos tarde" in texto(".hoy").lower(), "no dice sus minutos de hoy")
+    elif vista == "hoy-sin-marca":
+        espera("Todavía no marcas" in texto(".hoy") and "16:00" in texto(".hoy"), "no avisa que falta marcar")
+    elif vista == "hoy-equipo-sin-internet":
+        espera("llegará sola" in texto(".hoy") and "Todavía no marcas" not in texto(".hoy"), "culpa a la persona cuando el equipo está sin internet")
+    elif vista == "hoy-salio":
+        espera("18:03" in texto(".hoy") and page.locator(".hoy--sale").count() == 1, "no muestra su salida")
+    elif vista == "hoy-descansa":
+        espera("Hoy descansas" in texto(".hoy") and "Vuelves mañana a las 10:00" in texto(".hoy"), "no dice cuándo vuelve")
+    elif vista == "hoy-vacaciones":
+        espera("Estás de vacaciones" in texto(".hoy") and "30 de marzo" in texto(".hoy") and page.locator(".cal .dd--vacaciones").count() == 15, "no muestra sus vacaciones")
+        espera(page.locator(".dias li").count() == 1, "repite las vacaciones cada día")
+    elif vista == "todo-bien":
+        espera("siempre a tu hora" in texto(".bien"), "un mes sin nada distinto queda vacío")
+    elif vista == "dia-tarde":
+        espera("Llegaste 11 minutos tarde" in texto(".dialog") and "9:11" in texto(".dialog"), "cuenta mal la tardanza")
+    elif vista == "dia-perdonado":
+        espera("9:18" in texto(".dialog") and "18 minutos tarde" in texto(".dialog") and "10 minutos" in texto(".dialog") and "8 minutos" in texto(".dialog").split("Cuentan")[1], "no se ve lo que marcó, lo perdonado y lo que cuenta (RF-ASI-11)")
+        espera("Rosa" in texto(".dialog") and "«Paro de transporte»" in texto(".dialog"), "no dice quién perdonó ni por qué")
+        espera("8 minutos tarde, sin los 10 que te perdonaron" in texto(".van"), "el mes no resta lo perdonado")
+    elif vista == "dia-perdonado-todo":
+        espera("Ninguno" in texto(".dialog") and "pago siguiente" in texto(".dialog"), "no dice que no cuenta o que el mes ya se pagó")
+    elif vista == "dia-corregido":
+        espera("No la marcaste" in texto(".dialog") and "La puso Patricia el 4 de febrero" in texto(".dialog") and "«Se olvidó»" in texto(".dialog"), "no dice quién corrigió, cuándo y por qué (RF-ASI-06)")
+        espera(page.locator(".cal [data-abre='2027-02-03'] .dd__c").count() == 1, "el día corregido se ve igual que los demás")
+    elif vista == "dia-extra-espera":
+        espera("Patricia dirá si son horas extra" in texto(".dias") and "Todavía no cuenta" in texto(".dialog"), "da por hecho el tiempo de más")
+        espera("1 hora extra" in texto(".van") and "45" not in texto(".van"), "suma horas que nadie aprobó")
+    elif vista == "dia-extra-no":
+        espera("No cuentan" in texto(".dialog") and "«Se quedó por su cuenta»" in texto(".dialog"), "no dice por qué no cuentan (RF-ASI-08)")
+    elif vista == "dia-falta":
+        espera("Cuenta como falta" in texto(".dias") and "1 falta" in texto(".van"), "no cuenta la falta")
+    elif vista == "dia-falta-perdonada":
+        espera("Te perdonaron la falta" in texto(".dias") and "Sin faltas" in texto(".van"), "la falta perdonada sigue contando")
+    elif vista == "dia-permiso-sin-pago":
+        espera("Permiso sin pago" in texto(".dialog") and "No se te paga" in texto(".dialog"), "no dice que no se paga")
+    elif vista == "dia-medico":
+        espera("Descanso médico" in texto(".dialog") and "Motivo" not in texto(".dialog"), "muestra un motivo en un descanso médico (Ley 29733)")
+        espera("Se te paga" in texto(".dialog"), "no dice que se paga")
+    elif vista == "jefa":
+        espera("avísale a recursos humanos" in texto(".dialog") and "Patricia" not in texto(".dialog"), "los días de la jefa los revisaría ella misma")
+    elif vista == "sin-internet":
+        espera("Así estaba hoy a las 13:20" in texto("[role=status]") and page.locator(".cal").count() == 1, "sin internet no muestra lo último guardado")
+    elif vista == "error":
+        page.click("[data-reintentar]")
+        espera(page.locator(".cal").count() == 1, "volver a intentar no carga")
+    page.goto(page.url)
+    page.wait_for_load_state("networkidle")
+
+
 def nombre_captura(archivo: str) -> str:
     """web-campanas.html?vista=detalle → web-campanas--detalle.png"""
     base, _, consulta = archivo.partition("?")
@@ -4955,6 +5075,7 @@ def main() -> int:
             verificar_reparacion(page, fallas)
             verificar_por_revisar(page, fallas)
             verificar_marcar(page, fallas)
+            verificar_mi_asistencia(page, fallas)
             verificar_personal(page, fallas)
             verificar_panel_marketing(page, fallas)
             verificar_contactos(page, fallas)

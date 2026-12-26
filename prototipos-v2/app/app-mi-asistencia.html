@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=412">
+<title>App, Mi asistencia (v2)</title>
+<link rel="stylesheet" href="../compartido/styles.css">
+<link rel="stylesheet" href="phone.css">
+<link rel="stylesheet" href="../compartido/admin.css">
+<link rel="stylesheet" href="../compartido/base.css">
+<link rel="stylesheet" href="../compartido/reloj.css">
+<link rel="stylesheet" href="app-mi-asistencia.css">
+<!--
+  Mi asistencia en el celular de cada persona (RF-ASI-09, JOR-13, Sprint 17; docs/levantamiento/03-asistencia-adelantos/diseno.md §8). Formas suaves (base.css, docs/04). Una pantalla de 412 × 915 con ?vista=<nombre>.
+  Responde tres preguntas: si mi marca de hoy quedó, cómo voy en el mes y qué pasó un día. Arriba, hoy con su reloj; al medio, el mes; debajo, solo los días que salieron distinto, con la misma casilla que en el mes.
+  Es solo para mirar: aquí no se marca (eso va en el dispositivo maestro) ni se corrige lo propio. Cada día dice quién lo revisa.
+  Muestra días y minutos, nunca soles, y solo lo de uno mismo (attendance:view:self). Del descanso médico se ven los días, nunca la enfermedad.
+  Lee los mismos datos y las mismas cuentas que la web (asistencia-datos.js y asistencia-dias.js). Los datos son inventados.
+-->
+<script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+</head>
+<body>
+<div class="screen screen--phone"><div class="status"><span id="son">16:20</span><span id="senal">4G 64 %</span></div><div class="app" id="app"></div><div class="scrim" id="dlg" hidden></div></div>
+<nav class="proto" aria-label="Vistas del prototipo"><b>Vistas del prototipo (mi asistencia)</b><div id="proto-links"></div></nav>
+<script src="../compartido/admin.js"></script>
+<script src="../compartido/catalogo-datos.js"></script>
+<script src="../compartido/catalogo-dibujos.js"></script>
+<script src="../compartido/base.js"></script>
+<script src="../compartido/taller.js"></script>
+<script src="pos-dibujos.js"></script>
+<script src="../compartido/reloj.js"></script>
+<script src="../compartido/personal-datos.js"></script>
+<script src="../compartido/asistencia-datos.js"></script>
+<script src="../compartido/asistencia-dias.js"></script>
+<script src="../compartido/asistencia-piezas.js"></script>
+<script src="app-mi-asistencia.js"></script>
+</body>
+</html>
