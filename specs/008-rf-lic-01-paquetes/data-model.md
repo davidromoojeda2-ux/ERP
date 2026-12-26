@@ -21,7 +21,8 @@
 
 ## Vistas
 - **`v_permission`** (nueva): permisos con `retired_at` vacío, de módulos con `retired_at` vacío y `available` verdadero, con los datos de su módulo.
-- **`v_profile_limit`** (nueva): límites de los perfiles, sin los de un módulo no contratado. Se leen así al decidir; al editar un perfil se conserva lo guardado.
+- **`v_profile_limit`** (nueva; desde CU-19 historia 2, solo los que están en `v_module_limit`): límites de los perfiles, sin los de un módulo no contratado. Se leen así al decidir; al editar un perfil se conserva lo guardado.
+- **`v_module_limit`** (nueva, con CU-19 historia 2): límites que se fijan en cada módulo vigente y contratado. De aquí salen los del catálogo y los que se ven en un perfil.
 - **`v_user_access`** (cambia): usa `v_permission` en lugar de la tabla `permission`.
 
 ## Lo que no cambia

@@ -15,6 +15,7 @@ import com.techstore.identity.api.events.Actor;
 import com.techstore.identity.api.events.FieldChange;
 import com.techstore.identity.api.events.ProfileChanged;
 import com.techstore.identity.application.port.out.PermissionCatalogStore;
+import com.techstore.identity.infrastructure.persistence.CatalogStoreData;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -30,6 +31,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /** Llegada y retiro de módulos al publicar una versión (FR-006, FR-009, research R4). */
@@ -218,6 +220,20 @@ class SyncPermissionCatalogIT {
                 .containsExactlyInAnyOrder(
                         new FieldChange("Ventas: Ver", "Sí", null), new FieldChange("Ventas: Crear", "Sí", null));
         assertThat(permissionsOf("Cajero")).contains("pos:view", "sale:create").doesNotContain("sale:view");
+    }
+
+    /** Un servidor que arranca mientras alguien guarda un perfil: los dos esperan el mismo turno. */
+    @Test
+    void R6_itSharesTheTurnWithEveryOtherAccessChange() {
+        new TransactionTemplate(new DataSourceTransactionManager(dataSource)).executeWithoutResult(status -> {
+            CatalogStoreData.of(dataSource).lock();
+            Boolean free = CompletableFuture.supplyAsync(() -> JdbcClient.create(dataSource)
+                            .sql("select pg_try_advisory_xact_lock(190001)")
+                            .query(Boolean.class)
+                            .single())
+                    .join();
+            assertThat(free).isFalse();
+        });
     }
 
     @Test

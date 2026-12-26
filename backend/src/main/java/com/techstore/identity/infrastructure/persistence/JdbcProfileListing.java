@@ -25,10 +25,11 @@ class JdbcProfileListing implements ProfileListing {
     public List<ProfileRow> all() {
         Map<UUID, List<MenuModule>> modules = new LinkedHashMap<>();
         db.sql("""
-                        select pp.profile_id, p.module_code as code, p.module_name as name, p.menu_group
+                        select distinct pp.profile_id, m.module_code as code, m.module_name as name, m.menu_group,
+                            m.menu_order
                         from identity.profile_permission pp
-                        join identity.v_permission p on p.code = pp.permission_code and p.action = 'VIEW'
-                        order by p.menu_order
+                        join identity.v_menu_opening m on m.permission_code = pp.permission_code
+                        order by m.menu_order, m.module_name
                         """).query((RowCallbackHandler)
                 rs -> modules.computeIfAbsent(rs.getObject("profile_id", UUID.class), id -> new ArrayList<>())
                         .add(new MenuModule(rs.getString("code"), rs.getString("name"), rs.getString("menu_group"))));
