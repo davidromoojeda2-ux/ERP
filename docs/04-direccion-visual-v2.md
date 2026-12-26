@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 2.6 (reemplaza la dirección visual v1; en 2.1, colores de placa y dibujos por categoría; en 2.2, colores de canal y termómetro del interés; en 2.3, la caja: la boleta como camino, fotochecks y medios de pago; en 2.4, formas suaves; en 2.5, formas suaves en todas las pantallas y un solo ancho de letra; en 2.6, la marca Tech Solutions: logo, gris grafito en lugar del verde y el amarillo de la marca) |
-| Fecha | 3 de diciembre de 2026 |
+| Versión | 2.7 (reemplaza la dirección visual v1; en 2.1, colores de placa y dibujos por categoría; en 2.2, colores de canal y termómetro del interés; en 2.3, la caja: la boleta como camino, fotochecks y medios de pago; en 2.4, formas suaves; en 2.5, formas suaves en todas las pantallas y un solo ancho de letra; en 2.6, la marca Tech Solutions: logo, gris grafito en lugar del verde y el amarillo de la marca; en 2.7, el botón apagado hasta completar y una regla por campo) |
+| Fecha | 26 de diciembre de 2026 |
 | Prototipos | `prototipos-v2/` (enlaces de Figma en `docs/README.md`) |
 | Documentos relacionados | `01-especificacion-tecnica.md`, `02-diseno-sistema.md` §8 (app) y §9 (web) |
 
@@ -85,6 +85,30 @@ El 2026-12-15, a pedido del negocio, pasaron a estas formas **todas** las pantal
 5. **Letra:** Barlow en un solo ancho, de 15 px como mínimo.
 6. **Conversación:** cliente en blanco a la izquierda; vendedor en grafito y bot en grafito suave a la derecha, con su nombre. Sin caras.
 7. **Crear o agregar algo corto abre un modal:** el título dice qué se agrega, lleva uno o pocos campos, el botón de la acción y «Cancelar», y si algo falta lo dice sin cerrarse. Nunca se abre un campo en medio de la página. Si se puede agregar a varios grupos, como almacenamiento, color y memoria, es un solo modal con una pestaña por grupo, y lo escrito se conserva al cambiar de pestaña. Lo largo, como crear un producto, va paso a paso en su propia pantalla.
+8. **Botón apagado y campos en rojo (pedido el 2026-12-22 y ampliado el 2026-12-26):** vale para todo campo que se llena o se elige, en la web, la app y la caja.
+   - **El botón de guardar o seguir sigue apagado** hasta que todo está completo y cada campo cumple su regla; ahí se enciende solo. Apagado es hueco, con borde punteado; encendido, lleno. Así no se confunde con «Cancelar».
+   - **Cada campo dice la regla que no cumple:** contorno en Falla (`#B83A2B`) y, debajo, una frase que dice qué hacer («El DNI tiene 8 números.»). Sale al dejar un campo que se escribió mal, nunca mientras se escribe por primera vez, y al corregir se quita o dice lo que todavía falta.
+   - **Si tocan el botón apagado,** se marcan todos los campos que faltan y el cursor va al primero. Por eso no se usa `disabled`, sino `aria-disabled`: el botón se puede tocar y el lector de pantalla lo anuncia apagado.
+   - Lo escrito se conserva, el color nunca va sin su frase y un campo opcional vacío no se marca.
+   - El botón sí va con `disabled` cuando no hay cambios que guardar, no hay internet o falta el permiso. En la caja, donde se escribe con el teclado de la pantalla, el monto sale en rojo con su frase.
+   - En los prototipos lo hace una sola pieza, en `compartido/base.js`: `data-pide` (la frase si está vacío), `data-formato` (la regla de lo escrito) y `vigilar` (lo que depende de otros datos). Modelo: «Crear usuario» en `web-usuarios.html` (RNF-29).
+
+Reglas por campo; el servidor revisa lo mismo y decide (`docs/02` §11.2):
+
+| Campo | Regla |
+|---|---|
+| Usuario | 3 a 30 letras sin tilde, números, punto o guion; sin espacios y sin repetir |
+| Nombre de una persona | Nombre y apellido, solo letras, hasta 80 (falta en el contrato: hoy acepta cualquier texto) |
+| Nombre de perfil, categoría o marca | Hasta 60, sin repetir aunque cambien las mayúsculas o las tildes |
+| Correo | Completo, hasta 254; sin repetir entre usuarios |
+| Celular | 9 números y empieza con 9 |
+| DNI, RUC, IMEI | 8, 11 y 15 números; RUC e IMEI con su dígito de control |
+| Contraseña y PIN | 8 caracteres o más sin el usuario; 6 números sin seguidos ni repetidos |
+| Código de producto | Letras, números, punto, guion o barra, hasta 40, sin repetir |
+| Garantía | Tienda, 0 a 24 meses; fabricante, 0 a 60; por vencer, 1 a 90 días |
+| Precios, límites y minutos | Solo números, dentro de su rango |
+| Campaña | Código de 4 a 20 letras, números o guion, sin repetir; fechas reales y el fin después del inicio; página con `https://` |
+| Motivo | Obligatorio donde se pide, hasta 300 letras |
 
 Plantillas para una pantalla nueva:
 

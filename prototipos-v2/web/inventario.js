@@ -100,13 +100,13 @@
   }
   const cant = (max) => `<div class="cant" role="group" aria-label="Cantidad">${bola('menos', 'Quitar uno', `data-n="-1"${S.n > 1 ? '' : ' disabled'}`)}<b role="status">${S.n}</b>${bola('mas', 'Agregar uno', `data-n="1"${S.n < max ? '' : ' disabled'}`)}</div>`;
   const esImei = (x) => x.p.serie.startsWith('imei');
-  // RF-INV-03: 15 números, dígito de control y sin repetir
-  const problema = (x, s) => { const d = s.replace(/\s/g, ''); return (esImei(x) ? !/^\d{15}$/.test(d) || luhn(d.slice(0, 14)) !== d[14] : !d) || (equipos(x).some((e) => e.id.replace(/\s/g, '') === d) && 'repetido'); };
+  // RF-INV-03: 15 números, dígito de control y sin repetir. Devuelve la frase, o '' si está bien
+  const problema = (x, s) => { const d = s.replace(/\s/g, ''); return !d ? (esImei(x) ? 'Escribe el IMEI.' : 'Escribe la serie.') : equipos(x).some((e) => e.id.replace(/\s/g, '') === d) ? 'Ese equipo ya está en tu stock.' : !esImei(x) ? '' : /\D/.test(d) ? 'Usa solo números.' : d.length !== 15 ? 'El IMEI tiene 15 números.' : luhn(d.slice(0, 14)) !== d[14] ? 'Ese IMEI está mal escrito, revísalo.' : ''; };
   const HOJAS = {
     ajuste: () => {
       const x = VAR[S.sku], max = S.motivo === 'Encontrado' ? 99 : hay(x, yo.t);
       return `<h2>¿Qué pasó?</h2><p>${nom(x)}, ${SUCURSALES[yo.t]}</p><fieldset class="opc"><legend class="sr">Motivo</legend>${[['Dañado', 'servicio'], ['Perdido', 'buscar'], ['Encontrado', 'listo']].map(([m, i]) => `<label><input type="radio" name="motivo" value="${m}"${S.motivo === m ? ' checked' : ''}>${linea(ICONOS[i])}${m}</label>`).join('')}</fieldset>
-        ${!x.serie ? cant(max) : S.motivo === 'Encontrado' ? `<label class="campo"><span class="campo__label">${esImei(x) ? 'IMEI' : 'Serie'}</span><input type="text" id="serie" autocomplete="off" value="${esc(S.serie || '')}"${S.mal ? ' aria-invalid="true" aria-describedby="serie-mal"' : ''}>${S.mal ? `<span class="mal" id="serie-mal" role="alert">${S.mal === 'repetido' ? 'Ese equipo ya está en tu stock.' : esImei(x) ? 'Revisa el IMEI, son 15 números.' : 'Escribe la serie.'}</span>` : ''}</label>` : `<label class="campo"><span class="campo__label">¿Cuál equipo?</span><span class="sel"><select id="cual">${equipos(x, [yo.t]).map((e) => `<option>${e.id}</option>`).join('')}</select></span></label>`}
+        ${!x.serie ? cant(max) : S.motivo === 'Encontrado' ? `<label class="campo"><span class="campo__label">${esImei(x) ? 'IMEI' : 'Serie'}</span><input type="text" id="serie" autocomplete="off" value="${esc(S.serie || '')}" maxlength="40"></label>` : `<label class="campo"><span class="campo__label">¿Cuál equipo?</span><span class="sel"><select id="cual">${equipos(x, [yo.t]).map((e) => `<option>${e.id}</option>`).join('')}</select></span></label>`}
         <div class="dialog__acts"><button class="btn btn--pri" type="button" data-fin="Ajuste enviado. El stock cambia cuando lo aprueben.">Enviar para aprobar</button><button class="btn btn--sut" type="button" data-cerrar>Cancelar</button></div>`;
     },
     traslado: () => {
@@ -129,6 +129,8 @@
     pantalla.innerHTML = `${rielWeb('inventario', MODULOS_WEB, `${yo.n}, ${yo.perfil}`)}<main class="main">${PANES[S.pane]()}</main>${S.hoja ? `<div class="scrim"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="hoja-t">${HOJAS[S.hoja]().replace('<h2>', '<h2 id="hoja-t">')}</div></div>` : ''}`;
     const el = (foco && $(foco)) || (S.hoja && $('.dialog input:checked, .dialog select, .dialog textarea, .dialog .btn'));
     if (el) el.focus({ focusVisible: false });
+    if ($('#serie')) vigilar($('.dialog'), $('[data-fin]'), () => [['#serie', problema(VAR[S.sku], $('#serie').value)]]);
+    if ($('#serie') && S.mal) marcarCampo($('#serie'), problema(VAR[S.sku], $('#serie').value));      // vista «IMEI mal escrito»
   }
   const cerrar = (mas = {}) => { Object.assign(S, { hoja: '', n: 1 }, mas); pintar(); };
   pantalla.addEventListener('click', (ev) => {
@@ -139,10 +141,7 @@
     else if (d.tr) { Object.assign(S, { hoja: 'traslado', tr: d.tr }); pintar(); }
     else if (d.pag) { S.pag += Number(d.pag); pintar(`[data-pag="${d.pag}"]:not(:disabled)`); }
     else if (d.n) { S.n += Number(d.n); pintar(`[data-n="${d.n}"]:not(:disabled)`); }
-    else if (d.fin) {
-      if ($('#serie')) { S.serie = $('#serie').value; S.mal = problema(VAR[S.sku], S.serie); if (S.mal) { pintar('#serie'); return; } }
-      cerrar({ aviso: d.fin, serie: '' });
-    }
+    else if (d.fin) cerrar({ aviso: d.fin, serie: '' });
     else if ('pedir' in d) {
       TRASLADOS.unshift({ id: 'TR-0044', de: S.de, a: yo.t, est: 'SOLICITADA', q: yo.n, f: 'Hoy 10:20', lineas: [[S.sku, S.n, 0]] });
       TR['TR-0044'] = TRASLADOS[0];
@@ -154,7 +153,7 @@
   });
   pantalla.addEventListener('change', (ev) => {
     const { name, id, value } = ev.target;
-    if (name === 'motivo') { S.motivo = value; S.n = 1; S.mal = false; pintar('[name="motivo"]:checked'); }
+    if (name === 'motivo') { S.motivo = value; S.n = 1; pintar('[name="motivo"]:checked'); }
     if (name === 'de') { S.de = value; pintar('[name="de"]:checked'); }
     if (name === 'ver') { S.ver = value; pintar('[name="ver"]:checked'); }
     if (id === 'tienda') { S.tienda = value; pintar('#tienda'); }

@@ -42,8 +42,8 @@
     <div class="p__brand">Tech Solutions</div><div class="p__device">Motorola Moto G84</div>
     <h1>Registra este equipo</h1>
     <p>Escribe el código que te dio el administrador.</p>
-    <div class="cod" role="group" aria-label="Código de registro, 8 caracteres"><i>R</i><i>4</i><i>T</i><i>9</i><i>6</i><i class="ahora"></i><i></i><i></i></div>
-    <div class="p__pie"><button class="btn btn--pri" type="button" data-ir="por-aprobar">Registrar equipo</button><button class="btn btn--sec" type="button">Escanear código QR</button></div>
+    <div class="cod" role="group" aria-label="Código de registro, 8 caracteres" data-pide="Escribe las 8 letras y números del código."><i>R</i><i>4</i><i>T</i><i>9</i><i>6</i><i class="ahora"></i><i></i><i></i></div>
+    <div class="p__pie"><button class="btn btn--pri" type="button" data-ir="por-aprobar" data-revisa>Registrar equipo</button><button class="btn btn--sec" type="button" data-ir="por-aprobar">Escanear código QR</button></div>
   </section>
 
   <section class="p" data-v="registrar-error">
@@ -73,10 +73,10 @@
     <div class="web__f">
       <div class="p__brand">Tech Solutions</div>
       <h1>Inicia sesión</h1>
-      <label class="campo"><span class="campo__label">Usuario</span><input type="text" value="dramos" autocomplete="username"></label>
-      <label class="campo"><span class="campo__label">Contraseña</span><input type="password" id="clave" autocomplete="current-password"></label>
+      <label class="campo"><span class="campo__label">Usuario</span><input type="text" value="dramos" autocomplete="username" autocapitalize="none" data-pide="Escribe tu usuario." data-formato="usuario" maxlength="30"></label>
+      <label class="campo"><span class="campo__label">Contraseña</span><input type="password" id="clave" autocomplete="current-password" data-pide="Escribe tu contraseña."></label>
       <label class="perm"><span>Mostrar contraseña</span><input class="tog" type="checkbox" role="switch" id="mostrar"></label>
-      <button class="btn btn--pri" type="button" data-ir="crear-pin">Iniciar sesión</button>
+      <button class="btn btn--pri" type="button" data-ir="crear-pin" data-revisa>Iniciar sesión</button>
       <a href="../web/web-acceso.html?vista=recuperar">Olvidé mi contraseña</a>
     </div>
   </section>

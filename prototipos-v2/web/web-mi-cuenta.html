@@ -87,13 +87,13 @@ const lims = LIMITES.map(([t, u], i) => [t, u, Math.max(...YO.asig.map(([p]) => 
 $('#der').innerHTML = `<div><h2>${YO.n}</h2>${YO.asig.map(([p, s]) => `<p>${PERFIL[p].n}, ${enSucursales(s)}</p>`).join('')}</div><div><h2>Entras a</h2><p>${lista(nombresDe(menuDe(YO)))}</p></div>
   ${lims.length ? `<div><h2>Puedes autorizar</h2><dl class="kv">${lims.map(([t, u, v]) => `<div><dt>${t}</dt><dd>${limite(v, u)}</dd></div>`).join('')}</dl></div>` : ''}`;
 
-const clave = (id, t, auto) => `<label class="campo"><span class="campo__label">${t}</span><input type="password" id="${id}" autocomplete="${auto}"></label>`;
-const numero = (id, t) => `<label class="campo"><span class="campo__label">${t}</span><input type="password" id="${id}" inputmode="numeric" maxlength="6" autocomplete="off"></label>`;
+const clave = (id, t, auto, pide = 'Escribe tu contraseña.') => `<label class="campo"><span class="campo__label">${t}</span><input type="password" id="${id}" autocomplete="${auto}" data-pide="${pide}"></label>`;
+const numero = (id, t, pide) => `<label class="campo"><span class="campo__label">${t}</span><input type="password" id="${id}" inputmode="numeric" maxlength="6" autocomplete="off" data-pide="${pide}"></label>`;
 const DLG = {
-  contrasena: () => caja('Cambiar contraseña', `${clave('c0', 'Contraseña actual', 'current-password')}${clave('c1', 'Contraseña nueva', 'new-password')}${clave('c2', 'Repite la nueva', 'new-password')}${tog('Mostrar contraseñas', false, 'data-mostrar')}
+  contrasena: () => caja('Cambiar contraseña', `${clave('c0', 'Contraseña actual', 'current-password', 'Escribe tu contraseña actual.')}${clave('c1', 'Contraseña nueva', 'new-password', 'Escribe tu contraseña nueva.')}${clave('c2', 'Repite la nueva', 'new-password', 'Repite la contraseña nueva.')}${tog('Mostrar contraseñas', false, 'data-mostrar')}
     <ul class="reglas"><li data-regla="largo">8 caracteres o más</li><li data-regla="usuario">Sin tu usuario</li><li data-regla="igual">Las dos iguales</li></ul>${actos('Guardar contraseña')}`),
-  pin: () => caja('Cambiar PIN', `${clave('c0', 'Tu contraseña', 'current-password')}<div class="dos">${numero('c1', 'PIN nuevo')}${numero('c2', 'Repite el PIN')}</div><ul class="reglas"><li data-regla="largo">6 números</li><li data-regla="facil">Sin números seguidos ni repetidos</li><li data-regla="igual">Los dos iguales</li></ul>${actos('Guardar PIN')}`),
-  celular: () => caja('Cambiar de celular', `<p>Escribe el código que ves en tu celular actual.</p><label class="campo"><span class="campo__label">Código de 6 números</span><input type="text" id="c0" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label><p class="campo__ayuda">Si ya no lo tienes, pide ayuda al administrador.</p>${actos('Continuar')}`),
+  pin: () => caja('Cambiar PIN', `${clave('c0', 'Tu contraseña', 'current-password')}<div class="dos">${numero('c1', 'PIN nuevo', 'Escribe tu PIN nuevo.')}${numero('c2', 'Repite el PIN', 'Repite el PIN nuevo.')}</div><ul class="reglas"><li data-regla="largo">6 números</li><li data-regla="facil">Sin números seguidos ni repetidos</li><li data-regla="igual">Los dos iguales</li></ul>${actos('Guardar PIN')}`),
+  celular: () => caja('Cambiar de celular', `<p>Escribe el código que ves en tu celular actual.</p><label class="campo"><span class="campo__label">Código de 6 números</span><input type="text" id="c0" inputmode="numeric" maxlength="6" autocomplete="one-time-code" data-pide="Escribe los 6 números."></label><p class="campo__ayuda">Si ya no lo tienes, pide ayuda al administrador.</p>${actos('Continuar')}`),
 };
 const facil = (v) => /^(\d)\1+$/.test(v) || '01234567890'.includes(v) || '09876543210'.includes(v);
 const REGLAS = {
@@ -101,12 +101,16 @@ const REGLAS = {
   pin: (a, b) => ({ largo: /^\d{6}$/.test(a), facil: /^\d{6}$/.test(a) && !facil(a), igual: a !== '' && a === b }),
   celular: () => ({ codigo: /^\d{6}$/.test($('#c0').value) }),
 };
+const FRASE = { largo: { contrasena: 'Usa 8 caracteres o más.', pin: 'Escribe 6 números.' }, usuario: 'No incluyas tu usuario.', facil: 'No uses números seguidos ni repetidos.', igual: { contrasena: 'No coincide con la nueva.', pin: 'No coincide con el nuevo.' }, codigo: 'Escribe los 6 números.' };
+function validar(id) {                                     // la primera regla que no cumple cada campo
+  const ok = REGLAS[id]($('#c1')?.value, $('#c2')?.value), dice = (r) => r in ok && !ok[r] ? FRASE[r][id] || FRASE[r] : '';
+  return id === 'celular' ? [['#c0', dice('codigo')]] : [['#c1', dice('largo') || dice('usuario') || dice('facil')], ['#c2', dice('igual')]];
+}
 function abrir(id) {
-  mostrarDialogo(DLG[id](), id === 'celular' ? () => { location.href = 'web-acceso.html?vista=mfa-configurar'; } : null);
+  mostrarDialogo(DLG[id](), id === 'celular' ? () => { location.href = 'web-acceso.html?vista=mfa-configurar'; } : null, null, () => validar(id));
   const revisar = () => {
     const ok = REGLAS[id]($('#c1')?.value, $('#c2')?.value);
     $$('[data-regla]').forEach((li) => li.classList.toggle('ok', ok[li.dataset.regla]));
-    $('[data-ok]').disabled = !$('#c0').value || !Object.values(ok).every(Boolean);
   };
   $$('#dlg .campo input').forEach((i) => i.addEventListener('input', revisar));
   $('[data-mostrar]')?.addEventListener('change', (e) => $$('#c0, #c1, #c2').forEach((i) => { i.type = e.target.checked ? 'text' : 'password'; }));
