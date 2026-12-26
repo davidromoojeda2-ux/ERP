@@ -5,6 +5,9 @@
     'dias-del-mes': { pon: { dias: 'mes' }, titulo: 'Los días de cada mes' },
     'febrero': { pon: { dias: 'mes' }, mes: '2027-02', titulo: 'Los días de cada mes, en febrero' },
     'mas-tolerancia': { pon: { tolera: '10', descanso: 6 }, titulo: 'Cambiando otras reglas' },
+    'quincena': { pon: { quin: true }, titulo: 'Pagar quincena' },
+    'quincena-falta': { pon: { quin: true, pct: '' }, tocar: true, titulo: 'Quincena, falta cuánto' },
+    'quincena-guardada': { pon: { quin: true }, tocar: true, listo: true, titulo: 'Quincena encendida' },
     'falta': { pon: { tolera: '', extra: '', h2: '10', cuota: '80' }, tocar: true, titulo: 'Faltan datos' },
     'guardar': { pon: { dias: 'mes' }, tocar: true, titulo: 'Guardar, desde qué mes' },
     'guardado': { pon: { dias: 'mes' }, tocar: true, listo: true, titulo: 'Reglas guardadas' },
@@ -20,17 +23,17 @@
   const EJ = { fijo: 150000, tarde: [12, 20, 8], faltas: 1, extra: [60, 60, 60] };
   const MESES_EJ = [['2027-07', 'Julio, 31 días'], ['2027-02', 'Febrero, 28 días'], ['2027-09', 'Setiembre, 30 días']];
   let ULTIMA = REGLAS_ASI[REGLAS_ASI.length - 1], HECHO = '', ROJO = false, MES_EJ = cfg.mes || '2027-07', VOLVER = null;
-  const lee = (r) => ({ dias: r.dias, tolera: String(r.tolera), extra: String(r.extra), h2: String(r.h2), hmas: String(r.hmas), descanso: r.descanso, cuota: String(r.cuota) });
+  const lee = (r) => ({ dias: r.dias, tolera: String(r.tolera), extra: String(r.extra), h2: String(r.h2), hmas: String(r.hmas), descanso: r.descanso, cuota: String(r.cuota), quin: r.quincena > 0, pct: String(r.quincena || 40) });
   let E = { ...lee(ULTIMA), ...(cfg.pon || {}) };
   const ent = (t) => /^\s*\d{1,3}\s*$/.test(t) ? Number(t) : null, mira = (k, a, b) => ent(E[k]) === null || ent(E[k]) < a || ent(E[k]) > b;
   // Menos del 25 % y del 35 % no se puede: es el mínimo que pide la norma
-  const mal = () => [['tolera', mira('tolera', 0, 60) ? 'Escribe de 0 a 60 minutos.' : ''], ['extra', mira('extra', 1, 120) ? 'Escribe de 1 a 120 minutos.' : ''], ['h2', mira('h2', 25, 200) ? 'Tiene que ser 25 % o más.' : ''], ['hmas', mira('hmas', 35, 200) ? 'Tiene que ser 35 % o más.' : ''], ['cuota', mira('cuota', 1, 50) ? 'Escribe de 1 a 50 %.' : '']];
-  const escrita = () => ({ dias: E.dias, tolera: ent(E.tolera), extra: ent(E.extra), h2: ent(E.h2), hmas: ent(E.hmas), descanso: Number(E.descanso), cuota: ent(E.cuota) });
+  const mal = () => [['tolera', mira('tolera', 0, 60) ? 'Escribe de 0 a 60 minutos.' : ''], ['extra', mira('extra', 1, 120) ? 'Escribe de 1 a 120 minutos.' : ''], ['h2', mira('h2', 25, 200) ? 'Tiene que ser 25 % o más.' : ''], ['hmas', mira('hmas', 35, 200) ? 'Tiene que ser 35 % o más.' : ''], ['cuota', mira('cuota', 1, 50) ? 'Escribe de 1 a 50 %.' : ''], ...(E.quin ? [['pct', mira('pct', 1, 50) ? 'Escribe de 1 a 50 %.' : '']] : [])];
+  const escrita = () => ({ dias: E.dias, tolera: ent(E.tolera), extra: ent(E.extra), h2: ent(E.h2), hmas: ent(E.hmas), descanso: Number(E.descanso), cuota: ent(E.cuota), quincena: E.quin ? ent(E.pct) : 0 });
   const PARTE = { 30: '1/30 del día', 6: '1/6 del día' };
   function cambios(a, b) {
     const xs = [], dif = (k, t) => { if (a[k] !== b[k]) xs.push(t); };
     dif('dias', `El sueldo se divide ${b.dias === 30 ? 'siempre entre 30' : 'entre los días de cada mes'}`); dif('tolera', `Tolerancia de ${b.tolera} minutos`); dif('extra', `Horas extra desde ${b.extra} minutos`); dif('h2', `Las 2 primeras horas extra, ${b.h2} % más`); dif('hmas', `Las demás horas extra, ${b.hmas} % más`);
-    dif('descanso', `Por cada falta pierde ${PARTE[b.descanso]} de su descanso`); dif('cuota', `Cuotas de adelantos, hasta ${b.cuota} %`); return xs;
+    dif('descanso', `Por cada falta pierde ${PARTE[b.descanso]} de su descanso`); dif('cuota', `Cuotas de adelantos, hasta ${b.cuota} %`); dif('quincena', b.quincena ? `Quincena el ${DIA_QUINCENA}, ${b.quincena} % del sueldo fijo` : 'Ya no se paga quincena'); return xs;
   }
   // ---------- El ejemplo: las dos formas de dividir, una al lado de la otra ----------
   function ejemplo(R, D) {
@@ -61,7 +64,8 @@
         ${regla('masHoras', 'Horas extra desde', 'Menos tiempo no se cuenta', caj('extra', 'min', 'Minutos para contar horas extra'), 'extra')}
         ${regla('masHoras', 'Las 2 primeras horas', 'Cuánto más se pagan', caj('h2', '%', 'Cuánto más se pagan las 2 primeras'), 'h2')}
         ${regla('masHoras', 'Las demás horas', 'Cuánto más se pagan', caj('hmas', '%', 'Cuánto más se pagan las demás'), 'hmas')}
-        ${regla('finanzas', 'Cuotas de adelantos', 'Lo más que se descuenta al mes', caj('cuota', '%', 'Tope de las cuotas'), 'cuota')}</ul></section></div>`}`;
+        ${regla('finanzas', 'Cuotas de adelantos', 'Lo más que se descuenta al mes', caj('cuota', '%', 'Tope de las cuotas'), 'cuota')}
+        ${regla('fecha', 'Pagar quincena', E.quin ? `El ${DIA_QUINCENA}, del sueldo fijo` : 'Todo se paga a fin de mes', EDITA ? `<span class="su-prende">${E.quin ? caj('pct', '%', 'Qué parte del sueldo fijo') : ''}<input class="tog" type="checkbox" role="switch" id="r-quin" aria-label="Pagar quincena"${E.quin ? ' checked' : ''}></span>` : `<b>${E.quin ? `${E.pct} %` : 'No'}</b>`, E.quin ? 'pct' : '')}</ul></section></div>`}`;
     if (!cfg.error) { prueba(); if (ROJO) mal().forEach(([k, t]) => senalar(k, t)); }
     if (enfocar && $(enfocar)) $(enfocar).focus();
   }
@@ -83,6 +87,7 @@
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#dlg').hidden) cerrarDlg(); });
   document.addEventListener('input', (e) => {
     const t = e.target; if (t.closest('#dlg')) return;
+    if (t.id === 'r-quin') { E.quin = t.checked; pintar('#r-quin'); return; }
     if (t.id === 'ej') MES_EJ = t.value; else if (t.name === 'dias') E.dias = t.value === '30' ? 30 : 'mes'; else if (t.dataset.r) E[t.dataset.r] = t.value; else return;
     prueba(); if (ROJO) mal().forEach(([k, x]) => senalar(k, x));
   });

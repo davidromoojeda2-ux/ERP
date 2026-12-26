@@ -18,8 +18,8 @@ const PAGOS = [
   { id: 'bsalcedo', cargo: 'Vendedor', fijo: 120000 }, { id: 'raguilar', cargo: 'Vendedor', fijo: 113000 }, { id: 'hsalas', n: 'Hugo Salas', t: 'SIS', cargo: 'Jefe de tienda', fijo: 170000 }, { id: 'nvega', n: 'Nora Vega', t: 'SIS', cargo: 'Almacenera', fijo: 120000 },
 ].map((q) => ({ ...(VENDE[q.id] || {}), ...q }));
 // ---------- Reglas de asistencia: cada una empieza en un mes y no toca los que ya se enviaron o se cerraron (diseno.md §5.1) ----------
-// dias = 30 o 'mes' (los días reales). descanso = qué parte de su descanso semanal pierde por cada falta. cuota = tope de cuotas de adelantos, de lo que gana en el mes
-const REGLAS_ASI = [{ desde: '2027-07', dias: 30, tolera: 5, extra: 15, h2: 25, hmas: 35, descanso: 30, cuota: 50 }];
+// dias = 30 o 'mes' (los días reales). descanso = qué parte de su descanso semanal pierde por cada falta. cuota = tope de cuotas de adelantos, de lo que gana en el mes. quincena = qué parte del sueldo fijo se paga el 15; 0 = no se paga quincena (H-23)
+const REGLAS_ASI = [{ desde: '2027-07', dias: 30, tolera: 5, extra: 15, h2: 25, hmas: 35, descanso: 30, cuota: 50, quincena: 0 }];
 const reglaAsi = (mes) => [...REGLAS_ASI].reverse().find((r) => r.desde <= mes) || REGLAS_ASI[0];
 const diasDe = (mes) => new Date(Date.UTC(Number(mes.slice(0, 4)), Number(mes.slice(5)), 0)).getUTCDate();
 const divisor = (R, mes) => R.dias === 30 ? 30 : diasDe(mes), HORAS_DIA = 8;
@@ -39,6 +39,10 @@ const ASISTENCIA = { '2027-06': {}, '2027-07': {
 } };
 // Cuotas de adelantos de sueldo (RF-REM-17): qué cuota toca, de cuántas, cuánto y de qué adelanto
 const CUOTAS = { '2027-06': {}, '2027-07': { phuaman: { n: 1, de: 2, monto: 20000, total: 40000, dado: '2027-07-12' }, lvargas: { n: 1, de: 3, monto: 15000, total: 45000, dado: '2027-07-05' } } };
+// Quincenas ya pagadas: { mes: { persona: monto } }. Solo se descuenta de fin de mes lo que se marcó como pagado. SIN_QUINCENA = quien prefiere todo a fin de mes
+const DIA_QUINCENA = 15, QUINCENAS = {}, SIN_QUINCENA = new Set();
+// Parte del fijo; no la lleva quien gana solo comisión ni quien entró después del 15
+const quincenaDe = (q, mes) => !q.fijo || SIN_QUINCENA.has(q.id) || (q.entro && q.entro > `${mes}-${DIA_QUINCENA}`) ? 0 : Math.round(q.fijo * reglaAsi(mes).quincena / 100);
 // Lo perdonado o cambiado, unido a su línea: nada se borra. { min } perdona minutos, { todo } todo y { monto } fija lo que se descuenta
 const PERDONES = { '2027-06': {}, '2027-07': {} };
 // Lo que se suma o se descuenta a mano, siempre con su motivo: [monto, motivo]
@@ -56,12 +60,12 @@ function lineasDe(q, mes, fijo) {
   (a.antes || []).forEach(([m, dias, n]) => pon('antes', n, VALE.extra(q.fijo, divisor(R, m), dias, R), null, { de: m }));
   return xs;
 }
-// bruto = fijo por días + asistencia + comisiones + premio de la meta − devoluciones + ajustes; se paga el bruto menos la cuota del adelanto. La tienda no agrega nada para llegar al sueldo mínimo (RN-19)
+// bruto = fijo por días + asistencia + comisiones + premio de la meta − devoluciones + ajustes; se paga el bruto menos la quincena ya pagada y la cuota del adelanto. La tienda no agrega nada para llegar al sueldo mínimo (RN-19)
 function pagoDe(q, mes) {
   const total = diasDe(mes), D = divisor(reglaAsi(mes), mes), dias = q.entro && q.entro.startsWith(mes) ? total - Number(q.entro.slice(8)) + 1 : total, c = VENDE[q.id] ? cuentas(q.id, mes) : null;
   const fijo = dias < total ? Math.min(q.fijo, Math.round(q.fijo * dias / D)) : q.fijo, dev = c ? c.dev : 0, comision = c ? c.gano - c.dev : 0, premio = c ? c.premio : 0, aj = AJUSTES[mes][q.id] || [], asi = lineasDe(q, mes, fijo);
   const faltan = c ? c.xs.filter((v) => v.est === 'espera') : [], suma = (xs) => xs.reduce((s, n) => s + n, 0), bruto = fijo + comision + premio + dev + suma(asi.map((x) => x.queda)) + suma(aj.map(([m]) => m));
-  const cu = CUOTAS[mes][q.id], cuota = cu ? Math.min(cu.monto, Math.max(0, Math.floor(bruto * reglaAsi(mes).cuota / 100))) : 0, partes = [comision, premio, dev, ...asi.map((x) => x.queda), ...aj.map(([m]) => m), -cuota];
-  return { ...q, c, dias, total, fijo, dev, comision, premio, aj, asi, faltan, bruto, cu, cuota, mas: suma(partes.filter((n) => n > 0)), menos: suma(partes.filter((n) => n < 0)), pago: bruto - cuota };
+  const quincena = Math.min(Math.max(0, bruto), (QUINCENAS[mes] || {})[q.id] || 0), cu = CUOTAS[mes][q.id], cuota = cu ? Math.min(cu.monto, bruto - quincena, Math.max(0, Math.floor(bruto * reglaAsi(mes).cuota / 100))) : 0, partes = [comision, premio, dev, ...asi.map((x) => x.queda), ...aj.map(([m]) => m), -cuota];
+  return { ...q, c, dias, total, fijo, dev, comision, premio, aj, asi, faltan, bruto, cu, cuota, quincena, mas: suma(partes.filter((n) => n > 0)), menos: suma(partes.filter((n) => n < 0)), pago: bruto - quincena - cuota };
 }
 const pagosDe = (mes, t = '') => PAGOS.filter((q) => (!t || q.t === t) && (!q.entro || q.entro.slice(0, 7) <= mes)).map((q) => pagoDe(q, mes));
