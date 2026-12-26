@@ -47,7 +47,7 @@ class PermissionFirst implements HandlerInterceptor, WebMvcConfigurer, SmartInit
     private static final Pattern IN_A_BRANCH = Pattern.compile("hasPermission\\(\\s*#[^,]+,\\s*'Branch'\\s*,\\s*");
 
     /** Otro dato de la solicitud, o una negación, que «en alguna sucursal» cambiaría de sentido. */
-    private static final Pattern NOT_YET_KNOWN = Pattern.compile("#|!|\\bnot\\b");
+    private static final Pattern NOT_YET_KNOWN = Pattern.compile("(?i)#|!|\\bnot\\b");
 
     /** Las respuestas propias de Spring, como la de OPTIONS. */
     private static final String SPRING = "org.springframework.web.servlet.";

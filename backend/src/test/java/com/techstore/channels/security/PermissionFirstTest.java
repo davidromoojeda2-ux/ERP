@@ -50,7 +50,7 @@ class PermissionFirstTest {
 
         void withoutPermission();
 
-        @PreAuthorize("!hasPermission(#sale.branchId(), 'Branch', 'sale:create')")
+        @PreAuthorize("NOT hasPermission(#sale.branchId(), 'Branch', 'sale:create')")
         void negated(Sale sale);
     }
 

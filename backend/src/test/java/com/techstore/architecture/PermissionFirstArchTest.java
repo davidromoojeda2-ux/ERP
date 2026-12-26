@@ -40,6 +40,7 @@ class PermissionFirstArchTest {
                         "SampleOperations.namesTheSecond",
                         "SampleOperations.namesTheOuterOfTwo",
                         "SampleOperations.hidesTheFirstInAnotherClass",
+                        "SampleOperations.hidesTheFirstInItsParent",
                         "SampleOperations.namesAnotherMethod",
                         "SampleOperations.callsNothing");
     }

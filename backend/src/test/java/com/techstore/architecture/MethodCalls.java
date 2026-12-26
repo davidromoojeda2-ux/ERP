@@ -36,31 +36,49 @@ final class MethodCalls {
 
     /** Las funciones y referencias a métodos cuentan donde se escriben. */
     static List<Call> inOrder(Call method) {
-        List<Call> calls = new ArrayList<>();
+        Reader reader = new Reader(method);
         try (InputStream code = MethodCalls.class.getResourceAsStream("/" + method.owner() + ".class")) {
-            new ClassReader(code).accept(new Reader(method, calls), ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+            new ClassReader(code).accept(reader, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
-        return calls;
+        if (reader.found) {
+            return reader.calls;
+        }
+        // Lo hereda: el código está en la clase de la que viene
+        return inOrder(new Call(reader.parent, method.name(), method.descriptor(), method.onInterface()));
     }
 
     private static final class Reader extends ClassVisitor {
 
         private final Call method;
-        private final List<Call> calls;
+        private final List<Call> calls = new ArrayList<>();
+        private String parent;
+        private boolean found;
 
-        Reader(Call method, List<Call> calls) {
+        Reader(Call method) {
             super(SpringAsmInfo.ASM_VERSION);
             this.method = method;
-            this.calls = calls;
+        }
+
+        @Override
+        public void visit(
+                int version, int access, String name, String signature, String superName, String[] interfaces) {
+            parent = superName;
         }
 
         @Override
         public MethodVisitor visitMethod(
                 int access, String name, String descriptor, String signature, String[] exceptions) {
             boolean wanted = name.equals(method.name()) && descriptor.equals(method.descriptor());
-            return wanted ? new Body(calls) : null;
+            if (!wanted) {
+                return null;
+            }
+            if ((access & Opcodes.ACC_ABSTRACT) != 0) {
+                throw new IllegalStateException("Sin código que seguir: " + method);
+            }
+            found = true;
+            return new Body(calls);
         }
     }
 

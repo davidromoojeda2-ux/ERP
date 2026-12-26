@@ -7,8 +7,7 @@ import java.util.function.Supplier;
 import org.springframework.web.bind.annotation.GetMapping;
 
 /** No es un controlador de verdad: sin {@code @RestController}, el servidor de las pruebas no lo carga. */
-public class SampleOperations {
-    FirstPort first;
+public class SampleOperations extends SampleHelper {
     SecondPort second;
     SampleHelper helper;
 
@@ -73,6 +72,13 @@ public class SampleOperations {
     @Calls(SecondPort.class)
     void hidesTheFirstInAnotherClass() {
         String value = helper.callsTheFirst();
+        second.execute(value);
+    }
+
+    @GetMapping
+    @Calls(SecondPort.class)
+    void hidesTheFirstInItsParent() {
+        String value = callsTheFirst();
         second.execute(value);
     }
 
