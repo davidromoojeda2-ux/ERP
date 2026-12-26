@@ -115,6 +115,8 @@ CAJA_POS = [
     "poner", "venta-sin-terminar", "cerrar", "cerrar-contado", "cerrar-falta", "cerrar-cuadra", "cerrar-no-cuadra",
     "cerrar-motivo-falta", "cerrar-sobra", "cerrar-corregir", "cerrar-corregido", "dejar-otro", "dejar-nada", "cerrar-firma",
     "cerrar-pin-mal", "cerrar-listo", "sin-internet", "sin-internet-listo", "quedo-abierta",
+    "adelanto", "adelanto-firma", "adelanto-pin-mal", "adelanto-entregado", "adelanto-no-alcanza", "adelanto-es-mio",
+    "adelanto-sin-internet",
 ]
 PANTALLAS.update({f"pos-caja.html?vista={v}": (1280, 800) for v in CAJA_POS})
 # pos-devolucion.html (RF-POS-09 y 10): devolver el dinero, cambiar por otro producto y anular
@@ -222,12 +224,23 @@ SUELDOS_WEB = [
     "error", "con-descuentos", "tardanzas", "falta", "horas-extra", "feriado", "de-junio", "perdonar", "perdonar-minutos", "perdonar-falta",
     "perdonado", "falta-perdonada", "sin-monto", "poner-monto", "poner-monto-falta", "falta-revisar", "no-se-puede-enviar", "gerente-perdonado",
     "a-mano", "a-mano-descontar",
+    "quincena", "quincena-sin-alguien", "quincena-pagada", "con-quincena",
 ]
 PANTALLAS.update({f"web-sueldos.html?vista={v}": (1440, 900) for v in SUELDOS_WEB})
 REGLAS_ASISTENCIA = [
     "reglas", "dias-del-mes", "febrero", "mas-tolerancia", "falta", "guardar", "guardado", "julio-enviado", "sin-cambios", "solo-mirar", "error",
+    "quincena", "quincena-falta", "quincena-guardada",
 ]
 PANTALLAS.update({f"web-sueldos-reglas.html?vista={v}": (1440, 900) for v in REGLAS_ASISTENCIA})
+# Adelantos de sueldo (RF-REM-17); la entrega en la caja va en CAJA_POS y la quincena en las dos listas de arriba
+ADELANTOS_WEB = [
+    "adelantos", "por-entregar", "en-la-caja", "se-descuenta", "entregado-en-caja", "no-entro-toda", "ya-no-trabaja",
+    "terminados", "no-aprobado", "una-tienda", "nuevo", "nuevo-buscar", "nuevo-quien-falta", "nuevo-cuanto",
+    "nuevo-cuanto-falta", "nuevo-pasa-el-tope", "nuevo-firma", "nuevo-firma-falta", "nuevo-guardado", "gerente", "aprobado",
+    "no-aprobar", "no-aprobar-falta", "entregar", "entregar-falta", "entregar-caja", "mandado-a-caja", "entregado", "anular",
+    "autorizacion", "contador", "vacio", "error",
+]
+PANTALLAS.update({f"web-adelantos.html?vista={v}": (1440, 900) for v in ADELANTOS_WEB})
 REPORTES_WEB = [
     "hoy", "otro-dia", "dia-este-mes", "dia-de-una-tienda", "dia-sin-ventas", "ventas", "ventas-por-marca", "ventas-por-producto",
     "ventas-por-tienda", "ventas-de-una-tienda", "mes-anterior", "mes-sin-ventas", "mercaderia", "se-acaba", "no-se-vende", "producto",
@@ -5010,6 +5023,157 @@ def nombre_captura(archivo: str) -> str:
     return f"{nombre}--{consulta.split('=', 1)[-1]}.png" if consulta else f"{nombre}.png"
 
 
+def _de_vista(page, fallas):
+    vista = page.locator(".screen").get_attribute("data-vista")
+
+    def espera(si, frase):
+        if not si:
+            fallas.append(f"{vista}: {frase}")
+    return vista, espera
+
+
+def _texto(page, sel):
+    return page.locator(sel).first.inner_text().replace("\u00a0", " ")
+
+
+def verificar_adelantos(page, fallas):
+    """RF-REM-17: autorización firmada, quién aprueba, cómo se entrega, cuotas y tope."""
+    if "web-adelantos.html" not in page.url:
+        return
+    vista, espera = _de_vista(page, fallas)
+    rojo = lambda: _campos_en_rojo(page)
+    apagado = lambda: page.locator("#dlg [data-ok][aria-disabled=true], #dlg [data-sigue][aria-disabled=true]").count() == 1
+    # Regla 8 de docs/04: apagado hasta completar, sin rojo hasta que lo toquen
+    if vista in ("nuevo", "nuevo-buscar", "nuevo-firma", "no-aprobar", "anular", "entregar"):
+        espera(apagado() and rojo() == [], "el botón no espera apagado o marca en rojo antes de tiempo")
+    if vista in ("nuevo-cuanto", "entregar-caja"):
+        page.wait_for_timeout(50)
+        espera(not apagado(), "todo está completo y el botón sigue apagado")
+    if vista == "nuevo":
+        page.check("#dlg [name=n-q][value=ktorres]", force=True)
+        page.wait_for_timeout(50)
+        espera(not apagado() and rojo() == [], "elegir a la persona no enciende el botón")
+        page.click("[data-sigue]")
+        page.fill("#n-monto", "abc")
+        page.check("#dlg [name=n-cuotas][value='2']", force=True)
+        page.wait_for_timeout(120)
+        espera(apagado() and rojo() == ["n-monto"], "un monto mal escrito no sale en rojo al dejarlo")
+        page.fill("#n-monto", "300")
+        page.wait_for_timeout(50)
+        espera(not apagado() and rojo() == [], "corregir el monto no enciende el botón")
+    if vista == "entregar":
+        page.fill("#e-op", "00429107")
+        page.wait_for_timeout(50)
+        espera(not apagado(), "el número de operación no enciende el botón")
+    if vista == "anular":
+        page.check("#dlg [name=an-mot][value=Otro]", force=True)
+        page.wait_for_timeout(50)
+        espera(apagado() and rojo() == [], "«Otro» sin escribir enciende el botón")
+        page.fill("#an-mot-otro", "Cambió de idea")
+        page.wait_for_timeout(50)
+        espera(not apagado(), "el motivo escrito no enciende el botón")
+    if vista == "adelantos":
+        espera(page.locator("[data-si], [data-no]").count() == 0, "recursos humanos aprueba lo que registró (RN-26)")
+        espera(page.evaluate("ADELANTOS.filter((a) => a.est === 'descuenta').every((a) => { const c = CUOTAS['2027-07'][a.q]; return c.total === a.monto && c.de === a.n && c.monto === talonario(a).find((x) => x.e === 'va').monto; })"), "las cuotas no son las que descuenta Sueldos")
+        espera(page.evaluate("[[100000, 3], [10, 3], [45000, 6]].every(([m, n]) => partir(m, n).reduce((s, x) => s + x, 0) === m)"), "las cuotas no suman el adelanto")
+        espera(soles(_texto(page, ".ad-cab b")) == 850, "lo que falta devolver no suma")
+        page.focus("[data-a=a4]")
+        page.keyboard.press("Enter")
+        espera(_texto(page, ".su-yo h2") == "Pedro Huamán", "la fila no se abre con el teclado")
+        page.click("[data-nuevo]")
+        page.keyboard.press("Escape")
+        espera(page.locator("#dlg").is_hidden() and page.evaluate("document.activeElement.hasAttribute('data-nuevo')"), "Escape no cierra o pierde el foco")
+    if vista == "no-entro-toda":
+        espera(page.evaluate("(() => { const a = ADELANTOS.find((x) => x.id === 'a4'), xs = talonario(a), q = pagoDe(PAGOS.find((x) => x.id === a.q), '2027-07'); return xs[0].monto === q.cuota && q.cuota <= q.bruto / 2 && q.cuota < 20000 && xs.reduce((s, x) => s + x.monto, 0) === a.monto; })()"), "la cuota pasa de la mitad o se pierde lo que no entró")
+    if vista == "nuevo-quien-falta":
+        espera(rojo() == ["n-q"], "deja seguir sin decir para quién")
+    if vista == "nuevo-cuanto-falta":
+        espera(rojo() == ["n-monto", "n-cuotas"], "no marca el monto y las cuotas que faltan (RNF-29)")
+    if vista == "nuevo-pasa-el-tope":
+        espera(rojo() == ["n-cuotas"], "deja una cuota mayor que el tope")
+        page.check("#dlg [name=n-cuotas][value='3']", force=True)
+        espera(rojo() == [], "tres cuotas de S/ 500 sí entran y sigue en rojo")
+        page.click("[data-sigue]")
+        espera("paso 3" in _texto(page, ".ad-paso"), "no pasa al paso 3")
+    if vista == "nuevo-firma-falta":
+        espera(rojo() == ["n-foto"], "deja guardar sin la autorización firmada")
+        espera(page.evaluate("document.activeElement.hasAttribute('data-foto')"), "el cursor no va a la foto que falta")
+        page.click("[data-foto]")
+        page.click("[data-sigue]")
+        espera(page.locator("#dlg").is_hidden() and "Kevin Torres" in _texto(page, ".su-yo") and "Por aprobar" in _texto(page, ".ad-lista"), "no queda por aprobar")
+    if vista == "gerente":
+        espera(page.locator("[data-nuevo], [data-anular], [data-entregar]").count() == 0, "el gerente registra o entrega")
+        page.click("[data-si]")
+        espera("Aprobado" in _texto(page, ".hecho") and page.locator("[data-entregar]").count() == 0, "aprobar no lo pasa a por entregar")
+        page.click("[data-deshacer]")
+        espera(page.locator("[data-si]").count() == 1, "deshacer no lo regresa")
+    if vista == "no-aprobar-falta":
+        espera(rojo() == ["no-mot"], "deja no aprobar sin motivo")
+    if vista == "entregar-falta":
+        espera(rojo() == ["e-op"], "deja entregar sin el número de operación")
+    if vista == "mandado-a-caja":
+        espera("Centro" in _texto(page, ".hecho") and page.evaluate("ADELANTOS.find((a) => a.id === 'a2').est === 'caja' && debeDe(ADELANTOS.find((a) => a.id === 'a2')) === 0"), "se descuenta antes de que lo reciba")
+        page.click("[data-sacar]")
+        espera(page.locator("[data-entregar]").count() == 1, "no se puede quitar de la caja")
+    if vista == "entregado":
+        espera("00429107" in _texto(page, ".ad-pasos") and page.locator("[data-anular]").count() == 0, "no guarda la operación o se anula ya entregado")
+    if vista == "contador":
+        espera(page.locator("[data-nuevo], [data-anular], [data-entregar], [data-si]").count() == 0, "quien solo mira puede cambiar")
+
+
+def verificar_quincena(page, fallas):
+    """H-23: apagada mientras nadie la encienda, cada persona puede no recibirla y a fin de mes se resta solo lo pagado."""
+    if "web-sueldos" not in page.url:
+        return
+    vista, espera = _de_vista(page, fallas)
+    if vista == "mes-siguiente":
+        espera("recién empieza" in _texto(page, "#main") and page.evaluate("reglaAsi('2027-08').quincena === 0"), "la quincena viene encendida")
+    if vista == "quincena" and "reglas" not in page.url:
+        antes = soles(_texto(page, ".su-suma b"))
+        espera(page.locator("[data-q=aquispe]").count() == 0, "da quincena a quien gana solo comisión")
+        page.uncheck("[data-q=dramos]")
+        espera(antes - soles(_texto(page, ".su-suma b")) == 480, "apagar a una persona no baja el total")
+        page.click("[data-pagarq]")
+        espera(page.locator("[data-q], [data-pagarq]").count() == 0 and page.evaluate("QUINCENAS['2027-08'].dramos === 0 && QUINCENAS['2027-08'].phuaman === 60000"), "se paga dos veces o a quien no la quiso")
+        page.click("[data-deshacer]")
+        espera(page.locator("[data-pagarq]").count() == 1, "deshacer no la regresa")
+    if vista == "con-quincena":
+        espera(soles(_texto(page, ".su-total b")) == 667.60 and page.evaluate("pagosDe('2027-07').every((q) => q.pago >= 0) && pagoDe(PAGOS.find((q) => q.id === 'phuaman'), '2027-07').bruto === 146760"), "no resta la quincena, o cambia lo que ganó")
+        espera(page.evaluate("pagoDe(PAGOS.find((q) => q.id === 'raguilar'), '2027-07').quincena === 0"), "da quincena a quien entró después del 15")
+    if vista == "quincena-falta":
+        espera(_campos_en_rojo(page) == ["pct"], "deja encenderla sin decir cuánto")
+    if vista == "quincena-guardada":
+        espera(page.evaluate("reglaAsi('2027-07').quincena === 0 && reglaAsi('2027-08').quincena === 40"), "cambia un mes anterior")
+
+
+def verificar_adelanto_caja(page, fallas):
+    """H-22: firma quien recibe, sale una sola vez y no con menos dinero, sin internet o a uno mismo."""
+    if "pos-caja.html" not in page.url:
+        return
+    vista, espera = _de_vista(page, fallas)
+    if vista == "mi-caja":
+        espera(page.locator(".adel").count() == 0, "ofrece un adelanto que no hay")
+    if vista == "adelanto":
+        page.click(".adel")
+        for _ in range(6):
+            page.keyboard.press("0")
+        espera("PIN incorrecto" in _texto(page, ".pide"), "acepta un PIN malo")
+        for n in "123456":
+            page.keyboard.press(n)
+        espera("Entrega S/ 300.00 a Diego" in _texto(page, ".hecho") and page.locator(".adel").count() == 0, "no se entrega o se puede entregar otra vez")
+        espera("Salió S/ 300.00" in _texto(page, ".hoy"), "no queda en los movimientos de la caja")
+        page.click("[data-acc=cerrar]")
+        page.click("[data-foco='20000']")
+        for _ in "11":
+            page.keyboard.press("1")
+        page.click(".sigue")
+        espera("salieron S/ 340.00" in _texto(page, ".pagos"), "el cierre no cuenta lo entregado")
+    if vista in ("adelanto-no-alcanza", "adelanto-es-mio", "adelanto-sin-internet"):
+        page.click("[data-acc=cerrar-dlg]")
+        page.click(".adel")
+        espera(page.locator(".dialog .ptos").count() == 0 and page.locator(".dialog").count() == 1, "deja entregarlo")
+
+
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     mal_ubicados = fuera_de_lugar()
@@ -5085,6 +5249,9 @@ def main() -> int:
             verificar_finanzas(page, fallas)
             verificar_sueldos(page, fallas)
             verificar_reglas_asistencia(page, fallas)
+            verificar_adelantos(page, fallas)
+            verificar_quincena(page, fallas)
+            verificar_adelanto_caja(page, fallas)
             verificar_reportes(page, fallas)
             verificar_app_reportes(page, fallas)
             verificar_auditoria(page, fallas)
