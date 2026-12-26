@@ -29,9 +29,7 @@ class JdbcPermissionCatalogStore implements PermissionCatalogStore {
 
     @Override
     public void lock() {
-        db.sql("select pg_advisory_xact_lock(hashtext('identity.access'))")
-                .query((rs, row) -> "")
-                .list();
+        new JdbcAccessLock(db).acquire();
     }
 
     @Override
