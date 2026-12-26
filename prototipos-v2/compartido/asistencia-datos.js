@@ -4,7 +4,6 @@
 MODULOS.splice(MODULOS.findIndex((m) => m.id === 'personal'), 0, { id: 'asistencia', n: 'Asistencia', a: ['ver', 'exportar'], p: { resolver: 'Resolver días, horas extra y permisos', horarios: 'Cambiar horarios y feriados' } });
 MOD.asistencia = MODULOS.find((m) => m.id === 'asistencia');
 Object.entries({ supervisor: 'ver resolver', jefe: 'ver resolver', gerente: 'ver resolver exportar', rrhh: 'ver resolver horarios exportar' }).forEach(([p, xs]) => xs.split(' ').forEach((a) => PERFIL[p].perms.add(`asistencia.${a}`)));
-ICONOS.asistencia = ICONOS.hora;
 DESTINOS.asistencia = 'web-asistencia.html'; DESTINOS.personal = 'web-personal.html';
 
 // Horario de cada semana: entra y sale, minutos de refrigerio y días libres (0 = domingo)
