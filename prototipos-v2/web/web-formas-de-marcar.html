@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>Web, Con qué se marca en cada tienda (v2)</title>
+<link rel="stylesheet" href="../compartido/styles.css">
+<link rel="stylesheet" href="../compartido/admin.css">
+<link rel="stylesheet" href="../compartido/base.css">
+<link rel="stylesheet" href="../compartido/taller.css">
+<link rel="stylesheet" href="../compartido/asistencia-piezas.css">
+<link rel="stylesheet" href="formas-de-marcar.css">
+<!--
+  Administración › Dispositivos, «Para marcar» (RF-ASI-04, Sprint 17; diseno.md §4.1 y §4.2). Formas suaves (base.css, docs/04). 1440 × 900 con ?vista=<nombre>.
+  Persona: Elena Paredes, administradora. Enciende en cada tienda con qué se marca, además del equipo de la tienda, que siempre está y no se puede apagar.
+  La tarjeta y el fotocheck reemplazan elegir el nombre, no el PIN: se pueden prestar.
+  Huella y rostro: apagados. El ERP nunca los recibe ni los guarda, solo el código y la hora; para encenderlos hay que confirmar tres cosas.
+  Si un lector no responde, se dice desde cuándo y con qué se sigue marcando. Por aprobar.
+-->
+<script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+</head>
+<body>
+<div class="screen screen--web"><nav class="riel" id="riel" aria-label="Módulos"></nav><main class="main" id="main"></main><div class="scrim" id="dlg" hidden></div></div>
+<nav class="proto" aria-label="Vistas del prototipo"><b>Vistas del prototipo (con qué se marca)</b><div id="proto-links"></div></nav>
+<script src="../compartido/admin.js"></script>
+<script src="../compartido/catalogo-datos.js"></script>
+<script src="../compartido/catalogo-dibujos.js"></script>
+<script src="../compartido/base.js"></script>
+<script src="../compartido/taller.js"></script>
+<script src="../app/pos-dibujos.js"></script>
+<script src="../compartido/personal-datos.js"></script>
+<script src="../compartido/marcar-datos.js"></script>
+<script src="formas-de-marcar.js"></script>
+</body>
+</html>

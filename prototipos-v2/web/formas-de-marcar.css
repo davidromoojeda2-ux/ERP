@@ -1,0 +1,43 @@
+/* Solo de web-formas-de-marcar.html. Va después de asistencia-piezas.css. */
+.sitios { flex: 0 0 320px; padding: 14px; border-radius: var(--r-caja); background: var(--papel); }
+.sitios button { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 84px; padding: 10px 14px; border: 0; border-radius: 22px; background: none; text-align: left; }
+.sitios button + button { margin-top: 4px; }
+.sitios button:hover { background: #F5F5F6; }
+.sitios [aria-pressed="true"], .sitios [aria-pressed="true"]:hover { background: var(--antiestatica); }
+.sitios i { display: flex; align-items: center; justify-content: center; width: 52px; height: 52px; flex: none; border-radius: 16px; background: var(--c); color: var(--papel); }
+.sitios svg { width: 30px; height: 30px; }
+.sitios b { display: block; font-size: 20px; font-weight: 600; line-height: 1.25; }
+.sitios small { display: block; font-size: 16px; line-height: 1.3; color: var(--tinta-suave); }
+.sitios .mal { color: var(--falla); font-weight: 600; }
+
+/* Cada forma con su dibujo; lo propio de cada una va debajo, solo si está encendida */
+.det { gap: 8px; }
+.fms { list-style: none; margin: 0; padding: 0; }
+.fm { display: grid; grid-template-columns: 107px minmax(0, 1fr) auto; align-items: center; column-gap: 24px; padding: 12px 0; border-bottom: 1px solid var(--linea); }
+.fm:last-child { border-bottom: 0; }
+.fm-d { display: flex; width: 107px; height: 80px; border-radius: 22px; background: var(--f); overflow: hidden; }
+.fm-d svg { width: 100%; height: 100%; }
+.fm:not(.fm--on) .fm-d { filter: grayscale(1); opacity: .6; }
+.fm h3 { font-size: 21px; font-weight: 600; line-height: 1.25; }
+.fm p { margin-top: 2px; font-size: 17px; line-height: 1.35; color: var(--tinta-suave); }
+.fm > em { font-style: normal; font-size: 17px; font-weight: 500; color: var(--tinta-suave); }
+.fm__mas { grid-column: 2 / -1; display: flex; align-items: center; gap: 16px; min-height: 48px; margin-top: 10px; font-size: 17px; }
+.fm__mas > span { flex: 1; }
+.fm__mas .perm { flex: 1; min-height: 56px; margin: 0; padding: 0; border: 0; border-top: 1px solid var(--linea); }
+.fm__mas .perm small { font-size: 16px; }
+.fm__mal { display: flex; align-items: center; gap: 12px; margin-top: 10px; padding: 12px 18px; grid-column: 2 / -1; border-radius: 20px; background: var(--falla-suave); font-size: 17px; line-height: 1.35; }
+.fm__mal svg { width: 26px; height: 26px; flex: none; color: var(--falla); }
+.hecho .btn { margin-left: auto; }
+
+/* Tarjetas de cada persona */
+.tjs { list-style: none; margin: 0; padding: 0; }
+.tjs li { display: flex; align-items: center; gap: 16px; min-height: 76px; border-bottom: 1px solid var(--linea); font-size: 17px; }
+.tjs li:last-child { border-bottom: 0; }
+.tjs div { flex: 1; min-width: 0; }
+.tjs b { display: block; font-size: 19px; font-weight: 600; }
+.tjs small { display: block; font-size: 16px; color: var(--tinta-suave); }
+.acerca { display: flex; align-items: center; justify-content: center; width: 100%; padding: 26px; border: 0; border-radius: var(--r-caja); background: var(--etiqueta-suave); }
+.acerca svg { width: 260px; height: 195px; }
+@media (prefers-reduced-motion: no-preference) { .acerca svg g:last-child { animation: acerca 1.8s ease-in-out infinite alternate; } }
+@keyframes acerca { to { translate: -9px 0; } }
+.dialog .mal { color: var(--falla); font-weight: 600; }

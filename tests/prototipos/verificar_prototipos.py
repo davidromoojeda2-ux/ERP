@@ -266,8 +266,21 @@ ASISTENCIA_WEB = [
     "de-mas", "de-mas-no", "de-mas-guardado", "en-su-descanso", "hora-del-equipo", "todavia-no-llega",
     "ya-llego", "su-dia", "su-dia-corregido", "corregir", "mi-dia", "mes",
     "mes-falta", "mes-listo", "mes-revisado", "mes-pagado", "mes-pagado-corregir", "recursos-humanos",
-    "recursos-humanos-mes", "solo-mirar", "error",
+    "recursos-humanos-mes", "solo-mirar", "error", "reloj-traido",
+    "perdonar", "perdonar-parte", "perdonar-faltan-datos", "perdonar-mal", "perdonar-guardado", "perdonar-pasa", "perdonar-pedido",
+    "perdon-por-aprobar", "perdon-aprobar", "perdon-no", "perdon-no-aprobado", "perdon-por-revisar", "dia-perdonado",
 ]
+# Con qué se marca en cada tienda y traer las marcas de un reloj (RF-ASI-04)
+FORMAS_WEB = [
+    "miraflores", "centro", "san-isidro", "encendido", "apagado", "sin-responder", "tarjetas", "tarjeta-acercar",
+    "tarjeta-de-otra-persona", "tarjeta-lista", "huella", "huella-falta", "huella-encendida", "error",
+]
+PANTALLAS.update({f"web-formas-de-marcar.html?vista={v}": (1440, 900) for v in FORMAS_WEB})
+RELOJ_WEB = [
+    "elegir", "archivo-malo", "revisar", "revisar-ya-estaban", "revisar-sin-persona", "revisar-con-persona",
+    "revisar-errores", "guardado", "repetido", "sin-reloj",
+]
+PANTALLAS.update({f"web-marcas-reloj.html?vista={v}": (1440, 900) for v in RELOJ_WEB})
 PANTALLAS.update({f"web-asistencia.html?vista={v}": (1440, 900) for v in ASISTENCIA_WEB})
 # web-horarios.html (RF-ASI-01 y 07): horarios de la semana, permisos de varios días y feriados
 HORARIOS_WEB = [
@@ -320,7 +333,7 @@ VISTAS_ACCESO = {
         "mfa-configurar", "mfa-codigo", "mfa-error", "sesion-vencida", "ingreso-caido", "cuenta-sin-acceso",
         "sin-acceso", "sin-perfil")),
     "web-perfiles.html": ((1440, 900), (
-        "lista", "lista-designada", "nuevo", "editar", "editar-solo-ver", "editar-separacion", "editar-sensible", "editar-conflicto", "editar-rechazo",
+        "lista", "lista-designada", "nuevo", "editar", "editar-solo-ver", "editar-separacion", "editar-sensible", "editar-perdonar", "editar-soles", "editar-sin-tope", "editar-conflicto", "editar-rechazo",
         "editar-designada", "resumen", "ver-como", "desactivar", "comparar", "designados", "designar", "historial")),
     "web-usuarios.html": ((1440, 900), (
         "usuarios", "usuario-bloqueado", "usuario-nuevo", "usuario-creado", "usuario-asignar", "usuario-celular",
@@ -2389,7 +2402,7 @@ def verificar_asistencia(page, fallas):
         page.fill(f"#dlg input[data-campo='{campo}']", valor)
 
     def guarda():
-        page.click("#dlg [data-guardar]")
+        page.locator("#dlg [data-guardar]").click(force=True)  # apagado mientras falta algo, pero responde
 
     def abierta():
         return page.locator("#dlg").is_visible()
@@ -2524,7 +2537,8 @@ def verificar_asistencia(page, fallas):
         espera(hay("#dlg [data-guardar], #dlg [data-corregir]") == 0 and "Tus días los revisa recursos humanos" in texto("#dlg"), "la jefa puede resolver sus propios días")
     elif vista == "mes":
         espera(hay("[data-revisar]") == 0 and hay("[data-bajar]") == 0, "deja revisar un mes que no termina, o descargar sin permiso")
-        espera(hay(".ca--por button") == 5 and "18 min" in texto("tbody tr:has-text('Andrea')"), "el mes no cuenta los pendientes o los minutos")
+        espera(hay(".ca--por button") == 5 and "8 min" in texto("tbody tr:has-text('Andrea')").split("\t")[-3:][0], "el mes no cuenta los pendientes o no resta lo perdonado")
+        espera(hay(".ca--per button") == 1, "no se nota el día con perdón")
         # 11 minutos tarde y 9 minutos tarde: los de 5 o menos no se cuentan
         minutos = [int(n) for n in page.locator("tbody .ca--tarde i").all_inner_texts()]
         espera(sorted(minutos) == [9, 11, 18] and min(minutos) > 5, "los minutos tarde no coinciden con las marcas")
@@ -2558,7 +2572,154 @@ def verificar_asistencia(page, fallas):
     elif vista == "error":
         page.click("[data-reintentar]")
         espera(hay(".li") == 6, "volver a intentar no carga el día")
+    # ---------- Perdonar (RF-ASI-11) ----------
+    elif vista == "su-dia":
+        espera(hay("#dlg [data-perdonar]") == 0, "la jefa puede perdonar sin que se lo enciendan")
+    elif vista == "perdonar":
+        espera("hasta 60 minutos" in texto("#tope") and page.locator("#dlg [data-guardar]").get_attribute("aria-disabled") == "true", "no dice su tope o deja guardar sin responder")
+        guarda()
+        espera(rojos() == ["Elige una.", "Elige uno."], f"no marca lo que falta: {rojos()}")
+        elige("cuanto", "parte")
+        elige("mot", "Avisó a tiempo")
+        for mala in ("", "0", "11", "dos"):
+            pone("min", mala)
+            guarda()
+            espera(rojos() == ["Escribe de 1 a 10."], f"acepta perdonar «{mala}» minutos")
+        pone("min", "4")
+        espera(rojos() == [] and "4 de 60 minutos" in texto("#tope"), "no suma lo que se está perdonando")
+        guarda()
+        page.click("[data-ver='mes']")
+        espera("7 min" in texto("tbody tr:has-text('Diego')"), "el mes no resta lo perdonado")
+        page.click("[data-abre='dramos 2027-02-09']")
+        espera(all(t in texto("#dlg") for t in ("9:11", "11 minutos tarde", "4 minutos", "7 minutos", "Avisó a tiempo. Patricia, 22 de febrero")), "no se ve lo que pasó, lo perdonado y lo que cuenta")
+        page.click("#dlg [data-quitar]")
+        espera("11 min" in texto("tbody tr:has-text('Diego')") and "Se quitó el perdón" in texto(".hecho"), "quitar el perdón no vuelve a contar los minutos")
+        # Corregido el día, el perdón se revisa
+        page.click("[data-abre='dramos 2027-02-09']")
+        page.click("#dlg [data-perdonar]")
+        elige("cuanto", "todo")
+        elige("mot", "Fue por la tienda")
+        guarda()
+        page.click("[data-abre='dramos 2027-02-09']")
+        page.click("#dlg [data-corregir]")
+        pone("e", "9:20")
+        elige("mot", "Falló el equipo")
+        guarda()
+        page.click("[data-ver='dia']")
+        espera(any("Su día cambió" in t for t in cola()), "al corregir el día, el perdón no queda por revisar")
+    elif vista == "perdonar-pasa":
+        espera("Lo aprobará recursos humanos" in texto("#tope") and texto("#dlg [data-guardar]") == "Pedir aprobación", "perdonar una falta no pasa del tope de 60")
+        guarda()
+        page.click("[data-ver='mes']")
+        espera("4 horas" not in texto() and hay(".ca--per button") == 1, "lo pedido ya cuenta antes de que lo aprueben")
+        page.click("[data-abre='mhuaman 2027-02-04']")
+        espera("Falta que lo aprueben" in texto("#dlg"), "no dice que falta aprobarlo")
+    elif vista == "perdon-aprobar":
+        espera("Lo pide Patricia" in texto("#dlg"), "no dice quién lo pide")
+        elige("si", "No")
+        guarda()
+        espera(rojos() == ["Elige uno."], "deja no aprobar sin motivo")
+        elige("si", "Sí")
+        guarda()
+        espera(all("Marco" not in t for t in cola()), "lo aprobado sigue por resolver")
+        page.click("[data-ver='mes']")
+        page.click("[data-abre='mhuaman 2027-02-04']")
+        espera("Faltó" in texto("#dlg") and "Se le perdonó" in texto("#dlg") and "Rosa" in texto("#dlg"), "la falta perdonada no sigue señalada en su día")
+    elif vista == "reloj-traido":
+        espera(all("Pedro" not in t for t in cola()), "después de traer las marcas del reloj, Pedro sigue por resolver")
+    elif vista == "perdon-no-aprobado":
+        espera("No se perdonó" in texto("#dlg") and "No avisó. Rosa" in texto("#dlg"), "no dice quién no lo aprobó ni por qué")
+    elif vista == "mes-pagado":
+        page.click("[data-abre='dramos 2027-01-14']")
+        espera(hay("#dlg [data-perdonar], #dlg [data-quitar]") == 0, "deja cambiar el perdón de un mes pagado")
+    if vista == "mi-dia":
+        ir("perdonar")
+        page.keyboard.press("Escape")
+        page.click("[data-ver='mes']")
+        page.click("[data-abre='pleon 2027-02-17']")
+        espera(hay("#dlg [data-perdonar]") == 0, "alguien puede perdonarse a sí mismo")
     ir(vista)
+
+
+def verificar_formas_de_marcar(page, fallas):
+    """RF-ASI-04: el equipo de la tienda no se apaga, la tarjeta es de una sola persona y la huella pide confirmar tres cosas."""
+    if "web-formas-de-marcar.html" not in page.url:
+        return
+    vista = page.locator(".screen").get_attribute("data-vista")
+
+    def espera(si, frase):
+        if not si:
+            fallas.append(f"con qué se marca: {frase}")
+
+    def texto(sel="#main"):
+        return page.locator(sel).first.inner_text().replace("\u00a0", " ")
+
+    def hay(sel):
+        return page.locator(sel).count()
+
+    if vista != "error":
+        espera(hay(".fm") == 4 and hay("[data-forma]") == 3 and "Siempre encendido" in texto(".fm"), "el equipo de la tienda se puede apagar")
+        espera(page.locator(".det").evaluate("x => x.scrollHeight <= x.clientHeight + 1"), "lo de la tienda no cabe")
+    if vista == "miraflores":
+        page.click("[data-t='SIS']")
+        page.click("[data-forma='tarjetas']")
+        espera("ya se puede usar el lector de tarjetas" in texto(".hecho"), "no dice qué se encendió")
+        page.click("[data-volver]")
+        espera(not page.locator("[data-forma='tarjetas']").is_checked(), "deshacer no lo apaga")
+    elif vista == "sin-responder":
+        espera("se marca en el equipo de la tienda" in texto(".fm__mal") and "hoy a las 9:12" in texto(".fm__mal"), "no dice desde cuándo falla ni con qué se marca")
+    elif vista == "tarjetas":
+        page.click("[data-registra='rsalazar']")
+        page.click("[data-leyo]")
+        espera("Rocío ya puede marcar" in texto("#dlg") and hay("[data-registra]") == 0, "no registra la tarjeta")
+        page.click("[data-quita='phuaman']")
+        page.keyboard.press("Escape")
+        espera("2 de 3 personas" in texto(".det") and "tarjetas" in page.evaluate("Object.keys(document.activeElement.dataset).join()"), "no cuenta las tarjetas o pierde el lugar")
+    elif vista == "tarjeta-de-otra-persona":
+        espera("ya es de Pedro Huamán" in texto("#dlg"), "una tarjeta sirve para dos personas")
+    elif vista == "huella":
+        tocar_apagado(page, "#dlg [data-ok]", fallas)
+        espera("Confirma las tres" in texto("#dlg"), "no dice qué falta confirmar")
+        for i in range(3):
+            page.locator("[data-confirma]").nth(i).check()
+        page.wait_for_timeout(30)
+        page.click("#dlg [data-ok]")
+        espera(page.locator("[data-huella]").is_checked(), "con las tres cosas no se enciende")
+    page.goto(page.url)
+
+
+def verificar_marcas_reloj(page, fallas):
+    """RF-ASI-04 (diseno.md §4.2): nada se guarda sin confirmar, no se repite y un código tiene una sola persona."""
+    if "web-marcas-reloj.html" not in page.url:
+        return
+    vista = page.locator(".screen").get_attribute("data-vista")
+
+    def espera(si, frase):
+        if not si:
+            fallas.append(f"marcas de un reloj: {frase}")
+
+    def texto(sel="#main"):
+        return page.locator(sel).first.inner_text().replace("\u00a0", " ")
+
+    def cuantas():
+        return [int(t) for t in page.locator(".grupos b").all_inner_texts()]
+
+    if vista == "elegir":
+        page.click("[data-archivo]")
+        espera(cuantas() == [22, 2, 10, 1], f"no reparte bien lo que trae: {cuantas()}")
+        espera(page.locator(".mr tbody tr").count() * 2 == 22, "la lista no suma las marcas nuevas")
+        page.click("[data-g='sin']")
+        page.check("[name='une'][value='rsalazar']", force=True)
+        espera(cuantas() == [32, 2, 0, 1] and "Guardar 32 marcas" in texto(".head"), "unir el código con su persona no suma sus marcas")
+        page.click("[data-guardar]")
+        espera("32 marcas guardadas" in texto() and "sin guardar" not in texto(), "no dice cuántas guardó")
+    elif vista == "guardado":
+        espera("Quedaron 10 sin guardar" in texto(), "no avisa lo que quedó sin guardar")
+    elif vista == "repetido":
+        espera(cuantas()[0] == 0 and page.locator("[data-guardar]").count() == 0, "deja guardar dos veces el mismo archivo")
+    elif vista == "sin-reloj":
+        espera(page.locator("[data-archivo]").count() == 0, "pide un archivo sin tener reloj")
+    page.goto(page.url)
 
 
 def verificar_horarios(page, fallas):
@@ -3820,6 +3981,21 @@ def verificar_editor_perfil(page, vista, fallas):
             fallas.append(f"la persona designada puede dar permisos que no tiene o designar: {demas} (RN-28)")
         if page.locator(".screen [data-activo]").is_enabled():
             fallas.append("la persona designada puede desactivar un perfil sin ese permiso (RN-28)")
+    if vista == "editar-perdonar":                          # RF-ASI-11: propone 60, se apaga con su permiso y quien aprueba no lleva tope
+        tope = lambda: page.evaluate("LIM[4]")
+        k = '[data-k="asistencia.perdonar"]'
+        if tope() != 60 or page.evaluate("PERFIL.supervisor.perms.has('asistencia.perdonar') || PERFIL.jefe.perms.has('asistencia.perdonar')"):
+            fallas.append("perdonar no empieza apagado o no propone 60 minutos (diseno.md §5.5)")
+        page.locator(k).uncheck()
+        if tope() != 0 or page.locator('[data-lim="4"]').count():
+            fallas.append("apagado perdonar, sigue su tope")
+        page.locator('[data-k="asistencia.tope"]').check()
+        if page.evaluate("LIM[4] === Infinity") is not True or "Sin tope" not in page.locator("#det").inner_text():
+            fallas.append("quien aprueba lleva tope (diseno.md §5.5)")
+        page.locator('[data-k="asistencia.tope"]').uncheck()
+        page.locator(k).check()
+    if vista == "editar-soles" and not (page.locator("[data-soles]").count() and page.locator("[data-mfa]").count()):
+        fallas.append("encender el ajuste en soles no advierte ni pide el código del celular (RNF-20)")
     if vista == "resumen":
         cambios = page.evaluate("() => ganados().length + perdidos().length + limCambiados().length")
         if page.locator("[data-cambio]").count() != cambios:
@@ -4790,7 +4966,7 @@ def verificar_venta(page, fallas):
 
 def verificar_marcar(page, fallas):
     """RF-ASI-02 y 03, JOR-06: tres pasos, entrada y salida solas, su propio límite de PIN y sin internet no se pierde nada."""
-    if "-marcar.html" not in page.url:
+    if not re.search(r"/(pos|app)-marcar\.html", page.url):
         return
     vista = page.locator(".screen").get_attribute("data-vista")
 
@@ -5106,6 +5282,8 @@ def main() -> int:
             verificar_tiendas(page, fallas)
             verificar_asistencia(page, fallas)
             verificar_horarios(page, fallas)
+            verificar_formas_de_marcar(page, fallas)
+            verificar_marcas_reloj(page, fallas)
             verificar_comision(page, fallas)
             verificar_campanas(page, fallas)
             verificar_stock(page, fallas)
