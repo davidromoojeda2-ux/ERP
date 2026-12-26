@@ -75,7 +75,7 @@ public class SyncPermissionCatalog implements SyncPermissionCatalogUseCase {
         }
         store.removeNotAllowed().forEach(changes::lost);
 
-        store.markChanged(changes.profiles.stream().map(ProfileRef::id).collect(Collectors.toSet()));
+        store.markChanged(changes.visible.keySet().stream().map(ProfileRef::id).collect(Collectors.toSet()));
         changes.visible.forEach(this::publish);
         if (modules.stream().anyMatch(module -> switched(module, before))) {
             events.publishEvent(new ModuleAvailabilityChanged(Uuid7.next(), Instant.now()));
@@ -167,10 +167,9 @@ public class SyncPermissionCatalog implements SyncPermissionCatalogUseCase {
         return rest;
     }
 
-    /** Perfiles que cambian y, de ellos, lo que se puede contar: lo no contratado no se nombra (RF-LIC-03). */
+    /** Lo que ganó o perdió cada perfil. Lo no contratado se guarda sin dejar señal en su ficha (RF-LIC-03). */
     private static final class Changes {
 
-        final Set<ProfileRef> profiles = new HashSet<>();
         final Map<ProfileRef, List<FieldChange>> visible = new LinkedHashMap<>();
 
         void gained(Holding holding) {
@@ -182,7 +181,6 @@ public class SyncPermissionCatalog implements SyncPermissionCatalogUseCase {
         }
 
         private void add(Holding holding, String before, String after) {
-            profiles.add(holding.profile());
             if (holding.available()) {
                 visible.computeIfAbsent(holding.profile(), key -> new ArrayList<>())
                         .add(new FieldChange(holding.moduleName() + ": " + holding.label(), before, after));
