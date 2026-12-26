@@ -27,7 +27,7 @@
 | P-3 | Entrevistas a RR. HH. y supervisores, y observación en tienda | Persona del equipo | Enero de 2027 |
 | P-4 | Requisitos en `docs/01`: RF-ASI-01 a 11, RF-REM-15 a 19, casos de uso desde CU-27, reglas desde RN-46, glosario y calendario de los Sprints 16 en adelante | `analista-requisitos` | 26/03/2027, antes del Sprint 7 |
 | P-5 | Prototipos de marcar, asistencia, horarios y permisos: **aprobados el 2026-12-23** (`pos-marcar.html`, `app-marcar.html`, `web-asistencia.html` y `web-horarios.html`) | `ux-designer` | 30/07/2027 |
-| P-6 | Prototipos de reglas, líneas automáticas, ajustes, adelantos y «Mi asistencia». Reglas, líneas automáticas y ajustes, **aprobados el 2026-12-23** con el prototipo de Sueldos (`web-sueldos.html` y `web-sueldos-reglas.html`); «Mi asistencia», **aprobado el 2026-12-26** (`app-mi-asistencia.html`); perdonar tiempo, importar del reloj, sus permisos y los periféricos por tienda, dibujados el 2026-12-26 y por aprobar; faltan adelantos | `ux-designer` | 13/08/2027 |
+| P-6 | Prototipos de reglas, líneas automáticas, ajustes, adelantos y «Mi asistencia». Reglas, líneas automáticas y ajustes, **aprobados el 2026-12-23** con el prototipo de Sueldos (`web-sueldos.html` y `web-sueldos-reglas.html`); adelantos (`web-adelantos.html`) y «Mi asistencia» (`app-mi-asistencia.html`), **aprobados el 2026-12-26**; perdonar tiempo, cambiar el descuento, importar del reloj, sus permisos y los periféricos por tienda, dibujados el 2026-12-26 y por aprobar | `ux-designer` | 13/08/2027 |
 
 **Sin P-2 no se cierra JOR-01**, y sin JOR-01 no hay cálculo. Es la dependencia que más pesa.
 
@@ -183,7 +183,7 @@ Ninguna historia se da por terminada sin los suyos.
 ## 9. Respuestas que pueden cambiar el plan
 | Pregunta | Qué cambia | Se necesita |
 |---|---|---|
-| ¿La tienda paga quincena, y qué porcentaje? | JOR-01 y JOR-09 | 26/03/2027 |
+| ¿Qué porcentaje del fijo va en la quincena? (es opcional, H-23) | JOR-01 y JOR-09 | 26/03/2027 |
 | Las cuatro del contador sobre el cálculo (`diseno.md` §10) | JOR-01 | 26/03/2027 |
 | ¿Hay turnos partidos? | JOR-04 y JOR-07 | 26/03/2027 |
 | ¿El ajuste en soles lleva tope? | JOR-11 | 13/08/2027 |

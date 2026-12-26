@@ -99,3 +99,7 @@
 .pasado b { display: block; font-size: 19px; font-weight: 600; }
 .pasado span { flex: 1; }
 .pasado small { font-size: 15px; color: var(--tinta-suave); }
+
+/* Las cinco pestañas de Personal: juntas para que quepan los filtros y los botones */
+.riel ~ .main .head:has([aria-label="Personal"]) { gap: 10px; }
+.segmentos[aria-label="Personal"] a, .segmentos[aria-label="Personal"] button { padding-inline: 11px; }
