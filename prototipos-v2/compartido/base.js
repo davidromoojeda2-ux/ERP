@@ -81,7 +81,8 @@ const anilloMeses = (cat, meses, queda) => {
 };
 
 // Cada quien ve solo los módulos que tiene asignados (RN-23)
-const MODULOS_APP = [['vender', 'Vender', 'app-mis-leads.html?vista=cobro-duda'], ['leads', 'Leads', 'app-mis-leads.html?vista=inicio'], ['inventario', 'Inventario', 'app-inventario.html'], ['garantias', 'Garantías', 'app-garantia.html'], ['comisiones', 'Comisiones', 'app-comisiones.html']];
+const MODULOS_APP = [['vender', 'Vender', 'app-mis-leads.html?vista=cobro-duda'], ['leads', 'Leads', 'app-mis-leads.html?vista=inicio'], ['inventario', 'Inventario', 'app-inventario.html'], ['garantias', 'Garantías', 'app-garantia.html'], ['comisiones', 'Comisiones', 'app-comisiones.html'], ['asistencia', 'Asistencia', 'app-mi-asistencia.html']];
+ICONOS.asistencia = ICONOS.hora;
 const menuApp = (activo, modulos = MODULOS_APP) => `<nav class="menu" aria-label="Módulos">${modulos.map(([i, n, href]) => i === activo ? `<a class="on" href="${href}" aria-current="page">${n}</a>` : href ? `<a href="${href}" aria-label="${n}">${linea(ICONOS[i])}</a>` : `<span role="img" aria-label="${n}">${linea(ICONOS[i])}</span>`).join('')}</nav>`;
 // Teclado del PIN. otro: lo que va a la izquierda del cero
 const teclasPin = (otro) => `${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button class="key" type="button">${n}</button>`).join('')}<button class="key key--otro" type="button">${otro}</button><button class="key" type="button">0</button><button class="key key--otro" type="button" aria-label="Borrar">${linea(ICONOS.borrar)}</button>`;

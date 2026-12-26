@@ -4891,6 +4891,20 @@ def verificar_marcar(page, fallas):
     page.wait_for_load_state("networkidle")
 
 
+def verificar_menu_app(page, fallas):
+    """El menú de la app: todos los módulos entran en el ancho del celular y «Asistencia» está en las pantallas de quien marca (RF-ASI-09)."""
+    menu = page.locator(".screen nav.menu[aria-label='Módulos']")
+    if menu.count() == 0:
+        return
+    r = menu.evaluate("""(m) => { const c = m.getBoundingClientRect(), xs = [...m.children].map((e) => e.getBoundingClientRect());
+        return { chicos: xs.filter((x) => x.width < 48 || x.height < 48).length, fuera: xs.some((x) => x.left < c.left - .5 || x.right > c.right + .5), encima: xs.some((x, i) => i && x.left < xs[i - 1].right - .5) }; }""")
+    if r["chicos"] or r["fuera"] or r["encima"]:
+        fallas.append(f"menú de la app: no entra bien en el ancho {r}")
+    # La gerencia no marca: su menú de reportes no la lleva
+    if "app-proyecciones.html" not in page.url and menu.locator("a[href='app-mi-asistencia.html']").count() != 1:
+        fallas.append("menú de la app: falta «Asistencia»")
+
+
 def verificar_mi_asistencia(page, fallas):
     """RF-ASI-09: cada quien ve solo lo suyo, en minutos y sin soles, con las mismas cuentas que la web, y no puede cambiar nada."""
     if "app-mi-asistencia.html" not in page.url:
@@ -5075,6 +5089,7 @@ def main() -> int:
             verificar_reparacion(page, fallas)
             verificar_por_revisar(page, fallas)
             verificar_marcar(page, fallas)
+            verificar_menu_app(page, fallas)
             verificar_mi_asistencia(page, fallas)
             verificar_personal(page, fallas)
             verificar_panel_marketing(page, fallas)
