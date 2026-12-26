@@ -317,15 +317,15 @@ Tablas previstas, a detallar en `data-model.md`:
 |---|---|
 | Dispositivo maestro, «Marcar» | Se abre desde la pantalla de bloqueo. Muestra «Entrada, 8:58» y se cierra sola. Prototipo aprobado el 2026-12-23: `pos-marcar.html` y `app-marcar.html` |
 | App, «Mi asistencia» | Cómo va hoy, una casilla por día, lo que salió distinto y mis permisos que vienen; al tocar un día, sus marcas, correcciones y tiempo perdonado. Prototipo aprobado el 2026-12-26: `app-mi-asistencia.html` |
-| Web, Asistencia | El día: quién llegó y qué falta resolver. El mes: una casilla por día, y se da por revisado. Prototipo aprobado el 2026-12-23: `web-asistencia.html`. Perdonar una tardanza o una falta está en la misma pantalla, e importar en `web-marcas-reloj.html`: dibujados el 2026-12-26, por aprobar |
+| Web, Asistencia | El día: quién llegó y qué falta resolver. El mes: una casilla por día, y se da por revisado. Prototipo aprobado el 2026-12-23: `web-asistencia.html`. Perdonar una tardanza o una falta está en la misma pantalla, e importar en `web-marcas-reloj.html`: aprobados el 2026-12-26 |
 | Web, Asistencia › Horarios, Permisos y Feriados | La semana de cada persona, cinco semanas de permisos y los feriados del año. Prototipo aprobado el 2026-12-23: `web-horarios.html` |
 | Web, Personal › Adelantos | Lista, saldo y cuotas; registrar en tres pasos, aprobar y entregar. Prototipo aprobado el 2026-12-26: `web-adelantos.html` |
 | Caja, «Mi caja» | El adelanto que espera en esa caja y la firma de quien lo recibe. Prototipo aprobado el 2026-12-26: vistas `adelanto` de `pos-caja.html` |
 | Web, Sueldos y Reglas, quincena | Encenderla en Reglas; en Sueldos, cuánto recibe cada quien el 15 y quién no la quiere. Prototipo aprobado el 2026-12-26 |
 | Web, Sueldos | Líneas automáticas con su detalle y su ajuste; en Reglas, días del mes, tolerancia y tasas |
-| Web, Asistencia, con ajuste en soles encendido | El encargado ve ahí los montos de esas líneas, en el mes de `web-asistencia.html`, y los cambia con un motivo; no entra a Sueldos. Dibujado el 2026-12-26, por aprobar |
-| Web, Administración › Perfiles y permisos | Los dos ajustes, su tope y la advertencia. Dibujado el 2026-12-26 en `web-perfiles.html`, por aprobar |
-| Web, Administración › Dispositivos | Periféricos por sucursal, en la pestaña «Para marcar asistencia». Dibujado el 2026-12-26: `web-formas-de-marcar.html`, por aprobar |
+| Web, Asistencia, con ajuste en soles encendido | El encargado ve ahí los montos de esas líneas, en el mes de `web-asistencia.html`, y los cambia con un motivo; no entra a Sueldos. Prototipo aprobado el 2026-12-26 |
+| Web, Administración › Perfiles y permisos | Los dos ajustes, su tope y la advertencia. Prototipo aprobado el 2026-12-26: `web-perfiles.html` |
+| Web, Administración › Dispositivos | Periféricos por sucursal, en la pestaña «Para marcar asistencia». Prototipo aprobado el 2026-12-26: `web-formas-de-marcar.html` |
 
 ## 9. Entrega
 | Cuándo | Qué |
