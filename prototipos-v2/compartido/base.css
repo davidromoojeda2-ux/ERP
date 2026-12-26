@@ -43,8 +43,13 @@ button, input, textarea { font: inherit; color: inherit; }
 .resalta.resalta { border-radius: 22px; background: var(--etiqueta); color: var(--grafito-profundo); }
 .resalta.resalta :is(span, small, dt, b, .codigo__nota) { color: inherit; }
 
-/* Foto o dibujo del producto */
+/* Dibujo de una fila: línea oscura sobre gris claro, y amarillo entero solo en la fila elegida. El color de la categoría queda para las piezas grandes */
 .ico { border-radius: var(--r-icono); }
+.ico:not(.ico--nada), .crono__i.crono__i { background: var(--antiestatica); color: var(--grafito); }
+:is(.table__row--sel, .una--si, [aria-current="true"], [aria-pressed="true"], [aria-checked="true"]) .ico:not(.ico--nada) { background: var(--etiqueta); color: var(--grafito-profundo); }
+.fila--off .ico.ico { color: var(--contorno); }
+
+/* Foto del producto */
 .retrato { display: flex; align-items: center; justify-content: center; flex: none; border-radius: var(--r-icono); background: var(--papel); color: var(--grafito); }
 
 /* Lista: filas con línea fina, sin cajas */

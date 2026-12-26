@@ -43,7 +43,7 @@
   const DICE = { pagar: { boton: 'Pagado', falta: 'Falta pagar', ya: 'Ya pagamos', hecho: 'Pago', total: 'Debemos en total', como: '¿Cómo se pagó?' }, cobrar: { boton: 'Cobrado', falta: 'Nos falta cobrar', ya: 'Ya pagó', hecho: 'Cobro', total: 'Nos deben en total', como: '¿Cómo pagó?' } };
   const elige = (id, dice, xs, v) => `<span class="sel"><select id="${id}" data-campo="${id}" aria-label="${dice}" aria-describedby="falta-${id}">${xs.map(([k, n]) => `<option value="${k}"${k === v ? ' selected' : ''}>${n}</option>`).join('')}</select></span>`;
   const TIENDAS = [['', 'Todas las tiendas'], ...Object.keys(FIJOS).map((k) => [k, SUCURSALES[k]])], enLa = (t) => SUCURSALES[t];
-  const sello = (c, clase = '') => c.lado === 'cobrar' ? `<span class="fi-ico fi-ico--letra ${clase}">${esc(c.quien[0])}</span>` : `<span class="fi-ico fi-ico--${c.tipo} ${clase}">${linea(ICONOS[SALE[c.tipo][1]])}</span>`;
+  const sello = (c, clase = '') => c.lado === 'cobrar' ? `<span class="ico fi-ico fi-ico--letra ${clase}">${esc(c.quien[0])}</span>` : `<span class="ico fi-ico ${clase}">${linea(ICONOS[SALE[c.tipo][1]])}</span>`;
   const vence = (c) => { const d = enDias(c); return d < -1 ? `Venció hace ${-d} días` : d === -1 ? 'Venció ayer' : d === 0 ? 'Vence hoy' : d === 1 ? 'Mañana' : `En ${d} días`; };
   const PLAZOS = [['Ya venció', (c) => enDias(c) < 0], ['Próximos 7 días', (c) => enDias(c) >= 0 && enDias(c) <= 7], ['Más adelante', (c) => enDias(c) > 7]], plazo = (c) => PLAZOS.findIndex(([, si]) => si(c));
   const corta = (iso) => fechaLarga(iso).slice(0, -5);

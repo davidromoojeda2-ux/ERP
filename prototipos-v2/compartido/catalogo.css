@@ -6,19 +6,17 @@
 .t-cat .btn { grid-column: 3 / -1; justify-self: end; }
 .vacio > div { display: flex; gap: 10px; }
 
-/* Dibujo de la categoría */
+/* Dibujo de la categoría. Su color va solo en las piezas grandes: la tarjeta del producto, la caja que se toca. En las filas manda base.css */
 .ico { width: 44px; height: 44px; flex: none; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 600; line-height: 1; }
 .ico svg { width: 32px; height: 32px; }
 .ico--cel { background: var(--placa-verde); color: var(--papel); }
 .ico--comp { background: var(--placa-petroleo); color: var(--papel); }
 .ico--acc { background: var(--placa-cobre); color: var(--papel); }
 .ico--aud { background: var(--placa-violeta); color: var(--papel); }
-.ico--marca { background: var(--antiestatica); color: var(--tinta); }
 .ico--s { width: 36px; height: 36px; border-radius: 13px !important; }
 .ico--s svg { width: 25px; height: 25px; }
 .ico--l { width: 64px; height: 64px; }
 .ico--l svg { width: 46px; height: 46px; }
-.fila--off .ico { background: var(--tinta-suave); }
 .con-ico { display: flex; align-items: center; gap: 14px; min-width: 0; }
 .con-ico > div { min-width: 0; }
 .falta { display: inline-block; padding: 7px 11px; border-radius: var(--r-pildora); background: var(--falla-suave); color: var(--falla); font-size: 15px; font-weight: 600; line-height: 1; white-space: nowrap; }

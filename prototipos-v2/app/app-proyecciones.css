@@ -46,9 +46,6 @@
 .rp-bloque .sub { white-space: normal; }
 .rp-barra { grid-column: 2 / -1; height: 10px; margin-top: 7px; }
 .rp-barra i { display: block; height: 100%; border-radius: 0 5px 5px 0; background: var(--cobalto); }
-.rp-ico--cobalto { background: var(--cobalto); color: var(--papel); }
-.rp-ico--violeta { background: var(--placa-violeta); color: var(--papel); }
-.rp-ico--verde { background: var(--placa-verde); color: var(--papel); }
 .rp-fila--si { --c: var(--placa-verde); }
 .rp-ayer { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 17px; }
 .rp-ayer svg { width: 26px; height: 26px; flex: none; color: var(--placa-verde); stroke-width: 5; }

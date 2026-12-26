@@ -39,9 +39,10 @@
 .alms .num b { font-size: 22px; }
 .alms .btn { padding-inline: 12px; }
 .alms .sin b, .alms .sin .num { color: var(--tinta-suave); }
-.alm { width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; flex: none; border-radius: 16px; background: var(--c); color: var(--papel); }
+.alm { width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; flex: none; border-radius: 16px; }
 .alm svg { width: 30px; height: 30px; }
-.sin .alm { background: var(--grafito-suave); color: var(--grafito); }
+.sin .alm.alm { color: var(--contorno); }
+.clases label:has(:checked) .alm.alm { background: var(--etiqueta); color: var(--grafito-profundo); }
 .pie { flex: none; margin-top: auto; padding-top: 14px; display: flex; }
 .hecho { gap: 16px; }
 .hecho a { margin-left: auto; }

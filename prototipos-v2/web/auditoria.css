@@ -60,13 +60,8 @@
 .au-lista .foot { margin-top: auto; min-height: 56px; padding: 4px 18px 4px; }
 .au-bien { display: flex; align-items: center; gap: 8px; margin-left: 20px; color: var(--placa-verde); font-weight: 500; }
 .au-bien svg { width: 22px; height: 22px; }
-.au-ico { width: 48px; height: 48px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 16px; background: var(--grafito); color: var(--papel); }
+.au-ico { width: 48px; height: 48px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 16px; }
 .au-ico svg { width: 29px; height: 29px; }
-.au-ico--ventas { background: var(--placa-verde); }
-.au-ico--productos { background: var(--placa-petroleo); }
-.au-ico--usuarios { background: var(--placa-violeta); }
-.au-ico--sueldos { background: var(--placa-cobre); }
-.au-ico--marketing { background: var(--cobalto); }
 .au-ico--g { width: 68px; height: 68px; border-radius: 22px; }
 .au-ico--g svg { width: 40px; height: 40px; }
 .au-no { padding: 7px 12px; border: 1.5px solid var(--falla); border-radius: var(--r-pildora); background: var(--papel); color: var(--falla); font: 600 16px/1 var(--sans); white-space: nowrap; }

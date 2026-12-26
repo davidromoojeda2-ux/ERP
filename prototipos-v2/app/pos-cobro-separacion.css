@@ -109,8 +109,8 @@
 .mases span:not(.ico) { flex: 1; }
 .mases .ico { flex: none; }
 .mases b { font-weight: 600; }
-.mases [aria-pressed="true"] { background: var(--cobalto-suave); }
-.mases [aria-pressed="true"] > .marca { background: var(--cobalto); }
+.mases [aria-pressed="true"] { background: var(--etiqueta-suave); }
+.mases [aria-pressed="true"] > .marca { background: var(--grafito); }
 .dialog--mas .dialog__acts { display: flex; margin-top: 16px; }
 
 /* El PIN y la entrega */

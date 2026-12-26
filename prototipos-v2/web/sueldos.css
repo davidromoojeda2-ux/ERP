@@ -169,15 +169,10 @@
 .su-regs li > span b { display: block; font-weight: 600; line-height: 1.25; }
 .su-regs small { font-size: 16px; line-height: 1.25; color: var(--tinta-suave); }
 .su-regs .falta { grid-column: 2 / -1; justify-self: end; }
-.su-regs .ico { width: 46px; height: 46px; border-radius: 15px; background: var(--grafito); color: var(--papel); }
+.su-regs .ico { width: 46px; height: 46px; border-radius: 15px; }
 .su-regs .ico svg { width: 28px; height: 28px; }
-.su-regs .su-ico-reloj { background: var(--cobalto); }
-.su-regs .su-ico-luna { background: var(--placa-violeta); }
-.su-regs .su-ico-masHoras { background: var(--placa-cobre); }
-.su-regs .su-ico-finanzas { background: var(--placa-verde); }
 .su-regs li > b { font-weight: 600; }
 .su-prende { display: flex; align-items: center; gap: 14px; }
-.su-regs .su-ico-fecha { background: var(--placa-petroleo); }
 .su-caj { width: 122px; }
 .su-caj input { padding-right: 58px; }
 .su-regs .sel { width: 190px; }

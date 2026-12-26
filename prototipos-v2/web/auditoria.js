@@ -100,7 +100,7 @@
   const nbsp = (t) => esc(t).replace(/S\/ /g, 'S/\u00a0').replace(/(\d) (?=\d{3}|%)/g, '$1\u00a0');
   const rango = () => RANGO || DIAS[D].slice(1), corta = (f) => fechaLarga(f).slice(0, -5);
   const equipo = (r) => r.eq && r.t && r.eq !== OFI && r.eq !== 'Celular sin registrar' ? `${r.eq}, ${SUCURSALES[r.t]}` : r.eq;
-  const sello = (a, clase = '') => `<span class="au-ico au-ico--${a} ${clase}">${linea(ICONOS[AREAS[a][1]])}</span>`;
+  const sello = (a, clase = '') => `<span class="ico au-ico au-ico--${a} ${clase}">${linea(ICONOS[AREAS[a][1]])}</span>`;
   const cara = (u) => CARAS[persona(u)] ? `<span class="cara">${retrato(persona(u))}</span>` : `<span class="cara cara--sin">${linea(ICONOS[u ? 'persona' : 'configuracion'])}</span>`;
 
   // ---------- Qué se ve ----------

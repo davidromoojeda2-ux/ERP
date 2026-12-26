@@ -103,3 +103,4 @@
 .quienes [aria-checked="true"] .foto { box-shadow: 0 0 0 4px var(--grafito); }
 .dialog .opcs { margin: 16px 0 20px; }
 .dialog .opc { background: var(--antiestatica); }
+.dialog .opc:enabled .ico { background: var(--papel); }

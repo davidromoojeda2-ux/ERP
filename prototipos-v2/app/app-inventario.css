@@ -58,6 +58,7 @@
 .elige { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding-top: 8px; }
 .elige > * { min-height: 138px; border: 0; color: inherit; border-radius: var(--r-caja); background: var(--antiestatica); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; font-size: 20px; font-weight: 600; }
 .elige .ico, .elige .bola { width: 66px; height: 66px; }
+.elige .ico.ico { background: var(--papel); }
 .elige .ico svg, .elige .bola svg { width: 40px; height: 40px; }
 .elige .bola { border-radius: 20px; border: 0; color: var(--grafito); }
 .elige--uno { grid-template-columns: 1fr; }

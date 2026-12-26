@@ -51,7 +51,7 @@
 .re-seg [aria-current] { background: var(--papel); }
 .re-side .ico, .re-merca .ico { width: 46px; height: 46px; flex: none; border-radius: 15px; }
 .re-side .ico svg, .re-merca .ico svg { width: 28px; height: 28px; }
-.re-marca, .re-tienda { display: flex; align-items: center; justify-content: center; background: var(--grafito); color: var(--papel); font-size: 23px; font-weight: 600; }
+.re-marca, .re-tienda { display: flex; align-items: center; justify-content: center; font-size: 23px; font-weight: 600; }
 .re-top { list-style: none; }
 .re-top li { display: flex; align-items: center; gap: 14px; min-height: 70px; padding: 6px 0; border-bottom: 1px solid var(--linea); }
 .re-top li:last-child { border-bottom: 0; }

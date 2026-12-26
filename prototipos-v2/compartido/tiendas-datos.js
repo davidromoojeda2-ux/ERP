@@ -5,12 +5,12 @@ Object.assign(ICONOS, {
   mermas: '<path d="M24 44L6 34V15L15 10M24 44L42 34V15L33 10M24 44V27L6 15M24 27L42 15M24 5L20 12L27 15L23 21"/>',
   horario: ICONOS.hora,
 });
-// Tipo de almacén (warehouse.kind): nombre, para qué sirve, dibujo y color
+// Tipo de almacén (warehouse.kind): nombre, para qué sirve y dibujo
 const TIPOS_ALM = {
-  TIENDA: ['Tienda', 'A la vista, listo para vender', 'tienda', 'placa-verde'],
-  DEPOSITO: ['Depósito', 'Guardado, también se vende', 'inventario', 'placa-petroleo'],
-  SERVICIO_TECNICO: ['Servicio técnico', 'Repuestos para las reparaciones', 'servicio', 'placa-violeta'],
-  MERMAS: ['Mermas', 'Dañado o perdido, no se vende', 'mermas', 'placa-cobre'],
+  TIENDA: ['Tienda', 'A la vista, listo para vender', 'tienda'],
+  DEPOSITO: ['Depósito', 'Guardado, también se vende', 'inventario'],
+  SERVICIO_TECNICO: ['Servicio técnico', 'Repuestos para las reparaciones', 'servicio'],
+  MERMAS: ['Mermas', 'Dañado o perdido, no se vende', 'mermas'],
 };
 // Días que se atienden igual: [nombre, abre, cierra]; sin hora, ese día no abre
 const DIAS = ['Lunes a viernes', 'Sábado', 'Domingo'];

@@ -131,6 +131,7 @@
 .ct-kv div { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; font-size: 17px; }
 .ct-kv dd { font-weight: 600; }
 .ct-nombres li { display: flex; align-items: center; gap: 12px; min-height: 48px; font-size: 17px; }
+.ct-nombres .ico.ico { background: var(--papel); }
 
 /* Ventanas, con los campos de Campañas */
 #dlg { z-index: 20; }

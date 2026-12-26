@@ -43,7 +43,7 @@
 .mv--espera .mv__amt, .mv--credito .mv__amt { font-weight: 500; color: var(--tinta-suave); }
 .mv .ico { width: 46px; height: 46px; flex: none; border-radius: 15px; }
 .mv .ico svg { width: 28px; height: 28px; }
-.ico--taller { display: flex; align-items: center; justify-content: center; background: var(--grafito); color: var(--papel); }
+.ico--taller { display: flex; align-items: center; justify-content: center; }
 .una--si { margin: 4px -14px; padding: 4px 14px 14px; border-radius: 24px; background: var(--etiqueta-suave); }
 .abierta { display: flex; flex-direction: column; gap: 10px; padding-top: 4px; font-size: 17px; line-height: 1.35; }
 .lin { list-style: none; }

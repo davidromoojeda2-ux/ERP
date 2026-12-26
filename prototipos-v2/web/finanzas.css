@@ -20,14 +20,9 @@
 .fi-lista .table__row { grid-template-columns: 48px minmax(0, 1fr) 180px 150px; min-height: 62px; padding-block: 3px; }
 .fi-lista .pildora { padding: 8px 13px; font-size: 16px; }
 .fi-lista .foot { margin-top: auto; padding: 4px 18px 6px; }
-.fi-ico { width: 48px; height: 48px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 16px; background: var(--grafito-suave); color: var(--grafito); }
+.fi-ico { width: 48px; height: 48px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 16px; }
 .fi-ico svg { width: 29px; height: 29px; }
-.fi-ico--compra, .fi-ico--alquiler, .fi-ico--luz, .fi-ico--internet { color: var(--papel); }
-.fi-ico--compra { background: var(--placa-petroleo); }
-.fi-ico--alquiler { background: var(--placa-cobre); }
-.fi-ico--luz { background: var(--placa-violeta); }
-.fi-ico--internet { background: var(--placa-verde); }
-.fi-ico--letra { background: var(--cobalto-suave); color: var(--cobalto); font-size: 24px; font-weight: 600; }
+.fi-ico--letra { font-size: 24px; font-weight: 600; }
 .fi-ico--g { width: 76px; height: 76px; border-radius: 24px; font-size: 36px; }
 .fi-ico--g svg { width: 44px; height: 44px; }
 .fi-monto { font-size: 19px; font-weight: 600; white-space: nowrap; }
