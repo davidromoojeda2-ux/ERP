@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 2.8 (reemplaza la dirección visual v1; en 2.1, colores de placa y dibujos por categoría; en 2.2, colores de canal y termómetro del interés; en 2.3, la caja: la boleta como camino, fotochecks y medios de pago; en 2.4, formas suaves; en 2.5, formas suaves en todas las pantallas y un solo ancho de letra; en 2.6, la marca Tech Solutions: logo, gris grafito en lugar del verde y el amarillo de la marca; en 2.7, el botón apagado hasta completar y una regla por campo; en 2.8, colores con jerarquía: menú amarillo, encabezado grafito y tres acentos) |
+| Versión | 2.8 (reemplaza la dirección visual v1; en 2.1, colores de placa y dibujos por categoría; en 2.2, colores de canal y termómetro del interés; en 2.3, la caja: la boleta como camino, fotochecks y medios de pago; en 2.4, formas suaves; en 2.5, formas suaves en todas las pantallas y un solo ancho de letra; en 2.6, la marca Tech Solutions: logo, gris grafito en lugar del verde y el amarillo de la marca; en 2.7, el botón apagado hasta completar y una regla por campo; en 2.8, colores con jerarquía: menú amarillo, encabezado grafito, tres acentos y dibujos de las listas en gris) |
 | Fecha | 26 de diciembre de 2026 |
 | Prototipos | `prototipos-v2/` (enlaces de Figma en `docs/README.md`) |
 | Documentos relacionados | `01-especificacion-tecnica.md`, `02-diseno-sistema.md` §8 (app) y §9 (web) |
@@ -50,7 +50,7 @@ El negocio se llama **Tech Solutions**: es el nombre que ven las personas en pan
 | Placa cobre | `#8A5A33` | Categoría Accesorios |
 | Placa violeta | `#68478D` | Categoría Audio |
 
-Las placas de circuito también se fabrican en otros colores: cada categoría principal lleva uno (Celulares usa Placa verde). Solo identifican la categoría, siempre con su dibujo y su nombre, y nunca indican un estado.
+Las placas de circuito también se fabrican en otros colores: cada categoría principal lleva uno (Celulares usa Placa verde). Solo se usan en las piezas grandes, como la tarjeta del producto o el botón para elegir la categoría, siempre con su dibujo y su nombre. Nunca indican un estado ni pintan el dibujo de una fila (§ Jerarquía del color).
 
 ### Jerarquía del color (2.8, aprobada el 2026-12-26)
 Pedido del negocio: las pantallas se veían monótonas y todo pesaba lo mismo. Cada color tiene ahora un solo trabajo, y lo que más importa lleva color entero.
@@ -60,7 +60,7 @@ Pedido del negocio: las pantallas se veían monótonas y todo pesaba lo mismo. C
 | 1.º | Rojo, ámbar o verde enteros | Un estado que pide algo o el botón que mueve dinero |
 | 2.º | Amarillo entero | El monto principal, uno por pantalla, y el menú |
 | 3.º | Grafito | El encabezado y la acción principal |
-| 4.º | Amarillo suave | La fila elegida |
+| 4.º | Amarillo suave | La fila elegida, con su dibujo en amarillo entero |
 | 5.º | Blanco y grises | Todo lo demás; un estado normal («Vigente», «Activo») va en gris |
 
 - **Rojo = ya pasó o falta; ámbar = está por pasar; verde = cobrar, pagar o terminado.** El amarillo no dice cómo está un dato.
@@ -70,7 +70,8 @@ Pedido del negocio: las pantallas se veían monótonas y todo pesaba lo mismo. C
 - **Menú del ERP web:** conserva su forma ovalada, separado del borde; amarillo, con el módulo abierto en Grafito profundo. En la app, el módulo abierto es una píldora amarilla.
 - **Encabezado:** grafito, con la misma curva que el menú. Lo que se escribe o se elige va en blanco; lo secundario, en Grafito profundo; la acción principal, en amarillo. Si la ficha de la derecha ya pide una decisión, el botón del encabezado pasa a Grafito profundo. En la app, la hora, el título y el buscador forman un solo bloque grafito.
 - **Sin internet:** cinta amarilla con rayas grafito, pegada al encabezado.
-- Los colores de categoría, canal y medio de pago no cambian: identifican, no avisan.
+- **Dibujo de una fila:** línea grafito sobre un cuadro gris claro, igual en todas las listas del ERP web, la app y la caja. Solo la fila elegida lleva el cuadro amarillo. Si la fila ya es gris, el cuadro va en blanco. Así el color de la lista queda para los estados.
+- El color de la categoría va solo en las piezas grandes. Los del canal y del medio de pago no cambian: identifican, no avisan.
 
 **Leads (2.2, `web-leads.html`):** cada canal lleva el color con que la gente lo reconoce, siempre con su dibujo: WhatsApp `#1B7F45`, Messenger `#2563C9`, Instagram `#B32C77`, TikTok `#1F1F21` y formulario `#5B5B5F`. El interés se lee en un termómetro, siempre con su palabra: caliente `#B4471F`, tibio `#94661A` y frío `#2D5BA6`. En una conversación, el cliente va en cobalto, el vendedor en grafito y el bot en antiestática con su dibujo.
 
@@ -97,7 +98,7 @@ El 2026-12-15, a pedido del negocio, pasaron a estas formas **todas** las pantal
 |---|---|
 | Botones, etiquetas y campos de escribir | Píldora. Un solo botón principal por pantalla: grafito, o verde si cobra, paga o entrega dinero |
 | Tarjetas y hojas | Radio de 28 px, sin contorno ni sombra |
-| Dibujos y fotos | Radio de 16 a 18 px; línea fina de un solo grosor |
+| Dibujos y fotos | Radio de 16 a 18 px; línea fina de un solo grosor, grafito sobre gris claro en las filas |
 | Botones de solo dibujo | Círculo de 52 px o más, con nombre para el lector de pantalla |
 | Listas | Filas con línea fina, sin una caja por fila |
 | Campos de un formulario | Contorno `#7A7A7E` (4,3 a 1 sobre blanco), para que se vea dónde escribir |
