@@ -2,6 +2,7 @@ package com.techstore.identity.infrastructure.web;
 
 import com.techstore.identity.application.port.in.GetMyAuthorizationUseCase;
 import com.techstore.identity.application.port.in.MyAuthorization.BranchAccess;
+import com.techstore.shared.web.Calls;
 import contract.admin.api.AuthorizationApi;
 import contract.admin.model.MenuModule;
 import contract.admin.model.MyAuthorization;
@@ -27,6 +28,7 @@ class MyAuthorizationController {
     }
 
     @GetMapping(AuthorizationApi.PATH_GET_MY_AUTHORIZATION)
+    @Calls(GetMyAuthorizationUseCase.class)
     ResponseEntity<MyAuthorization> getMyAuthorization() {
         var mine = useCase.execute();
         var modules = mine.modules().stream()

@@ -15,6 +15,7 @@ import com.techstore.identity.application.port.in.UserProfilesUseCase.ReplaceUse
 import com.techstore.identity.application.port.in.ViewUsersUseCase;
 import com.techstore.identity.application.port.in.ViewUsersUseCase.UserPage;
 import com.techstore.identity.application.port.in.ViewUsersUseCase.UserView;
+import com.techstore.shared.web.Calls;
 import contract.admin.api.UsersApi;
 import contract.admin.model.Assignment;
 import contract.admin.model.Assignments;
@@ -64,6 +65,7 @@ class UsersController {
     }
 
     @GetMapping(UsersApi.PATH_LIST_USERS)
+    @Calls(value = ViewUsersUseCase.class, method = "list")
     ResponseEntity<contract.admin.model.UserPage> listUsers(
             @RequestParam(name = "q", required = false) String q,
             @RequestParam(name = "branchId", required = false) UUID branchId,
@@ -75,6 +77,7 @@ class UsersController {
     }
 
     @PostMapping(UsersApi.PATH_CREATE_USER)
+    @Calls(CreateUserUseCase.class)
     ResponseEntity<UserWithPassword> createUser(
             @RequestHeader("Idempotency-Key") UUID idempotencyKey, @Valid @RequestBody UserCreate body) {
         CreatedUser created = createUser.execute(new CreateUserCommand(
@@ -92,12 +95,14 @@ class UsersController {
     }
 
     @GetMapping(UsersApi.PATH_GET_USER)
+    @Calls(value = ViewUsersUseCase.class, method = "get")
     ResponseEntity<UserDetail> getUser(@PathVariable("userId") UUID userId) {
         UserView view = viewUsers.get(userId);
         return ResponseEntity.ok().eTag(etag(view.user())).body(UserMapping.detail(view));
     }
 
     @PutMapping(UsersApi.PATH_UPDATE_USER_DATA)
+    @Calls(UpdateUserDataUseCase.class)
     ResponseEntity<UserDetail> updateUserData(
             @PathVariable("userId") UUID userId,
             @RequestHeader(HttpHeaders.IF_MATCH) String ifMatch,
@@ -108,6 +113,7 @@ class UsersController {
     }
 
     @PutMapping(UsersApi.PATH_REPLACE_USER_PROFILES)
+    @Calls(value = UserProfilesUseCase.class, method = "replace")
     ResponseEntity<UserDetail> replaceUserProfiles(
             @PathVariable("userId") UUID userId,
             @RequestHeader(HttpHeaders.IF_MATCH) String ifMatch,
@@ -118,6 +124,7 @@ class UsersController {
     }
 
     @PostMapping(UsersApi.PATH_PREVIEW_USER_PROFILES)
+    @Calls(value = UserProfilesUseCase.class, method = "preview")
     ResponseEntity<contract.admin.model.UserProfilesPreview> previewUserProfiles(
             @PathVariable("userId") UUID userId, @Valid @RequestBody Assignments body) {
         ProfilesPreview preview = userProfiles.preview(userId, inputs(body.getAssignments()));
@@ -126,6 +133,7 @@ class UsersController {
     }
 
     @PostMapping(UsersApi.PATH_REMOVE_USER_PHONE)
+    @Calls(RemoveUserPhoneUseCase.class)
     ResponseEntity<UserDetail> removeUserPhone(
             @PathVariable("userId") UUID userId, @Valid @RequestBody PhoneRemoval body) {
         UserSummary updated = removeUserPhone.execute(

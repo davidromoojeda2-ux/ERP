@@ -9,6 +9,7 @@ import com.techstore.identity.application.port.in.ListProfilesUseCase;
 import com.techstore.identity.application.port.in.SwitchProfileUseCase;
 import com.techstore.identity.application.port.in.ViewProfileUseCase;
 import com.techstore.identity.application.port.in.ViewProfileUseCase.ProfileView;
+import com.techstore.shared.web.Calls;
 import contract.admin.api.ProfilesApi;
 import contract.admin.model.DeactivateProfileRequest;
 import contract.admin.model.PermissionCatalog;
@@ -59,12 +60,14 @@ class ProfilesController {
     }
 
     @GetMapping(ProfilesApi.PATH_GET_PERMISSION_CATALOG)
+    @Calls(GetPermissionCatalogUseCase.class)
     ResponseEntity<PermissionCatalog> getPermissionCatalog() {
         return ResponseEntity.ok(ProfileMapping.catalog(getCatalog.execute()));
     }
 
     /** {@code blockedActions} de la lista llega con US7 (T083). */
     @GetMapping(ProfilesApi.PATH_LIST_PROFILES)
+    @Calls(ListProfilesUseCase.class)
     ResponseEntity<List<ProfileRow>> listProfiles() {
         return ResponseEntity.ok(listProfiles.execute().stream()
                 .map(row -> new ProfileRow(
@@ -79,17 +82,20 @@ class ProfilesController {
     }
 
     @PostMapping(ProfilesApi.PATH_CREATE_PROFILE)
+    @Calls(CreateProfileUseCase.class)
     ResponseEntity<ProfileDetail> createProfile(@Valid @RequestBody ProfileCreate body) {
         UUID created = createProfile.execute(new CreateProfileCommand(body.getName(), body.getCopyFromId()));
         return detail(HttpStatus.CREATED, created);
     }
 
     @GetMapping(ProfilesApi.PATH_GET_PROFILE)
+    @Calls(ViewProfileUseCase.class)
     ResponseEntity<ProfileDetail> getProfile(@PathVariable("profileId") UUID profileId) {
         return detail(HttpStatus.OK, profileId);
     }
 
     @PutMapping(ProfilesApi.PATH_UPDATE_PROFILE)
+    @Calls(value = EditProfileUseCase.class, method = "save")
     ResponseEntity<ProfileDetail> updateProfile(
             @PathVariable("profileId") UUID profileId,
             @RequestHeader(HttpHeaders.IF_MATCH) String ifMatch,
@@ -104,6 +110,7 @@ class ProfilesController {
     }
 
     @PostMapping(ProfilesApi.PATH_PREVIEW_PROFILE_CHANGE)
+    @Calls(value = EditProfileUseCase.class, method = "preview")
     ResponseEntity<ProfilePreview> previewProfileChange(
             @PathVariable("profileId") UUID profileId, @Valid @RequestBody ProfileContent body) {
         return ResponseEntity.ok(ProfileMapping.preview(
@@ -111,6 +118,7 @@ class ProfilesController {
     }
 
     @PostMapping(ProfilesApi.PATH_DEACTIVATE_PROFILE)
+    @Calls(value = SwitchProfileUseCase.class, method = "deactivate")
     ResponseEntity<ProfileDetail> deactivateProfile(
             @PathVariable("profileId") UUID profileId,
             @RequestHeader(HttpHeaders.IF_MATCH) String ifMatch,
@@ -120,6 +128,7 @@ class ProfilesController {
     }
 
     @PostMapping(ProfilesApi.PATH_ACTIVATE_PROFILE)
+    @Calls(value = SwitchProfileUseCase.class, method = "activate")
     ResponseEntity<ProfileDetail> activateProfile(
             @PathVariable("profileId") UUID profileId, @RequestHeader(HttpHeaders.IF_MATCH) String ifMatch) {
         switchProfile.activate(profileId, Versions.parse(ifMatch));

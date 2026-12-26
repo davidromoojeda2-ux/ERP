@@ -6,6 +6,7 @@ import static org.awaitility.Awaitility.await;
 import com.techstore.ContainersTestConfig;
 import com.techstore.shared.error.BusinessException;
 import com.techstore.shared.error.ErrorKind;
+import com.techstore.shared.web.Calls;
 import jakarta.servlet.Filter;
 import java.io.IOException;
 import java.net.http.HttpResponse;
@@ -25,6 +26,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.annotation.Order;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -169,26 +171,36 @@ class ErrorTraceIT {
         }
     }
 
+    /** Estas direcciones de ejemplo no piden ingreso; en el código real, {@code PermissionDeclaredTest} no lo permite. */
+    interface OpenToAll {
+        @PreAuthorize("permitAll()")
+        void execute();
+    }
+
     @RestController
     static class FailingController {
 
         @PostMapping("/api/pruebas/{name}/falla")
+        @Calls(OpenToAll.class)
         void fail(@PathVariable String name, @RequestBody Map<String, String> body) throws IOException {
             throw new IllegalStateException(
                     name + " Torres 45678912 " + body, new SecurityException("clave-secreta de Ana"));
         }
 
         @GetMapping("/api/pruebas/ok")
+        @Calls(OpenToAll.class)
         String ok() {
             return "ok";
         }
 
         @GetMapping("/api/pruebas/sin-permiso")
+        @Calls(OpenToAll.class)
         void denied() {
             throw new AccessDeniedException("Ana Torres");
         }
 
         @GetMapping("/api/pruebas/negocio/{kind}")
+        @Calls(OpenToAll.class)
         void business(@PathVariable ErrorKind kind) {
             throw new BusinessException(kind, "PRUEBA_" + kind);
         }
