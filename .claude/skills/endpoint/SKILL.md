@@ -22,8 +22,9 @@ Argumento: `operationId` (`$ARGUMENTS`).
 
 ## 2. Backend
 - Controlador en `infrastructure/web` del módulo dueño, nunca en `channels` (`docs/02` §2.2), y sin lógica: valida el DTO generado con `@Valid`, arma el comando y llama al puerto de entrada.
+- Cada operación lleva `@Calls` con el primer puerto de entrada que llama: el servidor revisa su permiso antes de leer la solicitud. El permiso se escribe solo en el puerto.
 - `@ControllerAdvice` común traduce excepciones de dominio a `ProblemDetail` con el `code` del contrato.
-- Prueba de integración con datos inválidos enviados directo a la API, sin pasar por un cliente: espera `422` con el `field` correcto (RNF-29).
+- Prueba de integración con datos inválidos enviados directo a la API, sin pasar por un cliente: espera `422` con el `field` correcto (RNF-29); los mismos datos, sin el permiso, dan `403`.
 - Prueba de contrato: el controlador responde según el esquema (por ejemplo con `springdoc` + validación del YAML, o RestAssured con el validador OpenAPI).
 
 ## 3. Clientes

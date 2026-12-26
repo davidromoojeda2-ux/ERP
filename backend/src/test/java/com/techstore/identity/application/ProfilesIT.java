@@ -342,6 +342,29 @@ class ProfilesIT {
     }
 
     @Test
+    void CU19_FR_037_withoutPermissionAnInvalidRequestIsForbiddenAndRecorded() throws Exception {
+        String marco = web.session(MARCO_SUB);
+        AuditData.clear(dataSource);
+
+        List<HttpResponse<String>> responses = List.of(
+                web.send("POST", marco, "/api/profiles", "{}"),
+                web.send("PUT", marco, path(STORE_MANAGER), "{}"),
+                web.send("POST", marco, "/api/profiles/no-es-un-id/deactivate", "{"),
+                web.send("POST", marco, "/api/users", "{}"),
+                web.send("PUT", marco, "/api/users/no-es-un-id", "{}"));
+
+        assertThat(responses).allSatisfy(response -> {
+            assertThat(response.statusCode()).isEqualTo(403);
+            assertThat(response.body()).contains("\"code\":\"FORBIDDEN\"").doesNotContain("errors");
+        });
+        assertThat(db.sql("select action from audit.audit_entry where outcome = 'DENIED' order by seq")
+                        .query(String.class)
+                        .list())
+                .containsExactly("profile:create", "profile:edit", "profile:deactivate", "user:create", "user:edit");
+        assertThat(web.send("POST", elena, "/api/profiles", "{}").statusCode()).isEqualTo(422);
+    }
+
+    @Test
     void CU19_E5_whoIsNotAdministratorSeesOnlyThePeopleOfTheirBranches() throws Exception {
         grant(initial("SUPERVISOR"), "profile:view");
         String ana = web.session(ANA_SUB);

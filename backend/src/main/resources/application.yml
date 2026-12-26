@@ -30,6 +30,15 @@ spring:
   web:
     resources:
       add-mappings: false
+  # Spring leería archivos y formularios antes de revisar el permiso (PermissionFirst). Ninguna operación los usa;
+  # la primera que reciba archivos los activa con resolve-lazily
+  servlet:
+    multipart:
+      enabled: false
+  mvc:
+    formcontent:
+      filter:
+        enabled: false
 
 techstore:
   # Paquetes contratados, separados por comas; vacío es solo el Básico (docs/manual-comandos.md, ADR-028)

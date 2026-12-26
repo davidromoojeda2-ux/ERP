@@ -13,6 +13,7 @@ import com.techstore.channels.webbff.TestWebSessions;
 import com.techstore.identity.H1Data;
 import com.techstore.identity.application.CatalogData;
 import com.techstore.identity.application.port.out.AccountProvider;
+import com.techstore.shared.web.Calls;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.time.Instant;
@@ -92,16 +93,19 @@ class StrongLoginIT {
     record SampleSensitiveController(SampleSensitiveModule.SamplePorts ports) {
 
         @GetMapping({"/api/ejemplo/personal", "/mobile/ejemplo/personal"})
+        @Calls(value = SampleSensitiveModule.SamplePorts.class, method = "staff")
         String staff() {
             return ports.staff();
         }
 
         @GetMapping({"/api/ejemplo/finanzas-us5", "/mobile/ejemplo/finanzas-us5"})
+        @Calls(value = SampleSensitiveModule.SamplePorts.class, method = "finance")
         String finance() {
             return ports.finance();
         }
 
         @GetMapping({"/api/ejemplo/stock-us5", "/mobile/ejemplo/stock-us5"})
+        @Calls(value = SampleSensitiveModule.SamplePorts.class, method = "stock")
         String stock() {
             return ports.stock();
         }

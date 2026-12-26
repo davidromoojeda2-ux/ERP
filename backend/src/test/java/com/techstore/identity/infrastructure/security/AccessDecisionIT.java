@@ -16,19 +16,27 @@ import com.techstore.identity.application.port.out.ProfileAssignments;
 import com.techstore.identity.domain.Branch;
 import com.techstore.identity.domain.access.EffectiveAccess;
 import com.techstore.identity.domain.access.Grants;
+import com.techstore.shared.web.Calls;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Stream;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -36,12 +44,16 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpHeaders;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.session.SessionRepository;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -60,6 +72,7 @@ class AccessDecisionIT {
     private static final UUID MIRAFLORES = H1Data.id("101");
     private static final UUID SAN_ISIDRO = H1Data.id("102");
     private static final UUID CENTRO = H1Data.id("104");
+    private static final String PURCHASE = "01940000-0000-7000-8000-0000000000bb";
     private static final String CSRF = "token-de-prueba";
 
     enum Channel {
@@ -72,6 +85,38 @@ class AccessDecisionIT {
             this.prefix = prefix;
         }
     }
+
+    /** Solicitudes que se rechazan por su forma, con lo que recibe quien sí tiene el permiso. */
+    enum Malformed {
+        INCOMPLETE_BODY(PURCHASE, "{}", true, 422, "reason"),
+        UNREADABLE_BODY(PURCHASE, "{", true, 400, "BAD_REQUEST"),
+        NO_VERSION(PURCHASE, "{\"reason\":\"Llegó tarde\"}", false, 428, "IF_MATCH_REQUIRED"),
+        BAD_ID("no-es-un-id", "{\"reason\":\"Llegó tarde\"}", true, 404, "NOT_FOUND"),
+        BROKEN_FILES(PURCHASE, "x", true, 415, "UNSUPPORTED_MEDIA_TYPE", "multipart/form-data"),
+        BROKEN_FORM(PURCHASE, "reason=%zz", true, 415, "UNSUPPORTED_MEDIA_TYPE", "application/x-www-form-urlencoded");
+
+        final String id;
+        final String body;
+        final boolean version;
+        final int status;
+        final String mentions;
+        final String contentType;
+
+        Malformed(String id, String body, boolean version, int status, String mentions) {
+            this(id, body, version, status, mentions, "application/json");
+        }
+
+        Malformed(String id, String body, boolean version, int status, String mentions, String contentType) {
+            this.id = id;
+            this.body = body;
+            this.version = version;
+            this.status = status;
+            this.mentions = mentions;
+            this.contentType = contentType;
+        }
+    }
+
+    record PurchaseChange(@NotBlank String reason) {}
 
     /** Casos de uso como los que tendrá cada módulo. */
     interface SampleUseCases {
@@ -142,27 +187,41 @@ class AccessDecisionIT {
     record SampleController(SampleUseCases useCases) {
 
         @PostMapping({"/api/ejemplo/productos/eliminar", "/mobile/ejemplo/productos/eliminar"})
+        @Calls(value = SampleUseCases.class, method = "deleteProduct")
         void delete() {
             useCases.deleteProduct();
         }
 
         @PostMapping({"/api/ejemplo/ventas/{branchId}/anular", "/mobile/ejemplo/ventas/{branchId}/anular"})
+        @Calls(value = SampleUseCases.class, method = "voidSale")
         void voidSale(@PathVariable UUID branchId) {
             useCases.voidSale(branchId);
         }
 
         @GetMapping({"/api/ejemplo/inventario", "/mobile/ejemplo/inventario"})
+        @Calls(value = SampleUseCases.class, method = "stock")
         List<UUID> stock(@RequestParam(required = false) Set<UUID> branchId) {
             return useCases.stock(branchId);
         }
 
         @PostMapping({"/api/ejemplo/finanzas", "/mobile/ejemplo/finanzas"})
+        @Calls(value = SampleUseCases.class, method = "finance")
         void finance() {
             useCases.finance();
         }
 
         @PostMapping({"/api/ejemplo/compras", "/mobile/ejemplo/compras"})
+        @Calls(value = SampleUseCases.class, method = "approvePurchase")
         void approvePurchase() {
+            useCases.approvePurchase();
+        }
+
+        @PutMapping({"/api/ejemplo/compras/{purchaseId}", "/mobile/ejemplo/compras/{purchaseId}"})
+        @Calls(value = SampleUseCases.class, method = "approvePurchase")
+        void changePurchase(
+                @PathVariable UUID purchaseId,
+                @RequestHeader(HttpHeaders.IF_MATCH) String ifMatch,
+                @Valid @RequestBody PurchaseChange body) {
             useCases.approvePurchase();
         }
     }
@@ -215,6 +274,27 @@ class AccessDecisionIT {
 
     private HttpResponse<String> post(Channel channel, String path, String[] login) throws Exception {
         return probe.send("POST", channel.prefix + path, "", login);
+    }
+
+    private HttpResponse<String> put(Channel channel, Malformed request, UUID sub) throws Exception {
+        List<String> headers = new ArrayList<>(List.of(login(channel, sub)));
+        headers.addAll(List.of("Content-Type", request.contentType));
+        if (request.version) {
+            headers.addAll(List.of("If-Match", "\"1\""));
+        }
+        return probe.send(
+                "PUT", channel.prefix + "/ejemplo/compras/" + request.id, request.body, headers.toArray(String[]::new));
+    }
+
+    private List<String> attempts() {
+        return db.sql("select action || ' ' || outcome from audit.audit_entry order by seq")
+                .query(String.class)
+                .list();
+    }
+
+    static Stream<Arguments> malformedByChannel() {
+        return Arrays.stream(Channel.values())
+                .flatMap(channel -> Arrays.stream(Malformed.values()).map(request -> Arguments.of(channel, request)));
     }
 
     private static void assertForbidden(HttpResponse<String> response) {
@@ -284,6 +364,23 @@ class AccessDecisionIT {
         assertThat(post(channel, "/ejemplo/ventas/" + MIRAFLORES + "/anular", rocio)
                         .statusCode())
                 .isEqualTo(200);
+    }
+
+    /** Antes de leer la dirección no se sabe la sucursal: basta tenerlo en alguna, y el puerto decide en cuál. */
+    @ParameterizedTest
+    @EnumSource
+    void CU19_FR_003_aBranchPermissionIsAlsoCheckedBeforeReadingTheAddress(Channel channel) throws Exception {
+        String[] rocio = login(channel, ROCIO);
+        AuditData.clear(dataSource);
+
+        assertForbidden(post(channel, "/ejemplo/ventas/no-es-un-id/anular", rocio));
+        assertThat(attempts()).containsExactly("sale:void DENIED");
+        AuditData.clear(dataSource);
+
+        assign("rsalinas", "supervisor", MIRAFLORES);
+        assertThat(post(channel, "/ejemplo/ventas/no-es-un-id/anular", rocio).statusCode())
+                .isEqualTo(404);
+        assertThat(attempts()).isEmpty();
     }
 
     @ParameterizedTest
@@ -360,6 +457,50 @@ class AccessDecisionIT {
         assertThat(post(channel, "/ejemplo/compras", login(channel, JORGE)).statusCode())
                 .isEqualTo(200);
         assertThat(changes).hasValue(1);
+    }
+
+    @ParameterizedTest
+    @MethodSource("malformedByChannel")
+    void CU19_FR_003_withoutThePermissionAMalformedRequestSaysOnlyThatItIsForbidden(Channel channel, Malformed request)
+            throws Exception {
+        CatalogData.contract(dataSource, event -> {}, PackageCode.BASIC, PackageCode.PURCHASING);
+        AuditData.clear(dataSource);
+
+        HttpResponse<String> response = put(channel, request, ROCIO);
+
+        assertForbidden(response);
+        assertThat(response.body()).doesNotContain("errors").doesNotContain("reason");
+        assertThat(attempts()).containsExactly("purchase:approve DENIED");
+        AuditData.clear(dataSource);
+    }
+
+    @ParameterizedTest
+    @MethodSource("malformedByChannel")
+    void RFLIC01_E2_E3_withoutThePackageAMalformedRequestNamesNothing(Channel channel, Malformed request)
+            throws Exception {
+        CatalogData.contract(dataSource, event -> {}, PackageCode.BASIC);
+        AuditData.clear(dataSource);
+
+        HttpResponse<String> response = put(channel, request, JORGE);
+
+        assertForbidden(response);
+        assertThat(response.body()).doesNotContain("errors").doesNotContain("reason");
+        assertThat(attempts()).containsExactly("purchase:approve DENIED");
+        AuditData.clear(dataSource);
+    }
+
+    @ParameterizedTest
+    @MethodSource("malformedByChannel")
+    void RNF_29_withThePermissionAMalformedRequestSaysWhatToFix(Channel channel, Malformed request) throws Exception {
+        CatalogData.contract(dataSource, event -> {}, PackageCode.BASIC, PackageCode.PURCHASING);
+        AuditData.clear(dataSource);
+
+        HttpResponse<String> response = put(channel, request, JORGE);
+
+        assertThat(response.statusCode()).isEqualTo(request.status);
+        assertThat(response.body()).contains(request.mentions);
+        assertThat(changes).hasValue(0);
+        assertThat(attempts()).isEmpty();
     }
 
     /** La vista la usan las listas de personas: si dijera otra cosa, mostraría accesos que el servidor no da. */

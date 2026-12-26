@@ -11,6 +11,7 @@ import com.techstore.identity.H1Data;
 import com.techstore.identity.application.CatalogData;
 import com.techstore.shared.error.BusinessException;
 import com.techstore.shared.error.ErrorKind;
+import com.techstore.shared.web.Calls;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.List;
@@ -101,16 +102,19 @@ class DeniedAttemptsIT {
     record SampleController(SampleUseCases useCases) {
 
         @PostMapping("/api/ejemplo/perfiles/{profileId}")
+        @Calls(value = SampleUseCases.class, method = "editProfile")
         void updateProfile(@PathVariable String profileId) {
             useCases.editProfile();
         }
 
         @PostMapping("/mobile/ejemplo/ventas/{branchId}/anular")
+        @Calls(value = SampleUseCases.class, method = "voidSale")
         void voidSale(@PathVariable UUID branchId) {
             useCases.voidSale(branchId);
         }
 
         @PostMapping("/api/ejemplo/personas/{userId}/baja")
+        @Calls(value = SampleUseCases.class, method = "breakARule")
         void deactivateUser(@PathVariable UUID userId) {
             useCases.breakARule();
         }
@@ -224,6 +228,22 @@ class DeniedAttemptsIT {
                 .containsExactly(
                         "- | Cuenta sin usuario en el ERP | WEB | Chrome en Windows | getMyAuthorization | - | -"
                                 + " | DENIED | {\"code\":\"NO_ACCESS\"}");
+    }
+
+    /** Pedir la respuesta en otro formato no cambia el rechazo ni evita el registro. */
+    @Test
+    void FR_037_askingForAnotherFormatIsRecordedToo() throws Exception {
+        HttpResponse<String> response = probe.send(
+                "GET",
+                "/api/me",
+                "",
+                "Cookie",
+                TestWebSessions.open(sessions, UUID.randomUUID(), Duration.ZERO),
+                "Accept",
+                "image/png");
+
+        assertForbidden(response, "NO_ACCESS");
+        assertThat(entries()).singleElement().asString().contains("getMyProfile", "DENIED");
     }
 
     @Test
