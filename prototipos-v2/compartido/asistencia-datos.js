@@ -45,3 +45,8 @@ const PERMISOS = [
   { id: 5, u: 'dramos', que: 'vacaciones', de: '2027-03-15', a: '2027-03-29', pago: true, quien: PAT, f: '2027-02-12' },
   { id: 6, u: 'pleon', que: 'permiso', de: '2027-03-05', a: '2027-03-05', pago: true, mot: 'Motivo familiar', quien: 'Rosa Medina', f: '2027-02-19' },
 ];
+// Tiempo perdonado (RF-ASI-11): min = minutos; todo = la falta entera. La marca y la tardanza quedan como estaban
+const PERDONES = {
+  'dramos 2027-01-14': { min: 16, mot: 'Paro de transporte', quien: 'Rosa Medina', f: '2027-01-15' },
+  'aquispe 2027-02-12': { min: 10, mot: 'Paro de transporte', quien: 'Rosa Medina', f: '2027-02-15' },
+};

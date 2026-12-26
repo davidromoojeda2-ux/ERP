@@ -1,0 +1,83 @@
+/* Solo de app-mi-asistencia.html. Va después de base.css y reloj.css. */
+.app { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.titulo { min-height: 74px; display: flex; align-items: center; justify-content: space-between; padding: 14px 22px 12px; }
+.titulo h1 { font-size: 32px; white-space: nowrap; }
+.titulo .sel { width: 132px; flex: none; }
+.titulo .sel select { min-height: 48px; border-color: transparent; border-radius: var(--r-pildora); background-color: var(--grafito-suave); font-size: 17px; font-weight: 600; }
+.cuerpo { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0 22px 16px; overflow: hidden auto; }
+.cuerpo > * { flex: none; }
+.cuerpo > .vacio { flex: 1; }
+.cuerpo > h2 { padding: 20px 0 4px; font-size: 19px; font-weight: 600; }
+
+/* Hoy: su reloj y lo que marcó. Verde = entró, azul = ya salió, amarillo = falta marcar */
+.hoy { --q: var(--placa-verde); display: flex; align-items: center; gap: 16px; padding: 16px 18px 16px 14px; border-radius: var(--r-caja); background: var(--placa-verde-suave); }
+.hoy--sale { --q: var(--cobalto); background: var(--cobalto-suave); }
+.hoy--falta { --q: var(--grafito); background: var(--etiqueta-suave); }
+.hoy--nada { --q: var(--grafito); background: var(--antiestatica); }
+.hoy > div:last-child { flex: 1; min-width: 0; }
+.hoy p { font-size: 18px; line-height: 1.3; }
+.hoy .hoy__h { display: block; font-size: 46px; font-weight: 600; line-height: 1.1; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.hoy .hoy__t { display: block; font-size: 25px; font-weight: 600; line-height: 1.2; }
+.hoy--nada .yo > svg .yo__h { stroke: var(--borde); }
+.yo { width: 116px; height: 111px; }
+.yo text { display: none; }
+.yo > svg { transform: scale(1.32); }
+.yo__c { width: 84px; height: 84px; }
+
+.red { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; padding: 12px 18px; border-radius: 20px; background: var(--grafito-suave); color: var(--grafito); font-size: 17px; line-height: 1.3; }
+.red svg { width: 28px; height: 28px; flex: none; }
+
+/* El mes. La casilla de un día es la misma en el calendario, en la lista y en su ventana */
+.van { padding: 18px 0 8px; font-size: 18px; line-height: 1.35; }
+.van b { font-size: 21px; font-weight: 600; }
+.cal { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.cal th { height: 26px; font-size: 15px; font-weight: 500; color: var(--tinta-suave); }
+.cal td { padding: 2px; }
+.dd { position: relative; width: 48px; height: 50px; margin: 0 auto; padding: 0; border: 0; border-radius: 15px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: none; color: var(--tinta); font-size: 18px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.cal .dd { cursor: pointer; }
+.dd i { display: flex; align-items: center; justify-content: center; height: 17px; font-style: normal; font-size: 16px; }
+.dd i svg { width: 17px; height: 17px; stroke-width: 4.4; }
+.dd--ok { background: var(--placa-verde-suave); }
+.dd--ok i::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--placa-verde); }
+.dd--ok .dd__c { color: var(--placa-verde); }
+.dd--ok .dd__c::after { content: none; }
+.dd--tarde { background: var(--borde); }
+.dd--falta { background: var(--falla); color: var(--papel); }
+.dd--permiso, .dd--medico, .dd--vacaciones { background: var(--cobalto-suave); color: var(--cobalto); }
+.dd--mas { background: var(--cobalto); color: var(--papel); }
+.dd--suyo { background: var(--placa-verde); color: var(--papel); }
+.dd--por { background: var(--etiqueta); }
+.dd--libre, .dd--feriado, .dd--viene, .dd--espera, .dd--fuera { font-weight: 400; color: var(--tinta-suave); }
+.dd--hoy { box-shadow: inset 0 0 0 2.5px var(--tinta); font-weight: 600; color: var(--tinta); }
+
+/* Solo los días que salieron distinto */
+.dias { list-style: none; }
+.dias li + li { border-top: 1px solid var(--linea); }
+.dias button { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; padding: 10px 0; border: 0; background: none; text-align: left; cursor: pointer; }
+.dias .dd { flex: none; margin: 0; }
+.dias b { display: block; font-size: 18px; font-weight: 600; line-height: 1.25; }
+.dias small { display: block; font-size: 16px; line-height: 1.3; color: var(--tinta-suave); }
+.bien { display: flex; align-items: center; gap: 12px; padding: 18px 0 0; color: var(--placa-verde); font-size: 18px; font-weight: 600; }
+.bien svg { width: 28px; height: 28px; flex: none; }
+
+/* La ventana de un día */
+.scrim { align-items: flex-end; }
+.dialog { width: 100%; max-height: 840px; overflow-y: auto; padding: 24px 22px 20px; gap: 14px; border-radius: var(--r-caja) var(--r-caja) 0 0; }
+.dia { --q: var(--placa-verde); display: flex; align-items: center; gap: 18px; }
+.dia--sale { --q: var(--cobalto); }
+.dia .yo > svg .yo__h { stroke: var(--borde); }
+.dia .dd { flex: none; width: 76px; height: 80px; margin: 0; border-radius: 24px; font-size: 28px; }
+.dia .dd--viene, .dia .dd--libre, .dia .dd--feriado, .dia .dd--fuera, .dia .dd--espera { background: var(--antiestatica); }
+.dia .dd i, .dia .dd i svg { height: 25px; }
+.dia .dd i svg { width: 25px; }
+.dia .dd i { font-size: 24px; }
+.dialog h2 { font-size: 25px; line-height: 1.2; }
+.dialog h2:focus { outline: none; }
+.dialog .dia p { margin-top: 4px; font-size: 18px; line-height: 1.3; }
+.dialog .datos div { align-items: flex-start; min-height: 0; padding: 12px 0; }
+.dialog .datos dt { flex: none; }
+.dialog .datos dd { max-width: 226px; line-height: 1.3; }
+.dialog .datos small { display: block; font-size: 16px; font-weight: 400; line-height: 1.35; color: var(--tinta-suave); }
+.dialog .nota { padding: 14px 18px; border-radius: 22px; background: var(--antiestatica); font-size: 17px; line-height: 1.35; }
+.dialog .nota--ya { background: var(--etiqueta-suave); }
+.dialog .btn { width: 100%; min-height: 56px; font-size: 19px; }

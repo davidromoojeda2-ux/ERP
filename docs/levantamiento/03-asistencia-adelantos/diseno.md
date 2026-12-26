@@ -4,7 +4,7 @@
 |---|---|
 | Estado | **Aprobado** por la persona responsable del proyecto el 2026-12-23 (H-17). Siguen abiertas las preguntas de §10 y lo marcado (contador) o (negocio) |
 | Fecha | 2026-12-23 |
-| Origen | [hallazgos.md](hallazgos.md), H-01 a H-21 |
+| Origen | [hallazgos.md](hallazgos.md), H-01 a H-24 |
 | Plan de trabajo | [plan-de-trabajo.md](plan-de-trabajo.md) |
 | Relacionados | RF-REM-01, 08 a 10; RN-16, 18 y 19; CU-15 y CU-16; ADR-005, 011, 012 y 014; `docs/02` §4.4 y §6 |
 
@@ -197,6 +197,8 @@ Sueldo fijo de S/ 1 500, 8 horas diarias. En el mes: 40 minutos de tardanza, 1 f
 - **El mes se da por revisado desde el día 1 del mes siguiente y solo si no queda nada por resolver** (H-20). Cuenta también el tiempo de más y los días libres trabajados que nadie respondió, y los días del propio supervisor, que resuelve RR. HH.
 - **Corregir un día de un mes ya revisado obliga a revisarlo otra vez** (H-20), mientras la liquidación siga abierta. Si ese mes ya se pagó, sigue cerrado y la diferencia va al siguiente.
 - **Si faltó la salida, la pantalla recuerda la hora de la última venta de ese día** (H-20). Es solo una ayuda: la hora la elige quien resuelve.
+- **Cada quien ve en la app lo suyo, solo para mirar** (H-24): sus marcas, y quién corrigió, perdonó o respondió, cuándo y con qué motivo. Si algo está mal, la pantalla dice a quién avisar; no hay reclamo dentro de la app. También le recuerda su última venta cuando faltó su salida.
+- **Una falta perdonada sigue señalada en su día y ya no cuenta en el mes** (H-24).
 - Con días por resolver o tiendas sin revisar no se puede enviar a gerencia; el aviso dice cuáles.
 - **Correcciones y marcas que llegan tarde:** con el mes abierto, se vuelve a calcular. En revisión, los montos no cambian; se avisa y gerencia puede devolverlo (CU-16 5a). Aprobado o cerrado, el sistema agrega la diferencia al mes siguiente como una línea propia, y RR. HH. la ve antes de enviar.
 - «Sumar o descontar» sigue para casos especiales, como un bono. Sus motivos «Faltas», «Tardanzas», «Horas extra» y «Adelanto» se retiran cuando el cálculo automático empiece, para no descontar dos veces: desde entonces se ajusta la línea calculada (§5.5).
@@ -311,7 +313,7 @@ Tablas previstas, a detallar en `data-model.md`:
 | Dónde | Qué |
 |---|---|
 | Dispositivo maestro, «Marcar» | Se abre desde la pantalla de bloqueo. Muestra «Entrada, 8:58» y se cierra sola. Prototipo aprobado el 2026-12-23: `pos-marcar.html` y `app-marcar.html` |
-| App, «Mi asistencia» | Mis días del mes, correcciones, permisos y tiempo perdonado |
+| App, «Mi asistencia» | Cómo va hoy, una casilla por día, lo que salió distinto y mis permisos que vienen; al tocar un día, sus marcas, correcciones y tiempo perdonado. Prototipo aprobado el 2026-12-26: `app-mi-asistencia.html` |
 | Web, Asistencia | El día: quién llegó y qué falta resolver. El mes: una casilla por día, y se da por revisado. Prototipo aprobado el 2026-12-23: `web-asistencia.html`. Faltan por dibujar los ajustes de tiempo e importar |
 | Web, Asistencia › Horarios, Permisos y Feriados | La semana de cada persona, cinco semanas de permisos y los feriados del año. Prototipo aprobado el 2026-12-23: `web-horarios.html` |
 | Web, Personal › Adelantos | Lista, saldo y cuotas |
