@@ -85,6 +85,7 @@
   };
   function pintar(alTitulo) {
     pantalla.innerHTML = `<div class="status"><span>10:20</span><span>${S.sinRed ? 'Sin internet&emsp;' : 'Wi-Fi '}82 %</span></div>${PANES[S.pane]()}${S.hoja ? `<div class="scrim"><div class="dialog" role="dialog" aria-modal="true" aria-label="Aviso">${HOJAS[S.hoja]()}</div></div>` : ''}`;
+    if (!S.hoja) esperar($('[data-agregar], [data-guardar-dano]', pantalla), faltan, S.llena);
     if (S.hoja) $('.dialog .btn').focus({ focusVisible: false });
     else if (alTitulo) { const h = $('h1', pantalla); h.tabIndex = -1; h.focus({ focusVisible: false }); }
   }
@@ -94,9 +95,9 @@
     return !/^\d{15}$/.test(t) ? `Son 15 números, ${t.length ? `escribiste ${t.length}` : 'búscalos en la caja'}.` : luhn(t.slice(0, 14)) !== t[14] ? 'Revisa los números, hay uno mal.' : '';
   };
   const faltanDano = () => [['que', S.r.que ? '' : 'Elige qué tiene.'], ['fotos', S.r.fotos ? '' : 'Toma al menos una foto.']];
-  let MARCAS = false;
+  const faltan = () => S.pane === 'escribir' ? [['imei', faltaImei()]] : faltanDano();
   const leer = () => { if (vanDe(S.sku) >= linea1().son) S.hoja = 'sobra'; else S.van[S.sku] = vanDe(S.sku) + 1; };
-  const irA = (p) => { S.pane = p; S.hoja = ''; MARCAS = false; pintar(true); };
+  const irA = (p) => { S.pane = p; S.hoja = ''; S.llena = {}; pintar(true); };
 
   pantalla.addEventListener('click', (ev) => {
     const b = ev.target.closest('button');
@@ -110,14 +111,14 @@
     else if ('sobra' in d) { S.mas[S.sku] = (S.mas[S.sku] || 0) + 1; irA('compra'); }
     else if (d.n) { S.n = Math.max(0, S.n + Number(d.n)); pintar(); $(`[data-n="${d.n}"]`).focus({ focusVisible: false }); }
     else if ('guardarN' in d) { const l = linea1(); S.van[l.sku] = Math.min(S.n, l.son); S.mas[l.sku] = Math.max(0, S.n - l.son); irA('compra'); }
-    else if ('agregar' in d) { MARCAS = true; if (sinFaltas([['imei', faltaImei()]])) { leer(); const h = S.hoja; irA('equipo'); if (h) { S.hoja = h; pintar(); } } }
-    else if ('foto' in d || b.classList.contains('fotos__mas')) { S.r.fotos += 1; pintar(); if (MARCAS) faltanDano().forEach(([i, t]) => senalar(i, t)); $('.fotos__mas, .fotos button').focus(); }
-    else if ('quitarFoto' in d) { S.r.fotos -= 1; pintar(); if (MARCAS) faltanDano().forEach(([i, t]) => senalar(i, t)); $('.fotos__mas').focus(); }
-    else if ('guardarDano' in d) { MARCAS = true; if (sinFaltas(faltanDano())) { S.mal.push([S.sku, S.r.que]); irA('equipo'); } }
+    else if ('agregar' in d) { if (sinFaltas(faltan())) { leer(); const h = S.hoja; irA('equipo'); if (h) { S.hoja = h; pintar(); } } }
+    else if ('foto' in d || b.classList.contains('fotos__mas')) { S.r.fotos += 1; pintar(); $('.fotos__mas, .fotos button').focus(); }
+    else if ('quitarFoto' in d) { S.r.fotos -= 1; pintar(); $('.fotos__mas').focus(); }
+    else if ('guardarDano' in d) { if (sinFaltas(faltan())) { S.mal.push([S.sku, S.r.que]); irA('equipo'); } }
   });
   pantalla.addEventListener('input', (ev) => {
-    if (ev.target.id === 'imei') { S.imei = ev.target.value; if (MARCAS) senalar('imei', faltaImei()); }
-    if (ev.target.name === 'que') { S.r.que = ev.target.value; if (MARCAS) senalar('que', ''); }
+    if (ev.target.id === 'imei') S.imei = ev.target.value;
+    if (ev.target.name === 'que') S.r.que = ev.target.value;
   });
   document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && S.hoja) { S.hoja = ''; pintar(); } });
   pintar();

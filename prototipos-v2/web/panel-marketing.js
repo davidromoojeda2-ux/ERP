@@ -233,17 +233,21 @@
       ${que === 'otras' ? `<div class="dos">${fecha('de', 'Desde', D.de)}${fecha('a', 'Hasta', D.a)}</div>` : ''}
       <fieldset><legend class="campo__label">Gasto en cada canal</legend>${Object.keys(c.can).map((k) => `<div class="mk-monto">${sello(k)}<label for="g-${k}">${CANALES[k][0]}</label><span class="monto"><span aria-hidden="true">S/</span><input type="text" inputmode="decimal" maxlength="10" autocomplete="off" id="g-${k}" data-campo="g-${k}" aria-describedby="falta-g-${k}" value="${D.m[k]}"></span>${aviso(`g-${k}`)}</div>`).join('')}<p class="mk-suma">Total <b id="g-suma"></b></p></fieldset>
       </div>${actos('Guardar')}`), foco);
-    sumar();
+    sumar(); esperar($('#dlg [data-ok]'), faltasGasto, D);
   }
   const sumar = () => { $('#g-suma').textContent = S(suma(Object.keys(D.m), (k) => aCentimos(D.m[k]) || 0)); };
-  function guardarGasto() {
+  function faltasGasto() {
     const { c, g } = D, fs = malaFecha('de', 'a', D.de, D.a), bien = fs.every(([, t]) => !t), de = isoDmy(D.de), a = isoDmy(D.a);
     if (bien && dia(de) < dia(c.de)) fs[0][1] = `La campaña empezó el ${corta(dia(c.de))}.`;
     if (bien && dia(a) > dia(c.a)) fs[1][1] = `La campaña ${c.pausa ? 'corrió' : 'va'} hasta el ${corta(dia(c.a))}.`;
     const choca = bien && anotados(c.id).find((x) => !(g && x[0] === g[0]) && x[0][2] <= a && x[0][3] >= de);
     if (choca && !fs[0][1] && !fs[1][1]) fs[0][1] = `Ya está anotado del ${delAl([dia(choca[0][2]), dia(choca[0][3])])}.`;
     const ms = Object.keys(D.m).map((k) => [`g-${k}`, !D.m[k].trim() ? 'Pon el monto. Si no gastaste, pon 0.' : aCentimos(D.m[k]) === null ? 'Escribe solo el monto, como 120.50.' : '']);
-    if (!sinFaltas([...fs, ...ms])) return;
+    return [...fs, ...ms];
+  }
+  function guardarGasto() {
+    if (!sinFaltas(faltasGasto())) return;
+    const { c, g } = D, de = isoDmy(D.de), a = isoDmy(D.a);
     if (g) g.forEach((x) => GASTOS.splice(GASTOS.indexOf(x), 1));
     Object.keys(D.m).forEach((k) => GASTOS.push([c.id, k, de, a, aCentimos(D.m[k])]));
     const total = S(suma(Object.keys(D.m), (k) => aCentimos(D.m[k])));

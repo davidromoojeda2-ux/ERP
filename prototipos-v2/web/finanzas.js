@@ -100,7 +100,7 @@
   const plata = (t) => { const x = String(t).trim().replace(/\s|,(?=\d{3})/g, '').replace(',', '.'); return /^\d{1,7}(\.\d{1,2})?$/.test(x) ? Math.round(Number(x) * 100) : 0; };
   const campoPlata = (id, texto, v) => `<div class="campo"><label class="campo__label" for="${id}">${texto}</label><span class="plata"><i aria-hidden="true">S/</i><input type="text" inputmode="decimal" maxlength="12" autocomplete="off" id="${id}" data-campo="${id}" aria-describedby="falta-${id}" value="${v}"></span>${aviso(id)}</div>`;
   const campoFecha = (id, texto) => `<label class="campo"><span class="campo__label">${texto}</span><input type="date" id="${id}" data-campo="${id}" aria-describedby="falta-${id}">${aviso(id)}</label>`;
-  const elegido = (n) => ($(`[name="${n}"]:checked`) || {}).value, vivas = (mal) => { let on = false; $('#dlg .dialog').addEventListener('input', () => { if (on) mal().forEach(([id, t]) => senalar(id, t)); }); return () => { on = true; return sinFaltas(mal()); }; };
+  const elegido = (n) => ($(`[name="${n}"]:checked`) || {}).value, vivas = (mal) => { esperar($('#dlg [data-ok]'), mal); return () => sinFaltas(mal()); };
   const VENTANAS = {
     pago: () => {
       const c = CUENTAS[SEL], d = DICE[c.lado], falta = faltaDe(c);
@@ -132,7 +132,7 @@
       mostrarDialogo(caja('Archivo para el contador', `${grupo('a-mes', '¿De qué mes?', ['Junio', 'Julio'], cfg.nada ? 'Julio' : 'Junio')}<div class="campo"><span class="campo__label">¿Qué lleva?</span><div class="fi-lleva" role="group" aria-describedby="falta-a-que" data-campo="a-que" id="a-que"></div>${aviso('a-que')}</div><div id="a-nota"></div>${actos('Descargar Excel').replace('<button class="btn btn--sec"', '<button class="btn btn--papel fi-csv" type="button" data-csv>Descargar CSV</button>$&')}`),
         () => { HECHO = `Se descargó finanzas-${NOMBRE_MES[mes()]}-2027.${csv ? 'csv' : 'xlsx'}.`; VOLVER = null; pintar(); $('[data-archivo]').focus(); }, () => revisa());
       const pinta = () => { const on = $$('[data-lleva]').map((x) => x.checked); $('#a-que').innerHTML = LLEVA.map(([k, n, c], i) => tog(n, on.length ? on[i] : !cfg.nada, `data-lleva="${k}"`, `${c(mes())} filas`)).join(''); $('#a-nota').innerHTML = mes() === '2027-07' ? `<p class="nota" role="note">Julio todavía no termina. Faltan ${esperan()} ventas hechas sin internet.</p>` : ''; };
-      pinta(); revisa = vivas(() => [['a-que', van() ? '' : 'Elige al menos uno.']]); $('#dlg .dialog').addEventListener('input', (e) => { if (e.target.name === 'a-mes') pinta(); }); $('#dlg [data-csv]').addEventListener('click', () => { csv = true; $('#dlg [data-ok]').click(); csv = false; }); $('[name="a-mes"]:checked').focus(); },
+      pinta(); const mal = () => [['a-que', van() ? '' : 'Elige al menos uno.']]; revisa = vivas(mal); esperar($('#dlg [data-csv]'), mal); $('#dlg .dialog').addEventListener('input', (e) => { if (e.target.name === 'a-mes') pinta(); }); $('#dlg [data-csv]').addEventListener('click', () => { csv = true; $('#dlg [data-ok]').click(); csv = false; }); $('[name="a-mes"]:checked').focus(); },
     movs: (k) => {
       const [n] = SALE_J[k] || ENTRA[k], ms = movimientos(MES).filter((m) => (JUNTA[m.linea] || m.linea) === k && (!ST || m.t === ST)), dias = {}, venta = !SALE_J[k] && k !== 'empresas';
       if (venta) ms.forEach((m) => { (dias[m.f] = dias[m.f] || { f: m.f, n: 0, monto: 0 }).n += 1; dias[m.f].monto += m.monto; });

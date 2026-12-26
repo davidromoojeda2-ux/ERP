@@ -75,7 +75,7 @@ const YO = USUARIOS.find((x) => x.u === 'ktorres'), PUEDE = (a) => permsDe(YO).h
 $('#riel').innerHTML = riel(YO, 'Técnico', 'servicio');
 
 // A = lo que se está llenando en la orden abierta; R = lo que se anota al recibir
-let SEL = '', A = {}, R = null, Q = cfg.q || '', MIAS = !!cfg.mias, TARDES = !!cfg.tarde, HECHO = '', MARCAS = false;
+let SEL = '', A = {}, R = null, Q = cfg.q || '', MIAS = !!cfg.mias, TARDES = !!cfg.tarde, HECHO = '';
 const actual = () => ORDENES.find((o) => o.id === SEL);
 const soles = (v) => `S/ ${monto(v)}.00`;
 const sumaRep = (xs) => xs.reduce((s, [k, c]) => s + REPUESTOS[k][1] * c, 0);
@@ -178,10 +178,9 @@ function pintarOrden(enfocar) {
         ${PUEDE('editar') ? `<div class="side__acts"><button class="btn btn--pri" type="button" data-sigue>${p.boton(o)}</button></div>` : ''}</aside></div>`;
   if (enfocar) $('h1').focus();
 }
-const abrir = (id) => { SEL = id; const o = actual(); MARCAS = false; A = { diag: o.diag || '', como: '', rep: o.rep.map((x) => [...x]), mano: o.mano ? String(o.mano) : '', resp: '', via: '', firma: false, hizo: '', serie: '', dev: [] }; };
+const abrir = (id) => { SEL = id; const o = actual(); A = { diag: o.diag || '', como: '', rep: o.rep.map((x) => [...x]), mano: o.mano ? String(o.mano) : '', resp: '', via: '', firma: false, hizo: '', serie: '', dev: [] }; };
 function seguir() {
   const o = actual(), antes = o.e, p = PASO[o.e];
-  MARCAS = true;
   if (p.faltan && !sinFaltas(p.faltan(o))) return;
   HECHO = p.hacer(o);
   if (HECHO) { const id = SEL; SEL = ''; pintar(); const t = $(`[data-o="${id}"]`); if (t) { t.classList.add('order--sel'); t.focus(); } else $('#q').focus(); } else if (o.e !== antes) { abrir(o.id); pintar(true); }
@@ -210,7 +209,6 @@ function faltanRecibir() {
     ['fotos', R.golpes && !R.fotos ? 'Agrega una foto del golpe o del líquido.' : '']];
 }
 function recibir() {
-  MARCAS = true;
   if (!sinFaltas(faltanRecibir())) return;
   const v = hallada(), base = v || { n: R.equipo.trim(), cat: 'cel', serie: `Serie ${R.busca}`, cli: R.cli.trim(), tel: R.tel };
   ORDENES.push(X('0413', 'RECIBIDO', 0, esc(base.n), base.cat, esc(base.serie), esc(base.cli), esc(base.tel), R.falla === 'Otra' ? esc(R.detalle) : R.falla, cubre(v) ? 'tienda' : 'cliente', { hasta: base.hasta, prov: base.prov, deja: R.deja, fotos: R.fotos }));
@@ -221,7 +219,8 @@ function recibir() {
 // ---------- Eventos ----------
 function pintar(enfocar) {
   if (R) pintarRecibir(enfocar); else if (SEL) pintarOrden(enfocar); else return pintarTablero();
-  if (MARCAS) (R ? faltanRecibir() : PASO[actual().e].faltan ? PASO[actual().e].faltan(actual()) : []).forEach(([id, t]) => senalar(id, t));
+  const o = !R && actual(), p = o && PASO[o.e];
+  if (R) esperar($('[data-guardar]'), faltanRecibir, R); else if (p.faltan) esperar($('[data-sigue]'), () => p.faltan(o), A);
 }
 const volver = () => { const id = SEL; SEL = ''; R = null; pintar(); ($(`[data-o="${id}"]`) || $('[data-recibir]')).focus(); };
 const repsDe = () => actual().e === 'EN_REPARACION' ? actual().rep : A.rep;
@@ -231,7 +230,7 @@ document.addEventListener('click', (e) => {
   const d = b.dataset, xs = SEL && !R ? repsDe() : [];
   HECHO = '';
   if (d.o) { abrir(d.o); pintar(true); }
-  else if ('recibir' in d) { R = NUEVO(); MARCAS = false; pintar(true); }
+  else if ('recibir' in d) { R = NUEVO(); pintar(true); }
   else if ('tarde' in d) { TARDES = !TARDES; pintar(); $('[data-tarde]').focus(); }
   else if ('limpiar' in d) { Q = ''; MIAS = TARDES = false; pintar(); $('#q').focus(); }
   else if ('reintentar' in d) { cfg.error = false; pintar(); }

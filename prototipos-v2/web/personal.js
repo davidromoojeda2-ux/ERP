@@ -38,7 +38,7 @@
   $('#riel').innerHTML = riel(YO, PERFIL[YO.asig[0][0]].n, 'personal');
 
   // E = lo que se está llenando: datos y sueldo juntos, con lo escrito tal cual
-  let F = cfg.f || '', TIE = cfg.t || '', Q = cfg.q || '', SEL = cfg.sel || '', E = null, HECHO = '', MARCAS = false;
+  let F = cfg.f || '', TIE = cfg.t || '', Q = cfg.q || '', SEL = cfg.sel || '', E = null, HECHO = '';
   const de = (id) => COLABORADORES.find((c) => c.id === id);
   const iso = (n) => new Date(n * 864e5).toISOString().slice(0, 10), menosUno = (f) => iso(dia(f) - 1), S = (c) => soles(c).replace(/ /g, '\u00a0'), enteros = (n) => `S/\u00a0${monto(n).replace(/ /g, '\u00a0')}`;
   const cara = (n) => CARAS[n] ? `<span class="cara">${retrato(n)}</span>` : `<span class="cara cara--sin">${linea(ICONOS.persona)}</span>`;
@@ -100,7 +100,7 @@
   function abrir(id, pon = {}) {
     const c = de(id), s = c && (viene(c) || vigente(c)) || ['', '', 0, 0, 'ventas'];
     E = { id: '', n: '', doc: '', t: '', cargo: '', entro: EL_DIA, todo: true, vende: false, u: '', ...c, tipo: s[1], base: s[2] ? (s[2] / 100).toFixed(2) : '', pct: s[3] ? String(s[3]) : '', que: s[4] || (c && c.cargo === 'Técnico' ? 'taller' : 'ventas'), cuando: '', fecha: '', ven: c && c.v || 0, ...pon };
-    E.ven = E.ven || DE_QUE[E.que][2] * .4; E.cuando = E.cuando || cuandos()[0]; MARCAS = false;
+    E.ven = E.ven || DE_QUE[E.que][2] * .4; E.cuando = E.cuando || cuandos()[0];
   }
   const barra = (id, dice, v, max, paso, color) => `<input class="barra" type="range" id="${id}" aria-label="${dice}" min="0" max="${max}" step="${paso}" value="${v}" style="--p:${Math.min(100, v / max * 100)}%;${color ? `--c:var(--${color})` : ''}">`;
   const TOPE_BASE = 5000, TOPE_PCT = 20;
@@ -117,7 +117,7 @@
         ${tog('Trabaja tiempo completo', E.todo, 'id="todo"')}${tog('Va a vender', E.vende, 'id="vende"')}
         ${campo('usuario', 'Usuario del sistema', elige('usuario', '', libres(), E.u, 'Todavía no tiene'))}</section>
       <section class="det" aria-label="Su sueldo">${sueldo}<div class="proy" id="proy"></div><div class="desde" id="desde"></div></section></div>`;
-    pintarProy(true); pintarDesde(); if (MARCAS) marcar();
+    pintarProy(true); pintarDesde(); esperar($('[data-guardar]'), faltan, E);
     if (enfocar) { const x = $(enfocar); if (x) x.focus(); }
   }
 
@@ -154,9 +154,8 @@
       ['base', conBase() && !aCentimos(E.base) ? 'Escribe el sueldo, por ejemplo 1200.00.' : ''], ['pct', conCom() && !pctDe(E.pct) ? 'Escribe el porcentaje, por ejemplo 2.' : ''],
       ['fecha', E.cuando !== OTRO ? '' : !d ? 'Elige la fecha.' : d < E.entro ? `Entró el ${fechaLarga(E.entro)}.` : d <= PAGADO ? `Enero ya se pagó. Elige otro día.` : s && d <= s[0] ? `Su sueldo de ahora empezó el ${fechaLarga(s[0])}.` : '']].filter(([id]) => $(`#falta-${id}`));
   }
-  const marcar = () => faltan().forEach(([id, t]) => senalar(id, t));
   function guardar() {
-    MARCAS = true; if (!sinFaltas(faltan())) return;
+    if (!sinFaltas(faltan())) return;
     const es = de(E.id), c = es || { id: `c${COLABORADORES.length}`, s: [] }, habia = viene(c), nuevo = escrito(), cambio = PUEDE('sueldos') && cambia();
     if (E.u !== (c.u || '')) c.falta = E.u ? 'el PIN' : '';
     Object.assign(c, { n: E.n.trim(), doc: E.doc, t: E.t, cargo: E.cargo, entro: E.entro, todo: E.todo, vende: E.vende, u: E.u });
@@ -172,11 +171,11 @@
     historial: () => { const c = de(SEL), xs = [...c.s].reverse();
       mostrarDialogo(caja(`Sueldos de ${esc(c.n)}`, `<ul class="pasado">${xs.map((s, i) => `<li>${dibujoTipo(s[1])}<span><b>${cuanto(s)}</b>${i === 0 && !c.salio ? `Desde el ${fechaLarga(s[0])}` : `Del ${fechaLarga(s[0])} al ${fechaLarga(i ? menosUno(xs[i - 1][0]) : c.salio)}`}<br><small>Lo puso ${s[5]}</small></span></li>`).join('')}</ul><div class="dialog__acts"><button class="btn btn--sec" type="button" data-cerrar>Cerrar</button></div>`));
       $('#dlg [data-cerrar]').focus(); },
-    salida: () => { const c = de(SEL); let marcas = false;
+    salida: () => { const c = de(SEL);
       const mal = () => { const d = $('#sale').value; return [['sale', !d ? 'Elige la fecha.' : d < c.entro ? `Entró el ${fechaLarga(c.entro)}.` : d <= PAGADO ? 'Enero ya se pagó. Elige un día de febrero o después.' : '']]; };
       mostrarDialogo(caja(`${esc(c.n)} ya no trabaja aquí`, `<p>Se le paga hasta su último día.</p>${fecha('sale', '¿Cuál es su último día?', '')}${actos('Guardar salida')}`),
-        () => { c.salio = $('#sale').value; F = 'fuera'; TIE = Q = ''; HECHO = `Salida de ${esc(c.n)} guardada.`; pintar(); $(`[data-g="${c.id}"]`).focus(); }, () => { marcas = true; return sinFaltas(mal()); });
-      $('#sale').addEventListener('input', () => { if (marcas) mal().forEach(([id, t]) => senalar(id, t)); }); $('#sale').focus(); },
+        () => { c.salio = $('#sale').value; F = 'fuera'; TIE = Q = ''; HECHO = `Salida de ${esc(c.n)} guardada.`; pintar(); $(`[data-g="${c.id}"]`).focus(); }, () => sinFaltas(mal()));
+      esperar($('#dlg [data-ok]'), mal); $('#sale').focus(); },
   };
   // Al cerrar sin guardar, el cursor vuelve al botón que abrió la ventana
   let abrio = '';
@@ -214,7 +213,7 @@
     if (!E) return;
     if (t.name === 'tipo') { E.tipo = v; pintar(`[name="tipo"][value="${v}"]`); return; }
     if (t.id === 'que') { E.que = v; E.ven = DE_QUE[v][2] * .4; pintar('#que'); return; }
-    if (t.name === 'cuando') { E.cuando = v; pintarDesde(); $(v === OTRO ? '#fecha' : '[name="cuando"]:checked').focus(); if (MARCAS) marcar(); return; }
+    if (t.name === 'cuando') { E.cuando = v; pintarDesde(); $(v === OTRO ? '#fecha' : '[name="cuando"]:checked').focus(); return; }
     if (t.id === 'b-ven') { E.ven = Number(v); llenar('#b-ven', E.ven); pintarProy(); return; }
     if (t.id === 'base') { E.base = v; llenar('#b-base', (aCentimos(v) || 0) / 100); }
     else if (t.id === 'b-base') { E.base = Number(v).toFixed(2); $('#base').value = E.base; llenar('#b-base', v); }
@@ -226,7 +225,6 @@
     else if (t.id === 'todo') E.todo = t.checked; else if (t.id === 'vende') E.vende = t.checked;
     else if (t.name === 'tienda') E.t = Object.keys(SUCURSALES).find((k) => SUCURSALES[k] === v);
     if (/base|pct/.test(t.id)) { pintarProy(); pintarDesde(); }
-    if (MARCAS) marcar();
   });
   if ('edita' in cfg) { SEL = cfg.edita; abrir(cfg.edita, cfg.pon); }
   pintar();

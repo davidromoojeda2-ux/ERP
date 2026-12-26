@@ -148,10 +148,8 @@ function pintarReclamo(enfocar) {
 // Lo que falta: cada campo lo dice debajo y el cursor va al primero (RNF-29)
 const faltan = () => [['falla', R.falla ? '' : 'Elige la falla.'], ['detalle', R.falla === 'Otra' && !R.detalle.trim() ? 'Escribe qué le pasa.' : ''],
   ['fotos', rechaza() && !R.fotos ? 'Agrega una foto del golpe o del líquido.' : ''], ['quiere', rechaza() && !R.quiere ? 'Elige qué prefiere el cliente.' : '']];
-let MARCAS = false;   // ya tocó guardar: lo que siga faltando se mantiene en rojo al repintar
 function guardarReclamo() {
   const g = actual();
-  MARCAS = true;
   if (!sinFaltas(faltan())) return;
   const rechazo = rechaza(), seLoLleva = R.quiere === 'Llevárselo sin reparar';
   g.h = [[fechaCorta(HOY), rechazo ? 'Reclamo rechazado' : cubierta(g) ? 'Reclamo en el taller' : 'Reparación pagada', `${R.falla}${rechazo ? `, con ${plural(R.fotos, 'foto', 'fotos')}` : ''}.${seLoLleva ? '' : ' Orden OS-2027-0413.'}`], ...g.h];
@@ -161,7 +159,7 @@ function guardarReclamo() {
 }
 
 // ---------- Eventos ----------
-const pintar = (enfocar) => { if (!RECLAMO) return pintarLista(); pintarReclamo(enfocar); if (MARCAS) faltan().forEach(([id, t]) => senalar(id, t)); };
+const pintar = (enfocar) => { if (!RECLAMO) return pintarLista(); pintarReclamo(enfocar); esperar($('[data-guardar]'), faltan, R); };
 const verHistorial = () => { const g = actual(); mostrarDialogo(caja(`Historial de ${g.n}`, `<ul class="hist">${g.h.map(([f, q, d]) => `<li><time>${f}</time><div>${q}<small>${d.replace(/OS-[\d-]+/, '<span class="junto">$&</span>')}</small></div></li>`).join('')}</ul><div class="dialog__acts"><button class="btn btn--sec" type="button" data-cerrar>Cerrar</button></div>`)); $('#dlg [data-cerrar]').focus(); };
 const verConstancia = () => { const g = actual(); mostrarDialogo(caja('Enviar constancia', `<p>${g.cli} recibirá en su teléfono hasta cuándo vale su garantía.</p><dl class="kv"><div><dt>Teléfono</dt><dd>${g.tel}</dd></div><div><dt>Vale hasta el</dt><dd>${fechaLarga(g.fin)}</dd></div></dl>${actos('Enviar constancia')}`)); $('#dlg [data-ok]').focus(); };
 document.addEventListener('click', (e) => {
@@ -176,7 +174,7 @@ document.addEventListener('click', (e) => {
   else if ('reintentar' in d) { cfg.error = false; pintar(); }
   else if ('historial' in d) verHistorial();
   else if ('constancia' in d) verConstancia();
-  else if ('reclamo' in d) { R = NUEVO(); MARCAS = false; RECLAMO = true; pintar(true); }
+  else if ('reclamo' in d) { R = NUEVO(); RECLAMO = true; pintar(true); }
   else if ('salir' in d) { RECLAMO = false; pintar(); const x = $(`[data-g="${SEL}"]`); if (x) x.focus(); }
   else if ('guardar' in d) guardarReclamo();
   else if ('foto' in d) { R.fotos += 1; pintar(); ($('.fotos__mas') || $('[data-quitar-foto]')).focus(); }
@@ -190,7 +188,7 @@ document.addEventListener('input', (e) => {
   const t = e.target;
   if (t.id === 'q') { Q = t.value; const p = t.selectionStart; pintar(); $('#q').focus(); $('#q').setSelectionRange(p, p); }
   else if (t.id === 'f-prov' || t.id === 'f-donde') { if (t.id === 'f-prov') PROV = t.value; else DONDE = t.value; pintar(); $(`#${t.id}`).focus(); }
-  else if (t.id === 'detalle') { R.detalle = t.value; if (MARCAS) senalar('detalle', faltan()[1][1]); }
+  else if (t.id === 'detalle') R.detalle = t.value;
   else if (t.name === 'falla' || t.name === 'quiere') { R[t.name] = t.value; pintar(); $(`[name="${t.name}"]:checked`).focus(); }
   else if (t.id === 'golpes') { R.golpes = t.checked; R.quiere = ''; pintar(); $('#golpes').focus(); }
   else if (t.dataset.deja) R.deja = $$('[data-deja]:checked').map((x) => x.dataset.deja);

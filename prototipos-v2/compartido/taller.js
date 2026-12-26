@@ -27,6 +27,7 @@ function senalar(id, texto) {
 }
 // xs = [[campo, frase o '']]. Devuelve si se puede guardar
 function sinFaltas(xs) {
+  dejarTodo(xs);
   xs.forEach(([id, t]) => senalar(id, t));
   const mal = xs.find(([, t]) => t);
   if (!mal) return true;
@@ -34,3 +35,52 @@ function sinFaltas(xs) {
   (c.matches('input, textarea, select') ? c : $('.fotos__mas, input, select, button', c)).focus();
   return false;
 }
+
+// ---------- Botón apagado hasta completar todo (docs/04, regla 8) ----------
+// Como vigilar (base.js), para las pantallas que dicen lo que falta con una lista [[campo, frase o '']].
+// faltas() solo mira, no pinta. de = lo que se está llenando: así se sabe qué campo ya se dejó aunque la pantalla se dibuje otra vez.
+// Lo mal escrito sale en rojo al dejar el campo; lo que ya está en rojo se corrige solo, y al tocar el botón apagado sale todo lo que falta.
+const ESPERAS = new Map(), LLENADO = new WeakMap();
+const marcarFaltas = (xs) => xs.forEach(([id, t]) => senalar(id, t));
+function esperar(boton, faltas, de = boton, marca = marcarFaltas) {
+  if (!boton) return;
+  GUARDIAS.forEach((g) => { if (g.boton === boton) GUARDIAS.delete(g); });
+  if (!LLENADO.has(de)) LLENADO.set(de, { tocados: new Set(), dejados: new Set(), rojos: new Set(), escribe: '', tecleado: '' });
+  const g = { boton, faltas, marca, van: LLENADO.get(de) };
+  ESPERAS.set(boton, g); repasar(g); setTimeout(repasarTodo);
+}
+function repasar({ boton, faltas, marca, van }) {
+  const xs = faltas(), ver = xs.filter(([id]) => van.rojos.has(id) || (van.dejados.has(id) && id !== van.escribe));
+  apagar(boton, xs.some(([, t]) => t));
+  ver.forEach(([id, t]) => { if (t) van.rojos.add(id); else van.rojos.delete(id); });
+  marca(ver);
+}
+const esperasVivas = () => [...ESPERAS.values()].filter((g) => { if (!g.boton.isConnected) ESPERAS.delete(g.boton); return g.boton.offsetParent; });
+const repasarTodo = () => esperasVivas().forEach(repasar);
+// Al tocar el botón, todo lo que pide queda revisado
+function dejarTodo(xs) {
+  esperasVivas().filter((g) => g.faltas().some(([id]) => xs.some(([x]) => x === id))).forEach(({ van }) => { van.escribe = ''; xs.forEach(([id, t]) => { van.dejados.add(id); if (t) van.rojos.add(id); }); });
+}
+// El campo de la lista al que pertenece lo que se tocó, por su data-campo o por la frase que comparte
+const idsDe = (g) => g.faltas().map(([id]) => id);
+function campoDeLista(ids, el) {
+  const c = el.closest('[data-campo]');
+  return !c ? '' : [c.dataset.campo, ...(c.getAttribute('aria-describedby') || '').split(' ').map((x) => x.replace('falta-', ''))].find((id) => ids.includes(id)) || '';
+}
+document.addEventListener('input', (e) => {
+  if (!e.target.matches('[data-campo][type="checkbox"]')) esperasVivas().forEach((g) => { const id = campoDeLista(idsDe(g), e.target); if (id) { g.van.tocados.add(id); g.van.escribe = id; } });
+}, true);                                                  // antes que la página, que puede dibujarse otra vez
+document.addEventListener('focusout', (e) => {
+  const xs = esperasVivas().map((g) => { const ids = idsDe(g); return [g.van, ids, campoDeLista(ids, e.target)]; }).filter(([van, , id]) => id && van.tocados.has(id));
+  if (xs.length) trasToque(() => setTimeout(() => { xs.forEach(([van, ids, id]) => { if (campoDeLista(ids, document.activeElement) !== id) { van.dejados.add(id); if (van.escribe === id) van.escribe = ''; } }); repasarTodo(); }));
+});
+document.addEventListener('click', (e) => {
+  esperasVivas().forEach((g) => {
+    const { van } = g, xs = g.faltas(), id = campoDeLista(xs.map(([x]) => x), e.target);
+    if (g.boton.contains(e.target)) { if (xs.some(([, t]) => t)) dejarTodo(xs); return; }
+    if (e.target.closest('[data-tecla]')) { van.tecleado = xs.length ? xs[0][0] : ''; return; }          // el teclado de la caja escribe en el primer campo
+    if (id && van.tecleado && id !== van.tecleado) { van.dejados.add(van.tecleado); van.tecleado = ''; }
+    if (id && e.target.closest('button[aria-pressed]:not([data-foco])')) van.dejados.add(id);         // lo que se elige con un toque; data-foco solo dice qué billete se cuenta
+  });
+}, true);
+['input', 'change', 'click'].forEach((t) => window.addEventListener(t, repasarTodo));   // en la ventana: justo después de lo que hizo la página

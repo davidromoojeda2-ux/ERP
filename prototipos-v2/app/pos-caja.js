@@ -52,7 +52,7 @@
   // Firma quien puede abrir o cerrar cajas en esta tienda; nunca se compara el nombre del perfil
   const FIRMA = USUARIOS.find((x) => permsDe(x).has('cajas.cerrar') && x.asig.some(([, s]) => s === '*' || s.includes('CEN'))).n;
   const nombre = (n) => n.split(' ')[0], nbsp = (t) => t.replace(/ /g, '\u00a0'), S = (c) => nbsp(soles(c));
-  const E = { flujo: '', paso: 'contar', hay: {}, dice: {}, deja: 'fijo', queda: 0, mov: 'sacar', por: '', teclas: '', num: '', pin: '', fallos: 0, movs: [], foco: 20000, nuevo: true, habia: FIJO, aviso: '', dlg: '', marcas: false, adel: null };
+  const E = { flujo: '', paso: 'contar', hay: {}, dice: {}, deja: 'fijo', queda: 0, mov: 'sacar', por: '', teclas: '', num: '', pin: '', fallos: 0, movs: [], foco: 20000, nuevo: true, habia: FIJO, aviso: '', dlg: '', llena: {}, adel: null };
   Object.assign(E, cfg, { hay: { ...cfg.hay }, dice: { ...cfg.dice }, movs: [...(cfg.movs || [])] });
 
   // ---------- Cuentas ----------
@@ -112,7 +112,7 @@
 
   function pintar(enfocar) {
     pantalla.innerHTML = `${cabecera()}<div class="cuerpo"${E.dlg ? ' inert' : ''}><main class="esc2">${PANTALLAS[E.paso]()}</main></div>${E.dlg ? dialogo() : ''}`;
-    if (E.marcas) faltan().forEach(([id, t]) => senalar(id, t));
+    esperar($$('.sigue, .dialog .btn--pri', pantalla).pop(), faltan, E.llena);
     const x = enfocar === true ? $(E.dlg ? '.dialog h2' : 'h1, h2', pantalla) : enfocar && $(enfocar);
     if (x) { if (enfocar === true) x.tabIndex = -1; x.focus({ focusVisible: false }); }
   }
@@ -127,16 +127,15 @@
     return [];
   }
   const completo = () => {
-    E.marcas = true;
     const xs = faltan(), mal = xs.find(([, t]) => t);
-    xs.forEach(([id, t]) => senalar(id, t));
+    dejarTodo(xs); marcarFaltas(xs);
     if (mal) { const c = $(`[data-campo="${mal[0]}"]`); ($('input, button', c) || c).focus(); }
     return !mal;
   };
-  const irA = (paso, mas = {}) => { Object.assign(E, { paso, dlg: '', marcas: false, pin: '', num: '', fallos: 0, aviso: '' }, mas); pintar(true); };
+  const irA = (paso, mas = {}) => { Object.assign(E, { paso, dlg: '', llena: {}, pin: '', num: '', fallos: 0, aviso: '' }, mas); pintar(true); };
   const abre = (dlg) => irA(E.paso, { dlg });
   const empezar = (flujo) => irA('contar', { flujo, hay: {}, dice: {}, deja: 'fijo', queda: 0, por: '', foco: 20000, nuevo: true });
-  const elige = (mov) => { if (E.mov !== mov) Object.assign(E, { mov, por: '' }); Object.assign(E, { marcas: false, aviso: '' }); pintar(`[data-acc="${mov}"]`); };
+  const elige = (mov) => { if (E.mov !== mov) Object.assign(E, { mov, por: '' }); Object.assign(E, { llena: {}, aviso: '' }); pintar(`[data-acc="${mov}"]`); };
   const movido = () => { const s = E.mov === 'sacar' ? -1 : 1, m = monto1(); E.movs.push([E.por, '16:40', s * m, s < 0 ? FIRMA : 'Lucía Vargas']); irA('abierta', { teclas: '', por: '', aviso: `${s < 0 ? 'Salieron' : 'Entraron'} ${S(m)}.` }); };
   const entregado = () => { const { n, c } = E.adel; E.movs.push([`Adelanto de ${nombre(n)}`, '16:45', -c, n]); irA('abierta', { adel: null, aviso: `Entrega ${S(c)} a ${nombre(n)}.` }); };
   const ACC = {
@@ -177,7 +176,7 @@
   });
   pantalla.addEventListener('input', (ev) => {
     const { name, value } = ev.target;
-    if (name === 'por') { E.por = value; if (E.marcas) senalar('por', ''); }
+    if (name === 'por') E.por = value;
     else if (name === 'deja' && value !== 'Otro monto') { E.deja = value; pintar('[name="deja"]:checked'); }
   });
   document.addEventListener('keydown', (ev) => {

@@ -137,11 +137,11 @@
 
   // ---------- Cambiar un horario ----------
   // E = { tipo: 'hor', c, d: 7 días con el texto como se escribe, sel: null (toda la semana) o los días tocados, vale, marca, mot, otro }
-  let E = null, MARCAS = false;
+  let E = null;
   // Una semana que ya pasó no se cambia: el cambio empieza mañana
   const desdeDe = (c) => [LUN > HOY1 ? LUN : MANANA, c.entro].sort()[1], horasDe = (d) => d.reduce((s, x) => { const a = x.va && lee(x.e), b = x.va && lee(x.s); return x.va && a != null && b != null && b > a ? s + b - a - x.ref : s; }, 0) / 60;
   function abrirHor(u) {
-    const c = de(u), r = rige(u, desdeDe(c) > HOY1 ? desdeDe(c) : HOY1); VUELVE = `[data-h="${u}"]`; MARCAS = false;
+    const c = de(u), r = rige(u, desdeDe(c) > HOY1 ? desdeDe(c) : HOY1); VUELVE = `[data-h="${u}"]`;
     if (!PUEDE('horarios')) return verHor(c);
     E = { tipo: 'hor', c, nuevo: !HOR[u], marca: !NOMARCA[u], mot: '', otro: '', vale: HOR[u] ? '' : 'siempre', sel: null, d: DIAS.map((_, i) => { const x = r && r.d[i]; return x ? { va: true, e: hora(x.e), s: hora(x.s), ref: x.ref, t: x.t } : { va: !r && i < 6, e: '', s: '', ref: 60, t: c.t }; }) };
     ventHor();
@@ -150,14 +150,20 @@
   const comun = (k) => { const xs = [...new Set(tocados().map((i) => E.d[i]).filter((x) => x.va).map((x) => x[k]))]; return xs.length === 1 ? xs[0] : null; };
   const malDia = (x) => { if (!x.va) return ['', '']; const a = lee(x.e), b = lee(x.s); return [a == null ? 'Escríbela así: 9:00.' : '', b == null ? 'Escríbela así: 18:00.' : a != null && b <= a ? `Entra a las ${hora(a)}. La salida va después.` : '']; };
   const MOTNO = ['Trabaja fuera de la tienda', 'No tiene horario fijo'];
+  const diaMalo = () => E.d.findIndex((x, i) => !pasado(i) && malDia(x).some(Boolean));
   function faltaHor() {
     if (!E.marca) return ASI.faltaMotivo(E);
-    const vivos = E.d.map((x, i) => pasado(i) ? { va: false } : x), i = vivos.findIndex((x) => malDia(x).some(Boolean));
-    if (i >= 0 && E.sel && !E.sel.includes(i)) E.sel = null;                // el error está en otro día: se muestra toda la semana
+    const i = diaMalo();
     return [['e', i < 0 ? '' : malDia(E.d[i])[0]], ['s', i < 0 ? '' : malDia(E.d[i])[1]], ['dias', E.d.some((x) => x.va) ? '' : 'Elige al menos un día de trabajo.'], ['vale', E.vale ? '' : 'Elige una.']];
   }
+  // Si la hora mala es de otro día, su frase no sale aquí: ese día queda marcado en la semana
+  function marcaHor(xs) {
+    const i = E.marca ? diaMalo() : -1, otro = i >= 0 && E.sel && !E.sel.includes(i);
+    marcarFaltas(xs.map(([id, t]) => [id, otro && (id === 'e' || id === 's') ? '' : t]));
+    if (xs.some(([id]) => id === 'e' || id === 's')) $$('#dlg [data-t]').forEach((b) => { const x = Number(b.dataset.t); b.classList.toggle('mal', !pasado(x) && malDia(E.d[x]).some(Boolean)); });
+  }
   const totalHor = () => { const n = horasDe(E.d), l = E.d.filter((x) => !x.va).length; return n ? n > MAX ? `<p class="nota total" role="note"><b>${String(n).replace('.', ',')} horas a la semana.</b> Pasa de ${MAX}: lo demás se paga como horas extra.</p>` : `<p class="total"><b>${String(n).replace('.', ',')} horas a la semana</b>, sin contar el refrigerio.${l ? '' : ' No tiene día de descanso.'}</p>` : ''; };
-  const tile = (i) => { const x = E.d[i], on = E.sel && E.sel.includes(i), mal = MARCAS && !pasado(i) && malDia(x).some(Boolean); return `<button type="button" data-t="${i}" class="${x.va ? '' : 'libre'}${mal ? ' mal' : ''}" aria-pressed="${!!on}"${pasado(i) ? ' disabled' : ''}><b>${DIAS[i]}</b>${x.va ? `${x.e || 'Falta'}<span>${x.s ? `a ${x.s}` : ''}</span>${x.t !== E.c.t ? `<small>${SUCURSALES[x.t]}</small>` : ''}` : 'Descansa'}</button>`; };
+  const tile = (i) => { const x = E.d[i], on = E.sel && E.sel.includes(i); return `<button type="button" data-t="${i}" class="${x.va ? '' : 'libre'}" aria-pressed="${!!on}"${pasado(i) ? ' disabled' : ''}><b>${DIAS[i]}</b>${x.va ? `${x.e || 'Falta'}<span>${x.s ? `a ${x.s}` : ''}</span>${x.t !== E.c.t ? `<small>${SUCURSALES[x.t]}</small>` : ''}` : 'Descansa'}</button>`; };
   function ventHor(foco) {
     const { c } = E, xs = tocados(), va = E.sel ? xs.some((i) => E.d[i].va) : true, desde = desdeDe(c), t = E.nuevo ? `Horario de ${nombre(c)}` : `Cambiar el horario de ${nombre(c)}`, v = (k) => esc(comun(k) ?? '');
     const campo = (id, txt, ej) => `<label class="campo campo--h"><span class="campo__label">${txt}</span><input type="text" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="${comun(id) === null && xs.length ? 'Varía' : ej}" data-campo="${id}" aria-describedby="falta-${id}" value="${v(id)}">${aviso(id)}</label>`;
@@ -168,10 +174,11 @@
         <div data-total>${totalHor()}</div>
         ${E.nuevo ? '' : pide('vale', '¿Hasta cuándo?', [['siempre', 'De ahí en adelante'], ['solo', `Solo ${sem1() === SEM.esta ? 'esta' : 'esa'} semana`]], E.vale)}` : ASI.pideMotivo(E, '¿Por qué no marca?', MOTNO)}
       ${acciones('Guardar horario')}</div>`, foco);
-    if (MARCAS) faltaHor().forEach(([id, x]) => senalar(id, x));
+    esperar($('#dlg [data-guardar]'), faltaHor, E, marcaHor);
   }
   function guardaHor() {
-    MARCAS = true; const f = faltaHor(); if (f.some(([, x]) => x)) { ventHor(); sinFaltas(f); return; }
+    const f = faltaHor(), i = E.marca ? diaMalo() : -1; if (i >= 0 && E.sel && !E.sel.includes(i)) { E.sel = null; ventHor(); }      // el error está en otro día: se muestra toda la semana
+    if (f.some(([, x]) => x)) { sinFaltas(f); marcaHor(f); return; }
     const { c } = E; if (!E.marca) { NOMARCA[c.id] = ASI.porque(E); return listo(`Guardado: ${nombre(c)} no marca asistencia.`); }
     delete NOMARCA[c.id]; const desde = desdeDe(c);
     (HOR[c.id] = HOR[c.id] || []).push({ desde, solo: E.vale === 'solo', quien: YO.n, d: E.d.map((x) => x.va ? { e: lee(x.e), s: lee(x.s), ref: x.ref, t: x.t } : null) });
@@ -204,7 +211,7 @@
   const vino = (u, f) => { if (f > HOY1) return false; const x = (DISTINTO[u] || {})[f] || {}; if (f === HOY1) return !!HOY_MARCO[u]; return !!trabaja(u, f) && x.e !== '' && f >= de(u).entro; };
   const enDias = () => { const xs = []; for (let f = E.de; f && f <= E.a; f = mas(f, 1)) xs.push(f); return xs; };
   const vuelve = () => { let f = mas(E.a, 1), n = 0; while (!trabaja(E.u, f) && n < 14) { f = mas(f, 1); n += 1; } return f; };
-  function abrirPer(x, foco) { E = { tipo: 'per', u: '', que: '', de: '', a: '', pago: '', mot: '', otro: '', ...x }; E.m = (E.de || HOY1).slice(0, 7); MARCAS = false; vent(foco); }
+  function abrirPer(x, foco) { E = { tipo: 'per', u: '', que: '', de: '', a: '', pago: '', mot: '', otro: '', ...x }; E.m = (E.de || HOY1).slice(0, 7); vent(foco); }
   function faltaPer() {
     const ya = E.u && E.de && enDias().map((f) => permisoDe(E.u, f, E.id)).find(Boolean), v = E.u && enDias().find((f) => vino(E.u, f)), c = E.u && de(E.u);
     return [['quien', E.u ? '' : 'Elige a la persona.'], ['dias', !E.de ? 'Toca los días en el calendario.' : ya ? `${nombre(c)} ya tiene ${QUE[ya.que][0].toLowerCase()} ${rango(ya)}.` : v ? `${nombre(c)} vino el ${fechaDe(v)}. Ese día no puede ir.` : ''], ['que', E.que ? '' : 'Elige una.'],
@@ -223,13 +230,13 @@
       ${E.id ? `<p class="pv__q">${cara(de(E.u).n)}${de(E.u).n}</p>` : `<label class="campo"><span class="campo__label">¿Para quién?</span><span class="sel"><select data-campo="quien" aria-describedby="falta-quien"><option value="">Elige a la persona</option>${tiendas().map((k) => `<optgroup label="${SUCURSALES[k]}">${puedeDar().filter((c) => c.t === k).map((c) => `<option value="${c.id}"${c.id === E.u ? ' selected' : ''}>${c.n}</option>`).join('')}</optgroup>`).join('')}</select></span>${aviso('quien')}</label>`}${pide('que', '¿Qué es?', Object.entries(QUE).map(([k, [x, i]]) => [k, x, i]), E.que)}
       ${E.que === 'permiso' ? `${pide('pago', '¿Se le paga?', [['Sí', 'Sí'], ['No', 'No']], E.pago)}${ASI.pideMotivo(E, '¿Por qué?', MOTPER)}` : ''}
       ${av ? `<p class="nota" role="note">${av}</p>` : ''}${acciones(E.id ? 'Guardar cambios' : 'Guardar permiso')}</div></div>`, foco);
-    if (MARCAS) { faltaPer().forEach(([id, x]) => senalar(id, x)); }
-    ocultaBajo();
+    esperar($('#dlg [data-guardar]'), faltaPer, E, marcaCal); ocultaBajo();
   }
   // El aviso del calendario ocupa el lugar de la frase de los días
   const ocultaBajo = () => { const f = $('#falta-dias'), p = $('.pv__t:not(.falta)'); if (p && f && f.matches('.pv__t')) p.hidden = !f.hidden; };
+  const marcaCal = (xs) => { marcarFaltas(xs); ocultaBajo(); };
   function guardaPer() {
-    MARCAS = true; const f = faltaPer(), ok = sinFaltas(f), mal = f.find(([, x]) => x); ocultaBajo(); if (!ok) { const b = mal[0] === 'dias' && E.de && $(`[data-c="${E.de}"]`); if (b) b.focus(); return; }
+    const f = faltaPer(), ok = sinFaltas(f), mal = f.find(([, x]) => x); ocultaBajo(); if (!ok) { const b = mal[0] === 'dias' && E.de && $(`[data-c="${E.de}"]`); if (b) b.focus(); return; }
     const c = de(E.u), x = { u: E.u, que: E.que, de: E.de, a: E.a, pago: E.que !== 'permiso' || E.pago === 'Sí', mot: E.que === 'permiso' ? ASI.porque(E) : '', quien: YO.n, f: HOY1 };
     if (E.id) Object.assign(PERMISOS.find((p) => p.id === E.id), x); else PERMISOS.push({ id: Math.max(0, ...PERMISOS.map((p) => p.id)) + 1, ...x });
     if (E.a < LUN || E.de > mas(LUN, N - 1)) LUN = lunesDe(E.de); listo(`${QUE[E.que][0]} de ${nombre(c)} ${E.que === 'vacaciones' ? 'guardadas' : 'guardado'}, ${rango(E)}. Ya le avisamos.`);
@@ -240,9 +247,9 @@
       ${mio(c) ? '<p class="nota" role="note">Tus permisos los ve recursos humanos.</p>' : ''}<div class="dialog__acts"><button class="btn btn--pri" type="button" data-cerrar>Cerrar</button>${puede ? '<button class="btn btn--sec" type="button" data-cambiar>Cambiar</button><button class="btn btn--sec" type="button" data-anular>Anular</button>' : ''}</div></div></div>`);
   }
   function anular(foco) {
-    const p = PERMISOS.find((x) => x.id === E.id), c = de(p.u); if (E.tipo !== 'anula') { E = { tipo: 'anula', id: p.id, mot: '', otro: '' }; MARCAS = false; }
+    const p = PERMISOS.find((x) => x.id === E.id), c = de(p.u); if (E.tipo !== 'anula') { E = { tipo: 'anula', id: p.id, mot: '', otro: '' }; }
     abrirDlg(caja(`¿Anular ${{ vacaciones: 'las vacaciones', medico: 'el descanso médico', permiso: 'el permiso' }[p.que]} de ${nombre(c)}?`, `<p>${mayus(rango(p))}, ${nombre(c)} trabajará en su horario de siempre.</p>${ASI.pideMotivo(E, '¿Por qué?', MOTANULA)}${acciones('Anular permiso')}`), foco);
-    if (MARCAS) ASI.faltaMotivo(E).forEach(([id, x]) => senalar(id, x));
+    esperar($('#dlg [data-guardar]'), () => ASI.faltaMotivo(E), E);
   }
 
   // ---------- Un feriado ----------
@@ -250,7 +257,7 @@
     const t = 'Agregar feriado';
     abrirDlg(`<div class="dialog pv pv--fer" role="dialog" aria-modal="true" aria-label="${t}"><div class="pv__c">${calendario(E.m, E.f, E.f, (f) => f <= HOY1 || !!feriado(f))}<p class="pv__t">${E.f ? `<b>${mayus(fechaDe(E.f))}</b> de ${E.f.slice(0, 4)}` : 'Toca el día. Los que ya son feriado tienen un punto.'}</p><p class="pv__t falta" id="falta-dias" role="alert" hidden></p></div><div class="pv__d"><h2>${t}</h2>
       <label class="campo"><span class="campo__label">Nombre</span><input type="text" autocomplete="off" maxlength="60" data-campo="nom" aria-describedby="falta-nom" value="${esc(E.n || '')}">${aviso('nom')}</label><p class="nota" role="note">Vale para todas las tiendas. Quien trabaje ese día tendrá un pago mayor.</p>${acciones('Agregar feriado')}</div></div>`, foco);
-    if (MARCAS) faltaFer().forEach(([id, x]) => senalar(id, x)); ocultaBajo();
+    esperar($('#dlg [data-guardar]'), faltaFer, E, marcaCal); ocultaBajo();
   }
   const faltaFer = () => [['dias', E.f ? '' : 'Toca el día en el calendario.'], ['nom', (E.n || '').trim() ? '' : 'Escribe el nombre.']];
   function quitar(f) { E = { tipo: 'quita', f }; VUELVE = `[data-f="${f}"]`;
@@ -258,7 +265,6 @@
 
   function guardar() {
     if (E.tipo === 'hor') return guardaHor(); if (E.tipo === 'per') return guardaPer();
-    MARCAS = true;
     if (E.tipo === 'anula') { if (!sinFaltas(ASI.faltaMotivo(E))) return; const i = PERMISOS.findIndex((p) => p.id === E.id), [p] = PERMISOS.splice(i, 1); return listo(`${QUE[p.que][0]} de ${nombre(de(p.u))} ${p.que === 'vacaciones' ? 'anuladas' : 'anulado'}. Ya le avisamos.`); }
     if (E.tipo === 'fer') { const ok = sinFaltas(faltaFer()); ocultaBajo(); if (!ok) return; FERS[E.f.slice(0, 4)][E.f] = E.n.trim(); ANIO = Number(E.f.slice(0, 4)); VUELVE = `[data-f="${E.f}"]`; return listo(`Feriado del ${diaMes(E.f)} agregado.`); }
     if (E.tipo === 'quita') { const f = E.f; delete FERS[f.slice(0, 4)][f]; return listo(`El ${diaMes(f)} ya no es feriado.`); }
@@ -282,7 +288,7 @@
     if ('poner' in d) { LUN = lunesDe(de(d.poner).entro); pintar(); return abrirHor(d.poner); }
     if ('p' in d) return verPer(Number(d.p));
     if ('nuevo' in d) { VUELVE = '[data-nuevo]'; return abrirPer({}); }
-    if ('feriado' in d) { VUELVE = '[data-feriado]'; E = { tipo: 'fer', m: `${ANIO}-${ANIO === 2027 ? '02' : '01'}` }; MARCAS = false; return ventFer(); }
+    if ('feriado' in d) { VUELVE = '[data-feriado]'; E = { tipo: 'fer', m: `${ANIO}-${ANIO === 2027 ? '02' : '01'}` }; return ventFer(); }
     if ('f' in d) return quitar(d.f);
     if ('sem' in d) { LUN = mas(LUN, 7 * Number(d.sem)); pintar(`[data-sem="${d.sem}"]`); }
     else if ('cinco' in d) { LUN = mas(LUN, 28 * Number(d.cinco)); pintar(`[data-cinco="${d.cinco}"]`); }
@@ -293,13 +299,13 @@
   });
   document.addEventListener('input', (e) => {
     const x = e.target, k = x.dataset.campo; if (!E || !k) return;
-    if (E.tipo === 'hor' && (k === 'e' || k === 's')) { tocados().forEach((i) => { E.d[i][k] = x.value.trim(); }); DIAS.forEach((_, i) => { $(`[data-t="${i}"]`).outerHTML = tile(i); }); $('[data-total]').innerHTML = totalHor(); if (MARCAS) faltaHor().forEach(([id, t]) => senalar(id, t)); }
-    else if (k === 'otro') { E.otro = x.value; if (MARCAS) ASI.faltaMotivo(E).forEach(([id, t]) => senalar(id, t)); }
-    else if (k === 'nom') { E.n = x.value; if (MARCAS) senalar('nom', faltaFer()[1][1]); }
+    if (E.tipo === 'hor' && (k === 'e' || k === 's')) { tocados().forEach((i) => { E.d[i][k] = x.value.trim(); }); DIAS.forEach((_, i) => { $(`[data-t="${i}"]`).outerHTML = tile(i); }); $('[data-total]').innerHTML = totalHor(); }
+    else if (k === 'otro') E.otro = x.value;
+    else if (k === 'nom') E.n = x.value;
   });
   document.addEventListener('change', (e) => {
     const x = e.target; if (x.id === 'tie') { TIE = x.value; HECHO = ''; return pintar('#tie'); } if (!E) return;
-    if ('marca' in x.dataset) { E.marca = x.checked; MARCAS = false; return ventHor('[data-marca]'); }
+    if ('marca' in x.dataset) { E.marca = x.checked; return ventHor('[data-marca]'); }
     if (x.dataset.campo === 't') { if (x.value) tocados().forEach((i) => { E.d[i].t = x.value; }); return ventHor('[data-campo="t"]'); }
     if (x.dataset.campo === 'quien') { E.u = x.value; return vent('[data-campo="quien"]'); }
     if (x.type !== 'radio') return; const foco = `[name="${x.name}"]:checked`;

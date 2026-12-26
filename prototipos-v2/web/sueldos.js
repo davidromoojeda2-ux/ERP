@@ -185,7 +185,7 @@
   // ---------- Ventanas ----------
   const plata = (t) => { const x = String(t).trim().replace(/\s|,(?=\d{3})/g, '').replace(',', '.'); return /^\d{1,6}(\.\d{1,2})?$/.test(x) ? Math.round(Number(x) * 100) : 0; };
   const elegido = (n) => ($(`#dlg [name="${n}"]:checked`) || {}).value;
-  const vivas = (mal) => { let on = false; $('#dlg .dialog').addEventListener('input', () => { if (on) mal().forEach(([id, t]) => senalar(id, t)); }); return () => { on = true; return sinFaltas(mal()); }; };
+  const vivas = (mal) => { esperar($('#dlg [data-ok]'), mal); return () => sinFaltas(mal()); };
   const MOTIVOS = cfg.mano ? { Sumar: ['Horas extra', 'Movilidad', 'Bono', 'Otro'], Descontar: ['Adelanto', 'Faltas', 'Tardanzas', 'Otro'] } : { Sumar: ['Movilidad', 'Bono', 'Faltó pagarle', 'Otro'], Descontar: ['Se le pagó de más', 'Otro'] };
   const POR_QUE = { tarde: ['Avisó a tiempo', 'Fue por la tienda', 'Otro'], faltas: ['Avisó a tiempo', 'Problema familiar', 'Otro'] };
   const cual = (id) => `<label class="campo"><span class="campo__label">¿Cuál?</span><input type="text" id="${id}" data-campo="${id}" maxlength="60" autocomplete="off" aria-describedby="falta-${id}">${aviso(id)}</label>`;

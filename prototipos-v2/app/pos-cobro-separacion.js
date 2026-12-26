@@ -73,7 +73,7 @@
   const cfg = abrirVista(VISTAS, 'lista'), pantalla = $('.screen');
   const nombre = (n) => n.split(' ')[0], nbsp = (t) => t.replace(/ /g, '\u00a0'), S = (c) => nbsp(soles(c));
   // pagos = [medio, lo que cubre, lo que entregó]
-  const E = { paso: '', q: '', sel: -1, mal: false, tab: 'recoger', medio: 'efe', parte: false, teclas: '', pagos: [], extra: [], junto: true, marca: [], modo: true, aqui: false, pedido: false, dni: false, quien: '', dlg: '', pin: '', fallos: 0, fin: '', marcas: false, enviada: false, via: '', ...cfg };
+  const E = { paso: '', q: '', sel: -1, mal: false, tab: 'recoger', medio: 'efe', parte: false, teclas: '', pagos: [], extra: [], junto: true, marca: [], modo: true, aqui: false, pedido: false, dni: false, quien: '', dlg: '', pin: '', fallos: 0, fin: '', llena: {}, enviada: false, via: '', ...cfg };
   E.pagos = [...E.pagos]; E.extra = [...E.extra]; E.marca = [...E.marca];
   const X = () => SEPS[E.sel];
   if (!E.paso) E.paso = E.sel >= 0 ? 'equipo' : 'lista';
@@ -185,15 +185,15 @@
 
   function pintar(enfocar) {
     pantalla.innerHTML = `${cabecera()}<div class="cuerpo"${E.dlg ? ' inert' : ''}><main class="esc2">${E.paso === 'lista' ? `<div class="arriba"><h1>Separaciones</h1><div class="busca">${linea(ICONOS.buscar)}<label><span class="sr">DNI, nombre, celular o código</span><input type="text" id="q" value="${esc(E.q)}" placeholder="DNI, nombre, celular o código" autocomplete="off"></label></div>${boton(conIco('escanear', 'Escanear caja'), 'escanea', 'btn--ver')}${boton('Volver a vender', 'vender')}</div><div id="lis" class="pista" style="flex:1" aria-live="polite">${lista2()}</div>` : `<div class="mia">${hoja()}<div class="mueve">${DONDE[E.paso]()}</div></div>`}</main></div>${E.dlg ? DIALOGOS[E.dlg]() : ''}`;
-    if (E.marcas) faltan().forEach(([id, t]) => senalar(id, t));
+    esperar($$('.sigue, .dialog .btn--pri', pantalla).pop(), faltan, E.llena);
     const x = enfocar === true ? $(E.dlg ? '.dialog h2' : 'h1', pantalla) : enfocar && $(enfocar);
     if (x) { if (enfocar === true) x.tabIndex = -1; x.focus({ focusVisible: false }); }
   }
   // Lo que falta en lo que está abierto (RNF-29)
   const faltan = () => E.dlg === 'agregar' ? [['extra', E.marca.length ? '' : 'Elige un producto o escanéalo.']]
     : E.paso !== 'cobrar' || E.parte !== true ? [] : [['monto', !Number(E.teclas) ? 'Escribe cuánto paga.' : E.medio !== 'efe' && Number(E.teclas) * 100 > falta() ? `Solo falta pagar ${S(falta())}.` : '']];
-  const completo = () => { E.marcas = true; const xs = faltan(); xs.forEach(([id, t]) => senalar(id, t)); const mal = xs.find(([, t]) => t); if (mal) { const c = $(`[data-campo="${mal[0]}"]`); ($('button', c) || c).focus(); } return !mal; };
-  const irA = (paso, mas = {}) => { Object.assign(E, { paso, dlg: '', marcas: false, pin: '', fallos: 0, mal: false }, mas); pintar(true); };
+  const completo = () => { const xs = faltan(); dejarTodo(xs); marcarFaltas(xs); const mal = xs.find(([, t]) => t); if (mal) { const c = $(`[data-campo="${mal[0]}"]`); ($('button', c) || c).focus(); } return !mal; };
+  const irA = (paso, mas = {}) => { Object.assign(E, { paso, dlg: '', llena: {}, pin: '', fallos: 0, mal: false }, mas); pintar(true); };
   const abre = (dlg) => irA(E.paso, { dlg });
   const deCero = () => ({ pagos: [], medio: 'efe', parte: false, teclas: '', extra: [], junto: true, marca: [], modo: true, aqui: false, pedido: false, dni: false, fin: '', via: '', enviada: false });     // listas nuevas en cada cliente
   const ver = (i, paso = 'equipo') => { E.sel = i; irA(paso, { ...deCero(), quien: quienAtendio() }); };
@@ -229,7 +229,7 @@
     if (d.acc) ACC[d.acc]();
     else if (d.tecla) tecla(d.tecla);
     else if (d.tab) { E.tab = d.tab; pintar(`[data-tab="${d.tab}"]`); }
-    else if (d.medio) { Object.assign(E, { medio: d.medio, teclas: '', parte: false, marcas: false }); pintar(`[data-medio="${d.medio}"]`); }
+    else if (d.medio) { Object.assign(E, { medio: d.medio, teclas: '', parte: false, llena: {} }); pintar(`[data-medio="${d.medio}"]`); }
     else if (d.modo) { E.modo = d.modo === 'true'; pintar(`[data-modo="${d.modo}"]`); }
     else if (d.mas) { E.marca = E.marca.includes(d.mas) ? E.marca.filter((x) => x !== d.mas) : [...E.marca, d.mas]; pintar(`[data-mas="${d.mas}"]`); }
     else if (d.saca) { E.extra = E.extra.filter((x) => x !== d.saca); pintar('h1'); }

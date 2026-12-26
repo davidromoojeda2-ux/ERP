@@ -60,7 +60,7 @@
   const cfg = abrirVista(VISTAS, 'lista'), pantalla = $('.screen');
   const nombre = (n) => n.split(' ')[0], nbsp = (t) => t.replace(/ /g, '\u00a0'), S = (c) => nbsp(soles(c));
   // pagos = [medio, lo que cubre, lo que entregó]; doc = documento del comprobante, si hace falta
-  const E = { paso: '', q: '', sel: -1, tab: 'cobrar', medio: 'efe', parte: false, teclas: '', pagos: [], extra: [], marca: [], doc: null, fac: false, emp: { n: '', dir: '' }, quien: '', sinQuien: false, dlg: '', pin: '', fallos: 0, marcas: false, enviada: false, ...cfg };
+  const E = { paso: '', q: '', sel: -1, tab: 'cobrar', medio: 'efe', parte: false, teclas: '', pagos: [], extra: [], marca: [], doc: null, fac: false, emp: { n: '', dir: '' }, quien: '', sinQuien: false, dlg: '', pin: '', fallos: 0, llena: {}, enviada: false, ...cfg };
   E.pagos = E.pagos.map((x) => [...x]); E.extra = [...E.extra]; E.marca = [...E.marca];
   const X = () => ORDENES[E.sel];
   if (!E.paso) E.paso = E.sel >= 0 ? 'mirar' : 'lista';
@@ -148,7 +148,7 @@
 
   function pintar(enfocar) {
     pantalla.innerHTML = `${cabecera()}<div class="cuerpo"${E.dlg ? ' inert' : ''}><main class="esc2">${E.paso === 'lista' ? `<div class="arriba"><h1>Reparaciones</h1><div class="busca">${linea(ICONOS.buscar)}<label><span class="sr">Celular, nombre o número de orden</span><input type="text" id="q" value="${esc(E.q)}" placeholder="Celular, nombre o número de orden" autocomplete="off"></label></div>${boton(conIco('escanear', 'Escanear orden'), 'escanea', 'btn--ver')}${boton('Volver a vender', 'vender')}</div><div id="lis" class="pista" style="flex:1" aria-live="polite">${lista2()}</div>` : `<div class="mia">${hoja()}<div class="mueve">${DONDE[E.paso]()}</div></div>`}</main></div>${E.dlg ? agregarDlg() : ''}`;
-    if (E.marcas) faltan().forEach(([id, t]) => senalar(id, t));
+    esperar($$('.sigue, .dialog .btn--pri', pantalla).pop(), faltan, E.llena);
     const x = enfocar === true ? $(E.dlg ? '.dialog h2' : 'h1', pantalla) : enfocar && $(enfocar);
     if (x) { if (enfocar === true) x.tabIndex = -1; x.focus({ focusVisible: false }); }
   }
@@ -156,8 +156,8 @@
   const faltan = () => E.dlg ? [['extra', E.marca.length ? '' : 'Elige un producto o escanéalo.']]
     : E.paso === 'empresa' ? [['n', E.emp.n.trim() ? '' : 'Escribe la razón social.'], ['dir', E.emp.dir.trim() ? '' : 'Escribe la dirección.']]
       : E.paso !== 'cobrar' || E.parte !== true ? [] : [['monto', !Number(E.teclas) ? 'Escribe cuánto paga.' : E.medio !== 'efe' && Number(E.teclas) * 100 > falta() ? `Solo falta pagar ${S(falta())}.` : '']];
-  const completo = () => { E.marcas = true; const xs = faltan(); xs.forEach(([id, t]) => senalar(id, t)); const mal = xs.find(([, t]) => t); if (mal) { const c = $(`[data-campo="${mal[0]}"]`); ($('button', c) || c).focus(); } return !mal; };
-  const irA = (paso, cambia = {}) => { Object.assign(E, { paso, dlg: '', marcas: false, pin: '', fallos: 0, sinQuien: false }, cambia); pintar(true); };
+  const completo = () => { const xs = faltan(); dejarTodo(xs); marcarFaltas(xs); const mal = xs.find(([, t]) => t); if (mal) { const c = $(`[data-campo="${mal[0]}"]`); ($('button', c) || c).focus(); } return !mal; };
+  const irA = (paso, cambia = {}) => { Object.assign(E, { paso, dlg: '', llena: {}, pin: '', fallos: 0, sinQuien: false }, cambia); pintar(true); };
   const cobrar = (cambia = {}) => { Object.assign(E, { teclas: '', parte: false, fac: false }, cambia); irA(pideDoc() ? 'doc' : 'cobrar'); };
   const deCero = () => ({ pagos: [], medio: 'efe', parte: false, teclas: '', extra: [], marca: [], doc: null, fac: false, emp: { n: '', dir: '' }, quien: '', enviada: false });     // listas nuevas en cada cliente
   const ver = (i) => { Object.assign(E, deCero(), { sel: i }); if (X().no) irA('mirar'); else cobrar(); };
@@ -202,7 +202,7 @@
     if (d.acc) ACC[d.acc]();
     else if (d.tecla) tecla(d.tecla);
     else if (d.tab) { E.tab = d.tab; pintar(`[data-tab="${d.tab}"]`); }
-    else if (d.medio) { Object.assign(E, { medio: d.medio, teclas: '', parte: false, marcas: false }); pintar(`[data-medio="${d.medio}"]`); }
+    else if (d.medio) { Object.assign(E, { medio: d.medio, teclas: '', parte: false, llena: {} }); pintar(`[data-medio="${d.medio}"]`); }
     else if (d.mas) { E.marca = E.marca.includes(d.mas) ? E.marca.filter((x) => x !== d.mas) : [...E.marca, d.mas]; pintar(`[data-mas="${d.mas}"]`); }
     else if (d.saca) cobrar({ extra: E.extra.filter((x) => x !== d.saca) });
     else if (d.da) paga('efe', Number(d.da));
@@ -211,7 +211,7 @@
   pantalla.addEventListener('submit', (ev) => { ev.preventDefault(); ACC['guarda-empresa'](); });
   pantalla.addEventListener('input', (ev) => { const t = ev.target;
     if (t.id === 'q') { E.q = t.value; $('#lis').innerHTML = lista2(); }
-    else if (t.dataset.emp) { E.emp[t.dataset.emp] = t.value; if (E.marcas) faltan().forEach(([id, x]) => senalar(id, x)); } });
+    else if (t.dataset.emp) E.emp[t.dataset.emp] = t.value; });
   document.addEventListener('keydown', (ev) => {
     if (ev.key === 'Escape' && E.dlg) ACC['cerrar-dlg']();
     else if (ev.target.matches?.('input')) { if (ev.key === 'Enter' && E.paso === 'empresa') { ev.preventDefault(); ACC['guarda-empresa'](); } }

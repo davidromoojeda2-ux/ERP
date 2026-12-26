@@ -46,7 +46,7 @@
   $('#riel').innerHTML = riel(YO, PERFIL[YO.asig[0][0]].n, 'compras');
 
   // N = compra que se está llenando: { id, prov, t, llega, lin: [[código, cantidad, costo]] } con lo escrito tal cual
-  let T = cfg.t || 'compras', F = cfg.f || '', Q = cfg.q || '', SEL = cfg.sel || '', N = null, HECHO = '', MARCAS = false;
+  let T = cfg.t || 'compras', F = cfg.f || '', Q = cfg.q || '', SEL = cfg.sel || '', N = null, HECHO = '';
   const VACIA = () => ({ id: '', prov: '', t: '', llega: '', lin: [] });
   const totalDe = (c) => conIgv(costoDe(c.lin));
   const actual = () => (T === 'compras' ? COMPRAS : PROVEEDORES).find((x) => x.id === SEL);
@@ -113,23 +113,22 @@
       <aside class="side" aria-label="Total"><h2>Total con IGV</h2><p class="suma">${soles(bruto)}</p><dl class="datos">${dato('inventario', 'Sin IGV', soles(neto))}${dato('recibo', 'IGV', soles(bruto - neto))}${N.prov ? dato('fecha', 'Pago', pagoDe(PROV[N.prov])) + dato('garantias', 'Garantía', `${PROV[N.prov].gar} meses`) : ''}</dl>
         <div class="side__acts"><p class="nota" role="note">${bruto > 500000 ? 'La aprueba un gerente.' : 'La aprueba otra persona.'}</p><button class="btn btn--pri" type="button" data-enviar>Enviar para aprobar</button><button class="btn btn--sec" type="button" data-borrador>Guardar borrador</button></div></aside></div>`;
     if (enfocar) $('#n-prov').focus();
-    if (MARCAS) marcarNueva();
+    esperar($('[data-enviar]'), faltanNueva, N, marcarNueva);
   }
   // Cantidad y costo se marcan en su casilla; la frase va una sola vez, debajo de los productos
   function faltanNueva() {
-    const c = N.lin.findIndex((l) => !numero(l[1])), k = N.lin.findIndex((l) => !aCentimos(l[2]));
     return [['prov', N.prov ? '' : 'Elige el proveedor.'], ['tienda', N.t ? '' : 'Elige la tienda.'], ['llega', !N.llega ? 'Elige la fecha.' : N.llega < AHORA ? 'Elige hoy u otro día.' : ''],
-      ['lin', !N.lin.length ? 'Agrega al menos un producto.' : c >= 0 ? 'Escribe cuántas unidades quieres.' : k >= 0 ? 'Escribe el costo, por ejemplo 51.00.' : '']];
+      ['lin', N.lin.length ? '' : 'Agrega al menos un producto.'], ...N.lin.flatMap((l, i) => [[`c${i}`, numero(l[1]) ? '' : 'Escribe cuántas unidades quieres.'], [`k${i}`, aCentimos(l[2]) ? '' : 'Escribe el costo, por ejemplo 51.00.']])];
   }
-  function marcarNueva() {
-    faltanNueva().forEach(([id, t]) => senalar(id, t));
-    const sel = $('#n-mas'); if (N.lin.length) sel.removeAttribute('aria-invalid');
-    N.lin.forEach((l, i) => [['c', !numero(l[1])], ['k', !aCentimos(l[2])]].forEach(([p, mal]) => $(`#${p}-${i}`).toggleAttribute('aria-invalid', mal)));
-    $$('.pide [aria-invalid]').forEach((x) => x.setAttribute('aria-invalid', 'true'));
+  function marcarNueva(xs) {
+    const casilla = ([id]) => /^[ck]\d+$/.test(id), casillas = xs.filter(casilla), mal = casillas.filter(([, t]) => t).sort(([a], [b]) => a < b ? -1 : 1);
+    marcarFaltas(xs.filter((x) => !casilla(x)));
+    casillas.forEach(([id, t]) => { const x = $(`[data-campo="${id}"]`); if (t) x.setAttribute('aria-invalid', 'true'); else x.removeAttribute('aria-invalid'); });
+    if (casillas.length) { const a = $('#falta-lin'); a.textContent = mal.length ? mal[0][1] : ''; a.hidden = !mal.length; }
   }
   function guardarNueva(est) {
-    if (est === 'POR_APROBAR') { MARCAS = true; marcarNueva(); const mal = $('.det [aria-invalid="true"]'); if (mal) { (mal.matches('input, select') ? mal : $('input', mal)).focus(); return; } }
-    else if (!N.prov) { MARCAS = false; senalar('prov', 'Elige el proveedor.'); $('#n-prov').focus(); return; }
+    if (est === 'POR_APROBAR') { const xs = faltanNueva(); dejarTodo(xs); marcarNueva(xs); const mal = $('.det [aria-invalid="true"]'); if (mal) { (mal.matches('input, select') ? mal : $('input', mal)).focus(); return; } }
+    else if (!N.prov) { senalar('prov', 'Elige el proveedor.'); $('#n-prov').focus(); return; }
     const c = { id: N.id || nuevoId(), est, prov: N.prov, t: N.t || 'MIR', f: AHORA, llega: N.llega || AHORA, q: YO.n, lin: lineasDe() }, i = COMPRAS.findIndex((x) => x.id === c.id);
     if (i >= 0) COMPRAS[i] = c; else COMPRAS.unshift(c);
     HECHO = est === 'BORRADOR' ? `Borrador ${c.id} guardado.` : `Compra ${c.id} enviada para aprobar.`;
@@ -140,12 +139,11 @@
   const area = (id, texto) => `<label class="campo"><span class="campo__label">${texto}</span><textarea rows="2" maxlength="300" id="${id}" data-campo="${id}" aria-describedby="falta-${id}"></textarea>${aviso(id)}</label>`;
   const texto = (id, t, v = '', extra = '') => `<label class="campo"><span class="campo__label">${t}</span><input type="text" autocomplete="off" id="${id}" data-campo="${id}" aria-describedby="falta-${id}" value="${esc(v)}" ${extra}>${aviso(id)}</label>`;
   const val = (id) => $(`#${id}`).value.trim();
-  // Al corregir un campo se vuelve a revisar solo si ya se intentó guardar
+  // El botón espera apagado hasta que no falte nada
   function ventana(html, faltan, alGuardar, alCambiar = () => {}) {
-    let marcas = false;
-    mostrarDialogo(html, alGuardar, () => { marcas = true; return sinFaltas(faltan()); });
-    const d = $('.dialog'); d.addEventListener('input', () => { alCambiar(); if (marcas) faltan().forEach(([id, t]) => senalar(id, t)); });
-    alCambiar(); ($('input:not([type="date"]), textarea', d) || $('[data-ok]', d)).focus();
+    mostrarDialogo(html, alGuardar, () => sinFaltas(faltan()));
+    const d = $('.dialog'); d.addEventListener('input', alCambiar);
+    alCambiar(); esperar($('[data-ok]', d), faltan); ($('input:not([type="date"]), textarea', d) || $('[data-ok]', d)).focus();
   }
   const cerrarCon = (texto) => { HECHO = texto; const id = SEL; pintar(); const f = $(`[data-g="${id}"]`); if (f) f.focus(); };
   const VENTANAS = {
@@ -173,7 +171,7 @@
 
   // ---------- Eventos ----------
   const pintar = (enfocar) => N ? pintarNueva(enfocar) : pintarLista();
-  const abrirNueva = (base = {}) => { N = { ...VACIA(), ...base }; MARCAS = false; pintar(true); };
+  const abrirNueva = (base = {}) => { N = { ...VACIA(), ...base }; pintar(true); };
   document.addEventListener('click', (e) => {
     const f = e.target.closest('[data-g]'), b = e.target.closest('button');
     if (f) { SEL = f.dataset.g; HECHO = ''; pintar(); $(`[data-g="${SEL}"]`).focus(); return; }
@@ -210,7 +208,7 @@
     const vuelve = () => { const p = t.selectionStart, id = t.id; pintar(); const x = $(`#${id}`); x.focus(); if (p != null) x.setSelectionRange(p, p); };
     if (t.id === 'q') { Q = t.value; vuelve(); }
     else if (t.id === 'n-prov') { N.prov = t.value; pintar(); $('#n-prov').focus(); }
-    else if (t.id === 'n-llega') { N.llega = t.value; if (MARCAS) marcarNueva(); }
+    else if (t.id === 'n-llega') N.llega = t.value;
     else if (t.name === 'tienda') { N.t = TIENDAS.find((k) => SUCURSALES[k] === t.value); pintar(); $('[name="tienda"]:checked').focus(); }
     else if (t.id === 'n-mas') { N.lin.push([t.value, '1', enTexto(VAR[t.value].v.costo)]); pintar(); const x = $(`#c-${N.lin.length - 1}`); x.focus(); x.select(); }
     else if (t.dataset.i) { N.lin[t.dataset.i][t.dataset.j] = t.value; vuelve(); }
