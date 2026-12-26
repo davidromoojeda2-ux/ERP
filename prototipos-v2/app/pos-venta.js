@@ -57,6 +57,7 @@ const VISTAS = {
   'listo-sin-papel': { ...FIN_TAR, papel: true, titulo: 'Impresora sin papel' },
   'listo-sunat': { ...FIN_TAR, sunat: true, titulo: 'SUNAT no responde' },
   // Sin internet (CU-02, Sprint 12)
+  'mas': { mas: true, titulo: 'Más, ir a otra parte de la caja' },
   'sin-internet': { red: 'no', titulo: 'Sin internet' },
   'sin-internet-por-enviar': { red: 'no', cola: true, titulo: 'Sin internet, ventas por enviar' },
   'sin-internet-descuento': { red: 'no', lleva: DOS, foco: 0, sub: 'supervisor', pct: 12, titulo: 'Sin internet, aprobar un descuento' },
@@ -96,7 +97,7 @@ const serieDe = (i) => `${i.p.serie === 'serie' ? 'Serie' : 'IMEI'} ${nbsp(i.ser
 
 // ---------- Estado de la venta ----------
 let V;
-const RED = { no: cfg.red === 'no', vuelve: cfg.red === 'vuelve', cola: cfg.cola, agotada: cfg.agotada };   // la conexión es de la caja, no de la venta
+const RED = { no: cfg.red === 'no', vuelve: cfg.red === 'vuelve', cola: cfg.cola, agotada: cfg.agotada, mas: cfg.mas };   // la conexión es de la caja, no de la venta
 const nueva = () => ({ paso: 'productos', sub: '', foco: 0, items: [], cli: null, comp: 'Boleta', pagos: [], vend: [], parte: 50, teclas: '', quien: '', fallos: 0, aviso: '', jefe: 0, pct: 0 });
 const item = (id, k = 0, q = 1) => { const p = prod(id); return { p, v: p.v[k], q, pct: 0, serie: p.serie === 'no' ? '' : (IMEIS[id] || ['S/N 8F2204417'])[V.items.filter((x) => x.p.id === id).length] }; };
 const conPct = (i, pct) => pct ? Math.round(i.v.pub * i.q * (100 - pct) / 10000) * 100 : i.v.pub * i.q;   // con descuento, al sol más cercano: sin céntimos sueltos
@@ -138,8 +139,9 @@ const comisionDe = (i) => { const g = Math.round(Math.round(total() / 1.18) * 2 
 // ---------- Cabecera: la caja y su conexión. Sin internet se pone amarilla entera (RF-OFF-01) ----------
 function cabecera() {
   const q = (b, s) => `<p><b>${b}</b>${s}</p>`;
-  if (RED.no) return `<header class="cab cab--no" role="status">${q(RED.agotada ? 'Sin internet' : 'Sin internet, puedes seguir vendiendo', 'Caja 2, Lucía Vargas')}${boton(`${COLA.length} ventas por enviar`, 'cola')}</header>`;
-  return `<header class="cab">${q('Caja 2, Centro', 'Lucía Vargas')}<span class="red" role="status"><i></i>${RED.vuelve ? `Volvió internet, enviando ${COLA.length} ventas` : 'En línea'}</span></header>`;
+  const mas = V.items.length ? '' : boton(`${linea(ICONOS.opciones)}Más`, 'otras', 'btn--sec cab__m', 'aria-haspopup="dialog"');   // con una venta empezada no se ofrece salir
+  if (RED.no) return `<header class="cab cab--no" role="status">${q(RED.agotada ? 'Sin internet' : 'Sin internet, puedes seguir vendiendo', 'Caja 2, Lucía Vargas')}<span class="cab__d">${boton(`${COLA.length} ventas por enviar`, 'cola')}${mas}</span></header>`;
+  return `<header class="cab">${q('Caja 2, Centro', 'Lucía Vargas')}<span class="cab__d"><span class="red" role="status"><i></i>${RED.vuelve ? `Volvió internet, enviando ${COLA.length} ventas` : 'En línea'}</span>${mas}</span></header>`;
 }
 
 // ---------- Camino: la boleta a la izquierda. Arriba lo hecho, el paso actual en verde suave y debajo lo que falta ----------
@@ -175,6 +177,18 @@ function boleta() {
     <div class="bol__t"><span>Total<small>IGV <i data-igv>${cifra(t - Math.round(t / 1.18))}</i></small></span><b>${S(t)}</b></div></div><div class="hoja__a">${listo ? '' : boton('Borrar venta', 'borrar', 'btn--sut btn--quita')}${boton('Cerrar', 'cerrar', 'btn--pri')}</div></section></div>`;
 }
 const porEnviar = () => !RED.no ? '' : `<div class="hoja hoja--d" id="cola"${RED.cola ? '' : ' hidden'}><section role="dialog" aria-modal="true" aria-label="Ventas por enviar"><div class="bol"><div class="bol__h"><b>${COLA.length} ventas por enviar</b></div><div class="bol__c">Se envían solas cuando vuelva internet.</div><div class="bol__l">${COLA.map(([h, q, m]) => `<div class="fila-b"><time>${h}</time><span><b>${q}</b></span><em>${cifra(m)}</em></div>`).join('')}</div><p class="bol__n">Puedes hacer 412 ventas más sin internet.</p></div><div class="hoja__a">${boton('Cerrar', 'cerrar', 'btn--pri')}</div></section></div>`;
+
+// ---------- Más: lo que se hace en esta caja y no es una venta nueva. Desde cada una se vuelve con «Volver a vender» ----------
+const OTRAS = [
+  ['pos-cobro-separacion.html', 'Separaciones', 'Entregar lo que separó un cliente', ICONOS.fecha, 'violeta'],
+  ['pos-cobro-reparacion.html', 'Reparaciones', 'Cobrar y entregar un equipo reparado', ICONOS.servicio, 'petroleo'],
+  ['pos-devolucion.html', 'Devoluciones', 'Cambiar un producto o devolver el dinero', '<path d="M17 8L7 18L17 28"/><path d="M8 18H30A11 11 0 0 1 30 40H16"/>', 'cobre'],
+  ['pos-por-revisar.html', 'Ventas por revisar', 'Las que se hicieron sin internet y no cuadran', ICONOS.recibo, 'grafito'],
+  ['pos-caja.html', 'Mi caja', 'Sacar o poner dinero, y cerrar la caja', ICONOS.cajas, 'verde', 'mi-caja'],
+];
+const otras = () => V.items.length ? '' : `<div class="hoja hoja--d" id="otras"${RED.mas ? '' : ' hidden'}><section role="dialog" aria-modal="true" aria-labelledby="t-otras"><nav class="otras" aria-labelledby="t-otras"><h2 id="t-otras">¿A dónde vas?</h2>${OTRAS.map(([href, n, que, d, c, vista]) => {
+  const v = RED.no ? 'sin-internet' : vista;
+  return `<a href="${href}${v ? `?vista=${v}` : ''}"><i style="--c:var(--${c === 'grafito' ? c : `placa-${c}`})">${linea(d)}</i><span><b>${n}</b><small>${que}</small></span></a>`; }).join('')}</nav><div class="hoja__a">${boton('Seguir vendiendo', 'cerrar', 'btn--pri')}</div></section></div>`;
 
 // ---------- Botones de abajo: a la izquierda lo opcional, a la derecha lo que sigue. Si no hay nada que confirmar, no hay botón verde ----------
 const textoPct = () => V.pct > MIO ? 'Pedir aprobación' : V.pct ? `Dar ${V.pct} %` : 'Dar descuento';
@@ -315,7 +329,7 @@ function pintar() {
   const p = PANTALLAS[V.sub] || PANTALLAS[V.paso], donde = `${V.paso},${V.sub},${V.quien}`, otra = antes && antes !== donde;
   const foco = pantalla.contains(document.activeElement) ? document.activeElement.dataset : {};
   Object.assign(pantalla.dataset, { paso: V.paso, sub: V.sub });
-  pantalla.innerHTML = `${cabecera()}<div class="cuerpo${otra && antes.split(',')[0] !== V.paso ? ' imprime' : ''}">${camino()}<main class="esc2">${p()}</main></div>${boleta()}${porEnviar()}<div class="scrim" id="dlg" hidden></div>`;
+  pantalla.innerHTML = `${cabecera()}<div class="cuerpo${otra && antes.split(',')[0] !== V.paso ? ' imprime' : ''}">${camino()}<main class="esc2">${p()}</main></div>${boleta()}${porEnviar()}${otras()}<div class="scrim" id="dlg" hidden></div>`;
   const h = $('.esc2 h1'); if (h) h.tabIndex = -1;
   if (otra && h) h.focus({ preventScroll: true });          // pantalla nueva: el lector de pantalla empieza por la pregunta
   else if (foco.tecla || foco.acc) { const el = $(foco.tecla ? `[data-tecla="${foco.tecla}"]` : `.acts [data-acc="${foco.acc}"]`); if (el) el.focus({ preventScroll: true }); }
@@ -363,7 +377,7 @@ function moverRegla(n) {                                    // sin volver a pint
 const pideDescuento = () => { $('#aprueba').textContent = 'Elige cuánto descuento dar.'; $('#aprueba').classList.add('quien--mal'); $('#regla').setAttribute('aria-invalid', 'true'); $('#regla').focus(); };
 // Con el teclado de la caja no hay campo donde escribir: el monto sale en rojo con su frase
 const enRojo = (t) => { V.rojo = t; pintar(); };
-const cerrarHojas = () => { V.ver = false; RED.cola = false; $$('.hoja').forEach((x) => { x.hidden = true; }); };
+const cerrarHojas = () => { const b = { hoja: '.tot', cola: '[data-acc="cola"]', otras: '[data-acc="otras"]' }[($('.hoja:not([hidden])') || {}).id], de = b && $(b); V.ver = false; RED.cola = false; RED.mas = false; $$('.hoja').forEach((x) => { x.hidden = true; }); if (de) de.focus(); };
 const abrirHoja = (id) => { $(id).hidden = false; $(`${id} [data-acc="cerrar"]`).focus(); };
 const ACCIONES_V = {
   cobrar, borrar: () => yaEntro().length ? DIALOGOS.cobrado() : DIALOGOS.borrar(), nueva: () => { V = nueva(); pintar(); },
@@ -374,7 +388,7 @@ const ACCIONES_V = {
   quitar: () => { V.items.splice(V.foco, 1); cambioVenta(); ir('productos', '', { foco: Math.max(0, V.items.length - 1) }); },
   deshacer: () => { V.items.pop(); cambioVenta(); ir('productos', '', { foco: Math.max(0, V.items.length - 1) }); },
   descuento: () => ir('productos', 'descuento', { pct: V.sub === 'supervisor' ? V.pct : V.items[V.foco].pct, fallos: 0 }), 'sin-pct': () => darPct(0), 'dar-pct': () => V.pct ? darPct(V.pct) : pideDescuento(), bajar: () => darPct(JEFES[0][1]), 'fotocheck-jefe': jefeAprueba,
-  ver: () => { V.ver = true; abrirHoja('#hoja'); }, cola: () => { RED.cola = true; abrirHoja('#cola'); }, cerrar: cerrarHojas,
+  ver: () => { V.ver = true; abrirHoja('#hoja'); }, cola: () => { RED.cola = true; abrirHoja('#cola'); }, otras: () => { RED.mas = true; abrirHoja('#otras'); }, cerrar: cerrarHojas,
   'a-busca': () => ir('productos', 'busca', { q: '' }), camara: () => ir('cliente', 'camara'), 'otro-monto': () => ir('pago', 'otrom'), 'a-efectivo': () => ir('pago', 'efe'),
   hablar: () => { agregar('cable', 0, 2); V.voz = 'agrega dos cables'; pintar(); },
   'lee-dni': () => { V.cli = CLIENTES.maria; cobrar(); }, 'sin-dni': () => ir('cliente', 'ce'), 'sin-nombre': () => { V.cli = null; ir(falta() ? 'pago' : 'vendedor'); },

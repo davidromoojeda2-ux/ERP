@@ -369,7 +369,7 @@ VISTAS_VENTA = (
     "factura-nueva", "pago", "pago-efectivo", "pago-efectivo-otro", "pago-tarjeta", "pago-no-paso", "pago-yape", "pago-transferencia",
     "pago-dos-medios", "pago-ya-cobrado", "vendedor", "vendedor-pin", "vendedor-pin-mal", "vendedor-bloqueado", "vendedor-desbloquear",
     "vendedor-listo", "vendedor-dos", "vendedor-cambio-venta", "vendedor-lead", "listo", "listo-tarjeta", "listo-enviar", "listo-boleta",
-    "listo-sin-papel", "listo-sunat", "sin-internet", "sin-internet-por-enviar", "sin-internet-descuento", "sin-internet-pago", "sin-internet-yape",
+    "listo-sin-papel", "listo-sunat", "mas", "sin-internet", "sin-internet-por-enviar", "sin-internet-descuento", "sin-internet-pago", "sin-internet-yape",
     "sin-internet-pin", "sin-internet-listo", "sin-internet-sin-boletas", "volvio-internet")
 PANTALLAS.update({f"pos-venta.html?vista={v}": (1280, 800) for v in VISTAS_VENTA})
 
@@ -3436,6 +3436,70 @@ def verificar_comision(page, fallas):
         fallas.append(f"aviso de comisión ({aviso}) no coincide con su última venta ({fila})")
 
 
+def verificar_enlaces(page, fallas):
+    """De la venta se llega a lo demás de la caja y se vuelve; Campañas y Leads abren las cuatro pantallas de marketing."""
+    archivo, q = urlsplit(page.url).path.rsplit("/", 1)[-1], parse_qs(urlsplit(page.url).query)
+    vista = q.get("vista", [""])[0]
+    aqui = page.url
+    if archivo == "pos-venta.html":
+        lleva = page.locator("[data-total]").count()
+        if page.locator("[data-acc='otras']").count() != (0 if lleva else 1):
+            fallas.append("«Más» solo se ofrece sin una venta empezada")
+        if vista in ("inicio", "sin-internet"):
+            page.click("[data-acc='otras']")
+            rutas = page.locator("#otras a").evaluate_all("(xs) => xs.map((x) => x.href)")
+            if [urlsplit(r).path.rsplit("/", 1)[-1] for r in rutas] != ["pos-cobro-separacion.html", "pos-cobro-reparacion.html", "pos-devolucion.html", "pos-por-revisar.html", "pos-caja.html"]:
+                fallas.append(f"«Más» lleva a {rutas}")
+            page.keyboard.press("Escape")
+            if page.locator("#otras").is_visible() or page.evaluate("document.activeElement.dataset.acc") != "otras":
+                fallas.append("Escape no cierra «Más» o el cursor no vuelve a su botón")
+            for r in rutas:
+                page.goto(r)
+                pedida, real = parse_qs(urlsplit(r).query).get("vista", [""])[0], page.locator(".screen").get_attribute("data-vista")
+                if pedida and pedida != real:
+                    fallas.append(f"{r} abre la vista {real}")
+                if vista == "inicio":
+                    page.locator("[data-acc='vender']").first.click()
+                    page.wait_for_url("**/pos-venta.html*")
+    elif archivo in ("web-campanas.html", "web-leads.html") and vista in ("lista", "lista-supervisor", "lista-supervisora", "lista-vendedor"):
+        menu = page.locator(".riel [data-nombre]").evaluate_all("(xs) => xs.filter((x) => ['Campañas', 'Leads', 'Contactos', 'Resultados'].includes(x.dataset.nombre)).map((x) => [x.dataset.nombre, x.href])")
+        esperado = ["Leads"] if vista == "lista-vendedor" else ["Campañas", "Leads", "Contactos", "Resultados"]
+        if [n for n, _ in menu] != esperado:
+            fallas.append(f"el menú de marketing muestra {[n for n, _ in menu]}")
+        for n, ruta in menu:
+            page.goto(ruta)
+            if page.locator(".riel .on").get_attribute("data-nombre") != n:
+                fallas.append(f"«{n}» no abre su pantalla: {ruta}")
+        page.goto(aqui)
+        if archivo == "web-campanas.html":
+            # Los envíos son los mismos que se ven en Contactos y en Resultados
+            aca = page.evaluate("({ m: ENVIOS.mensajes, a: ENVIOS.anuncios })")
+            otra = page.context.browser.new_page()
+            otra.goto(aqui.split("web-campanas.html")[0] + "web-panel-marketing.html")
+            alla = otra.evaluate("""(() => { const f = (u) => isoDe(dia(HOY_MKT) - u.d), t = (k) => USOS.filter((u) => u.tipo === k).map(f).sort(); return { m: t('wsp'), a: t('red')[0] }; })()""")
+            otra.close()
+            if aca != alla:
+                fallas.append(f"los envíos no son los de Contactos: {aca} y {alla}")
+            if page.locator("[data-envios]").count() != 1 or page.locator(".env").count() != len(aca["m"]):
+                fallas.append("los envíos a grupos no van en una sola fila, con una raya por mensaje")
+            page.locator("#f-estado label").nth(1).click()
+            if page.locator("[data-envios]").count():
+                fallas.append("los envíos a grupos no tienen estado y salen en «Activas»")
+            page.goto(aqui)
+            page.fill("#f-q", "envios")
+            if page.locator("[data-envios]").count() != 1 or page.locator(".crono__f").count() != 1:
+                fallas.append("buscar «envios» no encuentra los envíos a grupos")
+            if page.locator("#filas").evaluate("(x) => x.scrollHeight > x.clientHeight + 1"):
+                fallas.append("la lista de campañas no cabe")
+            page.goto(aqui)
+            page.click("[data-envios] a")
+            if page.locator(".screen").get_attribute("data-vista") != "envios":
+                fallas.append("los envíos a grupos no abren Resultados")
+    else:
+        return
+    page.goto(aqui)
+
+
 def verificar_campanas(page, fallas):
     """Campañas (MKT-01): código en el enlace de WhatsApp, utm_campaign en minúsculas y acciones según estado y permiso."""
     pantalla = page.locator(".screen")
@@ -5114,6 +5178,7 @@ def main() -> int:
             verificar_leads(page, fallas)
             verificar_app_leads(page, fallas)
             verificar_venta(page, fallas)
+            verificar_enlaces(page, fallas)
 
             page.locator(".screen").screenshot(path=str(CAPTURAS / nombre_captura(archivo)))
             verificar_campos_en_rojo(page, fallas)
