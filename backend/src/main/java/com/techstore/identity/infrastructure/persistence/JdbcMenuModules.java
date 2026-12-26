@@ -22,9 +22,9 @@ class JdbcMenuModules implements MenuModules {
             return List.of();
         }
         return db.sql("""
-                        select module_code as code, module_name as name, menu_group
-                        from identity.v_permission
-                        where action = 'VIEW' and code in (:permissions)
+                        select distinct module_code as code, module_name as name, menu_group, menu_order
+                        from identity.v_menu_opening
+                        where permission_code in (:permissions)
                         order by menu_order, module_name
                         """)
                 .param("permissions", permissions)
