@@ -52,14 +52,14 @@
 
   // ---------- Debemos y nos deben: por plazo, lo que vence primero arriba. Anotar el total es un toque, y se puede deshacer ----------
   const fila = (c) => `<div class="table__row fila${c.id === SEL ? ' table__row--sel' : ''}" data-c="${c.id}" role="button" tabindex="0" aria-pressed="${c.id === SEL}">${sello(c)}<div><div class="cell-main">${esc(c.quien)}</div><div class="cell-sub">${c.lado === 'pagar' ? `${SALE[c.tipo][0]}, ` : ''}${enLa(c.t)}</div></div>
-      ${enDias(c) <= 0 ? `<span><span class="pildora pildora--ya">${vence(c)}</span></span>` : `<span class="cell">${vence(c)}</span>`}<b class="num fi-monto">${S(faltaDe(c))}</b></div>`;
+      ${enDias(c) <= 0 ? `<span><span class="pildora pildora--${enDias(c) < 0 ? 'mal' : 'ya'}">${vence(c)}</span></span>` : `<span class="cell">${vence(c)}</span>`}<b class="num fi-monto">${S(faltaDe(c))}</b></div>`;
   function ficha(c) {
     const d = DICE[c.lado], v = c.venta, q = v && VENDE[v.con[0][0]], ya = pagadoDe(c);
     return `<div class="fi-quien">${sello(c, 'fi-ico--g')}<div><h2>${esc(c.quien)}</h2><small>${c.lado === 'pagar' ? SALE[c.tipo][0] : 'Compró al crédito'}</small></div></div>
       <div class="fi-total"><span>${d.falta}</span><b>${S(faltaDe(c))}</b>${ya ? `<div class="fi-va" role="img" aria-label="${d.ya} ${Math.round(ya / c.total * 100)} %"><i style="width:${ya / c.total * 100}%"></i></div><small>${d.ya} ${S(ya)} de ${S(c.total)}</small>` : ''}</div>
       <dl class="datos">${dato('fecha', enDias(c) < 0 ? 'Venció' : 'Vence', corta(c.vence))}${dato('tienda', 'Tienda', enLa(c.t))}${c.doc ? dato('recibo', c.tipo === 'compra' || v ? 'Factura' : 'Recibo', c.doc) : ''}${q ? dato('persona', 'La vendió', q.n) : ''}</dl>
       ${q ? `<p class="nota">Cuando termine de pagar, ${nombre1(q)} gana ${S(ganaVenta(v, q.id))}.</p>` : ''}
-      ${PUEDE('crear') ? `<div class="side__acts fi-pagar">${grupo('f-como', d.como, MEDIOS, COMO)}<button class="btn btn--pri" type="button" data-directo>${d.boton} hoy, ${S(faltaDe(c))}</button><button class="btn btn--sec" type="button" data-pago>Otro monto o fecha</button></div>` : ''}`;
+      ${PUEDE('crear') ? `<div class="side__acts fi-pagar">${grupo('f-como', d.como, MEDIOS, COMO)}<button class="btn btn--paga" type="button" data-directo>${d.boton} hoy, ${S(faltaDe(c))}</button><button class="btn btn--sec" type="button" data-pago>Otro monto o fecha</button></div>` : ''}`;
   }
   function pintarCuentas() {
     const xs = CUENTAS.filter((c) => c.lado === TAB && faltaDe(c) > 0 && (!TIE || c.t === TIE)).sort((a, b) => a.vence.localeCompare(b.vence)), suma = (ys) => ys.reduce((s, c) => s + faltaDe(c), 0);
@@ -68,7 +68,7 @@
     const { filas, pie } = pagina(xs, PAG, tam);
     $('#main').innerHTML = `${cabeza(elige('tie', 'Tienda', TIENDAS, TIE))}${cfg.error ? `<section class="panel">${vacio('sinRed', 'No pudimos cargar las cuentas', 'Revisa la conexión y vuelve a intentar.', '<button class="btn btn--pri" type="button" data-reintentar>Volver a intentar</button>')}</section>`
       : !xs.length ? `${hecho()}<section class="panel">${vacio('listo', TAB === 'pagar' ? 'No debemos nada' : 'Nadie nos debe', TAB === 'pagar' ? 'Las facturas de compras aparecen aquí solas.' : 'Las ventas al crédito aparecen aquí solas.', '<button class="btn btn--pri" type="button" data-tab="flujo">Ver lo que entró y salió</button>')}</section>`
-        : `<div class="body"><div class="izq"><section class="table fi-lista" aria-label="${TABS[TAB]}">${hecho() || `<p class="fi-suma">${DICE[TAB].total}<b>${S(suma(xs))}</b></p>`}
+        : `<div class="body"><div class="izq"><section class="table fi-lista" aria-label="${TABS[TAB]}">${hecho() || `<p class="fi-suma resalta">${DICE[TAB].total}<b>${S(suma(xs))}</b></p>`}
           ${filas.map((c, i) => `${i && plazo(filas[i - 1]) === plazo(c) ? '' : `<h2 class="fi-plazo${plazo(c) ? '' : ' fi-plazo--ya'}">${PLAZOS[plazo(c)][0]}<b>${S(suma(xs.filter(PLAZOS[plazo(c)][1])))}</b></h2>`}${fila(c)}`).join('')}${pie ? `<div class="foot"><span>${PAG * tam + 1} a ${Math.min(xs.length, (PAG + 1) * tam)} de ${xs.length}</span>${pie}</div>` : ''}</section></div>
           <aside class="side fi-ficha" aria-label="Cuenta">${ficha(CUENTAS[SEL])}</aside></div>`}`;
   }

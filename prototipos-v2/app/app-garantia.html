@@ -11,23 +11,23 @@
 <!--
   CU-05 y entrada a CU-06. Formas suaves (base.css, docs/04), aprobadas el 2026-12-08. Pantalla modelo de la plantilla «Ficha».
   El anillo es la regla de garantía en redondo: una parte por mes de la política y pintado lo que queda. Se vacía como una batería.
-  Semáforo (RF-WAR-03, RN-05): vigente en verde, por vencer en amarillo, vencida en rojo, en reclamo en azul; siempre con su palabra.
+  Semáforo (RF-WAR-03, RN-05): vigente en gris, por vencer en ámbar, vencida en rojo, en reclamo en azul; siempre con su palabra.
   «Registrar reclamo» y «Hacer presupuesto» salen solo con permiso warranty:claim. La pantalla no envía avisos de vencimiento (ADR-010).
   Vistas con ?vista=. Hoy = 10/06/2027.
 -->
 <style>
-  .busca { flex: none; display: flex; gap: 10px; padding: 10px 18px 0; }
+  .busca { flex: none; display: flex; gap: 10px; padding: 10px 18px 14px; }
   .busca .search { flex: 1; min-width: 0; padding: 0 18px; background: var(--antiestatica); }
   .busca .search input { font-size: 19px; }
   .busca .bola { width: 56px; height: 56px; }
-  .ficha { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; padding: 18px 22px 12px; }
+  .ficha { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; padding: 12px 22px 12px; }
   .ficha h1 { font: 600 26px/1.15 var(--sans); text-align: center; }
-  .ficha .anillo { width: 184px; height: 184px; margin: 14px 0 0; }
+  .ficha .anillo { width: 172px; height: 172px; margin: 12px 0 0; }
   .ficha .anillo .retrato svg { width: 84px; height: 98px; }
   .dias { margin-top: 10px; font: 600 50px/1 var(--sans); }
   .fin { display: flex; align-items: center; gap: 12px; margin-top: 10px; font-size: 19px; }
   .fin .pildora { background: var(--s); color: var(--t); }
-  .datos { width: 100%; margin: 10px 0 auto; }
+  .datos { width: 100%; margin: 8px 0 auto; padding-bottom: 10px; }
   .screen--phone .btn { width: 100%; flex: none; font-size: 20px; padding: 17px 20px; }
   .screen--phone .btn--sut { padding: 9px; }
   .nada { justify-content: center; gap: 12px; text-align: center; }
@@ -49,8 +49,8 @@ const PERMISOS = ['warranty:read', 'warranty:claim'];
 // [palabra, color del anillo, fondo y letra de la etiqueta]
 const ESTADOS = {
   VIGENTE: ['Vigente', '--grafito', '--grafito-suave', '--grafito'],
-  POR_VENCER: ['Por vencer', '--etiqueta', '--etiqueta', '--grafito-profundo'],
-  VENCIDA: ['Vencida', '--falla', '--falla', '--papel'],
+  POR_VENCER: ['Por vencer', '--ambar', '--ambar', '--tinta'],
+  VENCIDA: ['Vencida', '--rojo', '--rojo', '--papel'],
   EN_RECLAMO: ['En reclamo', '--cobalto', '--cobalto-suave', '--cobalto'],
 };
 const UNIDADES = {

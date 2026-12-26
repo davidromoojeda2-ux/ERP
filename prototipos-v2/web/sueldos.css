@@ -2,11 +2,16 @@
 .head__acts .sel { width: 184px; }
 .head__acts #mes { min-width: 0; }
 .head__acts .sel:has(#mes) { width: 124px; }
+.head__acts:has([data-devolver]) .sel { width: 172px; }
+.head__acts:has([data-devolver]) .sel select { padding-inline: 16px 30px; }
+.head__acts:has([data-devolver]) .sel:has(#mes) { width: 112px; }
+.head__acts:has([data-devolver]) .btn { padding-inline: 18px; }
 
 /* Arriba: cuánto se paga y quién ya lo vio */
 .su-lista { display: flex; flex-direction: column; padding: 8px 10px; }
 .su-lista > * { flex: none; }
-.su-cab { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 12px 18px 14px; }
+.su-cab { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 4px 18px 8px; }
+.su-suma { margin-left: -10px; padding: 6px 18px 8px; }
 .su-suma > span { font-size: 17px; color: var(--tinta-suave); }
 .su-suma > b { display: block; font-size: 38px; font-weight: 600; line-height: 1.1; white-space: nowrap; }
 .su-suma dl { display: flex; gap: 22px; margin-top: 8px; font-size: 16px; line-height: 1.25; white-space: nowrap; }
@@ -19,14 +24,14 @@
 .su-pasos { display: flex; list-style: none; }
 .su-paso { position: relative; width: 106px; display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 16px; color: var(--tinta-suave); text-align: center; white-space: nowrap; }
 .su-paso + .su-paso::before { content: ''; position: absolute; right: calc(50% + 34px); top: 28px; width: 38px; height: 3px; border-radius: 2px; background: var(--borde); }
-.su-paso--ya + .su-paso::before { background: var(--placa-verde); }
+.su-paso--ya + .su-paso::before { background: var(--verde); }
 .su-paso > span { position: relative; display: block; width: 56px; height: 56px; border-radius: 50%; }
 .su-paso .cara { width: 56px; height: 56px; }
 .su-paso:not(.su-paso--ya, .su-paso--va) > span { filter: grayscale(1); opacity: .6; }
 .su-paso--va { color: var(--tinta); font-weight: 600; }
 .su-paso--va > span { box-shadow: 0 0 0 3px var(--papel), 0 0 0 6px var(--cobalto); }
 .su-paso--ya { color: var(--tinta); }
-.su-paso i { position: absolute; right: -6px; bottom: -4px; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 3px solid var(--papel); background: var(--placa-verde); color: var(--papel); box-sizing: border-box; }
+.su-paso i { position: absolute; right: -6px; bottom: -4px; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 3px solid var(--papel); background: var(--verde); color: var(--papel); box-sizing: border-box; }
 .su-paso i svg { width: 15px; height: 15px; stroke-width: 6; }
 .su-candado { width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--grafito-suave); color: var(--grafito); }
 .su-candado svg { width: 30px; height: 30px; }
@@ -35,7 +40,7 @@
 .su-aviso > svg { width: 28px; height: 28px; flex: none; }
 .su-aviso .cara { width: 40px; height: 40px; }
 .su-aviso b { margin-right: 8px; font-weight: 600; }
-.su-aviso--ya { background: var(--etiqueta-suave); }
+.su-aviso--ya { background: var(--papel); box-shadow: inset 0 0 0 2px var(--ambar); }
 .su-aviso--pide { background: var(--cobalto-suave); }
 .su-lista .hecho { min-height: 56px; margin: 0 4px 2px; padding: 4px 8px 4px 18px; border-radius: 20px; background: var(--placa-verde-suave); color: var(--placa-verde); font-size: 17px; }
 .su-lista .hecho .btn { margin-left: auto; min-height: 44px; background: var(--papel); }

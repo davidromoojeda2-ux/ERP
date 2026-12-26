@@ -1,7 +1,7 @@
 /* Solo de pos-cobro-separacion.html. Va después de pos-venta.css, pos-caja.css y pos-devolucion.css, de donde salen la cabecera, el teclado y la hoja de la izquierda. */
 
 /* Un color por acción: verde cobra o entrega, cobre devuelve dinero, azul busca o agrega, rojo cancela. Gris vuelve o termina */
-.screen .btn--cobra { background: var(--placa-verde); color: var(--papel); }
+.screen .btn--cobra { background: var(--verde); color: var(--papel); }
 .screen .btn--devuelve { background: var(--placa-cobre); color: var(--papel); }
 .screen .btn--ver { background: var(--cobalto); color: var(--papel); }
 .screen .btn--wsp { background: var(--canal-wsp); color: var(--papel); }
@@ -31,7 +31,7 @@
 .seps .btn--sec { background: var(--grafito-suave); }
 .num { text-align: right; }
 .plazo { display: inline-block; padding: 7px 14px; border-radius: var(--r-pildora); background: var(--antiestatica); font-size: 18px; font-weight: 500; white-space: nowrap; }
-.plazo--hoy { background: var(--etiqueta); color: var(--grafito-profundo); font-weight: 600; }
+.plazo--hoy { background: var(--ambar); color: var(--tinta); font-weight: 600; }
 
 /* La hoja del cliente: lo que lleva, lo que ya dejó y lo que falta */
 .hoy .deq { padding-bottom: 12px; }
@@ -46,7 +46,7 @@
 .sumas dt small { font-size: 17px; }
 .sumas dd { margin: 0; font-weight: 600; white-space: nowrap; }
 .vence { margin: 0 0 12px; padding: 12px 16px; border-radius: 18px; background: var(--antiestatica); font-size: 18px; font-weight: 500; line-height: 1.3; }
-.vence--hoy { background: var(--etiqueta); color: var(--grafito-profundo); font-weight: 600; }
+.vence--hoy { background: var(--papel); box-shadow: inset 0 0 0 2px var(--ambar); font-weight: 600; }
 .pago1 b { font-size: 38px; }
 
 /* Dibujos pequeños y filas de datos */

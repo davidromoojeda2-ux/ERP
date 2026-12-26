@@ -82,7 +82,7 @@
 .au-cambio span { font-size: 16px; color: var(--tinta-suave); }
 .au-cambio .au-ahora { padding-block: 12px 14px; background: var(--grafito); color: var(--papel); }
 .au-cambio .au-ahora span { color: var(--rail-texto); }
-.au-cambio .au-mal { padding-block: 9px 10px; background: var(--falla); color: var(--papel); }
+.au-cambio .au-mal { padding-block: 9px 10px; background: var(--rojo); color: var(--papel); }
 .au-cambio .au-mal span { color: var(--papel); }
 .au-mal b { font-weight: 600; }
 .au-ahora b { font-size: 24px; font-weight: 600; }
@@ -98,7 +98,7 @@
 .btn--ver { background: var(--cobalto); color: var(--papel); }
 
 /* Un registro no cuadra: lo único rojo grande de la pantalla */
-.au-roto { display: flex; align-items: center; gap: 18px; min-height: 84px; margin-bottom: 18px; padding: 12px 20px 12px 24px; border-radius: 26px; background: var(--falla); color: var(--papel); font-size: 17px; line-height: 1.35; }
+.au-roto { display: flex; align-items: center; gap: 18px; min-height: 84px; margin-bottom: 18px; padding: 12px 20px 12px 24px; border-radius: 26px; background: var(--rojo); color: var(--papel); font-size: 17px; line-height: 1.35; }
 .au-roto svg { width: 42px; height: 42px; flex: none; }
 .au-roto b { display: block; font-size: 22px; font-weight: 600; line-height: 1.25; }
 .au-roto > p { min-width: 0; flex: 1; }

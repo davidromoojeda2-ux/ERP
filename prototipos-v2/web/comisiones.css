@@ -1,6 +1,7 @@
 /* Solo de web-comisiones.html. Va después de personal.css: cara, ficha, barra y filtros son los de Colaboradores. Lo propio empieza con cr-. */
 .head .segmentos { margin-left: 6px; }
 .head__acts .sel { width: 186px; }
+.head__acts .sel:has(#mes) { width: 148px; }
 .head__acts .sel select { min-height: 48px; border-color: transparent; border-radius: var(--r-pildora); }
 .head__acts .btn { white-space: nowrap; }
 #dlg { z-index: 20; }
@@ -29,7 +30,7 @@
 .table__row--sel .cr-carril::before { background: var(--papel); }
 .cr-carril::after { content: ''; position: absolute; left: calc(var(--m) / 2 + (100% - var(--m)) * .8); top: -1px; bottom: -1px; border-left: 2.5px dashed var(--contorno); }
 .cr-carril i { position: absolute; z-index: 1; left: 0; top: 50%; height: 18px; margin-top: -9px; width: calc(var(--m) / 2 + (100% - var(--m)) * var(--p)); border-radius: 9px; background: var(--cobalto); }
-.cr-carril--si i { background: var(--placa-verde); }
+.cr-carril--si i { background: var(--verde); }
 .cr-carril .cara { position: absolute; z-index: 2; top: 50%; left: calc((100% - var(--m)) * var(--p)); width: var(--m); height: var(--m); margin-top: -26px; box-shadow: 0 0 0 3px var(--cobalto); }
 .cr-carril--si .cara { box-shadow: 0 0 0 3px var(--placa-verde); }
 .cr-carril:not(:has(i)) .cara { box-shadow: 0 0 0 3px var(--borde); }

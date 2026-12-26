@@ -93,7 +93,7 @@
 .ct-usos .sello svg { width: 26px; height: 26px; }
 .ct-usos .btn { min-height: 44px; padding: 0 16px; font-size: 16px; }
 .ct-nada { font-size: 18px; color: var(--tinta-suave); }
-.banner--falla svg { width: 26px; height: 26px; flex: none; color: var(--falla); }
+.banner--falla svg { width: 26px; height: 26px; flex: none; }
 .banner--falla .btn { margin-left: auto; background: var(--papel); }
 
 /* Grupo nuevo */

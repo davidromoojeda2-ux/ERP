@@ -45,7 +45,7 @@
   const codigo = (x, n) => esImei(x) ? imei(`352104118${70000 + n * 137}`) : `${x.sku.replace(/\W/g, '').slice(0, 5)}${4021 + n}`;
 
   const barra = (t, dato) => `<header class="barra">${bola('atras', 'Volver', dato)}<h1 tabindex="-1">${t}</h1></header>`;
-  const sinRed = () => S.sinRed ? '<div class="banner banner--ate" role="status"><p>Sin internet. Sigue recibiendo.</p></div>' : '';
+  const sinRed = () => S.sinRed ? '<div class="banner sin-red" role="status"><p>Sin internet. Sigue recibiendo.</p></div>' : '';
   const visor = () => `<button class="visor" type="button" data-leer aria-label="Leer código"><svg class="esquinas" viewBox="0 0 268 136" aria-hidden="true"><path d="M2 34V18A16 16 0 0 1 18 2H34M234 2H250A16 16 0 0 1 266 18V34M266 102V118A16 16 0 0 1 250 134H234M34 134H18A16 16 0 0 1 2 118V102"/></svg>${barras(VAR[S.sku].v.ean)}<i></i></button>`;
   const marca = (van, tot) => van >= tot ? `<span class="marca marca--si" role="img" aria-label="Listo">${linea(ICONOS.listo)}</span>` : `<em aria-label="${van} de ${tot}">${van ? `${van} de ${tot}` : tot}</em>`;
   const pie = (html) => `<div class="pie">${html}</div>`;

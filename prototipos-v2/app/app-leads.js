@@ -85,7 +85,7 @@ function pintarInicio() {
     <p class="uno__m">${esc(l.ult)}</p>
     <div class="uno__b"><a class="btn btn--pri" href="${conversacion}${l.sep && !l.espera ? '&tomado=1' : ''}">${porContestar(l) && !cfg.sinRed ? 'Responder' : 'Ver conversación'}</a>${puedeLlamar(l) ? bolaA('llamar', `Llamar a ${l.n}`, `${conversacion}&llama=1`, 'bola--lisa') : ''}</div>`;
   const fila = (x) => `<button type="button" data-foco="${x.id}">${plazo(x)}<span class="txt"><b>${primero(x)}</b><small>${esc(x.ult)}</small></span>${x.espera ? `<em>${faltan(x)} min</em>` : porContestar(x) ? '<span class="punto" role="img" aria-label="Te escribió"></span>' : x.sep ? `<em class="separo">${linea(DIB.separo)}${ESTADOS.SEPARADO}</em>` : ''}</button>`;
-  pantalla.innerHTML = `${estado('10:20')}${aviso ? franja(aviso, cfg.sinRed ? 'banner--ate' : 'banner--nota') : ''}<h1 class="titulo">Leads</h1><main class="uno heroe" data-cliente="${l ? l.id : ''}">${l ? cliente() : `<div class="aldia"><span class="bola bola--pri">${linea(ICONOS.listo)}</span><h2>Nadie te espera</h2><p>Te avisamos cuando te toque un lead.</p></div>`}</main>
+  pantalla.innerHTML = `${estado('10:20')}<h1 class="titulo">Leads</h1>${aviso ? franja(aviso, cfg.sinRed ? 'sin-red' : 'banner--nota') : ''}<main class="uno heroe" data-cliente="${l ? l.id : ''}">${l ? cliente() : `<div class="aldia"><span class="bola bola--pri">${linea(ICONOS.listo)}</span><h2>Nadie te espera</h2><p>Te avisamos cuando te toque un lead.</p></div>`}</main>
     <section class="siguen" aria-label="Tus otros clientes"><div class="filas">${otros.map(fila).join('')}</div></section>${menuApp('leads')}`;
 }
 
@@ -123,7 +123,7 @@ function tira() {                                           // qué se vende y e
   const pieza = (dib, clase, texto, monto, boton = '') => `<div class="tira"><div><span class="bola ${clase}">${linea(dib)}</span><p>${monto}${texto}</p>${boton}</div></div>`;
   const modelo = `<span data-modelo>${nombreV(L.p, L.v)}</span>`;   // siempre a la vista: el dibujo de dos variantes es el mismo
   if (L.pide) return pieza(DIB.separo, 'bola--ya', `Esperando su adelanto<br>${modelo}`, `<b>Hasta las ${L.pide}</b>`);
-  return pieza(L.sep ? DIB.separo : TRAZOS[L.p.cat], 'bola--suave', L.sep ? `Falta pagar<br>${modelo}` : modelo, `<b data-total>${soles(total(L))}</b>`, L.fin || CON_BOT.includes(L.est) ? '' : `<a class="btn btn--pri" href="?vista=cobro&lead=${L.id}">${L.sep ? 'Cobrar' : 'Vender'}</a>`);
+  return pieza(L.sep ? DIB.separo : TRAZOS[L.p.cat], 'bola--suave', L.sep ? `Falta pagar<br>${modelo}` : modelo, `<b data-total>${soles(total(L))}</b>`, L.fin || CON_BOT.includes(L.est) ? '' : `<a class="btn btn--${L.sep ? 'paga' : 'pri'}" href="?vista=cobro&lead=${L.id}">${L.sep ? 'Cobrar' : 'Vender'}</a>`);
 }
 function pintarLead() {
   const i = desde();
