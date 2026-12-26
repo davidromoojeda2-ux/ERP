@@ -74,6 +74,12 @@ class ProfileTest {
         }
     }
 
+    /** Sus letras se separan al quitar tildes; la columna guarda 60. */
+    @Test
+    void FR_007_aNameInAnotherAlphabetAlsoFits() {
+        assertThat(ProfileName.of("한".repeat(60)).key()).hasSize(60);
+    }
+
     @Test
     void CU19_E11_noActionStaysOnWithoutSeeingItsModule() {
         ProfileContent withoutView = new ProfileContent(Set.of("sale:view", "purchase:create"), NONE);

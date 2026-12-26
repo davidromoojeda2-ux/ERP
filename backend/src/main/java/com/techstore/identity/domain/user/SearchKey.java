@@ -11,11 +11,14 @@ public final class SearchKey {
 
     private SearchKey() {}
 
-    /** Las partes unidas por un espacio, sin tildes y en minúsculas. */
+    /**
+     * Las partes unidas por un espacio, sin tildes y en minúsculas. Al final las letras se vuelven a juntar: en otros
+     * alfabetos quedaban separadas y la clave ya no cabía en su columna.
+     */
     public static String of(String... parts) {
         String joined = String.join(" ", parts).trim();
-        return MARKS.matcher(Normalizer.normalize(joined, Normalizer.Form.NFD))
-                .replaceAll("")
-                .toLowerCase(Locale.ROOT);
+        String withoutMarks =
+                MARKS.matcher(Normalizer.normalize(joined, Normalizer.Form.NFD)).replaceAll("");
+        return Normalizer.normalize(withoutMarks, Normalizer.Form.NFC).toLowerCase(Locale.ROOT);
     }
 }
