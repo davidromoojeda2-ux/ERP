@@ -59,7 +59,7 @@ const PERFIL = Object.fromEntries(PERFILES.map((p) => [p.id, p]));
 const LIMITES = [['Descuento máximo', '%'], ['Anulación hasta', 'S/'], ['Devolución hasta', 'S/'], ['Aprobar órdenes hasta', 'S/']];
 const LIMITES_DE = { ventas: [0, 1, 2], compras: [3] };   // en qué módulo se fija cada límite
 const monto = (v) => String(v).replace(/\B(?=(\d{3})+$)/g, ' ');
-const limite = (v, u) => v === 0 ? 'No puede' : u === '%' ? `${v} %` : `S/ ${monto(v)}.00`;
+const limite = (v, u) => v === 0 ? 'No puede' : u === 'min' ? v === Infinity ? 'Sin tope' : `${monto(v)} min` : u === '%' ? `${v} %` : `S/ ${monto(v)}.00`;
 const exigeMfa = (perms) => [...perms].some((k) => { const [m, a] = k.split('.'); return sensible(MOD[m], a); });
 
 // asig = [perfil, sucursales]; '*' = todas las sucursales
