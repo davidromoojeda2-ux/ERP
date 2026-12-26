@@ -1,9 +1,13 @@
 // Asistencia de cada persona (RF-ASI-01, 03 y 05 a 08, provisionales en docs/levantamiento/03-asistencia-adelantos/diseno.md). Datos inventados; hoy = lunes 22/02/2027, 16:20, igual que en «Marcar».
 // Usa admin.js, base.js, taller.js, pos-dibujos.js, reloj.js y personal-datos.js.
-// Módulo propio: el supervisor ve minutos y días, nunca sueldos (RNF-20). No pide el código del celular porque no muestra montos (diseno.md §4.4)
-MODULOS.splice(MODULOS.findIndex((m) => m.id === 'personal'), 0, { id: 'asistencia', n: 'Asistencia', a: ['ver', 'exportar'], p: { resolver: 'Resolver días, horas extra y permisos', horarios: 'Cambiar horarios y feriados' } });
+// Módulo propio: el supervisor ve minutos y días, nunca sueldos (RNF-20). Solo «soles» muestra montos, y por eso es lo único que pide el código del celular (diseno.md §4.4)
+MODULOS.splice(MODULOS.findIndex((m) => m.id === 'personal'), 0, { id: 'asistencia', n: 'Asistencia', a: ['ver', 'exportar'], mfa: ['soles'],
+  p: { resolver: 'Resolver días, horas extra y permisos', perdonar: 'Perdonar tardanzas y faltas', tope: 'Aprobar lo que pasa del tope', soles: 'Cambiar el descuento', horarios: 'Cambiar horarios y feriados', importar: 'Traer las marcas de un reloj' } });
 MOD.asistencia = MODULOS.find((m) => m.id === 'asistencia');
-Object.entries({ supervisor: 'ver resolver', jefe: 'ver resolver', gerente: 'ver resolver exportar', rrhh: 'ver resolver horarios exportar' }).forEach(([p, xs]) => xs.split(' ').forEach((a) => PERFIL[p].perms.add(`asistencia.${a}`)));
+Object.entries({ supervisor: 'ver resolver', jefe: 'ver resolver', gerente: 'ver resolver exportar perdonar tope', rrhh: 'ver resolver exportar perdonar tope soles horarios importar' }).forEach(([p, xs]) => xs.split(' ').forEach((a) => PERFIL[p].perms.add(`asistencia.${a}`)));
+// Tope de tiempo del perfil: minutos perdonados por persona y mes (diseno.md §5.5). Quien aprueba no lleva tope; los demás empiezan sin poder perdonar
+LIMITES.push(['Perdonar al mes, por persona', 'min']); LIMITES_DE.asistencia = [4];
+PERFILES.forEach((p) => p.lim.push(p.perms.has('asistencia.tope') ? Infinity : 0));
 DESTINOS.asistencia = 'web-asistencia.html'; DESTINOS.personal = 'web-personal.html';
 
 // Horario de cada semana: entra y sale, minutos de refrigerio y días libres (0 = domingo)
@@ -44,7 +48,8 @@ const PERMISOS = [
   { id: 5, u: 'dramos', que: 'vacaciones', de: '2027-03-15', a: '2027-03-29', pago: true, quien: PAT, f: '2027-02-12' },
   { id: 6, u: 'pleon', que: 'permiso', de: '2027-03-05', a: '2027-03-05', pago: true, mot: 'Motivo familiar', quien: 'Rosa Medina', f: '2027-02-19' },
 ];
-// Tiempo perdonado (RF-ASI-11): min = minutos; todo = la falta entera. La marca y la tardanza quedan como estaban
+// Tiempo perdonado (RF-ASI-11): min = minutos; todo = la falta entera. La marca y la tardanza quedan como estaban.
+// est: sin él, ya vale; 'pide' = espera que lo aprueben; 'cambio' = el día se corrigió después y hay que revisarlo; 'no' = no se aprobó (resp dice por qué); 'quitado'
 const PERDONES = {
   'dramos 2027-01-14': { min: 16, mot: 'Paro de transporte', quien: 'Rosa Medina', f: '2027-01-15' },
   'aquispe 2027-02-12': { min: 10, mot: 'Paro de transporte', quien: 'Rosa Medina', f: '2027-02-15' },

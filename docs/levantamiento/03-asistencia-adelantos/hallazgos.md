@@ -26,6 +26,7 @@
 | H-22 | Conversación, persona responsable del proyecto, 2026-12-26 | «La entrega de adelanto puede salir de la caja.» | Regla | RF-REM-17, RF-FIN-02, CU-10; `diseno.md` §5.6 | Nuevo; aceptado. Cambia la propuesta anterior de no usar la caja |
 | H-23 | Conversación, persona responsable del proyecto, 2026-12-26 | «El pago quincenal debe ser opcional.» | Regla | RF-REM-15; `diseno.md` §5.2 | Nuevo; aceptado. Falta el porcentaje |
 | H-24 | Conversación, persona responsable del proyecto, 2026-12-26 | «Aprobar», ante el prototipo de «Mi asistencia» y sus cuatro reglas: si algo está mal se avisa a la persona encargada, sin reclamo en la app; recordar la última venta a quien le faltó la salida; mostrar el motivo de quien corrigió, perdonó o rechazó, y dejar señalada la falta perdonada aunque no cuente | Regla | RF-ASI-09; `diseno.md` §5.4 y §8; `app-mi-asistencia.html` | Nuevo; aceptado |
+| H-25 | Conversación, persona responsable del proyecto, 2026-12-26 | «Aprobar», ante los prototipos de perdonar tiempo, cambiar un descuento en soles, traer las marcas de un reloj, los permisos con su tope y con qué se marca en cada tienda. Los montos salen solo en el mes, para quien tiene el permiso, y nunca los propios | Regla | RF-ASI-04, RF-ASI-11, RF-REM-19; `diseno.md` §4.4, §5.5 y §8 | Nuevo; aceptado |
 
 Los hallazgos H-05 a H-10 salen de resúmenes, notas y copias publicadas por terceros, no del portal oficial de cada norma. El contador los confirma antes de usarlos.
 
