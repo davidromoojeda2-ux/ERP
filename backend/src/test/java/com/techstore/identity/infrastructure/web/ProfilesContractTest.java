@@ -122,7 +122,7 @@ class ProfilesContractTest {
 
     @Test
     void CU19_E16_wrongLimitsAreAnErrorOfTheirField() throws Exception {
-        for (String wrong : List.of("101", "-1", "\"quince\"", "null")) {
+        for (String wrong : List.of("101", "-1", "\"quince\"", "15.5", "null")) {
             String content = "{\"permissions\":[\"sale:view\"],\"limits\":{\"discountPct\":" + wrong + "}}";
 
             HttpResponse<String> response = web.send("POST", elena, STORE_MANAGER + "/preview", content);
