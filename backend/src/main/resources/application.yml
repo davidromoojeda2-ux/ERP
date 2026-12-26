@@ -10,10 +10,6 @@ spring:
     # El historial va en el esquema técnico (ADR-009)
     default-schema: platform
     create-schemas: true
-  jackson:
-    deserialization:
-      # 15.5 donde el contrato pide un entero es un error, no 15 (RNF-29)
-      accept-float-as-int: false
   jpa:
     open-in-view: false
     hibernate:

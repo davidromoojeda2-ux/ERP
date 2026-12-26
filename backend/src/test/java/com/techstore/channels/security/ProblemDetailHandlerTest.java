@@ -44,6 +44,7 @@ class ProblemDetailHandlerTest {
 
     private final JsonMapper json = JsonMapper.shared();
     private final MockMvc mvc = MockMvcBuilders.standaloneSetup(new Controller())
+            .setMessageConverters(StrictRequestJson.converter(JsonMapper.shared()))
             .setControllerAdvice(new ProblemDetailHandler(new DeniedAttempts(null, null)))
             .addFilters(new TraceIdFilter())
             .build();
@@ -127,6 +128,9 @@ class ProblemDetailHandlerTest {
     @CsvSource(delimiter = '|', textBlock = """
             {"name":"Cajero","limits":{"discountPct":"abc"}}       | limits.discountPct
             {"name":"Cajero","limits":{"discountPct":99999999999}} | limits.discountPct
+            {"name":"Cajero","limits":{"discountPct":15.5}}        | limits.discountPct
+            {"name":"Cajero","limits":{"discountPct":"20"}}        | limits.discountPct
+            {"name":"Cajero","limits":{"discountPc":20}}           | limits.discountPc
             {"name":"Cajero","limits":7}                           | limits
             {"name":"Cajero","limits":{},"branchIds":["miraflores"]} | branchIds
             {"name":"Cajero","limits":{},"assignments":[{"discountPct":1},{"discountPct":"x"}]} | assignments[1].discountPct
