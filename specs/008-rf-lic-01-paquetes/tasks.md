@@ -43,9 +43,9 @@ Va primero porque la historia 1 necesita saber qué se contrató.
 - [X] T014 [US1] Guardar paquete y disponibilidad al sincronizar, según `data-model.md` `app_module.available`, en `main/identity/application/SyncPermissionCatalog.java`, `main/identity/application/port/out/PermissionCatalogStore.java` y `main/identity/infrastructure/persistence/JdbcPermissionCatalogStore.java`
 - [X] T015 [US1] Pasar las consultas a `v_permission` en `JdbcProfileAssignments.java`, `JdbcMenuModules.java`, `JdbcProfileListing.java`, `JdbcUserAccountStore.java` y `UserSummaries.java` de `main/identity/infrastructure/persistence/`
 - [X] T016 [US1] `availableModules` en `main/identity/application/port/in/MyAuthorization.java`, `main/identity/application/GetMyAuthorization.java` y `main/identity/infrastructure/web/MyAuthorizationController.java`
-- [ ] T017 [US1] En el repositorio web, traer el contrato y regenerar `web/libs/api-client/`
-- [ ] T018 [P] [US1] Pruebas de rutas: no contratado va a Inicio, contratado sin permiso ve «Sin acceso», y un módulo quitado con la pantalla abierta vuelve a Inicio (E3, E4 y casos borde) en `web/app/modules.spec.ts` y `web/libs/auth/src/access.spec.ts`
-- [ ] T019 [US1] Módulos disponibles en `web/libs/auth/src/access.ts` y su guarda en las rutas de `web/app/modules.ts` (R6)
+- [X] T017 [US1] En el repositorio web, traer el contrato y regenerar `web/libs/api-client/`
+- [X] T018 [P] [US1] Pruebas de rutas: no contratado va a Inicio, contratado sin permiso ve «Sin acceso», y un módulo quitado con la pantalla abierta vuelve a Inicio (E3, E4 y casos borde) en `web/app/shell.spec.ts`, que ya prueba las rutas, y `web/libs/auth/src/access.spec.ts`
+- [X] T019 [US1] Módulos disponibles en `web/libs/auth/src/access.ts` y su guarda en las rutas de `web/app/modules.ts` (R6)
 
 **Checkpoint**: la regla rige en el servidor y en la web.
 
@@ -68,11 +68,11 @@ La pantalla para editar perfiles es de CU-19 y todavía no existe. Aquí se cubr
 
 ## Phase 7: Polish
 
-- [ ] T025 [P] Prueba de navegador solo con el Básico: Usuarios funciona, `/compras` termina en Inicio y ninguna pantalla nombra otro paquete (E3, E9, E16) en `tests/e2e/test_rf_lic_01_paquetes.py`
-- [ ] T026 [P] Medir que armar los permisos sigue en menos de 20 ms p95 en `test/identity/AccessPerformanceTest.java`, o crearla si CU-19 T091 aún no llegó
+- [X] T025 [P] Prueba de navegador solo con el Básico: Usuarios funciona, `/compras` termina en Inicio y ninguna pantalla nombra otro paquete (E3, E9, E16) en `tests/e2e/test_rf_lic_01_paquetes.py`. E3 y E16 se repiten con el primer módulo que se venda aparte
+- [X] T026 [P] Medir que armar los permisos sigue en menos de 20 ms p95 en `test/identity/AccessPerformanceTest.java`, creada aquí porque CU-19 T091 aún no llegó: entre 5,2 y 6,8 ms p95 con 300 personas y 50 perfiles
 - [X] T027 [P] Guía para cambiar los paquetes de una instalación, con las dos réplicas a la vez, en `docs/manual-comandos.md`; la de instalación pasa ahí cuando el servidor se publique
-- [ ] T028 Revisión de `security-reviewer` y `reviewer` sobre `backend/` y `web/`, y corrección de lo que encuentren
-- [ ] T029 Recorrido de `specs/008-rf-lic-01-paquetes/quickstart.md`, `CHANGELOG.md` e índice con `tools/docs/generar_indice.py`
+- [X] T028 Revisión de `security-reviewer` y `reviewer` sobre `backend/` y `web/`, y corrección de lo que encuentren
+- [X] T029 Recorrido de `specs/008-rf-lic-01-paquetes/quickstart.md`, `CHANGELOG.md` e índice con `tools/docs/generar_indice.py`
 
 ## Dependencies & Execution Order
 

@@ -333,7 +333,7 @@ description: "Tareas de usuarios, perfiles y permisos (CU-19, Sprint 3)"
 
 ## Phase 11: Polish & Cross-Cutting Concerns
 
-- [ ] T091 [P] Rendimiento con 300 personas y 50 perfiles (SC-006) y tiempo de armar el contexto (research R2) con `@Tag("perf")` en `test/identity/AccessPerformanceTest.java`
+- [ ] T091 [P] Rendimiento de las búsquedas y las fichas con 300 personas y 50 perfiles (SC-006) con `@Tag("perf")` en `test/identity/AccessPerformanceTest.java`, que ya mide el tiempo de armar el contexto (research R2)
 - [ ] T092 [P] 50 cambios seguidos que rigen en 60 segundos o menos (SC-002) en `tests/e2e/test_cu19_usuarios.py`
 - [ ] T093 [P] Barrido de las 27 operaciones sin sesión, sin permiso y desde otra sucursal (SC-003, SC-004) en `test/channels/EveryOperationDeniedIT.java`
 - [ ] T094 [P] Teclado y contraste de todas las pantallas nuevas (SC-008, RNF-13) en `tests/e2e/`

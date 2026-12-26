@@ -154,6 +154,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - Colores con jerarquía en los prototipos (dirección visual v2.8, `docs/04`): menú ovalado amarillo, encabezado grafito, monto principal en amarillo, fila elegida en amarillo suave y dibujos de las listas en gris con línea oscura; rojo para lo que ya pasó, ámbar para lo que está por pasar y verde para cobrar, pagar o terminar. Mismos pasos, permisos y montos.
 - Perfiles y permisos en el servidor (CU-19, historia 2, T054 a T059): el Administrador crea perfiles vacíos o copiados, cambia sus acciones y límites viendo antes qué cambia y a quién, y los apaga o enciende; el efecto llega en la solicitud siguiente y queda en el historial. Lo no contratado no se nombra y se conserva. Un número o un campo mal escrito en una solicitud ahora es un error de ese campo y ya no se guarda como 0. Falta la pantalla.
 - Contrato web 0.3.1 (CU-19): un código de permiso tiene de dos a cuatro partes. Uno larguísimo ahora es un error de ese campo y ya no hace fallar la solicitud.
+- La web no muestra nada de lo que la tienda no contrató (RF-LIC-01, historia 1; `docs/02` v1.7.42): su dirección lleva a Inicio, como una que no existe, y «Sin acceso» queda solo para lo contratado que el perfil no permite. Si se quita el paquete con la pantalla abierta, la persona vuelve a Inicio. En el servidor, un módulo nuevo sin contratar ya no hace ver como cambiados los perfiles que lo reciben.
 
 ## [0.1.0] - 2026-12-03
 ### Agregado
