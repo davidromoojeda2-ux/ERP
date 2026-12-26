@@ -155,6 +155,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - Perfiles y permisos en el servidor (CU-19, historia 2, T054 a T059): el Administrador crea perfiles vacíos o copiados, cambia sus acciones y límites viendo antes qué cambia y a quién, y los apaga o enciende; el efecto llega en la solicitud siguiente y queda en el historial. Lo no contratado no se nombra y se conserva. Un número o un campo mal escrito en una solicitud ahora es un error de ese campo y ya no se guarda como 0. Falta la pantalla.
 - Contrato web 0.3.1 (CU-19): un código de permiso tiene de dos a cuatro partes. Uno larguísimo ahora es un error de ese campo y ya no hace fallar la solicitud.
 - La web no muestra nada de lo que la tienda no contrató (RF-LIC-01, historia 1; `docs/02` v1.7.42): su dirección lleva a Inicio, como una que no existe, y «Sin acceso» queda solo para lo contratado que el perfil no permite. Si se quita el paquete con la pantalla abierta, la persona vuelve a Inicio. En el servidor, un módulo nuevo sin contratar ya no hace ver como cambiados los perfiles que lo reciben.
+- El permiso se revisa antes de leer la solicitud, en la web y en la app (CU-19 FR-037, RF-LIC-01; `docs/02` v1.7.43): sin permiso o con un módulo no contratado, una solicitud mal escrita da siempre «No tienes permiso» y queda en el registro. Antes decía qué campos faltaban y no se registraba. Con permiso no cambia nada.
 
 ## [0.1.0] - 2026-12-03
 ### Agregado
