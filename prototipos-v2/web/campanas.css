@@ -34,7 +34,7 @@ summary::-webkit-details-marker { display: none; }
 .crono__mes::after { content: ''; position: absolute; inset: 56px 0 0; background: #F5F5F6; }
 .crono__mes:nth-child(even)::after { background: #EDEDEE; }
 .crono__hoy { position: absolute; top: 40px; bottom: 0; width: 3px; margin-left: -1px; background: var(--tinta); }
-.crono__hoy span { position: absolute; top: -30px; left: 50%; transform: translateX(-50%); padding: 8px 14px; }
+.crono__hoy span { position: absolute; top: -30px; left: 50%; transform: translateX(-50%); padding: 8px 14px; background: var(--tinta); color: var(--papel); }
 #filas { position: relative; flex: 1; min-height: 0; margin-top: 56px; overflow: hidden auto; }
 .crono__f { display: grid; grid-template-columns: var(--izq) 1fr; height: 90px; border-top: 1px solid var(--linea); }
 .crono__q { display: flex; align-items: center; gap: 14px; padding: 0 8px 0 18px; min-width: 0; background: var(--papel); }

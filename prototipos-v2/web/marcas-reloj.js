@@ -29,7 +29,7 @@
   const LISTA = { nuevas: () => FILAS.filter((x) => !ya(x) && personaDe(x.cod)), ya: () => FILAS.filter((x) => ya(x) && personaDe(x.cod)), sin: () => FILAS.filter((x) => !personaDe(x.cod)), mal: () => cfg.repetido ? [] : ERRORES };
   if (cfg.repetido) CODIGOS[T][15] = 'rsalazar';
   const cuantas = (k) => k === 'mal' ? LISTA.mal().length : LISTA[k]().length * 2, diaCorto = (f) => { const t = mayus(fechaDe(f)); return t.replace(' de febrero', ''); };
-  const GRUPOS = { nuevas: ['Marcas nuevas', 'Se van a guardar', 'placa-verde-suave'], ya: ['Ya estaban', 'No se repiten', 'grafito-suave'], sin: ['Sin persona', 'Falta decir de quién son', 'etiqueta'], mal: ['Con error', 'No se guardan', 'falla-suave'] };
+  const GRUPOS = { nuevas: ['Marcas nuevas', 'Se van a guardar', 'placa-verde-suave'], ya: ['Ya estaban', 'No se repiten', 'grafito-suave'], sin: ['Sin persona', 'Falta decir de quién son', 'ambar'], mal: ['Con error', 'No se guardan', 'falla-suave'] };
   const tabla = (xs, con = true) => `<table class="mr"><thead><tr>${con ? '<th scope="col">Persona</th>' : ''}<th scope="col">Día</th><th scope="col">Primera marca</th><th scope="col">Última marca</th></tr></thead><tbody>${xs.map((x) => `<tr>${con ? `<th scope="row"><span>${cara(de(personaDe(x.cod)).n)}${de(personaDe(x.cod)).n}</span></th>` : ''}<td>${diaCorto(x.f)}</td><td>${hora(x.e)}</td><td>${hora(x.s)}</td></tr>`).join('')}</tbody></table>`;
   const ordena = (xs) => [...xs].sort((a, b) => a.cod - b.cod || a.f.localeCompare(b.f));
   // Por persona, una abierta a la vez: un archivo puede traer cientos de marcas

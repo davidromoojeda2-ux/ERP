@@ -15,7 +15,7 @@
 .mods .si { font-weight: 600; }
 .mods .si span { color: var(--grafito); font-weight: 600; }
 .mods .cambio span { margin-right: -10px; padding: 7px 10px; border-radius: var(--r-pildora); background: var(--grafito-suave); color: var(--grafito); font-weight: 600; }
-.mods [aria-current], .mods [aria-current]:hover { background: var(--antiestatica); }
+.mods [aria-current], .mods [aria-current]:hover { background: var(--etiqueta-suave); }
 
 .det .togs { column-gap: 32px; }
 .det .togs .perm { min-height: 48px; }

@@ -450,7 +450,7 @@ function pintarLista() {
 }
 function iniciarLista() {
   $('#fondo').innerHTML = EJE.meses.map(([m, t], i) => `<span class="crono__mes" style="left:${pos(m).toFixed(2)}%;width:${(pos((EJE.meses[i + 1] || [EJE.hasta])[0]) - pos(m)).toFixed(2)}%${m.slice(0, 7) === HOY.slice(0, 7) ? `;padding-left:${Math.round((pos(HOY) - pos(m)) * ANCHO / 100) + 38}px` : ''}">${t}</span>`).join('')
-    + `<i class="crono__hoy" style="left:${pos(HOY).toFixed(2)}%"><span class="pildora pildora--ya" style="font-style:normal">Hoy</span></i>`;
+    + `<i class="crono__hoy" style="left:${pos(HOY).toFixed(2)}%"><span class="pildora" style="font-style:normal">Hoy</span></i>`;
   Object.entries(CANALES).forEach(([k, v]) => $('#f-canal').insertAdjacentHTML('beforeend', `<option value="${k}">${v}</option>`));
   yo.sucursales.forEach((k) => $('#f-suc').insertAdjacentHTML('beforeend', `<option value="${k}">${SUCURSALES[k]}</option>`));
   const cuenta = (e) => visibles.filter((c) => c.estado === e).length;
