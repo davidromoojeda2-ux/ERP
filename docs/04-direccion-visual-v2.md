@@ -118,7 +118,7 @@ El 2026-12-15, a pedido del negocio, pasaron a estas formas **todas** las pantal
    - **Si tocan el botón apagado,** se marcan todos los campos que faltan y el cursor va al primero. Por eso no se usa `disabled`, sino `aria-disabled`: el botón se puede tocar y el lector de pantalla lo anuncia apagado.
    - Lo escrito se conserva, el color nunca va sin su frase y un campo opcional vacío no se marca.
    - El botón sí va con `disabled` cuando no hay cambios que guardar, no hay internet o falta el permiso. En la caja, donde se escribe con el teclado de la pantalla, el monto sale en rojo con su frase.
-   - En los prototipos lo hace una sola pieza, en `compartido/base.js`: `data-pide` (la frase si está vacío), `data-formato` (la regla de lo escrito) y `vigilar` (lo que depende de otros datos). Modelo: «Crear usuario» en `web-usuarios.html` (RNF-29).
+   - En los prototipos lo hace `compartido/base.js`: `data-pide` (la frase si está vacío), `data-formato` (la regla de lo escrito) y `vigilar` (lo que depende de otros datos). Si la pantalla ya arma la lista de lo que falta, usa `esperar` de `compartido/taller.js`, que se comporta igual. Modelo: «Crear usuario» en `web-usuarios.html` (RNF-29).
 
 Reglas por campo; el servidor revisa lo mismo y decide (`docs/02` §11.2):
 
