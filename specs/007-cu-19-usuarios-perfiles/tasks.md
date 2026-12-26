@@ -233,7 +233,7 @@ description: "Tareas de usuarios, perfiles y permisos (CU-19, Sprint 3)"
 - T058: las solicitudes se leen tal como las dice el contrato: `15.5` o `"20"` donde va un entero, o un campo que no existe, responden 422 en ese campo. Vale para toda la web y la app.
 - T059: tres vistas nuevas o cambiadas en `V202612261612__identity_profile_views.sql`: `v_module_limit`, `v_menu_opening` y `v_profile_limit`. Un límite que ningún módulo contratado fija no se ve ni rige; vuelve con su módulo.
 - T066: los pares incompatibles ya salen del catálogo y de la vista previa (`CU19_E30` en `ProfileTest`), porque el contrato los exige aquí. Falta declararlos en cada módulo que llegue y la prueba de punta a punta.
-- Pendiente en el contrato: el patrón de `PermissionCode` desborda la memoria de Java con un código de unos 4 KB, y la solicitud falla en lugar de responder 422. Se arregla acotando el grupo a `{1,3}`, en una rama de `contracts/`.
+- Contrato 0.3.1: `PermissionCode` acepta de dos a cuatro partes (`sale:void`, `commission:read:self`). Sin ese tope, un código de unos 4 KB agotaba la pila del servidor y respondía 500 a cualquier persona con sesión; ahora responde 422.
 
 **Checkpoint**: la tienda reparte los permisos a su manera.
 
