@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 2.7 (reemplaza la dirección visual v1; en 2.1, colores de placa y dibujos por categoría; en 2.2, colores de canal y termómetro del interés; en 2.3, la caja: la boleta como camino, fotochecks y medios de pago; en 2.4, formas suaves; en 2.5, formas suaves en todas las pantallas y un solo ancho de letra; en 2.6, la marca Tech Solutions: logo, gris grafito en lugar del verde y el amarillo de la marca; en 2.7, el botón apagado hasta completar y una regla por campo) |
+| Versión | 2.8 (reemplaza la dirección visual v1; en 2.1, colores de placa y dibujos por categoría; en 2.2, colores de canal y termómetro del interés; en 2.3, la caja: la boleta como camino, fotochecks y medios de pago; en 2.4, formas suaves; en 2.5, formas suaves en todas las pantallas y un solo ancho de letra; en 2.6, la marca Tech Solutions: logo, gris grafito en lugar del verde y el amarillo de la marca; en 2.7, el botón apagado hasta completar y una regla por campo; en 2.8, colores con jerarquía: menú amarillo, encabezado grafito, tres acentos y dibujos de las listas en gris) |
 | Fecha | 26 de diciembre de 2026 |
 | Prototipos | `prototipos-v2/` (enlaces de Figma en `docs/README.md`) |
 | Documentos relacionados | `01-especificacion-tecnica.md`, `02-diseno-sistema.md` §8 (app) y §9 (web) |
@@ -31,22 +31,49 @@ El negocio se llama **Tech Solutions**: es el nombre que ven las personas en pan
 ## Tokens
 | Nombre | Hex | Uso |
 |---|---|---|
-| Grafito | `#4A4A4C` | Acción principal, lo elegido y lo que se puede tocar (con texto blanco, 8,8 a 1) |
-| Grafito profundo | `#2E2E30` | Texto sobre amarillo, estados presionados |
-| Grafito suave | `#E6E6E7` | Fondo de lo secundario y de lo elegido en listas |
-| Etiqueta | `#F4C711` | El amarillo de la marca: solo lo urgente (ver «Formas suaves», regla 2) y el logo |
+| Grafito | `#4A4A4C` | Encabezado, acción principal y opción marcada (con texto blanco, 8,8 a 1) |
+| Grafito profundo | `#2E2E30` | Texto sobre amarillo, módulo abierto en el menú y botones secundarios del encabezado |
+| Grafito suave | `#E6E6E7` | Fondo de lo secundario |
+| Etiqueta | `#F4C711` | El amarillo de la marca: menú, monto principal, acción principal del encabezado, cinta sin internet y logo |
+| Etiqueta suave | `#FDF3C4` | La fila o la tarjeta elegida |
 | Antiestática | `#ECECED` | Fondo de trabajo (gris neutro, no crema) |
 | Papel | `#FFFFFF` | Tablas, ticket |
 | Tinta | `#1F1F21` | Texto |
 | Tinta suave | `#5B5B5F` | Texto secundario (6,8 a 1 sobre blanco) |
-| Falla | `#B83A2B` | Vencida, errores |
+| Rojo | `#D92D20` | Relleno: ya venció, no hay stock, error (con texto blanco, 4,8 a 1) |
+| Ámbar | `#F57C00` | Relleno: vence hoy, por vencer, por reponer, por aprobar (con texto Tinta, 6,1 a 1) |
+| Verde | `#00805A` | Relleno: cobrar, pagar, entregar dinero y paso terminado (con texto blanco, 5 a 1) |
+| Falla | `#B42318` | El rojo de las letras y de los contornos |
 | Cobalto | `#2D5BA6` | En reclamo / en servicio |
 | Placa verde | `#1E4D3B` | Categoría Celulares y pago en efectivo |
 | Placa petróleo | `#146C78` | Categoría Computadoras |
 | Placa cobre | `#8A5A33` | Categoría Accesorios |
 | Placa violeta | `#68478D` | Categoría Audio |
 
-Las placas de circuito también se fabrican en otros colores: cada categoría principal lleva uno (Celulares usa Placa verde). Solo identifican la categoría, siempre con su dibujo y su nombre, y nunca indican un estado.
+Las placas de circuito también se fabrican en otros colores: cada categoría principal lleva uno (Celulares usa Placa verde). Solo se usan en las piezas grandes, como la tarjeta del producto o el botón para elegir la categoría, siempre con su dibujo y su nombre. Nunca indican un estado ni pintan el dibujo de una fila (§ Jerarquía del color).
+
+### Jerarquía del color (2.8, aprobada el 2026-12-26)
+Pedido del negocio: las pantallas se veían monótonas y todo pesaba lo mismo. Cada color tiene ahora un solo trabajo, y lo que más importa lleva color entero.
+
+| Se lee | Color | Dónde |
+|---|---|---|
+| 1.º | Rojo, ámbar o verde enteros | Un estado que pide algo o el botón que mueve dinero |
+| 2.º | Amarillo entero | El monto principal, uno por pantalla, y el menú |
+| 3.º | Grafito | El encabezado y la acción principal |
+| 4.º | Amarillo suave | La fila elegida, con su dibujo en amarillo entero |
+| 5.º | Blanco y grises | Todo lo demás; un estado normal («Vigente», «Activo») va en gris |
+
+- **Rojo = ya pasó o falta; ámbar = está por pasar; verde = cobrar, pagar o terminado.** El amarillo no dice cómo está un dato.
+- **Un estado va siempre con su palabra o su dibujo,** nunca solo con el color.
+- **El ámbar no ocupa superficies grandes,** porque compite con el amarillo: un aviso va en blanco con contorno ámbar y su «!». El error sí va en rojo entero.
+- **Nunca** letras amarillas ni ámbar sobre blanco: no se leen.
+- **Menú del ERP web:** conserva su forma ovalada, separado del borde; amarillo, con el módulo abierto en Grafito profundo. En la app, el módulo abierto es una píldora amarilla.
+- **Encabezado:** grafito, con la misma curva que el menú. Lo que se escribe o se elige va en blanco; lo secundario, en Grafito profundo; la acción principal, en amarillo. Si la ficha de la derecha ya pide una decisión, el botón del encabezado pasa a Grafito profundo. En la app, la hora, el título y el buscador forman un solo bloque grafito.
+- **Caja:** encabezado grafito; en la boleta, lo hecho lleva su marca verde, el paso de ahora va en amarillo suave y el total en amarillo. El botón que cobra, recibe el pago o confirma la venta va en verde.
+- **Asistencia y calendarios:** ámbar para lo que falta resolver y rojo para la falta. El día o la hora de ahora va en Tinta, porque no es un estado.
+- **Sin internet:** cinta amarilla con rayas grafito, pegada al encabezado. En la caja, el encabezado entero pasa a ser la cinta.
+- **Dibujo de una fila:** línea grafito sobre un cuadro gris claro, igual en todas las listas del ERP web, la app y la caja. Solo la fila elegida lleva el cuadro amarillo. Si la fila ya es gris, el cuadro va en blanco. Así el color de la lista queda para los estados.
+- El color de la categoría va solo en las piezas grandes. Los del canal y del medio de pago no cambian: identifican, no avisan.
 
 **Leads (2.2, `web-leads.html`):** cada canal lleva el color con que la gente lo reconoce, siempre con su dibujo: WhatsApp `#1B7F45`, Messenger `#2563C9`, Instagram `#B32C77`, TikTok `#1F1F21` y formulario `#5B5B5F`. El interés se lee en un termómetro, siempre con su palabra: caliente `#B4471F`, tibio `#94661A` y frío `#2D5BA6`. En una conversación, el cliente va en cobalto, el vendedor en grafito y el bot en antiestática con su dibujo.
 
@@ -71,15 +98,15 @@ El 2026-12-15, a pedido del negocio, pasaron a estas formas **todas** las pantal
 
 | Pieza | Regla |
 |---|---|
-| Botones, etiquetas y campos de escribir | Píldora. Un solo botón grafito largo por pantalla |
+| Botones, etiquetas y campos de escribir | Píldora. Un solo botón principal por pantalla: grafito, o verde si cobra, paga o entrega dinero |
 | Tarjetas y hojas | Radio de 28 px, sin contorno ni sombra |
-| Dibujos y fotos | Radio de 16 a 18 px; línea fina de un solo grosor |
+| Dibujos y fotos | Radio de 16 a 18 px; línea fina de un solo grosor, grafito sobre gris claro en las filas |
 | Botones de solo dibujo | Círculo de 52 px o más, con nombre para el lector de pantalla |
 | Listas | Filas con línea fina, sin una caja por fila |
 | Campos de un formulario | Contorno `#7A7A7E` (4,3 a 1 sobre blanco), para que se vea dónde escribir |
 
 1. **Una caja por pantalla:** solo lo más importante va en caja. Lo demás es lista, y el espacio separa.
-2. **Amarillo solo para lo urgente:** 5 minutos o menos, sin internet, un pago por llegar, una garantía por vencer, una campaña en su última semana o la línea de hoy.
+2. **Ámbar para lo que está por pasar** (5 minutos o menos, vence hoy, una garantía por vencer, una campaña en su última semana) **y rojo para lo que ya pasó** (venció, llegó tarde, no hay). El amarillo queda para la marca, el monto principal y sin internet (ver «Jerarquía del color»).
 3. **Dibujo sin palabra solo si todos lo conocen:** volver, llamar, buscar, enviar, agregar y más opciones. Lo que cobra, borra o cierra lleva su palabra. El menú de la app muestra el nombre solo del módulo abierto.
 4. **Nada importante se esconde por ahorrar letras:** modelo exacto, precio, plazo y estado se quedan.
 5. **Letra:** Barlow en un solo ancho, de 15 px como mínimo.
@@ -87,7 +114,7 @@ El 2026-12-15, a pedido del negocio, pasaron a estas formas **todas** las pantal
 7. **Crear o agregar algo corto abre un modal:** el título dice qué se agrega, lleva uno o pocos campos, el botón de la acción y «Cancelar», y si algo falta lo dice sin cerrarse. Nunca se abre un campo en medio de la página. Si se puede agregar a varios grupos, como almacenamiento, color y memoria, es un solo modal con una pestaña por grupo, y lo escrito se conserva al cambiar de pestaña. Lo largo, como crear un producto, va paso a paso en su propia pantalla.
 8. **Botón apagado y campos en rojo (pedido el 2026-12-22 y ampliado el 2026-12-26):** vale para todo campo que se llena o se elige, en la web, la app y la caja.
    - **El botón de guardar o seguir sigue apagado** hasta que todo está completo y cada campo cumple su regla; ahí se enciende solo. Apagado es hueco, con borde punteado; encendido, lleno. Así no se confunde con «Cancelar».
-   - **Cada campo dice la regla que no cumple:** contorno en Falla (`#B83A2B`) y, debajo, una frase que dice qué hacer («El DNI tiene 8 números.»). Sale al dejar un campo que se escribió mal, nunca mientras se escribe por primera vez, y al corregir se quita o dice lo que todavía falta.
+   - **Cada campo dice la regla que no cumple:** contorno en Falla (`#B42318`) y, debajo, una frase que dice qué hacer («El DNI tiene 8 números.»). Sale al dejar un campo que se escribió mal, nunca mientras se escribe por primera vez, y al corregir se quita o dice lo que todavía falta.
    - **Si tocan el botón apagado,** se marcan todos los campos que faltan y el cursor va al primero. Por eso no se usa `disabled`, sino `aria-disabled`: el botón se puede tocar y el lector de pantalla lo anuncia apagado.
    - Lo escrito se conserva, el color nunca va sin su frase y un campo opcional vacío no se marca.
    - El botón sí va con `disabled` cuando no hay cambios que guardar, no hay internet o falta el permiso. En la caja, donde se escribe con el teclado de la pantalla, el monto sale en rojo con su frase.
@@ -124,8 +151,8 @@ En la caja y en las tablas del ERP web se usa menos espacio vacío.
 
 ## Layout
 ```
-ERP web: fondo gris, menú de dibujos y paneles blancos
-  ╭────╮  Garantías                  ( Escanea o escribe IMEI )
+ERP web: fondo gris, menú amarillo, encabezado grafito y paneles blancos
+  ╭────╮ ╭ Garantías ──────────────── ( Escanea o escribe IMEI ) ╮
   │ T  │  86 vencen en los próximos 30 días
   │ ⌂  │  ╭─────────────────────────────────╮ ╭──────────────╮
   │ ▣  │  │ unidad    cliente    lo que le  │ │ la unidad    │
@@ -150,7 +177,7 @@ Todo alineado a la izquierda; los números se alinean a la derecha en tablas y t
 
 ## Principios
 1. **Un solo elemento memorable: la regla de garantía.** Doce tramos, uno por mes, con lo que queda pintado: se vacía como una batería, sin aguja. En la tabla va pequeña; en la ficha y en la app, la misma idea es un anillo con los días. Todo lo demás es sobrio.
-2. **El amarillo significa "mira aquí"**, nunca decora. En contingencia, toda la barra superior se vuelve amarilla: el cambio de modo es imposible de ignorar.
+2. **Cada color tiene un trabajo**, nunca decora: amarillo ubica (menú, monto principal, lo elegido), grafito ordena y rojo, ámbar y verde avisan. En contingencia, toda la barra superior se vuelve amarilla: el cambio de modo es imposible de ignorar.
 3. **Escanear primero.** El campo de escaneo es el control más grande de cada pantalla operativa.
 4. **El ticket parece un ticket.** El carrito es la vista previa de lo que se imprimirá. En la caja, la boleta crece con cada paso terminado.
 5. **Texto en minúscula de oración**, sin etiquetas en mayúsculas, sin "·" para unir metadatos, sin flechas en botones.
@@ -158,6 +185,6 @@ Todo alineado a la izquierda; los números se alinean a la derecha en tablas y t
 ## Revisión frente al brief (antes de construir)
 - *Fondo crema + serif + terracota* → descartado; el fondo es un gris frío antiestático.
 - *Kit de tarjetas SaaS* → reemplazado: no hay fila de 4 KPI; hay una frase con el número clave y una barra de reparto. Paneles separados por reglas y tonos, sin sombras.
-- *Oscuro + acento brillante* podría parecerse al patrón "oscuro + acento ácido"; se corrige usando el grafito de la marca sobre fondo claro (no fondo negro) y el amarillo cálido de etiqueta impresa, no un neón, solo para lo urgente.
+- *Oscuro + acento brillante* podría parecerse al patrón "oscuro + acento ácido"; se corrige usando el grafito de la marca sobre fondo claro (no fondo negro) y el amarillo cálido de etiqueta impresa, no un neón, siempre con texto oscuro encima.
 - *Monoespaciada para datos* → se usa la misma Barlow, con cifras del mismo ancho.
 - *Numeración 01/02/03* → no se usa: la única secuencia real son los estados de la orden de servicio, que se muestran como carriles.

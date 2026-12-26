@@ -13,6 +13,7 @@
 .lane__nada { padding: 14px 10px; border-top: 1px solid var(--linea); font-size: 16px; color: var(--tinta-suave); }
 .order { display: block; width: 100%; padding: 11px 10px 12px; border: 0; border-top: 1px solid var(--linea); background: none; text-align: left; }
 .order:hover, .order--sel { border-color: transparent; border-radius: 18px; background: var(--antiestatica); }
+.order--sel, .order--sel:hover { background: var(--etiqueta-suave); }
 .order:hover + .order, .order--sel + .order { border-color: transparent; }
 .order:focus-visible { border-radius: 18px; outline-offset: -2px; }
 .order > * { display: block; }
@@ -22,7 +23,7 @@
 .order__pie b { font-weight: 600; }
 .order__pie .mal { color: var(--falla); }
 .order .order__nota { display: inline-block; margin-top: 7px; padding: 6px 10px; border-radius: var(--r-pildora); background: var(--grafito-suave); font-size: 15px; font-weight: 600; line-height: 1; }
-.order .order__nota--ya { background: var(--etiqueta); color: var(--grafito-profundo); }
+.order .order__nota--ya { background: var(--ambar); color: var(--tinta); }
 
 /* Orden: a la izquierda el paso que toca; a la derecha, la unidad y el botón */
 .head .estado { font-size: 17px; }

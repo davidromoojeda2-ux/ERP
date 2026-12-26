@@ -53,7 +53,7 @@
     if (a === b && b === c) return [`Todos los días, ${a}`];
     return a === b ? [`Lunes a sábado, ${a}`, `Domingo, ${c}`] : b === c ? [`Lunes a viernes, ${a}`, `Sábado y domingo, ${b}`] : [`Lunes a viernes, ${a}`, `Sábado, ${b}`, `Domingo, ${c}`];
   }
-  const cuadro = (tipo) => `<span class="alm" style="--c:var(--${TIPOS_ALM[tipo][3]})">${linea(ICONOS[TIPOS_ALM[tipo][2]])}</span>`;
+  const cuadro = (tipo) => `<span class="ico alm">${linea(ICONOS[TIPOS_ALM[tipo][2]])}</span>`;
   const btn = (t, d, k = 'sec', extra = '') => `<button class="btn btn--${k}" type="button" data-${d} ${extra}>${t}</button>`;
 
   // ---------- Lista y tienda elegida ----------

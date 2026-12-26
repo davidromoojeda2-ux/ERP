@@ -9,10 +9,10 @@
 .cuerpo > .vacio { flex: 1; }
 .cuerpo > h2 { padding: 20px 0 4px; font-size: 19px; font-weight: 600; }
 
-/* Hoy: su reloj y lo que marcó. Verde = entró, azul = ya salió, amarillo = falta marcar */
+/* Hoy: su reloj y lo que marcó. Verde = entró, azul = ya salió, contorno ámbar = falta marcar */
 .hoy { --q: var(--placa-verde); display: flex; align-items: center; gap: 16px; padding: 16px 18px 16px 14px; border-radius: var(--r-caja); background: var(--placa-verde-suave); }
 .hoy--sale { --q: var(--cobalto); background: var(--cobalto-suave); }
-.hoy--falta { --q: var(--grafito); background: var(--etiqueta-suave); }
+.hoy--falta { --q: var(--grafito); background: var(--papel); box-shadow: inset 0 0 0 2px var(--ambar); }
 .hoy--nada { --q: var(--grafito); background: var(--antiestatica); }
 .hoy > div:last-child { flex: 1; min-width: 0; }
 .hoy p { font-size: 18px; line-height: 1.3; }
@@ -38,15 +38,15 @@
 .dd i { display: flex; align-items: center; justify-content: center; height: 17px; font-style: normal; font-size: 16px; }
 .dd i svg { width: 17px; height: 17px; stroke-width: 4.4; }
 .dd--ok { background: var(--placa-verde-suave); }
-.dd--ok i::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--placa-verde); }
+.dd--ok i::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--verde); }
 .dd--ok .dd__c { color: var(--placa-verde); }
 .dd--ok .dd__c::after { content: none; }
 .dd--tarde { background: var(--borde); }
-.dd--falta { background: var(--falla); color: var(--papel); }
+.dd--falta { background: var(--rojo); color: var(--papel); }
 .dd--permiso, .dd--medico, .dd--vacaciones { background: var(--cobalto-suave); color: var(--cobalto); }
 .dd--mas { background: var(--cobalto); color: var(--papel); }
 .dd--suyo { background: var(--placa-verde); color: var(--papel); }
-.dd--por { background: var(--etiqueta); }
+.dd--por { background: var(--ambar); }
 .dd--libre, .dd--feriado, .dd--viene, .dd--espera, .dd--fuera { font-weight: 400; color: var(--tinta-suave); }
 .dd--hoy { box-shadow: inset 0 0 0 2.5px var(--tinta); font-weight: 600; color: var(--tinta); }
 
@@ -79,5 +79,5 @@
 .dialog .datos dd { max-width: 226px; line-height: 1.3; }
 .dialog .datos small { display: block; font-size: 16px; font-weight: 400; line-height: 1.35; color: var(--tinta-suave); }
 .dialog .nota { padding: 14px 18px; border-radius: 22px; background: var(--antiestatica); font-size: 17px; line-height: 1.35; }
-.dialog .nota--ya { background: var(--etiqueta-suave); }
+.dialog .nota--ya { background: var(--papel); box-shadow: inset 0 0 0 2px var(--ambar); }
 .dialog .btn { width: 100%; min-height: 56px; font-size: 19px; }

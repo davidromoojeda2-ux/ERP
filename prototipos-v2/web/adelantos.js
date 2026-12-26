@@ -65,7 +65,7 @@
     if (a.est === 'aprobar' && PUEDE('aprobarAdelanto') && !propio) return '<button class="btn btn--sec" type="button" data-no>No aprobar</button><button class="btn btn--pri" type="button" data-si>Aprobar</button>';
     if (!PUEDE('adelantos')) return '';
     const anula = '<button class="btn btn--sec" type="button" data-anular>Anular</button>';
-    return { aprobar: anula, entregar: `${anula}<button class="btn btn--pri" type="button" data-entregar>Entregar</button>`, caja: `${anula}<button class="btn btn--sec" type="button" data-sacar>Quitar de la caja</button>` }[a.est] || '';
+    return { aprobar: anula, entregar: `${anula}<button class="btn btn--paga" type="button" data-entregar>Entregar</button>`, caja: `${anula}<button class="btn btn--sec" type="button" data-sacar>Quitar de la caja</button>` }[a.est] || '';
   }
   function nota(a) {
     const n = nom(persona(a).n), va = talonario(a).find((x) => x.pasa);
@@ -90,7 +90,7 @@
     $('#main').innerHTML = `<header class="head"><h1>Adelantos</h1>${pestanas}<div class="head__acts">${cfg.error || !ADELANTOS.length ? '' : nuevo()}</div></header>
       ${cfg.error ? `<section class="panel">${vacio('sinRed', 'No pudimos cargar los adelantos', 'Revisa la conexión y vuelve a intentar.', '<button class="btn btn--pri" type="button" data-reintentar>Volver a intentar</button>')}</section>`
         : !ADELANTOS.length ? `<section class="panel">${vacio('finanzas', 'Todavía no hay adelantos', 'Cuando alguien pida uno, regístralo aquí con su autorización firmada.', nuevo())}</section>`
-          : `<div class="body"><div class="izq"><section class="table su-lista ad-lista" aria-label="Adelantos de sueldo"><div class="ad-cab"><div class="su-suma"><span>Falta que devuelvan</span><b>${S(todos.reduce((s, a) => s + debeDe(a), 0))}</b></div><div class="ad-filtros"><div class="segmentos" role="group" aria-label="Cuáles ver"><button type="button" data-fin="" aria-pressed="${!FIN}">Vigentes</button><button type="button" data-fin="1" aria-pressed="${FIN}">Terminados</button></div>${elige('tie', 'Tienda', [['', 'Todas las tiendas'], ...Object.entries(SUCURSALES)], TIE)}</div></div>${aviso1}
+          : `<div class="body"><div class="izq"><section class="table su-lista ad-lista" aria-label="Adelantos de sueldo"><div class="ad-cab"><div class="su-suma resalta"><span>Falta que devuelvan</span><b>${S(todos.reduce((s, a) => s + debeDe(a), 0))}</b></div><div class="ad-filtros"><div class="segmentos" role="group" aria-label="Cuáles ver"><button type="button" data-fin="" aria-pressed="${!FIN}">Vigentes</button><button type="button" data-fin="1" aria-pressed="${FIN}">Terminados</button></div>${elige('tie', 'Tienda', [['', 'Todas las tiendas'], ...Object.entries(SUCURSALES)], TIE)}</div></div>${aviso1}
             ${xs.length ? xs.map((a, i) => `${i && grupoDe(xs[i - 1]) === grupoDe(a) ? '' : `<h2 class="su-grupo">${GRUPOS[grupoDe(a)][1]}</h2>`}${fila(a)}`).join('') : vacio('finanzas', FIN ? 'Ninguno terminó todavía' : 'Nadie debe un adelanto', 'Prueba con otra tienda.', '')}</section></div>
             ${SEL ? `<aside class="side su-ficha" aria-label="Su adelanto">${ficha(de(SEL))}</aside>` : ''}</div>`}`;
     if (enfocar && $(enfocar)) $(enfocar).focus();

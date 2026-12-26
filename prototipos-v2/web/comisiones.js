@@ -59,7 +59,7 @@
   function resumen(xs) {
     const v = xs.reduce((s, q) => s + (q.taller ? 0 : q.vendio), 0), todo = xs.reduce((s, q) => s + q.vendio, 0), g = xs.reduce((s, q) => s + q.gano + (cerrado() ? q.premio : 0), 0), si = xs.filter((q) => q.va >= 1).length;
     const fijo = Object.entries(FIJOS).filter(([k]) => !TIE || k === TIE).reduce((s, [, m]) => s + m, 0);
-    const uno = (i, k, n, c) => `<div class="cr-res__${c}"><span>${linea(ICONOS[i])}</span><dt>${k}</dt><dd>${n}</dd></div>`;
+    const uno = (i, k, n, c) => `<div class="cr-res__${c}"><span class="ico">${linea(ICONOS[i])}</span><dt>${k}</dt><dd>${n}</dd></div>`;
     return `<dl class="cr-res">${uno('vender', 'Vendieron sin IGV', enteros(v / 100), 'a')}${uno('comisiones', 'Ganaron', S(g), 'b')}${TODO ? uno('personal', 'Sueldos de cada S/ 100', S(Math.round((fijo + g) / todo * 10000)), 'c') : uno('meta', 'Llegaron a su meta', `${si} de ${xs.filter((q) => q.meta).length}`, 'c')}</dl>`;
   }
   ICONOS.devuelta = '<path d="M8 18H31A10 10 0 0 1 31 38H16M16 9L7 18L16 27"/>'; ICONOS.bandera = '<path d="M12 43V6M12 8H38L31 17L38 26H12"/>';

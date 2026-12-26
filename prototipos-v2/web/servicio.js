@@ -115,7 +115,7 @@ function repuestos(xs, conPrecio) {
     <label class="sel rep-mas"><span class="sr">Agregar un repuesto</span><select id="rep-mas"><option value="">Agregar un repuesto</option>${libres.map((k) => `<option value="${k}">${REPUESTOS[k][0]}</option>`).join('')}</select></label></div>`;
 }
 const cuenta = (o) => `<dl class="datos">${o.rep.map(([k, c]) => linea2(REPUESTOS[k][0], `${plural(c, 'unidad', 'unidades')}, ${soles(REPUESTOS[k][1] * c)}`)).join('')}${linea2('Mano de obra', soles(o.mano))}</dl>`;
-const caudal = (t, sub, v) => `<div class="total"><div>${t}<small>${sub}</small></div><b>${soles(v)}</b></div>`;
+const caudal = (t, sub, v) => `<div class="total resalta"><div>${t}<small>${sub}</small></div><b>${soles(v)}</b></div>`;
 const FIRMA = '<svg viewBox="0 0 240 96" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M14 66C34 18 52 14 46 44S28 82 46 62S74 34 78 50S86 66 98 50S116 36 118 52S130 64 142 48S166 30 168 50S184 66 226 38"/></svg>';
 
 // Cada estado: qué se muestra, qué falta para seguir, el botón y qué pasa al tocarlo

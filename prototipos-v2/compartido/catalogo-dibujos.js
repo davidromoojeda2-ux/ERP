@@ -1,5 +1,5 @@
-// Dibujos de web-catalogo.html. Trazo blanco sobre el color de la categoría.
-// Cada categoría principal tiene su color (styles.css, --placa-*); el color siempre va con dibujo y nombre.
+// Dibujos de los productos. En una fila, línea oscura sobre gris claro (base.css, .ico).
+// Cada categoría principal tiene su color (styles.css, --placa-*), solo para las piezas grandes y siempre con dibujo y nombre.
 const TRAZOS = {
   cel: '<rect x="14" y="5" width="20" height="38" rx="4"/><rect x="18" y="9" width="8" height="8" rx="2"/>',
   lap: '<rect x="10" y="11" width="28" height="20" rx="2"/><path d="M5 35H43L40 39H8Z"/>',

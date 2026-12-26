@@ -2,6 +2,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&display=swap');
 
 :root {
+  /* Marca: grafito para el encabezado y la acción; amarillo para el menú, el total y lo elegido */
   --grafito: #4A4A4C;
   --grafito-profundo: #2E2E30;
   --grafito-suave: #E6E6E7;
@@ -13,8 +14,12 @@
   --borde: #CFCFD2;
   --tinta: #1F1F21;
   --tinta-suave: #5B5B5F;
-  --falla: #B83A2B;
-  --falla-suave: #F5DEDA;
+  /* Acentos: enteros, siempre con su dibujo o su palabra. Rojo = ya pasó o falta; ámbar = está por pasar; verde = cobrar, pagar o terminado */
+  --rojo: #D92D20;                    /* fondo, con letra blanca */
+  --ambar: #F57C00;                   /* fondo, con letra tinta */
+  --verde: #00805A;                   /* fondo, con letra blanca */
+  --falla: #B42318;                   /* el rojo de la letra y del contorno */
+  --falla-suave: #FBE4E1;
   --cobalto: #2D5BA6;
   --cobalto-suave: #DFE7F4;
   --anulada: #DFDFE1;
@@ -60,8 +65,8 @@ body { font-family: var(--sans); color: var(--tinta); font-size: 16px; line-heig
 /* Estados impresos */
 .estado { display: inline-block; font: 600 13px/1 var(--sans); padding: 5px 8px; border-radius: 2px; white-space: nowrap; }
 .estado--vigente { background: var(--grafito-suave); color: var(--grafito); }
-.estado--porvencer { background: var(--etiqueta); color: var(--grafito-profundo); }
-.estado--vencida { background: var(--falla-suave); color: var(--falla); }
+.estado--porvencer { background: var(--ambar); color: var(--tinta); }
+.estado--vencida { background: var(--rojo); color: var(--papel); }
 .estado--reclamo { background: var(--cobalto-suave); color: var(--cobalto); }
 .estado--anulada { background: var(--anulada); color: var(--tinta-suave); }
 
@@ -71,6 +76,6 @@ body { font-family: var(--sans); color: var(--tinta); font-size: 16px; line-heig
 .ruler__fill { position: absolute; inset: 0 auto 0 0; background: var(--grafito); }
 .ruler__tick { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--papel); }
 .table__row--sel .ruler__track { background: var(--papel); }
-.table__row--sel .ruler__tick { background: var(--antiestatica); }
-.ruler--porvencer .ruler__fill { background: var(--etiqueta); }
+.table__row--sel .ruler__tick { background: var(--etiqueta-suave); }
+.ruler--porvencer .ruler__fill { background: var(--ambar); }
 .ruler--reclamo .ruler__fill { background: var(--cobalto); }

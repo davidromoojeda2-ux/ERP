@@ -60,13 +60,8 @@
 .au-lista .foot { margin-top: auto; min-height: 56px; padding: 4px 18px 4px; }
 .au-bien { display: flex; align-items: center; gap: 8px; margin-left: 20px; color: var(--placa-verde); font-weight: 500; }
 .au-bien svg { width: 22px; height: 22px; }
-.au-ico { width: 48px; height: 48px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 16px; background: var(--grafito); color: var(--papel); }
+.au-ico { width: 48px; height: 48px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 16px; }
 .au-ico svg { width: 29px; height: 29px; }
-.au-ico--ventas { background: var(--placa-verde); }
-.au-ico--productos { background: var(--placa-petroleo); }
-.au-ico--usuarios { background: var(--placa-violeta); }
-.au-ico--sueldos { background: var(--placa-cobre); }
-.au-ico--marketing { background: var(--cobalto); }
 .au-ico--g { width: 68px; height: 68px; border-radius: 22px; }
 .au-ico--g svg { width: 40px; height: 40px; }
 .au-no { padding: 7px 12px; border: 1.5px solid var(--falla); border-radius: var(--r-pildora); background: var(--papel); color: var(--falla); font: 600 16px/1 var(--sans); white-space: nowrap; }
@@ -82,7 +77,7 @@
 .au-cambio span { font-size: 16px; color: var(--tinta-suave); }
 .au-cambio .au-ahora { padding-block: 12px 14px; background: var(--grafito); color: var(--papel); }
 .au-cambio .au-ahora span { color: var(--rail-texto); }
-.au-cambio .au-mal { padding-block: 9px 10px; background: var(--falla); color: var(--papel); }
+.au-cambio .au-mal { padding-block: 9px 10px; background: var(--rojo); color: var(--papel); }
 .au-cambio .au-mal span { color: var(--papel); }
 .au-mal b { font-weight: 600; }
 .au-ahora b { font-size: 24px; font-weight: 600; }
@@ -98,7 +93,7 @@
 .btn--ver { background: var(--cobalto); color: var(--papel); }
 
 /* Un registro no cuadra: lo único rojo grande de la pantalla */
-.au-roto { display: flex; align-items: center; gap: 18px; min-height: 84px; margin-bottom: 18px; padding: 12px 20px 12px 24px; border-radius: 26px; background: var(--falla); color: var(--papel); font-size: 17px; line-height: 1.35; }
+.au-roto { display: flex; align-items: center; gap: 18px; min-height: 84px; margin-bottom: 18px; padding: 12px 20px 12px 24px; border-radius: 26px; background: var(--rojo); color: var(--papel); font-size: 17px; line-height: 1.35; }
 .au-roto svg { width: 42px; height: 42px; flex: none; }
 .au-roto b { display: block; font-size: 22px; font-weight: 600; line-height: 1.25; }
 .au-roto > p { min-width: 0; flex: 1; }

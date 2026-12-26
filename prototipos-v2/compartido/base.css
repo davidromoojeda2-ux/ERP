@@ -1,5 +1,5 @@
 /* Formas suaves (docs/04, «Formas suaves»). Va después de styles.css, admin.css, catalogo.css y leads.css, y antes de los estilos de la pantalla.
-   Blanco y gris separan; una caja solo para lo más importante; el amarillo es solo para lo urgente. Colores: los de styles.css. */
+   Blanco y gris separan; una caja solo para lo más importante. Amarillo = menú, total y lo elegido; rojo, ámbar y verde = cómo está cada dato. Colores: los de styles.css. */
 :root {
   --r-caja: 28px;                     /* tarjetas y hojas */
   --r-icono: 18px;                    /* dibujos y fotos */
@@ -13,19 +13,21 @@ button, input, textarea { font: inherit; color: inherit; }
 /* Botones: uno principal por pantalla */
 .btn { border-radius: var(--r-pildora); font-weight: 600; min-height: 48px; text-decoration: none; }
 .btn--sec { background: var(--grafito-suave); color: var(--grafito); border-color: transparent; }
+.btn.btn--paga { background: var(--verde); color: var(--papel); }   /* el que cobra o paga */
 .bola { width: 52px; height: 52px; flex: none; padding: 0; border: 1.5px solid var(--borde); border-radius: 50%; background: var(--papel); color: var(--tinta); display: flex; align-items: center; justify-content: center; }
 .bola svg { width: 25px; height: 25px; }
 .bola--pri { background: var(--grafito); border-color: var(--grafito); color: var(--papel); }
 .bola--suave { background: var(--grafito-suave); border-color: transparent; color: var(--grafito); }
 .bola--lisa { border-color: transparent; }
-.bola--ya { background: var(--etiqueta); border-color: transparent; color: var(--grafito-profundo); }
+.bola--ya { background: var(--ambar); border-color: transparent; color: var(--tinta); }
 .bola:disabled { opacity: .4; cursor: not-allowed; }
 .bola--sig svg { transform: scaleX(-1); }
 
 /* Etiqueta corta */
 .pildora { display: inline-flex; align-items: center; gap: 7px; border-radius: var(--r-pildora); background: var(--grafito-suave); color: var(--grafito); font: 600 17px/1 var(--sans); padding: 10px 14px; white-space: nowrap; }
 .pildora svg { width: 19px; height: 19px; }
-.pildora--ya { background: var(--etiqueta); color: var(--grafito-profundo); }
+.pildora--ya { background: var(--ambar); color: var(--tinta); }
+.pildora--mal { background: var(--rojo); color: var(--papel); }
 
 /* Canal: el color que todos conocen, siempre con su dibujo */
 .sello { width: 30px; height: 30px; flex: none; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: var(--papel); background: var(--canal-form); }
@@ -37,9 +39,17 @@ button, input, textarea { font: inherit; color: inherit; }
 
 /* Lo más importante de la pantalla: la única caja */
 .heroe { background: var(--antiestatica); border-radius: var(--r-caja); padding: 16px; }
+/* El monto que manda en la pantalla: uno solo, en el amarillo de la marca */
+.resalta.resalta { border-radius: 22px; background: var(--etiqueta); color: var(--grafito-profundo); }
+.resalta.resalta :is(span, small, dt, b, .codigo__nota) { color: inherit; }
 
-/* Foto o dibujo del producto */
+/* Dibujo de una fila: línea oscura sobre gris claro, y amarillo entero solo en la fila elegida. El color de la categoría queda para las piezas grandes */
 .ico { border-radius: var(--r-icono); }
+.ico:not(.ico--nada), .crono__i.crono__i { background: var(--antiestatica); color: var(--grafito); }
+:is(.table__row--sel, .una--si, [aria-current="true"], [aria-pressed="true"], [aria-checked="true"]) .ico:not(.ico--nada) { background: var(--etiqueta); color: var(--grafito-profundo); }
+.fila--off .ico.ico { color: var(--contorno); }
+
+/* Foto del producto */
 .retrato { display: flex; align-items: center; justify-content: center; flex: none; border-radius: var(--r-icono); background: var(--papel); color: var(--grafito); }
 
 /* Lista: filas con línea fina, sin cajas */
@@ -77,6 +87,8 @@ button, input, textarea { font: inherit; color: inherit; }
 
 /* Avisos, hojas y campos */
 .banner { border-radius: 20px; }
+/* Sin internet: la cinta de advertencia, con los dos colores de la marca */
+.sin-red { background: repeating-linear-gradient(-55deg, var(--grafito-profundo) 0 12px, var(--etiqueta) 12px 24px) 0 100% / 100% 8px no-repeat var(--etiqueta); color: var(--grafito-profundo); }
 .dialog { border-top: 0; border-radius: var(--r-caja); }
 .dialog h2 { font-weight: 600; }
 .campo input[type="text"], .campo input[type="password"], .campo textarea { border-color: var(--contorno); border-radius: 18px; padding-inline: 18px; }
@@ -85,23 +97,41 @@ button, input, textarea { font: inherit; color: inherit; }
 
 /* Menú de la app: dibujos, y el nombre solo donde estás */
 .menu { flex: none; height: 84px; display: flex; justify-content: space-around; align-items: center; padding: 0 10px 8px; background: var(--papel); border-top: 1px solid var(--linea); color: var(--tinta-suave); }
-.menu > * { position: relative; min-width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; }
+.menu > * { position: relative; min-width: 48px; height: 56px; display: flex; align-items: center; justify-content: center; }
 .menu svg { width: 28px; height: 28px; }
-.menu .on { color: var(--grafito); font: 600 18px/1 var(--sans); }
-.menu .on::after { content: ''; position: absolute; bottom: 5px; left: 50%; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: var(--grafito); }
+.menu .on { height: 48px; padding: 0 16px; border-radius: var(--r-pildora); background: var(--etiqueta); color: var(--grafito-profundo); font: 600 18px/1 var(--sans); }
 
-/* ERP web: riel de dibujos, encabezado y un panel blanco. El nombre del módulo sale al pasar el mouse o con el teclado */
-.riel { width: 96px; flex: none; margin: 20px 0 20px 20px; padding: 20px 0; border-radius: 32px; background: var(--papel); display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--tinta-suave); }
+/* ERP web: riel de dibujos amarillo, encabezado grafito y un panel blanco. El nombre del módulo sale al pasar el mouse o con el teclado */
+.riel { width: 96px; flex: none; margin: 20px 0 20px 20px; padding: 20px 0; border-radius: 32px; background: var(--etiqueta); display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--grafito-profundo); }
 .riel > * { position: relative; width: 56px; height: 56px; min-height: 40px; padding: 0; border: 0; border-radius: 20px; background: none; display: flex; align-items: center; justify-content: center; color: inherit; text-decoration: none; }
 .riel svg { width: 27px; height: 27px; }
-.riel .on { background: var(--grafito); color: var(--papel); }
-.riel__marca { margin-bottom: 18px; background: var(--grafito-suave); color: var(--grafito); font-size: 24px; font-weight: 600; }
-.riel .riel__corte { width: 32px; height: 1px; min-height: 1px; flex: none; margin: 6px 0; background: var(--borde); }
+.riel .on { background: var(--grafito-profundo); color: var(--etiqueta); }
+.riel .riel__marca { margin-bottom: 18px; background: var(--papel); color: var(--grafito); font-size: 24px; font-weight: 600; }
+.riel .riel__corte { width: 32px; height: 1.5px; min-height: 1px; flex: none; margin: 6px 0; border-radius: 1px; background: var(--grafito-profundo); opacity: .35; }
 .riel__yo { margin-top: auto; }
 .riel [data-nombre]:hover::after, .riel [data-nombre]:focus-visible::after { content: attr(data-nombre); position: absolute; z-index: 9; left: 66px; padding: 10px 14px; border-radius: 14px; background: var(--tinta); color: var(--papel); font-size: 16px; line-height: 1.2; white-space: nowrap; }
 .riel ~ .main { padding: 20px 24px 20px; }
-.riel ~ .main .head { min-height: 56px; padding: 4px 0 20px; gap: 14px; }
+/* El encabezado repite la forma del riel. Blanco, donde se escribe o se elige; oscuro, lo secundario; amarillo, la acción principal */
+.riel ~ .main .head { min-height: 64px; margin-bottom: 12px; padding: 6px 8px 6px 28px; gap: 14px; border-radius: 32px; background: var(--grafito); color: var(--papel); }
+.riel ~ .main .head:has(> .bola:first-child) { padding-left: 7px; }
 .riel ~ .main .head h1 { font: 600 34px/1.1 var(--sans); }
+.head :is(.search, .sel, .flota, .au-f, .banner--ate) { color: var(--tinta); }
+.head > .segmentos { background: var(--grafito-profundo); }
+.head > .segmentos :is([aria-current], [aria-pressed="true"], label:has(:checked)) { background: var(--papel); color: var(--tinta); }
+.head > .segmentos label:has(:focus-visible) { outline-color: var(--papel); }
+:is(.head, .head__acts, .ct-acts) > :is(small, .muted, .re-igv, .mk-que) { color: var(--rail-texto); }
+:is(.head, .head__acts, .ct-acts) > .btn--pri { background: var(--etiqueta); color: var(--grafito-profundo); }
+:is(.head, .head__acts, .ct-acts) > :is(.btn--sec, .btn--papel) { background: var(--grafito-profundo); color: var(--papel); }
+:is(.head, .head__acts, .ct-acts) > .btn--sut { color: var(--papel); }
+.screen :is(.head, .head__acts, .ct-acts, .head .filtro, .ct-acts .mas) > .bola { background: var(--grafito-profundo); border-color: transparent; color: var(--papel); }
+.screen :is(.head, .head__acts, .ct-acts) > .bola--lisa { background: none; }
+.screen .head .filtro--con > .bola { background: var(--papel); color: var(--tinta); }
+.screen :is(.head, .head__acts, .ct-acts) > .btn:is(:disabled, [aria-disabled="true"]) { border-color: var(--rail-texto); color: var(--rail-texto); }
+.head .estado--borrador { background: var(--papel); }
+.head .tog:checked { background: var(--etiqueta); border-color: var(--etiqueta); }
+.head .tog:checked::before { background: var(--grafito-profundo); }
+.head :focus-visible, .head .search:focus-within { outline-color: var(--papel); }
+.head :is(.flota, .au-f) :focus-visible { outline-color: var(--tinta); }
 .panel { flex: 1; min-height: 0; display: flex; flex-direction: column; border-radius: var(--r-caja); background: var(--papel); }
 .estado { border-radius: var(--r-pildora); font: 600 16px/1 var(--sans); padding: 9px 14px; }
 .search { border: 0; border-radius: var(--r-pildora); padding: 0 20px; }
