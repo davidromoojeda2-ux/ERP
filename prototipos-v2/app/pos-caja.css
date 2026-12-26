@@ -56,6 +56,10 @@ h1.mal { color: var(--falla); }
 .hoy li span { flex: 1; min-width: 0; font-weight: 500; }
 .hoy small { display: block; font-size: 16px; font-weight: 400; color: var(--tinta-suave); }
 .hoy li b { font-size: 20px; font-weight: 600; white-space: nowrap; }
+.adel { display: flex; align-items: center; gap: 14px; min-height: 84px; margin-bottom: 10px; padding: 0 18px 0 14px; border: 2px solid var(--placa-verde); border-radius: 24px; background: var(--placa-verde-suave); font-size: 20px; font-weight: 600; line-height: 1.25; text-align: left; }
+.adel svg { width: 52px; height: 52px; flex: none; border-radius: 50%; }
+.adel span { flex: 1; }
+.adel svg:last-child { width: 26px; height: 26px; border-radius: 0; transform: scaleX(-1); }
 .irse { display: flex; align-items: center; gap: 18px; min-height: 104px; padding: 0 22px; border-radius: 24px; background: var(--grafito-suave); color: var(--tinta); font-size: 24px; font-weight: 600; }
 .irse svg { width: 104px; height: 66px; }
 .mueve { display: flex; flex-direction: column; gap: 16px; min-width: 0; min-height: 0; }
