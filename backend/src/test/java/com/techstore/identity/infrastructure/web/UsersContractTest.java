@@ -1,6 +1,5 @@
 package com.techstore.identity.infrastructure.web;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
@@ -12,7 +11,6 @@ import com.techstore.identity.H1Data;
 import com.techstore.identity.application.AdminWeb;
 import com.techstore.identity.application.port.out.AccountProvider;
 import java.net.http.HttpResponse;
-import java.util.List;
 import java.util.UUID;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.AfterEach;
@@ -25,8 +23,6 @@ import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.session.SessionRepository;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Las operaciones de usuarios responden lo que dice {@code admin-api.yaml}: cada código documentado y cada cuerpo con su
@@ -159,18 +155,7 @@ class UsersContractTest {
     }
 
     private void follows(String operationId, HttpResponse<String> response, int status) {
-        assertThat(response.statusCode())
-                .as(operationId + " " + response.body())
-                .isEqualTo(status);
-        JsonNode body = response.body().isBlank() ? null : JsonMapper.shared().readTree(response.body());
-        List<String> errors = contract.check(
-                operationId,
-                response.statusCode(),
-                response.headers().firstValue("content-type").orElse(null),
-                body);
-        assertThat(errors)
-                .as(operationId + " " + status + ": " + response.body())
-                .isEmpty();
+        ContractAssert.follows(contract, operationId, response, status);
     }
 
     private HttpResponse<String> create(String key, String body) throws Exception {
