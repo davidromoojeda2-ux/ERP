@@ -314,13 +314,13 @@ Tablas previstas, a detallar en `data-model.md`:
 |---|---|
 | Dispositivo maestro, «Marcar» | Se abre desde la pantalla de bloqueo. Muestra «Entrada, 8:58» y se cierra sola. Prototipo aprobado el 2026-12-23: `pos-marcar.html` y `app-marcar.html` |
 | App, «Mi asistencia» | Cómo va hoy, una casilla por día, lo que salió distinto y mis permisos que vienen; al tocar un día, sus marcas, correcciones y tiempo perdonado. Prototipo aprobado el 2026-12-26: `app-mi-asistencia.html` |
-| Web, Asistencia | El día: quién llegó y qué falta resolver. El mes: una casilla por día, y se da por revisado. Prototipo aprobado el 2026-12-23: `web-asistencia.html`. Faltan por dibujar los ajustes de tiempo e importar |
+| Web, Asistencia | El día: quién llegó y qué falta resolver. El mes: una casilla por día, y se da por revisado. Prototipo aprobado el 2026-12-23: `web-asistencia.html`. Perdonar una tardanza o una falta está en la misma pantalla, e importar en `web-marcas-reloj.html`: dibujados el 2026-12-26, por aprobar |
 | Web, Asistencia › Horarios, Permisos y Feriados | La semana de cada persona, cinco semanas de permisos y los feriados del año. Prototipo aprobado el 2026-12-23: `web-horarios.html` |
 | Web, Personal › Adelantos | Lista, saldo y cuotas |
 | Web, Sueldos | Líneas automáticas con su detalle y su ajuste; en Reglas, días del mes, tolerancia y tasas |
 | Web, Asistencia, con ajuste en soles encendido | El encargado ve ahí los montos de esas líneas; no entra a Sueldos |
-| Web, Administración › Perfiles y permisos | Los dos ajustes, su tope y la advertencia |
-| Web, Administración › Dispositivos | Periféricos por sucursal |
+| Web, Administración › Perfiles y permisos | Los dos ajustes, su tope y la advertencia. Dibujado el 2026-12-26 en `web-perfiles.html`, por aprobar |
+| Web, Administración › Dispositivos | Periféricos por sucursal, en la pestaña «Para marcar asistencia». Dibujado el 2026-12-26: `web-formas-de-marcar.html`, por aprobar |
 
 ## 9. Entrega
 | Cuándo | Qué |
