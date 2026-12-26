@@ -40,6 +40,8 @@ class PackageRoundTripIT {
 
     @AfterEach
     void clear() {
+        db.sql("update identity.profile set updated_by = null where code is not null")
+                .update();
         CatalogData.clear(dataSource);
     }
 
@@ -108,6 +110,22 @@ class PackageRoundTripIT {
                 .anyMatch(access -> access.startsWith("jramos") && access.endsWith("purchase:approve"));
     }
 
+    /** Si no, el perfil diría que alguien lo cambió hoy, sin nada que lo explique. */
+    @Test
+    void RFLIC01_E16_aProfileThatOnlyReceivedWhatIsNotContractedDoesNotLookChanged() {
+        CatalogData.clear(dataSource);
+        AccessData.load(dataSource);
+        db.sql("update identity.profile set updated_by = gen_random_uuid() where code in ('CONTADOR', 'COMPRADOR')")
+                .update();
+        String contador = lastChange("CONTADOR");
+        String comprador = lastChange("COMPRADOR");
+
+        contract(PackageCode.BASIC);
+
+        assertThat(lastChange("CONTADOR")).as("solo recibió Finanzas").isEqualTo(contador);
+        assertThat(lastChange("COMPRADOR")).as("también recibió Catálogo").isNotEqualTo(comprador);
+    }
+
     /** En el mismo arranque se quita el paquete y la versión nueva ya no trae una de sus acciones. */
     @Test
     void RFLIC01_E16_whatIsRetiredTogetherWithItsPackageIsNotNamed() {
@@ -134,6 +152,13 @@ class PackageRoundTripIT {
 
     private void contract(PackageCode... packages) {
         CatalogData.contract(dataSource, events::add, packages);
+    }
+
+    private String lastChange(String profile) {
+        return db.sql("select concat_ws(' ', version, updated_at, updated_by) from identity.profile where code = ?")
+                .param(profile)
+                .query(String.class)
+                .single();
     }
 
     private List<String> everythingAssigned() {
