@@ -317,9 +317,9 @@ Tablas previstas, a detallar en `data-model.md`:
 | App, «Mi asistencia» | Mis días del mes, correcciones, permisos y tiempo perdonado |
 | Web, Asistencia | El día: quién llegó y qué falta resolver. El mes: una casilla por día, y se da por revisado. Prototipo aprobado el 2026-12-23: `web-asistencia.html`. Faltan por dibujar los ajustes de tiempo e importar |
 | Web, Asistencia › Horarios, Permisos y Feriados | La semana de cada persona, cinco semanas de permisos y los feriados del año. Prototipo aprobado el 2026-12-23: `web-horarios.html` |
-| Web, Personal › Adelantos | Lista, saldo y cuotas; registrar en tres pasos, aprobar y entregar. Prototipo por aprobar: `web-adelantos.html` |
-| Caja, «Mi caja» | El adelanto que espera en esa caja y la firma de quien lo recibe. Prototipo por aprobar: vistas `adelanto` de `pos-caja.html` |
-| Web, Sueldos y Reglas, quincena | Encenderla en Reglas; en Sueldos, cuánto recibe cada quien el 15 y quién no la quiere. Prototipo por aprobar |
+| Web, Personal › Adelantos | Lista, saldo y cuotas; registrar en tres pasos, aprobar y entregar. Prototipo aprobado el 2026-12-26: `web-adelantos.html` |
+| Caja, «Mi caja» | El adelanto que espera en esa caja y la firma de quien lo recibe. Prototipo aprobado el 2026-12-26: vistas `adelanto` de `pos-caja.html` |
+| Web, Sueldos y Reglas, quincena | Encenderla en Reglas; en Sueldos, cuánto recibe cada quien el 15 y quién no la quiere. Prototipo aprobado el 2026-12-26 |
 | Web, Sueldos | Líneas automáticas con su detalle y su ajuste; en Reglas, días del mes, tolerancia y tasas |
 | Web, Asistencia, con ajuste en soles encendido | El encargado ve ahí los montos de esas líneas; no entra a Sueldos |
 | Web, Administración › Perfiles y permisos | Los dos ajustes, su tope y la advertencia |
