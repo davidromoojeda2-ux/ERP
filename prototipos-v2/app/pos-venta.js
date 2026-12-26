@@ -180,21 +180,21 @@ const porEnviar = () => !RED.no ? '' : `<div class="hoja hoja--d" id="cola"${RED
 
 // ---------- Más: lo que se hace en esta caja y no es una venta nueva. Desde cada una se vuelve con «Volver a vender» ----------
 const OTRAS = [
-  ['pos-cobro-separacion.html', 'Separaciones', 'Entregar lo que separó un cliente', ICONOS.fecha, 'violeta'],
-  ['pos-cobro-reparacion.html', 'Reparaciones', 'Cobrar y entregar un equipo reparado', ICONOS.servicio, 'petroleo'],
-  ['pos-devolucion.html', 'Devoluciones', 'Cambiar un producto o devolver el dinero', '<path d="M17 8L7 18L17 28"/><path d="M8 18H30A11 11 0 0 1 30 40H16"/>', 'cobre'],
-  ['pos-por-revisar.html', 'Ventas por revisar', 'Las que se hicieron sin internet y no cuadran', ICONOS.recibo, 'grafito'],
-  ['pos-caja.html', 'Mi caja', 'Sacar o poner dinero, y cerrar la caja', ICONOS.cajas, 'verde', 'mi-caja'],
+  ['pos-cobro-separacion.html', 'Separaciones', 'Entregar lo que separó un cliente', ICONOS.fecha],
+  ['pos-cobro-reparacion.html', 'Reparaciones', 'Cobrar y entregar un equipo reparado', ICONOS.servicio],
+  ['pos-devolucion.html', 'Devoluciones', 'Cambiar un producto o devolver el dinero', '<path d="M17 8L7 18L17 28"/><path d="M8 18H30A11 11 0 0 1 30 40H16"/>'],
+  ['pos-por-revisar.html', 'Ventas por revisar', 'Las que se hicieron sin internet y no cuadran', ICONOS.recibo],
+  ['pos-caja.html', 'Mi caja', 'Sacar o poner dinero, y cerrar la caja', ICONOS.cajas, 'mi-caja'],
 ];
-const otras = () => V.items.length ? '' : `<div class="hoja hoja--d" id="otras"${RED.mas ? '' : ' hidden'}><section role="dialog" aria-modal="true" aria-labelledby="t-otras"><nav class="otras" aria-labelledby="t-otras"><h2 id="t-otras">¿A dónde vas?</h2>${OTRAS.map(([href, n, que, d, c, vista]) => {
+const otras = () => V.items.length ? '' : `<div class="hoja hoja--d" id="otras"${RED.mas ? '' : ' hidden'}><section role="dialog" aria-modal="true" aria-labelledby="t-otras"><nav class="otras" aria-labelledby="t-otras"><h2 id="t-otras">¿A dónde vas?</h2>${OTRAS.map(([href, n, que, d, vista]) => {
   const v = RED.no ? 'sin-internet' : vista;
-  return `<a href="${href}${v ? `?vista=${v}` : ''}"><i style="--c:var(--${c === 'grafito' ? c : `placa-${c}`})">${linea(d)}</i><span><b>${n}</b><small>${que}</small></span></a>`; }).join('')}</nav><div class="hoja__a">${boton('Seguir vendiendo', 'cerrar', 'btn--pri')}</div></section></div>`;
+  return `<a href="${href}${v ? `?vista=${v}` : ''}"><i>${linea(d)}</i><span><b>${n}</b><small>${que}</small></span></a>`; }).join('')}</nav><div class="hoja__a">${boton('Seguir vendiendo', 'cerrar', 'btn--pri')}</div></section></div>`;
 
 // ---------- Botones de abajo: a la izquierda lo opcional, a la derecha lo que sigue. Si no hay nada que confirmar, no hay botón verde ----------
 const textoPct = () => V.pct > MIO ? 'Pedir aprobación' : V.pct ? `Dar ${V.pct} %` : 'Dar descuento';
 const parteBien = () => { const n = Number(V.teclas) * 100; return n > 0 && n < falta(); };
 function acts(otros = '') {
-  const b = (txt, acc, falta) => `<button class="btn btn--pri sigue" type="button" data-acc="${acc}"${falta ? ' aria-disabled="true"' : ''}>${txt}</button>`;      // falta: apagado hasta escribir bien el dato
+  const b = (txt, acc, falta) => `<button class="btn ${['cobrar', 'recibir', 'entro', 'confirmar'].includes(acc) ? 'btn--paga' : 'btn--pri'} sigue" type="button" data-acc="${acc}"${falta ? ' aria-disabled="true"' : ''}>${txt}</button>`;      // falta: apagado hasta escribir bien el dato
   const sigue = {
     productos: () => V.sub === 'descuento' ? b(textoPct(), 'dar-pct', !V.pct) : V.sub ? '' : b('Cobrar', 'cobrar'),
     cliente: () => ['nuevo', 'ce'].includes(V.sub) ? b('Seguir', 'guardar-cliente') : V.sub ? '' : V.cli ? b(`Seguir con ${nombre(V.cli.n)}`, 'cobrar') : exigeNombre() ? '' : b('Seguir sin nombre', 'sin-nombre'),
