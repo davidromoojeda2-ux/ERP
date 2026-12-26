@@ -132,6 +132,18 @@ class ProfilesContractTest {
         }
     }
 
+    /** Revisar su forma agotaba la pila del servidor antes de mirar el permiso de quien la envía. */
+    @Test
+    void RNF29_aVeryLongActionCodeIsAnErrorOfItsField() throws Exception {
+        String endless = "a" + ":a".repeat(10_000);
+
+        HttpResponse<String> response = web.send(
+                "POST", elena, STORE_MANAGER + "/preview", "{\"permissions\":[\"" + endless + "\"],\"limits\":{}}");
+
+        follows("previewProfileChange", response, 422);
+        assertThat(response.body()).contains("\"field\":\"permissions").doesNotContain(":a:a");
+    }
+
     @Test
     void RNF29_anActionWithoutCodeIsAnErrorOfItsField() throws Exception {
         HttpResponse<String> response =
