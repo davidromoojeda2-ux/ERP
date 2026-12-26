@@ -49,7 +49,7 @@
   }
   const NOMBRE_LARGO = { '2027-07': 'julio', '2027-02': 'febrero', '2027-09': 'setiembre' };
   const caj = (k, unidad, dice) => EDITA ? `<span class="cr-caj su-caj"><input type="text" inputmode="numeric" maxlength="3" autocomplete="off" id="r-${k}" data-campo="${k}" data-r="${k}" aria-label="${dice}" aria-describedby="falta-${k}" value="${esc(E[k])}"><i aria-hidden="true">${unidad}</i></span>` : `<b>${E[k]} ${unidad}</b>`;
-  const regla = (dibujo, n, sub, control, id) => `<li><span class="ico su-ico-${dibujo}">${linea(ICONOS[dibujo])}</span><span><b>${n}</b><small>${sub}</small></span>${control}${id ? aviso(id) : ''}</li>`;
+  const regla = (dibujo, n, sub, control, id) => `<li><span class="ico">${linea(ICONOS[dibujo])}</span><span><b>${n}</b><small>${sub}</small></span>${control}${id ? aviso(id) : ''}</li>`;
   function pintar(enfocar) {
     const carta = (v, dibujo, n, sub) => `<label class="su-carta"><input type="radio" name="dias" value="${v}"${E.dias === v ? ' checked' : ''}${EDITA ? '' : ' disabled'}><span class="su-hojas" aria-hidden="true">${dibujo}</span><b>${n}</b><small>${sub}</small></label>`;
     ICONOS.reloj = '<circle cx="24" cy="24" r="18"/><path d="M24 13V24L32 29"/>'; ICONOS.luna = '<path d="M38 29A16 16 0 1 1 20 9A13 13 0 0 0 38 29Z"/>'; ICONOS.masHoras = '<circle cx="21" cy="26" r="15"/><path d="M21 17V26L27 30M36 6V16M31 11H41"/>';

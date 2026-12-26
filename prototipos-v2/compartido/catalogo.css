@@ -6,19 +6,17 @@
 .t-cat .btn { grid-column: 3 / -1; justify-self: end; }
 .vacio > div { display: flex; gap: 10px; }
 
-/* Dibujo de la categoría */
+/* Dibujo de la categoría. Su color va solo en las piezas grandes: la tarjeta del producto, la caja que se toca. En las filas manda base.css */
 .ico { width: 44px; height: 44px; flex: none; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 600; line-height: 1; }
 .ico svg { width: 32px; height: 32px; }
 .ico--cel { background: var(--placa-verde); color: var(--papel); }
 .ico--comp { background: var(--placa-petroleo); color: var(--papel); }
 .ico--acc { background: var(--placa-cobre); color: var(--papel); }
 .ico--aud { background: var(--placa-violeta); color: var(--papel); }
-.ico--marca { background: var(--antiestatica); color: var(--tinta); }
 .ico--s { width: 36px; height: 36px; border-radius: 13px !important; }
 .ico--s svg { width: 25px; height: 25px; }
 .ico--l { width: 64px; height: 64px; }
 .ico--l svg { width: 46px; height: 46px; }
-.fila--off .ico { background: var(--tinta-suave); }
 .con-ico { display: flex; align-items: center; gap: 14px; min-width: 0; }
 .con-ico > div { min-width: 0; }
 .falta { display: inline-block; padding: 7px 11px; border-radius: var(--r-pildora); background: var(--falla-suave); color: var(--falla); font-size: 15px; font-weight: 600; line-height: 1; white-space: nowrap; }
@@ -41,7 +39,7 @@
 .partes a { display: block; padding: 11px 18px; border-radius: 18px; font-size: 18px; font-weight: 600; line-height: 1.3; color: inherit; text-decoration: none; cursor: pointer; }
 .partes a:hover { background: #F5F5F6; }
 .partes span { display: block; font-size: 16px; font-weight: 400; color: var(--tinta-suave); }
-.partes [aria-current], .partes [aria-current]:hover { background: var(--antiestatica); }
+.partes [aria-current], .partes [aria-current]:hover { background: var(--etiqueta-suave); }
 .partes .mal span { color: var(--falla); font-weight: 600; }
 .det h3 { font-size: 18px; font-weight: 600; line-height: 1.3; margin-bottom: 6px; }
 .dato { font-size: 17px; }
@@ -122,7 +120,7 @@ button.foto { background: none; border: 2px dashed var(--contorno); font-size: 1
 .arbol .hija { padding-left: 46px; font-weight: 400; }
 .arbol button:hover { background: #F5F5F6; }
 .arbol .cuenta { font-size: 16px; font-weight: 500; line-height: 1; color: var(--tinta-suave); margin-left: auto; }
-.arbol [aria-current], .arbol [aria-current]:hover { background: var(--antiestatica); }
+.arbol [aria-current], .arbol [aria-current]:hover { background: var(--etiqueta-suave); }
 .t-mar .table__row { grid-template-columns: minmax(0, 1fr) 260px 120px 70px; min-height: 60px; }
 .t-gar .table__row { grid-template-columns: minmax(0, 1fr) 300px 130px 130px 170px; min-height: 66px; padding-block: 4px; }
 .t-gar .tiempo { width: 260px; }
@@ -137,5 +135,5 @@ button.foto { background: none; border: 2px dashed var(--contorno); font-size: 1
 .acts { display: flex; gap: 10px; margin-top: auto; }
 .rep { flex: none; display: flex; gap: 3px; height: 16px; border-radius: 8px; overflow: hidden; }
 .rep i { background: var(--grafito); }
-.rep .mal { background: var(--falla); min-width: 24px; }
+.rep .mal { background: var(--rojo); min-width: 24px; }
 .t-imp .table__row { grid-template-columns: 80px 320px minmax(0, 1fr); min-height: 50px; padding-inline: 0; }

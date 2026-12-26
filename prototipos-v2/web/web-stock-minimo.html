@@ -43,7 +43,7 @@
   .t-min .estado { padding: 6px 12px; font-size: 15px; }
   .estado--sobre { background: var(--grafito-suave); color: var(--grafito); }
   .table__row--sel .estado--sobre { background: var(--papel); }
-  .estado--aviso { background: var(--etiqueta); color: var(--grafito-profundo); }
+  .estado--aviso { background: var(--ambar); color: var(--tinta); }
   .estado--sinmin { background: none; color: var(--tinta-suave); box-shadow: inset 0 0 0 1.5px var(--contorno); }
   .leyenda-e { display: flex; gap: 22px; font-size: 15px; }
   .leyenda-e span { display: flex; align-items: center; gap: 7px; }
@@ -60,10 +60,10 @@
   .nivel__tick { width: 2px; margin-left: -1px; background: var(--papel); }
   .nivel__min { position: absolute; top: 0; bottom: 0; width: 4px; margin-left: -2px; border-radius: 2px; background: var(--tinta); }
   .table__row--sel .nivel__track { background: var(--papel); }
-  .table__row--sel .nivel__tick { background: var(--antiestatica); }
-  .nivel--bajo .nivel__fill { background: var(--etiqueta); }
+  .table__row--sel .nivel__tick { background: var(--etiqueta-suave); }
+  .nivel--bajo .nivel__fill { background: var(--ambar); }
   .nivel--cero .nivel__track { background: var(--falla-suave); }
-  .nivel--cero .nivel__min { background: var(--falla); }
+  .nivel--cero .nivel__min { background: var(--rojo); }
   .nivel--off .nivel__fill { background: var(--borde); }
   .nivel--off .nivel__min { background: var(--contorno); }
   .nivel--grande { height: 28px; }
@@ -87,7 +87,7 @@
   .min-fila .btn { flex: 1; }
   .min-ro { font-size: 28px; font-weight: 600; line-height: 1; }
   .aviso-box, .off-box, .side .banner { padding: 10px 16px; border-radius: 18px; font-size: 15px; line-height: 1.35; }
-  .aviso-box { background: var(--etiqueta); color: var(--grafito-profundo); }
+  .aviso-box { background: var(--papel); box-shadow: inset 0 0 0 2px var(--ambar); }
   .off-box { background: var(--antiestatica); }
   .dialog h2 { text-wrap: balance; }
 </style>
@@ -396,7 +396,7 @@ function pintarMin() {
   $('#m-lead-n').textContent = n('aviso');
   $('#m-lead-txt').textContent = `${n('aviso') === 1 ? 'producto está' : 'productos están'} en su mínimo o por debajo en ${SUCURSALES[SUC]}.`;
   $('#m-legend').innerHTML = [
-    ['var(--grafito)', n('sobre'), 'sobre el mínimo'], ['var(--etiqueta)', n('aviso'), 'con aviso abierto'],
+    ['var(--grafito)', n('sobre'), 'sobre el mínimo'], ['var(--ambar)', n('aviso'), 'con aviso abierto'],
     ['var(--contorno)', n('off'), 'sin reposición'], ['none', n('sinmin'), 'sin mínimo'],
   ].map(([c, v, t]) => `<span><i style="background:${c}${c === 'none' ? ';box-shadow:inset 0 0 0 1.5px var(--contorno)' : ''}"></i><b>${v}</b>${t}</span>`).join('');
   const filas = filasMin();

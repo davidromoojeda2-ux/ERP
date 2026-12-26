@@ -23,7 +23,7 @@
 .mk-crono .crono__mes + .crono__mes::after { background: none; }
 .segmentos.mk-tabs { position: absolute; left: 14px; top: 4px; padding: 2px; background: none; }
 .mk-tabs button { padding: 0 15px; }
-.mk-ojo { display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--etiqueta); color: var(--grafito-profundo); font: 700 15px/1 var(--sans); }
+.mk-ojo { display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--ambar); color: var(--tinta); font: 700 15px/1 var(--sans); }
 .mk-crono #filas { margin: 56px 0 0; padding: 0; list-style: none; }
 .mk-crono .crono__f { position: relative; height: 96px; }
 /* Con siete filas, un poco más bajas para que entren todas */
@@ -92,7 +92,7 @@
 .mk-esperas li:first-child b { grid-column: 2 / -1; }
 .mk-esperas i { height: 10px; border-radius: 4px; overflow: hidden; background: #DCDCDF; }
 .mk-esperas u { display: block; height: 100%; border-radius: 4px; background: var(--grafito); }
-.mk-esperas .tarde u { background: var(--etiqueta); }
+.mk-esperas .tarde u { background: var(--rojo); }
 .mk-esperas b { font-size: 21px; font-weight: 600; text-align: right; }
 .mk-esperas .pildora { margin-right: -6px; padding: 8px 12px; font-size: 21px; }
 

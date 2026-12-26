@@ -24,7 +24,7 @@
   if (cfg.falla) MARCAN.CEN.codigos.falla = 'hoy a las 9:12';
 
   let SEL = cfg.sel || 'MIR', HECHO = '', VOLVER = null, VUELVE = '';
-  const COLOR = { CEN: 'placa-cobre', MIR: 'placa-petroleo', SIS: 'placa-violeta' }, nombre = (c) => c.n.split(' ')[0], cara = (n) => `<span class="cara">${retrato(n)}</span>`;
+  const nombre = (c) => c.n.split(' ')[0], cara = (n) => `<span class="cara">${retrato(n)}</span>`;
   const gente = () => COLABORADORES.filter((c) => c.t === SEL && !c.salio), de = (u) => COLABORADORES.find((c) => c.id === u), M = () => MARCAN[SEL];
   const btn = (t, d, k = 'sec', extra = '') => `<button class="btn btn--${k}" type="button" ${d} ${extra}>${t}</button>`;
   const cuantas = (k) => ['codigos', 'tarjetas', 'reloj'].filter((f) => MARCAN[k][f].on).length;
@@ -41,7 +41,7 @@
     $('#main').innerHTML = `<header class="head"><h1>Dispositivos</h1><nav class="segmentos" aria-label="Partes de Dispositivos"><a href="web-usuarios.html?vista=dispositivos">Equipos</a><a href="?vista=miraflores" aria-current="page">Para marcar asistencia</a></nav></header>
       ${HECHO ? `<div class="hecho" role="status">${linea(ICONOS.listo)}${HECHO}${VOLVER ? btn('Deshacer', 'data-volver') : ''}</div>` : ''}
       ${cfg.error ? `<section class="panel">${vacio('sinRed', 'No pudimos cargar las tiendas', 'Revisa la conexión y vuelve a intentar.', btn('Volver a intentar', 'data-reintentar', 'pri'))}</section>`
-        : `<div class="body"><nav class="sitios" aria-label="Tiendas">${Object.keys(MARCAN).map((k) => `<button type="button" data-t="${k}" aria-pressed="${k === SEL}"><i style="--c:var(--${COLOR[k]})">${linea(ICONOS.tienda)}</i><span><b>${SUCURSALES[k]}</b>${Object.values(MARCAN[k]).some((f) => f.on && f.falla) ? '<small class="mal">Un lector no responde</small>' : `<small>${cuantas(k) ? `Equipo y ${cuantas(k)} más` : 'Solo el equipo'}</small>`}</span></button>`).join('')}</nav>
+        : `<div class="body"><nav class="sitios" aria-label="Tiendas">${Object.keys(MARCAN).map((k) => `<button type="button" data-t="${k}" aria-pressed="${k === SEL}"><i>${linea(ICONOS.tienda)}</i><span><b>${SUCURSALES[k]}</b>${Object.values(MARCAN[k]).some((f) => f.on && f.falla) ? '<small class="mal">Un lector no responde</small>' : `<small>${cuantas(k) ? `Equipo y ${cuantas(k)} más` : 'Solo el equipo'}</small>`}</span></button>`).join('')}</nav>
           <section class="det" aria-label="Con qué se marca"><h2>Con qué se marca en ${SUCURSALES[SEL]}</h2><ul class="fms">${Object.keys(FORMAS).map(forma).join('')}</ul></section></div>`}`;
     const x = enfocar && $(enfocar); if (x) x.focus();
   }
@@ -65,7 +65,7 @@
       $('#dlg [data-cerrar]').focus(); },
     // otra = de quién ya es la tarjeta que acercaron
     acerca: (u, otra) => {
-      abrirCaja(caja(`Acerca la tarjeta de ${nombre(de(u))}`, `<button class="acerca" type="button" data-leyo="${u}" aria-label="Lector: acerca la tarjeta"><svg viewBox="0 0 120 90" aria-hidden="true">${FORMAS.tarjetas[3]}</svg></button><p role="status"${otra ? ' class="mal"' : ''}>${otra ? `Esa tarjeta ya es de ${de(otra).n}. Prueba con otra.` : 'Ponla sobre el lector de la tienda. También sirve un llavero.'}</p><div class="dialog__acts">${btn('Cancelar', 'data-lista')}</div>`), '[data-tarjetas]');
+      abrirCaja(caja(`Acerca la tarjeta de ${nombre(de(u))}`, `<button class="acerca" type="button" data-leyo="${u}" aria-label="Lector: acerca la tarjeta"><svg viewBox="0 0 120 90" aria-hidden="true">${FORMAS.tarjetas[2]}</svg></button><p role="status"${otra ? ' class="mal"' : ''}>${otra ? `Esa tarjeta ya es de ${de(otra).n}. Prueba con otra.` : 'Ponla sobre el lector de la tienda. También sirve un llavero.'}</p><div class="dialog__acts">${btn('Cancelar', 'data-lista')}</div>`), '[data-tarjetas]');
       $('.acerca').focus(); },
     huella: () => {
       abrirCaja(caja('Antes de usar huella o rostro', `<p>Aquí nunca se guardan huellas ni rostros: solo llegan el código y la hora. Confirma estas tres cosas:</p><div class="confirma">${[['Hay un documento que explica por qué hace falta', 0], ['Se le informó al personal', 1], ['Quien no quiera puede marcar de otra forma', 2]].map(([t, i]) => tog(t, (cfg.si || 0) > i, 'data-confirma')).join('')}</div>${actos('Usar huella o rostro')}`), '[data-huella]');

@@ -29,8 +29,8 @@ const GARANTIAS = [
 const TOTALES = { clientes: [1186, 77, 14, 31], proveedores: [642, 9, 2, 5], reparaciones: [58, 12, 1, 6] };
 // [nombre, color, clase del estado, nombre en el filtro]
 const ESTADOS = {
-  VIGENTE: ['Vigente', '--grafito', 'vigente', 'vigentes'], POR_VENCER: ['Por vencer', '--etiqueta', 'porvencer', 'por vencer'],
-  EN_RECLAMO: ['En reclamo', '--cobalto', 'reclamo', 'en reclamo'], VENCIDA: ['Vencida', '--falla', 'vencida', 'vencidas este mes'], ANULADA: ['Anulada', '--contorno', 'anulada'],
+  VIGENTE: ['Vigente', '--grafito', 'vigente', 'vigentes'], POR_VENCER: ['Por vencer', '--ambar', 'porvencer', 'por vencer'],
+  EN_RECLAMO: ['En reclamo', '--cobalto', 'reclamo', 'en reclamo'], VENCIDA: ['Vencida', '--rojo', 'vencida', 'vencidas este mes'], ANULADA: ['Anulada', '--contorno', 'anulada'],
 };
 const FILTROS = ['VIGENTE', 'POR_VENCER', 'EN_RECLAMO', 'VENCIDA'];
 // docs/02 §5.2

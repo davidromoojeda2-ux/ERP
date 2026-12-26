@@ -47,7 +47,7 @@
 .tipos label { position: relative; display: flex; align-items: center; gap: 12px; min-height: 80px; padding: 8px 14px; border: 1.5px solid var(--contorno); border-radius: 26px; font-size: 18px; font-weight: 600; line-height: 1.2; cursor: pointer; }
 .tipos svg { width: 90px; height: 56px; flex: none; }
 .tipos input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.tipos label:has(:checked) { border-color: transparent; box-shadow: inset 0 0 0 3px var(--grafito); background: var(--antiestatica); }
+.tipos label:has(:checked) { border-color: transparent; box-shadow: inset 0 0 0 3px var(--grafito); background: var(--etiqueta-suave); }
 .tipos label:has(:focus-visible) { outline: 2px solid var(--tinta); outline-offset: 3px; }
 
 /* Cada número se escribe o se mueve con su barra */

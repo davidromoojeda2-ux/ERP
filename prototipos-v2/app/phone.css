@@ -4,7 +4,14 @@
 .screen--phone ~ .proto a { display: inline-block; margin: 8px 14px 0 0; color: inherit; }
 .screen--phone .menu a { text-decoration: none; }
 .screen--phone .menu a:not(.on) { color: inherit; }
+/* Encabezado grafito: la hora, el título o la barra de volver, y el buscador forman un solo bloque */
 .status { display: flex; justify-content: space-between; align-items: center; height: 40px; padding: 8px 26px 0; font: 600 16px/1 var(--sans); flex: none; }
+.screen--phone:has(.titulo, .barra, .cab, .busca) .status, .screen--phone :is(.titulo, .barra, .cab, .busca) { background: var(--grafito); color: var(--papel); }
+.screen--phone :is(.titulo, .barra, .cab, .busca):not(:has(+ :is(.busca, .sin-red, .tira))) { margin-bottom: 14px; }
+.screen--phone .banner.sin-red { margin: 0 0 14px; padding: 12px 22px 20px; border-radius: 0; }   /* la cinta va pegada al encabezado, de lado a lado */
+.screen--phone :is(.barra, .cab) .bola { background: var(--grafito-profundo); border-color: transparent; color: var(--papel); }
+.screen--phone .titulo .sel select, .screen--phone .busca .search { background-color: var(--papel); color: var(--tinta); }
+.screen--phone .busca .bola { background: var(--etiqueta); border-color: transparent; color: var(--grafito-profundo); }
 .titulo { flex: none; padding: 16px 22px; font: 600 34px/1 var(--sans); }
 .titulo h1 { font: inherit; }
-.titulo p { margin-top: 6px; font: 400 17px/1.2 var(--sans); color: var(--tinta-suave); }
+.titulo p { margin-top: 6px; font: 400 17px/1.2 var(--sans); color: var(--rail-texto); }

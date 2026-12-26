@@ -15,7 +15,7 @@
 .pie { padding-top: 14px; font-size: 16px; color: var(--tinta-suave); }
 
 /* Lo principal */
-.rp-gano { --c: var(--cobalto); padding: 20px; border-radius: var(--r-caja); background: var(--cobalto-suave); font-size: 18px; line-height: 1.3; }
+.rp-gano { --c: var(--grafito-profundo); padding: 20px; border-radius: var(--r-caja); background: var(--etiqueta); color: var(--grafito-profundo); font-size: 18px; line-height: 1.3; }
 .rp-gano--si { --c: var(--placa-verde); background: var(--placa-verde-suave); }
 .grande { display: block; font-size: 48px; font-weight: 600; line-height: 1.1; white-space: nowrap; }
 .rp-gano dl { display: flex; justify-content: space-between; gap: 16px; margin-top: 12px; }
@@ -46,9 +46,6 @@
 .rp-bloque .sub { white-space: normal; }
 .rp-barra { grid-column: 2 / -1; height: 10px; margin-top: 7px; }
 .rp-barra i { display: block; height: 100%; border-radius: 0 5px 5px 0; background: var(--cobalto); }
-.rp-ico--cobalto { background: var(--cobalto); color: var(--papel); }
-.rp-ico--violeta { background: var(--placa-violeta); color: var(--papel); }
-.rp-ico--verde { background: var(--placa-verde); color: var(--papel); }
 .rp-fila--si { --c: var(--placa-verde); }
 .rp-ayer { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 17px; }
 .rp-ayer svg { width: 26px; height: 26px; flex: none; color: var(--placa-verde); stroke-width: 5; }
@@ -92,7 +89,7 @@
 .sub--bien { display: flex; align-items: center; gap: 10px; min-height: 48px; color: var(--placa-verde); font-weight: 600; }
 .sub--bien svg { width: 26px; height: 26px; }
 .uno { cursor: pointer; }
-.uno mark { display: inline-block; margin-top: 4px; padding: 3px 9px 4px; border-radius: var(--r-pildora); background: var(--etiqueta); color: var(--grafito-profundo); font-weight: 600; white-space: nowrap; }
+.uno mark { display: inline-block; margin-top: 4px; padding: 3px 9px 4px; border-radius: var(--r-pildora); background: var(--ambar); color: var(--tinta); font-weight: 600; white-space: nowrap; }
 .uno .no { color: var(--tinta-suave); font-weight: 400; }
 .rp-lista { margin-bottom: 14px; }
 .rp-falta { padding-bottom: 10px; color: var(--falla); font-size: 17px; font-weight: 600; }

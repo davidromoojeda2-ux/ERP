@@ -84,7 +84,7 @@
   const minutos = (e) => e.tarde ? `<span class="pildora pildora--ya">${e.min} min</span>` : `${e.min} min`;
   const estadoDe = (c) => c.pausa ? ['pausada', 'Pausada'] : dia(c.a) < HOY_N ? ['cerrada', 'Cerrada'] : ['activa', 'Activa'];
   const dat = (i, k, v) => `<div>${i.startsWith('<') ? i : `<span data-ico>${linea(ICONOS[i])}</span>`}<dt>${k}</dt><dd>${v}</dd></div>`;
-  const heroe = (n, t, nota, boton = '') => `<div class="codigo heroe"><div class="codigo__fila"><h2 class="codigo__label">${n} ${t}</h2>${boton}</div><p class="codigo__nota">${nota}</p></div>`;
+  const heroe = (n, t, nota, boton = '') => `<div class="codigo heroe resalta"><div class="codigo__fila"><h2 class="codigo__label">${n} ${t}</h2>${boton}</div><p class="codigo__nota">${nota}</p></div>`;
 
   // Lo de una fila o una ficha: dibujo, nombre y una sola línea debajo
   function quien(q, id, xs) {

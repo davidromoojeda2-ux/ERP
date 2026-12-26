@@ -4,7 +4,7 @@
 .cola { flex: 0 0 348px; min-height: 0; display: flex; flex-direction: column; padding: 24px 16px 16px; border-radius: var(--r-caja); background: var(--papel); }
 .cola h2, .dia-t__c h2 { font-size: 24px; font-weight: 600; line-height: 1.2; }
 .cola h2 { display: flex; align-items: center; gap: 12px; padding: 0 12px 12px; }
-.cola h2 b { min-width: 34px; padding: 5px 10px; border-radius: var(--r-pildora); background: var(--etiqueta); color: var(--grafito-profundo); font-size: 18px; line-height: 1.3; text-align: center; }
+.cola h2 b { min-width: 34px; padding: 5px 10px; border-radius: var(--r-pildora); background: var(--ambar); color: var(--tinta); font-size: 18px; line-height: 1.3; text-align: center; }
 .cola__l { min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 4px; }
 .cola__l > * { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 92px; padding: 10px 12px; border: 0; border-radius: 22px; background: none; font-size: 17px; line-height: 1.3; text-align: left; }
 .cola__l > button:focus-visible, .li:focus-visible { outline-offset: -2px; }
@@ -34,18 +34,18 @@
 .li__va { background: var(--antiestatica); }
 .li__va--falta { background: none; box-shadow: inset 0 0 0 2px var(--falla); }
 .li__va--permiso, .li__va--medico { background: var(--cobalto-suave); }
-.li__es { background: var(--etiqueta); }
+.li__es { background: var(--ambar); }
 .li__t { background: var(--placa-verde); }
 .li__b .li__t--va { border-radius: 17px 0 0 17px; }
 .li__b .li__t--duda { background: linear-gradient(90deg, var(--placa-verde) 40%, transparent); border-radius: 17px 0 0 17px; }
 .li__b .li__m { border-radius: 0 17px 17px 0; margin-left: 2px; background: var(--cobalto); }
-.li__b .li__m--por { background: var(--etiqueta); }
+.li__b .li__m--por { background: var(--ambar); }
 .li__b .li__m--no { background: var(--borde); }
 .li__h { position: absolute; top: 50%; transform: translateY(-50%); z-index: 1; font-size: 16px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
 .li__h--e { padding-left: 12px; color: var(--papel); }
 .li__h--s { padding-left: 8px; color: var(--tinta); }
 .li__h--in { padding: 0 12px 0 0; transform: translate(-100%, -50%); color: var(--papel); }
-.li__h--q { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; margin-left: -17px; padding: 0; border-radius: 50%; background: var(--etiqueta); font-size: 19px; }
+.li__h--q { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; margin-left: -17px; padding: 0; border-radius: 50%; background: var(--ambar); font-size: 19px; }
 
 /* El mes: una casilla por día */
 .mes__e { display: flex; align-items: center; gap: 8px; margin-left: auto; font-size: 17px; color: var(--tinta-suave); }
@@ -70,12 +70,12 @@
 .ca--ok i { height: 26px; background: var(--placa-verde-suave); }
 .ca--ok i::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--placa-verde); }
 .ca--tarde i { background: var(--grafito-suave); }
-.ca--falta i { background: var(--falla); color: var(--papel); }
+.ca--falta i { background: var(--rojo); color: var(--papel); }
 .ca--permiso i, .ca--medico i { background: var(--cobalto-suave); color: var(--cobalto); }
 .ca--mas i { background: var(--cobalto); color: var(--papel); }
 .ca--suyo i { background: var(--placa-verde); color: var(--papel); }
-.ca--por i { background: var(--etiqueta); }
-.ca--espera i { box-shadow: inset 0 0 0 2px var(--etiqueta); }
+.ca--por i { background: var(--ambar); }
+.ca--espera i { box-shadow: inset 0 0 0 2px var(--ambar); }
 .ca button:hover i { outline: 2px solid var(--contorno); outline-offset: 1px; }
 .clave { flex: none; display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 0; padding: 14px 4px 0; list-style: none; font-size: 16px; }
 .clave li { display: flex; align-items: center; gap: 9px; }
@@ -93,7 +93,7 @@
 .tope i { display: block; }
 .tope__ya { background: var(--contorno); }
 .tope__es { background: var(--placa-verde); }
-.tope__mas { background: var(--etiqueta); }
+.tope__mas { background: var(--ambar); }
 .dialog #tope p { margin-top: 10px; font-size: 17px; line-height: 1.35; }
 
 /* En soles: una columna más en el mes, y cada línea con lo calculado y lo que queda */
@@ -103,19 +103,17 @@
 .to--s button { min-height: 44px; padding: 0 12px; border: 0; border-radius: 16px; background: var(--antiestatica); color: var(--tinta); font: inherit; }
 .to--s button:focus-visible { outline-offset: -3px; }
 .to--s button:hover { background: var(--grafito-suave); }
-.to--s .por { background: var(--etiqueta); }
+.to--s .por { background: var(--ambar); }
 .dialog.so-v { width: 720px; }
 .so { list-style: none; margin: 0; padding: 0; }
 .so li { display: flex; align-items: center; gap: 16px; padding: 16px 0; }
 .so li + li { border-top: 1px solid var(--linea); }
-.so__i { display: flex; align-items: center; justify-content: center; width: 52px; height: 52px; flex: none; border-radius: 18px; background: var(--grafito); color: var(--papel); }
-.so__i--falta { background: var(--falla); }
-.so__i--extra { background: var(--cobalto); }
+.so__i { display: flex; align-items: center; justify-content: center; width: 52px; height: 52px; flex: none; border-radius: 18px; background: var(--antiestatica); color: var(--grafito); }
 .so__i svg { width: 28px; height: 28px; }
 .so__t { flex: 1; min-width: 0; }
 .so__t b { display: block; font-size: 20px; font-weight: 600; }
 .so__t small { display: block; font-size: 17px; line-height: 1.35; color: var(--tinta-suave); }
-.so__t .so__m { margin-top: 6px; padding: 8px 12px; border-radius: 14px; background: var(--etiqueta); color: var(--tinta); }
+.so__t .so__m { margin-top: 6px; padding: 8px 12px; border-radius: 14px; box-shadow: inset 0 0 0 2px var(--ambar); color: var(--tinta); }
 .so strong { font-size: 22px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .cam { display: grid; gap: 8px; padding: 16px 18px; border-radius: 22px; background: var(--antiestatica); }
 .cam__f { display: grid; grid-template-columns: 96px 1fr 96px; align-items: center; gap: 14px; font-size: 17px; }
