@@ -22,12 +22,13 @@
 .det .gana { background: var(--grafito-suave); color: var(--grafito); font-weight: 600; }
 .lims { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
 .lim { display: flex; flex-direction: column; gap: 6px; font-size: 16px; color: var(--tinta-suave); }
-.lim span { display: flex; align-items: center; gap: 8px; border: 1.5px solid var(--contorno); border-radius: 18px; padding: 0 18px; font-size: 18px; font-weight: 500; }
+.lim > span:not(.aviso-campo) { display: flex; align-items: center; gap: 8px; border: 1.5px solid var(--contorno); border-radius: 18px; padding: 0 18px; font-size: 18px; font-weight: 500; }
 .lim input { width: 100%; min-width: 0; border: 0; background: none; padding: 11px 0; font-size: 20px; font-weight: 600; color: var(--tinta); }
 .lim input:focus { outline: none; }
 .lim span:focus-within { outline: 2px solid var(--tinta); outline-offset: 2px; }
+.lim:has(input[aria-invalid="true"]) > span:not(.aviso-campo) { border-color: var(--falla); box-shadow: inset 0 0 0 1px var(--falla); }
 .lim:has(input:disabled) { opacity: .45; }
-.lim--cambio span { background: var(--grafito-suave); border-color: var(--grafito); color: var(--grafito); }
+.lim--cambio > span:not(.aviso-campo) { background: var(--grafito-suave); border-color: var(--grafito); color: var(--grafito); }
 
 /* Resumen */
 .rev { display: grid; grid-template-columns: 1fr 1fr 230px; gap: 24px; align-items: start; }
