@@ -3,7 +3,6 @@ package com.techstore.identity.infrastructure.web;
 import com.techstore.identity.application.port.in.GetMyAuthorizationUseCase;
 import com.techstore.identity.application.port.in.MyAuthorization.BranchAccess;
 import contract.admin.api.AuthorizationApi;
-import contract.admin.model.Limits;
 import contract.admin.model.MenuModule;
 import contract.admin.model.MyAuthorization;
 import contract.admin.model.MyAuthorizationBranchesInner;
@@ -41,15 +40,10 @@ class MyAuthorizationController {
     }
 
     private static MyAuthorizationBranchesInner branch(BranchAccess access) {
-        var limits = access.grants().limits();
         return new MyAuthorizationBranchesInner(
                 access.branch().id(),
                 access.branch().name(),
                 new TreeSet<>(access.grants().permissions()),
-                new Limits()
-                        .discountPct(limits.discountPct())
-                        .voidAmount(limits.voidAmount())
-                        .returnAmount(limits.returnAmount())
-                        .poApprovalAmount(limits.poApprovalAmount()));
+                ProfileMapping.limits(access.grants().limits()));
     }
 }
