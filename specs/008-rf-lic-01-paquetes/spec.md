@@ -94,6 +94,7 @@ Elena arma perfiles sin ver módulos que su empresa no tiene.
 
 - **El paquete se quita mientras alguien lo usa**: su siguiente solicitud se rechaza, el módulo sale de su menú y la persona vuelve a Inicio.
 - **Un perfil que solo tenía módulos no contratados**: la persona entra y ve únicamente Inicio.
+- **Un perfil inicial que se llama como un módulo no contratado** (por ejemplo «Marketing»): se sigue viendo y se puede asignar, porque es el nombre de un puesto. No da acceso a nada de ese módulo.
 - **Un módulo nuevo sin paquete declarado**: la versión no se puede publicar, porque una prueba lo detecta.
 - **Dos servidores de la misma instalación con paquetes distintos**: se consideran mal configurados; la guía pide cambiarlos juntos.
 
@@ -109,7 +110,7 @@ Elena arma perfiles sin ver módulos que su empresa no tiene.
 - **FR-006**: Solo quien administra la instalación DEBE poder cambiar los paquetes, desde fuera del sistema; ningún usuario del cliente puede (E10).
 - **FR-007**: Con un paquete desconocido, la instalación NO DEBE arrancar y DEBE decir qué valor corregir (E8).
 - **FR-008**: Quitar un paquete NO DEBE borrar datos, permisos ni límites de los perfiles; devolverlo los recupera (E11 a E13).
-- **FR-009**: Ninguna pantalla, menú, búsqueda, enlace, aviso ni mensaje de error DEBE nombrar o mostrar un módulo no contratado, tampoco al Administrador. El servidor DEBE rechazar que se agreguen permisos de un paquete no contratado (E1, E3, E14, E15, E16).
+- **FR-009**: Ninguna pantalla, menú, búsqueda, enlace, aviso ni mensaje de error DEBE nombrar o mostrar un módulo no contratado, tampoco al Administrador. El nombre de un perfil no cuenta como nombrar un módulo, aunque coincida con el suyo. El servidor DEBE rechazar que se agreguen permisos de un paquete no contratado (E1, E3, E14, E15, E16).
 - **FR-010**: Un permiso guardado de un paquete no contratado NO DEBE perderse al editar otras partes del perfil (E12).
 - **FR-011**: La dirección de un módulo no contratado DEBE comportarse como una que no existe. «Sin acceso» queda solo para módulos contratados que el perfil no permite (E3, E4).
 
@@ -128,7 +129,7 @@ Elena arma perfiles sin ver módulos que su empresa no tiene.
 - **SC-003**: Al quitar y devolver un paquete, el 100 % de los permisos, límites y datos queda igual.
 - **SC-004**: El 100 % de los módulos declara su paquete.
 - **SC-005**: Todas las pruebas existentes de usuarios, perfiles e ingreso siguen pasando.
-- **SC-006**: En una instalación solo con el Básico, ninguna pantalla nombra un módulo de otro paquete.
+- **SC-006**: En una instalación solo con el Básico, ninguna pantalla nombra un módulo de otro paquete, salvo que un perfil se llame igual (FR-009).
 
 ## Assumptions
 
@@ -138,3 +139,4 @@ Elena arma perfiles sin ver módulos que su empresa no tiene.
 4. El cambio de paquetes no queda en la auditoría del cliente hasta la Fase 3.
 5. Esta historia se hace antes de la pantalla Perfiles y permisos de CU-19 (T059 a T062) y en una sola rama sobre los usuarios y permisos.
 6. Los módulos que llegan después se asignan a su paquete según el plan §2.
+7. Decidido por la persona responsable del proyecto el 2026-12-26: el perfil inicial «Marketing» se ve aunque ese paquete no esté contratado. Los perfiles que crea cada tienda pueden llevar cualquier nombre.
