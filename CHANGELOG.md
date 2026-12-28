@@ -159,6 +159,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - El permiso se revisa antes de leer la solicitud, en la web y en la app (CU-19 FR-037, RF-LIC-01; `docs/02` v1.7.43): sin permiso o con un módulo no contratado, una solicitud mal escrita da siempre «No tienes permiso» y queda en el registro. Antes decía qué campos faltaban y no se registraba. Con permiso no cambia nada.
 - Orden de las redes de marketing (ADR-016; `docs/01` v1.7.33, `docs/02` v1.7.44, `docs/03` v1.2.21), decidido el 2026-12-26: ERP 1.0 sale solo con WhatsApp, cuyo número se tramita ya. Messenger, Instagram y TikTok se tramitan y conectan después.
 - El perfil inicial «Marketing» se ve aunque la tienda no contrate ese paquete (RF-LIC-03; `docs/01` v1.7.34), decidido el 2026-12-26: es el nombre de un puesto y no da acceso a nada. El sistema no cambia; solo se aclara la regla.
+- Error de la página de ingreso en rojo entero, con letra blanca y su «!» (`docs/04` v2.8, tema de Keycloak). Una prueba compara sus colores con los de los prototipos. Los textos y los pasos no cambian.
 
 ## [0.1.0] - 2026-12-03
 ### Agregado
