@@ -37,7 +37,7 @@
 </#macro>
 
 <#macro aviso tipo="error" id="">
-    <p class="aviso aviso--${(tipo == 'error')?then('falla', 'info')}" role="${(tipo == 'error')?then('alert', 'status')}"<#if id?has_content> id="${id}"</#if>><#nested></p>
+    <p class="aviso aviso--${(tipo == 'error')?then('falla', 'info')}" role="${(tipo == 'error')?then('alert', 'status')}"<#if id?has_content> id="${id}"</#if>><span><#nested></span></p>
 </#macro>
 
 <#-- Las casillas las dibuja ingreso.js, que guarda el código en el campo oculto -->

@@ -11,6 +11,7 @@ from test_h1_keycloak import WEB, direccion, escuchar_vuelta, esperar, ingresar
 CAPTURAS = RAIZ / "test-results" / "h1-17"
 TAMANOS = {"escritorio": (1440, 900), "laptop": (1024, 700), "celular": (412, 915), "angosto": (320, 640)}
 RECHAZO = "El usuario o la contraseña no coinciden."
+ESTILOS = RAIZ / "infra" / "keycloak" / "themes" / "techstore" / "login" / "resources" / "css" / "ingreso.css"
 
 
 @pytest.fixture
@@ -111,6 +112,27 @@ def test_la_contrasena_visible_se_oculta_al_enviar(ingreso):
         e.preventDefault(); document.body.dataset.tipo = document.getElementById('password').type; })""")
     ingreso.click("#kc-login")
     assert ingreso.evaluate("document.body.dataset.tipo") == "password"
+
+
+def test_los_colores_son_los_de_la_direccion_visual():
+    """Keycloak no puede usar los tokens de la web: su copia se compara con la de los prototipos (docs/04)."""
+    def colores(archivo):
+        pares = re.findall(r"--([\w-]+):\s*(#[0-9a-f]{3,6})", archivo.read_text(encoding="utf-8").lower())
+        return {n: "#" + "".join(c * 2 for c in v[1:]) if len(v) == 4 else v for n, v in pares}
+    pagina, prototipo = colores(ESTILOS), colores(RAIZ / "prototipos-v2" / "compartido" / "styles.css")
+    comunes = pagina.keys() & prototipo.keys()
+    assert {"grafito", "rojo", "falla"} <= comunes
+    assert {n: pagina[n] for n in comunes} == {n: prototipo[n] for n in comunes}
+
+
+def test_el_error_va_en_rojo_entero_y_con_letra_blanca(ingreso):
+    """docs/04, «Jerarquía del color»: el error lleva color entero y su «!», que el lector de pantalla no lee."""
+    rechazar(ingreso)
+    aviso = ingreso.get_by_role("alert")
+    expect(aviso).to_have_css("background-color", "rgb(217, 45, 32)")
+    expect(aviso).to_have_css("color", "rgb(255, 255, 255)")
+    assert aviso.evaluate("e => getComputedStyle(e, '::before').content") == '"!" / ""'
+    expect(aviso).to_have_text(RECHAZO)
 
 
 @pytest.mark.parametrize("vista", ["login", "login-error"])

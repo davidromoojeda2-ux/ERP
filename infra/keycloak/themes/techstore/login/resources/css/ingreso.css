@@ -15,8 +15,8 @@
   --contorno: #7a7a7e;
   --tinta: #1f1f21;
   --tinta-suave: #5b5b5f;
-  --falla: #b83a2b;
-  --falla-suave: #f5deda;
+  --rojo: #d92d20;
+  --falla: #b42318;
   --cobalto: #2d5ba6;
   --cobalto-suave: #dfe7f4;
 }
@@ -62,8 +62,9 @@ form { display: flex; flex-direction: column; align-items: stretch; gap: 1.25rem
 .enlace, #kc-error-message a, #kc-info-message a { align-self: flex-start; font-size: 1.0625rem; font-weight: 600; color: var(--grafito); text-underline-offset: 3px; }
 
 .aviso { padding: .75rem 1.125rem; border-radius: 20px; font-size: 1.0625rem; }
-/* En tinta: el rojo sobre su fondo suave queda en 4,4:1 y RNF-13 pide 4,5:1 */
-.aviso--falla { background: var(--falla-suave); }
+/* El error va en rojo entero, con su «!» (docs/04, «Jerarquía del color»); el lector de pantalla no lee el «!» */
+.aviso--falla { display: flex; align-items: center; gap: 1rem; background: var(--rojo); color: var(--papel); }
+.aviso--falla::before { content: '!'; content: '!' / ''; display: flex; align-items: center; justify-content: center; flex: none; width: 2rem; height: 2rem; border-radius: 50%; background: var(--papel); color: var(--falla); font-size: 1.25rem; font-weight: 600; line-height: 1; }
 .aviso--info { background: var(--cobalto-suave); color: var(--cobalto); }
 
 /* Código del celular */
