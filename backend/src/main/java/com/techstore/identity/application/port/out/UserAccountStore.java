@@ -127,6 +127,15 @@ public interface UserAccountStore {
     /** Lo que abren estos perfiles, solo si están activos. */
     ProfilesAccess accessOf(Set<UUID> profileIds);
 
+    /** Si tiene asignado algún acceso delicado, aunque hoy no abra nada (FR-024, FR-028). */
+    boolean hasSensitiveAccess(UUID userId);
+
+    /** De baja: sin designación, con sus sesiones cortadas y sus perfiles guardados (FR-020). */
+    void deactivate(UUID userId, UUID actorId, Instant now);
+
+    /** Activa otra vez; ninguna sesión anterior revive (research R14). */
+    void reactivate(UUID userId, UUID actorId, Instant now);
+
     /** Nombre de cada perfil y de cada sucursal, por id. */
     Map<UUID, String> names(Set<UUID> ids);
 
@@ -140,7 +149,8 @@ public interface UserAccountStore {
     /** Cuentas cuya contraseña temporal venció (research R13). */
     List<Expired> expiredTemporaryPasswords(Instant now);
 
-    void forgetTemporaryPassword(UUID userId);
+    /** Solo la que venció en ese momento: pudieron darle otra mientras tanto. */
+    void forgetTemporaryPassword(UUID userId, Instant dueAt);
 
     /** Registra una contraseña temporal nueva para la cuenta; reemplaza la anterior. */
     void saveTemporaryPassword(UUID userId, Instant issuedAt, Instant expiresAt);
@@ -154,5 +164,5 @@ public interface UserAccountStore {
     /** El Administrador activo con ese usuario, si existe. */
     Optional<Account> findActiveAdministrator(String username);
 
-    record Expired(UUID userId, UUID keycloakSub) {}
+    record Expired(UUID userId, UUID keycloakSub, Instant dueAt) {}
 }

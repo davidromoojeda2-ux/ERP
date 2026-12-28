@@ -158,14 +158,18 @@ class RemoveUserPhoneIT {
     }
 
     @Test
-    void FR_029_cannotRemoveOwnPhoneAndNonAdministratorIsBlocked() throws Exception {
+    void FR_028_FR_029_notTheirOwnNorOfSomeoneWithSensitiveAccessIfNotAdministrator() throws Exception {
         String elena = webSession(ELENA_SUB);
         HttpResponse<String> own =
                 postRemovePhone(elena, ELENA, "{\"identityChecked\":true,\"reason\":\"Cambio de equipo\"}");
         assertThat(own.statusCode()).isEqualTo(403);
         assertThat(own.body()).contains("\"code\":\"OWN_ACCOUNT\"");
 
-        // Raúl tiene user:edit pero no es Administrador (puerta de T036)
+        // Raúl tiene user:edit pero no es Administrador, y Marco sí
+        db.sql(
+                        "insert into identity.user_profile (id, user_id, profile_id) select uuidv7(), ?, id from identity.profile where code = 'ADMIN'")
+                .param(MARCO)
+                .update();
         db.sql("""
                 insert into identity.profile_permission (profile_id, permission_code)
                 select id, unnest(array['user:view', 'user:edit'])
@@ -175,7 +179,7 @@ class RemoveUserPhoneIT {
         HttpResponse<String> nonAdmin =
                 postRemovePhone(raul, MARCO, "{\"identityChecked\":true,\"reason\":\"Cambio\"}");
         assertThat(nonAdmin.statusCode()).isEqualTo(403);
-        assertThat(nonAdmin.body()).contains("\"code\":\"ADMINISTRATOR_ONLY\"");
+        assertThat(nonAdmin.body()).contains("\"code\":\"SENSITIVE_ACCOUNT\"");
     }
 
     @Test
@@ -206,9 +210,7 @@ class RemoveUserPhoneIT {
     @Test
     void R11_databaseFailureAfterKeycloakStillClosesSessionsInTheErp() throws Exception {
         String anaSession = webSession(ANA_SUB);
-        doThrow(new DataAccessResourceFailureException("sin base"))
-                .when(writer)
-                .record(ANA, ELENA, "Perdió su celular");
+        doThrow(new DataAccessResourceFailureException("sin base")).when(writer).record(ANA, "Perdió su celular");
 
         HttpResponse<String> failed = postRemovePhone(
                 webSession(ELENA_SUB), ANA, "{\"identityChecked\":true,\"reason\":\"Perdió su celular\"}");

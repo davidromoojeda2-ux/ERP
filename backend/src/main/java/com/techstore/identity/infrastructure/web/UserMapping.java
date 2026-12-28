@@ -9,6 +9,8 @@ import contract.admin.model.AssignedProfile;
 import contract.admin.model.MenuModule;
 import contract.admin.model.NamedRef;
 import contract.admin.model.UserDetail;
+import contract.admin.model.UserDetailLock;
+import contract.admin.model.UserDetailSessionsInner;
 import contract.admin.model.UserStatus;
 import java.time.Instant;
 import java.time.OffsetDateTime;
@@ -38,10 +40,21 @@ final class UserMapping {
         return detail.username(summary.username())
                 .email(summary.email())
                 .status(UserStatus.fromValue(summary.status()))
-                .lock(null)
+                .lock(
+                        view.lock() == null
+                                ? null
+                                : new UserDetailLock(
+                                        time(view.lock().since()),
+                                        time(view.lock().until())))
                 .phoneConnected(summary.phoneConnected())
                 .lastLoginAt(time(summary.lastLoginAt()))
-                .sessions(List.of());
+                .sessions(view.sessions().stream()
+                        .map(session -> new UserDetailSessionsInner(
+                                UserDetailSessionsInner.ChannelEnum.fromValue(
+                                        session.channel().name()),
+                                session.client(),
+                                time(session.startedAt())))
+                        .toList());
     }
 
     static contract.admin.model.UserPage page(UserPage page) {

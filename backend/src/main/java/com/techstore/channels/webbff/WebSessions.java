@@ -6,6 +6,10 @@ import java.io.ObjectInputFilter;
 import java.io.ObjectInputStream;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.UUID;
 import org.bson.Document;
 import org.mongodb.spring.session.JdkMongoSessionConverter;
 import org.mongodb.spring.session.MongoIndexedSessionRepository;
@@ -17,6 +21,8 @@ import org.springframework.data.mongodb.core.MongoOperations;
 import org.springframework.data.mongodb.core.index.Index;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.session.FindByIndexNameSessionRepository;
+import org.springframework.session.Session;
 
 /**
  * Sesiones en MongoDB en las que cerrar es definitivo (FR-006). La librería vuelve a insertar una sesión borrada si una
@@ -27,6 +33,9 @@ class WebSessions extends MongoIndexedSessionRepository {
     static final String COLLECTION = "web_session";
 
     private static final String CLOSED = "web_session_closed";
+
+    /** Donde la librería guarda de quién es cada sesión. */
+    private static final String OWNER = "principal";
 
     /** Una sesión revivida no se puede usar, así que vence antes que su marca. */
     private static final int MARK_LIFE_FACTOR = 2;
@@ -44,14 +53,33 @@ class WebSessions extends MongoIndexedSessionRepository {
         this.unused = unused;
         setCollectionName(COLLECTION);
         setDefaultMaxInactiveInterval(unused);
-        setMongoSessionConverter(
-                new JdkMongoSessionConverter(new SerializingConverter(), WebSessions::readAllowed, unused));
+        JdkMongoSessionConverter converter =
+                new JdkMongoSessionConverter(new SerializingConverter(), WebSessions::readAllowed, unused);
+        converter.setIndexResolver(WebSessions::owner);
+        setMongoSessionConverter(converter);
     }
 
     @Override
     public void afterPropertiesSet() {
         super.afterPropertiesSet();
         mongo.indexOps(CLOSED).createIndex(new Index("expireAt", Sort.Direction.ASC).expire(Duration.ZERO));
+        mongo.indexOps(COLLECTION).createIndex(new Index(OWNER, Sort.Direction.ASC));
+    }
+
+    /** La cuenta de Keycloak va fuera de los datos serializados: así se encuentran las sesiones de una persona. */
+    private static Map<String, String> owner(Session session) {
+        String sub = session.getAttribute(WebSecurityContextRepository.SUB);
+        return sub == null ? Map.of() : Map.of(FindByIndexNameSessionRepository.PRINCIPAL_NAME_INDEX_NAME, sub);
+    }
+
+    /** Las abiertas de esa cuenta; ni cerradas, ni vencidas, ni ilegibles. */
+    List<MongoSession> openOf(UUID keycloakSub) {
+        Query ofPerson = Query.query(Criteria.where(OWNER).is(keycloakSub.toString()));
+        ofPerson.fields().include("_id");
+        return mongo.find(ofPerson, Document.class, COLLECTION).stream()
+                .map(found -> findById(found.getString("_id")))
+                .filter(Objects::nonNull)
+                .toList();
     }
 
     @Override

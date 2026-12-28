@@ -2,6 +2,7 @@ package com.techstore.identity.infrastructure.web;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
 
 import com.techstore.ContainersTestConfig;
@@ -10,7 +11,14 @@ import com.techstore.identity.AccessData;
 import com.techstore.identity.H1Data;
 import com.techstore.identity.application.AdminWeb;
 import com.techstore.identity.application.port.out.AccountProvider;
+import com.techstore.identity.application.port.out.AccountProvider.AccountState;
+import com.techstore.identity.application.port.out.AccountProvider.Lock;
+import com.techstore.shared.error.BusinessException;
+import com.techstore.shared.error.ErrorKind;
 import java.net.http.HttpResponse;
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.AfterEach;
@@ -34,7 +42,9 @@ class UsersContractTest {
 
     private static final UUID ELENA_SUB = H1Data.id("210");
     private static final UUID ANA_SUB = H1Data.id("214");
+    private static final UUID ELENA = H1Data.id("010");
     private static final UUID JORGE = H1Data.id("012");
+    private static final UUID JORGE_SUB = H1Data.id("212");
     private static final UUID MIRAFLORES = H1Data.id("101");
 
     @LocalServerPort
@@ -152,6 +162,47 @@ class UsersContractTest {
                         "If-Match",
                         "\"" + version(JORGE) + "\""),
                 422);
+    }
+
+    @Test
+    void caringForAnAccountFollowsTheContract() throws Exception {
+        String user = "/api/users/" + JORGE;
+        String reason = "{\"reason\":\"Dejó la empresa\"}";
+        when(accounts.stateOf(JORGE_SUB))
+                .thenReturn(Optional.of(new AccountState(
+                        new Lock(Instant.now(), Instant.now().plusSeconds(900)), List.of(Instant.now()))));
+        web.session(JORGE_SUB);
+
+        follows("getUser", web.get(elena, user), 200);
+        follows("unlockUser", web.send("POST", elena, user + "/unlock", ""), 200);
+        follows("giveTemporaryPassword", web.send("POST", elena, user + "/temporary-password", ""), 200);
+        follows("closeUserSessions", web.send("POST", elena, user + "/close-sessions", ""), 200);
+        follows(
+                "closeUserSessions",
+                web.send("POST", elena, "/api/users/" + UUID.randomUUID() + "/close-sessions", ""),
+                404);
+        follows(
+                "giveTemporaryPassword",
+                web.send("POST", elena, "/api/users/" + ELENA + "/temporary-password", ""),
+                403);
+
+        follows("deactivateUser", web.send("POST", elena, user + "/deactivate", reason), 428);
+        follows("deactivateUser", web.send("POST", elena, user + "/deactivate", reason, "If-Match", "\"77\""), 409);
+        follows("deactivateUser", web.send("POST", elena, user + "/deactivate", "{}", "If-Match", etag()), 422);
+        follows("deactivateUser", web.send("POST", elena, user + "/deactivate", reason, "If-Match", etag()), 200);
+        follows("giveTemporaryPassword", web.send("POST", elena, user + "/temporary-password", ""), 409);
+        follows("reactivateUser", web.send("POST", elena, user + "/reactivate", ""), 428);
+        follows("reactivateUser", web.send("POST", elena, user + "/reactivate", "", "If-Match", etag()), 200);
+        follows("reactivateUser", web.send("POST", elena, user + "/reactivate", "", "If-Match", etag()), 409);
+
+        doThrow(new BusinessException(ErrorKind.UNAVAILABLE, "IDENTITY_PROVIDER_UNAVAILABLE"))
+                .when(accounts)
+                .unlock(JORGE_SUB);
+        follows("unlockUser", web.send("POST", elena, user + "/unlock", ""), 503);
+    }
+
+    private String etag() {
+        return "\"" + version(JORGE) + "\"";
     }
 
     private void follows(String operationId, HttpResponse<String> response, int status) {

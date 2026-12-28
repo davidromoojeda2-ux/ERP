@@ -25,7 +25,12 @@ public final class AdminWeb {
 
     /** Cookie de una sesión abierta con contraseña y código. */
     public String session(UUID keycloakSub) {
-        return open(sessions, keycloakSub);
+        return session(keycloakSub, Instant.now().minusSeconds(5));
+    }
+
+    /** @param loginAt a qué hora escribió su contraseña */
+    public String session(UUID keycloakSub, Instant loginAt) {
+        return open(sessions, keycloakSub, loginAt);
     }
 
     public HttpResponse<String> get(String cookie, String path) throws Exception {
@@ -42,11 +47,11 @@ public final class AdminWeb {
     }
 
     @SuppressWarnings("unchecked")
-    private static <S extends Session> String open(SessionRepository<S> repository, UUID sub) {
+    private static <S extends Session> String open(SessionRepository<S> repository, UUID sub, Instant loginAt) {
         S session = repository.createSession();
         session.setAttribute("sub", sub.toString());
         session.setAttribute("id_token", "token-de-" + sub);
-        session.setAttribute("login_at", Instant.now().minusSeconds(5));
+        session.setAttribute("login_at", loginAt);
         session.setAttribute("strong", true);
         session.setAttribute("client", "Chrome en Windows");
         repository.save(session);

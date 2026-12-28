@@ -195,6 +195,36 @@ class JdbcUserAccountStore implements UserAccountStore {
     }
 
     @Override
+    public boolean hasSensitiveAccess(UUID userId) {
+        return db.sql("select exists (select 1 from identity.v_sensitive_person where user_id = ?)")
+                .param(userId)
+                .query(Boolean.class)
+                .single();
+    }
+
+    @Override
+    public void deactivate(UUID userId, UUID actorId, Instant now) {
+        db.sql("delete from identity.profile_delegation where user_id = ?")
+                .param(userId)
+                .update();
+        db.sql("""
+                        update identity.app_user
+                        set status = 'INACTIVO', delegation_notice = false, sessions_valid_from = ?
+                        where id = ?
+                        """).param(Timestamp.from(now)).param(userId).update();
+        touch(userId, actorId, now);
+    }
+
+    @Override
+    public void reactivate(UUID userId, UUID actorId, Instant now) {
+        db.sql("update identity.app_user set status = 'ACTIVO', sessions_valid_from = ? where id = ?")
+                .param(Timestamp.from(now))
+                .param(userId)
+                .update();
+        touch(userId, actorId, now);
+    }
+
+    @Override
     public Map<UUID, String> names(Set<UUID> ids) {
         Map<UUID, String> names = new HashMap<>();
         db.sql("""
@@ -234,21 +264,24 @@ class JdbcUserAccountStore implements UserAccountStore {
     @Override
     public List<Expired> expiredTemporaryPasswords(Instant now) {
         return db.sql("""
-                        select t.user_id, u.keycloak_sub
+                        select t.user_id, u.keycloak_sub, t.expires_at
                         from identity.temporary_password t
                         join identity.app_user u on u.id = t.user_id
                         where t.expires_at <= ?
                         """)
                 .param(Timestamp.from(now))
-                .query((rs, n) ->
-                        new Expired(rs.getObject("user_id", UUID.class), rs.getObject("keycloak_sub", UUID.class)))
+                .query((rs, n) -> new Expired(
+                        rs.getObject("user_id", UUID.class),
+                        rs.getObject("keycloak_sub", UUID.class),
+                        rs.getTimestamp("expires_at").toInstant()))
                 .list();
     }
 
     @Override
-    public void forgetTemporaryPassword(UUID userId) {
-        db.sql("delete from identity.temporary_password where user_id = ?")
+    public void forgetTemporaryPassword(UUID userId, Instant dueAt) {
+        db.sql("delete from identity.temporary_password where user_id = ? and expires_at = ?")
                 .param(userId)
+                .param(Timestamp.from(dueAt))
                 .update();
     }
 

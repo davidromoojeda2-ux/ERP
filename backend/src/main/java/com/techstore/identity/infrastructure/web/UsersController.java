@@ -9,6 +9,9 @@ import com.techstore.identity.application.port.in.RemoveUserPhoneUseCase.RemoveU
 import com.techstore.identity.application.port.in.RemoveUserPhoneUseCase.UserSummary;
 import com.techstore.identity.application.port.in.UpdateUserDataUseCase;
 import com.techstore.identity.application.port.in.UpdateUserDataUseCase.UpdateUserDataCommand;
+import com.techstore.identity.application.port.in.UserAccountUseCase;
+import com.techstore.identity.application.port.in.UserAccountUseCase.DeactivateUserCommand;
+import com.techstore.identity.application.port.in.UserAccountUseCase.NewPassword;
 import com.techstore.identity.application.port.in.UserProfilesUseCase;
 import com.techstore.identity.application.port.in.UserProfilesUseCase.ProfilesPreview;
 import com.techstore.identity.application.port.in.UserProfilesUseCase.ReplaceUserProfilesCommand;
@@ -19,6 +22,7 @@ import com.techstore.shared.web.Calls;
 import contract.admin.api.UsersApi;
 import contract.admin.model.Assignment;
 import contract.admin.model.Assignments;
+import contract.admin.model.DeactivateProfileRequest;
 import contract.admin.model.PhoneRemoval;
 import contract.admin.model.UserCreate;
 import contract.admin.model.UserDataUpdate;
@@ -26,6 +30,7 @@ import contract.admin.model.UserDetail;
 import contract.admin.model.UserProfilesUpdate;
 import contract.admin.model.UserWithPassword;
 import jakarta.validation.Valid;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.CacheControl;
@@ -50,18 +55,21 @@ class UsersController {
     private final UpdateUserDataUseCase updateUserData;
     private final UserProfilesUseCase userProfiles;
     private final RemoveUserPhoneUseCase removeUserPhone;
+    private final UserAccountUseCase userAccount;
 
     UsersController(
             CreateUserUseCase createUser,
             ViewUsersUseCase viewUsers,
             UpdateUserDataUseCase updateUserData,
             UserProfilesUseCase userProfiles,
-            RemoveUserPhoneUseCase removeUserPhone) {
+            RemoveUserPhoneUseCase removeUserPhone,
+            UserAccountUseCase userAccount) {
         this.createUser = createUser;
         this.viewUsers = viewUsers;
         this.updateUserData = updateUserData;
         this.userProfiles = userProfiles;
         this.removeUserPhone = removeUserPhone;
+        this.userAccount = userAccount;
     }
 
     @GetMapping(UsersApi.PATH_LIST_USERS)
@@ -86,12 +94,7 @@ class UsersController {
                 body.getDisplayName(),
                 body.getEmail(),
                 input(body.getAssignment())));
-        UserView view = viewUsers.get(created.user().id());
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .eTag(etag(created.user()))
-                .cacheControl(CacheControl.noStore())
-                .body(new UserWithPassword(
-                        UserMapping.detail(view), created.temporaryPassword(), UserMapping.time(created.expiresAt())));
+        return withPassword(HttpStatus.CREATED, created.user(), created.temporaryPassword(), created.expiresAt());
     }
 
     @GetMapping(UsersApi.PATH_GET_USER)
@@ -139,6 +142,53 @@ class UsersController {
         UserSummary updated = removeUserPhone.execute(
                 new RemoveUserPhoneCommand(userId, Boolean.TRUE.equals(body.getIdentityChecked()), body.getReason()));
         return detail(updated);
+    }
+
+    @PostMapping(UsersApi.PATH_GIVE_TEMPORARY_PASSWORD)
+    @Calls(value = UserAccountUseCase.class, method = "givePassword")
+    ResponseEntity<UserWithPassword> giveTemporaryPassword(@PathVariable("userId") UUID userId) {
+        NewPassword given = userAccount.givePassword(userId);
+        return withPassword(HttpStatus.OK, given.user(), given.temporaryPassword(), given.expiresAt());
+    }
+
+    @PostMapping(UsersApi.PATH_UNLOCK_USER)
+    @Calls(value = UserAccountUseCase.class, method = "unlock")
+    ResponseEntity<UserDetail> unlockUser(@PathVariable("userId") UUID userId) {
+        return detail(userAccount.unlock(userId));
+    }
+
+    @PostMapping(UsersApi.PATH_CLOSE_USER_SESSIONS)
+    @Calls(value = UserAccountUseCase.class, method = "closeSessions")
+    ResponseEntity<UserDetail> closeUserSessions(@PathVariable("userId") UUID userId) {
+        return detail(userAccount.closeSessions(userId));
+    }
+
+    @PostMapping(UsersApi.PATH_DEACTIVATE_USER)
+    @Calls(value = UserAccountUseCase.class, method = "deactivate")
+    ResponseEntity<UserDetail> deactivateUser(
+            @PathVariable("userId") UUID userId,
+            @RequestHeader(HttpHeaders.IF_MATCH) String ifMatch,
+            @Valid @RequestBody DeactivateProfileRequest body) {
+        return detail(
+                userAccount.deactivate(new DeactivateUserCommand(userId, Versions.parse(ifMatch), body.getReason())));
+    }
+
+    @PostMapping(UsersApi.PATH_REACTIVATE_USER)
+    @Calls(value = UserAccountUseCase.class, method = "reactivate")
+    ResponseEntity<UserWithPassword> reactivateUser(
+            @PathVariable("userId") UUID userId, @RequestHeader(HttpHeaders.IF_MATCH) String ifMatch) {
+        NewPassword given = userAccount.reactivate(userId, Versions.parse(ifMatch));
+        return withPassword(HttpStatus.OK, given.user(), given.temporaryPassword(), given.expiresAt());
+    }
+
+    /** La contraseña temporal va una sola vez: ni el navegador ni un proxy guardan esta respuesta. */
+    private ResponseEntity<UserWithPassword> withPassword(
+            HttpStatus status, UserSummary user, String temporaryPassword, Instant expiresAt) {
+        UserView view = viewUsers.get(user.id());
+        return ResponseEntity.status(status)
+                .eTag(etag(view.user()))
+                .cacheControl(CacheControl.noStore())
+                .body(new UserWithPassword(UserMapping.detail(view), temporaryPassword, UserMapping.time(expiresAt)));
     }
 
     /** La ficha completa después de un cambio, con lo que quien mira puede hacer ahora. */

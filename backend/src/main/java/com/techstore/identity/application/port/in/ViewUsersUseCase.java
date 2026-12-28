@@ -56,9 +56,28 @@ public interface ViewUsersUseCase {
         VIEW_HISTORY
     }
 
-    record UserView(UserSummary user, List<Action> allowedActions) {
+    /**
+     * Bloqueo por intentos fallidos (FR-023).
+     *
+     * @param until a qué hora podrá entrar
+     */
+    record Lock(Instant since, Instant until) {}
+
+    enum Channel {
+        WEB,
+        APP
+    }
+
+    record OpenSession(Channel channel, String client, Instant startedAt) {}
+
+    /**
+     * @param lock {@code null} si no está bloqueada o si Keycloak no respondió (research R15)
+     * @param sessions de la más reciente a la más antigua
+     */
+    record UserView(UserSummary user, Lock lock, List<OpenSession> sessions, List<Action> allowedActions) {
 
         public UserView {
+            sessions = List.copyOf(sessions);
             allowedActions = List.copyOf(allowedActions);
         }
     }
