@@ -44,7 +44,7 @@ Las decisiones están en [research.md](research.md) (R1 a R17).
 | I. Especificación primero | Sí | Spec aprobada. Las historias no agregan comportamiento; H1-01 tiene además su spec 006, aprobada |
 | II. Contrato primero | Con excepción | H1-02 lleva [contracts/me.yaml](contracts/me.yaml) a `contracts/openapi/` antes del código. `/health` y las rutas de ingreso quedan fuera: ver Complexity Tracking |
 | III. Módulos con límites | Sí | `identity` no conoce `channels`; capas de `docs/02` §2.2 y orden de §2.1, con pruebas desde H1-04 |
-| IV. Pruebas primero | Sí | Los 25 escenarios llevan prueba automática, también los de publicación (E21 a E24) |
+| IV. Pruebas primero | Sí | Los 26 escenarios llevan prueba automática, también los de publicación (E21 a E24) |
 | V. Negocio peruano | Sí | Horas en America/Lima. Sin dinero ni comprobantes en H1 |
 | VI. Seguridad y auditoría | Con excepciones | `self:view` en la capa de aplicación y cadenas de ADR-004. Sin firma del dispositivo ni auditoría: ver Complexity Tracking |
 | VII. Offline primero | Sí | La app lee de Room. En H1 no escribe operaciones |
@@ -128,7 +128,7 @@ Cada historia lleva un PR por repositorio que toca. Todas se implementan contra 
 | 20 `h1-20-staging-servicios` | Servicios de staging con HTTPS, límite de peticiones y WAF en solo detección | base | `devops-agent` | 03, 18 | – | M |
 | 21 `h1-21-publicar-servidor` | Publicación del servidor con dos copias y vuelta atrás | base | `devops-agent` | 07, 20 | E24 | M |
 | 22 `h1-22-publicar-web-app` | Publicación de la web e instalable de la app | web, app | `devops-agent` | 10, 16, 19, 21 | E21, E23 | M |
-| 23 `h1-23-aceptacion-staging` | Los 25 escenarios con prueba y SC-001 a SC-007 medidos | base | `qa-engineer` | 11, 17, 22 | E5, E25 | M |
+| 23 `h1-23-aceptacion-staging` | Los 26 escenarios con prueba y SC-001 a SC-007 medidos | base | `qa-engineer` | 11, 17, 22 | E5, E25 | M |
 
 `security-reviewer` revisa 03, 06, 07, 14, 16, 20 y 21.
 

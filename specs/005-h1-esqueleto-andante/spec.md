@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-07
 
-**Status**: Aprobada por la persona responsable del proyecto el 2026-12-07, con los cuatro supuestos numerados de Assumptions. Corrección aprobada el 2026-12-08: límite del reloj tras reiniciar el equipo sin conexión (Edge Cases).
+**Status**: Aprobada por la persona responsable del proyecto el 2026-12-07, con los cuatro supuestos numerados de Assumptions. Corrección aprobada el 2026-12-08: límite del reloj tras reiniciar el equipo sin conexión (Edge Cases). Ampliación pedida el 2026-12-28: botón apagado hasta completar (H1-E26, FR-017); se aprueba con su PR.
 
 **Input**: User description: "Hito H1 (docs/01 §7.3, Sprints 1 y 2, docs/03 §7): un usuario inicia sesión en la web y en la app y ve datos desde la API en staging."
 
@@ -32,6 +32,7 @@ Ana abre el ERP web en staging, ingresa con su usuario y contraseña, y llega a 
 4. **H1-E4** **Dado** que Luis ingresó, **Cuando** ve Inicio, **Entonces** aparece solo Miraflores.
 5. **H1-E5** **Dado** que en los datos de staging se cambia el nombre de Miraflores, **Cuando** Ana recarga Inicio, **Entonces** ve el nombre nuevo, sin publicar otra versión.
 6. **H1-E6** **Dado** que Rocío ingresó, **Cuando** ve Inicio, **Entonces** lee que aún no tiene una sucursal asignada y que debe avisar al administrador. Desde el Sprint 3 lo reemplaza CU-19-E4 («Aún no tienes perfil»), porque las sucursales salen de los perfiles.
+7. **H1-E26** **Dado** la pantalla de ingreso con un dato vacío, **Cuando** Ana toca "Iniciar sesión", que se ve apagado, **Entonces** no se envía nada, cada campo vacío dice qué falta y el cursor va al primero; **y Cuando** los datos están completos, también si los rellenó el navegador, **Entonces** el botón se enciende solo.
 
 ---
 
@@ -123,6 +124,7 @@ El equipo integra un cambio aprobado y lo ve en staging sin pasos manuales en el
 - **FR-014**: Staging DEBE usar conexión cifrada y solo datos ficticios, sin secretos en los repositorios.
 - **FR-015**: Cada solicitud DEBE tener un código que permita seguirla en los registros, sin contraseñas, credenciales ni datos personales en ellos.
 - **FR-016**: Una persona del equipo DEBE poder levantar el sistema completo en su equipo con datos de ejemplo siguiendo una guía escrita.
+- **FR-017**: El botón "Iniciar sesión" DEBE verse apagado hasta que haya usuario y contraseña, sin dejar de poder tocarse, y NUNCA impedir el ingreso con datos que rellenó el navegador (`docs/04`, regla 8; RNF-29).
 
 ### Key Entities *(include if feature involves data)*
 
@@ -140,7 +142,7 @@ El equipo integra un cambio aprobado y lo ve en staging sin pasos manuales en el
 - **SC-004**: Un cambio integrado se ve en staging en 15 minutos como máximo, en 5 publicaciones seguidas.
 - **SC-005**: Cero sesiones web perdidas al publicar una versión o detener una copia del servidor, en 5 pruebas seguidas.
 - **SC-006**: Con las herramientas ya instaladas, una persona levanta el sistema en su equipo en menos de 30 minutos con la guía.
-- **SC-007**: Los 25 escenarios tienen una prueba que los cita y pasa.
+- **SC-007**: Los 26 escenarios tienen una prueba que los cita y pasa.
 
 ## Assumptions
 
