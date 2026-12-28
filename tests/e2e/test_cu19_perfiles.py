@@ -81,7 +81,8 @@ def guardar(erp, perfil, motivo):
     resumen.get_by_label(PERFILES["reason"]).fill(motivo)
     resumen.get_by_role("button", name=REVISAR["submit"]).click()
     expect(resumen).to_be_hidden()
-    expect(erp.get_by_text(EDITOR["saved"])).to_be_visible()
+    # RNF-30: lo cuenta el aviso de resultado, sin quitarle el teclado al título
+    expect(erp.locator("ts-toaster")).to_have_text(EDITOR["saved"].format(name=perfil))
     expect(titulo(erp)).to_be_focused()
 
 
