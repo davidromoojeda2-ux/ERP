@@ -44,8 +44,6 @@
 .sin .alm.alm { color: var(--contorno); }
 .clases label:has(:checked) .alm.alm { background: var(--etiqueta); color: var(--grafito-profundo); }
 .pie { flex: none; margin-top: auto; padding-top: 14px; display: flex; }
-.hecho { gap: 16px; }
-.hecho a { margin-left: auto; }
 
 /* Tienda nueva o cambiar sus datos: todo en una pantalla */
 .head .guardar { margin-left: auto; }

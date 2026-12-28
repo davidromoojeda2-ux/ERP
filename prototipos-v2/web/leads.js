@@ -148,7 +148,9 @@ function pintarAdelantos(xs) {
     ${revisar(l)}<p class="side__acts muted">Lo atiende ${l.vend}</p>`;
   $('#a-pie').textContent = `${plural(xs.length, 'adelanto', 'adelantos')} por confirmar`;
 }
-function aviso(t, clase = 'info') { $('#avisos').innerHTML = `<div class="banner banner--${clase}" role="status"><p>${t}</p></div>`; }
+// Lo que ya se hizo va en el aviso que se va solo; lo que pide atención se queda en su franja
+const hecho = (t) => `<div class="hecho" role="status">${linea(ICONOS.listo)}<p>${t}</p></div>`;
+function aviso(t, clase) { $('#avisos').innerHTML = clase ? `<div class="banner banner--${clase}" role="status"><p>${t}</p></div>` : hecho(t); }
 
 // ---------- Conversación ----------
 let L = cfg.pane === 'lead' ? LEAD[cfg.id] : null, MS = L ? charlaDe(L) : [], plantilla = 0;
@@ -221,7 +223,7 @@ const DIALOGOS = {
 };
 
 // ---------- Minutos para responder (RF-MKT-10, RF-MKT-20): iguales en todas las tiendas o por tienda ----------
-const GUARDADO = '<div class="banner banner--info" role="status"><p>Minutos guardados.</p></div>';
+const GUARDADO = hecho('Minutos guardados.');
 let MIN = JSON.parse(JSON.stringify(TIEMPOS)), MIN0 = JSON.stringify(MIN), igual = !cfg.porTienda, intentoT = !!cfg.mins;       // el rojo sale al dejar los minutos o al tocar guardar (intentoT)
 const EDIT_T = new Set(), VISTOS_T = new Set();            // minutos que se escribieron y que ya se dejaron
 if (cfg.mins) Object.keys(MIN).forEach((s) => { MIN[s] = [...cfg.mins]; });

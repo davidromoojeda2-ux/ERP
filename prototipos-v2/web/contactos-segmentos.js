@@ -201,8 +201,7 @@
     if (ED) esperar($('#form [type="submit"]'), faltasGrupo, ED);
     if (foco) { const el = $(foco) || $('[data-volver]'); if (el) el.focus(); }
   }
-  let reloj = 0;
-  const avisar = (t) => { const a = $('#aviso'); a.innerHTML = `${linea(ICONOS.listo)}${t}`; a.hidden = false; clearTimeout(reloj); if (!cfg.tocar) reloj = setTimeout(() => { a.hidden = true; }, 5000); };
+  const avisar = (t) => { const a = $('#aviso'); a.hidden = true; a.innerHTML = `${linea(ICONOS.listo)}<span>${t}</span>`; a.getBoundingClientRect(); a.hidden = false; };      // se va solo con base.css; medirlo reinicia su tiempo
 
   // ---------- Ventanas ----------
   let AL = null, VOLVER = '';
