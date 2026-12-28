@@ -28,7 +28,6 @@
 .fm__mas .perm small { font-size: 16px; }
 .fm__mal { display: flex; align-items: center; gap: 12px; margin-top: 10px; padding: 12px 18px; grid-column: 2 / -1; border-radius: 20px; background: var(--falla-suave); font-size: 17px; line-height: 1.35; }
 .fm__mal svg { width: 26px; height: 26px; flex: none; color: var(--falla); }
-.hecho .btn { margin-left: auto; }
 
 /* Tarjetas de cada persona */
 .tjs { list-style: none; margin: 0; padding: 0; }

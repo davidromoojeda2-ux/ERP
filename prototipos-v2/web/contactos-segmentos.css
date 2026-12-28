@@ -1,9 +1,6 @@
 /* Solo de web-contactos-segmentos.html. Va después de campanas.css: tabla de Leads, filas, filtro, ficha y formulario son los ya aprobados. Lo propio empieza con ct-. */
 .ct-acts { display: flex; flex: none; align-items: center; gap: 12px; margin-left: auto; }
 .head .search { flex: 1; margin-left: 4px; }
-.ct-aviso { position: absolute; z-index: 25; left: 50%; bottom: 34px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; min-height: 54px; padding: 0 24px; border-radius: var(--r-pildora); background: var(--placa-verde); color: var(--papel); font-size: 17px; font-weight: 600; white-space: nowrap; }
-.ct-aviso[hidden] { display: none; }
-.ct-aviso svg { width: 26px; height: 26px; flex: none; }
 #cuerpo { display: contents; }
 
 /* Personas */

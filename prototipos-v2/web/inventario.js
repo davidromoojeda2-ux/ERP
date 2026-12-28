@@ -45,7 +45,7 @@
   const pend = () => revisiones().filter((r) => r.est === 'POR_APROBAR').length;
   const pestanas = () => `<nav class="segmentos" aria-label="Inventario">${[['stock', 'Stock'], [yo.t ? 'traslados-almacenero' : 'traslados', 'Traslados'], [yo.t ? 'conteos-almacenero' : 'conteos', 'Conteos y ajustes']].map(([v, n]) => `<a href="${url(v)}"${v.startsWith(S.pane) ? ' aria-current="page"' : ''}>${n}${n === 'Conteos y ajustes' && puede('aprobar') && pend() ? `<b aria-label="${pend()} por aprobar">${pend()}</b>` : ''}</a>`).join('')}</nav>`;
   const volver = (t) => `<header class="head">${bolaA('atras', 'Volver al stock', url('stock'), 'bola--lisa')}<h1>${t}</h1></header>`;
-  const aviso = () => S.aviso ? `<div class="banner" role="status">${linea(ICONOS.listo)}<p>${S.aviso}</p></div>` : '';
+  const aviso = () => S.aviso ? `<div class="hecho" role="status">${linea(ICONOS.listo)}<p>${S.aviso}</p></div>` : '';
 
   // Movimientos de una tienda. El cargador trae el ejemplo completo; el resto, una compra y una venta
   const movimientos = (x, t) => {

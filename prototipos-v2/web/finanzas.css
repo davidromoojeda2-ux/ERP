@@ -12,8 +12,6 @@
 .fi-lista > * { flex: none; }
 .fi-suma { display: flex; align-items: baseline; justify-content: space-between; min-height: 62px; margin-bottom: 6px; padding: 12px 18px; font-size: 19px; color: var(--tinta-suave); }
 .fi-suma b { font-size: 34px; font-weight: 600; line-height: 1.1; color: var(--tinta); white-space: nowrap; }
-.fi-lista .hecho { min-height: 62px; margin: 0; padding: 4px 12px 4px 18px; border-radius: 20px; background: var(--placa-verde-suave); color: var(--placa-verde); }
-.fi-lista .hecho .btn { margin-left: auto; background: var(--papel); }
 .fi-plazo { display: flex; align-items: center; justify-content: space-between; min-height: 42px; padding: 10px 18px 0; font-size: 18px; font-weight: 600; color: var(--tinta-suave); }
 .fi-plazo b { font-weight: 500; font-variant-numeric: tabular-nums; }
 .fi-plazo--ya { color: var(--tinta); }

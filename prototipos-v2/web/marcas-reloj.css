@@ -48,4 +48,3 @@
 .quien label:has(:checked) { border-color: transparent; box-shadow: inset 0 0 0 3px var(--grafito); background: var(--etiqueta-suave); }
 .quien label:has(:focus-visible) { outline: 2px solid var(--tinta); outline-offset: 3px; }
 .archivo { font-size: 17px; color: var(--tinta-suave); }
-.hecho .btn { margin-left: auto; }
