@@ -92,6 +92,9 @@ Reglas de dominio puras, sin Spring, en `identity/domain/policy`; las usan los c
   | Dar de baja, cerrar sesiones, cambiar perfiles | PostgreSQL: rige ya en el ERP | Keycloak, por evento y con reintento |
   | Dar contraseña, quitar celular, desbloquear | Keycloak: si falla, no cambió nada | PostgreSQL, con su evento. Al quitar el celular, el corte de sesiones del ERP se escribe también justo después de cerrarlas en Keycloak y antes de borrar el celular: si después falla la base, repetir daría 409 y las sesiones web seguirían abiertas |
   | Corregir correo | Keycloak | PostgreSQL |
+  | Reactivar | Keycloak: contraseña y después el ingreso | PostgreSQL. Si no se guarda, Keycloak vuelve a quedar apagado |
+- Al cambiar el correo o el estado solo viaja eso: Keycloak guarda la ficha entera que recibe, y devolverle «acciones pendientes» leídas antes haría permanente una contraseña temporal dada en ese momento.
+- Dos «Dar contraseña» a la vez: vale la última; con volver a darla se arregla. La pantalla evita el doble envío (T077).
 - Ninguna llamada ocurre con una transacción abierta. Si Keycloak no responde en 5 s: 503 `IDENTITY_PROVIDER_UNAVAILABLE` y la pantalla dice que se intente otra vez.
 
 ## R12. Crear una cuenta sin duplicarla
@@ -106,8 +109,11 @@ Reglas de dominio puras, sin Spring, en `identity/domain/policy`; las usan los c
 
 ## R13. Contraseña temporal
 - **Decisión:** cuatro palabras al azar de una lista de 2 048 y dos números («cable-mesa-74-lima»), con `SecureRandom`: unos 50 bits, fácil de dictar. Se devuelve una vez con `Cache-Control: no-store` y no se escribe en registros ni eventos.
-- **Vence en 24 horas:** Keycloak no lo trae. `identity.temporary_password` guarda el vencimiento; un trabajo cada minuto borra la credencial vencida si la persona todavía no creó la suya (sigue con `UPDATE_PASSWORD`). Comprobado: desde ahí ve «Usuario o contraseña incorrectos», como pide el caso límite.
+- **Vence en 24 horas:** Keycloak no lo trae. `identity.temporary_password` guarda el vencimiento; un trabajo cada minuto borra la credencial vencida si la persona todavía no creó la suya (sigue con `UPDATE_PASSWORD`) y si se creó antes de vencer: una dada en ese momento se queda. Comprobado: desde ahí ve «Usuario o contraseña incorrectos», como pide el caso límite.
 - **Comprobado:** obliga a crear una propia, rechaza la que incluye el usuario y la temporal deja de servir al terminar (E19, E20). Si la persona cierra antes de crear la suya, puede volver a empezar dentro de las 24 horas.
+
+- **También desbloquea:** quien la olvidó suele llegar bloqueado y, comprobado, Keycloak no lo dejaría entrar con la nueva hasta 15 minutos después (E40). Pide el mismo permiso que desbloquear.
+- **Riesgo abierto:** Keycloak no cierra los ingresos a medio terminar. Quien ya escribió la contraseña anterior y dejó abierta «Crea tu contraseña» puede enviarla después de que se dio otra, y queda la suya (comprobado). Necesita conocer la contraseña anterior y que esa página siga vigente; con accesos delicados se le pide además el celular. Cerrarlo exige una extensión de Keycloak: lo decide una persona antes de salir a producción.
 
 ## R14. Cerrar sesiones en un minuto
 - **Decisión:** `app_user.sessions_valid_from`. Toda sesión web o token de la app con un ingreso anterior a esa hora recibe 401 `SESSION_EXPIRED` en la siguiente solicitud. La mueven: cerrar sesiones, dar contraseña, quitar el celular, dar de baja y reactivar.

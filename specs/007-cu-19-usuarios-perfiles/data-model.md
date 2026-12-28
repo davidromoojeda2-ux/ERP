@@ -141,4 +141,5 @@ Las reglas que miran más de un agregado están en las políticas de research R7
 ## Vistas y consultas
 - `identity.v_module_limit` y `identity.v_menu_opening`: los límites que se fijan en cada módulo y el módulo del menú que abre cada permiso, solo de lo vigente y contratado. `profile:assign` también abre Usuarios (research R4).
 - `identity.v_user_access`: persona, sucursal, permiso, sensible. Dice lo mismo que el contexto, que suma en `EffectiveAccess` (RN-23) porque también necesita los límites; `AccessDecisionIT` compara los dos. Las designaciones solo las suma la vista hasta T081. La usan la lista de usuarios, `requiresCode` y los avisos por permiso de otros módulos por `IdentityApi`.
+- `identity.v_sensitive_person`: personas con algún acceso delicado asignado, aunque hoy no abra nada (perfil apagado, módulo no contratado, sucursal cerrada). Decide solo quién maneja su cuenta (FR-028).
 - Lista de usuarios: bloqueados (ids de R15), luego quien debe conectar su celular, luego el resto por nombre y al final las bajas (FR-019).

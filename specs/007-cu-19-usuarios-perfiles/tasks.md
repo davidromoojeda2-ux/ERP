@@ -294,19 +294,31 @@ description: "Tareas de usuarios, perfiles y permisos (CU-19, Sprint 3)"
 
 ### Tests for User Story 6 ⚠️
 
-- [ ] T069 [P] [US6] Pruebas del bloqueo con Keycloak real: 5 fallos, también de código, mismo mensaje con un usuario que no existe y desbloqueo (`CU19_E38`, `CU19_E39`) en `test/identity/infrastructure/keycloak/LockoutIT.java`
-- [ ] T070 [P] [US6] Pruebas de contraseña, sesiones en dos navegadores y app, baja y reactivación, con Keycloak caído incluido (`CU19_E40` a `CU19_E43`), y baja de la última Administradora (409) y de una misma (403), también sin ser Administradora (`CU19_E27`, FR-027) en `test/identity/application/AccountCareIT.java`
-- [ ] T071 [P] [US6] Pruebas de `SensitiveAccountPolicy` y de las acciones sobre uno mismo (`CU19_E44`, FR-028, FR-029) en `test/identity/domain/policy/SensitiveAccountPolicyTest.java`
+- [x] T069 [P] [US6] Pruebas del bloqueo con Keycloak real: 5 fallos, también de código, mismo mensaje con un usuario que no existe y desbloqueo (`CU19_E38`, `CU19_E39`) en `test/identity/infrastructure/keycloak/LockoutIT.java`
+- [x] T070 [P] [US6] Pruebas de contraseña, sesiones en dos navegadores y app, baja y reactivación, con Keycloak caído incluido (`CU19_E40` a `CU19_E43`), y baja de la última Administradora (409) y de una misma (403), también sin ser Administradora (`CU19_E27`, FR-027) en `test/identity/application/AccountCareIT.java`
+- [x] T071 [P] [US6] Pruebas de `SensitiveAccountPolicy` y de las acciones sobre uno mismo (`CU19_E44`, FR-028, FR-029) en `test/identity/domain/policy/SensitiveAccountPolicyTest.java`
 
 ### Implementation for User Story 6
 
-- [ ] T072 [US6] Hora del bloqueo, hora en que podrá entrar y desbloqueo en `identity/infrastructure/keycloak/KeycloakAccounts.java` (research R15, FR-023)
-- [ ] T073 [US6] `giveTemporaryPassword`, `unlockUser`, `closeUserSessions`, `deactivateUser` y `reactivateUser` en `identity/application/`, con el orden de research R11 (FR-020, FR-021, FR-023). La baja llama a `AccessChange.requireAdministratorStays` y después a `forbidSelf`, que vale también para quien no es Administrador (FR-027)
-- [ ] T074 [US6] `identity/domain/policy/SensitiveAccountPolicy.java` y `allowedActions` en la ficha; la puerta de T036 se abre aquí para usuarios
-- [ ] T075 [US6] Sesiones abiertas de la persona: `identity/api/OpenSessions.java`, implementada en `channels/webbff/MongoOpenSessions.java`, más las de la app desde Keycloak
-- [ ] T076 [P] [US6] Aviso «Espera 15 minutos» en la página de ingreso y la de código, igual exista o no la cuenta, en `infra/keycloak/themes/techstore/login/`
+- [x] T072 [US6] Hora del bloqueo, hora en que podrá entrar y desbloqueo en `identity/infrastructure/keycloak/KeycloakAccounts.java` (research R15, FR-023)
+- [x] T073 [US6] `giveTemporaryPassword`, `unlockUser`, `closeUserSessions`, `deactivateUser` y `reactivateUser` en `identity/application/`, con el orden de research R11 (FR-020, FR-021, FR-023). La baja llama a `AccessChange.requireAdministratorStays` y después revisa que no sea la propia cuenta, también para quien no es Administrador (FR-027)
+- [x] T074 [US6] `identity/domain/policy/SensitiveAccountPolicy.java` y `allowedActions` en la ficha; la puerta de T036 se abre aquí para usuarios
+- [x] T075 [US6] Sesiones abiertas de la persona: `identity/api/OpenSessions.java`, implementada en `channels/webbff/MongoOpenSessions.java`, más las de la app desde Keycloak
+- [x] T076 [P] [US6] Aviso «Espera 15 minutos» en la página de ingreso y la de código, igual exista o no la cuenta, en `infra/keycloak/themes/techstore/login/`
 - [ ] T077 [US6] Ficha completa: bloqueo, contraseña, cambió de celular, sesiones, baja y reactivar en `web/app/usuarios/`
 - [ ] T078 [US6] Prueba de navegador (`CU-19-E36`, `CU-19-E38` a `CU-19-E44`) en `tests/e2e/test_cu19_usuarios.py`; borrar `tools/usuarios/desactivar-usuario.ps1` y `tests/e2e/test_h1_desactivar_usuario.py`, que esta pantalla reemplaza, y quitar la carpeta `tools/usuarios/` del mapa de `README.md` y del árbol de `docs/03` §2
+
+**Ajustes al construir el servidor** (2026-12-28):
+- T069: cinco fallos separados por más de un segundo bloquean 15 minutos. Dos fallos en menos de un segundo, que solo hace un programa, bloquean 60 segundos desde el segundo: es otra regla de Keycloak y se deja así. La ficha muestra la hora real en los dos casos.
+- T070: en esta PC el reloj de Docker va a veces medio segundo adelantado del de Windows. La prueba espera a que el inicio de la sesión ya haya pasado; en el servidor los dos usan el mismo reloj.
+- T073: `AccessChange.forbidSelf` se quitó. La regla sobre uno mismo vive en `SensitiveAccountPolicy`, con las demás.
+- T074: la puerta de T036 se abrió para cuidar cuentas y editar datos. Crear cuentas y asignar perfiles siguen solo para el Administrador hasta US7 (T081, T083).
+- T070: dar una contraseña también quita el bloqueo (research R13); sin eso, E40 fallaba con quien llegaba bloqueado.
+- T071: nadie se desbloquea a sí mismo. Con una sesión robada se podría probar la contraseña sin límite. Una Administradora sola espera los 15 minutos.
+- T074: para decidir quién maneja una cuenta cuentan también los accesos delicados que hoy están apagados (`v_sensitive_person`). Si no, alguien podría quedarse con la cuenta antes de que vuelvan.
+- T083: quien ve usuarios en una sucursal y asigna en otra vería hoy los datos de cuenta de las dos (FR-034). Se decide por persona en T083, en la ficha y en la lista; hasta entonces solo asigna el Administrador.
+- Por decidir antes de producción: la página «Crea tu contraseña» que quedó abierta (research R13), y si una cuenta que recibe su primer acceso delicado debe estrenar contraseña dada por el Administrador.
+- T076: el aviso reemplaza el formulario, como en `web-acceso.html`. Cuenta por usuario y por pestaña; volver a cargar la página no suma, entrar bien borra los fallos y solo sale tras un fallo. Si a la persona la desbloquearon y se equivoca otra vez en esa misma pestaña, lo ve aunque no esté bloqueada: «Volver» y la contraseña correcta la dejan entrar. En otro navegador se ve el mensaje de siempre (caso límite).
 
 **Checkpoint**: parte P1 completa; el sistema se puede usar con personas reales.
 
