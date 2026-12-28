@@ -262,8 +262,8 @@ description: "Tareas de usuarios, perfiles y permisos (CU-19, Sprint 3)"
 
 - [x] T065 [US4] `identity/domain/policy/AdministratorPolicy.java`, aplicada en asignar, dar de baja, editar y desactivar perfiles (RN-25, FR-027)
 - [x] T066 [US4] Pares incompatibles declarados en el catálogo y devueltos por `previewProfileChange` (`CU19_E30`, FR-012) en `identity/domain/access/PermissionCatalog.java`
-- [ ] T067 [US4] Choque de versión en las dos pantallas, con quién, a qué hora y «Cargar esa versión», avisos de riesgo y los textos de `LAST_ADMINISTRATOR` y `OWN_ACCOUNT`, también los de la vista previa en `assignments`, en `web/app/perfiles/` y `web/app/usuarios/`
-- [ ] T068 [US4] Prueba de navegador y de solicitudes directas (`CU-19-E27` a `CU-19-E32`) en `tests/e2e/test_cu19_perfiles.py`
+- [x] T067 [US4] Choque de versión en las dos pantallas, con quién, a qué hora y «Cargar su versión», avisos de riesgo y los textos de `LAST_ADMINISTRATOR` y `OWN_ACCOUNT`, también los de la vista previa en `assignments`, en `web/app/perfiles/` y `web/app/usuarios/`
+- [x] T068 [US4] Prueba de navegador y de solicitudes directas (`CU-19-E27` a `CU-19-E32`) en `tests/e2e/test_cu19_perfiles.py`
 
 **Ajustes al construir el servidor** (2026-12-28):
 - T063: la regla del perfil Administrador que ya estaba en `Profile` (conserva Usuarios y Perfiles, no se apaga) pasó a `AdministratorPolicy`, para que todo RN-25 esté en un lugar.
@@ -273,6 +273,14 @@ description: "Tareas de usuarios, perfiles y permisos (CU-19, Sprint 3)"
 - T081: `NoEscalationPolicy` va antes que `requireAdministratorStays`; si no, la respuesta le diría a una persona designada quién es la única Administradora.
 - T065: «dar de baja» todavía no existe. T073 llama a `AccessChange.requireAdministratorStays` sin perfiles restantes, ya con el turno, y T070 lo prueba.
 - T066: ningún módulo construido tiene pares. Se prueba con Compras publicado como lo hará su módulo (`SeparationOfDutiesIT`). Cada módulo declara el suyo al llegar: Compras, Inventario y Personal (RN-26). Su `label` completa «la misma persona podrá…».
+
+**Ajustes al construir las pantallas** (2026-12-28):
+- T067: el botón dice «Cargar su versión», como en el prototipo aprobado. En Perfiles el aviso va en la pantalla, con los cambios propios a la vista y «Revisar cambios» apagado; en Usuarios va dentro de la ventana y recibe el foco.
+- T067: apagar un perfil que ya estaba apagado, o encender uno encendido, responde 200 sin comparar versiones (T063). Si el contenido ya no es el que se vio, la pantalla lo trata como un choque; antes adoptaba esa versión y el guardado siguiente borraba el cambio de la otra persona.
+- T067: los avisos de riesgo solo están en Perfiles. La vista previa de los perfiles de una persona no los trae en el contrato.
+- T067: E29 no tiene «Deshacer», porque la pantalla no ofrece esas acciones: salen apagadas. El texto queda para un rechazo al guardar.
+- T067: mientras se guarda, la ventana no se cierra, y al cancelar no queda lo escrito para la siguiente vez.
+- T068: E30 no tiene prueba de navegador porque ningún módulo construido declara pares. Lo cubren `perfiles.page.spec.ts` y `SeparationOfDutiesIT`; falta con el primer módulo que los traiga.
 
 **Checkpoint**: ningún error de administración deja la tienda fuera del sistema.
 
