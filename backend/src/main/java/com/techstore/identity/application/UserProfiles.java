@@ -1,5 +1,6 @@
 package com.techstore.identity.application;
 
+import com.techstore.identity.api.AuthorizationContext;
 import com.techstore.identity.application.port.in.AssignmentInput;
 import com.techstore.identity.application.port.in.MyAuthorization.MenuModule;
 import com.techstore.identity.application.port.in.RemoveUserPhoneUseCase.UserSummary;
@@ -13,6 +14,7 @@ import com.techstore.shared.error.BusinessException;
 import com.techstore.shared.error.ErrorKind;
 import com.techstore.shared.error.FieldError;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -24,6 +26,11 @@ import org.springframework.stereotype.Service;
  */
 @Service
 class UserProfiles implements UserProfilesUseCase {
+
+    private static final Map<String, String> TO_CORRECT = Map.of(
+            "PROFILE_INACTIVE", "Ese perfil está desactivado.",
+            "LAST_ADMINISTRATOR", "Nadie podría administrar los perfiles.",
+            "OWN_ACCOUNT", "Otra persona Administradora tiene que quitártelo.");
 
     private final AccessChange accessChange;
     private final UserAccountStore store;
@@ -39,11 +46,11 @@ class UserProfiles implements UserProfilesUseCase {
 
     @Override
     public ProfilesPreview preview(UUID userId, List<AssignmentInput> assignments) {
-        accessChange.requireAdministrator();
+        AuthorizationContext actor = accessChange.requireAdministrator();
         Account target =
                 store.find(userId).orElseThrow(() -> new BusinessException(ErrorKind.NOT_FOUND, "USER_NOT_FOUND"));
         Set<Row> current = store.rowsOf(userId);
-        AssignmentPlan plan = plan(assignments, current);
+        AssignmentPlan plan = plan(actor.userId(), userId, assignments, current);
 
         ProfilesAccess before = store.accessOf(profiles(current));
         ProfilesAccess after = store.accessOf(profiles(plan.rows()));
@@ -62,20 +69,22 @@ class UserProfiles implements UserProfilesUseCase {
                 command.userId(), command.expectedVersion(), command.assignments(), reason, actors.person());
     }
 
-    /** En la vista previa un perfil inactivo es un dato que corregir: todavía no se guarda nada. */
-    private AssignmentPlan plan(List<AssignmentInput> assignments, Set<Row> current) {
+    /** En la vista previa estos conflictos son datos que corregir: todavía no se guarda nada. */
+    private AssignmentPlan plan(UUID actorId, UUID userId, List<AssignmentInput> assignments, Set<Row> current) {
         try {
-            return AssignmentPlan.of(
+            AssignmentPlan plan = AssignmentPlan.of(
                     assignments.stream().map(UserAccountWriter::toDomain).toList(),
                     store.assignableProfiles(),
                     store.branchIds(),
                     current);
+            accessChange.requireAdministratorStays(actorId, userId, current, plan.rows());
+            return plan;
         } catch (BusinessException error) {
-            if (!"PROFILE_INACTIVE".equals(error.code())) {
+            String message = TO_CORRECT.get(error.code());
+            if (message == null) {
                 throw error;
             }
-            throw BusinessException.invalid(
-                    List.of(new FieldError("assignments", "PROFILE_INACTIVE", "Ese perfil está desactivado.")));
+            throw BusinessException.invalid(List.of(new FieldError("assignments", error.code(), message)));
         }
     }
 

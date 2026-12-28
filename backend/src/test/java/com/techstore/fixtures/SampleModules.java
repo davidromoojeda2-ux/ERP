@@ -72,10 +72,7 @@ public final class SampleModules {
                     normal("purchase:approve", PermissionAction.APPROVE, "Aprobar", GERENTE, COMPRADOR),
                     normal("purchase:receive", PermissionAction.OWN, "Recibir mercadería", ALMACENERO)),
             Set.of(LimitType.PO_APPROVAL_AMOUNT),
-            List.of(new IncompatiblePair(
-                    "purchase:create",
-                    "purchase:approve",
-                    "Puede crear una compra y aprobarla sin que nadie más la vea")));
+            List.of(new IncompatiblePair("purchase:create", "purchase:approve", "crear y aprobar órdenes de compra")));
 
     public static final AppModuleDefinition SALES = new AppModuleDefinition(
             "sales",

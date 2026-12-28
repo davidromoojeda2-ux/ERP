@@ -15,6 +15,7 @@ import com.techstore.identity.domain.profile.ProfileDiff;
 import com.techstore.identity.domain.profile.ProfileName;
 import com.techstore.shared.error.BusinessException;
 import com.techstore.shared.error.ErrorKind;
+import com.techstore.shared.error.FieldError;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -63,7 +64,7 @@ class ProfileChanges implements CreateProfileUseCase, EditProfileUseCase, Switch
                 .orElseThrow(() -> new BusinessException(ErrorKind.NOT_FOUND, "PROFILE_NOT_FOUND"))
                 .profile();
         PermissionCatalog catalog = catalogs.execute();
-        profile.check(content, catalog);
+        check(profile, content, catalog);
 
         List<Holder> affected =
                 store.holders(profileId).stream().filter(Holder::active).toList();
@@ -101,6 +102,19 @@ class ProfileChanges implements CreateProfileUseCase, EditProfileUseCase, Switch
     public void activate(UUID profileId, long expectedVersion) {
         accessChange.requireAdministrator();
         writer.activate(profileId, expectedVersion, actors.person());
+    }
+
+    /** Las mismas reglas que al guardar; aquí perder lo que el Administrador necesita es un dato que corregir. */
+    private static void check(Profile profile, ProfileContent content, PermissionCatalog catalog) {
+        try {
+            profile.edit(profile.name(), content, catalog);
+        } catch (BusinessException error) {
+            if (!"ADMINISTRATOR_PROFILE_PROTECTED".equals(error.code())) {
+                throw error;
+            }
+            throw BusinessException.invalid(
+                    List.of(new FieldError("permissions", error.code(), "Nadie podría administrar los perfiles.")));
+        }
     }
 
     private Reason reason(String text) {

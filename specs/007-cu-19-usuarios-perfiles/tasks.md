@@ -194,7 +194,7 @@ description: "Tareas de usuarios, perfiles y permisos (CU-19, Sprint 3)"
 - T048: la lista y la ficha están juntas en `ViewUsers.java`, porque comparten la visibilidad por sucursal y el recorte de FR-034. `allowedActions` solo trae lo que ya existe: `EDIT_DATA`, `ASSIGN` y `REMOVE_PHONE`. El resto llega con US6. La ficha todavía no trae `lock`, `sessions` ni `delegation`: llegan con US6 y US7.
 - T049: el comando va en `identity/infrastructure/startup/`, porque corre al arrancar y esa capa ya solo puede usar puertos de entrada. Para no abrir puertos arranca con `server.port=-1`: sin la web, las cadenas de seguridad no se pueden armar.
 - T050: el Keycloak de las pruebas monta el tema del repositorio (`KeycloakTestConfig`), así que las pruebas ven las mismas páginas que la tienda.
-- `LAST_ADMINISTRATOR` todavía no se revisa al quitar perfiles: llega con `AdministratorPolicy` de US4 (T063 en adelante).
+- `LAST_ADMINISTRATOR` se revisa al quitar perfiles desde US4 (T065).
 - T051: `dialog` usa el `<dialog>` del navegador y no Angular CDK: deja el teclado dentro, cierra con Esc y devuelve el foco sin sumar una dependencia, que además iría en otra rama. Las columnas de `data-table` se dan por tamaño (`narrow`, `wide`) y no por ancho libre, porque el lint prohíbe estilos sueltos.
 - T052: la pantalla usa sus propios tipos en `usuarios/models.ts`, porque solo `data/` puede usar `api-client`. La ficha muestra perfiles, sucursales, módulos y el último ingreso; el bloqueo, las sesiones y la delegación llegan con US6 y US7. «Corregir datos» y «Cambiar perfiles» salen según `allowedActions` del servidor.
 - T053: Rocío ya existe en los datos de ejemplo, así que la prueba crea a «Carla Quispe» con un usuario nuevo en cada corrida. Elena (Administradora) entra con su código; Luis, sin el permiso, no ve el módulo y su dirección dice «Sin acceso» (cumple la nota de T027). Además de crear, la prueba cubre el usuario ocupado, el motivo obligatorio, cambiar perfiles y el primer ingreso con «Crea tu contraseña».
@@ -255,15 +255,24 @@ description: "Tareas de usuarios, perfiles y permisos (CU-19, Sprint 3)"
 
 ### Tests for User Story 4 ⚠️
 
-- [ ] T063 [P] [US4] Pruebas de `AdministratorPolicy` (`CU19_E27`, `CU19_E28`, `CU19_E29`) en `test/identity/domain/policy/AdministratorPolicyTest.java`
-- [ ] T064 [P] [US4] Pruebas de concurrencia: dos Administradoras que se quitan el perfil a la vez y dos guardados del mismo perfil (`CU19_E31`, FR-030) en `test/identity/application/ConcurrentAccessChangesIT.java`
+- [x] T063 [P] [US4] Pruebas de `AdministratorPolicy` (`CU19_E27`, `CU19_E28`, `CU19_E29`) en `test/identity/domain/policy/AdministratorPolicyTest.java`
+- [x] T064 [P] [US4] Pruebas de concurrencia: dos Administradoras que se quitan el perfil a la vez y dos guardados del mismo perfil (`CU19_E31`, FR-030) en `test/identity/application/ConcurrentAccessChangesIT.java`
 
 ### Implementation for User Story 4
 
-- [ ] T065 [US4] `identity/domain/policy/AdministratorPolicy.java`, aplicada en asignar, dar de baja, editar y desactivar perfiles (RN-25, FR-027)
-- [ ] T066 [US4] Pares incompatibles declarados en el catálogo y devueltos por `previewProfileChange` (`CU19_E30`, FR-012) en `identity/domain/access/PermissionCatalog.java`
-- [ ] T067 [US4] Choque de versión en las dos pantallas, con quién, a qué hora y «Cargar esa versión», y avisos de riesgo, en `web/app/perfiles/` y `web/app/usuarios/`
+- [x] T065 [US4] `identity/domain/policy/AdministratorPolicy.java`, aplicada en asignar, dar de baja, editar y desactivar perfiles (RN-25, FR-027)
+- [x] T066 [US4] Pares incompatibles declarados en el catálogo y devueltos por `previewProfileChange` (`CU19_E30`, FR-012) en `identity/domain/access/PermissionCatalog.java`
+- [ ] T067 [US4] Choque de versión en las dos pantallas, con quién, a qué hora y «Cargar esa versión», avisos de riesgo y los textos de `LAST_ADMINISTRATOR` y `OWN_ACCOUNT`, también los de la vista previa en `assignments`, en `web/app/perfiles/` y `web/app/usuarios/`
 - [ ] T068 [US4] Prueba de navegador y de solicitudes directas (`CU-19-E27` a `CU-19-E32`) en `tests/e2e/test_cu19_perfiles.py`
+
+**Ajustes al construir el servidor** (2026-12-28):
+- T063: la regla del perfil Administrador que ya estaba en `Profile` (conserva Usuarios y Perfiles, no se apaga) pasó a `AdministratorPolicy`, para que todo RN-25 esté en un lugar.
+- T064: sin la regla, dos Administradoras que se quitaban el perfil a la vez dejaban la tienda sin ninguna. Las otras dos pruebas ya pasaban; para comprobar que sirven se quitaron la segunda lectura de `AccessChange` y la revisión de versión: fallaron y se devolvió el código.
+- T065: quitar el perfil a la última responde 409 `LAST_ADMINISTRATOR`, venga de quien venga; quitárselo a sí misma habiendo otra, 403 `OWN_ACCOUNT`. La vista previa dice las dos cosas con 422 en `assignments`: nadie intentó guardar, así que no queda como intento rechazado. La de perfiles hace lo mismo en `permissions` cuando el Administrador perdería lo que necesita (`CU19_E29`).
+- T065: al guardar, el 403 queda en el registro y los 409 (`LAST_ADMINISTRATOR`, `ADMINISTRATOR_PROFILE_PROTECTED`) no, porque FR-037 pide los rechazos por falta de permiso.
+- T081: `NoEscalationPolicy` va antes que `requireAdministratorStays`; si no, la respuesta le diría a una persona designada quién es la única Administradora.
+- T065: «dar de baja» todavía no existe. T073 llama a `AccessChange.requireAdministratorStays` sin perfiles restantes, ya con el turno, y T070 lo prueba.
+- T066: ningún módulo construido tiene pares. Se prueba con Compras publicado como lo hará su módulo (`SeparationOfDutiesIT`). Cada módulo declara el suyo al llegar: Compras, Inventario y Personal (RN-26). Su `label` completa «la misma persona podrá…».
 
 **Checkpoint**: ningún error de administración deja la tienda fuera del sistema.
 
@@ -278,13 +287,13 @@ description: "Tareas de usuarios, perfiles y permisos (CU-19, Sprint 3)"
 ### Tests for User Story 6 ⚠️
 
 - [ ] T069 [P] [US6] Pruebas del bloqueo con Keycloak real: 5 fallos, también de código, mismo mensaje con un usuario que no existe y desbloqueo (`CU19_E38`, `CU19_E39`) en `test/identity/infrastructure/keycloak/LockoutIT.java`
-- [ ] T070 [P] [US6] Pruebas de contraseña, sesiones en dos navegadores y app, baja y reactivación, con Keycloak caído incluido (`CU19_E40` a `CU19_E43`) en `test/identity/application/AccountCareIT.java`
+- [ ] T070 [P] [US6] Pruebas de contraseña, sesiones en dos navegadores y app, baja y reactivación, con Keycloak caído incluido (`CU19_E40` a `CU19_E43`), y baja de la última Administradora (409) y de una misma (403), también sin ser Administradora (`CU19_E27`, FR-027) en `test/identity/application/AccountCareIT.java`
 - [ ] T071 [P] [US6] Pruebas de `SensitiveAccountPolicy` y de las acciones sobre uno mismo (`CU19_E44`, FR-028, FR-029) en `test/identity/domain/policy/SensitiveAccountPolicyTest.java`
 
 ### Implementation for User Story 6
 
 - [ ] T072 [US6] Hora del bloqueo, hora en que podrá entrar y desbloqueo en `identity/infrastructure/keycloak/KeycloakAccounts.java` (research R15, FR-023)
-- [ ] T073 [US6] `giveTemporaryPassword`, `unlockUser`, `closeUserSessions`, `deactivateUser` y `reactivateUser` en `identity/application/`, con el orden de research R11 (FR-020, FR-021, FR-023)
+- [ ] T073 [US6] `giveTemporaryPassword`, `unlockUser`, `closeUserSessions`, `deactivateUser` y `reactivateUser` en `identity/application/`, con el orden de research R11 (FR-020, FR-021, FR-023). La baja llama a `AccessChange.requireAdministratorStays` y después a `forbidSelf`, que vale también para quien no es Administrador (FR-027)
 - [ ] T074 [US6] `identity/domain/policy/SensitiveAccountPolicy.java` y `allowedActions` en la ficha; la puerta de T036 se abre aquí para usuarios
 - [ ] T075 [US6] Sesiones abiertas de la persona: `identity/api/OpenSessions.java`, implementada en `channels/webbff/MongoOpenSessions.java`, más las de la app desde Keycloak
 - [ ] T076 [P] [US6] Aviso «Espera 15 minutos» en la página de ingreso y la de código, igual exista o no la cuenta, en `infra/keycloak/themes/techstore/login/`

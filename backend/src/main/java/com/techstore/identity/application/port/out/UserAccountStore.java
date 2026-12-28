@@ -148,6 +148,9 @@ public interface UserAccountStore {
     /** Hay alguna persona activa con el perfil Administrador (research R18). */
     boolean anyActiveAdministrator();
 
+    /** Lo mismo, sin contar a esta persona (RN-25). */
+    boolean anotherActiveAdministrator(UUID userId);
+
     /** El Administrador activo con ese usuario, si existe. */
     Optional<Account> findActiveAdministrator(String username);
 

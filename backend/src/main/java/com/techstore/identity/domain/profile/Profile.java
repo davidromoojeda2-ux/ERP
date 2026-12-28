@@ -2,8 +2,8 @@ package com.techstore.identity.domain.profile;
 
 import com.techstore.identity.domain.access.LimitKind;
 import com.techstore.identity.domain.access.PermissionCatalog;
+import com.techstore.identity.domain.policy.AdministratorPolicy;
 import com.techstore.shared.error.BusinessException;
-import com.techstore.shared.error.ErrorKind;
 import com.techstore.shared.error.FieldError;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -37,14 +37,13 @@ public record Profile(UUID id, boolean administrator, ProfileName name, boolean 
     /** @throws BusinessException con el error de cada campo, o si el Administrador se quedaría sin administrar */
     public Profile edit(ProfileName newName, ProfileContent newContent, PermissionCatalog catalog) {
         check(newContent, catalog);
-        if (administrator && !newContent.permissions().containsAll(catalog.administratorKeeps())) {
-            throw protectedProfile();
+        if (administrator) {
+            AdministratorPolicy.checkContent(newContent.permissions(), catalog);
         }
         return new Profile(id, administrator, newName, active, newContent);
     }
 
-    /** Revisa acciones y límites sin guardar: la vista previa usa las mismas reglas. */
-    public void check(ProfileContent newContent, PermissionCatalog catalog) {
+    private void check(ProfileContent newContent, PermissionCatalog catalog) {
         List<FieldError> errors = new ArrayList<>();
         permissionError(newContent.permissions(), catalog).ifPresent(errors::add);
         for (LimitKind limit : LimitKind.values()) {
@@ -57,7 +56,7 @@ public record Profile(UUID id, boolean administrator, ProfileName name, boolean 
 
     public Profile deactivate() {
         if (administrator) {
-            throw protectedProfile();
+            throw AdministratorPolicy.protectedProfile();
         }
         return withActive(false);
     }
@@ -94,9 +93,5 @@ public record Profile(UUID id, boolean administrator, ProfileName name, boolean 
             return Optional.of(new FieldError(field, "INVALID", "Ese límite no existe."));
         }
         return Optional.empty();
-    }
-
-    private static BusinessException protectedProfile() {
-        return new BusinessException(ErrorKind.CONFLICT, "ADMINISTRATOR_PROFILE_PROTECTED");
     }
 }

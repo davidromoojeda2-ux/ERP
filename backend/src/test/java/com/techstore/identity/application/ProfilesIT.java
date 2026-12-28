@@ -270,6 +270,10 @@ class ProfilesIT {
             assertThat(response.body()).contains("\"code\":\"ADMINISTRATOR_PROFILE_PROTECTED\"");
         });
         assertThat(detail(administrator)).isEqualTo(detail);
+        HttpResponse<String> preview = preview(administrator, withoutEditing, NO_LIMITS);
+        assertThat(preview.statusCode()).isEqualTo(422);
+        assertThat(preview.body())
+                .contains("\"field\":\"permissions\"", "\"code\":\"ADMINISTRATOR_PROFILE_PROTECTED\"");
     }
 
     @Test
