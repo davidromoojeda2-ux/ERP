@@ -140,6 +140,19 @@ button, input, textarea { font: inherit; color: inherit; }
 .lector { flex: none; display: flex; align-items: center; gap: 8px; margin-right: -8px; padding: 10px 14px; border-radius: var(--r-pildora); background: var(--grafito-suave); color: var(--grafito); font-size: 16px; font-weight: 600; line-height: 1; }
 .lector::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
 .sel select { border-color: var(--contorno); border-radius: 18px; padding-left: 18px; }
+/* La lista que se abre en todo desplegable, con la forma de la marca (igual en web/libs/ui/src/_desplegable.scss). Firefox muestra la suya */
+@supports (appearance: base-select) {
+  select, .sel select, select::picker(select) { appearance: base-select; }
+  select { display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; }
+  .sel select::picker-icon { display: none; }
+  select::picker(select) { max-width: calc(100vw - 32px); margin-block: 4px; padding: 8px; border: 1.5px solid var(--contorno); border-radius: 18px; background: var(--papel); color: var(--tinta); font-size: 17px; font-weight: 400; }
+  select option { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 8px 12px; border-radius: 14px; white-space: normal; overflow-wrap: anywhere; }
+  select option:checked { background: var(--etiqueta-suave); font-weight: 600; }
+  select option::checkmark { order: 1; margin-left: auto; }
+  select option:hover:not(:checked, :disabled) { background: var(--grafito-suave); }
+  select option:focus-visible { outline: 2px solid var(--tinta); outline-offset: -2px; }
+  select option:disabled { color: var(--tinta-suave); }
+}
 .segmentos { display: flex; flex: none; padding: 5px; border-radius: var(--r-pildora); background: var(--papel); }
 .segmentos label, .segmentos a, .segmentos button { position: relative; display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 16px; border-radius: var(--r-pildora); font-size: 17px; font-weight: 500; color: inherit; text-decoration: none; cursor: pointer; }
 .segmentos a, .segmentos button { gap: 8px; padding: 0 18px; white-space: nowrap; }

@@ -220,9 +220,9 @@ description: "Tareas de usuarios, perfiles y permisos (CU-19, Sprint 3)"
 - [x] T057 [US2] Dominio de `Profile`, `ProfileName`, `Limits` y `ProfileDiff` (FR-007, FR-008, FR-010) en `identity/domain/profile/` según `data-model.md` `profile.name`, `profile.status`, `profile_permission.permission_code` y `profile_limit.value`
 - [x] T058 [US2] `createProfile`, `getProfile`, `updateProfile`, `previewProfileChange`, `deactivateProfile` y `activateProfile` (FR-011, FR-013, FR-036) en `identity/application/`, e `identity/infrastructure/web/ProfilesController.java`. Al guardar, lo no contratado se conserva y agregarlo recibe el mismo 422 que un permiso que no existe (specs/008, FR-009 y FR-010)
 - [x] T059 [US2] `getPermissionCatalog` en `identity/application/GetPermissionCatalog.java`, que lee de `identity.v_permission` y no trae módulos, permisos ni límites no contratados (specs/008, `RF-LIC-01-E14`)
-- [ ] T060 [P] [US2] Componentes `level-picker`, `banner` y `tabs` en `web/libs/ui/`, con Storybook, pruebas y teclado
-- [ ] T061 [US2] Pantalla Perfiles y permisos: lista, crear, un módulo a la vez, límites, revisar cambios, descartar y apagar en `web/app/perfiles/`, con pruebas de componentes con todos los módulos del prototipo (`CU-19-E11` a `CU-19-E16`). Muestra solo los módulos y límites que trae el catálogo (specs/008, `RF-LIC-01-E14`)
-- [ ] T062 [US2] Prueba de navegador con los módulos que existen (`CU-19-E8`, `CU-19-E9`, `CU-19-E11`, `CU-19-E14`, `CU-19-E15`, `CU-19-E17`) en `tests/e2e/test_cu19_perfiles.py`
+- [x] T060 [P] [US2] Componentes `level-picker`, `banner` y `tabs` en `web/libs/ui/`, con Storybook, pruebas y teclado
+- [x] T061 [US2] Pantalla Perfiles y permisos: lista, crear, un módulo a la vez, límites, revisar cambios, descartar y apagar en `web/app/perfiles/`, con pruebas de componentes con todos los módulos del prototipo (`CU-19-E11` a `CU-19-E16`). Muestra solo los módulos y límites que trae el catálogo (specs/008, `RF-LIC-01-E14`)
+- [x] T062 [US2] Prueba de navegador con los módulos que existen (`CU-19-E8`, `CU-19-E9`, `CU-19-E11`, `CU-19-E14`, `CU-19-E15`, `CU-19-E17`) en `tests/e2e/test_cu19_perfiles.py`
 
 **Ajustes al construir el servidor** (2026-12-26):
 - T057: una copia no trae lo no contratado, lo retirado ni lo que es solo del Administrador.
@@ -234,6 +234,14 @@ description: "Tareas de usuarios, perfiles y permisos (CU-19, Sprint 3)"
 - T059: tres vistas nuevas o cambiadas en `V202612261612__identity_profile_views.sql`: `v_module_limit`, `v_menu_opening` y `v_profile_limit`. Un límite que ningún módulo contratado fija no se ve ni rige; vuelve con su módulo.
 - T066: los pares incompatibles ya salen del catálogo y de la vista previa (`CU19_E30` en `ProfileTest`), porque el contrato los exige aquí. Falta declararlos en cada módulo que llegue y la prueba de punta a punta.
 - Contrato 0.3.1: `PermissionCode` acepta de dos a cuatro partes (`sale:void`, `commission:read:self`). Sin ese tope, un código de unos 4 KB agotaba la pila del servidor y respondía 500 a cualquier persona con sesión; ahora responde 422.
+
+**Ajustes al construir la pantalla** (2026-12-28):
+- T060: `ts-tabs` queda listo en la librería, pero la pantalla aún no lo usa: Comparar, Designados e Historial llegan con US7 y US8.
+- T061: la lista no dice cuál es el perfil Administrador (`blockedActions` vacío hasta T083). Su interruptor se ve encendido como los demás y, al tocarlo, avisa que ese perfil no se apaga. Dentro del perfil sí sale bloqueado.
+- T061: al apagar, los nombres salen de `affectedUsers` de la vista previa, sin quien está de baja; si la persona no puede editar perfiles, de `users` de la ficha.
+- T061: ante un choque de versión, la ventana dice quién lo cambió y a qué hora, y conserva lo escrito. «Cargar esa versión» y los avisos de riesgo siguen en T067.
+- T061: el rechazo del servidor, el guardado en curso, los textos con datos y las fechas pasaron de Usuarios a `libs/auth` y `libs/ui`, para las dos pantallas.
+- T062: los dos módulos que existen piden código. Por eso el efecto en otra persona se prueba con Beatriz, que entra con código y deja de ser Administradora durante la prueba.
 
 **Checkpoint**: la tienda reparte los permisos a su manera.
 
