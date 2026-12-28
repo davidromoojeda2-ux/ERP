@@ -266,10 +266,11 @@ Archivos listos y probados en local (22/12/2026, [guía](../../infra/dokploy/REA
 
 - [ ] T094 [P] Pruebas `H1-E5` (el nombre nuevo de Miraflores se ve al recargar) y `H1-E25` (con el código de un error se encuentra su registro, sin datos personales) en `tests/e2e/test_h1_staging.py`
 - [ ] T095 [P] Medir SC-002 con 100 ingresos por canal: la web en `tests/e2e/medir_ingresos.py` y la app con UI Automator en `mobile/app/src/androidTest/kotlin/com/techstore/app/LoginTimeTest.kt`, con el límite de peticiones ajustado solo para esa medición
-- [ ] T096 [P] Verificar que los 25 escenarios tienen una prueba automática que los cita en los tres repositorios (SC-007) en `tools/docs/verificar_escenarios.py`
+- [ ] T096 [P] Verificar que los 26 escenarios tienen una prueba automática que los cita en los tres repositorios (SC-007) en `tools/docs/verificar_escenarios.py`
 - [ ] T097 [P] Correr las pruebas web en las dos últimas versiones de Chrome, Edge y Firefox (RNF-14) en `tests/e2e/conftest.py`
 - [ ] T098 Una persona levanta el sistema completo en menos de 30 minutos con la guía de `infra/README.md`, `web/README.md` y `mobile/README.md` (SC-006, FR-016)
 - [ ] T099 Ejecutar `specs/005-h1-esqueleto-andante/quickstart.md` completo en staging y anotar ahí SC-001 a SC-007, con 5 publicaciones seguidas (SC-004) y 5 pruebas de continuidad (SC-005)
+- [x] T101 [US1] Botón apagado hasta completar y aviso por campo en `infra/keycloak/themes/techstore/login/`, con sus pruebas `H1-E26` en `tests/e2e/test_h1_pagina_ingreso.py`
 - [ ] T100 Actualizar `CHANGELOG.md` y `docs/02-diseno-sistema.md` si algo cambió, regenerar `docs/indice-spec.md` y avisar a `#techstore-avisos`
 
 ---

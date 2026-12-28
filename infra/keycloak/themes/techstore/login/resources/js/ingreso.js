@@ -100,6 +100,52 @@ if (reloj) {
   setInterval(actualizar, 1000);
 }
 
+// El botón queda apagado hasta completar los datos, pero se puede tocar para saber cuál falta (H1-E26)
+const rellenado = (campo) => {
+  // Chrome no entrega lo que rellenó hasta el primer toque: ese campo no está vacío
+  try { return campo.matches(':autofill'); } catch { return false; }
+};
+for (const formulario of document.querySelectorAll('[data-completar]')) {
+  const campos = [...formulario.querySelectorAll('[data-pide]')];
+  const boton = formulario.querySelector('button[type="submit"]');
+  const falta = (campo) => (campo.type === 'password' ? !campo.value : !campo.value.trim()) && !rellenado(campo);
+  const avisos = new Map();
+  const quitar = (campo) => {
+    if (!avisos.has(campo)) return;
+    avisos.get(campo).remove();
+    avisos.delete(campo);
+    campo.removeAttribute('aria-invalid');
+    campo.removeAttribute('aria-describedby');
+  };
+  const marcar = (campo) => {
+    if (avisos.has(campo)) return;
+    const aviso = document.createElement('span');
+    aviso.className = 'aviso-campo';
+    aviso.id = `falta-${campo.id}`;
+    aviso.textContent = campo.dataset.pide;
+    // Fuera de la etiqueta: si no, el lector de pantalla lo leería como parte del nombre del campo
+    campo.closest('.campo').after(aviso);
+    campo.setAttribute('aria-invalid', 'true');
+    campo.setAttribute('aria-describedby', aviso.id);
+    avisos.set(campo, aviso);
+  };
+  const revisar = () => {
+    for (const campo of campos) if (!falta(campo)) quitar(campo);
+    if (campos.some(falta)) boton.setAttribute('aria-disabled', 'true');
+    else boton.removeAttribute('aria-disabled');
+  };
+  for (const evento of ['input', 'change', 'animationstart']) formulario.addEventListener(evento, revisar);
+  window.addEventListener('pageshow', revisar);
+  formulario.addEventListener('submit', (evento) => {
+    const faltan = campos.filter(falta);
+    if (!faltan.length) return;
+    evento.preventDefault();
+    faltan.forEach(marcar);
+    faltan[0].focus();
+  });
+  revisar();
+}
+
 for (const formulario of document.forms) {
   // Las páginas que aún vienen de Keycloak usan <input type="submit">
   const boton = formulario.querySelector('[type="submit"]');

@@ -107,6 +107,8 @@ def test_mostrar_contrasena(keycloak, ingreso):
 
 def test_la_contrasena_visible_se_oculta_al_enviar(ingreso):
     """Como texto, el navegador la guardaría entre sus sugerencias."""
+    ingreso.fill("#username", "ana")
+    ingreso.fill("#password", "inventada-123")
     ingreso.get_by_role("switch", name="Mostrar contraseña").check()
     ingreso.evaluate("""() => document.forms[0].addEventListener('submit', (e) => {
         e.preventDefault(); document.body.dataset.tipo = document.getElementById('password').type; })""")
@@ -133,6 +135,50 @@ def test_el_error_va_en_rojo_entero_y_con_letra_blanca(ingreso):
     expect(aviso).to_have_css("color", "rgb(255, 255, 255)")
     assert aviso.evaluate("e => getComputedStyle(e, '::before').content") == '"!" / ""'
     expect(aviso).to_have_text(RECHAZO)
+
+
+def test_H1_E26_apagado_dice_que_falta_y_se_enciende_al_completar(ingreso):
+    envios = []
+    ingreso.on("request", lambda r: envios.append(r.url) if r.method == "POST" else None)
+    usuario, clave, boton = ingreso.locator("#username"), ingreso.locator("#password"), ingreso.locator("#kc-login")
+    expect(boton).to_have_attribute("aria-disabled", "true")
+    expect(boton).to_have_css("border-style", "dashed")
+    # Playwright no toca un botón con aria-disabled; una persona sí
+    boton.click(force=True)
+    expect(usuario).to_be_focused()
+    expect(usuario).to_have_accessible_description("Escribe tu usuario.")
+    expect(clave).to_have_accessible_description("Escribe tu contraseña.")
+    expect(clave).to_have_accessible_name("Contraseña")
+    expect(clave).to_have_css("box-shadow", "rgb(180, 35, 24) 0px 0px 0px 1px inset")
+    revisar(ingreso, "login-falta")
+    usuario.fill("ana")
+    expect(ingreso.get_by_text("Escribe tu usuario.")).to_have_count(0)
+    usuario.press("Enter")
+    expect(clave).to_be_focused()
+    assert not envios
+    clave.fill("equivocada-123")
+    expect(boton).not_to_have_attribute("aria-disabled", "true")
+    expect(ingreso.locator(".aviso-campo")).to_have_count(0)
+    clave.fill("")
+    expect(boton).to_have_attribute("aria-disabled", "true")
+
+
+def test_H1_E26_lo_que_rellena_el_navegador_enciende_el_boton(keycloak, ingreso):
+    """Sin `input` ni `change`, como algunos gestores: el toque vuelve a leer los campos y no estorba."""
+    vueltas = escuchar_vuelta(ingreso, WEB)
+    ingreso.evaluate("""clave => { document.getElementById('username').value = 'ana';
+        document.getElementById('password').value = clave; }""", keycloak.clave("ana"))
+    ingreso.locator("#kc-login").click(force=True)
+    assert esperar(ingreso, vueltas)["code"]
+
+
+def test_H1_E26_un_campo_rellenado_que_aun_no_se_puede_leer_no_cuenta_como_vacio(ingreso):
+    """Chrome guarda lo rellenado hasta el primer toque: solo lo delata `:autofill`."""
+    ingreso.evaluate("""() => { for (const id of ['username', 'password']) {
+        const campo = document.getElementById(id), original = campo.matches.bind(campo);
+        campo.matches = (s) => s === ':autofill' || original(s); }
+        document.getElementById('password').dispatchEvent(new AnimationEvent('animationstart', { bubbles: true })); }""")
+    expect(ingreso.locator("#kc-login")).not_to_have_attribute("aria-disabled", "true")
 
 
 @pytest.mark.parametrize("vista", ["login", "login-error"])
