@@ -42,8 +42,6 @@
 .su-aviso b { margin-right: 8px; font-weight: 600; }
 .su-aviso--ya { background: var(--papel); box-shadow: inset 0 0 0 2px var(--ambar); }
 .su-aviso--pide { background: var(--cobalto-suave); }
-.su-lista .hecho { min-height: 56px; margin: 0 4px 2px; padding: 4px 8px 4px 18px; border-radius: 20px; background: var(--placa-verde-suave); color: var(--placa-verde); font-size: 17px; }
-.su-lista .hecho .btn { margin-left: auto; min-height: 44px; background: var(--papel); }
 
 /* La lista también es el gráfico: el largo es lo que se paga */
 .su-grupo { padding: 12px 18px 4px; font-size: 17px; font-weight: 600; color: var(--tinta-suave); }
@@ -135,8 +133,6 @@
 .su-reglas .det { padding: 24px 30px; gap: 16px; }
 .su-reglas .det:first-child { flex: 0 0 690px; }
 .su-reglas h2 { font-size: 24px; line-height: 1.2; }
-.su-hecho { flex: none; min-height: 60px; margin: 0 0 14px; padding: 6px 10px 6px 24px; border-radius: 24px; background: var(--placa-verde-suave); color: var(--placa-verde); font-size: 18px; }
-.su-hecho .btn { margin-left: auto; min-height: 46px; background: var(--papel); }
 .su-cartas { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .su-carta { position: relative; display: grid; grid-template-columns: 1fr; gap: 2px; padding: 20px 22px; border: 2px solid var(--borde); border-radius: 26px; font-size: 19px; cursor: pointer; }
 .su-carta input { position: absolute; right: 20px; top: 20px; width: 26px; height: 26px; accent-color: var(--cobalto); }

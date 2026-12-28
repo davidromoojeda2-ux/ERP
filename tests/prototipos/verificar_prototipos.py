@@ -45,6 +45,14 @@ def levantar_servidor():
     return servidor, f"http://127.0.0.1:{servidor.server_address[1]}"
 
 
+def aviso_libre(page) -> bool:
+    """El aviso de resultado va abajo y al centro, no tapa ningún control y se va solo (docs/04, regla 9)."""
+    return page.evaluate("""() => {
+      const h = document.querySelector('.hecho[role="status"]:not([hidden])'), a = h.getBoundingClientRect();
+      const libre = (e) => { const r = e.getBoundingClientRect(); return !r.width || e.closest('.hecho') || r.right <= a.left || r.left >= a.right || r.bottom <= a.top || r.top >= a.bottom; };
+      return getComputedStyle(h).animationName === 'aviso-sale' && Math.abs(a.left + a.width / 2 - 720) < 1 && a.bottom <= 881 && [...document.querySelectorAll('.screen :is(button, a, input, select)')].every(libre); }""")
+
+
 def carpeta(archivo: str) -> str:
     """Las pantallas web-* van en web/; las de la app y la caja (app-* y pos-*), en app/."""
     return "web" if archivo.startswith("web-") else "app"
@@ -1798,8 +1806,7 @@ def verificar_panel_marketing(page, fallas):
         page.select_option("#g-que", "0")
         espera("Corregir gasto" in texto("#dlg h2") and page.input_value("#g-wsp") == "310.00", "no abre lo ya anotado para corregirlo")
     elif vista == "gasto-anotado":
-        aviso, tapa = page.locator("#aviso").bounding_box(), page.locator(".mk-panel").bounding_box()
-        espera(aviso["y"] + aviso["height"] <= tapa["y"], "el aviso tapa los resultados")
+        espera(aviso_libre(page), "el aviso no va abajo al centro, tapa un botón o no se va solo")
     elif vista == "corregir-gasto":
         antes = page.evaluate("GASTOS.length")
         page.fill("#g-wsp", "400")

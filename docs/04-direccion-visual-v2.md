@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 2.8 (reemplaza la dirección visual v1; en 2.1, colores de placa y dibujos por categoría; en 2.2, colores de canal y termómetro del interés; en 2.3, la caja: la boleta como camino, fotochecks y medios de pago; en 2.4, formas suaves; en 2.5, formas suaves en todas las pantallas y un solo ancho de letra; en 2.6, la marca Tech Solutions: logo, gris grafito en lugar del verde y el amarillo de la marca; en 2.7, el botón apagado hasta completar y una regla por campo; en 2.8, colores con jerarquía: menú amarillo, encabezado grafito, tres acentos y dibujos de las listas en gris) |
-| Fecha | 26 de diciembre de 2026 |
+| Versión | 2.9 (reemplaza la dirección visual v1; en 2.1, colores de placa y dibujos por categoría; en 2.2, colores de canal y termómetro del interés; en 2.3, la caja: la boleta como camino, fotochecks y medios de pago; en 2.4, formas suaves; en 2.5, formas suaves en todas las pantallas y un solo ancho de letra; en 2.6, la marca Tech Solutions: logo, gris grafito en lugar del verde y el amarillo de la marca; en 2.7, el botón apagado hasta completar y una regla por campo; en 2.8, colores con jerarquía: menú amarillo, encabezado grafito, tres acentos y dibujos de las listas en gris; en 2.9, los desplegables y el aviso de resultado) |
+| Fecha | 28 de diciembre de 2026 |
 | Prototipos | `prototipos-v2/` (enlaces de Figma en `docs/README.md`) |
 | Documentos relacionados | `01-especificacion-tecnica.md`, `02-diseno-sistema.md` §8 (app) y §9 (web) |
 
@@ -120,6 +120,26 @@ El 2026-12-15, a pedido del negocio, pasaron a estas formas **todas** las pantal
    - Lo escrito se conserva, el color nunca va sin su frase y un campo opcional vacío no se marca.
    - El botón sí va con `disabled` cuando no hay cambios que guardar, no hay internet o falta el permiso. En la caja, donde se escribe con el teclado de la pantalla, el monto sale en rojo con su frase.
    - En los prototipos lo hace `compartido/base.js`: `data-pide` (la frase si está vacío), `data-formato` (la regla de lo escrito) y `vigilar` (lo que depende de otros datos). Si la pantalla ya arma la lista de lo que falta, usa `esperar` de `compartido/taller.js`, que se comporta igual. Modelo: «Crear usuario» en `web-usuarios.html` (RNF-29).
+9. **Aviso de resultado (pedido el 2026-12-28, RNF-30):** un aviso flotante cuenta algo que ya pasó y se va solo. Si la persona tiene que leer, corregir o decidir algo, no va ahí.
+
+   | Situación | Dónde se dice | Ejemplo |
+   |---|---|---|
+   | Se hizo | Aviso flotante | «Perfil guardado.» |
+   | Se hizo y se puede revertir | Aviso flotante con «Deshacer» | «Pediste Audífonos JBL Tune 520BT.» |
+   | Se rechazó algo a propósito | Aviso flotante | «Ajuste rechazado. El stock no cambió.» |
+   | Información breve que no pide nada | Aviso flotante | «Se está preparando tu archivo.» |
+   | No se pudo hacer | Franja roja que se queda, con qué hacer | «No se guardó. Vuelve a intentar.» |
+   | Un dato está mal | En rojo, junto al campo (regla 8) | «El DNI tiene 8 números.» |
+   | Falta el permiso | No se muestra el botón, o «Sin acceso» | |
+   | Hay que confirmar antes | Ventana con la pregunta | «¿Apagar este perfil?» |
+   | Sin internet | Cinta amarilla, mientras dure | |
+
+   - **Un solo estilo:** Grafito profundo, el visto en Etiqueta, letra blanca y, si lleva botón, en Etiqueta. No hay versión roja ni ámbar.
+   - **Abajo y al centro;** si ahí hay botones, sale encima de ellos. Uno a la vez: el nuevo reemplaza al anterior.
+   - **Una frase corta** con lo que se hizo y a qué. Un solo botón: «Deshacer» o el paso que sigue.
+   - **No sale si ya se ve el resultado,** como al encender un interruptor o al abrir lo que se acaba de crear.
+   - **«Deshacer» es un atajo:** lo mismo se puede corregir desde la pantalla. No se ofrece al anular una venta u otro documento, cambiar permisos ni dar de baja a alguien.
+   - En la web es `ts-toaster`; en los prototipos web, `.hecho` de `compartido/base.css`.
 
 Reglas por campo; el servidor revisa lo mismo y decide (`docs/02` §11.2):
 

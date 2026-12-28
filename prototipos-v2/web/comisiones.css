@@ -16,7 +16,6 @@
 .cr-res dt { font-size: 16px; color: var(--tinta-suave); white-space: nowrap; }
 .cr-res dd { font-size: 25px; font-weight: 600; line-height: 1.15; white-space: nowrap; }
 
-.cr-lista .hecho { min-height: 81px; margin: 0; border-bottom: 1px solid var(--linea); border-radius: 0; }
 
 /* La carrera: cada cara avanza por su carril y la bandera es la misma línea para todos */
 .cr-lista { padding-bottom: 6px; }

@@ -116,6 +116,8 @@ def test_CU_19_E18_a_E26_crea_a_una_persona_le_da_perfiles_y_ella_crea_su_contra
     perfiles.get_by_label(FORMULARIO["reason"]).fill("Cubre las vacaciones de marzo")
     perfiles.get_by_role("button", name=USUARIOS["assignDialog"]["submit"]).click()
     expect(perfiles).to_be_hidden()
+    aviso = erp.locator("ts-toaster")  # RNF-30
+    expect(aviso).to_have_text(USUARIOS["assignDialog"]["saved"].format(name="Carla Quispe"))
     expect(ficha.get_by_text("Vendedor")).to_be_visible()
     expect(ficha.get_by_text("San Isidro")).to_be_visible()
 
@@ -132,6 +134,8 @@ def test_CU_19_E18_a_E26_crea_a_una_persona_le_da_perfiles_y_ella_crea_su_contra
     erp.set_viewport_size({"width": 1440, "height": 900})
     datos.get_by_role("button", name=USUARIOS["dataDialog"]["submit"]).click()
     expect(datos).to_be_hidden()
+    expect(aviso).to_have_text(USUARIOS["dataDialog"]["saved"].format(name="Carla Quispe"))
+    expect(aviso).to_be_empty(timeout=8_000)  # se va solo
     correo = sql(keycloak, f"select email from identity.app_user where username = '{usuario}'").strip()
     assert correo == "cquispe@example.com"
     assert not errores

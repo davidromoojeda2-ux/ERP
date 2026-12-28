@@ -87,6 +87,16 @@ button, input, textarea { font: inherit; color: inherit; }
 
 /* Avisos, hojas y campos */
 .banner { border-radius: 20px; }
+/* Aviso de resultado (docs/04, regla 9): cuenta algo que ya pasó, uno a la vez, abajo y al centro. Se va solo a los 6 segundos, o a los 10 si lleva botón, y espera al mouse y al teclado */
+.screen--web .hecho[role="status"]:not([hidden]) { position: fixed; z-index: 8; left: min(50vw, 720px); bottom: max(20px, 100vh - 880px); display: flex; align-items: center; gap: 12px; width: max-content; max-width: min(560px, 100vw - 32px); min-height: 56px; margin: 0; padding: 8px 24px; border-radius: 28px; background: var(--grafito-profundo); color: var(--papel); font-size: 17px; font-weight: 500; line-height: 1.3; translate: -50% 0; animation: aviso-sale 0s 6s forwards; }
+.screen--web .hecho[role="status"]:not([hidden]):has(.btn) { padding-right: 8px; animation-delay: 10s; }
+.screen--web .hecho[role="status"]:not([hidden]):is(:hover, :has(:focus-visible)) { animation: none; }
+/* Si abajo hay botones, sale encima de ellos */
+.screen--web:has(.pag, .pie, .ficha > .btn) .hecho[role="status"]:not([hidden]), .screen--web .pane:has(> .foot--guarda) .hecho[role="status"]:not([hidden]) { bottom: max(96px, 100vh - 804px); }
+.screen--web .hecho[role="status"] svg { flex: none; width: 26px; height: 26px; color: var(--etiqueta); }
+.screen--web .hecho[role="status"] .btn { flex: none; min-height: 44px; margin-left: auto; padding: 6px 20px; background: var(--etiqueta); color: var(--grafito-profundo); }
+.screen--web .hecho[role="status"] .btn:focus-visible { outline-color: var(--papel); }
+@keyframes aviso-sale { to { visibility: hidden; } }
 /* Sin internet: la cinta de advertencia, con los dos colores de la marca */
 .sin-red { background: repeating-linear-gradient(-55deg, var(--grafito-profundo) 0 12px, var(--etiqueta) 12px 24px) 0 100% / 100% 8px no-repeat var(--etiqueta); color: var(--grafito-profundo); }
 .dialog { border-top: 0; border-radius: var(--r-caja); }

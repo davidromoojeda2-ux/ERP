@@ -197,8 +197,7 @@
     const r = rango(); $('#cuerpo').innerHTML = cuerpo(r, personas(r)); $('#periodos').innerHTML = periodos(r); $('#elegido').textContent = elegido();
     $('#filtro').classList.toggle('filtro--con', filtrado()); $('#f-limpiar').hidden = !filtrado();
   }
-  let reloj = 0;
-  const avisar = (t) => { const a = $('#aviso'); a.innerHTML = `${linea(ICONOS.listo)}${t}`; a.hidden = false; clearTimeout(reloj); if (!cfg.tocar) reloj = setTimeout(() => { a.hidden = true; }, 5000); };
+  const avisar = (t) => { const a = $('#aviso'); a.hidden = true; a.innerHTML = `${linea(ICONOS.listo)}<span>${t}</span>`; a.getBoundingClientRect(); a.hidden = false; };      // se va solo con base.css; medirlo reinicia su tiempo
 
   // ---------- Fechas escritas como en Campañas: dd/mm/aaaa ----------
   const isoDmy = (s) => { const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s.trim()); if (!m) return null; const iso = `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`, t = new Date(`${iso}T00:00:00Z`); return !Number.isNaN(t.getTime()) && t.toISOString().slice(0, 10) === iso ? iso : null; };
