@@ -169,7 +169,12 @@ def test_CU_19_E9_E14_y_E17_crea_copiando_guarda_con_motivo_y_apaga(
 
     # CU-19-E9: nace con lo mismo que Cajero
     crear.get_by_label(CREAR["name"]).fill("Cajero de campaña")
-    crear.get_by_label(CREAR["copyFrom"]).select_option(label="Cajero")
+    copiar = crear.get_by_label(CREAR["copyFrom"])
+    copiar.click()
+    assert copiar.evaluate("e => getComputedStyle(e, '::picker(select)').borderRadius") == "18px", "lista de la marca"
+    erp.keyboard.press("Escape")
+    expect(crear, "Escape cierra la lista, no la ventana").to_be_visible()
+    copiar.select_option(label="Cajero")
     crear.get_by_role("button", name=CREAR["submit"]).click()
     expect(titulo(erp)).to_have_text("Cajero de campaña")
     assert permisos(keycloak, "cajero de campana") == permisos(keycloak, "cajero")
