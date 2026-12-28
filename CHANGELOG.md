@@ -89,6 +89,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - «Asistencia» está en el menú de los prototipos de la app (vender, leads, inventario, garantías y comisiones) y abre «Mi asistencia» (RF-ASI-09). El menú de reportes no la lleva, porque la gerencia no marca.
 - Pantallas de los prototipos enlazadas, aprobadas el 2026-12-26: la venta tiene un botón «Más» para ir a separaciones, reparaciones, devoluciones, ventas por revisar y la caja; Campañas y Leads abren también Contactos y Resultados. En `web-campanas.html`, los mensajes y anuncios a grupos van en una sola fila, «Envíos a grupos», igual que en Resultados (CU-24).
 - Prototipo de lo que faltaba de asistencia en el ERP web (RF-ASI-04 y 11), aprobado el 2026-12-26: perdonar una tardanza o una falta, con tope por mes y aprobación de recursos humanos, y cambiar en soles un descuento o unas horas extra si el Administrador lo enciende (RF-REM-19), los dos en `web-asistencia.html`; traer las marcas de un reloj (`web-marcas-reloj.html`), los permisos de asistencia con su tope (`web-perfiles.html`) y con qué se marca en cada tienda (`web-formas-de-marcar.html`).
+- Prueba de navegador de Perfiles y permisos (CU-19, historia 2, T062): los doce perfiles, crear copiando, cambiar un módulo, descartar, guardar con motivo y apagar, con el efecto en otra persona sin volver a entrar. La pantalla está en `techstore-web`.
 
 ### Cambiado
 - Reglas de sueldo decididas por el negocio el 2026-12-22 (especificación v1.7.19, diseño v1.7.27): solo el Administrador cambia montos y porcentajes, cada colaborador tiene su propio porcentaje de comisión y la tienda no completa hasta la remuneración mínima; el complemento queda como parámetro apagado, por validar con el contador (RF-REM-02, RF-REM-09, RNF-20, CU-15, CU-16, RN-13, RN-19).
@@ -161,6 +162,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - El perfil inicial «Marketing» se ve aunque la tienda no contrate ese paquete (RF-LIC-03; `docs/01` v1.7.34), decidido el 2026-12-26: es el nombre de un puesto y no da acceso a nada. El sistema no cambia; solo se aclara la regla.
 - Error de la página de ingreso en rojo entero, con letra blanca y su «!» (`docs/04` v2.8, tema de Keycloak). Una prueba compara sus colores con los de los prototipos. Los textos y los pasos no cambian.
 - Página de ingreso (H1-E26, RNF-29): «Iniciar sesión» se ve apagado hasta escribir usuario y contraseña; al tocarlo, cada campo vacío dice qué falta. Lo que rellena el navegador también lo enciende. El contorno del campo con error es más grueso, como en los prototipos.
+- Desplegables con la forma de la marca en todos los prototipos y como regla global en `docs/04`: lista blanca y redondeada, filas de 44 px y la opción elegida en amarillo suave con su visto.
 
 ## [0.1.0] - 2026-12-03
 ### Agregado

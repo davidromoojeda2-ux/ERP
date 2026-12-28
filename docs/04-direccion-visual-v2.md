@@ -104,6 +104,7 @@ El 2026-12-15, a pedido del negocio, pasaron a estas formas **todas** las pantal
 | Botones de solo dibujo | Círculo de 52 px o más, con nombre para el lector de pantalla |
 | Listas | Filas con línea fina, sin una caja por fila |
 | Campos de un formulario | Contorno `#7A7A7E` (4,3 a 1 sobre blanco), para que se vea dónde escribir |
+| Desplegables (pedido el 2026-12-28) | La lista abierta es blanca, con el radio y el contorno del campo y filas de 44 px o más; la opción elegida va en Etiqueta suave, con letra fuerte y su visto. Es una regla global: `web/libs/ui/src/_desplegable.scss` en la web y `compartido/base.css` en los prototipos. Siempre es el `<select>` del navegador; el que no permite darle estilo (Firefox, por ahora) muestra su lista normal |
 
 1. **Una caja por pantalla:** solo lo más importante va en caja. Lo demás es lista, y el espacio separa.
 2. **Ámbar para lo que está por pasar** (5 minutos o menos, vence hoy, una garantía por vencer, una campaña en su última semana) **y rojo para lo que ya pasó** (venció, llegó tarde, no hay). El amarillo queda para la marca, el monto principal y sin internet (ver «Jerarquía del color»).
