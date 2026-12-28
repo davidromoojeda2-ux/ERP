@@ -168,7 +168,7 @@ No leas este índice completo ni los documentos completos:
 | 356–369 | 8. Métricas de la orquestación |
 | 370–381 | 9. Riesgos de acelerar con agentes y cómo controlarlos |
 
-### `docs/04-direccion-visual-v2.md` (190 líneas)
+### `docs/04-direccion-visual-v2.md` (191 líneas)
 
 | Líneas | Sección |
 |---|---|
@@ -178,10 +178,10 @@ No leas este índice completo ni los documentos completos:
 | 21–30 | Marca (2.6, aprobada el 2026-12-21) |
 | 31–88 | Tokens |
 | 55–88 |   Jerarquía del color (2.8, aprobada el 2026-12-26) |
-| 89–151 | Formas suaves (2.4, aprobadas el 2026-12-08) |
-| 152–177 | Layout |
-| 178–184 | Principios |
-| 185–190 | Revisión frente al brief (antes de construir) |
+| 89–152 | Formas suaves (2.4, aprobadas el 2026-12-08) |
+| 153–178 | Layout |
+| 179–185 | Principios |
+| 186–191 | Revisión frente al brief (antes de construir) |
 
 ## IDs definidos en `docs/01-especificacion-tecnica.md` (266)
 

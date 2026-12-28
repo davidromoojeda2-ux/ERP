@@ -162,6 +162,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - El perfil inicial «Marketing» se ve aunque la tienda no contrate ese paquete (RF-LIC-03; `docs/01` v1.7.34), decidido el 2026-12-26: es el nombre de un puesto y no da acceso a nada. El sistema no cambia; solo se aclara la regla.
 - Error de la página de ingreso en rojo entero, con letra blanca y su «!» (`docs/04` v2.8, tema de Keycloak). Una prueba compara sus colores con los de los prototipos. Los textos y los pasos no cambian.
 - Página de ingreso (H1-E26, RNF-29): «Iniciar sesión» se ve apagado hasta escribir usuario y contraseña; al tocarlo, cada campo vacío dice qué falta. Lo que rellena el navegador también lo enciende. El contorno del campo con error es más grueso, como en los prototipos.
+- Desplegables con la forma de la marca en todos los prototipos y como regla global en `docs/04`: lista blanca y redondeada, filas de 44 px y la opción elegida en amarillo suave con su visto.
 
 ## [0.1.0] - 2026-12-03
 ### Agregado
