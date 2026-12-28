@@ -91,6 +91,7 @@ class UserAccountWriter {
         if (plan.rows().equals(before)) {
             return store.summary(userId);
         }
+        accessChange.requireAdministratorStays(actor.userId(), userId, before, plan.rows());
         Instant now = Instant.now();
         store.replaceRows(userId, plan.rows(), actor.userId(), now);
         Set<Row> all = new HashSet<>(before);

@@ -278,6 +278,21 @@ class JdbcUserAccountStore implements UserAccountStore {
     }
 
     @Override
+    public boolean anotherActiveAdministrator(UUID userId) {
+        return db.sql("""
+                        select exists (
+                            select 1 from identity.user_profile up
+                            join identity.profile p on p.id = up.profile_id and p.code = :admin
+                            join identity.app_user u on u.id = up.user_id and u.status = 'ACTIVO'
+                            where up.user_id <> :person)
+                        """)
+                .param("admin", AdministratorProfile.CODE)
+                .param("person", userId)
+                .query(Boolean.class)
+                .single();
+    }
+
+    @Override
     public Optional<Account> findActiveAdministrator(String username) {
         return db.sql("""
                         select u.id, u.keycloak_sub, u.username, u.display_name, u.email, u.status,

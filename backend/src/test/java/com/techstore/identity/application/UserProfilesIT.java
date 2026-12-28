@@ -41,12 +41,14 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Perfiles de una persona: vista previa, varios perfiles y sucursales, quitar uno, perfil inactivo, datos corregidos y
- * versión (T041, CU19_E23, CU19_E24, CU19_E25), y un cambio de accesos a la vez (T045, research R6).
+ * versión (T041, CU19_E23, CU19_E24, CU19_E25), un cambio de accesos a la vez (T045, research R6) y siempre alguien que
+ * administre (T065, CU19_E27, CU19_E28).
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Import({ContainersTestConfig.class, KeycloakTestConfig.class})
 class UserProfilesIT {
 
+    private static final UUID ELENA = H1Data.id("010");
     private static final UUID ELENA_SUB = H1Data.id("210");
     private static final UUID BEATRIZ = H1Data.id("011");
     private static final UUID BEATRIZ_SUB = H1Data.id("211");
@@ -241,6 +243,58 @@ class UserProfilesIT {
     }
 
     @Test
+    void CU19_E27_theOnlyActiveAdministratorKeepsTheProfileAndThePreviewAlreadySaysIt() throws Exception {
+        db.sql("update identity.app_user set status = 'INACTIVO' where id = ?")
+                .param(BEATRIZ)
+                .update();
+
+        HttpResponse<String> preview =
+                web.send("POST", elena, "/api/users/" + ELENA + "/profiles/preview", "{\"assignments\":[]}");
+        HttpResponse<String> saved = replace(elena, ELENA, version(ELENA), "[]", "Cambio de puesto");
+
+        assertThat(preview.statusCode()).isEqualTo(422);
+        assertThat(preview.body()).contains("\"field\":\"assignments\"", "\"code\":\"LAST_ADMINISTRATOR\"");
+        assertThat(saved.statusCode()).isEqualTo(409);
+        assertThat(saved.body()).contains("\"code\":\"LAST_ADMINISTRATOR\"");
+        assertThat(isAdministrator(ELENA)).isTrue();
+    }
+
+    @Test
+    void CU19_E28_onlyAnotherAdministratorTakesTheProfileAway() throws Exception {
+        HttpResponse<String> preview =
+                web.send("POST", elena, "/api/users/" + ELENA + "/profiles/preview", "{\"assignments\":[]}");
+        HttpResponse<String> own = replace(elena, ELENA, version(ELENA), "[]", "Cambio de puesto");
+
+        assertThat(preview.statusCode()).isEqualTo(422);
+        assertThat(preview.body()).contains("\"field\":\"assignments\"", "\"code\":\"OWN_ACCOUNT\"");
+        assertThat(own.statusCode()).isEqualTo(403);
+        assertThat(own.body()).contains("\"code\":\"OWN_ACCOUNT\"");
+        assertThat(db.sql("select action from audit.audit_entry where outcome = 'DENIED'")
+                        .query(String.class)
+                        .list())
+                .as("solo queda el intento de guardar, no la vista previa")
+                .containsExactly("replaceUserProfiles");
+        assertThat(isAdministrator(ELENA)).isTrue();
+
+        HttpResponse<String> byBeatriz =
+                replace(web.session(BEATRIZ_SUB), ELENA, version(ELENA), "[]", "Cambio de puesto");
+        assertThat(byBeatriz.statusCode()).isEqualTo(200);
+        assertThat(isAdministrator(ELENA)).isFalse();
+    }
+
+    @Test
+    void CU19_E28_anAdministratorMayTakeAnotherProfileWithoutLeavingTheirs() throws Exception {
+        String both = """
+                [{"profileId":"%s","allBranches":true,"branchIds":[]},
+                 {"profileId":"%s","allBranches":false,"branchIds":["%s"]}]
+                """.formatted(profile("ADMIN"), buyer, CENTRO);
+
+        assertThat(replace(elena, ELENA, version(ELENA), both, "También compra").statusCode())
+                .isEqualTo(200);
+        assertThat(isAdministrator(ELENA)).isTrue();
+    }
+
+    @Test
     void R6_aChangeWaitingForItsTurnIsDecidedWithTheAccessOfThatMoment() throws Exception {
         String beatriz = web.session(BEATRIZ_SUB);
         long seen = version(JORGE);
@@ -307,12 +361,25 @@ class UserProfilesIT {
         }
     }
 
+    private boolean isAdministrator(UUID user) {
+        return db.sql("select exists (select 1 from identity.user_profile where user_id = ? and profile_id = ?)")
+                .param(user)
+                .param(profile("ADMIN"))
+                .query(Boolean.class)
+                .single();
+    }
+
     private HttpResponse<String> replace(String cookie, long version, String assignments, String reason)
+            throws Exception {
+        return replace(cookie, JORGE, version, assignments, reason);
+    }
+
+    private HttpResponse<String> replace(String cookie, UUID user, long version, String assignments, String reason)
             throws Exception {
         return web.send(
                 "PUT",
                 cookie,
-                "/api/users/" + JORGE + "/profiles",
+                "/api/users/" + user + "/profiles",
                 "{\"assignments\":" + assignments + ",\"reason\":\"" + reason + "\"}",
                 "If-Match",
                 "\"" + version + "\"");

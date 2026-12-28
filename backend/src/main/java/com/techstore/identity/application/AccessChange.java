@@ -6,8 +6,13 @@ import com.techstore.identity.application.port.out.AccessLock;
 import com.techstore.identity.application.port.out.ProfileAssignments;
 import com.techstore.identity.application.port.out.UserAccountStore;
 import com.techstore.identity.domain.access.EffectiveAccess;
+import com.techstore.identity.domain.policy.AdministratorPolicy;
+import com.techstore.identity.domain.user.AssignableProfile;
+import com.techstore.identity.domain.user.AssignmentPlan.Row;
 import com.techstore.shared.error.BusinessException;
 import com.techstore.shared.error.ErrorKind;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 
@@ -58,6 +63,23 @@ class AccessChange {
     /** El equipo técnico desde el servidor (research R18): sin persona que revisar, pero también por turno. */
     void lockAsTechnicalTeam() {
         lock.acquire();
+    }
+
+    /**
+     * Si con este cambio la persona deja de ser Administradora, queda otra y no es ella quien lo decide (RN-25). Al
+     * guardar se llama ya con el turno; sin él, dos cambios a la vez podrían dejar la tienda sin ninguna (R6).
+     *
+     * @param after los perfiles que le quedan; ninguno si se le da de baja
+     */
+    void requireAdministratorStays(UUID actorId, UUID personId, Set<Row> before, Set<Row> after) {
+        Map<UUID, AssignableProfile> profiles = accounts.assignableProfiles();
+        if (hasAdministrator(before, profiles) && !hasAdministrator(after, profiles)) {
+            AdministratorPolicy.checkLoss(actorId, personId, accounts.anotherActiveAdministrator(personId));
+        }
+    }
+
+    private static boolean hasAdministrator(Set<Row> rows, Map<UUID, AssignableProfile> profiles) {
+        return rows.stream().anyMatch(row -> profiles.get(row.profileId()).administrator());
     }
 
     void forbidSelf(AuthorizationContext actor, UUID targetUserId) {
