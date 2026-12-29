@@ -49,8 +49,7 @@ techstore/                        repositorio base
 │   ├── docs/                     generar_indice.py: índice de la especificación (docs/indice-spec.md)
 │   ├── git/                      revisar_paralelo.py: ramas abiertas, archivos en dos ramas y siguiente número de specs/
 │   ├── notify/                   avisos a Slack y resumen de sprint
-│   ├── plantuml/                 plantuml.jar (no versionado)
-│   └── usuarios/                 baja temporal de cuentas, hasta la pantalla de CU-19 US6
+│   └── plantuml/                 plantuml.jar (no versionado)
 ├── .claude/
 │   ├── agents/                   subagentes especializados (ver §5)
 │   ├── skills/                   /historia, /nuevo-modulo, /nuevo-caso-uso, /pantalla-crud, /feature-android, /speckit-*…; frontend-design y webapp-testing copiadas de anthropics/skills (6e83444)
