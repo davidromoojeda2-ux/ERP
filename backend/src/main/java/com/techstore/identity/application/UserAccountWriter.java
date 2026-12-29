@@ -1,7 +1,5 @@
 package com.techstore.identity.application;
 
-import com.techstore.identity.api.events.Actor;
-import com.techstore.identity.api.events.FieldChange;
 import com.techstore.identity.api.events.UserAccountChanged;
 import com.techstore.identity.api.events.UserProfilesChanged;
 import com.techstore.identity.application.port.in.AssignmentInput;
@@ -17,6 +15,8 @@ import com.techstore.identity.domain.user.PersonData;
 import com.techstore.identity.domain.user.SearchKey;
 import com.techstore.shared.error.BusinessException;
 import com.techstore.shared.error.ErrorKind;
+import com.techstore.shared.event.Actor;
+import com.techstore.shared.event.FieldChange;
 import com.techstore.shared.id.Uuid7;
 import java.time.Instant;
 import java.util.ArrayList;

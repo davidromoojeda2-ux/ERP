@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CatalogChanged",
+  "description": "Cambió un producto, una marca, una categoría o un atributo, o la garantía que se les aplica. Lo publica catalog; lo escucha audit. Nunca lleva costos.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "eventId",
+    "occurredAt",
+    "actor",
+    "entityType",
+    "entityId",
+    "entityName",
+    "kind",
+    "changes"
+  ],
+  "properties": {
+    "eventId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "UUIDv7. Los consumidores lo usan para no repetir el efecto."
+    },
+    "occurredAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "channel"
+      ],
+      "properties": {
+        "userId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid",
+          "description": "Vacío si lo hizo el sistema o el equipo técnico."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "El nombre de ese momento."
+        },
+        "channel": {
+          "enum": [
+            "WEB",
+            "APP",
+            "SYSTEM"
+          ]
+        },
+        "client": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 60,
+          "examples": [
+            "Chrome en Windows"
+          ]
+        }
+      }
+    },
+    "entityType": {
+      "enum": [
+        "PRODUCT",
+        "BRAND",
+        "CATEGORY",
+        "ATTRIBUTE"
+      ],
+      "description": "Un cambio de garantía va con aquello a lo que se aplica."
+    },
+    "entityId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "entityName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "description": "El nombre de ese momento."
+    },
+    "kind": {
+      "enum": [
+        "CREATED",
+        "DATA",
+        "VARIANTS",
+        "PHOTOS",
+        "STATUS",
+        "WARRANTY",
+        "DELETED",
+        "RESTORED"
+      ]
+    },
+    "reason": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 300
+    },
+    "changes": {
+      "type": "array",
+      "description": "Solo lo que cambió, con nombres legibles de ese momento.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "field"
+        ],
+        "properties": {
+          "subject": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 130,
+            "description": "La variante que cambió, si es de una."
+          },
+          "field": {
+            "type": "string"
+          },
+          "before": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "after": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "importId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid",
+      "description": "Si vino de un archivo."
+    }
+  },
+  "examples": [
+    {
+      "eventId": "01940000-0000-7000-8000-000000000912",
+      "occurredAt": "2027-02-22T15:20:00Z",
+      "actor": {
+        "userId": "01940000-0000-7000-8000-000000000013",
+        "name": "Elena Paredes",
+        "channel": "WEB",
+        "client": "Chrome en Windows"
+      },
+      "entityType": "PRODUCT",
+      "entityId": "01940000-0000-7000-8000-000000003001",
+      "entityName": "iPhone 15",
+      "kind": "WARRANTY",
+      "reason": "Nuevo acuerdo con el proveedor",
+      "changes": [
+        {
+          "subject": null,
+          "field": "Meses de tienda",
+          "before": "6",
+          "after": "12"
+        }
+      ],
+      "importId": null
+    }
+  ]
+}

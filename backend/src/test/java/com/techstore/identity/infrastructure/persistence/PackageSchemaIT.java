@@ -80,6 +80,8 @@ class PackageSchemaIT {
                 .defaultSchema("platform")
                 .createSchemas(true)
                 .target(target)
+                // En aquella base no existían las vistas que hoy se repiten en cada despliegue (ADR-009)
+                .repeatableSqlMigrationPrefix(target.equals("latest") ? "R" : "sin_repetibles")
                 .load();
     }
 }

@@ -103,6 +103,7 @@ button { cursor: pointer; }
 .campo input[type="text"], .campo input[type="password"], .campo textarea { width: 100%; background: var(--papel); border: 1.5px solid; padding: 12px 14px; font-size: 17px; }
 .campo textarea { resize: none; line-height: 1.35; }
 .campo [aria-invalid="true"] { border-color: var(--falla) !important; }
+[data-pide][aria-invalid="true"]:not(.togs) > .perm .tog { border-color: var(--falla); box-shadow: inset 0 0 0 1px var(--falla); }
 .motivos { display: flex; flex-wrap: wrap; gap: 8px; }
 .motivos label { position: relative; display: flex; align-items: center; min-height: 46px; padding: 0 16px; border: 1.5px solid var(--contorno); border-radius: var(--r-pildora); font-size: 17px; font-weight: 500; cursor: pointer; }
 .motivos input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }

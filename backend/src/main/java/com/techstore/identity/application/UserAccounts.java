@@ -1,6 +1,5 @@
 package com.techstore.identity.application;
 
-import com.techstore.identity.api.events.Actor;
 import com.techstore.identity.application.port.in.RemoveUserPhoneUseCase.UserSummary;
 import com.techstore.identity.application.port.in.UserAccountUseCase;
 import com.techstore.identity.application.port.out.AccountProvider;
@@ -10,6 +9,7 @@ import com.techstore.identity.domain.policy.AccountAction;
 import com.techstore.identity.domain.user.TemporaryPassword;
 import com.techstore.shared.error.BusinessException;
 import com.techstore.shared.error.ErrorKind;
+import com.techstore.shared.event.Actor;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 

@@ -114,6 +114,8 @@ Reglas de dominio puras, sin Spring, en `identity/domain/policy`; las usan los c
 
 - **También desbloquea:** quien la olvidó suele llegar bloqueado y, comprobado, Keycloak no lo dejaría entrar con la nueva hasta 15 minutos después (E40). Pide el mismo permiso que desbloquear.
 - **Riesgo abierto:** Keycloak no cierra los ingresos a medio terminar. Quien ya escribió la contraseña anterior y dejó abierta «Crea tu contraseña» puede enviarla después de que se dio otra, y queda la suya (comprobado). Necesita conocer la contraseña anterior y que esa página siga vigente; con accesos delicados se le pide además el celular. Cerrarlo exige una extensión de Keycloak: lo decide una persona antes de salir a producción.
+- **Plazo de la página, decidido el 2026-12-29:** «Crea tu contraseña» y «Conecta tu celular» vencen a los 5 minutos (`accessCodeLifespanUserAction`), el valor propio de Keycloak, ahora escrito en el realm. No se baja: las dos páginas comparten el plazo, y conectar el celular puede exigir instalar una aplicación.
+- **Los plazos no cierran el riesgo (medido con Keycloak 26.8.4):** sin tocarla, la página vence a los 5 minutos; cada recarga vuelve a empezar la cuenta. Con un plazo de 1 minuto y un máximo de 2 para todo el ingreso (`accessCodeLifespanLogin`), una página recargada cada 40 segundos todavía dejó crear la contraseña a los 3 minutos. Siguen quedando dos salidas: la extensión o aceptar el riesgo por escrito.
 
 ## R14. Cerrar sesiones en un minuto
 - **Decisión:** `app_user.sessions_valid_from`. Toda sesión web o token de la app con un ingreso anterior a esa hora recibe 401 `SESSION_EXPIRED` en la siguiente solicitud. La mueven: cerrar sesiones, dar contraseña, quitar el celular, dar de baja y reactivar.
@@ -145,7 +147,7 @@ Reglas de dominio puras, sin Spring, en `identity/domain/policy`; las usan los c
 - `user_branch` desaparece: las sucursales salen de los perfiles (FR-005). Las personas ficticias de H1 reciben un perfil en sus sucursales y las pruebas de H1 se ajustan como anota la spec 005.
 - La migración pone a las filas de H1 un usuario y el perfil Vendedor provisionales; la semilla los cambia por los mismos de una base nueva y, si alguna queda, se corrige sola en su siguiente ingreso con el usuario del token.
 - Quitar `user_branch` deja sin servicio a la versión anterior mientras se publica. Todavía no hay producción: en staging se publica con una parada corta.
-- `tools/usuarios/desactivar-usuario.ps1` se borra cuando la pantalla permita dar de baja (US6): ya lo anuncia su cabecera.
+- `tools/usuarios/desactivar-usuario.ps1` se borró al llegar la pantalla que da de baja (US6, T078).
 
 ## R20. Errores por campo
 - **Decisión:** primer uso de `ValidationProblem` (RNF-29). El manejador común traduce los errores de Bean Validation, y `BusinessException` acepta errores por campo para las reglas que necesitan la base.

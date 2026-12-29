@@ -2,6 +2,7 @@ package com.techstore.architecture;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.techstore.catalog.infrastructure.config.CatalogModule;
 import com.techstore.identity.api.AppModuleDefinition;
 import com.techstore.identity.api.IdentityPermissions;
 import com.techstore.identity.api.PermissionDefinition;
@@ -31,7 +32,9 @@ class PermissionDeclaredTest {
     private static final Set<String> BASE = Set.of(IdentityPermissions.SELF_VIEW, IdentityPermissions.SESSION_CLOSE);
 
     /** Cada módulo nuevo agrega aquí los suyos. */
-    private static final List<AppModuleDefinition> MODULES = IdentityPermissions.modules();
+    private static final List<AppModuleDefinition> MODULES = Stream.concat(
+                    IdentityPermissions.modules().stream(), Stream.of(CatalogModule.definition()))
+            .toList();
 
     @Test
     void everyInputPortDeclaresItsPermission() {

@@ -1,0 +1,31 @@
+[
+  {
+    "id": "01940000-0000-7000-8000-000000002002",
+    "name": "Computadoras",
+    "parentId": null,
+    "attributeIds": [
+      "01940000-0000-7000-8000-000000002103"
+    ],
+    "defaultTrackingMode": "SERIAL",
+    "iconKey": "LAPTOP",
+    "hasChildren": true,
+    "productCount": 0,
+    "warranty": null,
+    "version": 1
+  },
+  {
+    "id": "01940000-0000-7000-8000-000000002003",
+    "name": "Laptops",
+    "parentId": "01940000-0000-7000-8000-000000002002",
+    "attributeIds": [
+      "01940000-0000-7000-8000-000000002103",
+      "01940000-0000-7000-8000-000000002101"
+    ],
+    "defaultTrackingMode": "SERIAL",
+    "iconKey": "LAPTOP",
+    "hasChildren": false,
+    "productCount": 3,
+    "warranty": null,
+    "version": 1
+  }
+]

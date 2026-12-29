@@ -1,0 +1,11 @@
+{
+  "id": "01940000-0000-7000-8000-000000002302",
+  "scope": "CATEGORY",
+  "targetId": "01940000-0000-7000-8000-000000002005",
+  "targetName": "Accesorios",
+  "storeMonths": 3,
+  "manufacturerMonths": 0,
+  "extendOnRepair": false,
+  "expiringThresholdDays": 15,
+  "version": 2
+}

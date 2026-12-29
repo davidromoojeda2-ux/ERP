@@ -1,0 +1,20 @@
+{
+  "id": "01940000-0000-7000-8000-000000005001",
+  "fileName": "productos.xlsx",
+  "status": "REVISADA",
+  "totalRows": 248,
+  "newRows": 242,
+  "updateRows": 0,
+  "rejectedRows": 6,
+  "importedRows": null,
+  "pricesLoaded": true,
+  "rows": [
+    {
+      "rowNumber": 17,
+      "productLabel": "Galaxy Watch 6",
+      "kind": "RECHAZADA",
+      "errorCode": "CATEGORY_NOT_FOUND",
+      "errorText": "La categoría «Relojes» no existe"
+    }
+  ]
+}

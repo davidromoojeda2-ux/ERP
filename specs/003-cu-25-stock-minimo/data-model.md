@@ -12,7 +12,7 @@ Esquemas `inventory` y `notifications` (PostgreSQL, Flyway), más una vista publ
 | `inventory.stock` | variant_id, warehouse_id, on_hand, reserved, separated | Se agrega `separated integer NOT NULL DEFAULT 0 CHECK (separated >= 0)` |
 | `inventory.movement` | variant_id, unit_id?, warehouse_id, type, occurred_at | Se agregan los índices de R15 |
 | `inventory.inventory_unit` | id, variant_id, serial, imei1, warehouse_id, status | — |
-| `catalog.product` y `catalog.variant` | nombre, marca, categoría, tracking_mode y status del producto; id, sku y active de la variante | Se leen por la vista `catalog.v_variant_ref`, que publica la spec 004 (R6) |
+| `catalog.product` y `catalog.variant` | nombre, marca, categoría, tracking_mode y status del producto; id, sku y active de la variante | Se leen por la vista `catalog.pub_variant_ref`, que publica la spec 004 (R6) |
 | `inventory.transfer` (RF-INV-06, Sprint 6) | origen, destino, estado (`SOLICITADA/EN_TRÁNSITO/RECIBIDA`) y cantidades por producto | Se coordina con la historia de transferencias; si mueve el stock en un solo paso dentro de la sucursal, `internal_transit_qty` vale 0 |
 | `platform.shedlock` | name, lock_until, locked_at, locked_by | Se crea con el esquema estándar de ShedLock |
 
@@ -65,7 +65,7 @@ Sin fila = "sin mínimo". No se borra: bajar a 0 conserva la fila y su historial
 
 Sin conexión: la app no evalúa avisos; las operaciones de contingencia mueven el stock al sincronizarse y la evaluación corre en el servidor (CU-25-E17).
 
-## Disponible para el aviso (vista publicada `inventory.v_alert_available`)
+## Disponible para el aviso (vista publicada `inventory.pub_alert_available`)
 
 | Columna | Cálculo |
 |---|---|
@@ -81,7 +81,7 @@ Sin conexión: la app no evalúa avisos; las operaciones de contingencia mueven 
 
 No se guarda. Solo almacenes activos. Un producto sin filas de stock en la sucursal tiene disponible 0. Se apoya en el índice de `inventory.stock (warehouse_id, variant_id)`.
 
-## Vista publicada `catalog.v_variant_ref`
+## Vista publicada `catalog.pub_variant_ref`
 
 variant_id, sku, name, brand_id, brand_name, category_id, category_name, tracking_mode, active (columnas completas en la spec 004). La usan los listados de `inventory` para filtrar, buscar (trigramas sobre `name` y `sku`, ADR-009) y ordenar.
 
