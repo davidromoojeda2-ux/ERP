@@ -31,6 +31,8 @@ Nueve líneas en UTF-8, unidas con `\n` y sin salto final:
 8. Valor de `Idempotency-Key`, o `-`
 9. Valor de `If-Match`, o `-`
 
+El `-` marca lo que no va. Una solicitud que mande `-` como valor de `Idempotency-Key` o de `If-Match` se rechaza: su texto sería igual al de una sin esa cabecera.
+
 El servidor no va en el texto: cada entorno tiene sus propios equipos registrados, y una clave de staging no existe en producción.
 
 ## Ejemplo comprobado
