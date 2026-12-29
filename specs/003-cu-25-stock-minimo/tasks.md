@@ -140,20 +140,20 @@ description: "Tareas de CU-25: stock mínimo y avisos de stock bajo (Sprint 6)"
 
 ## Phase 5: User Story 3 - Recibir el resumen diario por correo (Priority: P2)
 
-**Goal**: a las 08:00 cada destinatario recibe un correo por sucursal con avisos abiertos; nunca vacío ni repetido.
+**Goal**: con correo configurado, a las 08:00 cada destinatario recibe un correo por sucursal con avisos abiertos; nunca vacío ni repetido. Sin correo, nada falla (research R11).
 
 **Independent Test**: con avisos en Miraflores y ninguno en San Isidro, ejecutar el resumen dos veces y revisar Mailpit (quickstart, paso 12).
 
 ### Tests for User Story 3 ⚠️
 
-- [ ] T062 [P] [US3] Prueba de integración `StockDigestEmailIT` con Mailpit: "Stock bajo en Miraflores: 3 productos" con producto, disponible, mínimo, fecha de apertura y enlace a Stock bajo para Lucía y Jorge (`CU-25-E19`); nada de San Isidro (`CU-25-E20`); un correo por sucursal para Jorge (`CU-25-E21`); el segundo intento no envía (`CU-25-E22`); usuario sin correo queda `SKIPPED` con `NO_EMAIL` según `data-model.md` `NotificationDelivery.skip_reason` sin detener a los demás; en `backend/src/test/java/com/techstore/notifications/application/StockDigestEmailIT.java`
+- [ ] T062 [P] [US3] Prueba de integración `StockDigestEmailIT` con Mailpit: "Stock bajo en Miraflores: 3 productos" con producto, disponible, mínimo, fecha de apertura y enlace a Stock bajo para Lucía y Jorge (`CU-25-E19`); nada de San Isidro (`CU-25-E20`); un correo por sucursal para Jorge (`CU-25-E21`); el segundo intento no envía (`CU-25-E22`); usuario sin correo queda `SKIPPED` con `NO_EMAIL` según `data-model.md` `NotificationDelivery.skip_reason` sin detener a los demás; sin correo configurado no hay envíos ni filas de correo y el push agrupado sale igual (`CU-25-E34`); en `backend/src/test/java/com/techstore/notifications/application/StockDigestEmailIT.java`
 - [ ] T063 [P] [US3] Prueba `StockDigestTemplateTest`: texto y HTML con fechas en America/Lima, enlace correcto y sin datos de clientes, en `backend/src/test/java/com/techstore/notifications/infrastructure/mail/StockDigestTemplateTest.java`
 
 ### Implementation for User Story 3
 
-- [ ] T064 [P] [US3] Puerto `MailGateway` y adaptador `SmtpMailGateway` en `notifications/application/port/out/MailGateway.java` y `notifications/infrastructure/mail/SmtpMailGateway.java`
+- [ ] T064 [P] [US3] Puerto `MailGateway` y adaptador `SmtpMailGateway` en `notifications/application/port/out/MailGateway.java` y `notifications/infrastructure/mail/SmtpMailGateway.java`, que dice si el correo está configurado; si la Parte B de la especificación 009 ya los creó, se reutilizan
 - [ ] T065 [P] [US3] Plantillas Thymeleaf del resumen en `backend/src/main/resources/templates/notifications/stock-digest.txt` y `stock-digest.html`
-- [ ] T066 [US3] Parte de correo de `SendStockDigest`, después del push agrupado: un correo por usuario, sucursal y día con `STOCK_DIGEST_EMAIL`, nunca vacío, `SKIPPED` sin correo (research R11) en `notifications/application/SendStockDigest.java`
+- [ ] T066 [US3] Parte de correo de `SendStockDigest`, después del push agrupado: un correo por usuario, sucursal y día con `STOCK_DIGEST_EMAIL`, nunca vacío, `SKIPPED` si la persona no tiene correo y ninguno si la instalación no lo tiene configurado (research R11) en `notifications/application/SendStockDigest.java`
 
 **Checkpoint**: resumen diario funcionando.
 
@@ -293,7 +293,7 @@ Agente android-implementer: T046 pruebas → T060 consulta de stock → T061 pus
 
 ## Notes
 
-- Cada prueba nombra su escenario; los 33 escenarios `CU-25-E1..E33` quedan cubiertos: E1–E4 y E7 en T022–T028; E5, E6 y E8–E18 en T036–T046; E19–E22 en T062–T063; E23–E25 en T067–T069; E26–E29 en T072–T075; E30–E33 en T079–T082.
+- Cada prueba nombra su escenario; los 34 escenarios `CU-25-E1..E34` quedan cubiertos: E1–E4 y E7 en T022–T028; E5, E6 y E8–E18 en T036–T046; E19–E22 y E34 en T062–T063; E23–E25 en T067–T069; E26–E29 en T072–T075; E30–E33 en T079–T082.
 - Criterios de éxito: SC-001 en T091 (y la idempotencia de T042); SC-002 en T038; SC-003 en T062 y T091; SC-004 en T091; SC-005 en T087; SC-006 en T020, T024 y T067; SC-007 en T027 y T073.
 - `contracts/` solo lo edita `contract-designer` (T001–T003).
 - E12 de punta a punta y las pruebas con ventas quedan deshabilitadas con su ID hasta CU-23 y el Sprint 9; la regla ya se prueba con `separated` en la base (T012, T037).
