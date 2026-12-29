@@ -85,7 +85,31 @@ const MODULOS_APP = [['vender', 'Vender', 'app-mis-leads.html?vista=cobro-duda']
 ICONOS.asistencia = ICONOS.hora;
 const menuApp = (activo, modulos = MODULOS_APP) => `<nav class="menu" aria-label="Módulos">${modulos.map(([i, n, href]) => i === activo ? `<a class="on" href="${href}" aria-current="page">${n}</a>` : href ? `<a href="${href}" aria-label="${n}">${linea(ICONOS[i])}</a>` : `<span role="img" aria-label="${n}">${linea(ICONOS[i])}</span>`).join('')}</nav>`;
 // Teclado del PIN. otro: lo que va a la izquierda del cero
-const teclasPin = (otro) => `${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button class="key" type="button">${n}</button>`).join('')}<button class="key key--otro" type="button">${otro}</button><button class="key" type="button">0</button><button class="key key--otro" type="button" aria-label="Borrar">${linea(ICONOS.borrar)}</button>`;
+const teclasPin = (otro) => `${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button class="key" type="button" data-n="${n}">${n}</button>`).join('')}<button class="key key--otro" type="button" data-otro-pin>${otro}</button><button class="key" type="button" data-n="0">0</button><button class="key key--otro" type="button" data-n="b" aria-label="Borrar">${linea(ICONOS.borrar)}</button>`;
+// PIN de 6 números: con las teclas o con el teclado. alCompletar(pin) decide; si deja los puntos en rojo (.dots--falla), siguen así hasta la próxima tecla
+const facil = (v) => /^(\d)\1+$/.test(v) || '01234567890'.includes(v) || '09876543210'.includes(v);
+function usarPin(puntos, teclas, alCompletar, alOtro) {
+  let v = '', espera = false;
+  const pintar = () => { [...puntos.children].forEach((i, k) => i.classList.toggle('on', k < v.length)); puntos.setAttribute('role', 'img'); puntos.setAttribute('aria-label', `${v.length} de 6 números escritos`); };
+  const poner = (n) => {
+    if (espera || !teclas.offsetParent) return;
+    puntos.classList.remove('dots--falla');
+    v = n === 'b' ? v.slice(0, -1) : v + n; pintar();
+    if (v.length < 6) return;
+    espera = true;                                         // se alcanza a ver el último punto
+    setTimeout(() => { const pin = v; v = ''; espera = false; alCompletar(pin); if (!puntos.classList.contains('dots--falla')) pintar(); }, 180);
+  };
+  teclas.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if ('otroPin' in b.dataset) alOtro(); else poner(b.dataset.n); });
+  document.addEventListener('keydown', (e) => { if (e.ctrlKey || e.altKey || e.metaKey || e.target.matches('input')) return; if (/^\d$/.test(e.key)) poner(e.key); else if (e.key === 'Backspace') poner('b'); });
+}
+// Código en casillas: avanza solo, regresa al borrar y acepta pegar
+function ponerCasillas(c, n, sobra, cada, atributos = '') {
+  c.innerHTML = Array.from({ length: n }, (_, i) => `<input type="text" maxlength="1" autocomplete="${i ? 'off' : 'one-time-code'}" aria-label="${cada} ${i + 1} de ${n}" ${atributos}>`).join('');
+  const xs = [...c.querySelectorAll('input')], limpio = (t) => t.replace(sobra, '').toUpperCase();
+  c.addEventListener('input', (e) => { e.target.value = limpio(e.target.value); if (e.target.value) xs[xs.indexOf(e.target) + 1]?.focus(); });
+  c.addEventListener('keydown', (e) => { if (e.key === 'Backspace' && !e.target.value) xs[xs.indexOf(e.target) - 1]?.focus(); });
+  c.addEventListener('paste', (e) => { e.preventDefault(); const t = [...limpio(e.clipboardData.getData('text'))].slice(0, n); t.forEach((d, i) => { xs[i].value = d; }); if (t.length) xs[t.length - 1].dispatchEvent(new Event('input', { bubbles: true })); });
+}
 // Los módulos con pantalla llevan enlace
 const MODULOS_WEB = [['inicio', 'Inicio'], ['inventario', 'Inventario', 'web-inventario.html'], ['vender', 'Ventas y caja'], ['garantias', 'Garantías', 'web-garantias.html'], ['servicio', 'Servicio técnico', 'web-servicio.html'], ['reportes', 'Reportes']];
 // Riel del ERP web. El módulo sin pantalla en el prototipo va sin enlace
@@ -125,11 +149,10 @@ function marcarCampo(c, texto) {
   if (pie) return;
   if (texto) c.setAttribute('aria-invalid', 'true'); else c.removeAttribute('aria-invalid');
 }
-const deEscribir = (c) => c.matches('input, select, textarea, [data-codigo], .cod');
+const deEscribir = (c) => c.matches('input, select, textarea, [data-codigo]');
 const vacioCampo = (c) => c.matches('input, select, textarea') ? !c.value.trim()
-  : c.matches('.cod') ? [...c.children].some((i) => !i.textContent)
-    : c.matches('[data-codigo]') ? [...c.querySelectorAll('input')].some((i) => !i.value)
-      : !c.querySelector(':checked');
+  : c.matches('[data-codigo]') ? [...c.querySelectorAll('input')].some((i) => !i.value)
+    : !c.querySelector(':checked');
 function problemaCampo(c) {
   if (!c.offsetParent) return '';
   if (vacioCampo(c)) return c.dataset.pide || '';

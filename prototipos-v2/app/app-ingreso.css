@@ -12,9 +12,9 @@ button { cursor: pointer; }
 .p .btn, .web .btn { font-size: 20px; padding: 18px 20px; width: 100%; }
 
 .cod { display: flex; gap: 6px; margin-top: 32px; }
-.cod i { flex: 1; height: 62px; display: flex; align-items: center; justify-content: center; border: 1.5px solid var(--contorno); border-radius: 14px; font-size: 28px; font-weight: 600; font-style: normal; }
-.cod i:nth-child(4) { margin-right: 8px; }
-.cod .ahora { border: 2.5px solid var(--grafito); }
+.cod input { flex: 1; min-width: 0; height: 62px; padding: 0; border: 1.5px solid var(--contorno); border-radius: 14px; background: var(--papel); font: inherit; font-size: 28px; font-weight: 600; text-align: center; text-transform: uppercase; }
+.cod input:nth-child(4) { margin-right: 8px; }
+.cod input:focus { border: 2.5px solid var(--grafito); outline: none; }
 .palabras { margin-top: 32px; background: var(--antiestatica); border-radius: var(--r-caja); padding: 24px 28px; font-size: 42px; font-weight: 600; line-height: 1.25; }
 .palabras span { display: block; }
 
@@ -23,6 +23,7 @@ button { cursor: pointer; }
 .dots .on { background: var(--grafito); box-shadow: none; }
 .dots--falla .on { background: var(--falla); }
 .nota { font-size: 17px; color: var(--tinta-suave); }
+.dots--falla + .nota { color: var(--falla); font-weight: 600; }
 .keys { margin-top: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .key { height: 72px; padding: 0; border: 0; border-radius: var(--r-pildora); background: var(--antiestatica); display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 600; line-height: 1.2; text-align: center; }
 .key:active { background: var(--grafito); color: var(--papel); }

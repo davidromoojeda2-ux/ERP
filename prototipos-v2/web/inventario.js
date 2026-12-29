@@ -134,6 +134,8 @@
   }
   const cerrar = (mas = {}) => { Object.assign(S, { hoja: '', n: 1 }, mas); pintar(); };
   pantalla.addEventListener('click', (ev) => {
+    const otra = ev.target.closest('[data-rev]');              // se abre aquí mismo: así no se pierde lo que ya se aprobó
+    if (otra && !ev.ctrlKey && !ev.metaKey) { ev.preventDefault(); Object.assign(S, { rev: otra.dataset.rev, aviso: '' }); pintar(`[data-rev="${S.rev}"]`); return; }
     const b = ev.target.closest('button');
     if (!b) return;
     const d = b.dataset;

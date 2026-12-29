@@ -88,6 +88,7 @@ const JEFES = [['Patricia León', PERFIL.jefe.lim[0]], ['Raúl Benavides', PERFI
 const MIO = PERFIL.cajero.lim[0], MAXIMO = PERFIL.gerente.lim[0];
 // Ventas hechas sin internet que esperan en la caja (RF-OFF-06)
 const COLA = [['10:16', 'Monitor LG 24" Full HD', 54900], ['10:09', 'Funda MagSafe transparente', 8900], ['09:58', 'Cargador Anker Nano 30 W', 9900], ['09:51', '2 cables USB-C', 7800], ['09:40', 'Cargador Xiaomi 33 W', 6900]];
+let quedanSinRed = 412;                                     // boletas de contingencia que le quedan a la caja
 const prod = (id) => PRODUCTOS.find((p) => p.id === id);
 const nombre = (n) => n.split(' ')[0];
 const quienEs = (u) => VENDEN.find((x) => x.u === u);
@@ -117,6 +118,9 @@ function agregar(id, k = 0, q = 1) {
   if (ya >= 0) V.items[ya].q += q; else V.items.push(item(id, k, q));
   cambioVenta(); ir('productos', '', { foco: ya >= 0 ? ya : V.items.length - 1 });
 }
+// El lector de la muestra lee un producto distinto en cada venta: con serie y sin serie
+const LECTOR = ['ip15', 'magsafe', 'lg24', 'nano', 'go4'];
+let leidos = 0;
 const elegir = (id, k = 0) => prod(id).serie === 'no' ? agregar(id, k) : ir('productos', 'imei', { pide: id, k });
 function cobrar() { if (exigeNombre() && !V.cli) ir('cliente'); else ir(falta() ? 'pago' : 'vendedor'); }
 function pagar(m, monto) { V.pagos.push([m, monto]); ir(falta() ? 'pago' : 'vendedor'); }
@@ -176,7 +180,7 @@ function boleta() {
   return `<div class="hoja" id="hoja"${V.ver ? '' : ' hidden'}><section role="dialog" aria-modal="true" aria-label="${V.comp}"><div class="bol"><div class="bol__h"><b>${V.comp}</b>${listo ? `<span>${numero()}</span>` : ''}</div><div class="bol__c">${quien}</div><div class="bol__l">${filas}</div>
     <div class="bol__t"><span>Total<small>IGV <i data-igv>${cifra(t - Math.round(t / 1.18))}</i></small></span><b>${S(t)}</b></div></div><div class="hoja__a">${listo ? '' : boton('Borrar venta', 'borrar', 'btn--sut btn--quita')}${boton('Cerrar', 'cerrar', 'btn--pri')}</div></section></div>`;
 }
-const porEnviar = () => !RED.no ? '' : `<div class="hoja hoja--d" id="cola"${RED.cola ? '' : ' hidden'}><section role="dialog" aria-modal="true" aria-label="Ventas por enviar"><div class="bol"><div class="bol__h"><b>${COLA.length} ventas por enviar</b></div><div class="bol__c">Se envían solas cuando vuelva internet.</div><div class="bol__l">${COLA.map(([h, q, m]) => `<div class="fila-b"><time>${h}</time><span><b>${q}</b></span><em>${cifra(m)}</em></div>`).join('')}</div><p class="bol__n">Puedes hacer 412 ventas más sin internet.</p></div><div class="hoja__a">${boton('Cerrar', 'cerrar', 'btn--pri')}</div></section></div>`;
+const porEnviar = () => !RED.no ? '' : `<div class="hoja hoja--d" id="cola"${RED.cola ? '' : ' hidden'}><section role="dialog" aria-modal="true" aria-label="Ventas por enviar"><div class="bol"><div class="bol__h"><b>${COLA.length} ventas por enviar</b></div><div class="bol__c">Se envían solas cuando vuelva internet.</div><div class="bol__l">${COLA.map(([h, q, m]) => `<div class="fila-b"><time>${h}</time><span><b>${q}</b></span><em>${cifra(m)}</em></div>`).join('')}</div><p class="bol__n">Puedes hacer ${quedanSinRed} ventas más sin internet.</p></div><div class="hoja__a">${boton('Cerrar', 'cerrar', 'btn--pri')}</div></section></div>`;
 
 // ---------- Más: lo que se hace en esta caja y no es una venta nueva. Desde cada una se vuelve con «Volver a vender» ----------
 const OTRAS = [
@@ -381,7 +385,7 @@ const cerrarHojas = () => { const b = { hoja: '.tot', cola: '[data-acc="cola"]',
 const abrirHoja = (id) => { $(id).hidden = false; $(`${id} [data-acc="cerrar"]`).focus(); };
 const ACCIONES_V = {
   cobrar, borrar: () => yaEntro().length ? DIALOGOS.cobrado() : DIALOGOS.borrar(), nueva: () => { V = nueva(); pintar(); },
-  lee: () => ir('productos', 'imei', { pide: 'ip15', k: 0, mal: false }),
+  lee: () => { const id = LECTOR[leidos % LECTOR.length]; leidos += 1; V.mal = false; elegir(id); },
   'lee-imei': () => V.mal ? ir('productos', 'imei', { mal: false }) : agregar(V.pide, V.k),
   volver: () => ir('productos', '', { q: '' }), 'a-cliente': () => ir('cliente'), 'a-pago': () => ir('pago', '', { parcial: 0 }), 'a-vendedor': () => ir('vendedor', '', { fallos: 0 }),
   mas: () => { V.items[V.foco].q += 1; cambioVenta(); pintar(); }, menos: () => { V.items[V.foco].q -= 1; cambioVenta(); pintar(); },
@@ -397,7 +401,10 @@ const ACCIONES_V = {
   'no-paso': () => ir('pago', '', { parcial: 0, aviso: 'La tarjeta no pasó. Elige otra forma de pago.' }),
   parte: () => ir('pago', 'parte', { con: V.sub }), 'parte-ok': () => { const n = Number(V.teclas) * 100; if (parteBien()) ir('pago', V.con, { parcial: n }); else enRojo(n ? 'Pon menos que el total' : 'Escribe cuánto paga'); }, 'sin-pagos': () => { sinPagos(); ir('pago'); },
   otro: () => ir('vendedor', 'otro'), 'a-soltar': () => ir('vendedor', 'soltar', { jefe: 0, fallos: 0 }), 'lead-si': () => { V.lead = 'julia'; ir('vendedor'); }, 'lead-no': () => ir('vendedor'),
-  confirmar: () => ir('listo'), enviar: () => DIALOGOS.enviar(), correo: () => DIALOGOS.enviar(true), imprimir: () => { V.papel = false; pintar(); },
+  confirmar: () => {
+    if (RED.no) { COLA.unshift(['10:20', V.items.length > 1 ? `${nombreV(V.items[0].p, V.items[0].v)} y ${V.items.length - 1} más` : nombreV(V.items[0].p, V.items[0].v), total()]); quedanSinRed -= 1; }
+    ir('listo');
+  }, enviar: () => DIALOGOS.enviar(), correo: () => DIALOGOS.enviar(true), imprimir: () => { V.papel = false; pintar(); },
 };
 function teclear(k) {
   const tope = ['pin', 'supervisor', 'soltar'].includes(V.sub) ? 6 : V.paso === 'cliente' ? (V.comp === 'Factura' ? 11 : 8) : 5;

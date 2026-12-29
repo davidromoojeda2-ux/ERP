@@ -5,7 +5,6 @@ Son reglas que los documentos o los prototipos ya dan por hechas. Aquí no hay n
 **Cómo usarla:** haga primero la pregunta abierta. Lea la columna «Qué dice hoy» solo después de escuchar la respuesta. Anote la respuesta en la [hoja de resultados](hoja-de-resultados.md), con el número de la regla.
 
 - **Solo prototipo** quiere decir que la regla se ve en la pantalla, pero no está en `docs/01` ni en `docs/02`.
-- **Se contradice** quiere decir que un documento y un prototipo dicen cosas distintas. Alguien debe decidir.
 
 ## Vender
 | N.º | Pregunta | Qué dice hoy | De dónde sale | A quién |
@@ -24,7 +23,7 @@ Son reglas que los documentos o los prototipos ya dan por hechas. Aquí no hay n
 | N.º | Pregunta | Qué dice hoy | De dónde sale | A quién |
 |---|---|---|---|---|
 | R-09 | Sin internet, ¿se acepta Yape, Plin o transferencia? ¿Quién lo revisa después? | Se aceptan y quedan por revisar. Los revisa el supervisor | RF-OFF-05, `docs/02` §4.2 | Cajero, supervisor, gerencia |
-| R-10 | ¿Cuánto tiempo y hasta qué monto se puede vender sin internet? | 12 horas como máximo. Dice que hay un monto máximo, pero **no dice cuál** | RF-OFF-08 | Gerencia |
+| R-10 | ¿Cuánto tiempo se puede vender sin internet? | 12 horas como máximo. No hay un monto máximo (decidido el 29 de diciembre de 2026) | RF-OFF-08 | Gerencia |
 | R-11 | Si se acaban las boletas guardadas para vender sin internet, ¿se sigue vendiendo? | Hay dos caminos: dar un papel interno, si la norma lo permite, o dejar de vender. La pantalla deja de vender | CU-02 (3a) | Contador, gerencia |
 
 ## Caja
@@ -40,13 +39,13 @@ Son reglas que los documentos o los prototipos ya dan por hechas. Aquí no hay n
 | R-15 | ¿El almacenero debe ver cuánto hay en las otras tiendas? | Sí, para saber a quién pedir | Solo prototipo: «Propuesta» en `web-inventario.html` | Almacenero, gerencia |
 | R-16 | Si algo no llega en un envío entre tiendas, ¿qué se hace y hasta cuándo se espera? | Sigue en camino hasta que llegue. **No dice hasta cuándo** | Solo prototipo: «propuesta» en `app-inventario.html` | Almacenero, gerencia |
 | R-17 | ¿Quién aprueba corregir el stock después de un conteo? | El gerente. El supervisor no puede. Nadie aprueba lo que él mismo contó | `docs/02` §3.2, RF-INV-07, RN-26 | Almacenero, supervisor, gerencia |
-| R-18 | ¿Quién anota que algo se malogró, se perdió o apareció? | **Se contradice.** En la pantalla lo anota el almacenero. En la lista de permisos de su puesto no aparece | `web-inventario.html` y `docs/02` §3.2 | Almacenero, gerencia |
+| R-18 | ¿Quién anota que algo se malogró, se perdió o apareció? | Lo anota el almacenero y lo aprueba el gerente (decidido el 29 de diciembre de 2026). El stock cambia recién cuando se aprueba | `docs/02` §3.2, `web-inventario.html` | Almacenero, gerencia |
 | R-19 | ¿Cuándo y a quién se avisa que un producto se acaba? | Al llegar al mínimo de cada tienda: al celular, de 8 a. m. a 9 p. m., y un correo a las 8 a. m. El mínimo lo fija el comprador. Sin movimiento son más de 90 días | RF-INV-09, RN-41, `specs/003` | Comprador, gerencia |
 
 ## Compras
 | N.º | Pregunta | Qué dice hoy | De dónde sale | A quién |
 |---|---|---|---|---|
-| R-20 | ¿Hasta qué monto aprueba cada puesto una compra? | **Se contradice.** En la pantalla, el comprador aprueba hasta S/ 5 000 lo que pidió otra persona, y el gerente hasta S/ 50 000. `docs/02` pone un límite al comprador sin decir cuánto, y al gerente solo le deja hacer borradores. Nadie aprueba su propia compra | `web-compras.html`, `docs/02` §3.2, RF-PUR-03, RN-26 | Comprador, gerencia |
+| R-20 | ¿Hasta qué monto aprueba cada puesto una compra? | El comprador y el gerente aprueban, cada uno hasta su límite (decidido el 29 de diciembre de 2026). En la pantalla son S/ 5 000 y S/ 50 000. **Falta que gerencia confirme los montos.** Nadie aprueba su propia compra | `docs/02` §3.2, `web-compras.html`, RF-PUR-03, RN-26 | Comprador, gerencia |
 | R-21 | Si llega de más o algo llega roto, ¿quién decide y qué se hace? | Lo que sobra lo aprueba otra persona. Lo roto no entra para vender: se da de baja o vuelve al proveedor | CU-04 | Almacenero, comprador, gerencia |
 | R-22 | Si la factura no coincide con lo que llegó, ¿se registra igual? | Se registra, pero con un motivo | Solo prototipo. RF-PUR-08 pide registrar la factura | Comprador, contador |
 | R-23 | ¿Quién puede ver cuánto cuesta cada producto? | Solo quien tenga ese permiso. El almacenero no lo ve al recibir | RF-CAT-11 y `app-recepcion.html` | Almacenero, comprador, gerencia |

@@ -28,7 +28,7 @@
   const pedida = new URLSearchParams(location.search).get('vista');
   const VISTA = VISTAS[pedida] ? pedida : 'compras';
   const cfg = VISTAS[VISTA], pantalla = $('.screen');
-  const VACIO = () => ({ van: {}, mal: [], mas: {}, hoja: '', n: 0, imei: '', r: { fotos: 0, que: '' } });
+  const VACIO = () => ({ van: {}, cod: {}, mal: [], mas: {}, hoja: '', n: 0, imei: '', r: { fotos: 0, que: '' } });
   const S = { oc: 'OC-0058', sku: 'SM-A556-256', ...VACIO(), ...cfg };
   S.van = { ...S.van }; S.mas = { ...S.mas }; S.mal = [...S.mal];
   pantalla.dataset.vista = VISTA;
@@ -41,8 +41,15 @@
   const unidades1 = (n) => plural(n, 'unidad', 'unidades');
   const cuantos = () => lineas().reduce((s, l) => s + vanDe(l.sku), 0), son = () => lineas().reduce((s, l) => s + l.son, 0);
   const esImei = (x) => x.p.serie.startsWith('imei'), nombreSerie = (x) => esImei(x) ? 'IMEI' : 'serie';
+  const pelado = (t) => t.replace(/\W/g, '').toUpperCase();
   // Código inventado de la unidad n de un producto; el último número del IMEI es de control
   const codigo = (x, n) => esImei(x) ? imei(`352104118${70000 + n * 137}`) : `${x.sku.replace(/\W/g, '').slice(0, 5)}${4021 + n}`;
+
+  // cod = lo leído o escrito de cada producto, en orden. Lo que la vista ya trae leído usa códigos inventados
+  const inventar = (x) => { let n = 1; while (yaLeido(codigo(x, n))) n += 1; return codigo(x, n); };
+  const yaLeido = (c) => Object.values(S.cod).flat().some((y) => pelado(y) === pelado(c));
+  const ultimo = (sku) => (S.cod[sku] || []).at(-1) || '';
+  const enGrupos = (x, t) => { const c = pelado(t); return esImei(x) ? `${c.slice(0, 6)} ${c.slice(6, 8)} ${c.slice(8, 14)} ${c[14]}` : c; };
 
   const barra = (t, dato) => `<header class="barra">${bola('atras', 'Volver', dato)}<h1 tabindex="-1">${t}</h1></header>`;
   const sinRed = () => S.sinRed ? '<div class="banner sin-red" role="status"><p>Sin internet. Sigue recibiendo.</p></div>' : '';
@@ -59,12 +66,12 @@
     equipo: () => {
       const l = linea1(), n = vanDe(l.sku), danado = S.mal.filter(([s]) => s === l.sku).length;
       return `${barra(nom(l.x), 'data-pane="compra"')}${sinRed()}<main class="cuerpo">${visor()}
-        ${n ? `<div class="leido" role="status">${ico(l.x.cat)}<div><b>${codigo(l.x, n)}</b><small>${danado ? plural(danado, 'dañado', 'dañados') : l.x.p.serie === 'imei2' ? 'Leídos sus dos IMEI' : 'Leído'}</small></div>${linea(ICONOS.listo)}</div>` : `<p class="guia">Escanea el ${nombreSerie(l.x) === 'IMEI' ? 'IMEI de la primera caja' : 'código de serie de la primera caja'}</p>`}
+        ${n ? `<div class="leido" role="status">${ico(l.x.cat)}<div><b>${esc(ultimo(l.sku))}</b><small>${danado ? plural(danado, 'dañado', 'dañados') : l.x.p.serie === 'imei2' ? 'Leídos sus dos IMEI' : 'Leído'}</small></div>${linea(ICONOS.listo)}</div>` : `<p class="guia">Escanea el ${nombreSerie(l.x) === 'IMEI' ? 'IMEI de la primera caja' : 'código de serie de la primera caja'}</p>`}
         <p class="van"><b data-van>${n}</b><span> de ${l.son}</span></p>
         ${pie(`${n < l.son ? `<div class="dos-btn">${n ? '<button class="btn btn--sec" type="button" data-pane="danado">Llegó dañado</button>' : ''}<button class="btn btn--sec" type="button" data-pane="escribir"${n ? '' : ' style="grid-column:1/-1"'}>Escribir ${nombreSerie(l.x)}</button></div>` : '<button class="btn btn--sec" type="button" data-pane="danado">Llegó dañado</button>'}${pri(n < l.son ? 'Volver a la compra' : 'Seguir', 'data-pane="compra"')}`)}</main>`;
     },
     escribir: () => `${barra(`Escribir ${nombreSerie(VAR[S.sku])}`, 'data-pane="equipo"')}<main class="cuerpo anota"><label class="campo"><span class="campo__label">${esImei(VAR[S.sku]) ? 'Los 15 números de la caja' : 'La serie de la caja'}</span><input type="text" id="imei" data-campo="imei" aria-describedby="falta-imei" autocomplete="off" maxlength="20"${esImei(VAR[S.sku]) ? ' inputmode="numeric"' : ''} value="${esc(S.imei)}">${aviso('imei')}</label>${pie(pri('Agregar', 'data-agregar'))}</main>`,
-    danado: () => { const x = VAR[S.sku]; return `${barra('Llegó dañado', 'data-pane="equipo"')}<main class="cuerpo anota"><div class="producto">${ico(x.cat)}<div><b>${nom(x)}</b><small>${codigo(x, vanDe(S.sku))}</small></div></div>${grupo('que', '¿Qué tiene?', DANOS, S.r.que)}${campoFotos({ fotos: S.r.fotos }, x.cat, true)}${pie(pri('Guardar', 'data-guardar-dano'))}</main>`; },
+    danado: () => { const x = VAR[S.sku]; return `${barra('Llegó dañado', 'data-pane="equipo"')}<main class="cuerpo anota"><div class="producto">${ico(x.cat)}<div><b>${nom(x)}</b><small>${esc(ultimo(S.sku))}</small></div></div>${grupo('que', '¿Qué tiene?', DANOS, S.r.que)}${campoFotos({ fotos: S.r.fotos }, x.cat, true)}${pie(pri('Guardar', 'data-guardar-dano'))}</main>`; },
     contar: () => { const l = linea1(); return `${barra(nom(l.x), 'data-pane="compra"')}${sinRed()}<main class="cuerpo"><p class="pregunta" style="padding-top:60px">¿Cuántos llegaron?</p><div class="cuantos">${bola('menos', 'Quitar uno', `data-n="-1"${S.n ? '' : ' disabled'}`)}<b data-cantidad role="status">${S.n}</b>${bola('mas', 'Agregar uno', 'data-n="1"')}</div><p class="guia">${S.n < l.son ? `Faltan ${l.son - S.n}` : S.n > l.son ? `Sobran ${S.n - l.son}` : 'Llegaron todos'}</p>${pie(pri('Guardar', 'data-guardar-n'))}</main>`; },
     revisar: () => {
       const xs = lineas(), filas = xs.flatMap((l) => {
@@ -96,7 +103,13 @@
   };
   const faltanDano = () => [['que', S.r.que ? '' : 'Elige qué tiene.'], ['fotos', S.r.fotos ? '' : 'Toma al menos una foto.']];
   const faltan = () => S.pane === 'escribir' ? [['imei', faltaImei()]] : faltanDano();
-  const leer = () => { if (vanDe(S.sku) >= linea1().son) S.hoja = 'sobra'; else S.van[S.sku] = vanDe(S.sku) + 1; };
+  const leer = (escrito) => {
+    const x = VAR[S.sku], c = escrito ? enGrupos(x, escrito) : inventar(x);
+    if (yaLeido(c)) S.hoja = 'repetido';
+    else if (vanDe(S.sku) >= linea1().son) S.hoja = 'sobra';
+    else { S.van[S.sku] = vanDe(S.sku) + 1; (S.cod[S.sku] ||= []).push(c); }
+  };
+  Object.entries(S.van).forEach(([sku, n]) => { if (VAR[sku].serie) S.cod[sku] = Array.from({ length: n }, (_, i) => codigo(VAR[sku], i + 1)); });
   const irA = (p) => { S.pane = p; S.hoja = ''; S.llena = {}; pintar(true); };
 
   pantalla.addEventListener('click', (ev) => {
@@ -111,7 +124,7 @@
     else if ('sobra' in d) { S.mas[S.sku] = (S.mas[S.sku] || 0) + 1; irA('compra'); }
     else if (d.n) { S.n = Math.max(0, S.n + Number(d.n)); pintar(); $(`[data-n="${d.n}"]`).focus({ focusVisible: false }); }
     else if ('guardarN' in d) { const l = linea1(); S.van[l.sku] = Math.min(S.n, l.son); S.mas[l.sku] = Math.max(0, S.n - l.son); irA('compra'); }
-    else if ('agregar' in d) { if (sinFaltas(faltan())) { leer(); const h = S.hoja; irA('equipo'); if (h) { S.hoja = h; pintar(); } } }
+    else if ('agregar' in d) { if (sinFaltas(faltan())) { leer(S.imei); const h = S.hoja; irA('equipo'); if (h) { S.hoja = h; pintar(); } } }
     else if ('foto' in d || b.classList.contains('fotos__mas')) { S.r.fotos += 1; pintar(); $('.fotos__mas, .fotos button').focus(); }
     else if ('quitarFoto' in d) { S.r.fotos -= 1; pintar(); $('.fotos__mas').focus(); }
     else if ('guardarDano' in d) { if (sinFaltas(faltan())) { S.mal.push([S.sku, S.r.que]); irA('equipo'); } }
