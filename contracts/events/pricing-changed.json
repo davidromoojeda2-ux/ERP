@@ -75,6 +75,23 @@
         "EXCHANGE_RATE"
       ]
     },
+    "listCode": {
+      "enum": [
+        "PUBLICO",
+        "MAYORISTA",
+        "WEB",
+        null
+      ],
+      "description": "La lista que cambió; solo en LIST."
+    },
+    "day": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date",
+      "description": "El día del tipo de cambio; solo en EXCHANGE_RATE."
+    },
     "reason": {
       "type": [
         "string",
@@ -169,6 +186,8 @@
       },
       "changeSetId": "01940000-0000-7000-8000-000000004001",
       "kind": "PRICES",
+      "listCode": null,
+      "day": null,
       "reason": "Igualamos a la competencia",
       "changes": [],
       "prices": [

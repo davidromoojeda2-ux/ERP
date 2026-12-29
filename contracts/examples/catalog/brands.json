@@ -3,7 +3,14 @@
     "id": "01940000-0000-7000-8000-000000002202",
     "name": "Apple",
     "active": true,
-    "storeMonths": 12,
+    "warranty": {
+      "storeMonths": 12,
+      "manufacturerMonths": 12,
+      "extendOnRepair": true,
+      "expiringThresholdDays": 30,
+      "source": "BRAND",
+      "sourceName": "Apple"
+    },
     "productCount": 3,
     "version": 1
   },
@@ -11,7 +18,7 @@
     "id": "01940000-0000-7000-8000-000000002208",
     "name": "Samsung",
     "active": true,
-    "storeMonths": null,
+    "warranty": null,
     "productCount": 4,
     "version": 1
   }
