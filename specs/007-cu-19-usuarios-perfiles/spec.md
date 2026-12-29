@@ -110,6 +110,7 @@ El sistema no permite quedarse sin administradores, avisa cuando una misma perso
 4. **CU-19-E30** **Dado** un perfil con «Crear» en Compras, **Cuando** Elena enciende también «Aprobar», **Entonces** ve «Cuidado: la misma persona podrá crear y aprobar órdenes de compra.» y puede guardar igual con su motivo.
 5. **CU-19-E31** **Dado** que Elena y Beatriz abrieron el mismo perfil, **Cuando** Beatriz guarda primero y después guarda Elena, **Entonces** el cambio de Elena no se aplica, ve quién lo cambió y a qué hora, y puede cargar esa versión.
 6. **CU-19-E32** **Dado** una persona sin permiso para editar perfiles, **Cuando** envía un cambio directo al servidor, **Entonces** se rechaza, no cambia nada y el intento queda registrado.
+7. **CU-19-E57** **Dado** que Jorge tiene en Miraflores un perfil con «Crear» en Compras, **Cuando** Elena le agrega ahí otro perfil con «Aprobar» en Compras, **Entonces** antes de guardar ve «Cuidado: la misma persona podrá crear y aprobar órdenes de compra.» con la sucursal, y puede guardar igual con su motivo. Si el otro perfil es solo para San Isidro, no hay aviso.
 
 ---
 
@@ -227,7 +228,7 @@ Antes de decidir, Elena compara dos perfiles y mira el sistema como lo vería es
 - **FR-009**: La pantalla DEBE mostrar solo módulos y acciones que ya existen en el sistema; nadie puede inventar una acción desde ella. Al llegar un módulo nuevo, sus acciones de fábrica se suman a los perfiles iniciales y no a los que creó la tienda.
 - **FR-010**: Un perfil DEBE poder tener cuatro límites: descuento máximo (0 a 100 %, entero), y anulación, devolución y aprobación de órdenes de compra (0 a S/ 999 999, en soles enteros). Con 0 se lee «No puede». Cada límite se muestra en el módulo donde se usa.
 - **FR-011**: Antes de guardar, el sistema DEBE mostrar lo que se gana, lo que se pierde, los límites con su valor anterior, el menú resultante, las personas afectadas y quiénes necesitarán un código del celular.
-- **FR-012**: Si un perfil combina crear y aprobar órdenes de compra, registrar y aprobar ajustes, o preparar y aprobar la liquidación, el sistema DEBE advertirlo y permitir guardar con motivo (RN-26).
+- **FR-012**: Si un perfil combina crear y aprobar órdenes de compra, registrar y aprobar ajustes, o preparar y aprobar la liquidación, el sistema DEBE advertirlo y permitir guardar con motivo (RN-26). Lo mismo al asignar perfiles a una persona, si perfiles distintos juntan esas acciones en una misma sucursal; el aviso dice en cuál.
 - **FR-013**: Un perfil NO DEBE eliminarse: se desactiva y se puede volver a activar. Desactivarlo quita sus permisos a quien lo usa, conserva la asignación y muestra antes a quiénes afecta. Un perfil inactivo no se puede asignar.
 - **FR-014**: El sistema DEBE permitir comparar dos perfiles activos y ver el menú y los botones de un perfil, incluidos los cambios sin guardar, sin mostrar datos reales ni ejecutar acciones.
 
@@ -235,7 +236,7 @@ Antes de decidir, Elena compara dos perfiles y mira el sistema como lo vería es
 
 - **FR-015**: Crear un usuario DEBE pedir nombre y apellido (hasta 80 caracteres), usuario, un perfil con sus sucursales y, si se quiere, el correo. El usuario tiene de 3 a 30 letras sin tilde, números, puntos o guiones; es único sin distinguir mayúsculas, incluso entre los que están de baja, y no cambia después. Reintentar la creación NO DEBE duplicar la cuenta.
 - **FR-016**: El sistema DEBE permitir corregir el nombre y el correo de una persona, con motivo.
-- **FR-017**: Cada perfil DEBE asignarse sucursal por sucursal, y una persona puede tener varios. Antes de guardar se muestra a qué módulos nuevos entrará y si necesitará un código del celular.
+- **FR-017**: Cada perfil DEBE asignarse sucursal por sucursal, y una persona puede tener varios. Antes de guardar se muestra a qué módulos nuevos entrará y si necesitará un código del celular, y el aviso de FR-012 si corresponde.
 - **FR-018**: El perfil Administrador DEBE valer en todas las sucursales, incluidas las que se abran después. Los demás valen solo en las sucursales encendidas.
 - **FR-019**: La lista DEBE buscar por nombre, usuario y perfil sin distinguir tildes ni mayúsculas, filtrar por sucursal y poner primero a quien necesita atención. La ficha DEBE mostrar estado, perfiles con sus sucursales, módulos a los que entra, último ingreso y sesiones abiertas.
 - **FR-020**: Dar de baja DEBE cerrar todas las sesiones, impedir el ingreso y conservar el historial. Reactivar DEBE devolver los perfiles que siguen activos y dar una contraseña temporal nueva, sin devolver la designación.
@@ -307,6 +308,10 @@ Confirmado al aprobar esta especificación (2026-12-16):
 6. **Corregir nombre y correo** (FR-016): los prototipos no tienen esa pantalla y un correo mal escrito enviaría la recuperación a otra persona.
 7. **Acceso delicado con la sesión abierta** (FR-025): espera al siguiente ingreso con código, como dice CU-19 7a.
 8. **Sucursales nuevas** (FR-018): solo el Administrador entra automáticamente.
+
+Agregado después, aprobado por la persona responsable del proyecto el 2026-12-29:
+
+9. **Aviso al juntar dos perfiles** (FR-012, CU-19-E57): advierte, no bloquea, porque en una tienda pequeña una persona puede cubrir dos puestos. Se revisa por sucursal, igual que se suman los permisos. Está pendiente de construir: el contrato de la vista previa de perfiles de una persona aún no trae estos avisos.
 
 Ajustes de los prototipos antes de construir esas pantallas, hechos el 2026-12-16 (dos vistas nuevas en `web-perfiles.html` y cuatro en `web-usuarios.html`):
 

@@ -168,6 +168,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - Página de ingreso (H1-E26, RNF-29): «Iniciar sesión» se ve apagado hasta escribir usuario y contraseña; al tocarlo, cada campo vacío dice qué falta. Lo que rellena el navegador también lo enciende. El contorno del campo con error es más grueso, como en los prototipos.
 - La tienda nunca se queda sin quien administre los accesos (CU-19, historia 4, T063 a T066): el servidor no deja quitar el perfil Administrador a la última persona activa que lo tiene, ni que alguien se lo quite a sí misma, tampoco si dos personas lo intentan a la vez. La vista previa ya lo avisa. Falta mostrarlo en la pantalla.
 - Desplegables con la forma de la marca en todos los prototipos y como regla global en `docs/04`: lista blanca y redondeada, filas de 44 px y la opción elegida en amarillo suave con su visto.
+- Aviso al juntar dos perfiles incompatibles en una persona (RN-26, CU-19-E57; `docs/01` v1.7.36), decidido el 2026-12-29: si en una misma sucursal podrá, por ejemplo, crear y aprobar compras, el sistema lo advierte y deja guardar con un motivo. Solo la especificación; falta construirlo.
 - El plazo de 5 minutos de «Crea tu contraseña» y «Conecta tu celular» queda escrito en la configuración de Keycloak (CU-19, research R13). Es el mismo que ya se usaba: nada cambia para las personas.
 
 ## [0.1.0] - 2026-12-03
