@@ -1,6 +1,6 @@
-# Firma del equipo, versión 1 (propuesta)
+# Firma del equipo, versión 1
 
-Va a `contracts/` con la historia 1. La usan todas las operaciones de `/mobile/**` y, desde el Sprint 12, `/sync/**`. Motivos en [research.md](../research.md), R1 a R3.
+Publicada en [contracts/device-signature.md](../../../contracts/device-signature.md): si difieren, manda esa. La usan todas las operaciones de `/mobile/**` y, desde el Sprint 12, `/sync/**`. Motivos en [research.md](../research.md), R1 a R3.
 
 ## Cabeceras
 
@@ -19,17 +19,24 @@ X-Device-Key: <clave pública>          (solo en POST /mobile/devices)
 
 ## Texto que se firma
 
-Nueve líneas en UTF-8, unidas con `\n` y sin salto final:
+Diez líneas en UTF-8, unidas con `\n` y sin salto final:
 
 1. `TECHSTORE-EQUIPO-1`
-2. Método, en mayúsculas
-3. Dirección tal como se envía, sin servidor y con `?` y los parámetros si los hay
-4. `t`
-5. `n`
-6. SHA-256 del cuerpo, en hexadecimal minúscula; sin cuerpo, el de cero bytes
-7. SHA-256 del valor de `Authorization`, en hexadecimal minúscula, o `-` si no va
-8. Valor de `Idempotency-Key`, o `-`
-9. Valor de `If-Match`, o `-`
+2. `k`
+3. Método, en mayúsculas
+4. Dirección tal como se envía, sin servidor y con `?` y los parámetros si los hay
+5. `t`
+6. `n`
+7. SHA-256 del cuerpo, en hexadecimal minúscula; sin cuerpo, el de cero bytes
+8. SHA-256 del valor de `Authorization`, en hexadecimal minúscula, o `-` si no va
+9. Valor de `Idempotency-Key`, o `-`
+10. Valor de `If-Match`, o `-`
+
+El `-` marca lo que no va. Una solicitud que mande `-` como valor de `Idempotency-Key` o de `If-Match` se rechaza con `DEVICE_UNVERIFIED`: su texto sería igual al de una sin esa cabecera.
+
+La huella va en el texto porque, sin ella, de una firma se puede calcular otra clave con la que también vale.
+
+`Authorization`, `Idempotency-Key`, `If-Match`, `X-Device-Signature` y `X-Device-Key` van una sola vez. Con dos valores de cualquiera, la solicitud se rechaza con `DEVICE_UNVERIFIED`: se revisaría uno y se usaría otro.
 
 El servidor no va en el texto: cada entorno tiene sus propios equipos registrados, y una clave de staging no existe en producción.
 
@@ -39,17 +46,18 @@ Clave creada solo para este ejemplo; su parte privada no se guardó. Java y Kotl
 
 | Dato | Valor |
 |---|---|
-| Clave pública | `MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEUN4nPq7XPgAGI5PEnjLfTfn6PFPoCKCL8xIOgYZfUS06LTsTUjXhuHs8QLndBC4vq_FgsGbzM3xva8Ap2YPhZQ` |
-| `k` | `nkvnQeux-4LaV_t2yZ7vzqzPbG_RTdx3gyHZCIZUZIk` |
-| Palabras | mate, esbelto, quinoa |
+| Clave pública | `MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEln0p6ew32pHPrCjoke5DcqBY8Sv9A47hYp2-gRkvTWtvCa4lQ3E_ZQaHldU5TAKGiBLC19UeEMS1fo4-LhfoUw` |
+| `k` | `X_PxdEiShbCovyL594Qa7V2yVKb3Sq-JlbB0cBfmZgQ` |
+| Palabras | escarcha, medalla, empanada |
 | Solicitud | `POST /mobile/devices` |
 | Cuerpo | `{"code":"K7M492QX","model":"Motorola Moto G84"}` |
 | `t` | `1803222000` |
 | `n` | `ABEiM0RVZneImaq7zN3u_w` |
-| `s` | `MEQCIFnhdVdaJ8i2nk0G2TvuCbbe7md4Uu1O7w5SzCSFYoRcAiB-LMHYVu54wgD3YWTi4pJM8-rO1DhUVRcZbt889rohiw` |
+| `s` | `MEUCIQCEOeTpySGCpychP_XuGLhojESKvreJl9u83uqTXxZMdAIgErKlIRHiZWWxS2S74KN6eiEy4yjGkoSRtFDjAzJWqjw` |
 
 ```text
 TECHSTORE-EQUIPO-1
+X_PxdEiShbCovyL594Qa7V2yVKb3Sq-JlbB0cBfmZgQ
 POST
 /mobile/devices
 1803222000

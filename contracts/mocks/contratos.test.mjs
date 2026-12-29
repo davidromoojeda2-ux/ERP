@@ -191,7 +191,7 @@ test('el ejemplo de la firma del equipo se comprueba y su guía dice lo mismo (C
     const { method, target, body, authorization, idempotencyKey, ifMatch } = c.request;
     const spki = Buffer.from(c.publicKey, 'base64url');
     assert.equal(resumen(spki, 'base64url'), c.keyId);
-    const texto = ['TECHSTORE-EQUIPO-1', method, target, c.timestamp, c.nonce, resumen(body, 'hex'),
+    const texto = ['TECHSTORE-EQUIPO-1', c.keyId, method, target, c.timestamp, c.nonce, resumen(body, 'hex'),
       authorization === null ? '-' : resumen(authorization, 'hex'), idempotencyKey ?? '-', ifMatch ?? '-'].join('\n');
     assert.equal(texto, c.signedText);
     const clave = createPublicKey({ key: spki, format: 'der', type: 'spki' });

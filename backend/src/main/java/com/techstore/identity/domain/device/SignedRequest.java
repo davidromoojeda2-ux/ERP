@@ -33,6 +33,15 @@ public record SignedRequest(
     /** Una firma P-256 en DER ocupa 72 bytes como mucho. */
     private static final int MAX_SIGNATURE = 96;
 
+    public SignedRequest {
+        body = body.clone();
+    }
+
+    @Override
+    public byte[] body() {
+        return body.clone();
+    }
+
     /**
      * @param signature en DER y base64url sin relleno, como llega en {@code X-Device-Signature}
      * @return {@code false} también si no es una firma
@@ -46,17 +55,18 @@ public record SignedRequest(
             return false;
         }
         try {
-            return key.verifies(text(), Base64.getUrlDecoder().decode(signature));
+            return key.verifies(text(key), Base64.getUrlDecoder().decode(signature));
         } catch (IllegalArgumentException notBase64) {
             return false;
         }
     }
 
-    /** Nueve líneas en UTF-8, sin salto final. */
-    byte[] text() {
+    /** Diez líneas en UTF-8, sin salto final. Con la huella, la firma no vale para otra clave calculada a partir de ella. */
+    byte[] text(DeviceKey key) {
         return String.join(
                         "\n",
                         VERSION,
+                        key.id(),
                         method,
                         target,
                         timestamp,
@@ -66,6 +76,12 @@ public record SignedRequest(
                         idempotencyKey == null ? ABSENT : idempotencyKey,
                         ifMatch == null ? ABSENT : ifMatch)
                 .getBytes(StandardCharsets.UTF_8);
+    }
+
+    /** Sin el token ni los parámetros, que pueden llevar datos de una persona: así no llegan a un log. */
+    @Override
+    public String toString() {
+        return "SignedRequest[" + method + " " + target.split("\\?", 2)[0] + "]";
     }
 
     private static String hash(byte[] data) {

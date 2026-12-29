@@ -7,7 +7,7 @@ Contrato primero (constitución II, `CLAUDE.md`): toda operación HTTP o evento 
 | `openapi/` | `admin-api.yaml` (ERP web vía BFF), `mobile-api.yaml` (app Kotlin), `sync-api.yaml` (protocolo de sincronización, `docs/02` §4) |
 | `events/` | Un esquema JSON por evento de dominio (`docs/02` §2.3), por ejemplo `sale-confirmed.json` |
 | `examples/` | Ejemplos y vectores de prueba que usan los mocks (`mocks/`) y las pruebas de contrato |
-| [`device-signature.md`](device-signature.md) | Cómo firma la app cada solicitud (CU-08). Su ejemplo comprobado está en `examples/device-signature.json`, que prueban el servidor y la app |
+| [`device-signature.md`](device-signature.md) | Cómo firma la app cada solicitud (CU-08). Su ejemplo comprobado está en `examples/device-signature.json`, que prueba el servidor y probará la app |
 
 ## Reglas
 - Solo el agente `contract-designer` edita esta carpeta, con la skill `/endpoint`.

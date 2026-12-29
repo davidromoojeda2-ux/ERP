@@ -74,6 +74,7 @@ public record TestDevice(KeyPair pair, Instant time, String nonce) {
         String text = String.join(
                 "\n",
                 "TECHSTORE-EQUIPO-1",
+                keyId(),
                 method,
                 target,
                 seconds,

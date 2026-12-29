@@ -37,15 +37,16 @@ class SignedRequestTest {
     void theExampleOfTheContractIsAccepted() {
         SignedRequest example = example();
 
-        assertThat(new String(example.text(), StandardCharsets.UTF_8)).isEqualTo(EXAMPLE.signedText());
+        assertThat(new String(example.text(KEY), StandardCharsets.UTF_8)).isEqualTo(EXAMPLE.signedText());
         assertThat(example.isSignedBy(KEY, EXAMPLE.signature())).isTrue();
     }
 
     @Test
-    void theTextHasNineLinesInTheOrderOfTheContract() {
-        assertThat(new String(FULL.text(), StandardCharsets.UTF_8).split("\n", -1))
+    void theTextHasTenLinesInTheOrderOfTheContract() {
+        assertThat(new String(FULL.text(KEY), StandardCharsets.UTF_8).split("\n", -1))
                 .containsExactly(
                         "TECHSTORE-EQUIPO-1",
+                        KEY.id(),
                         "PUT",
                         "/mobile/sales/7?q=tel%C3%A9fono&limit=20",
                         "1803222000",
@@ -117,6 +118,23 @@ class SignedRequestTest {
         }
     }
 
+    @Test
+    void theBodyCannotBeChangedFromOutside() {
+        byte[] sent = bytes("hola");
+        SignedRequest request = new SignedRequest("POST", "/mobile/x", "1", "n", sent, null, null, null);
+        sent[0] = 'x';
+        request.body()[1] = 'x';
+
+        assertThat(request.body()).isEqualTo(bytes("hola"));
+    }
+
+    /** El token vale 5 minutos: no puede quedar en un log al escribir la solicitud. */
+    @Test
+    void whenPrintedItOnlyShowsWhatWasAskedFor() {
+        assertThat(FULL).hasToString("SignedRequest[PUT /mobile/sales/7]");
+        assertThat(example()).hasToString("SignedRequest[POST /mobile/devices]");
+    }
+
     private static SignedRequest example() {
         SignatureExample.Request request = EXAMPLE.request();
         return new SignedRequest(
@@ -168,7 +186,7 @@ class SignedRequestTest {
     private static String sign(KeyPair pair, SignedRequest request) throws GeneralSecurityException {
         Signature signer = Signature.getInstance("SHA256withECDSA");
         signer.initSign(pair.getPrivate());
-        signer.update(request.text());
+        signer.update(request.text(DeviceKey.of(pair.getPublic().getEncoded())));
         return Base64.getUrlEncoder().withoutPadding().encodeToString(signer.sign());
     }
 
