@@ -56,7 +56,7 @@
 - **Entregue:** tarjeta B
 - **Lea:** «Mire la pantalla. ¿Qué está pasando? Ahora atienda: un cliente se lleva un cargador Anker y paga con Yape. Usted lo vendió».
 - **Se logra cuando:** dice que puede seguir vendiendo y sale «Venta lista».
-- **Mire:** ¿nota que no hay internet? ¿Mira el pago en el celular del cliente? ¿Entiende qué pasa después con la boleta?
+- **Mire:** ¿nota que no hay internet? ¿Mira el pago en el celular del cliente? ¿Entiende qué pasa después con la boleta? ¿Nota que arriba ahora faltan enviar 6 ventas?
 - **Solo para usted:** «Buscar», «anker», «Cobrar», «Yape o Plin», «Ya pagó», la foto de Lucía, PIN, «Confirmar venta».
 
 ### 6. Sacar dinero (3 min)

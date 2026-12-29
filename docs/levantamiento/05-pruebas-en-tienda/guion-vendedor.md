@@ -55,9 +55,9 @@
 - **Abra antes:** `app/app-acceso.html`
 - **Entregue:** tarjeta B
 - **Lea:** «La tienda le dio este celular para trabajar. Déjelo listo para usarlo».
-- **Se logra cuando:** llega a «Crea tu PIN, Diego».
-- **Mire:** ¿entiende que otra persona debe aprobar el celular? ¿Qué cree que son las tres palabras? ¿Sabe a quién decírselas?
-- **Solo para usted:** las casillas no se pueden llenar (P-02). Si lo intenta, diga: «Hoy use la otra forma». Sigue «Escanear código QR», «Comprobar ahora», «Iniciar sesión», contraseña, «Iniciar sesión». Los números del PIN no responden: ahí acaba.
+- **Se logra cuando:** sale «Tu PIN está listo».
+- **Mire:** ¿entiende que otra persona debe aprobar el celular? ¿Qué cree que son las tres palabras? ¿Sabe a quién decírselas? ¿Entiende por qué le piden el PIN dos veces?
+- **Solo para usted:** escribir el código y «Registrar equipo», o «Escanear código QR»; las dos formas valen. Sigue «Comprobar ahora», «Iniciar sesión», contraseña, «Iniciar sesión» y el PIN dos veces. No se permiten números seguidos ni repetidos.
 
 ## Reglas por confirmar
 Haga la pregunta; no lea la regla hasta que responda. El detalle está en [reglas-por-confirmar.md](reglas-por-confirmar.md).
@@ -70,4 +70,4 @@ Haga la pregunta; no lea la regla hasta que responda. El detalle está en [regla
 ## Tarjetas para entregar
 > **Tarjeta A.** Este es el PIN para hoy: **4 8 2 9 1 5**. No es de nadie. No use el suyo.
 
-> **Tarjeta B.** Contraseña para hoy: **Prueba-2027**. No use la suya.
+> **Tarjeta B.** Código del equipo: **K7M4 92QX**. Contraseña para hoy: **Prueba-2027**. PIN para hoy: **4 8 2 9 1 5**. No use los suyos.

@@ -127,7 +127,8 @@ const motivo = (ej, v = '') => `<label class="campo"><span class="campo__label">
 const actos = (ok, clase = 'btn--pri') => `<div class="dialog__acts"><button class="btn ${clase}" type="button" data-ok>${ok}</button><button class="btn btn--sec" type="button" data-cerrar>Cancelar</button></div>`;
 const caja = (t, html, clase = '') => `<div class="dialog ${clase}" role="dialog" aria-modal="true" aria-label="${t}"><h2>${t}</h2>${html}</div>`;
 const tog = (texto, on, extra = '', sub = '') => `<label class="perm"><span>${texto}${sub ? `<small>${sub}</small>` : ''}</span><input class="tog" type="checkbox" role="switch"${on ? ' checked' : ''} ${extra}></label>`;
-const togSucursales = (on) => `<div class="campo"><span class="campo__label">Sucursales</span><div class="togs" role="group" aria-label="Sucursales" data-pide="Elige al menos una sucursal.">${Object.entries(SUCURSALES).map(([k, t]) => tog(t, on.includes(k))).join('')}</div></div>`;
+const togSucursales = (on) => `<div class="campo"><span class="campo__label">Sucursales</span><div class="togs" role="group" aria-label="Sucursales" data-pide="Elige al menos una sucursal.">${Object.entries(SUCURSALES).map(([k, t]) => tog(t, on.includes(k), `data-suc="${k}"`)).join('')}</div></div>`;
+const sucursalesElegidas = () => $$('#dlg [data-suc]:checked').map((x) => x.dataset.suc).join(' ');
 const opcionesPerfil = (v, cuales = () => true) => PERFILES.filter((p) => !p.inactivo && cuales(p)).map((p) => `<option value="${p.id}"${p.id === v ? ' selected' : ''}>${p.n}</option>`).join('');
 const historial = (xs) => `<ul class="hist">${xs.map((h) => `<li><time>${h.f}</time><div>${h.c}<small>${h.q}. ${h.m}.</small></div></li>`).join('')}</ul>`;
 // Motivo con un toque; «Otro» abre dónde escribirlo
@@ -147,6 +148,14 @@ const pagina = (xs, n, tam) => ({ filas: xs.slice(n * tam, (n + 1) * tam), pie: 
 // Regla de tiempo: total de marcas, transcurrido y cada cuántas va una larga
 const reglaTiempo = (total, van, larga, fin = false) => `<div class="tiempo${fin ? ' tiempo--fin' : ''}" data-marcas="${total}"><span class="tiempo__track"></span><span class="tiempo__fill" style="width:${van / total * 100}%"></span>${
   Array.from({ length: total + 1 }, (_, i) => `<span class="tiempo__tick${i % larga === 0 ? ' tiempo__tick--q' : ''}" style="left:${Math.min(i / total * 100, 99.8)}%"></span>`).join('')}<span class="tiempo__aguja" style="left:${Math.min(van / total * 100, 99.6)}%"></span></div>`;
+
+// Aviso de resultado (docs/04, regla 9): uno a la vez, en la sección que se ve
+function avisar(texto) {
+  $('#aviso-hecho')?.remove();
+  const p = document.createElement('p'); p.id = 'aviso-hecho'; p.className = 'hecho'; p.setAttribute('role', 'status');
+  p.innerHTML = `${linea(ICONOS.listo)}<span>${texto}</span>`;
+  ($$('.pane').find((x) => x.offsetParent) || $('.screen')).append(p);
+}
 
 // Vistas del prototipo: ?vista=<nombre>
 function abrirVista(vistas, porDefecto) {

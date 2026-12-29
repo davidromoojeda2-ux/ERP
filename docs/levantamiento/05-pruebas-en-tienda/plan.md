@@ -12,7 +12,7 @@ Se prueban las pantallas, no a las personas.
 ## Archivos de esta carpeta
 | Archivo | Quién lo usa |
 |---|---|
-| [guia-para-quien-dirige.md](guia-para-quien-dirige.md) | Quien dirige y quien anota: cómo abrir, qué decir, cómo ayudar y qué falla en los prototipos |
+| [guia-para-quien-dirige.md](guia-para-quien-dirige.md) | Quien dirige y quien anota: cómo abrir, qué decir, cómo ayudar y qué es de mentira en las pantallas |
 | [guion-cajero.md](guion-cajero.md), [guion-vendedor.md](guion-vendedor.md), [guion-almacenero.md](guion-almacenero.md), [guion-comprador.md](guion-comprador.md), [guion-supervisor.md](guion-supervisor.md), [guion-administrador.md](guion-administrador.md) | Quien dirige: un guion por puesto |
 | [hoja-de-resultados.md](hoja-de-resultados.md) | Quien anota: una copia por sesión |
 | [reglas-por-confirmar.md](reglas-por-confirmar.md) | Quien dirige, al final de cada sesión y en el cierre |
@@ -113,7 +113,7 @@ En los puestos con una sola persona, basta con que no logre la tarea.
 | Quién de gerencia va al cierre y puede decidir las reglas | Gerencia |
 | Enviar al contador las reglas marcadas «Contador» | Persona responsable del proyecto |
 | Aprobar la tabla «Cómo se decide si una pantalla cambia» | Persona responsable del proyecto |
-| Decidir si se corrigen antes las fallas de los prototipos | Persona responsable del proyecto. Las sesiones se pueden hacer sin corregirlas |
+| Usar en las sesiones los prototipos ya corregidos (P-01 a P-15, 29 de diciembre) | Equipo |
 | Ensayo del miércoles 6 en los equipos reales | Equipo |
 
 ## Después de las sesiones

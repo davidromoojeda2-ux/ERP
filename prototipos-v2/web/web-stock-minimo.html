@@ -147,7 +147,7 @@
             <div class="nivel__pie"><span>0</span><span id="s-pie-min"></span><span id="s-pie-tope"></span></div>
           </div>
           <div class="calc" aria-label="Cómo se calcula el disponible para el aviso" id="s-calc"></div>
-          <div class="banner banner--falla" id="s-conflicto" role="alert" hidden><p>Rosa Díaz guardó 8 a las 10:42, mientras editabas. Revisa el valor antes de guardar.</p></div>
+          <div class="banner banner--falla" id="s-conflicto" role="alert" hidden><p>Rosa Díaz guardó 8 a las 10:12, mientras editabas. Revisa el valor antes de guardar.</p></div>
           <form class="campo" id="s-form" novalidate data-perm="stock_minimum:edit">
             <label class="campo__label" for="s-min">Mínimo en <span class="s-suc"></span></label>
             <div class="min-fila">
@@ -242,42 +242,42 @@
 
 <script src="../compartido/base.js"></script>
 <script>
-// ---------- Datos de ejemplo (spec 003; hoy = 20/03/2027 11:20, America/Lima) ----------
-const HOY = '2027-03-20';
+// ---------- Datos de ejemplo (spec 003, con las fechas y las cantidades de Inventario; hoy = 22/02/2027 10:20, America/Lima) ----------
+const HOY = '2027-02-22';
 const SUCURSALES = { MIR: 'Miraflores', SIS: 'San Isidro' };
 // disp = disponible para el aviso (tienda + depósito − separadas). El desglose explica FR-003.
 const STOCK = {
   MIR: [
-    { sku: 'SM-A556-256', nombre: 'Samsung Galaxy A55 5G 256 GB', cat: 'Celulares', marca: 'Samsung', tienda: 3, deposito: 2, separadas: 1, servicio: 3, carrito: 1, min: 5, repone: true, aviso: '2027-03-16 10:15', ultimo: 'Jorge Ramos, 02/03/2027 09:12' },
-    { sku: 'EP-TA800', nombre: 'Cargador Samsung 25 W USB-C', cat: 'Accesorios', marca: 'Samsung', tienda: 4, deposito: 3, separadas: 0, servicio: 0, carrito: 0, min: 10, repone: true, aviso: '2027-03-15 18:40', ultimo: 'Jorge Ramos, 02/03/2027 09:14' },
-    { sku: 'IP15-128-NG', nombre: 'iPhone 15 128 GB negro', cat: 'Celulares', marca: 'Apple', tienda: 2, deposito: 0, separadas: 0, servicio: 1, carrito: 0, min: 3, repone: true, aviso: '2027-03-14 09:05', ultimo: 'Rosa Díaz, 28/02/2027 17:30' },
-    { sku: 'JBL-T520BT', nombre: 'Audífonos JBL Tune 520BT', cat: 'Audio', marca: 'JBL', tienda: 0, deposito: 0, separadas: 0, servicio: 0, carrito: 0, min: 4, repone: true, aviso: '2027-03-12 16:30', ultimo: 'Jorge Ramos, 01/03/2027 10:02' },
-    { sku: 'MOTO-G84-256', nombre: 'Motorola G84 256 GB', cat: 'Celulares', marca: 'Motorola', tienda: 3, deposito: 2, separadas: 0, servicio: 0, carrito: 2, min: 5, repone: true, aviso: '2027-03-18 22:10', agrupado: '19/03 08:00', ultimo: 'Jorge Ramos, 02/03/2027 09:20' },
-    { sku: 'MBA-M3-13', nombre: 'MacBook Air M3 13"', cat: 'Laptops', marca: 'Apple', tienda: 1, deposito: 0, separadas: 0, servicio: 0, carrito: 0, min: 1, repone: true, aviso: '2027-03-19 11:02', ultimo: 'Rosa Díaz, 28/02/2027 17:41' },
-    { sku: 'RN13P-256', nombre: 'Xiaomi Redmi Note 13 Pro', cat: 'Celulares', marca: 'Xiaomi', tienda: 5, deposito: 4, separadas: 0, servicio: 0, carrito: 1, min: 6, repone: true, ultimo: 'Jorge Ramos, 02/03/2027 09:25' },
-    { sku: 'LNV-SLIM5-I5', nombre: 'Lenovo IdeaPad Slim 5 i5', cat: 'Laptops', marca: 'Lenovo', tienda: 1, deposito: 2, separadas: 0, servicio: 1, carrito: 0, min: 2, repone: true, ultimo: 'Rosa Díaz, 28/02/2027 17:44' },
-    { sku: 'FND-S21-SIL', nombre: 'Funda Galaxy S21 silicona', cat: 'Accesorios', marca: 'Samsung', tienda: 0, deposito: 0, separadas: 0, servicio: 0, carrito: 0, min: 2, repone: false, motivoOff: 'Modelo descontinuado', ultimo: 'Jorge Ramos, 10/03/2027 15:05' },
-    { sku: 'LOG-M185', nombre: 'Mouse Logitech M185', cat: 'Accesorios', marca: 'Logitech', tienda: 8, deposito: 6, separadas: 0, servicio: 0, carrito: 0, min: null, repone: true, ultimo: 'Sin cambios' },
+    { sku: 'SM-A556-256', nombre: 'Samsung Galaxy A55 5G 256 GB', cat: 'Celulares', marca: 'Samsung', tienda: 4, deposito: 1, separadas: 1, servicio: 3, carrito: 1, min: 5, repone: true, aviso: '2027-02-18 10:15', ultimo: 'Jorge Ramos, 04/02/2027 09:12' },
+    { sku: 'EP-TA800', nombre: 'Cargador Samsung 25 W USB-C', cat: 'Accesorios', marca: 'Samsung', tienda: 5, deposito: 2, separadas: 0, servicio: 0, carrito: 0, min: 10, repone: true, aviso: '2027-02-17 18:40', ultimo: 'Jorge Ramos, 04/02/2027 09:14' },
+    { sku: 'IP15-128-NG', nombre: 'iPhone 15 128 GB negro', cat: 'Celulares', marca: 'Apple', tienda: 2, deposito: 0, separadas: 0, servicio: 1, carrito: 0, min: 3, repone: true, aviso: '2027-02-16 09:05', ultimo: 'Rosa Díaz, 02/02/2027 17:30' },
+    { sku: 'JBL-T520BT', nombre: 'Audífonos JBL Tune 520BT', cat: 'Audio', marca: 'JBL', tienda: 0, deposito: 0, separadas: 0, servicio: 0, carrito: 0, min: 4, repone: true, aviso: '2027-02-14 16:30', ultimo: 'Jorge Ramos, 03/02/2027 10:02' },
+    { sku: 'MOTO-G84-256', nombre: 'Motorola G84 256 GB', cat: 'Celulares', marca: 'Motorola', tienda: 4, deposito: 1, separadas: 0, servicio: 0, carrito: 2, min: 5, repone: true, aviso: '2027-02-20 22:10', agrupado: '21/02 08:00', ultimo: 'Jorge Ramos, 04/02/2027 09:20' },
+    { sku: 'MBA-M3-13', nombre: 'MacBook Air M3 13"', cat: 'Laptops', marca: 'Apple', tienda: 1, deposito: 0, separadas: 0, servicio: 0, carrito: 0, min: 1, repone: true, aviso: '2027-02-21 11:02', ultimo: 'Rosa Díaz, 02/02/2027 17:41' },
+    { sku: 'RN13P-256', nombre: 'Xiaomi Redmi Note 13 Pro', cat: 'Celulares', marca: 'Xiaomi', tienda: 6, deposito: 3, separadas: 0, servicio: 0, carrito: 1, min: 6, repone: true, ultimo: 'Jorge Ramos, 04/02/2027 09:25' },
+    { sku: 'LNV-SLIM5-I5', nombre: 'Lenovo IdeaPad Slim 5 i5', cat: 'Laptops', marca: 'Lenovo', tienda: 2, deposito: 1, separadas: 0, servicio: 1, carrito: 0, min: 2, repone: true, ultimo: 'Rosa Díaz, 02/02/2027 17:44' },
+    { sku: 'FND-S21-SIL', nombre: 'Funda Galaxy S21 silicona', cat: 'Accesorios', marca: 'Samsung', tienda: 0, deposito: 0, separadas: 0, servicio: 0, carrito: 0, min: 2, repone: false, motivoOff: 'Modelo descontinuado', ultimo: 'Jorge Ramos, 12/02/2027 15:05' },
+    { sku: 'LOG-M185', nombre: 'Mouse Logitech M185', cat: 'Accesorios', marca: 'Logitech', tienda: 10, deposito: 4, separadas: 0, servicio: 0, carrito: 0, min: null, repone: true, ultimo: 'Sin cambios' },
   ],
   SIS: [
-    { sku: 'SM-A556-256', nombre: 'Samsung Galaxy A55 5G 256 GB', cat: 'Celulares', marca: 'Samsung', tienda: 6, deposito: 4, separadas: 0, servicio: 0, carrito: 0, min: 5, repone: true, ultimo: 'Jorge Ramos, 02/03/2027 09:30' },
-    { sku: 'EP-TA800', nombre: 'Cargador Samsung 25 W USB-C', cat: 'Accesorios', marca: 'Samsung', tienda: 9, deposito: 10, separadas: 0, servicio: 0, carrito: 0, min: 10, repone: true, ultimo: 'Jorge Ramos, 02/03/2027 09:31' },
-    { sku: 'FND-S21-SIL', nombre: 'Funda Galaxy S21 silicona', cat: 'Accesorios', marca: 'Samsung', tienda: 3, deposito: 2, separadas: 0, servicio: 0, carrito: 0, min: 2, repone: true, ultimo: 'Jorge Ramos, 02/03/2027 09:33' },
-    { sku: 'LOG-M185', nombre: 'Mouse Logitech M185', cat: 'Accesorios', marca: 'Logitech', tienda: 5, deposito: 0, separadas: 0, servicio: 0, carrito: 0, min: null, repone: true, ultimo: 'Sin cambios' },
+    { sku: 'SM-A556-256', nombre: 'Samsung Galaxy A55 5G 256 GB', cat: 'Celulares', marca: 'Samsung', tienda: 7, deposito: 3, separadas: 0, servicio: 0, carrito: 0, min: 5, repone: true, ultimo: 'Jorge Ramos, 04/02/2027 09:30' },
+    { sku: 'EP-TA800', nombre: 'Cargador Samsung 25 W USB-C', cat: 'Accesorios', marca: 'Samsung', tienda: 13, deposito: 6, separadas: 0, servicio: 0, carrito: 0, min: 10, repone: true, ultimo: 'Jorge Ramos, 04/02/2027 09:31' },
+    { sku: 'FND-S21-SIL', nombre: 'Funda Galaxy S21 silicona', cat: 'Accesorios', marca: 'Samsung', tienda: 4, deposito: 1, separadas: 0, servicio: 0, carrito: 0, min: 2, repone: true, ultimo: 'Jorge Ramos, 04/02/2027 09:33' },
+    { sku: 'LOG-M185', nombre: 'Mouse Logitech M185', cat: 'Accesorios', marca: 'Logitech', tienda: 4, deposito: 1, separadas: 0, servicio: 0, carrito: 0, min: null, repone: true, ultimo: 'Sin cambios' },
   ],
 };
 const ALMACENES = { MIR: ['Tienda Miraflores', 'Depósito Miraflores', 'Servicio técnico Miraflores'], SIS: ['Tienda San Isidro', 'Depósito San Isidro'] };
 // Sin movimiento: unidades con serie (una fila por unidad) y productos sin serie (cantidad por almacén)
 const QUIETOS = {
   MIR: [
-    { nombre: 'Samsung Galaxy A55 5G 256 GB', id: 'IMEI 356789104523411', cant: 1, alm: 'Tienda Miraflores', ultimo: '2026-12-10', tipo: 'Entrada por compra' },
-    { nombre: 'Samsung Galaxy A55 5G 256 GB', id: 'IMEI 356789104523429', cant: 1, alm: 'Tienda Miraflores', ultimo: '2027-02-15', tipo: 'Transferencia recibida' },
-    { nombre: 'Cargador Samsung 25 W USB-C', id: 'Sin serie', cant: 30, alm: 'Depósito Miraflores', ultimo: '2026-11-20', tipo: 'Entrada por compra' },
-    { nombre: 'iPhone 13 128 GB azul', id: 'IMEI 353912110987654', cant: 1, alm: 'Tienda Miraflores', ultimo: '2026-10-02', tipo: 'Devolución de cliente' },
-    { nombre: 'Funda Galaxy S21 silicona', id: 'Sin serie', cant: 12, alm: 'Depósito Miraflores', ultimo: '2026-08-15', tipo: 'Ajuste de conteo' },
-    { nombre: 'Lenovo IdeaPad Slim 5 i5', id: 'Serie PF4X8K2M', cant: 1, alm: 'Depósito Miraflores', ultimo: '2026-11-28', tipo: 'Transferencia recibida' },
-    { nombre: 'Huawei Watch Fit 3', id: 'Serie 2KR8X91QAB', cant: 1, alm: 'Tienda Miraflores', ultimo: '2027-01-05', tipo: 'Entrada por compra' },
-    { nombre: 'Teclado Logitech K380', id: 'Sin serie', cant: 6, alm: 'Tienda Miraflores', ultimo: '2027-01-10', tipo: 'Entrada por compra' },
+    { nombre: 'Samsung Galaxy A55 5G 256 GB', id: 'IMEI 356789104523411', cant: 1, alm: 'Tienda Miraflores', ultimo: '2026-11-14', tipo: 'Entrada por compra' },
+    { nombre: 'Samsung Galaxy A55 5G 256 GB', id: 'IMEI 356789104523429', cant: 1, alm: 'Tienda Miraflores', ultimo: '2027-01-20', tipo: 'Transferencia recibida' },
+    { nombre: 'Cargador Samsung 25 W USB-C', id: 'Sin serie', cant: 2, alm: 'Depósito Miraflores', ultimo: '2026-10-25', tipo: 'Entrada por compra' },
+    { nombre: 'iPhone 15 256 GB azul', id: 'IMEI 353912110987654', cant: 1, alm: 'Tienda Miraflores', ultimo: '2026-09-06', tipo: 'Devolución de cliente' },
+    { nombre: 'Mica de vidrio templado iPhone 15', id: 'Sin serie', cant: 2, alm: 'Depósito Miraflores', ultimo: '2026-07-20', tipo: 'Ajuste de conteo' },
+    { nombre: 'Lenovo IdeaPad Slim 5 i5', id: 'Serie PF4X8K2M', cant: 1, alm: 'Depósito Miraflores', ultimo: '2026-11-02', tipo: 'Transferencia recibida' },
+    { nombre: 'MacBook Air M3 13"', id: 'Serie FVFHK2Q1Q6L4', cant: 1, alm: 'Tienda Miraflores', ultimo: '2026-12-10', tipo: 'Entrada por compra' },
+    { nombre: 'Teclado Logitech K380', id: 'Sin serie', cant: 4, alm: 'Tienda Miraflores', ultimo: '2026-12-15', tipo: 'Entrada por compra' },
   ],
   SIS: [],
 };
@@ -445,12 +445,12 @@ function validarMin(mostrar) {
   return ok;
 }
 function evaluar(p) { // FR-004, FR-005: abre o cierra el aviso
-  if (debeAvisar(p) && !p.aviso) { p.aviso = `${HOY} 11:20`; return 'abierto'; }
+  if (debeAvisar(p) && !p.aviso) { p.aviso = `${HOY} 10:20`; return 'abierto'; }
   if (!debeAvisar(p) && p.aviso) { delete p.aviso; delete p.agrupado; return 'cerrado'; }
   return '';
 }
 function iniciarMin() {
-  if (cfg.conflicto) Object.assign(prod(), { min: 8, ultimo: 'Rosa Díaz, 20/03/2027 10:42' });
+  if (cfg.conflicto) Object.assign(prod(), { min: 8, ultimo: 'Rosa Díaz, 22/02/2027 10:12' });
   if (cfg.error) {
     $$('[data-con-datos-min]').forEach((el) => { el.hidden = true; });
     $('[data-error-min]').hidden = false;
@@ -469,7 +469,7 @@ function iniciarMin() {
     if (!validarMin(true)) { $('#s-min').focus(); return; }
     const p = prod(), antes = p.min;
     p.min = Number($('#s-min').value.trim());
-    p.ultimo = `${yo.nombre}, ${dmy(HOY)} 11:20`;
+    p.ultimo = `${yo.nombre}, ${dmy(HOY)} 10:20`;
     cfg.conflicto = false;
     const r = evaluar(p);
     pintarMin();
@@ -479,7 +479,7 @@ function iniciarMin() {
     const p = prod();
     if (p.repone) { abrirDialogo(p); return; }
     p.repone = true; delete p.motivoOff;
-    p.ultimo = `${yo.nombre}, ${dmy(HOY)} 11:20 (reanudó la reposición)`;
+    p.ultimo = `${yo.nombre}, ${dmy(HOY)} 10:20 (reanudó la reposición)`;
     const r = evaluar(p);
     pintarMin();
     vivo(`Reposición reanudada.${r === 'abierto' ? ' Se abrió un aviso.' : ''}`);
@@ -506,7 +506,7 @@ $('#dlg-form').addEventListener('submit', (ev) => {
   const motivo = $('#dlg-motivo').value.trim();
   const p = prod();
   p.repone = false; p.motivoOff = motivo;
-  p.ultimo = `${yo.nombre}, ${dmy(HOY)} 11:20 (dejó de reponer)`;
+  p.ultimo = `${yo.nombre}, ${dmy(HOY)} 10:20 (dejó de reponer)`;
   const r = evaluar(p);
   cerrarDialogo(); pintarMin();
   vivo(`${p.nombre} sin reposición en ${SUCURSALES[SUC]}.${r === 'cerrado' ? ' El aviso se cerró.' : ''}`);

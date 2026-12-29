@@ -105,7 +105,7 @@ const VISTAS = {
   'dispositivo-quitar': { pane: 'dispositivos', sel: 'caja2mir', dlg: 'quitar', titulo: 'Quitar equipo sin conexión' },
 };
 const cfg = abrirVista(VISTAS, 'usuarios');
-let SEL = cfg.sel, pag = 0;
+let SEL = cfg.sel, pag = 0, DE_VISTA = cfg.dlg === 'asignar';      // la vista «Cambiar perfiles» se abre ya llena
 if (cfg.dlg === 'reactivado') USUARIOS.find((x) => x.u === SEL).ses = [];
 const YO = USUARIOS.find((x) => x.u === (cfg.yo || 'eparedes')), ZONA = YO.designada;
 $('.screen').dataset.yo = ZONA ? 'designada' : 'admin';
@@ -136,10 +136,14 @@ const sucursalesDe = (x) => { const s = [...new Set(x.asig.flatMap(([, y]) => y.
 const perfilesDe = (x) => lista(x.asig.map(([p]) => PERFIL[p].n));
 const orden = (x) => x.baja ? 3 : x.bloqueado ? 0 : faltaCodigo(x) ? 1 : 2;
 
-function pintarUsuarios() {
+const POR_PAGINA = 12;
+function usuariosVistos() {
   const q = norm($('#q').value), s = $('#suc').value;
-  const xs = USUARIOS.filter((x) => x.asig.some(([, y]) => enZona(y)) && norm(`${x.n} ${x.u} ${perfilesDe(x)}`).includes(q) && (!s || x.asig.some(([, y]) => y === '*' || y.includes(s)))).sort((a, b) => orden(a) - orden(b) || a.n.localeCompare(b.n, 'es'));
-  const { filas, pie } = pagina(xs, pag, 12);
+  return USUARIOS.filter((x) => x.asig.some(([, y]) => enZona(y)) && norm(`${x.n} ${x.u} ${perfilesDe(x)}`).includes(q) && (!s || x.asig.some(([, y]) => y === '*' || y.includes(s)))).sort((a, b) => orden(a) - orden(b) || a.n.localeCompare(b.n, 'es'));
+}
+function pintarUsuarios() {
+  const xs = usuariosVistos();
+  const { filas, pie } = pagina(xs, pag, POR_PAGINA);
   $('#filas').innerHTML = filas.map((x) => `<div class="table__row fila${x.u === SEL ? ' table__row--sel' : ''}${x.baja ? ' fila--off' : ''}" data-u="${x.u}" tabindex="0"><div class="cell-main">${x.n}</div><div class="cell">${perfilesDe(x)}</div><div class="cell">${sucursalesDe(x)}</div><div>${estadoUsuario(x)}</div></div>`).join('')
     || '<div class="table__row"><span class="cell" style="grid-column:1/-1">Ningún usuario coincide.</span></div>';
   $('#pie').innerHTML = `${plural(xs.length, 'usuario', 'usuarios')}${pie}`;
@@ -149,7 +153,7 @@ function pintarUsuarios() {
     $('#ficha').innerHTML = `<div class="ficha__t"><h2>${x.n}</h2></div>${suyos}${yo ? '<p>Tus perfiles los cambia el administrador.</p>' : '<div class="side__acts"><button class="btn btn--sec" type="button" data-abrir="asignar">Cambiar perfiles</button></div>'}`;
     return;
   }
-  $('#ficha').innerHTML = `<div class="ficha__t"><h2>${x.n}</h2>${estadoUsuario(x)}</div><div class="ficha__dato"><p class="side__sub">${x.u}, entró el ${x.ult.replace(' ', ' a las ')}</p><button class="link" type="button" data-abrir="datos">Corregir datos</button></div>
+  $('#ficha').innerHTML = `<div class="ficha__t"><h2>${x.n}</h2>${estadoUsuario(x)}</div><div class="ficha__dato"><p class="side__sub">${x.u}, ${x.ult ? `entró el ${x.ult.replace(' ', ' a las ')}` : 'todavía no entra'}</p><button class="link" type="button" data-abrir="datos">Corregir datos</button></div>
     ${x.bloqueado ? `<div data-bloqueo><p style="margin-bottom:6px">Falló 5 veces y se desbloquea a las 10:27.</p>${reglaTiempo(15, 8, 5)}<div class="tiempo__pie"><span>${x.bloqueado}</span><span>10:27</span></div></div><button class="btn btn--pri" type="button" id="desbloquear">Desbloquear ahora</button>` : ''}
     ${tog('Cuenta activa', !x.baja, `data-cuenta${yo ? ' disabled' : ''}`)}
     ${suyos}
@@ -178,9 +182,9 @@ const correoDe = (x) => x.correo ?? `${x.u}@ejemplo.pe`;
 const perfilesZona = () => { const suyos = persona().asig.filter(([, y]) => enZona(y)).map(([p, y]) => ({ p, on: true, fijo: y !== ZONA || !puedeAsignar(PERFIL[p]) }));
   return [...suyos, ...PERFILES.filter((p) => !p.inactivo && puedeAsignar(p) && !suyos.some((s) => s.p === p.id)).map((p) => ({ p: p.id, on: false, fijo: false }))]; };
 const DLG = {
-  nuevo: () => caja('Crear usuario', `<div class="dos"><label class="campo"><span class="campo__label">Nombre y apellido</span><input type="text" id="nu-nombre" value="Rocío Salinas" maxlength="80" autocomplete="off" data-pide="Escribe su nombre y apellido." data-formato="nombre"></label><label class="campo"><span class="campo__label">Usuario</span><input type="text" id="nu-usuario" value="rsalinas" maxlength="30" autocomplete="off" autocapitalize="none" data-pide="Escribe el usuario." data-formato="usuario"></label></div>
+  nuevo: () => caja('Crear usuario', `<div class="dos"><label class="campo"><span class="campo__label">Nombre y apellido</span><input type="text" id="nu-nombre" maxlength="80" autocomplete="off" data-pide="Escribe su nombre y apellido." data-formato="nombre"></label><label class="campo"><span class="campo__label">Usuario</span><input type="text" id="nu-usuario" maxlength="30" autocomplete="off" autocapitalize="none" data-pide="Escribe el usuario." data-formato="usuario"></label></div>
     <label class="campo"><span class="campo__label">Correo (opcional, para recuperar su contraseña)</span><input type="text" id="nu-correo" inputmode="email" autocomplete="off" data-formato="correo"></label>
-    <label class="campo"><span class="campo__label">Perfil</span><span class="sel"><select>${opcionesPerfil('cajero')}</select></span></label>${togSucursales(['SIS'])}${actos('Crear usuario')}`),
+    <label class="campo"><span class="campo__label">Perfil</span><span class="sel"><select id="nu-perfil" data-pide="Elige un perfil."><option value="">Elige un perfil</option>${opcionesPerfil('')}</select></span></label>${togSucursales([])}${actos('Crear usuario')}`),
   creado: () => secreto('Rocío'),
   temporal: () => secreto(nombre()),
   reactivado: () => secreto(nombre(), `${persona().n} recupera sus perfiles.`),
@@ -191,9 +195,9 @@ const DLG = {
   'asignar-zona': () => caja(`Perfiles de ${nombre()} en ${SUCURSALES[ZONA]}`, `<div class="da" role="group" aria-label="Perfiles">${perfilesZona().map(({ p, on, fijo }) => tog(PERFIL[p].n, on, `data-perfil="${p}"${fijo ? ' disabled' : ''}`, fijo ? 'Solo lo cambia el administrador' : PERFIL[p].d)).join('')}</div>
     <p id="as-efecto" role="status"></p>
     ${motivos(['Cubre vacaciones', 'Cambió de puesto', 'Apoya en campaña'])}${actos('Guardar perfiles')}`),
-  asignar: () => caja(`Perfiles de ${persona().n}`, `<div class="asig">${persona().asig.map(([p, y]) => `<div><div><b>${PERFIL[p].n}</b><span>${y === '*' ? 'Todas las sucursales' : enSucursales(y)}</span></div>${!(persona().u === YO.u && p === 'admin') ? '<button class="link" type="button">Quitar</button>' : ''}</div>`).join('')}</div>
-    <label class="campo"><span class="campo__label">Agregar perfil</span><span class="sel"><select id="as-perfil">${opcionesPerfil(cfg.dlg === 'asignar' ? 'rrhh' : 'cajero')}</select></span></label>${togSucursales(persona().asig[0][1] === '*' ? Object.keys(SUCURSALES) : persona().asig[0][1].split(' '))}
-    <div id="as-efecto"></div>${motivo('Por ejemplo, cubre unas vacaciones', cfg.dlg === 'asignar' ? 'Cubre las vacaciones de marzo' : '')}${actos('Guardar perfiles')}`),
+  asignar: () => caja(`Perfiles de ${persona().n}`, `<div class="asig" id="as-lista"></div>
+    <label class="campo"><span class="campo__label">Agregar perfil</span><span class="sel"><select id="as-perfil"><option value="">Ninguno</option>${opcionesPerfil(DE_VISTA ? 'rrhh' : '')}</select></span></label><div id="as-suc">${togSucursales(persona().asig[0][1] === '*' ? Object.keys(SUCURSALES) : persona().asig[0][1].split(' '))}</div>
+    <div id="as-efecto" role="status"></div>${motivo('Por ejemplo, cubre unas vacaciones', DE_VISTA ? 'Cubre las vacaciones de marzo' : '')}${actos('Guardar perfiles')}`),
   celular: () => caja(`${nombre()} cambió de celular`, `<div class="banner banner--ate"><p>Confirma en persona o por videollamada que es ${persona().n}.</p></div><p>Se cerrarán sus sesiones y conectará su nuevo celular al entrar.</p><div data-pide="Confirma primero que es la persona.">${tog(`Ya confirmé que es ${persona().n}`, false, 'id="ce-visto"')}</div>${motivo('Por ejemplo, perdió su celular')}${actos('Quitar celular anterior')}`),
   historial: () => { const xs = HISTORIAL.filter((h) => h.o === persona().n); return caja(`Historial de ${persona().n}`, `${xs.length ? historial(xs) : '<p>Sus perfiles no han cambiado.</p>'}<div class="dialog__acts"><button class="btn btn--sec" type="button" data-cerrar>Cerrar</button></div>`); },
   baja: () => caja(`Dar de baja a ${persona().n}`, `<p>Ya no podrá entrar ni usar su PIN; su historial se conserva.</p>${motivo('Por ejemplo, dejó la empresa')}${actos('Dar de baja', 'btn--falla')}`),
@@ -203,10 +207,23 @@ const DLG = {
   codigo: () => caja('Código para Caja 2 de San Isidro', `<p>Escríbelo en la app del equipo; sirve una sola vez.</p><div class="secreto secreto--codigo"><b>K7M4 92QX</b><button class="btn btn--sec btn--sm" type="button">Copiar</button></div><div>${reglaTiempo(15, 2, 5)}<div class="tiempo__pie"><span>Vence a las 10:33</span><span>15 min</span></div></div><div class="dialog__acts"><button class="btn btn--pri" type="button" data-cerrar>Listo</button><button class="btn btn--sec" type="button" data-cerrar>Anular código</button></div>`),
   quitar: () => { const d = equipo(); return caja(`Quitar ${d.uso} de ${SUCURSALES[d.s]}`, `${d.lejos ? `<div class="banner banner--ate" data-ventas><p>Si vendió sin internet desde el ${d.ult.replace(' ', ' a las ')}, esas ventas se perderán.</p></div>` : ''}<p>El equipo borrará sus datos y dejará de funcionar.</p>${motivo('Por ejemplo, se perdió en el traslado')}${actos('Quitar equipo', 'btn--falla')}`); },
 };
-function efecto() {                                        // Qué gana el usuario con el perfil elegido (CU-19, 7a)
-  const x = persona(), p = PERFIL[$('#as-perfil').value], antes = permsDe(x), suma = new Set([...antes, ...p.perms]);
-  const nuevos = nombresDe(suma).filter((n) => !nombresDe(antes).includes(n));
-  $('#as-efecto').innerHTML = exigeMfa(suma) && !x.mfa ? `<div class="banner banner--info" data-mfa><p>${nuevos.length ? `Entrará también a ${lista(nuevos)} y` : 'Ahora'} necesitará un código del celular.</p></div>` : `<p>${nuevos.length ? `Entrará también a ${lista(nuevos)}.` : 'No entrará a módulos nuevos.'}</p>`;
+// Los perfiles como quedarían: sin los quitados y con el agregado. Si ya lo tenía, cambian sus sucursales
+let QUITA = new Set();
+const enOrden = (s) => s === '*' ? '*' : Object.keys(SUCURSALES).filter((k) => s.split(' ').includes(k)).join(' ');
+function asigNueva() {
+  const p = $('#as-perfil').value, xs = persona().asig.filter(([k]) => !QUITA.has(k) && k !== p);
+  if (!p) return xs;
+  const era = persona().asig.find(([k]) => k === p), s = sucursalesElegidas(), todas = s === Object.keys(SUCURSALES).join(' ') && persona().asig.some(([, y]) => y === '*');
+  return [...xs, [p, todas ? '*' : enOrden(s) || (era ? era[1] : '')]];
+}
+const comoTexto = (xs) => xs.map(([p, y]) => `${p}:${enOrden(y)}`).sort().join();
+function efecto() {                                        // Qué gana y qué pierde con lo elegido (CU-19, 7a)
+  const x = persona(), antes = nombresDe(permsDe(x)), queda = permsDe({ ...x, asig: asigNueva() }), despues = nombresDe(queda);
+  const nuevos = despues.filter((n) => !antes.includes(n)), pierde = antes.filter((n) => !despues.includes(n));
+  $('#as-lista').innerHTML = x.asig.map(([p, y]) => `<div><div><b>${PERFIL[p].n}</b><span>${QUITA.has(p) ? 'Se quitará al guardar' : y === '*' ? 'Todas las sucursales' : enSucursales(y)}</span></div>${x.u === YO.u && p === 'admin' ? '' : `<button class="link" type="button" data-quita="${p}" aria-label="${QUITA.has(p) ? 'Dejar' : 'Quitar'} ${PERFIL[p].n}">${QUITA.has(p) ? 'Dejar' : 'Quitar'}</button>`}</div>`).join('');
+  $('#as-suc').hidden = !$('#as-perfil').value;
+  const codigo = exigeMfa(queda) && !x.mfa, frases = [nuevos.length && `Entrará también a ${lista(nuevos)}${codigo ? ' y necesitará un código del celular' : ''}.`, pierde.length && `Ya no entrará a ${lista(pierde)}.`, codigo && !nuevos.length && 'Ahora necesitará un código del celular.'].filter(Boolean).join(' ');
+  $('#as-efecto').innerHTML = codigo ? `<div class="banner banner--info" data-mfa><p>${frases}</p></div>` : `<p>${frases || 'Entrará a lo mismo que ahora.'}</p>`;
 }
 const elegidos = () => $$('[data-perfil]:checked').map((t) => t.dataset.perfil);
 function efectoZona() {                                    // A qué entrará en la sucursal con lo que está encendido
@@ -221,13 +238,29 @@ const REGLAS_DLG = {
   equipo: () => { const s = $('#eq-tienda').value, n = $('#eq-nombre').value; return [['#eq-nombre', EQUIPOS.some((d) => d.s === s && d.e !== 'sin' && igualA(d.uso, n)) ? `Ya hay un equipo con ese nombre en ${SUCURSALES[s]}.` : '']]; },
   datos: () => { const n = $('#da-nombre').value.trim(), c = $('#da-correo').value.trim(), x = persona();
     return n === x.n && c === correoDe(x) ? 'Cambia el nombre o el correo para guardar.' : [['#da-correo', correoOcupado(c, x)]]; },
+  asignar: () => { const xs = asigNueva(); return !xs.length ? 'Deja al menos un perfil.' : xs.some(([, y]) => !y) ? [] : comoTexto(xs) === comoTexto(persona().asig) ? 'Quita o agrega un perfil para guardar.' : []; },
   'asignar-zona': () => perfilesZona().every(({ p, on }) => on === elegidos().includes(p)) ? 'Enciende o apaga un perfil para guardar.' : [],
 };
+const anotar = (c, m) => HISTORIAL.unshift({ f: '22/02 10:20', q: YO.n, o: persona().n, c, m });
+const enDonde = (y) => y === '*' ? 'todas las sucursales' : enSucursales(y);
 const AL_ACEPTAR = {
+  asignar: () => {
+    const x = persona(), xs = asigNueva(), m = $('#dlg [data-motivo]').value.trim();
+    x.asig.filter(([p]) => !xs.some(([k]) => k === p)).forEach(([p]) => anotar(`Le quitó ${PERFIL[p].n}`, m));
+    xs.filter(([p, y]) => !x.asig.some(([k, z]) => k === p && enOrden(z) === enOrden(y))).forEach(([p, y]) => anotar(`Le dio ${PERFIL[p].n} en ${enDonde(y)}`, m));
+    x.asig = xs; pintar(); avisar(`Perfiles de ${nombre()} guardados.`);
+  },
   datos: () => { Object.assign(persona(), { n: $('#da-nombre').value.trim(), correo: $('#da-correo').value.trim() }); pintar(); },
   'asignar-zona': () => { const x = persona(), fijos = x.asig.filter(([p, y]) => !enZona(y) || y !== ZONA || !puedeAsignar(PERFIL[p]));
-    x.asig = [...fijos, ...elegidos().filter((p) => !fijos.some(([k]) => k === p)).map((p) => [p, ZONA])]; pintar(); },
-  nuevo: () => { location.search = '?vista=usuario-creado'; },
+    x.asig = [...fijos, ...elegidos().filter((p) => !fijos.some(([k]) => k === p)).map((p) => [p, ZONA])]; pintar(); avisar(`Perfiles de ${nombre()} guardados.`); },
+  nuevo: () => {
+    const p = $('#nu-perfil').value, y = sucursalesElegidas(), n = $('#nu-nombre').value.trim().replace(/\s+/g, ' '), c = $('#nu-correo').value.trim();
+    USUARIOS.push({ u: $('#nu-usuario').value.trim().toLowerCase(), n, correo: c, asig: [[p, y]], mfa: false, ult: '', ses: [] });
+    SEL = USUARIOS.at(-1).u; $('#q').value = $('#suc').value = '';
+    pag = Math.floor(usuariosVistos().findIndex((x) => x.u === SEL) / POR_PAGINA);
+    anotar(`Creó el usuario con ${PERFIL[p].n} en ${enDonde(y)}`, 'Persona nueva'); pintar();
+    mostrarDialogo(secreto(esc(nombre())));
+  },
   equipo: () => { location.search = '?vista=dispositivo-codigo'; },
   baja: () => { Object.assign(persona(), { baja: true, bloqueado: null, ses: [] }); pintar(); },
   celular: () => { Object.assign(persona(), { mfa: false, ses: [] }); pintar(); },
@@ -235,9 +268,11 @@ const AL_ACEPTAR = {
 };
 function abrir(id) {
   if (id === 'asignar' && ZONA) id = 'asignar-zona';
+  QUITA = new Set();
   mostrarDialogo(DLG[id](), AL_ACEPTAR[id], null, REGLAS_DLG[id]);
   if (id === 'asignar-zona') efectoZona();
-  if ($('#as-perfil')) { $('#as-perfil').addEventListener('change', efecto); efecto(); }
+  if ($('#as-perfil')) { $('#as-perfil').addEventListener('change', efecto); $('#as-suc').addEventListener('change', efecto); efecto(); ponerBotones(); }
+  DE_VISTA = false;
 }
 
 document.addEventListener('click', (e) => {
@@ -245,6 +280,7 @@ document.addEventListener('click', (e) => {
   if (f) { SEL = f.dataset.u || f.dataset.d; pintar(); }
   if (!b) return;
   if (b.dataset.abrir) abrir(b.dataset.abrir);
+  else if (b.dataset.quita) { const q = b.dataset.quita; if (!QUITA.delete(q)) QUITA.add(q); efecto(); $(`[data-quita="${q}"]`).focus(); }
   else if (b.dataset.pag) { pag += Number(b.dataset.pag); pintar(); }
   else if (b.dataset.decidir) { Object.assign(equipo(), { e: b.dataset.decidir, quien: 'Elena Paredes, 22/02' }); pintar(); }
   else if (b.id === 'desbloquear') { persona().bloqueado = null; pintar(); }

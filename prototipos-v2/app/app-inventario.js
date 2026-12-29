@@ -15,10 +15,11 @@
     'contar-cuadra': { pane: 'contarFin', cat: 'aud', leidos: 2, titulo: 'Todo cuadra' },
     'contar-listo': { pane: 'listo', t: 'Conteo enviado', d: 'Otra persona lo aprueba.', titulo: 'Conteo enviado' },
     'enviar-a': { pane: 'enviarA', titulo: 'Enviar: elegir tienda' },
-    'enviar': { pane: 'enviar', leidos: 2, titulo: 'Enviar lo que piden' },
+    'enviar': { pane: 'enviar', leidos: 0, titulo: 'Enviar lo que piden' },
     'enviar-libre': { pane: 'enviar', a: 'SIS', leidos: 2, titulo: 'Enviar: escanear' },
     'enviar-listo': { pane: 'listo', t: 'En camino a Centro', d: '3 productos', titulo: 'Enviado' },
-    'recibir': { pane: 'recibir', leidos: 2, titulo: 'Recibir' },
+    'recibir': { pane: 'recibir', leidos: 0, titulo: 'Recibir' },
+    'recibir-mitad': { pane: 'recibir', leidos: 2, titulo: 'Recibir, a la mitad' },
     'recibir-falta': { pane: 'recibir', leidos: 3, hoja: 'falta', titulo: 'Recibir con faltante' },
     'recibir-listo': { pane: 'listo', t: 'Ya está en tu stock', d: '4 productos de Centro', titulo: 'Recibido' },
   };
@@ -84,11 +85,11 @@
         return `${barra(`Enviar a ${SUCURSALES[S.a]}`, 'enviar-a')}<main class="cuerpo">${visor}${van.length ? `<div class="filas">${skus.map((s) => fila(VAR[s], `<em>${van.filter((x) => x === s).length}</em>`)).join('')}</div>` : '<p class="guia">Escanea lo que vas a enviar</p>'}<div class="pie"><button class="btn btn--pri" type="button" data-listo="En camino a ${SUCURSALES[S.a]}" data-d="${productos(van.length)}"${van.length ? '' : ' disabled'}>Enviar${van.length ? ` ${productos(van.length)}` : ''}</button></div></main>`;
       }
       const n = cola(PIDE).length, van = cola(PIDE).slice(0, S.leidos), falta = n - van.length;
-      return `${barra(`Enviar a ${SUCURSALES[PIDE.a]}`, 'inicio')}<main class="cuerpo">${visor}${filasDe(PIDE, van)}<div class="pie"><button class="btn btn--pri" type="button" data-ir="enviar-listo"${falta ? ' disabled' : ''}>${falta ? `Escanea ${falta} más` : `Enviar ${productos(n)}`}</button></div></main>`;
+      return `${barra(`Enviar a ${SUCURSALES[PIDE.a]}`, 'inicio')}<main class="cuerpo">${visor}${filasDe(PIDE, van)}<div class="pie"><button class="btn btn--pri" type="button" data-ir="enviar-listo"${falta ? ' disabled' : ''}>${!van.length ? `Escanea ${productos(n)}` : falta ? `Escanea ${falta} más` : `Enviar ${productos(n)}`}</button></div></main>`;
     },
     recibir: () => {
       const n = cola(LLEGA).length, van = cola(LLEGA).slice(0, S.leidos), falta = n - van.length;
-      return `${barra(`Recibir de ${SUCURSALES[LLEGA.de]}`, 'inicio')}<main class="cuerpo">${visor}${filasDe(LLEGA, van)}<div class="pie"><button class="btn btn--pri" type="button" ${falta ? 'data-hoja="falta"' : 'data-ir="recibir-listo"'}>${falta ? `Recibir ${van.length} de ${n}` : `Recibir ${productos(n)}`}</button></div></main>`;
+      return `${barra(`Recibir de ${SUCURSALES[LLEGA.de]}`, 'inicio')}<main class="cuerpo">${visor}${filasDe(LLEGA, van)}<div class="pie"><button class="btn btn--pri" type="button" ${!van.length ? 'disabled' : falta ? 'data-hoja="falta"' : 'data-ir="recibir-listo"'}>${!van.length ? `Escanea ${productos(n)}` : falta ? `Recibir ${van.length} de ${n}` : `Recibir ${productos(n)}`}</button></div></main>`;
     },
     listo: () => `<main class="cuerpo listo"><span class="bola bola--pri">${linea(ICONOS.listo)}</span><h1>${S.t}</h1><p>${S.d}</p><div class="pie"><button class="btn btn--sec" type="button" data-ir="inicio">Volver a Inventario</button></div></main>`,
   };
