@@ -2,13 +2,14 @@
 import base64
 import hashlib
 import hmac
+import json
 import struct
 import time
 
 import pytest
 from playwright.sync_api import expect
 
-from conftest import escribir, sql
+from conftest import KEYCLOAK, escribir, sql
 from test_cu19_menu import titulo
 from test_h1_pagina_ingreso import RECHAZO, ingreso, revisar  # noqa: F401  (ingreso es un fixture)
 from test_h1_keycloak import WEB, clave_admin, direccion, escuchar_vuelta, esperar, leer, pedir, sub, tokens
@@ -242,6 +243,14 @@ def test_CU_19_E38_una_pagina_vencida_no_borra_los_fallos(keycloak, ingreso):  #
     ingreso.goto(direccion(keycloak, WEB))
     fallar(ingreso, "nadie", 1)
     espera(ingreso)
+
+
+def test_CU_19_crear_la_contrasena_y_conectar_el_celular_vencen_a_los_cinco_minutos(keycloak):
+    # Escrito en el realm: si Keycloak cambia su valor propio, el nuestro no cambia (research R13)
+    realm = json.loads((KEYCLOAK / "realm-techstore.json").read_text(encoding="utf-8"))
+    assert realm.get("accessCodeLifespanUserAction") == 300
+    _, en_uso = pedir(f"{keycloak.url}/admin/realms/techstore", token=clave_admin(keycloak))
+    assert en_uso["accessCodeLifespanUserAction"] == 300
 
 
 def test_FR_023_cinco_codigos_incorrectos_bloquean_la_cuenta_y_dicen_que_espere(keycloak, ingreso, secreto_elena):  # noqa: F811
