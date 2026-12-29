@@ -170,6 +170,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - Desplegables con la forma de la marca en todos los prototipos y como regla global en `docs/04`: lista blanca y redondeada, filas de 44 px y la opción elegida en amarillo suave con su visto.
 - Tres reglas decididas por el negocio el 2026-12-29: vender sin internet no tiene monto máximo (RF-OFF-08), el gerente aprueba compras hasta su límite y el almacenero registra ajustes de stock que aprueba el gerente. Especificación v1.7.37 y diseño v1.7.46 (§3.2). Los montos de compra siguen por validar con gerencia.
 - Prototipos: corregidas las 15 fallas de la guía de pruebas en tienda (P-01 a P-15). Ingreso hasta el inicio de cada persona, código del equipo y PIN que se escriben, usuarios y perfiles que quedan guardados mientras se usan, IMEI escrito a mano, ventas sin internet que se suman a la cola, y Stock mínimo con las cantidades y la fecha de Inventario. Un recorrido por falla en `tests/prototipos`, y la guía puesta al día.
+- Aviso al juntar dos perfiles incompatibles en una persona (RN-26, CU-19-E57; `docs/01` v1.7.36), decidido el 2026-12-29: si en una misma sucursal podrá, por ejemplo, crear y aprobar compras, el sistema lo advierte y deja guardar con un motivo. Solo la especificación; falta construirlo.
 - El plazo de 5 minutos de «Crea tu contraseña» y «Conecta tu celular» queda escrito en la configuración de Keycloak (CU-19, research R13). Es el mismo que ya se usaba: nada cambia para las personas.
 
 ## [0.1.0] - 2026-12-03
