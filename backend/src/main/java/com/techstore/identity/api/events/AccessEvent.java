@@ -6,8 +6,8 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
-/** Lo común a todo cambio de usuarios, perfiles y permisos. */
-public sealed interface AccessEvent permits ProfileChanged, UserProfilesChanged, UserAccountChanged {
+/** Lo común a todo cambio de usuarios, perfiles, permisos y equipos. */
+public sealed interface AccessEvent permits ProfileChanged, UserProfilesChanged, UserAccountChanged, DeviceChanged {
 
     /** Quien lo recibe lo usa para no repetir el efecto. */
     UUID eventId();

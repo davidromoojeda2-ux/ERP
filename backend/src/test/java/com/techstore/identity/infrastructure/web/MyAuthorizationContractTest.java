@@ -87,7 +87,7 @@ class MyAuthorizationContractTest {
                          "modules":[{"code":"catalog","name":"Catálogo","group":null},
                                     {"code":"inventory","name":"Inventario","group":null},
                                     {"code":"purchasing","name":"Compras","group":null}],
-                         "availableModules":["catalog","inventory","purchasing","sales","customers","finance","staff","users","profiles"],
+                         "availableModules":["catalog","inventory","purchasing","sales","customers","finance","staff","users","profiles","devices"],
                          "branches":[{"id":"01940000-0000-7000-8000-000000000101","name":"Miraflores",%1$s,
                                      {"id":"01940000-0000-7000-8000-000000000102","name":"San Isidro",%1$s],
                          "delegatedBranches":[]}
@@ -98,7 +98,7 @@ class MyAuthorizationContractTest {
     void CU19_E4_withoutProfilesEverythingIsEmpty() throws Exception {
         assertThat(authorization("219")).isEqualTo(json.readTree("""
                         {"administrator":false,"modules":[],
-                         "availableModules":["catalog","inventory","purchasing","sales","customers","finance","staff","users","profiles"],
+                         "availableModules":["catalog","inventory","purchasing","sales","customers","finance","staff","users","profiles","devices"],
                          "branches":[],"delegatedBranches":[]}
                         """));
     }
@@ -185,7 +185,7 @@ class MyAuthorizationContractTest {
                 .containsExactly("catalog", "inventory");
         assertThat(jorge.get("availableModules"))
                 .extracting(JsonNode::asString)
-                .containsExactly("catalog", "inventory", "sales", "customers", "users", "profiles");
+                .containsExactly("catalog", "inventory", "sales", "customers", "users", "profiles", "devices");
         assertThat(jorge.get("branches"))
                 .isNotEmpty()
                 .allSatisfy(branch -> assertThat(

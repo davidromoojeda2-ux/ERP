@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DeviceChanged",
+  "description": "Se dio un paso con un equipo de la app: su código, su registro, su aprobación o su baja (CU-08). Lo publica identity; lo escucha audit. Nunca lleva el código, su resumen, la clave pública ni las tres palabras.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "eventId",
+    "occurredAt",
+    "actor",
+    "deviceId",
+    "deviceName",
+    "branchId",
+    "kind",
+    "changes"
+  ],
+  "properties": {
+    "eventId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "UUIDv7. Los consumidores lo usan para no repetir el efecto."
+    },
+    "occurredAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "channel"
+      ],
+      "properties": {
+        "userId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid",
+          "description": "Vacío con REGISTERED: no hay una persona."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "El nombre de ese momento. Con REGISTERED, «Equipo por registrar»."
+        },
+        "channel": {
+          "enum": [
+            "WEB",
+            "APP",
+            "SYSTEM"
+          ]
+        },
+        "client": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 80,
+          "description": "Con REGISTERED, el modelo que informa el equipo.",
+          "examples": [
+            "Chrome en Windows"
+          ]
+        }
+      }
+    },
+    "deviceId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "El mismo desde que se genera el código."
+    },
+    "deviceName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 142,
+      "description": "Nombre y sucursal: «Caja 3, Centro»."
+    },
+    "branchId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "kind": {
+      "enum": [
+        "CODE_CREATED",
+        "CODE_CANCELLED",
+        "REGISTERED",
+        "APPROVED",
+        "REJECTED",
+        "REMOVED"
+      ],
+      "description": "Generar otro código para el mismo nombre publica CODE_CANCELLED del anterior y CODE_CREATED del nuevo."
+    },
+    "reason": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 300,
+      "description": "Solo con REMOVED."
+    },
+    "changes": {
+      "type": "array",
+      "description": "Solo lo que cambió, con nombres legibles de ese momento.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "field"
+        ],
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "before": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "after": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "eventId": "01940000-0000-7000-8000-000000000901",
+      "occurredAt": "2027-02-22T15:20:00Z",
+      "actor": {
+        "userId": "01940000-0000-7000-8000-000000000010",
+        "name": "Elena Paredes",
+        "channel": "WEB",
+        "client": "Chrome en Windows"
+      },
+      "deviceId": "01940000-0000-7000-8000-000000000701",
+      "deviceName": "Caja 1, Centro",
+      "branchId": "01940000-0000-7000-8000-000000000104",
+      "kind": "REMOVED",
+      "reason": "Se perdió en un traslado",
+      "changes": []
+    }
+  ]
+}

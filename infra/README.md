@@ -42,7 +42,7 @@ La web y la app tienen su propio `verificar.yml`, con la misma forma (H1-19). Lo
 
 ## Reglas
 - Las imágenes se construyen solo en GitHub Actions y se publican en `ghcr.io` con el SHA del commit y `vX.Y.Z`, nunca `latest`. Dokploy las descarga por digest; nunca construye.
-- Secretos con sops/age o el gestor del entorno. Nada de `.env` reales en el repositorio. El servidor no arranca sin `TECHSTORE_KEYCLOAK_ADMIN_SECRET` y `TECHSTORE_AUDIT_KEY` ([qué son](compose/README.md#claves-del-servidor)).
+- Secretos con sops/age o el gestor del entorno. Nada de `.env` reales en el repositorio. El servidor no arranca sin `TECHSTORE_KEYCLOAK_ADMIN_SECRET` y `TECHSTORE_AUDIT_KEY` ([qué son](compose/README.md#claves-del-servidor)). Antes de publicar la historia 1 de CU-08 hay que cargar también `TECHSTORE_DEVICE_CODE_KEY`: desde ahí tampoco arranca sin ella.
 - Traefik no publica `/admin` de Keycloak. El servidor administra las cuentas por la red interna: `TECHSTORE_KEYCLOAK_ADMIN_URL`, por ejemplo `http://keycloak:8080`.
 - Imágenes mínimas, usuario no root, versiones fijadas.
 - CI/CD: máximo dos intentos; nunca se desactivan pruebas para que pase.

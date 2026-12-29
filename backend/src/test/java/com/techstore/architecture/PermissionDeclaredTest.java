@@ -28,8 +28,9 @@ class PermissionDeclaredTest {
     private static final Pattern PERMISSION = Pattern.compile("'([a-z][a-z_]*(?::[a-z][a-z_]*)+)'");
     private static final Pattern PROFILE = Pattern.compile("hasRole|hasAnyRole|permitAll|ROLE_");
 
-    /** Los que tiene todo usuario activo, sin pasar por un perfil. */
-    private static final Set<String> BASE = Set.of(IdentityPermissions.SELF_VIEW, IdentityPermissions.SESSION_CLOSE);
+    /** Los que no se dan en un perfil: los de todo usuario activo y el del equipo que se registra. */
+    private static final Set<String> BASE =
+            Set.of(IdentityPermissions.SELF_VIEW, IdentityPermissions.SESSION_CLOSE, IdentityPermissions.DEVICE_ENROLL);
 
     /** Cada módulo nuevo agrega aquí los suyos. */
     private static final List<AppModuleDefinition> MODULES = Stream.concat(

@@ -1,0 +1,24 @@
+[
+  {
+    "name": "Registrar un equipo",
+    "publicKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEln0p6ew32pHPrCjoke5DcqBY8Sv9A47hYp2-gRkvTWtvCa4lQ3E_ZQaHldU5TAKGiBLC19UeEMS1fo4-LhfoUw",
+    "keyId": "X_PxdEiShbCovyL594Qa7V2yVKb3Sq-JlbB0cBfmZgQ",
+    "words": [
+      "escarcha",
+      "medalla",
+      "empanada"
+    ],
+    "request": {
+      "method": "POST",
+      "target": "/mobile/devices",
+      "body": "{\"code\":\"K7M492QX\",\"model\":\"Motorola Moto G84\"}",
+      "authorization": null,
+      "idempotencyKey": null,
+      "ifMatch": null
+    },
+    "timestamp": "1803222000",
+    "nonce": "ABEiM0RVZneImaq7zN3u_w",
+    "signedText": "TECHSTORE-EQUIPO-1\nX_PxdEiShbCovyL594Qa7V2yVKb3Sq-JlbB0cBfmZgQ\nPOST\n/mobile/devices\n1803222000\nABEiM0RVZneImaq7zN3u_w\n621f7c2e64339aa2b2d1d6a341956133b8ecb5a4292b8fe29cc4ac3bc577e189\n-\n-\n-",
+    "signature": "MEUCIQCEOeTpySGCpychP_XuGLhojESKvreJl9u83uqTXxZMdAIgErKlIRHiZWWxS2S74KN6eiEy4yjGkoSRtFDjAzJWqjw"
+  }
+]

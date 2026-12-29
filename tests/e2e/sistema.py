@@ -105,6 +105,7 @@ def servidor(keycloak, carpeta):
          "TECHSTORE_MONGO_ERP_PASSWORD": claves["TECHSTORE_MONGO_ERP_PASSWORD"],
          "TECHSTORE_KEYCLOAK_ADMIN_SECRET": claves["TECHSTORE_KEYCLOAK_ADMIN_SECRET"],
          "TECHSTORE_AUDIT_KEY": claves["TECHSTORE_AUDIT_KEY"],
+         "TECHSTORE_DEVICE_CODE_KEY": claves["TECHSTORE_DEVICE_CODE_KEY"],
          "TECHSTORE_WEB_CLIENT_SECRET": keycloak.valores()["TECHSTORE_WEB_CLIENT_SECRET"]})
     proceso.puerto = puerto
     return proceso

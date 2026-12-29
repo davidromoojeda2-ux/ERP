@@ -26,5 +26,7 @@ techstore:
     client-secret: ${TECHSTORE_WEB_CLIENT_SECRET}
   audit:
     key: ${TECHSTORE_AUDIT_KEY}
+  device-code:
+    key: ${TECHSTORE_DEVICE_CODE_KEY}
   keycloak-admin:
     secret: ${TECHSTORE_KEYCLOAK_ADMIN_SECRET}

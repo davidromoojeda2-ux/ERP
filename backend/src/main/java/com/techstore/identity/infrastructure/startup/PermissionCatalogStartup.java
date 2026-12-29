@@ -16,12 +16,17 @@ class PermissionCatalogStartup {
 
     @Bean
     AppModuleDefinition usersModule() {
-        return IdentityPermissions.modules().getFirst();
+        return IdentityPermissions.modules().get(0);
     }
 
     @Bean
     AppModuleDefinition profilesModule() {
-        return IdentityPermissions.modules().getLast();
+        return IdentityPermissions.modules().get(1);
+    }
+
+    @Bean
+    AppModuleDefinition devicesModule() {
+        return IdentityPermissions.modules().get(2);
     }
 
     @Bean

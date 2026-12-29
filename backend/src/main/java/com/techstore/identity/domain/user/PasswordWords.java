@@ -8,7 +8,10 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
-/** Palabras fáciles de dictar para la contraseña temporal (research R13). */
+/**
+ * Palabras fáciles de dictar para la contraseña temporal (specs/007, research R13) y para reconocer un equipo (specs/009,
+ * research R7). Su orden es parte del contrato de la firma: no se cambia.
+ */
 public record PasswordWords(List<String> words) {
 
     private static final String RESOURCE = "/identity/palabras-contrasena.txt";
@@ -18,6 +21,11 @@ public record PasswordWords(List<String> words) {
         if (words.isEmpty()) {
             throw new IllegalArgumentException("Sin palabras para la contraseña temporal");
         }
+    }
+
+    /** @param position desde 0 */
+    public String at(int position) {
+        return words.get(position);
     }
 
     /** Las 2 048 de {@code identity/palabras-contrasena.txt}. */

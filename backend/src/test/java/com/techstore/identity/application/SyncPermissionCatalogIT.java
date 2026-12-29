@@ -73,7 +73,7 @@ class SyncPermissionCatalogIT {
         assertThat(db.sql("select code from identity.app_module where retired_at is null order by menu_order")
                         .query(String.class)
                         .list())
-                .containsExactly("users", "profiles");
+                .containsExactly("users", "profiles", "devices");
         assertThat(permissionsOf("Administrador"))
                 .containsExactlyInAnyOrder(
                         "user:view",
@@ -86,7 +86,11 @@ class SyncPermissionCatalogIT {
                         "profile:edit",
                         "profile:deactivate",
                         "profile:assign",
-                        "profile:delegate");
+                        "profile:delegate",
+                        "device:view",
+                        "device:create",
+                        "device:approve",
+                        "device:revoke");
         assertThat(db.sql("select bool_and(sensitive) from identity.permission")
                         .query(Boolean.class)
                         .single())
@@ -96,6 +100,40 @@ class SyncPermissionCatalogIT {
                         .query(String.class)
                         .list())
                 .containsExactly("profile:delegate");
+    }
+
+    /** Los cuatro son delicados y de inicio solo los tiene el Administrador (specs/009, FR-031). */
+    @Test
+    void CU08_FR_031_devicesAreAdministeredOnlyByWhoTheAdministratorChooses() {
+        assertThat(db.sql("""
+                        select concat_ws('|', app_module.name, menu_group, menu_order, package_code, permission.code,
+                            action, label, sensitive, administrator_only)
+                        from identity.permission join identity.app_module on app_module.code = module_code
+                        where app_module.code = 'devices' and permission.retired_at is null order by position
+                        """).query(String.class).list())
+                .containsExactly(
+                        "Dispositivos|Administración|160|BASIC|device:view|VIEW|Ver|t|f",
+                        "Dispositivos|Administración|160|BASIC|device:create|CREATE|Crear|t|f",
+                        "Dispositivos|Administración|160|BASIC|device:approve|APPROVE|Aprobar|t|f",
+                        "Dispositivos|Administración|160|BASIC|device:revoke|OWN|Quitar equipos|t|f");
+        assertThat(db.sql("""
+                        select distinct profile.name from identity.profile_permission
+                        join identity.profile on profile.id = profile_id where permission_code like 'device:%'
+                        """).query(String.class).list()).containsExactly("Administrador");
+    }
+
+    /** Lo tiene el equipo que probó su clave, no una persona: en un perfil no serviría (specs/009, research R4). */
+    @Test
+    void CU08_R4_enrollingADeviceIsNotOfferedInAnyProfile() {
+        assertThat(IdentityPermissions.DEVICE_ENROLL).isEqualTo("device:enroll");
+        assertThat(published)
+                .flatExtracting(AppModuleDefinition::permissions)
+                .extracting(PermissionDefinition::code)
+                .doesNotContain(IdentityPermissions.DEVICE_ENROLL);
+        assertThat(db.sql("select count(*) from identity.permission where code = 'device:enroll'")
+                        .query(Integer.class)
+                        .single())
+                .isZero();
     }
 
     @Test

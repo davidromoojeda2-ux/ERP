@@ -1,6 +1,7 @@
-// Reglas del contrato, ejemplos, eventos y mocks (specs/004, specs/005 y specs/007)
+// Reglas del contrato, ejemplos, eventos y mocks (specs/004, specs/005, specs/007 y specs/009)
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
+import { createHash, createPublicKey, verify } from 'node:crypto';
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -183,6 +184,24 @@ test('los códigos de barras de ejemplo tienen el dígito de control que dicen (
   }
 });
 
+test('el ejemplo de la firma del equipo se comprueba y su guía dice lo mismo (CU-08)', () => {
+  const guia = readFileSync(join(contratos, 'device-signature.md'), 'utf8').replaceAll('\r\n', '\n');
+  const resumen = (dato, forma) => createHash('sha256').update(dato).digest(forma);
+  for (const c of ejemplo('device-signature', '.')) {
+    const { method, target, body, authorization, idempotencyKey, ifMatch } = c.request;
+    const spki = Buffer.from(c.publicKey, 'base64url');
+    assert.equal(resumen(spki, 'base64url'), c.keyId);
+    const texto = ['TECHSTORE-EQUIPO-1', c.keyId, method, target, c.timestamp, c.nonce, resumen(body, 'hex'),
+      authorization === null ? '-' : resumen(authorization, 'hex'), idempotencyKey ?? '-', ifMatch ?? '-'].join('\n');
+    assert.equal(texto, c.signedText);
+    const clave = createPublicKey({ key: spki, format: 'der', type: 'spki' });
+    assert.ok(verify('sha256', Buffer.from(texto), clave, Buffer.from(c.signature, 'base64url')));
+    for (const dato of [c.publicKey, c.keyId, c.nonce, c.signature, body, c.words.join(', '), `\`\`\`text\n${texto}\n\`\`\``]) {
+      assert.ok(guia.includes(dato), dato);
+    }
+  }
+});
+
 test('los esquemas que comparten la web y la app son iguales', () => {
   const [admin, mobile] = ['admin', 'mobile'].map((a) => parse(leer(a)).components.schemas);
   for (const nombre of ['MyProfile', 'BranchRef', 'Problem']) assert.deepEqual(admin[nombre], mobile[nombre]);
@@ -201,8 +220,8 @@ test('toda operación de la web dice qué responde sin sesión, sin permiso y si
 
 test('cada evento tiene los campos comunes y un ejemplo completo', () => {
   const archivos = readdirSync(join(contratos, 'events')).filter((f) => f.endsWith('.json'));
-  assert.deepEqual(archivos, ['catalog-changed.json', 'pricing-changed.json', 'product-status-changed.json',
-    'profile-changed.json', 'user-account-changed.json', 'user-profiles-changed.json']);
+  assert.deepEqual(archivos, ['catalog-changed.json', 'device-changed.json', 'pricing-changed.json',
+    'product-status-changed.json', 'profile-changed.json', 'user-account-changed.json', 'user-profiles-changed.json']);
   for (const archivo of archivos) {
     const { properties, required, examples: [muestra] } = JSON.parse(readFileSync(join(contratos, 'events', archivo), 'utf8'));
     // El cambio de estado no va a la auditoría: solo dice qué se puede vender

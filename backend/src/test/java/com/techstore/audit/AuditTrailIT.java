@@ -9,6 +9,7 @@ import com.techstore.audit.api.AuditApi;
 import com.techstore.audit.api.DeniedAttempt;
 import com.techstore.audit.application.port.in.system.VerifyAuditTrailUseCase;
 import com.techstore.audit.application.port.in.system.VerifyAuditTrailUseCase.Review;
+import com.techstore.identity.api.events.DeviceChanged;
 import com.techstore.identity.api.events.ProfileChanged;
 import com.techstore.identity.api.events.UserAccountChanged;
 import com.techstore.identity.api.events.UserProfilesChanged;
@@ -131,6 +132,37 @@ class AuditTrailIT {
                         "Beatriz Luna WEB user.delegation_revoked USER Jorge Ramos",
                         "Sistema SYSTEM user.recovered USER Jorge Ramos");
         assertThat(verify.execute()).isEqualTo(new Review(2, true));
+    }
+
+    @Test
+    void CU08_FR_032_everyStepOfADeviceIsKept() {
+        UUID device = UUID.randomUUID();
+        Actor unregistered = new Actor(null, "Equipo por registrar", Actor.Channel.APP, "Motorola Moto G84");
+        for (DeviceChanged.Kind kind : DeviceChanged.Kind.values()) {
+            publish(new DeviceChanged(
+                    UUID.randomUUID(),
+                    Instant.now(),
+                    kind == DeviceChanged.Kind.REGISTERED ? unregistered : ACTOR,
+                    device,
+                    "Caja 3, Centro",
+                    UUID.randomUUID(),
+                    kind,
+                    kind == DeviceChanged.Kind.REMOVED ? "Se perdió en un traslado" : null,
+                    List.of()));
+        }
+
+        assertThat(db.sql("""
+                        select concat_ws('|', actor_name, channel, client, action, entity_type, entity_label, reason)
+                        from audit.audit_entry where entity_id = ? order by seq
+                        """).param(device).query(String.class).list())
+                .containsExactly(
+                        "Beatriz Luna|WEB|Chrome en Windows|device.code_created|DEVICE|Caja 3, Centro",
+                        "Beatriz Luna|WEB|Chrome en Windows|device.code_cancelled|DEVICE|Caja 3, Centro",
+                        "Equipo por registrar|APP|Motorola Moto G84|device.registered|DEVICE|Caja 3, Centro",
+                        "Beatriz Luna|WEB|Chrome en Windows|device.approved|DEVICE|Caja 3, Centro",
+                        "Beatriz Luna|WEB|Chrome en Windows|device.rejected|DEVICE|Caja 3, Centro",
+                        "Beatriz Luna|WEB|Chrome en Windows|device.removed|DEVICE|Caja 3, Centro|Se perdió en un traslado");
+        assertThat(verify.execute()).isEqualTo(new Review(6, true));
     }
 
     @Test

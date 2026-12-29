@@ -3,9 +3,9 @@
 Decisiones técnicas de las historias 1 a 3. La Parte B (Mi cuenta y correo) no está aprobada y no entra aquí. Lo que dice «comprobado» se revisó el 2026-12-29 en el código de `develop`, en la fuente enlazada o con una prueba; lo demás se comprueba en la tarea que se indica.
 
 ## R1. Cómo demuestra un equipo que es él
-- **Decisión:** el equipo firma cada solicitud a `/mobile/**` con su clave (ECDSA P-256, SHA-256) y manda una sola cabecera, `X-Device-Signature`, con cinco datos: versión, huella de la clave (`k`), hora (`t`), número de un solo uso (`n`) y firma (`s`). El texto firmado incluye método, dirección con sus parámetros, hora, número, resumen del cuerpo, resumen del token de la persona, `Idempotency-Key` e `If-Match`. Formato exacto en [contracts/device-signature.md](contracts/device-signature.md).
+- **Decisión:** el equipo firma cada solicitud a `/mobile/**` con su clave (ECDSA P-256, SHA-256) y manda una sola cabecera, `X-Device-Signature`, con cinco datos: versión, huella de la clave (`k`), hora (`t`), número de un solo uso (`n`) y firma (`s`). El texto firmado incluye la huella, método, dirección con sus parámetros, hora, número, resumen del cuerpo, resumen del token de la persona, `Idempotency-Key` e `If-Match`. Formato exacto en [contracts/device-signature.md](contracts/device-signature.md).
 - **Por qué:** cierra lo que ADR-004 dejó abierto. Cambiar cualquier dato rompe la firma (E14) y un token copiado a un equipo sin aprobar no sirve sin la clave; copiado a otro aprobado, lo impide R16 (E13). No hay que emitir ni renovar otro token, y `/sync/**` usará lo mismo en el Sprint 12.
-- **Comprobado:** con el JDK 25 y una clave de prueba, revisar una firma tarda 0,6 ms (p95) en el equipo de desarrollo, y un texto alterado se rechaza.
+- **Comprobado:** con el JDK 25 y una clave de prueba, revisar una firma tarda 0,6 ms (p95) en el equipo de desarrollo, y un texto alterado se rechaza. La huella va en el texto desde la revisión de seguridad de la base (2026-12-29): sin ella, de una firma se calculó otra clave con la que también valía.
 - **Alternativas:**
   - *Token corto del equipo a cambio de un desafío firmado:* menos firmas, pero dentro de su vigencia una solicitud capturada se puede repetir o alterar.
   - *DPoP (RFC 9449):* [Keycloak lo soporta desde la 26.4](https://www.keycloak.org/2025/10/dpop-support-26-4) y [Spring Security también](https://docs.spring.io/spring-security/reference/servlet/oauth2/resource-server/dpop-tokens.html). Protege el token, pero sus datos no incluyen el cuerpo, así que no detecta una solicitud alterada, y `/sync/**` no tendrá token de una persona.
@@ -20,7 +20,7 @@ Decisiones técnicas de las historias 1 a 3. La Parte B (Mi cuenta y correo) no 
 
 ## R3. Solicitudes repetidas, reintentos y hora equivocada
 - **Decisión:**
-  - El servidor acepta 5 minutos de diferencia con su hora y guarda cada número de un solo uso durante 11 minutos en PostgreSQL (`identity.device_request`). Un número ya visto se rechaza.
+  - El servidor acepta 5 minutos de diferencia con su hora y guarda cada número de un solo uso durante 11 minutos en PostgreSQL (`identity.device_request`). Un número ya visto se rechaza, también al usar un código: por eso se guarda por huella y no por equipo, que en ese momento todavía no existe.
   - La app firma en un *network interceptor* de OkHttp: cada envío real lleva hora y número nuevos, también los que OkHttp repite solo.
   - Que un reintento no se aplique dos veces lo resuelve `Idempotency-Key`, que ya es obligatoria en las escrituras reintentables.
   - Si la hora está mal, el servidor responde `401 DEVICE_CLOCK` y la app dice «Corrige la fecha y la hora de este equipo».
