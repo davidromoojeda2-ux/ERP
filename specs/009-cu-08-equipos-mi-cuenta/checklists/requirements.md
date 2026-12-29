@@ -31,7 +31,7 @@
 
 ## Notes
 
-- Falta la aprobación de una persona. De las diez decisiones de Assumptions, siete están tomadas (3, 4, 6, 7, 8, 9 y 10) y tres abiertas (1, 2 y 5), al 2026-12-29. No llevan [NEEDS CLARIFICATION] porque cada una ya trae una propuesta.
+- La Parte A está aprobada desde el 2026-12-29. La Parte B falta aprobar, y de las diez decisiones de Assumptions solo queda abierta la 5. No lleva [NEEDS CLARIFICATION] porque no cambia lo que hace el sistema, solo con qué servicio envía los correos.
 - La decisión 5 (servicio de correo) no se resuelve con aprobar: alguien debe elegir el proveedor y la dirección de envío. Detiene la historia 4 y los avisos de la 7, no la Parte A.
 - Con la decisión 7 se retiró la historia 6 (CU-08-E44 a E49 y FR-026 a FR-028) y se agregaron CU-08-E56 y FR-034. Se repasó esta lista después del cambio.
 - Las pantallas que faltan están en la tabla «Pantallas» de Assumptions, cada una con la historia que la necesita.

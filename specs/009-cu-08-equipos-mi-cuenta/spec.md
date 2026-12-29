@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-29
 
-**Status**: Borrador, por aprobar. De las diez decisiones de Assumptions, el 2026-12-29 se tomaron siete (3, 4, 6, 7, 8, 9 y 10) y siguen abiertas tres (1, 2 y 5). La Parte A se puede aprobar antes que la Parte B.
+**Status**: Parte A aprobada por la persona responsable del proyecto el 2026-12-29: historias 1 a 3, CU-08-E1 a E24, FR-001 a FR-014 y lo que FR-031 a FR-033 dicen de los equipos. **Parte B por aprobar.** De las diez decisiones de Assumptions solo falta la 5, el servicio de correo.
 
 **Input**: User description: "Segunda parte de la seguridad del Sprint 3: registrar, aprobar y revocar equipos POS (RF-SEC-07), Mi cuenta en la web y en la app (RF-SEC-21, sin PIN ni huella), recuperar la contraseña por correo y recordar el equipo 7 días (RF-SEC-02)."
 
@@ -291,12 +291,12 @@ Cada persona ve dónde tiene su cuenta abierta, cierra lo que no reconoce y reci
 
 ### Decisiones
 
-Cada una dice lo que propone esta especificación. Estado al 2026-12-29, según lo que respondió la persona responsable del proyecto. Confirmar una decisión no aprueba la especificación.
+Cada una dice lo que propone esta especificación. Estado al 2026-12-29, según lo que respondió la persona responsable del proyecto. Confirmar una decisión no aprueba la Parte B.
 
 | Decisión | Estado | Qué falta |
 |---|---|---|
-| 1. Una especificación en dos partes | Abierta | Su respuesta |
-| 2. Quién entra en cada equipo | Abierta | Su respuesta, y saber cómo se cobra hoy en la tienda |
+| 1. Una especificación en dos partes | Confirmada con la Parte A | |
+| 2. Quién entra en cada equipo | Confirmada con la Parte A | |
 | 3. Dónde se escribe la contraseña | Confirmada | |
 | 4. Sin enlace para quien no conectó su celular | Confirmada | |
 | 5. Servicio de correo | Abierta | Confirmar el proveedor, el dominio de la empresa y quién administra su configuración |
@@ -307,7 +307,7 @@ Cada una dice lo que propone esta especificación. Estado al 2026-12-29, según 
 | 10. Aviso de equipo nuevo encendido | Confirmada | |
 
 1. **Una sola especificación, en dos partes.** Las cuatro piezas cambian el mismo módulo, el mismo contrato y el mismo servicio de ingreso, que en este proyecto se tocan en una sola rama a la vez: dos especificaciones no permitirían avanzar en paralelo. La Parte A no depende de la B, va primero y basta para CU-17. Si el correo se atrasa, la Parte A se aprueba y se construye sola.
-2. **Quién entra en cada equipo** (FR-010): en una caja o depósito, solo quien trabaja en esa sucursal; en el celular de una persona, solo ella, con todas sus sucursales. No estaba escrito en ningún documento. Falta saber si el vendedor lleva la venta a una caja central o cobra él mismo; ninguna de esas formas cambia esta regla. Que el vendedor prepare la venta en su equipo y la envíe a la caja no está en los documentos: si se quiere, necesita su propia especificación.
+2. **Quién entra en cada equipo** (FR-010): en una caja o depósito, solo quien trabaja en esa sucursal; en el celular de una persona, solo ella, con todas sus sucursales. No estaba escrito en ningún documento. Vale igual si el vendedor lleva la venta a una caja central o si cobra él mismo; cuál se usa hoy en la tienda se confirma para las ventas (CU-01). Que el vendedor prepare la venta en su equipo y la envíe a la caja no está en los documentos: si se quiere, necesita su propia especificación.
 3. **Dónde se escribe la contraseña** (FR-020): solo en la página de ingreso. El prototipo de Mi cuenta la pide en una ventana del ERP; se propone que «Cambiar» lleve a la página de ingreso y vuelva. Así el ERP nunca ve una contraseña, y la web y la app hacen lo mismo. Cambia un prototipo aprobado.
 4. **Sin enlace para quien tiene accesos delicados y no conectó su celular** (FR-018). Afecta solo a cuentas nuevas o a las que les quitaron el celular.
 5. **Servicio de correo.** El sistema todavía no envía ninguno y no hay proveedor elegido. Una persona debe decidir cuál se contrata y desde qué dirección se envía. Hace falta para la historia 4 y para los avisos de la 7; lo demás no lo espera. El resumen diario de stock (especificación 003) usará el mismo. En conversación está Resend, enviando desde el dominio de la empresa y sin servidor propio; no está confirmado. Antes de contratarlo hay que revisar la Ley 29733, porque recibiría nombres y correos del personal.
@@ -343,7 +343,7 @@ Partes dibujadas que esperan a su sprint y no se muestran todavía: el PIN y la 
 
 ### Dependencias
 
-- El ingreso, las sesiones y la app existen desde H1. El código del celular, la contraseña temporal, el bloqueo, el cierre de sesiones y el historial vienen de la especificación 007, cuya historia 6 termina ahora en la web: esta parte empieza después de integrarla.
+- El ingreso, las sesiones y la app existen desde H1. El código del celular, la contraseña temporal, el bloqueo, el cierre de sesiones y el historial vienen de la especificación 007, cuya historia 6 ya está en `develop` en el servidor y en la web (2026-12-29).
 - CU-17 (especificación 001) usa de aquí el equipo activo, su sucursal, su persona dueña y su identidad para firmar.
 - Dispositivos es parte de Administración y no se vende aparte (especificación 008).
 - El plan divide el trabajo en un PR por historia, en el orden 1, 2, 3 y después 4, 5 y 7. Las historias 1 y 2 se publican juntas en staging.
@@ -355,7 +355,7 @@ Por comprobar en el plan, porque puede cambiar lo que ve la persona:
 
 ### Cambios propuestos a los documentos
 
-No se aplicaron; esperan la aprobación.
+No se aplicaron todavía. Con la Parte A aprobada ya se pueden aplicar los de RF-SEC-07, `docs/02` §2.4 y `device:*` en §3.2; lo de ADR-004 y la especificación 005, al terminar la excepción de H1. Los demás esperan la Parte B.
 
 - **`docs/01`**: agregar RF-SEC-22, «Recuperar la contraseña con un enlace de un solo uso enviado al correo registrado», prioridad M, Sprint 3. Hoy ningún requisito lo pide y solo aparece en el prototipo y en la especificación 007.
 - **`docs/01`, RF-SEC-07**: precisar que un equipo es de una sucursal o de una persona, y quién puede entrar en él (decisión 2).
