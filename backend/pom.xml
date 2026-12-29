@@ -243,7 +243,7 @@
                             <apiPackage>contract.admin.api</apiPackage>
                             <modelPackage>contract.admin.model</modelPackage>
                             <globalProperties>
-                                <apis>Me,Authorization,Profiles,Users,Delegations,History</apis>
+                                <apis>Me,Authorization,Profiles,Users,Delegations,History,Devices</apis>
                                 <models/>
                                 <supportingFiles>false</supportingFiles>
                             </globalProperties>
@@ -273,7 +273,7 @@
                             <apiPackage>contract.mobile.api</apiPackage>
                             <modelPackage>contract.mobile.model</modelPackage>
                             <globalProperties>
-                                <apis>Me</apis>
+                                <apis>Me,Devices</apis>
                                 <models/>
                                 <supportingFiles>false</supportingFiles>
                             </globalProperties>
