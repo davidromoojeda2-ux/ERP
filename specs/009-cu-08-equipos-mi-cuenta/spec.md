@@ -22,6 +22,8 @@ Prototipos aprobados el 2026-12-15:
 - `prototipos-v2/web/web-acceso.html`: `recuperar`, `recuperar-enviado`, `contrasena-nueva` y `mfa-codigo`.
 - `prototipos-v2/web/web-mi-cuenta.html`: `cuenta`, `contrasena` y `celular`.
 
+Prototipos de la historia 1 aprobados el 2026-12-29 (T001 a T003): ver «Pantallas».
+
 **Por qué**: hoy cualquier teléfono con la app sirve para entrar si alguien conoce una contraseña, y un equipo robado no se puede apagar desde lejos. Por eso la app no puede salir a producción, y la venta con PIN (CU-17) necesita saber desde qué caja se vende. Además, quien olvida su contraseña o cambia de celular depende siempre del Administrador.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -319,16 +321,17 @@ Cada una dice lo que propone esta especificación. Estado al 2026-12-29, según 
 
 ### Pantallas
 
-Aprobar, rechazar y quitar equipos sí está dibujado: `web-usuarios.html`, vistas `dispositivos`, `dispositivo-nuevo`, `dispositivo-codigo` y `dispositivo-quitar`. Falta dibujar o ajustar, antes de construir cada historia:
+Aprobar, rechazar y quitar equipos sí está dibujado: `web-usuarios.html`, vistas `dispositivos`, `dispositivo-nuevo`, `dispositivo-codigo` y `dispositivo-quitar`.
+
+La persona responsable del proyecto aprobó el 2026-12-29 lo que faltaba de la historia 1:
+
+- `web-usuarios.html`: `dispositivos-vacio`, `dispositivo-persona`, `dispositivo-codigo` con el cuadro QR, `dispositivo-registrado` (la ventana del código pasa sola a las tres palabras, research R14) y `dispositivo-rechazado`. La ficha de un equipo quitado muestra el motivo, y Caja 3 la registró Elena.
+- `app-acceso.html`: `espera`, `sin-conexion` y `leer-qr`. Esta última es una referencia: la pantalla real es la del lector de Google (research R13).
+
+Falta dibujar o ajustar, antes de construir cada historia:
 
 | Dónde | Qué falta | Historia |
 |---|---|---|
-| Web, Dispositivos | El cuadro QR junto al código: la app ofrece «Escanear código QR» y la web no lo muestra | 1 |
-| Web, Dispositivos | Elegir a la persona al registrar «Celular de una persona» | 1 |
-| Web, Dispositivos | La lista vacía, que es lo primero que verá Elena | 1 |
-| Web, Dispositivos | «Lo rechazó» y el motivo en la ficha de un equipo sin acceso | 1 y 3 |
-| Web, Dispositivos | Un ejemplo que las reglas no permiten: Patricia León figura como quien registró Caja 3 y su perfil no tiene Dispositivos | 1 |
-| App, registro | Espera de 15 minutos, sin conexión y cámara para el QR | 1 |
 | App, ingreso | «No trabajas en esta sucursal» y «Este teléfono es de otra persona» | 2 |
 | Página de ingreso | Enlace que ya no sirve, y las vistas de recuperar en el ancho de un teléfono | 4 |
 | Correos | Los dos textos: recuperar la contraseña e ingreso desde un equipo nuevo | 4 y 7 |
