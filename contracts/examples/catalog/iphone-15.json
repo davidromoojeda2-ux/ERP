@@ -1,0 +1,115 @@
+{
+  "id": "01940000-0000-7000-8000-000000003001",
+  "name": "iPhone 15",
+  "brand": {
+    "id": "01940000-0000-7000-8000-000000002202",
+    "name": "Apple"
+  },
+  "category": {
+    "id": "01940000-0000-7000-8000-000000002001",
+    "name": "Celulares"
+  },
+  "trackingMode": "DUAL_IMEI",
+  "trackingLocked": false,
+  "taxAffectation": "GRAVADO",
+  "active": true,
+  "deleted": false,
+  "variants": [
+    {
+      "id": "01940000-0000-7000-8000-000000003101",
+      "label": "128 GB negro",
+      "valueIds": [
+        "01940000-0000-7000-8000-000000002111",
+        "01940000-0000-7000-8000-000000002121"
+      ],
+      "sku": "IP15-128-NG",
+      "barcode": "0195949036057",
+      "active": true
+    },
+    {
+      "id": "01940000-0000-7000-8000-000000003102",
+      "label": "128 GB azul",
+      "valueIds": [
+        "01940000-0000-7000-8000-000000002111",
+        "01940000-0000-7000-8000-000000002122"
+      ],
+      "sku": "IP15-128-AZ",
+      "barcode": null,
+      "active": true
+    }
+  ],
+  "prices": [
+    {
+      "variantId": "01940000-0000-7000-8000-000000003101",
+      "cells": [
+        {
+          "listCode": "PUBLICO",
+          "amount": "3599.00",
+          "revision": 4
+        },
+        {
+          "listCode": "MAYORISTA",
+          "amount": "760.00",
+          "revision": 2
+        },
+        {
+          "listCode": "WEB",
+          "amount": "3599.00",
+          "revision": 4
+        }
+      ]
+    },
+    {
+      "variantId": "01940000-0000-7000-8000-000000003102",
+      "cells": [
+        {
+          "listCode": "PUBLICO",
+          "amount": "3599.00",
+          "revision": 4
+        },
+        {
+          "listCode": "MAYORISTA",
+          "amount": null,
+          "revision": 0
+        },
+        {
+          "listCode": "WEB",
+          "amount": "3599.00",
+          "revision": 4
+        }
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "id": "01940000-0000-7000-8000-000000003901",
+      "contentType": "image/webp"
+    }
+  ],
+  "warranty": {
+    "storeMonths": 12,
+    "manufacturerMonths": 12,
+    "extendOnRepair": true,
+    "expiringThresholdDays": 30,
+    "source": "BRAND",
+    "sourceName": "Apple"
+  },
+  "inheritedWarranty": {
+    "storeMonths": 12,
+    "manufacturerMonths": 12,
+    "extendOnRepair": true,
+    "expiringThresholdDays": 30,
+    "source": "BRAND",
+    "sourceName": "Apple"
+  },
+  "lastChange": {
+    "byName": "Elena Paredes",
+    "at": "2027-02-22T15:20:00Z"
+  },
+  "allowedActions": [
+    "EDIT",
+    "EDIT_PRICES",
+    "EDIT_WARRANTY",
+    "DEACTIVATE"
+  ]
+}

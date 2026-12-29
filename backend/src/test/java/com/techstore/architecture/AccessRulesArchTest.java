@@ -2,6 +2,7 @@ package com.techstore.architecture;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.techstore.identity.api.AppModuleDefinition;
 import com.techstore.identity.api.InitialProfile;
 import com.tngtech.archunit.core.domain.Dependency;
 import com.tngtech.archunit.core.domain.JavaClass;
@@ -65,7 +66,7 @@ class AccessRulesArchTest {
         JavaClasses samples = ArchitectureClasses.fixture("access");
         String root = ArchitectureClasses.fixtureRoot("access");
 
-        assertThat(profileUses(samples, root)).containsExactly("RuleByProfile");
+        assertThat(profileUses(samples, root)).containsExactly("RuleByProfile", "RuleInConfig");
         assertThat(systemPortUses(samples, root)).containsExactly("ControllerUsesSystemPort", "UseCaseCallsSystemPort");
         assertThat(PROFILE_CODE.matcher("if (code.equals(\"ADMIN\"))").find()).isTrue();
         assertThat(PROFILE_CODE.matcher("where code = 'GERENTE'").find()).isTrue();
@@ -78,14 +79,24 @@ class AccessRulesArchTest {
             boolean uses = type.getDirectDependenciesFromSelf().stream()
                     .map(Dependency::getTargetClass)
                     .anyMatch(target -> target.isEquivalentTo(InitialProfile.class));
-            boolean declares = CodeLocation.of(type, root)
-                    .filter(location -> location.in("api"))
-                    .isPresent();
-            if (uses && !declares && !CATALOG_SYNC.contains(type.getSimpleName())) {
+            if (uses && !declaresPermissions(type, root) && !CATALOG_SYNC.contains(type.getSimpleName())) {
                 found.add(type.getSimpleName());
             }
         }
         return found;
+    }
+
+    /** En {@code api}, o en {@code infrastructure/config} si la clase declara un módulo (docs/02 §2.2). */
+    private static boolean declaresPermissions(JavaClass type, String root) {
+        return CodeLocation.of(type, root)
+                .filter(location -> location.in("api")
+                        || (location.in("infrastructure") && location.restIn("config") && declaresAModule(type)))
+                .isPresent();
+    }
+
+    private static boolean declaresAModule(JavaClass type) {
+        return type.getMethods().stream()
+                .anyMatch(method -> method.getRawReturnType().isEquivalentTo(AppModuleDefinition.class));
     }
 
     /** Los llaman listeners, trabajos y el arranque. En la aplicación solo los nombra quien los cumple. */

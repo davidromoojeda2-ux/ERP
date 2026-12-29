@@ -4,7 +4,7 @@ Guía para comprobar que la historia funciona. Los contratos están en [contract
 
 ## Requisitos previos
 - Sprint 3: Keycloak, BFF, AppAuth, registro de dispositivos, catálogo de permisos con los `stock_minimum:*` y `stock_alert:*` de `inventory`, `push_token:register` de `notifications` y las plantillas de perfil de `docs/02` §3.2.
-- Sprint 4: productos con estado y la vista `catalog.v_variant_ref` (o la agrega esta historia, R6).
+- Sprint 4: productos con estado y la vista `catalog.pub_variant_ref` (o la agrega esta historia, R6).
 - Sprint 5: almacenes con `kind`, stock, movimientos y kárdex.
 - Proyecto de FCM de prueba y servidor SMTP de prueba (Mailpit en `docker-compose`); credenciales en variables de entorno, nunca en el repo (`TECHSTORE_FCM_CREDENTIALS_FILE`, `SPRING_MAIL_*`).
 - Datos semilla de prueba (`backend/src/test/resources/seed/cu-25.sql` o equivalente): sucursales Miraflores (almacenes "Tienda Miraflores", "Depósito Miraflores", "Servicio técnico Miraflores") y San Isidro; productos "Samsung Galaxy A55 5G 256 GB" (dos IMEI), "Cargador Samsung 25 W USB-C" (sin serie) y "Funda Galaxy S21"; usuarios Jorge Ramos (comprador, Miraflores y San Isidro), Rosa Díaz (compradora, Miraflores), Lucía Torres (supervisora, Miraflores), Pedro Huamán (copia del perfil ALMACENERO sin `stock_alert:receive`, Miraflores), un usuario con `stock_alert:receive` solo en San Isidro, un usuario sin permisos de Inventario y un usuario sin correo; reloj de prueba fijo (`Clock`) en America/Lima.

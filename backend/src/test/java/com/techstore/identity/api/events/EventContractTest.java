@@ -2,6 +2,8 @@ package com.techstore.identity.api.events;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.techstore.shared.event.Actor;
+import com.techstore.shared.event.FieldChange;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;

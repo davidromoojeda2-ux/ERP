@@ -1,4 +1,4 @@
-package com.techstore.identity.api.events;
+package com.techstore.shared.event;
 
 import java.util.UUID;
 
