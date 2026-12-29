@@ -57,3 +57,5 @@ Todo cliente nuevo declara `optionalClientScopes: []`: si no, Keycloak le permit
 ## Código del celular y bloqueo
 
 El flujo `techstore-ingreso` pide contraseña y, si la cuenta pertenece al grupo `codigo-celular` (accesos delicados, FR-024) o ya tiene un celular conectado, exige un código TOTP de 6 dígitos que cambia cada 30 segundos y sirve una sola vez; el token informa el método en `amr`. Cinco intentos fallidos seguidos, de contraseña o código, bloquean la cuenta 15 minutos y registran `USER_DISABLED_BY_TEMPORARY_LOCKOUT` durante un día.
+
+«Crea tu contraseña» y «Conecta tu celular» vencen a los 5 minutos sin recargarlas (`accessCodeLifespanUserAction`). Recargarlas vuelve a empezar la cuenta: el riesgo que queda está en `specs/007-cu-19-usuarios-perfiles/research.md`, R13.
