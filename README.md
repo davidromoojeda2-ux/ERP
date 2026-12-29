@@ -17,7 +17,7 @@ Las reglas de trabajo están en [CLAUDE.md](CLAUDE.md) y los comandos del día a
 | [`prototipos-v2/`](prototipos-v2/) | Prototipos de pantallas en HTML: `web/`, `app/` y `compartido/`. El logo y sus variantes, en `compartido/marca/` | Diseño, web y app |
 | [`infra/`](infra/) | Entorno y despliegue: Docker en esta PC (`docker-wsl/`), entorno local (`compose/`), ingreso (`keycloak/`) y respaldos (`backup/`) | Los tres |
 | [`tests/`](tests/) | Pruebas del sistema completo (`e2e/`), del entorno y la imagen (`infra/`) y de los prototipos (`prototipos/`). Las demás pruebas viven junto a su código | Los tres |
-| [`tools/`](tools/) | Herramientas del equipo: índice de documentos (`docs/`), ramas en paralelo (`git/`), avisos de Slack (`notify/`), piezas del logo (`marca/`), diagramas (`plantuml/`, el `.jar` se descarga aparte) y la baja temporal de cuentas (`usuarios/`, se quita en CU-19 US6) | Equipo |
+| [`tools/`](tools/) | Herramientas del equipo: índice de documentos (`docs/`), ramas en paralelo (`git/`), avisos de Slack (`notify/`), piezas del logo (`marca/`) y diagramas (`plantuml/`, el `.jar` se descarga aparte) | Equipo |
 
 ## Lo que se queda en la raíz por convención
 

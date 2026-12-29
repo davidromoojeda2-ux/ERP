@@ -145,7 +145,7 @@ Reglas de dominio puras, sin Spring, en `identity/domain/policy`; las usan los c
 - `user_branch` desaparece: las sucursales salen de los perfiles (FR-005). Las personas ficticias de H1 reciben un perfil en sus sucursales y las pruebas de H1 se ajustan como anota la spec 005.
 - La migración pone a las filas de H1 un usuario y el perfil Vendedor provisionales; la semilla los cambia por los mismos de una base nueva y, si alguna queda, se corrige sola en su siguiente ingreso con el usuario del token.
 - Quitar `user_branch` deja sin servicio a la versión anterior mientras se publica. Todavía no hay producción: en staging se publica con una parada corta.
-- `tools/usuarios/desactivar-usuario.ps1` se borra cuando la pantalla permita dar de baja (US6): ya lo anuncia su cabecera.
+- `tools/usuarios/desactivar-usuario.ps1` se borró al llegar la pantalla que da de baja (US6, T078).
 
 ## R20. Errores por campo
 - **Decisión:** primer uso de `ValidationProblem` (RNF-29). El manejador común traduce los errores de Bean Validation, y `BusinessException` acepta errores por campo para las reglas que necesitan la base.

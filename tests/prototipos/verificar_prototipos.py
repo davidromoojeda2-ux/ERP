@@ -4149,6 +4149,7 @@ SE_ENCIENDE = {
     ("pos-cobro-separacion.html", "agregar"): [quita('[data-mas="magsafe"]'), toca('[data-mas="mica"]')],
     ("pos-cobro-reparacion.html", "factura-nueva"): [pon("[data-campo=n]", "Clínica Vida SAC"), pon("[data-campo=dir]", "Av. Brasil 1200")],
     ("pos-por-revisar.html", "contar"): [quita('[data-tecla="b"]'), toca('[data-tecla="4"]')],
+    ("web-usuarios.html", "usuario-celular"): [("marca", "#ce-visto", ""), pon("[data-motivo]", "Perdió su celular")],
 }
 
 
