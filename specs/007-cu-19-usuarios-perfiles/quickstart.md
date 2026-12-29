@@ -21,7 +21,7 @@ cd web; pnpm lint; pnpm test
 ```powershell
 python -m pytest tests/e2e -k cu19
 ```
-Resultado esperado: cada escenario `CU-19-E1` a `CU-19-E56` tiene al menos una prueba con su ID y todas pasan. También quedan en verde la verificación de módulos, la de permisos declarados y las pruebas de H1.
+Resultado esperado: cada escenario `CU-19-E1` a `CU-19-E57` tiene al menos una prueba con su ID y todas pasan. También quedan en verde la verificación de módulos, la de permisos declarados y las pruebas de H1.
 
 ## Primera Administradora
 ```powershell
