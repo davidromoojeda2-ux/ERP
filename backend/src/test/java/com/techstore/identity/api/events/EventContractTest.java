@@ -73,7 +73,7 @@ class EventContractTest {
     /** Cada paso dice qué equipo y dónde, y nada con lo que alguien pueda registrarse o hacerse pasar por él. */
     @ParameterizedTest
     @EnumSource(DeviceChanged.Kind.class)
-    void CU08_FR_032_noStepOfADeviceCarriesItsCodeItsKeyOrItsWords(DeviceChanged.Kind kind) {
+    void CU08_FR_032_noStepOfADeviceHasAFieldForItsCodeItsKeyOrItsWords(DeviceChanged.Kind kind) {
         UUID device = UUID.randomUUID();
         UUID branch = UUID.randomUUID();
         JsonNode sent = JSON.valueToTree(new DeviceChanged(
