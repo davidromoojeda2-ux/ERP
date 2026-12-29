@@ -360,10 +360,11 @@ VISTAS_ACCESO = {
     "web-usuarios.html": ((1440, 900), (
         "usuarios", "usuario-bloqueado", "usuario-nuevo", "usuario-creado", "usuario-asignar", "usuario-celular",
         "usuario-historial", "usuario-baja", "usuario-datos", "usuario-reactivado", "usuarios-designada", "asignar-designada",
-        "dispositivos", "dispositivo-nuevo", "dispositivo-codigo", "dispositivo-quitar")),
+        "dispositivos", "dispositivos-vacio", "dispositivo-nuevo", "dispositivo-persona", "dispositivo-codigo", "dispositivo-registrado",
+        "dispositivo-rechazado", "dispositivo-quitar")),
     "web-mi-cuenta.html": ((1440, 900), ("cuenta", "contrasena", "pin", "celular")),
     "app-acceso.html": ((412, 915), (
-        "registrar", "registrar-error", "por-aprobar", "inicio", "login", "crear-pin", "crear-pin-error",
+        "registrar", "registrar-error", "espera", "sin-conexion", "leer-qr", "por-aprobar", "inicio", "login", "crear-pin", "crear-pin-error",
         "pin-listo", "pin-bloqueado", "mi-cuenta", "sin-acceso")),
 }
 PANTALLAS.update({f"{a}?vista={v}": tam for a, (tam, vistas) in VISTAS_ACCESO.items() for v in vistas})
@@ -3947,7 +3948,7 @@ def verificar_campos_en_rojo(page, fallas):
         page.wait_for_load_state("networkidle")
         return
     caja.evaluate("""(d) => d.querySelectorAll('[data-pide]').forEach((c) => {
-        const xs = c.matches('input, textarea') ? [c] : [...c.querySelectorAll('input')];
+        const xs = c.matches('input, textarea, select') ? [c] : [...c.querySelectorAll('input')];
         xs.forEach((x) => { if (/radio|checkbox/.test(x.type)) x.checked = false; else x.value = ''; });
         c.dispatchEvent(new Event('input', { bubbles: true }));
     })""")
@@ -4154,7 +4155,7 @@ SE_ENCIENDE = {
     ("pos-cobro-reparacion.html", "factura-nueva"): [pon("[data-campo=n]", "Clínica Vida SAC"), pon("[data-campo=dir]", "Av. Brasil 1200")],
     ("pos-por-revisar.html", "contar"): [quita('[data-tecla="b"]'), toca('[data-tecla="4"]')],
     ("web-usuarios.html", "usuario-nuevo"): [pon("#nu-nombre", "Rocío Salinas"), pon("#nu-usuario", "rsalinas"), ("elige", "#nu-perfil", ""), ("marca", "[data-suc=CEN]", "")],
-    ("app-acceso.html", "registrar"): [pon(f".cod input:nth-child({n})", c) for n, c in enumerate("K7M492QX", 1)],
+    ("app-acceso.html", "registrar"): [pon(f"[data-v=registrar] .cod input:nth-child({n})", c) for n, c in enumerate("K7M492QX", 1)],
     ("web-usuarios.html", "usuario-celular"): [("marca", "#ce-visto", ""), pon("[data-motivo]", "Perdió su celular")],
 }
 
@@ -4175,10 +4176,36 @@ def recorrido_ingreso(page, espera):
 
 def recorrido_equipo(page, espera):
     """P-02: el código del equipo se escribe, y solo completo deja seguir."""
-    page.locator(".cod input").first.focus()
+    page.locator("[data-v=registrar] .cod input").first.focus()
     page.keyboard.type("k7m4-92qx")
-    espera(page.evaluate("[...document.querySelectorAll('.cod input')].map((x) => x.value).join('')") == "K7M492QX", "P-02: las casillas del código no se llenan")
+    espera(page.evaluate("[...document.querySelectorAll('[data-v=registrar] .cod input')].map((x) => x.value).join('')") == "K7M492QX", "P-02: las casillas del código no se llenan")
     page.click("[data-v=registrar] [data-revisa]")
+    page.wait_for_selector("[data-v=por-aprobar]:visible")
+
+
+def recorrido_celular(page, espera):
+    """CU-08-E9: el celular se registra a nombre de alguien que trabaja en la sucursal elegida."""
+    nombres = lambda: page.locator("#eq-persona option").all_inner_texts()
+    espera("Diego Ramos" in nombres() and "Jorge Ramos" not in nombres(), "CU-08-E9: ofrece a personas de otra sucursal")
+    page.select_option("#eq-persona", "dramos")
+    espera(page.input_value("#eq-nombre") == "Celular de Diego Ramos", "CU-08-E9: no propone el nombre del celular")
+    page.select_option("#eq-tienda", "MIR")
+    espera("Jorge Ramos" in nombres() and "Diego Ramos" not in nombres(), "CU-08-E9: al cambiar de sucursal no cambian las personas")
+    espera(page.input_value("#eq-persona") == "" and page.locator("#dlg [data-ok]").get_attribute("aria-disabled") == "true", "CU-08-E9: deja seguir sin elegir a la persona")
+
+
+def recorrido_rechazar(page, espera):
+    """CU-08-E5: rechazar desde la ventana de las palabras deja el equipo sin acceso y dice quién lo hizo."""
+    espera(_texto(page, "#dlg .secreto") == _texto(page, "#d-ficha .secreto"), "CU-08-E3: la ventana y la ficha muestran palabras distintas")
+    page.click("#dlg [data-decidir=sin]")
+    ficha = _texto(page, "#d-ficha")
+    espera("Sin acceso" in ficha and "Lo rechazó" in ficha and "Elena Paredes" in ficha, "CU-08-E5: la ficha no dice quién lo rechazó")
+
+
+def recorrido_sin_conexion(page, espera):
+    """El código escrito no se pierde sin internet y se puede enviar otra vez (CU-08-E8)."""
+    espera(page.evaluate("[...document.querySelectorAll('[data-v=sin-conexion] .cod input')].map((x) => x.value).join('')") == "K7M492QX", "sin internet se pierde el código escrito")
+    page.click("[data-v=sin-conexion] [data-revisa]")
     page.wait_for_selector("[data-v=por-aprobar]:visible")
 
 
@@ -4392,7 +4419,10 @@ def recorrido_mi_cuenta(page, espera):
 RECORRIDOS = {
     ("web-acceso.html", "login"): recorrido_ingreso,
     ("app-acceso.html", "registrar"): recorrido_equipo,
+    ("app-acceso.html", "sin-conexion"): recorrido_sin_conexion,
     ("app-acceso.html", "crear-pin"): recorrido_crear_pin,
+    ("web-usuarios.html", "dispositivo-persona"): recorrido_celular,
+    ("web-usuarios.html", "dispositivo-registrado"): recorrido_rechazar,
     ("app-pin.html", ""): recorrido_pin_turno,
     ("web-usuarios.html", "usuario-nuevo"): recorrido_usuario_nuevo,
     ("web-usuarios.html", "usuarios"): recorrido_asignar,

@@ -41,6 +41,13 @@
   .da .perm:has(:disabled) { cursor: default; }
   .secreto--codigo b { font-size: 52px; }
   .side .secreto { justify-content: center; }
+  .codigo { display: flex; align-items: center; gap: 24px; }
+  .codigo > div:last-child { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+  .codigo b { font-size: 46px; font-weight: 600; line-height: 1; white-space: nowrap; }
+  .vacio p { text-wrap: balance; }
+  .qr { flex: none; padding: 16px; border-radius: 22px; background: var(--papel); box-shadow: inset 0 0 0 1.5px var(--borde); }
+  .qr svg { display: block; width: 176px; height: 176px; }
+  .dialog .palabras { display: flex; justify-content: center; }
 </style>
 <script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
 </head>
@@ -102,6 +109,10 @@ const VISTAS = {
   'dispositivos': { pane: 'dispositivos', sel: 'caja3cen', titulo: 'Dispositivos, uno por aprobar' },
   'dispositivo-nuevo': { pane: 'dispositivos', sel: 'caja3cen', dlg: 'equipo', titulo: 'Registrar equipo' },
   'dispositivo-codigo': { pane: 'dispositivos', sel: 'caja3cen', dlg: 'codigo', titulo: 'Código de registro' },
+  'dispositivos-vacio': { pane: 'dispositivos', sel: '', vacio: true, titulo: 'Todavía sin equipos' },
+  'dispositivo-persona': { pane: 'dispositivos', sel: 'caja3cen', dlg: 'persona', titulo: 'Celular de una persona' },
+  'dispositivo-registrado': { pane: 'dispositivos', sel: 'caja3cen', dlg: 'registrado', titulo: 'El equipo ya usó el código' },
+  'dispositivo-rechazado': { pane: 'dispositivos', sel: 'caja2sis', titulo: 'Equipo rechazado' },
   'dispositivo-quitar': { pane: 'dispositivos', sel: 'caja2mir', dlg: 'quitar', titulo: 'Quitar equipo sin conexión' },
 };
 const cfg = abrirVista(VISTAS, 'usuarios');
@@ -115,7 +126,7 @@ const puedeAsignar = (p) => !ZONA || !superaA(YO, p);
 
 const TAB = 'Samsung Galaxy Tab A9+', LEN = 'Lenovo Tab M11';
 const EQUIPOS = [
-  { id: 'caja3cen', n: TAB, s: 'CEN', uso: 'Caja 3', ult: '22/02 10:16', e: 'nuevo', quien: 'Patricia León, 10:16' },
+  { id: 'caja3cen', n: TAB, s: 'CEN', uso: 'Caja 3', ult: '22/02 10:16', e: 'nuevo', quien: 'Elena Paredes, 10:12' },
   { id: 'caja1cen', n: TAB, s: 'CEN', uso: 'Caja 1', ult: '22/02 10:19', e: 'activo', quien: 'Elena Paredes, 08/02' },
   { id: 'caja2cen', n: TAB, s: 'CEN', uso: 'Caja 2', ult: '22/02 10:18', e: 'activo', quien: 'Elena Paredes, 08/02' },
   { id: 'caja1mir', n: LEN, s: 'MIR', uso: 'Caja 1', ult: '22/02 10:19', e: 'activo', quien: 'Elena Paredes, 09/02' },
@@ -124,7 +135,8 @@ const EQUIPOS = [
   { id: 'caja1sis', n: TAB, s: 'SIS', uso: 'Caja 1', ult: '22/02 10:19', e: 'activo', quien: 'Elena Paredes, 10/02' },
   { id: 'a54', n: 'Samsung Galaxy A54', s: 'MIR', uso: 'Celular de Jorge Ramos', ult: '22/02 09:31', e: 'activo', quien: 'Elena Paredes, 11/02' },
   { id: 'g84', n: 'Motorola Moto G84', s: 'CEN', uso: 'Celular de Diego Ramos', ult: '22/02 09:05', e: 'activo', quien: 'Elena Paredes, 11/02' },
-  { id: 'a15', n: 'Samsung Galaxy A15', s: 'CEN', uso: 'Celular de Andrea Quispe', ult: '18/02 21:14', e: 'sin', quien: 'Elena Paredes, 19/02, por robo' },
+  { id: 'a15', n: 'Samsung Galaxy A15', s: 'CEN', uso: 'Celular de Andrea Quispe', ult: '18/02 21:14', e: 'sin', quien: 'Elena Paredes, 19/02', motivo: 'Se lo robaron' },
+  { id: 'caja2sis', n: LEN, s: 'SIS', uso: 'Caja 2', ult: '21/02 17:35', e: 'sin', rechazado: true, quien: 'Elena Paredes, 21/02 17:40' },
 ];
 const persona = () => USUARIOS.find((y) => y.u === SEL), equipo = () => EQUIPOS.find((y) => y.id === SEL);
 const nombre = () => persona().n.split(' ')[0];
@@ -164,13 +176,18 @@ function pintarUsuarios() {
 // ---------- Dispositivos ----------
 const estadoEquipo = (d) => ({ nuevo: '<span class="estado estado--ate">Por aprobar</span>', sin: '<span class="estado estado--off">Sin acceso</span>', activo: d.lejos ? '<span class="estado estado--falla">Sin conexión</span>' : '<span class="estado estado--activo">Activo</span>' }[d.e]);
 function pintarEquipos() {
+  if (cfg.vacio) {
+    $('.pane--dispositivos .body').innerHTML = `<div class="vacio"><span class="bola bola--suave">${linea(ICONOS.dispositivos)}</span><h2>Todavía no hay equipos</h2><p>Registra las cajas, los lectores y los celulares que usarán la app.</p><button class="btn btn--pri" type="button" data-abrir="equipo">Registrar equipo</button></div>`;
+    $('.pane--dispositivos .head__acts').hidden = true;
+    return;
+  }
   $('#d-filas').innerHTML = EQUIPOS.map((d) => `<div class="table__row fila${d.id === SEL ? ' table__row--sel' : ''}${d.e === 'sin' ? ' fila--off' : ''}" data-d="${d.id}" tabindex="0"><div class="cell-main">${d.uso}</div><div class="cell">${SUCURSALES[d.s]}</div><div class="cell">${d.ult}</div><div>${estadoEquipo(d)}</div></div>`).join('');
   $('#d-pie').textContent = plural(EQUIPOS.length, 'equipo', 'equipos');
   const d = equipo(), nuevo = d.e === 'nuevo';
   $('#d-ficha').innerHTML = `<div class="ficha__t"><h2>${d.uso}</h2>${estadoEquipo(d)}</div><p class="side__sub">${d.n}, ${SUCURSALES[d.s]}</p>
     ${nuevo ? '<p>Llama a la tienda: el equipo debe mostrar estas palabras.</p><div class="secreto"><b>nube papel tren</b></div>' : tog('Puede usarse', d.e === 'activo', `data-equipo${d.e === 'sin' ? ' disabled' : ''}`)}
     ${d.e === 'activo' && d.lejos ? '<div class="banner banner--falla"><p>Puede tener ventas sin enviar.</p></div>' : ''}${d.e === 'sin' ? '<p>Para usarlo otra vez, regístralo de nuevo.</p>' : ''}
-    <dl class="kv"><div><dt>${nuevo ? 'Lo registró' : d.e === 'sin' ? 'Lo quitó' : 'Lo aprobó'}</dt><dd>${d.quien}</dd></div><div><dt>Último uso</dt><dd>${d.ult}</dd></div></dl>
+    <dl class="kv"><div><dt>${nuevo ? 'Lo registró' : d.rechazado ? 'Lo rechazó' : d.e === 'sin' ? 'Lo quitó' : 'Lo aprobó'}</dt><dd>${d.quien}</dd></div>${d.motivo ? `<div><dt>Motivo</dt><dd>${d.motivo}</dd></div>` : ''}<div><dt>${d.rechazado ? 'Se registró' : 'Último uso'}</dt><dd>${d.ult}</dd></div></dl>
     ${nuevo ? '<div class="side__acts"><button class="btn btn--pri" type="button" data-decidir="activo">Aprobar equipo</button><button class="btn btn--sec" type="button" data-decidir="sin">Rechazar</button></div>' : ''}`;
 }
 
@@ -202,9 +219,14 @@ const DLG = {
   historial: () => { const xs = HISTORIAL.filter((h) => h.o === persona().n); return caja(`Historial de ${persona().n}`, `${xs.length ? historial(xs) : '<p>Sus perfiles no han cambiado.</p>'}<div class="dialog__acts"><button class="btn btn--sec" type="button" data-cerrar>Cerrar</button></div>`); },
   baja: () => caja(`Dar de baja a ${persona().n}`, `<p>Ya no podrá entrar ni usar su PIN; su historial se conserva.</p>${motivo('Por ejemplo, dejó la empresa')}${actos('Dar de baja', 'btn--falla')}`),
   equipo: () => caja('Registrar equipo', `<label class="campo"><span class="campo__label">Sucursal</span><span class="sel"><select id="eq-tienda"><option value="CEN">Centro</option><option value="MIR">Miraflores</option><option value="SIS" selected>San Isidro</option></select></span></label>
-    <label class="campo"><span class="campo__label">Para qué se usará</span><span class="sel"><select><option selected>Caja</option><option>Depósito</option><option>Celular de una persona</option></select></span></label>
+    <label class="campo"><span class="campo__label">Para qué se usará</span><span class="sel"><select id="eq-uso"><option value="caja" selected>Caja</option><option value="deposito">Depósito</option><option value="persona">Celular de una persona</option></select></span></label>
     <label class="campo"><span class="campo__label">Nombre</span><input type="text" id="eq-nombre" value="Caja 2" maxlength="60" autocomplete="off" data-pide="Escribe el nombre del equipo." data-formato="titulo"></label>${actos('Generar código')}`),
-  codigo: () => caja('Código para Caja 2 de San Isidro', `<p>Escríbelo en la app del equipo; sirve una sola vez.</p><div class="secreto secreto--codigo"><b>K7M4 92QX</b><button class="btn btn--sec btn--sm" type="button">Copiar</button></div><div>${reglaTiempo(15, 2, 5)}<div class="tiempo__pie"><span>Vence a las 10:33</span><span>15 min</span></div></div><div class="dialog__acts"><button class="btn btn--pri" type="button" data-cerrar>Listo</button><button class="btn btn--sec" type="button" data-cerrar>Anular código</button></div>`),
+  persona: () => caja('Registrar equipo', `<label class="campo"><span class="campo__label">Sucursal</span><span class="sel"><select id="eq-tienda"><option value="CEN" selected>Centro</option><option value="MIR">Miraflores</option><option value="SIS">San Isidro</option></select></span></label>
+    <label class="campo"><span class="campo__label">Para qué se usará</span><span class="sel"><select id="eq-uso"><option value="caja">Caja</option><option value="deposito">Depósito</option><option value="persona" selected>Celular de una persona</option></select></span></label>
+    <label class="campo"><span class="campo__label">De quién es</span><span class="sel"><select id="eq-persona" data-pide="Elige de quién es el celular."></select></span><span class="campo__ayuda">Solo esa persona podrá usarlo.</span></label>
+    <label class="campo"><span class="campo__label">Nombre</span><input type="text" id="eq-nombre" maxlength="60" autocomplete="off" data-pide="Escribe el nombre del equipo." data-formato="titulo"></label>${actos('Generar código')}`),
+  codigo: () => caja('Código para Caja 2 de San Isidro', `<p>Escanéalo o escríbelo en la app del equipo; sirve una sola vez.</p><div class="codigo"><div class="qr" role="img" aria-label="Cuadro QR con el mismo código"><svg viewBox="0 0 25 25" shape-rendering="crispEdges" fill="#1F1F21"><path d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM8 0h1v1h-1zM11 0h1v1h-1zM12 0h1v1h-1zM14 0h1v1h-1zM15 0h1v1h-1zM16 0h1v1h-1zM18 0h1v1h-1zM19 0h1v1h-1zM20 0h1v1h-1zM21 0h1v1h-1zM22 0h1v1h-1zM23 0h1v1h-1zM24 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM10 1h1v1h-1zM13 1h1v1h-1zM15 1h1v1h-1zM18 1h1v1h-1zM24 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM8 2h1v1h-1zM14 2h1v1h-1zM18 2h1v1h-1zM20 2h1v1h-1zM21 2h1v1h-1zM22 2h1v1h-1zM24 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM8 3h1v1h-1zM9 3h1v1h-1zM11 3h1v1h-1zM13 3h1v1h-1zM15 3h1v1h-1zM18 3h1v1h-1zM20 3h1v1h-1zM21 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM13 4h1v1h-1zM14 4h1v1h-1zM15 4h1v1h-1zM16 4h1v1h-1zM18 4h1v1h-1zM20 4h1v1h-1zM21 4h1v1h-1zM22 4h1v1h-1zM24 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM9 5h1v1h-1zM11 5h1v1h-1zM12 5h1v1h-1zM14 5h1v1h-1zM16 5h1v1h-1zM18 5h1v1h-1zM24 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM19 6h1v1h-1zM20 6h1v1h-1zM21 6h1v1h-1zM22 6h1v1h-1zM23 6h1v1h-1zM24 6h1v1h-1zM8 7h1v1h-1zM1 8h1v1h-1zM2 8h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM9 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM21 8h1v1h-1zM22 8h1v1h-1zM23 8h1v1h-1zM24 8h1v1h-1zM3 9h1v1h-1zM9 9h1v1h-1zM12 9h1v1h-1zM13 9h1v1h-1zM15 9h1v1h-1zM16 9h1v1h-1zM17 9h1v1h-1zM18 9h1v1h-1zM21 9h1v1h-1zM22 9h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM10 10h1v1h-1zM12 10h1v1h-1zM14 10h1v1h-1zM18 10h1v1h-1zM19 10h1v1h-1zM20 10h1v1h-1zM21 10h1v1h-1zM23 10h1v1h-1zM24 10h1v1h-1zM0 11h1v1h-1zM2 11h1v1h-1zM4 11h1v1h-1zM7 11h1v1h-1zM8 11h1v1h-1zM11 11h1v1h-1zM12 11h1v1h-1zM13 11h1v1h-1zM14 11h1v1h-1zM16 11h1v1h-1zM17 11h1v1h-1zM18 11h1v1h-1zM23 11h1v1h-1zM0 12h1v1h-1zM1 12h1v1h-1zM2 12h1v1h-1zM6 12h1v1h-1zM8 12h1v1h-1zM9 12h1v1h-1zM14 12h1v1h-1zM15 12h1v1h-1zM16 12h1v1h-1zM18 12h1v1h-1zM19 12h1v1h-1zM20 12h1v1h-1zM22 12h1v1h-1zM23 12h1v1h-1zM24 12h1v1h-1zM1 13h1v1h-1zM3 13h1v1h-1zM5 13h1v1h-1zM7 13h1v1h-1zM8 13h1v1h-1zM9 13h1v1h-1zM10 13h1v1h-1zM11 13h1v1h-1zM12 13h1v1h-1zM13 13h1v1h-1zM14 13h1v1h-1zM18 13h1v1h-1zM19 13h1v1h-1zM21 13h1v1h-1zM24 13h1v1h-1zM0 14h1v1h-1zM4 14h1v1h-1zM6 14h1v1h-1zM8 14h1v1h-1zM12 14h1v1h-1zM14 14h1v1h-1zM16 14h1v1h-1zM17 14h1v1h-1zM23 14h1v1h-1zM24 14h1v1h-1zM1 15h1v1h-1zM2 15h1v1h-1zM3 15h1v1h-1zM4 15h1v1h-1zM8 15h1v1h-1zM10 15h1v1h-1zM11 15h1v1h-1zM13 15h1v1h-1zM17 15h1v1h-1zM18 15h1v1h-1zM19 15h1v1h-1zM23 15h1v1h-1zM24 15h1v1h-1zM0 16h1v1h-1zM2 16h1v1h-1zM4 16h1v1h-1zM5 16h1v1h-1zM6 16h1v1h-1zM7 16h1v1h-1zM8 16h1v1h-1zM9 16h1v1h-1zM10 16h1v1h-1zM11 16h1v1h-1zM12 16h1v1h-1zM13 16h1v1h-1zM16 16h1v1h-1zM17 16h1v1h-1zM18 16h1v1h-1zM19 16h1v1h-1zM20 16h1v1h-1zM24 16h1v1h-1zM8 17h1v1h-1zM12 17h1v1h-1zM13 17h1v1h-1zM15 17h1v1h-1zM16 17h1v1h-1zM20 17h1v1h-1zM21 17h1v1h-1zM0 18h1v1h-1zM1 18h1v1h-1zM2 18h1v1h-1zM3 18h1v1h-1zM4 18h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM8 18h1v1h-1zM9 18h1v1h-1zM11 18h1v1h-1zM12 18h1v1h-1zM14 18h1v1h-1zM15 18h1v1h-1zM16 18h1v1h-1zM18 18h1v1h-1zM20 18h1v1h-1zM23 18h1v1h-1zM0 19h1v1h-1zM6 19h1v1h-1zM12 19h1v1h-1zM13 19h1v1h-1zM15 19h1v1h-1zM16 19h1v1h-1zM20 19h1v1h-1zM21 19h1v1h-1zM22 19h1v1h-1zM23 19h1v1h-1zM0 20h1v1h-1zM2 20h1v1h-1zM3 20h1v1h-1zM4 20h1v1h-1zM6 20h1v1h-1zM8 20h1v1h-1zM11 20h1v1h-1zM12 20h1v1h-1zM13 20h1v1h-1zM14 20h1v1h-1zM15 20h1v1h-1zM16 20h1v1h-1zM17 20h1v1h-1zM18 20h1v1h-1zM19 20h1v1h-1zM20 20h1v1h-1zM21 20h1v1h-1zM22 20h1v1h-1zM23 20h1v1h-1zM0 21h1v1h-1zM2 21h1v1h-1zM3 21h1v1h-1zM4 21h1v1h-1zM6 21h1v1h-1zM9 21h1v1h-1zM10 21h1v1h-1zM12 21h1v1h-1zM15 21h1v1h-1zM16 21h1v1h-1zM18 21h1v1h-1zM21 21h1v1h-1zM22 21h1v1h-1zM23 21h1v1h-1zM0 22h1v1h-1zM2 22h1v1h-1zM3 22h1v1h-1zM4 22h1v1h-1zM6 22h1v1h-1zM8 22h1v1h-1zM9 22h1v1h-1zM10 22h1v1h-1zM14 22h1v1h-1zM16 22h1v1h-1zM17 22h1v1h-1zM19 22h1v1h-1zM20 22h1v1h-1zM24 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM8 23h1v1h-1zM11 23h1v1h-1zM15 23h1v1h-1zM18 23h1v1h-1zM19 23h1v1h-1zM20 23h1v1h-1zM21 23h1v1h-1zM22 23h1v1h-1zM23 23h1v1h-1zM24 23h1v1h-1zM0 24h1v1h-1zM1 24h1v1h-1zM2 24h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM5 24h1v1h-1zM6 24h1v1h-1zM9 24h1v1h-1zM10 24h1v1h-1zM14 24h1v1h-1zM16 24h1v1h-1zM17 24h1v1h-1zM18 24h1v1h-1zM20 24h1v1h-1zM24 24h1v1h-1z"/></svg></div><div><b>K7M4 92QX</b><button class="btn btn--sec btn--sm" type="button">Copiar</button></div></div><div>${reglaTiempo(15, 2, 5)}<div class="tiempo__pie"><span>Vence a las 10:33</span><span>15 min</span></div></div><div class="dialog__acts"><button class="btn btn--pri" type="button" data-cerrar>Listo</button><button class="btn btn--sec" type="button" data-cerrar>Anular código</button></div>`),
+  registrado: () => caja('Caja 3 de Centro ya usó el código', `<p>Llama a la tienda: el equipo debe mostrar estas palabras.</p><div class="secreto palabras"><b>nube papel tren</b></div><div class="dialog__acts"><button class="btn btn--pri" type="button" data-cerrar data-decidir="activo">Son iguales, aprobar</button><button class="btn btn--sec" type="button" data-cerrar data-decidir="sin">Rechazar</button></div>`),
   quitar: () => { const d = equipo(); return caja(`Quitar ${d.uso} de ${SUCURSALES[d.s]}`, `${d.lejos ? `<div class="banner banner--ate" data-ventas><p>Si vendió sin internet desde el ${d.ult.replace(' ', ' a las ')}, esas ventas se perderán.</p></div>` : ''}<p>El equipo borrará sus datos y dejará de funcionar.</p>${motivo('Por ejemplo, se perdió en el traslado')}${actos('Quitar equipo', 'btn--falla')}`); },
 };
 // Los perfiles como quedarían: sin los quitados y con el agregado. Si ya lo tenía, cambian sus sucursales
@@ -262,6 +284,7 @@ const AL_ACEPTAR = {
     mostrarDialogo(secreto(esc(nombre())));
   },
   equipo: () => { location.search = '?vista=dispositivo-codigo'; },
+  persona: () => { location.search = '?vista=dispositivo-codigo'; },
   baja: () => { Object.assign(persona(), { baja: true, bloqueado: null, ses: [] }); pintar(); },
   celular: () => { Object.assign(persona(), { mfa: false, ses: [] }); pintar(); },
   quitar: () => { Object.assign(equipo(), { e: 'sin', quien: 'Elena Paredes, 22/02' }); pintar(); },
@@ -272,8 +295,21 @@ function abrir(id) {
   mostrarDialogo(DLG[id](), AL_ACEPTAR[id], null, REGLAS_DLG[id]);
   if (id === 'asignar-zona') efectoZona();
   if ($('#as-perfil')) { $('#as-perfil').addEventListener('change', efecto); $('#as-suc').addEventListener('change', efecto); efecto(); ponerBotones(); }
+  if ($('#eq-persona')) ponerPersonas();
   DE_VISTA = false;
 }
+// Celular de una persona: solo quienes trabajan en la sucursal elegida; el nombre se propone y se puede cambiar (FR-001)
+function ponerPersonas() {
+  const s = $('#eq-tienda').value;
+  $('#eq-persona').innerHTML = '<option value="">Elige a la persona</option>' + USUARIOS.filter((x) => !x.baja && x.asig.some(([, y]) => y === '*' || y.includes(s))).map((x) => `<option value="${x.u}">${x.n}</option>`).join('');
+  $('#eq-persona').value = s === 'CEN' ? 'mhuaman' : ''; proponerNombre();
+}
+function proponerNombre() { const x = USUARIOS.find((y) => y.u === $('#eq-persona').value); $('#eq-nombre').value = x ? `Celular de ${x.n}` : ''; ponerBotones(); }
+document.addEventListener('change', (e) => {
+  if (e.target.id === 'eq-uso') abrir(e.target.value === 'persona' ? 'persona' : 'equipo');
+  else if (e.target.id === 'eq-persona') proponerNombre();
+  else if (e.target.id === 'eq-tienda' && $('#eq-persona')) ponerPersonas();
+});
 
 document.addEventListener('click', (e) => {
   const f = e.target.closest('[data-u], [data-d]'), b = e.target.closest('button');
@@ -282,7 +318,7 @@ document.addEventListener('click', (e) => {
   if (b.dataset.abrir) abrir(b.dataset.abrir);
   else if (b.dataset.quita) { const q = b.dataset.quita; if (!QUITA.delete(q)) QUITA.add(q); efecto(); $(`[data-quita="${q}"]`).focus(); }
   else if (b.dataset.pag) { pag += Number(b.dataset.pag); pintar(); }
-  else if (b.dataset.decidir) { Object.assign(equipo(), { e: b.dataset.decidir, quien: 'Elena Paredes, 22/02' }); pintar(); }
+  else if (b.dataset.decidir) { Object.assign(equipo(), { e: b.dataset.decidir, rechazado: b.dataset.decidir === 'sin', quien: 'Elena Paredes, 22/02' }); pintar(); }
   else if (b.id === 'desbloquear') { persona().bloqueado = null; pintar(); }
   else if (b.id === 'cerrar-ses') { persona().ses = []; pintar(); }
 });

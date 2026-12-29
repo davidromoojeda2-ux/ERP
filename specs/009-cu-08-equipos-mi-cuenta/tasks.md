@@ -32,9 +32,9 @@ description: "Tareas de los equipos de la app (CU-08, Parte A, Sprint 3)"
 
 **Purpose**: dibujos aprobados, clave del servidor y formato de la firma.
 
-- [ ] T001 [P] Dibujar en `prototipos-v2/web/web-usuarios.html` lo que falta de Dispositivos para la historia 1: cuadro QR junto al código, elegir a la persona dueña, lista vacía, «Lo rechazó» en la ficha, y un ejemplo válido de quién registró Caja 3 (agente `ux-designer`)
-- [ ] T002 [P] Dibujar en `prototipos-v2/app/app-acceso.html` la espera de 15 minutos, el aviso sin conexión y la lectura del QR (agente `ux-designer`)
-- [ ] T003 Pasar `python tests/prototipos/verificar_prototipos.py` y obtener la aprobación de una persona para T001 y T002; anotarla en `specs/009-cu-08-equipos-mi-cuenta/spec.md`, sección «Pantallas». Sin ella no empiezan T036 ni T041 a T043
+- [X] T001 [P] Dibujar en `prototipos-v2/web/web-usuarios.html` lo que falta de Dispositivos para la historia 1: cuadro QR junto al código, elegir a la persona dueña, lista vacía, «Lo rechazó» en la ficha, y un ejemplo válido de quién registró Caja 3 (agente `ux-designer`)
+- [X] T002 [P] Dibujar en `prototipos-v2/app/app-acceso.html` la espera de 15 minutos, el aviso sin conexión y la lectura del QR (agente `ux-designer`)
+- [X] T003 Pasar `python tests/prototipos/verificar_prototipos.py` y obtener la aprobación de una persona para T001 y T002; anotarla en `specs/009-cu-08-equipos-mi-cuenta/spec.md`, sección «Pantallas». Sin ella no empiezan T036 ni T041 a T043
 - [X] T004 [P] Incorporar el formato de la firma: copiar `specs/009-cu-08-equipos-mi-cuenta/contracts/device-signature.md` a `contracts/device-signature.md` y su ejemplo comprobado a `contracts/examples/device-signature.json` (agente `contract-designer`)
 - [X] T005 [P] Clave `TECHSTORE_DEVICE_CODE_KEY`: generarla en `infra/compose/entorno.ps1`, declararla en `backend/src/main/resources/application-{local,staging,prod}.yml`, y documentarla sin valores en `infra/compose/.env.example`, `infra/compose/README.md` e `infra/README.md`; ampliar `tests/infra/test_h1_01_entorno.py`, `tests/infra/test_h1_18_imagen.py` y `tests/e2e/sistema.py` (agente `devops-agent`)
 
