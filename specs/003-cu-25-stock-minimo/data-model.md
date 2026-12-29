@@ -65,7 +65,7 @@ Sin fila = "sin mínimo". No se borra: bajar a 0 conserva la fila y su historial
 
 Sin conexión: la app no evalúa avisos; las operaciones de contingencia mueven el stock al sincronizarse y la evaluación corre en el servidor (CU-25-E17).
 
-## Disponible para el aviso (vista publicada `inventory.v_alert_available`)
+## Disponible para el aviso (vista publicada `inventory.pub_alert_available`)
 
 | Columna | Cálculo |
 |---|---|
