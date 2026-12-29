@@ -562,7 +562,9 @@ paths:
       description: >
         Con price:edit, prices es obligatoria y cada variante lleva su precio Público. Sin price:edit, enviar prices responde
         403 y el producto queda sin precio. La garantía propia exige warranty_policy:edit. La misma Idempotency-Key con el
-        mismo contenido devuelve el producto ya creado; con otro, 409 code=IDEMPOTENCY_KEY_REUSED.
+        mismo contenido devuelve el producto ya creado; con otro, 409 code=IDEMPOTENCY_KEY_REUSED. 422 con errors[].code y su
+        campo, como variants[1].sku: SKU_EXISTS o BARCODE_EXISTS si ya es de otra variante, SKU_REPEATED o BARCODE_REPEATED si
+        va dos veces, BARCODE_INVALID, VARIANT_REPEATED, BRAND_INACTIVE o CATEGORY_NOT_LEAF.
       x-permission: product:create
       security: [{ webSession: [], csrf: [] }]
       parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
@@ -601,7 +603,7 @@ paths:
         precios y stock; cambiar un valor por otro responde 422 con errors[].code=VARIANT_VALUE_CHANGED. prices lleva solo los
         montos que cambian y exige price:edit; warranty exige warranty_policy:edit. 409 code=PRODUCT_VERSION_CONFLICT (quién y
         cuándo), TRACKING_MODE_LOCKED si ya tiene unidades registradas, PRICES_CHANGED o PRICE_LIST_CHANGED. Reenviar lo ya
-        guardado responde 200 sin cambios.
+        guardado responde 200 sin cambios. Un producto eliminado responde 404. Los demás 422 son los de crear.
       x-permission: product:edit
       security: [{ webSession: [], csrf: [] }]
       parameters: [{ $ref: '#/components/parameters/IfMatch' }]
@@ -624,6 +626,7 @@ paths:
       operationId: deactivateProduct
       tags: [Products]
       summary: Desactiva el producto y cierra sus avisos de stock bajo (FR-019, RF-CAT-E36). Repetirla no cambia nada.
+      description: Un producto eliminado responde 404.
       x-permission: product:edit
       security: [{ webSession: [], csrf: [] }]
       requestBody: { $ref: '#/components/requestBodies/OptionalReason' }
@@ -641,6 +644,8 @@ paths:
       operationId: activateProduct
       tags: [Products]
       summary: Vuelve a activar el producto con los mismos precios y códigos (RF-CAT-E37). Repetirla no cambia nada.
+      description: >
+        Un producto eliminado responde 404: primero se recupera.
       x-permission: product:edit
       security: [{ webSession: [], csrf: [] }]
       responses:
@@ -987,7 +992,10 @@ paths:
       operationId: savePrices
       tags: [Prices]
       summary: Guarda los montos escritos y los porcentajes revisados, todo o nada (FR-015, FR-016, RF-CAT-E20, E24, E44..E49).
-      description: Vuelve a calcular los porcentajes sobre lo guardado. Repetirla con la misma Idempotency-Key devuelve el resultado guardado.
+      description: >
+        Vuelve a calcular los porcentajes sobre lo guardado. Si uno deja un precio en 0, responde 422 con
+        errors[].code=PRICE_ZERO y field=prices.<variantId>.<listCode>. Repetirla con la misma Idempotency-Key devuelve el
+        resultado guardado.
       x-permission: price:edit
       security: [{ webSession: [], csrf: [] }]
       parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
@@ -1122,6 +1130,7 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }
         '422': { $ref: '#/components/responses/Invalid' }
         '428': { $ref: '#/components/responses/PreconditionRequired' }
@@ -1146,6 +1155,7 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }
         '422': { $ref: '#/components/responses/Invalid' }
         '428': { $ref: '#/components/responses/PreconditionRequired' }
@@ -1606,10 +1616,12 @@ components:
             products:
               value:
                 items:
-                  - { id: 01940000-0000-7000-8000-000000003001, name: iPhone 15, category: { id: 01940000-0000-7000-8000-000000002001, name: Celulares }, brand: { id: 01940000-0000-7000-8000-000000002202, name: Apple }, active: true, deleted: false, matchedVariant: { id: 01940000-0000-7000-8000-000000003101, label: 128 GB negro, valueIds: [01940000-0000-7000-8000-000000002111, 01940000-0000-7000-8000-000000002121], sku: IP15-128-NG, barcode: '0195949036057', active: true }, publicPrice: '3599.00' }
+                  - { id: 01940000-0000-7000-8000-000000003001, name: iPhone 15, category: { id: 01940000-0000-7000-8000-000000002001, name: Celulares }, brand: { id: 01940000-0000-7000-8000-000000002202, name: Apple }, active: true, deletedAt: null, variantCount: 4, matchedVariant: { id: 01940000-0000-7000-8000-000000003102, label: 128 GB azul, valueIds: [01940000-0000-7000-8000-000000002111, 01940000-0000-7000-8000-000000002122], sku: IP15-128-AZ, barcode: null, active: true }, publicPrice: '3599.00', severalPrices: true }
+                  - { id: 01940000-0000-7000-8000-000000003021, name: Samsung Galaxy A35 5G, category: { id: 01940000-0000-7000-8000-000000002001, name: Celulares }, brand: { id: 01940000-0000-7000-8000-000000002208, name: Samsung }, active: false, deletedAt: '2027-02-19T15:00:00Z', variantCount: 1, matchedVariant: { id: 01940000-0000-7000-8000-000000003125, label: 128 GB, valueIds: [01940000-0000-7000-8000-000000002111], sku: SM-A356-128, barcode: null, active: true }, publicPrice: '1299.00', severalPrices: false }
                 page: 0
                 size: 10
-                total: 1
+                total: 2
+                deletedTotal: 1
     Product:
       description: Ficha con su versión.
       headers: { ETag: { $ref: '#/components/headers/ETag' } }
@@ -1633,7 +1645,7 @@ components:
                   - { id: 01940000-0000-7000-8000-000000003102, label: 128 GB azul, valueIds: [01940000-0000-7000-8000-000000002111, 01940000-0000-7000-8000-000000002122], sku: IP15-128-AZ, barcode: null, active: true }
                 prices:
                   - { variantId: 01940000-0000-7000-8000-000000003101, cells: [{ listCode: PUBLICO, amount: '3599.00', revision: 4 }, { listCode: MAYORISTA, amount: '760.00', revision: 2 }, { listCode: WEB, amount: '3599.00', revision: 4 }] }
-                  - { variantId: 01940000-0000-7000-8000-000000003102, cells: [{ listCode: PUBLICO, amount: '3599.00', revision: 4 }, { listCode: MAYORISTA, amount: null, revision: 2 }, { listCode: WEB, amount: '3599.00', revision: 4 }] }
+                  - { variantId: 01940000-0000-7000-8000-000000003102, cells: [{ listCode: PUBLICO, amount: '3599.00', revision: 4 }, { listCode: MAYORISTA, amount: null, revision: 0 }, { listCode: WEB, amount: '3599.00', revision: 4 }] }
                 photos:
                   - { id: 01940000-0000-7000-8000-000000003901, contentType: image/webp }
                 warranty: { storeMonths: 12, manufacturerMonths: 12, extendOnRepair: true, expiringThresholdDays: 30, source: BRAND, sourceName: Apple }
@@ -1739,8 +1751,8 @@ components:
           examples:
             brands:
               value:
-                - { id: 01940000-0000-7000-8000-000000002202, name: Apple, active: true, storeMonths: 12, productCount: 3, version: 1 }
-                - { id: 01940000-0000-7000-8000-000000002208, name: Samsung, active: true, storeMonths: null, productCount: 4, version: 1 }
+                - { id: 01940000-0000-7000-8000-000000002202, name: Apple, active: true, warranty: { storeMonths: 12, manufacturerMonths: 12, extendOnRepair: true, expiringThresholdDays: 30, source: BRAND, sourceName: Apple }, productCount: 3, version: 1 }
+                - { id: 01940000-0000-7000-8000-000000002208, name: Samsung, active: true, warranty: null, productCount: 4, version: 1 }
     Brand:
       description: Marca con su versión.
       headers: { ETag: { $ref: '#/components/headers/ETag' } }
@@ -1753,7 +1765,7 @@ components:
                 id: 01940000-0000-7000-8000-000000002208
                 name: Samsung
                 active: false
-                storeMonths: null
+                warranty: null
                 productCount: 4
                 version: 2
     WarrantyPolicyList:
@@ -1827,7 +1839,7 @@ components:
                   - { listCode: WEB, listVersion: 1, revision: 4 }
                 sample: { name: iPhone 15 128 GB negro, listCode: PUBLICO, before: '3599.00', after: '3419.00' }
                 items:
-                  - { variantId: 01940000-0000-7000-8000-000000003101, listCode: PUBLICO, after: '3419.00' }
+                  - { variantId: 01940000-0000-7000-8000-000000003101, listCode: PUBLICO, taxAffectation: GRAVADO, after: '3419.00' }
     ProductImport:
       description: Resultado de la revisión o de la importación.
       content:
@@ -1916,8 +1928,9 @@ components:
                 - { variantId: 01940000-0000-7000-8000-000000003101, unitCost: '2675.00' }
     PricesChanged:
       description: >
-        No se guardó ninguno. code=PRICES_CHANGED (con changed: qué cambió, quién y cuándo), PRICE_LIST_CHANGED si la lista
-        cambió de moneda o de IGV o IDEMPOTENCY_KEY_REUSED.
+        No se guardó ninguno. code=PRICES_CHANGED (con changed: qué cambió, quién y cuándo), PRICE_LIST_CHANGED si una lista
+        cambió de moneda o de IGV (con listCode), PRICE_COUNT_CHANGED si ya no son los expectedCount que la persona revisó o
+        IDEMPOTENCY_KEY_REUSED.
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/PricesChangedProblem' }
@@ -1931,10 +1944,11 @@ components:
                 traceId: 4bf92f3577b34da6a3ce929d0e0e4736
                 changed:
                   - { variantId: 01940000-0000-7000-8000-000000003101, name: iPhone 15 128 GB negro, listCode: PUBLICO, amount: '3499.00', changedBy: Jorge Ramos, changedAt: '2027-02-22T15:18:00Z' }
+                changedTotal: 1
     ProductConflict:
       description: >
         No se guardó nada. code=PRODUCT_VERSION_CONFLICT (quién y cuándo), TRACKING_MODE_LOCKED, PRICES_CHANGED (con changed)
-        o PRICE_LIST_CHANGED.
+        o PRICE_LIST_CHANGED (con listCode).
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/PricesChangedProblem' }
@@ -2413,25 +2427,28 @@ components:
     ProductRow:
       type: object
       additionalProperties: false
-      required: [id, name, category, brand, active, deleted, matchedVariant, publicPrice]
+      required: [id, name, category, brand, active, deletedAt, variantCount, matchedVariant, publicPrice, severalPrices]
       properties:
         id: { type: string, format: uuid }
         name: { type: string, example: iPhone 15 }
         category: { $ref: '#/components/schemas/NamedRef' }
         brand: { $ref: '#/components/schemas/NamedRef' }
         active: { type: boolean }
-        deleted: { type: boolean }
-        matchedVariant: { $ref: '#/components/schemas/Variant' }
-        publicPrice: { type: [string, 'null'], description: Precio Público de esa variante; nulo si falta, example: '3599.00' }
+        deletedAt: { type: [string, 'null'], format: date-time, description: Nulo si no está eliminado }
+        variantCount: { type: integer, minimum: 1 }
+        matchedVariant: { oneOf: [{ $ref: '#/components/schemas/Variant' }, { type: 'null' }], description: La que coincide con la búsqueda o la única que tiene; nulo si coincide el producto entero }
+        publicPrice: { type: [string, 'null'], description: Precio Público de esa variante o el menor de todas; nulo si falta, example: '3599.00' }
+        severalPrices: { type: boolean, description: 'Sus variantes tienen precios distintos: sin una variante que coincida se lee «o más»' }
     ProductPage:
       type: object
       additionalProperties: false
-      required: [items, page, size, total]
+      required: [items, page, size, total, deletedTotal]
       properties:
         items: { type: array, items: { $ref: '#/components/schemas/ProductRow' } }
         page: { type: integer }
         size: { type: integer }
         total: { type: integer }
+        deletedTotal: { type: integer, minimum: 0, description: Cuántos de total están eliminados }
     AttributeValue:
       type: object
       additionalProperties: false
@@ -2532,7 +2549,7 @@ components:
       properties:
         listCode: { $ref: '#/components/schemas/ListCode' }
         amount: { type: [string, 'null'], description: Nulo si falta el precio, example: '3599.00' }
-        revision: { type: integer, minimum: 0 }
+        revision: { type: integer, minimum: 0, description: 0 si falta el precio }
     VariantPrices:
       type: object
       additionalProperties: false
@@ -2584,7 +2601,7 @@ components:
       additionalProperties: false
       required: [code, kind, variantId, owner, deleted]
       properties:
-        code: { type: string }
+        code: { type: string, description: Tal como se consultó }
         kind: { type: string, enum: [SKU, BARCODE] }
         variantId: { type: string, format: uuid }
         owner: { type: string, example: iPhone 15 128 GB negro }
@@ -2651,12 +2668,12 @@ components:
     Brand:
       type: object
       additionalProperties: false
-      required: [id, name, active, storeMonths, productCount, version]
+      required: [id, name, active, warranty, productCount, version]
       properties:
         id: { type: string, format: uuid }
         name: { $ref: '#/components/schemas/CatalogName' }
         active: { type: boolean }
-        storeMonths: { type: [integer, 'null'], description: Nulo si la marca no tiene garantía propia }
+        warranty: { oneOf: [{ $ref: '#/components/schemas/EffectiveWarranty' }, { type: 'null' }], description: La propia; nulo si no tiene }
         productCount: { type: integer, minimum: 0 }
         version: { type: integer, description: La que va en If-Match }
     WarrantyPolicyUpdate:
@@ -2775,10 +2792,11 @@ components:
     PreviewedPrice:
       type: object
       additionalProperties: false
-      required: [variantId, listCode, after]
+      required: [variantId, listCode, taxAffectation, after]
       properties:
         variantId: { type: string, format: uuid }
         listCode: { $ref: '#/components/schemas/ListCode' }
+        taxAffectation: { $ref: '#/components/schemas/TaxAffectation' }
         after: { $ref: '#/components/schemas/MoneyAmount' }
     PricePreview:
       type: object
@@ -2823,11 +2841,11 @@ components:
         status: { type: string, enum: [REVISADA, IMPORTADA] }
         totalRows: { type: integer, example: 248 }
         newRows: { type: integer }
-        updateRows: { type: integer, description: 'Con «Actualizar» apagado salen como «El código ya existe»' }
+        updateRows: { type: integer, description: 'Con «Actualizar» apagado no se importan' }
         rejectedRows: { type: integer, example: 6 }
         importedRows: { type: [integer, 'null'], example: 242 }
         pricesLoaded: { type: boolean, description: 'false si la persona no tiene price:edit (RF-CAT-E43)' }
-        rows: { type: array, description: Las rechazadas y las que actualizan, items: { $ref: '#/components/schemas/ProductImportRow' } }
+        rows: { type: array, description: Las rechazadas y las que actualizan. Estas también traen errorCode y errorText para cuando «Actualizar» está apagado, items: { $ref: '#/components/schemas/ProductImportRow' } }
     PriceListInput:
       type: object
       additionalProperties: false
@@ -2908,3 +2926,5 @@ components:
         - type: object
           properties:
             changed: { type: array, maxItems: 50, items: { $ref: '#/components/schemas/ChangedPrice' } }
+            changedTotal: { type: integer, description: Cuántos cambiaron en total; changed trae los primeros }
+            listCode: { $ref: '#/components/schemas/ListCode' }

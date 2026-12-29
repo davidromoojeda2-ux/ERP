@@ -13,7 +13,7 @@ Inmutable. Recorta y junta espacios, pasa a minúsculas y cambia `áéíóúüñ
 | id | uuid | PK |
 | parent_id | uuid nullable | Categoría donde está; esa no puede tener padre (dos niveles, FR-002) |
 | name | varchar(60) | Obligatorio |
-| name_key | text generado | `fn_search_key(name)`; único por nivel: `(coalesce(parent_id, cero), name_key)` |
+| name_key | text generado | `fn_search_key(name)`; único por nivel: `UNIQUE NULLS NOT DISTINCT (parent_id, name_key)` |
 | default_tracking_mode | varchar(10) | Control propuesto (RF-CAT-E7); una nueva toma el de su padre, o `NONE` |
 | icon_key | varchar(20) | Dibujo de la placa; una nueva toma el de su padre, o `GENERIC` |
 | updated_by, updated_at | uuid, timestamptz | |
@@ -122,7 +122,7 @@ Una variante se vende si está activa, su producto está `ACTIVO` y sin eliminar
 
 ## ChangeLog (`catalog.change_log`, solo inserción)
 
-id, entity_type (`PRODUCT/BRAND/CATEGORY/ATTRIBUTE`), entity_id, area (`CREATED/DATA/VARIANTS/PHOTOS/STATUS/WARRANTY/DELETED/RESTORED`), changes (jsonb: lista de `field`, `before`, `after`), reason varchar(300) nullable, actor_id, at. Índice `(entity_type, entity_id, at DESC)`.
+id, entity_type (`PRODUCT/BRAND/CATEGORY/ATTRIBUTE`), entity_id, area (`CREATED/DATA/VARIANTS/PHOTOS/STATUS/WARRANTY/DELETED/RESTORED`), changes (jsonb: lista de `subject?`, `field`, `before`, `after`), reason varchar(300) nullable, actor_id, at. Índice `(entity_type, entity_id, at DESC)`.
 
 ## ProductImport (agregado raíz, `catalog.product_import`)
 

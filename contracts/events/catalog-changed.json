@@ -113,6 +113,14 @@
           "field"
         ],
         "properties": {
+          "subject": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 130,
+            "description": "La variante que cambió, si es de una."
+          },
           "field": {
             "type": "string"
           },
@@ -157,6 +165,7 @@
       "reason": "Nuevo acuerdo con el proveedor",
       "changes": [
         {
+          "subject": null,
           "field": "Meses de tienda",
           "before": "6",
           "after": "12"

@@ -24,7 +24,7 @@ Se publica cuando cambia si una o más variantes se pueden vender: al activar o 
 | entityId | uuid | |
 | entityName | string | Nombre en ese momento |
 | kind | enum `CREATED`, `DATA`, `VARIANTS`, `PHOTOS`, `STATUS`, `WARRANTY`, `DELETED`, `RESTORED` | Es el `area` de `catalog.change_log` |
-| changes | array `{ field, before?, after? }` | Los mismos de `catalog.change_log` |
+| changes | array `{ subject?, field, before?, after? }` | Los mismos de `catalog.change_log`; `subject` es la variante, si el cambio es de una |
 | reason | string? | Hasta 300 caracteres |
 | importId | uuid? | Si vino de un archivo |
 | actor | `{ userId, name, channel, client? }` | El mismo de los eventos de `identity` |
@@ -37,6 +37,8 @@ Se publica cuando cambia si una o más variantes se pueden vender: al activar o 
 | occurredAt | timestamp (UTC) | |
 | changeSetId | uuid | Un cambio masivo se parte en varios eventos con el mismo id |
 | kind | enum `PRICES`, `LIST`, `EXCHANGE_RATE` | |
+| listCode | enum? | La lista que cambió; solo en `LIST` |
+| day | date? | Solo en `EXCHANGE_RATE` |
 | prices | array `{ variantId, listCode, before?, after, currency }` | Hasta 500 por evento; solo en `PRICES` |
 | changes | array `{ field, before?, after? }` | En `LIST` y `EXCHANGE_RATE`; vacío en `PRICES` |
 | reason | string? | |
@@ -56,6 +58,7 @@ Se publica cuando cambia si una o más variantes se pueden vender: al activar o 
 
 | Operación | Devuelve | La usa |
 |---|---|---|
+| `lists()` | Moneda, IGV, `version` y `revision` de cada lista | `catalog`: `basis` de la tabla de precios |
 | `applyPrices(PriceChangeCommand)` | `PriceChangeResult` | `catalog`: ficha, tabla e importación; exige `price:edit` |
 | `previewPrices(PriceChangeCommand)` | `PricePreview` | `catalog`: porcentaje |
 | `quote(variantId, listCode, taxAffectation, LocalDate)` | `PriceQuote` | `catalog.quoteForSale` |
