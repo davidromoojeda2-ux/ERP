@@ -4,7 +4,7 @@ Esquemas `catalog` y `pricing` (PostgreSQL, Flyway). Coincide con `docs/02` §2.
 
 ## Función `catalog.fn_search_key(text)`
 
-Inmutable. Recorta y junta espacios, pasa a minúsculas y cambia `áéíóúüñ` y las demás vocales con tilde por la letra simple. La usan `name_key`, `search_text` y la búsqueda (research R5, R15).
+Inmutable. Recorta y junta espacios, pasa a minúsculas y cambia `áéíóúüñç` y las demás vocales con tilde por la letra simple. La usan `name_key`, `search_text` y la búsqueda (research R5, R15).
 
 ## Category (agregado raíz, `catalog.category`)
 
@@ -122,7 +122,7 @@ Una variante se vende si está activa, su producto está `ACTIVO` y sin eliminar
 
 ## ChangeLog (`catalog.change_log`, solo inserción)
 
-id, entity_type (`PRODUCT/BRAND/CATEGORY/ATTRIBUTE`), entity_id, area (`CREATED/DATA/VARIANTS/PHOTOS/STATUS/WARRANTY/DELETED/RESTORED`), changes (jsonb: lista de `subject?`, `field`, `before`, `after`), reason varchar(300) nullable, actor_id, at. Índice `(entity_type, entity_id, at DESC)`.
+id, entity_type (`PRODUCT/BRAND/CATEGORY/ATTRIBUTE`), entity_id, kind (`CREATED/DATA/VARIANTS/PHOTOS/STATUS/WARRANTY/DELETED/RESTORED`), changes (jsonb: lista de `subject?`, `field`, `before`, `after`), reason varchar(300) nullable, actor_id, at. Índice `(entity_type, entity_id, at DESC)`.
 
 ## ProductImport (agregado raíz, `catalog.product_import`)
 
@@ -173,7 +173,7 @@ day date (PK, America/Lima), rate numeric(5,3) `CHECK (rate BETWEEN 1.000 AND 9.
 | id | uuid | PK; es la `Idempotency-Key` de `savePrices` |
 | kind | varchar(14) | `PRICES`, `LIST` o `EXCHANGE_RATE` |
 | request_hash | char(64) nullable | La misma clave con otro contenido se rechaza |
-| detail | jsonb nullable | Antes y después de una lista o del tipo de cambio |
+| detail | jsonb nullable | Solo en `LIST` y `EXCHANGE_RATE`: `listCode` o `day`, y `changes` (lista de `field`, `before`, `after`). Un `CHECK` exige la lista o el día |
 | changed_count | integer | |
 | reason | varchar(300) nullable | Motivo opcional (FR-028) |
 | actor_id, at | | |
@@ -186,7 +186,7 @@ day date (PK, America/Lima), rate numeric(5,3) `CHECK (rate BETWEEN 1.000 AND 9.
 |---|---|---|
 | `catalog.pub_variant_ref` | variant_id, product_id, sku, barcode, name (producto y variante), brand_id, brand_name, category_id, category_name, parent_category_id, tracking_mode, active (variante activa y producto activo sin eliminar), search_text | `inventory` (CU-25 y R19), después `purchasing` y `reports` |
 | `pricing.pub_variant_price` | variant_id, list_code, amount, currency, tax_included, revision | `catalog` (listado, ficha y tabla de precios) |
-| `pricing.pub_price_change` | change_set_id, kind, variant_id nullable, list_code nullable, before, after, currency, detail, reason, actor_id, at | `catalog` (historial) |
+| `pricing.pub_price_change` | change_set_id, kind, variant_id nullable, list_code nullable, before, after, currency, detail, reason, actor_id, actor_name, at | `catalog` (historial) |
 
 Orden de la tabla de precios: primero las variantes activas sin precio Público, después por nombre (FR-012).
 

@@ -91,13 +91,13 @@ backend/src/main/java/com/techstore/catalog/
 ├── domain/
 │   ├── organization/                # Category, Attribute, AttributeValue, Brand
 │   ├── product/                     # Product, Variant, Sku, Barcode, TrackingMode, TaxAffectation, ProductPhoto
-│   ├── warranty/                    # WarrantyPolicy, WarrantyResolver
-│   ├── importing/                   # ProductImport, ImportRow, ImportRowChecker
-│   └── history/                     # ChangeLogEntry
+│   ├── warranty/                    # WarrantyTarget, WarrantyTerms, WarrantyPolicy, WarrantyResolver
+│   └── importing/                   # ProductImport, ImportRow, ImportRowChecker
 ├── application/                     # un servicio por caso de uso (tasks.md)
 │   └── port/                        # in: casos de uso · out: repositorios, ProductSearchQuery, PhotoStorage,
 │                                    # SpreadsheetReader, SpreadsheetWriter
 └── infrastructure/
+    ├── config/                      # CatalogModule: lo que el módulo agrega a Perfiles y al menú
     ├── persistence/                 # almacenes y consultas con JdbcClient
     ├── photos/                      # S3PhotoStorage, UnlinkedPhotosJob
     ├── spreadsheet/                 # XlsxReader, CsvReader, XlsxWriter, ImportCleanupJob

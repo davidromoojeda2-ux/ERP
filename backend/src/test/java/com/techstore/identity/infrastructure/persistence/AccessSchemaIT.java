@@ -121,6 +121,8 @@ class AccessSchemaIT {
                 .defaultSchema("platform")
                 .createSchemas(true)
                 .target(version)
+                // En aquella base no existían las vistas que hoy se repiten en cada despliegue (ADR-009)
+                .repeatableSqlMigrationPrefix(version.equals("latest") ? "R" : "sin_repetibles")
                 .load();
     }
 
