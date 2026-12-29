@@ -1,10 +1,10 @@
 package com.techstore.identity.application;
 
-import com.techstore.identity.api.events.FieldChange;
 import com.techstore.identity.domain.access.LimitKind;
 import com.techstore.identity.domain.access.PermissionCatalog;
 import com.techstore.identity.domain.profile.Profile;
 import com.techstore.identity.domain.profile.ProfileDiff;
+import com.techstore.shared.event.FieldChange;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.util.ArrayList;

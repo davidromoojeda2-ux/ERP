@@ -1,0 +1,63 @@
+{
+  "items": [
+    {
+      "id": "01940000-0000-7000-8000-000000003001",
+      "name": "iPhone 15",
+      "category": {
+        "id": "01940000-0000-7000-8000-000000002001",
+        "name": "Celulares"
+      },
+      "brand": {
+        "id": "01940000-0000-7000-8000-000000002202",
+        "name": "Apple"
+      },
+      "active": true,
+      "deletedAt": null,
+      "variantCount": 4,
+      "matchedVariant": {
+        "id": "01940000-0000-7000-8000-000000003102",
+        "label": "128 GB azul",
+        "valueIds": [
+          "01940000-0000-7000-8000-000000002111",
+          "01940000-0000-7000-8000-000000002122"
+        ],
+        "sku": "IP15-128-AZ",
+        "barcode": null,
+        "active": true
+      },
+      "publicPrice": "3599.00",
+      "severalPrices": true
+    },
+    {
+      "id": "01940000-0000-7000-8000-000000003021",
+      "name": "Samsung Galaxy A35 5G",
+      "category": {
+        "id": "01940000-0000-7000-8000-000000002001",
+        "name": "Celulares"
+      },
+      "brand": {
+        "id": "01940000-0000-7000-8000-000000002208",
+        "name": "Samsung"
+      },
+      "active": false,
+      "deletedAt": "2027-02-19T15:00:00Z",
+      "variantCount": 1,
+      "matchedVariant": {
+        "id": "01940000-0000-7000-8000-000000003125",
+        "label": "128 GB",
+        "valueIds": [
+          "01940000-0000-7000-8000-000000002111"
+        ],
+        "sku": "SM-A356-128",
+        "barcode": null,
+        "active": true
+      },
+      "publicPrice": "1299.00",
+      "severalPrices": false
+    }
+  ],
+  "page": 0,
+  "size": 10,
+  "total": 2,
+  "deletedTotal": 1
+}

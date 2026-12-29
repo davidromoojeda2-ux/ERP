@@ -1,0 +1,22 @@
+{
+  "items": [
+    {
+      "at": "2027-02-22T15:20:00Z",
+      "byName": "Elena Paredes",
+      "area": "PRICES",
+      "changes": [
+        {
+          "field": "PUBLICO",
+          "subject": "128 GB negro",
+          "before": "3699.00",
+          "after": "3599.00",
+          "currency": "PEN"
+        }
+      ],
+      "reason": "Igualamos a la competencia"
+    }
+  ],
+  "page": 0,
+  "size": 10,
+  "total": 1
+}

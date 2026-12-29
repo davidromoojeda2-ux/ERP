@@ -2,13 +2,13 @@ package com.techstore.identity.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.techstore.identity.api.events.FieldChange;
 import com.techstore.identity.domain.access.LimitKind;
 import com.techstore.identity.domain.access.PermissionCatalog;
 import com.techstore.identity.domain.profile.Profile;
 import com.techstore.identity.domain.profile.ProfileDiff;
 import com.techstore.identity.domain.profile.ProfileDiff.LimitChange;
 import com.techstore.identity.domain.profile.ProfileName;
+import com.techstore.shared.event.FieldChange;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;

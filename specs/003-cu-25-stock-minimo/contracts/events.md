@@ -88,4 +88,4 @@ Mensaje de datos (sin bloque `notification`, para que la app decida si lo muestr
 | `identity` | `AuthorizationContext` (permiso y sucursales del usuario actual) | Verificar permisos y filtrar sucursales (R13) |
 | `identity` | `AuthorizationDirectory.findUsersWithPermission(permission, branchId)` → `RecipientRef` (userId, displayName, email?) | Destinatarios del push y del correo (R8) |
 | `identity` | `BranchApi.findActive(ids)` | Nombre de la sucursal en el push y en el correo |
-| `catalog` | Vista publicada `catalog.v_variant_ref` | Filtros, búsqueda y producto activo (R6, R7) |
+| `catalog` | Vista publicada `catalog.pub_variant_ref` | Filtros, búsqueda y producto activo (R6, R7) |

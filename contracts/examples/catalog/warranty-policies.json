@@ -1,0 +1,13 @@
+[
+  {
+    "id": "01940000-0000-7000-8000-000000002301",
+    "scope": "BRAND",
+    "targetId": "01940000-0000-7000-8000-000000002202",
+    "targetName": "Apple",
+    "storeMonths": 12,
+    "manufacturerMonths": 12,
+    "extendOnRepair": true,
+    "expiringThresholdDays": 30,
+    "version": 1
+  }
+]

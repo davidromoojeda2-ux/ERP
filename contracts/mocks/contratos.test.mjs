@@ -1,4 +1,4 @@
-// Reglas del contrato, ejemplos, eventos y mocks (specs/005 y specs/007)
+// Reglas del contrato, ejemplos, eventos y mocks (specs/004, specs/005 y specs/007)
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -73,12 +73,71 @@ const accesos = [
   [400, 'bad-request', ...guardar], [422, 'validation-failed', ...guardar], [428, 'if-match-required', ...guardar],
   [404, 'user-not-found', ...quitarCelular], [503, 'identity-provider-unavailable', ...quitarCelular],
 ];
-for (const [estado, nombre, method, ruta, headers, cuerpo] of accesos) {
+
+// RF-CAT: una operación por cada respuesta con ejemplo
+const conClave = { ...csrf, 'Idempotency-Key': id };
+const variante = { valueIds: [id], sku: 'IP15-128-NG', barcode: '0195949036057' };
+const ficha = { name: 'iPhone 15', brandId: id, categoryId: id, trackingMode: 'DUAL_IMEI', taxAffectation: 'GRAVADO', variants: [variante], photoIds: [id] };
+const garantia = { storeMonths: 12, manufacturerMonths: 12, extendOnRepair: true, expiringThresholdDays: 30 };
+const bajar = { adjustments: [{ direction: 'DOWN', percent: '5', toWhole: true, listCode: 'PUBLICO' }], changes: [] };
+const guardarPrecios = ['POST', '/api/catalog/prices', conClave, { ...bajar, basis: [{ listCode: 'PUBLICO', listVersion: 1, revision: 4 }], expectedCount: 7 }];
+const guardarFicha = ['PUT', `/api/catalog/products/${id}`, etag, { ...ficha, reason: null }];
+const catalogo = [
+  [200, 'products', 'GET', '/api/catalog/products?q=iphone%20azul&includeInactive=true', web],
+  [201, 'iphone-15', 'POST', '/api/catalog/products', conClave, ficha],
+  [409, 'product-version-conflict', ...guardarFicha],
+  [200, 'product-history', 'GET', `/api/catalog/products/${id}/history`, web],
+  [200, 'taken-codes', 'GET', '/api/catalog/variant-codes?code=IP15-128-NG&code=0195949036057', web],
+  [201, 'photo', 'POST', '/api/catalog/product-photos', csrf, 'archivo'],
+  [200, 'categories', 'GET', '/api/catalog/categories', web],
+  [201, 'category', 'POST', '/api/catalog/categories', csrf, { name: 'Relojes', parentId: id, attributeIds: [id] }],
+  [200, 'attributes', 'GET', '/api/catalog/attributes', web],
+  [201, 'attribute', 'POST', '/api/catalog/attributes', csrf, { name: 'Talla' }],
+  [200, 'attribute-value', 'POST', `/api/catalog/attributes/${id}/values`, csrf, { name: '1 TB' }],
+  [200, 'brands', 'GET', '/api/catalog/brands', web],
+  [200, 'brand', 'PUT', `/api/catalog/brands/${id}`, etag, { name: 'Samsung', active: false }],
+  [200, 'warranty-policies', 'GET', '/api/catalog/warranty-policies', web],
+  [200, 'warranty-policy', 'PUT', `/api/catalog/warranty-policies/${id}`, etag, garantia],
+  [200, 'variant-prices', 'GET', '/api/catalog/prices', web],
+  [200, 'prices-saved', ...guardarPrecios], [409, 'prices-changed', ...guardarPrecios],
+  [200, 'price-preview', 'POST', '/api/catalog/prices/preview', csrf, bajar],
+  [201, 'product-import', 'POST', '/api/catalog/product-imports', csrf, 'archivo'],
+  [200, 'pricing-settings', 'GET', '/api/pricing/settings', web],
+  [200, 'price-list', 'PUT', '/api/pricing/lists/MAYORISTA', etag, { currency: 'PEN', taxIncluded: false }],
+  [200, 'exchange-rate', 'PUT', '/api/pricing/exchange-rates/2027-02-22', etag, { rate: '3.742' }],
+  [200, 'product-stock', 'GET', `/api/inventory/products/${id}/stock`, web],
+  [200, 'variant-costs', 'GET', '/api/inventory/variant-costs', web],
+];
+
+const archivo = () => {
+  const partes = new FormData();
+  partes.append('file', new Blob(['contenido']), 'archivo.bin');
+  return partes;
+};
+for (const [carpeta, estado, nombre, method, ruta, headers, cuerpo] of [
+  ...accesos.map((c) => ['access', ...c]), ...catalogo.map((c) => ['catalog', ...c])]) {
   test(`el mock de ${method} ${ruta} responde ${estado} ${nombre}`, async () => {
-    const r = await fetch(mocks.admin.url + ruta, { method, body: cuerpo && JSON.stringify(cuerpo),
-      headers: { ...headers, 'Content-Type': 'application/json', Prefer: `code=${estado}, example=${nombre}` } });
+    const conArchivo = cuerpo === 'archivo';
+    const r = await fetch(mocks.admin.url + ruta, { method, body: conArchivo ? archivo() : cuerpo && JSON.stringify(cuerpo),
+      headers: { ...headers, ...(conArchivo ? {} : { 'Content-Type': 'application/json' }), Prefer: `code=${estado}, example=${nombre}` } });
     assert.equal(r.status, estado);
-    assert.deepEqual(await r.json(), ejemplo(nombre, 'access'));
+    assert.deepEqual(await r.json(), ejemplo(nombre, carpeta));
+  });
+}
+
+// Lo que el contrato rechaza por su forma, antes de cualquier regla del servidor (RNF-29)
+const rechazados = [
+  ['precio 0 (RF-CAT-E24)', 'POST', '/api/catalog/prices/preview', csrf, { adjustments: [], changes: [{ variantId: id, listCode: 'PUBLICO', amount: '0.00', revision: 1 }] }],
+  ['51 % (RF-CAT-E47)', 'POST', '/api/catalog/prices/preview', csrf, { ...bajar, adjustments: [{ ...bajar.adjustments[0], percent: '51' }] }],
+  ['30 meses de garantía (RF-CAT-E31)', 'PUT', `/api/catalog/warranty-policies/${id}`, etag, { ...garantia, storeMonths: 30 }],
+  ['tipo de cambio 37.42 (FR-013)', 'PUT', '/api/pricing/exchange-rates/2027-02-22', etag, { rate: '37.42' }],
+  ['nombre vacío (RF-CAT-E9)', 'POST', '/api/catalog/products', conClave, { ...ficha, name: ' ' }],
+  ['producto nuevo sin variantes (FR-005)', 'POST', '/api/catalog/products', conClave, { ...ficha, variants: [] }],
+];
+for (const [falta, method, ruta, headers, cuerpo] of rechazados) {
+  test(`el contrato rechaza ${falta}`, async () => {
+    const r = await fetch(mocks.admin.url + ruta, { method, body: JSON.stringify(cuerpo), headers: { ...headers, 'Content-Type': 'application/json' } });
+    assert.equal(r.status, 422);
   });
 }
 
@@ -102,6 +161,26 @@ test('cada archivo de ejemplo se usa en algún mock', () => {
   const usados = new Set(casos.map((c) => `${c[5]}.json`));
   assert.deepEqual(readdirSync(join(contratos, 'examples', 'me')).sort(), [...usados].sort());
   assert.deepEqual(readdirSync(join(contratos, 'examples', 'access')).sort(), accesos.map((c) => `${c[1]}.json`).sort());
+  assert.deepEqual(readdirSync(join(contratos, 'examples', 'catalog')).sort(), catalogo.map((c) => `${c[1]}.json`).sort());
+});
+
+test('los vectores de cálculo son 1 000 y traen los montos de la especificación (SC-003)', () => {
+  const casos = ejemplo('price-math', '.');
+  assert.equal(casos.length, 1000);
+  const esperado = (nombre) => casos.find((c) => c.name === nombre).expected;
+  assert.equal(esperado('RF-CAT-E22').customerPays, '3355.83');
+  assert.equal(esperado('RF-CAT-E44').adjusted, '3419.00');
+  assert.equal(esperado('RF-CAT-E46').adjusted, '3059.15');
+  assert.deepEqual([esperado('RF-CAT-E50').profit, esperado('RF-CAT-E50').profitPercent], ['375.00', 12]);
+  assert.equal(esperado('RF-CAT-E51').profit, '-82.63');
+});
+
+test('los códigos de barras de ejemplo tienen el dígito de control que dicen (FR-007)', () => {
+  const correcto = (c) => /^[0-9]{13}$/.test(c) && [...c].reduce((s, d, i) => s + d * (i % 2 ? 3 : 1), 0) % 10 === 0;
+  for (const { input, valid, stored } of ejemplo('ean13', '.')) {
+    assert.equal(correcto(input.length === 12 ? `0${input}` : input), valid, input);
+    assert.equal(stored, valid ? input.padStart(13, '0') : null);
+  }
 });
 
 test('los esquemas que comparten la web y la app son iguales', () => {
@@ -115,19 +194,22 @@ test('toda operación de la web dice qué responde sin sesión, sin permiso y si
       for (const estado of ['401', '403', '500']) assert.ok(op.responses[estado], `${metodo} ${ruta} ${estado}`);
       assert.equal(Boolean(op.security[0].csrf), metodo !== 'get', `CSRF en ${metodo} ${ruta}`);
       if (op.requestBody) for (const estado of ['400', '422']) assert.ok(op.responses[estado], `${metodo} ${ruta} ${estado}`);
-      if (op.parameters?.some((p) => p.in === 'query' || /Cursor|Limit/.test(p.$ref))) assert.ok(op.responses['422'], `${metodo} ${ruta} 422`);
+      if (op.parameters?.some((p) => p.in === 'query' || /Cursor|Limit|Page|Size/.test(p.$ref))) assert.ok(op.responses['422'], `${metodo} ${ruta} 422`);
     }
   }
 });
 
 test('cada evento tiene los campos comunes y un ejemplo completo', () => {
   const archivos = readdirSync(join(contratos, 'events')).filter((f) => f.endsWith('.json'));
-  assert.deepEqual(archivos, ['profile-changed.json', 'user-account-changed.json', 'user-profiles-changed.json']);
+  assert.deepEqual(archivos, ['catalog-changed.json', 'pricing-changed.json', 'product-status-changed.json',
+    'profile-changed.json', 'user-account-changed.json', 'user-profiles-changed.json']);
   for (const archivo of archivos) {
     const { properties, required, examples: [muestra] } = JSON.parse(readFileSync(join(contratos, 'events', archivo), 'utf8'));
-    for (const campo of ['eventId', 'occurredAt', 'actor', 'kind', 'changes']) assert.ok(required.includes(campo), `${archivo} ${campo}`);
+    // El cambio de estado no va a la auditoría: solo dice qué se puede vender
+    const auditado = archivo !== 'product-status-changed.json';
+    for (const campo of ['eventId', 'occurredAt', ...(auditado ? ['actor', 'kind', 'changes'] : [])]) assert.ok(required.includes(campo), `${archivo} ${campo}`);
     assert.deepEqual(Object.keys(muestra).sort(), Object.keys(properties).sort());
-    assert.ok(properties.kind.enum.includes(muestra.kind));
+    if (auditado) assert.ok(properties.kind.enum.includes(muestra.kind));
   }
 });
 
