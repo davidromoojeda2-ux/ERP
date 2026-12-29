@@ -6,7 +6,7 @@ description: "Tareas de los equipos de la app (CU-08, Parte A, Sprint 3)"
 
 **Input**: `specs/009-cu-08-equipos-mi-cuenta/` ([plan.md](plan.md), [spec.md](spec.md), [research.md](research.md), [data-model.md](data-model.md), [contracts/](contracts/), [quickstart.md](quickstart.md))
 
-**Alcance**: Parte A, historias 1 a 3 (CU-08-E1 a E24). La Parte B tendrá sus propias tareas cuando se apruebe.
+**Alcance**: Parte A, historias 1 a 3 (CU-08-E1 a E24). La Parte B, aprobada el 2026-12-29, tendrá su propio plan y sus propias tareas.
 
 **Prerequisites**: CU-19 hasta la historia 6, ya en `develop`. Prototipos `web-usuarios.html` y `app-acceso.html`, con las vistas nuevas aprobadas antes de construir cada pantalla.
 

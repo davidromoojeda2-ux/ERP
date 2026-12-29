@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-29
 
-**Status**: Parte A aprobada por la persona responsable del proyecto el 2026-12-29: historias 1 a 3, CU-08-E1 a E24, FR-001 a FR-014 y lo que FR-031 a FR-033 dicen de los equipos. **Parte B por aprobar.** De las diez decisiones de Assumptions solo falta la 5, el servicio de correo.
+**Status**: Parte A aprobada por la persona responsable del proyecto el 2026-12-29: historias 1 a 3, CU-08-E1 a E24, FR-001 a FR-014 y lo que FR-031 a FR-033 dicen de los equipos. **Parte B aprobada** por la misma persona el 2026-12-29, con el correo opcional (decisión 5): historias 4, 5 y 7, CU-08-E25 a E43 y E50 a E62, FR-015 a FR-025, FR-029, FR-030 y FR-034 a FR-038, y lo que FR-031 a FR-033 dicen de la cuenta propia. Las diez decisiones de Assumptions están tomadas.
 
 **Input**: User description: "Segunda parte de la seguridad del Sprint 3: registrar, aprobar y revocar equipos POS (RF-SEC-07), Mi cuenta en la web y en la app (RF-SEC-21, sin PIN ni huella), recuperar la contraseña por correo y recordar el equipo 7 días (RF-SEC-02)."
 
@@ -13,7 +13,7 @@
 - De CU-08, lo que la especificación 007 dejó para después: el equipo registrado, la contraseña olvidada y la cuenta propia.
 - RF-SEC-07 completo, RF-SEC-21 menos el PIN y la huella o el rostro (Sprint 9). El pedido incluía no repetir el código por 7 días (RF-SEC-02); se decidió no hacerlo y pedirlo en cada ingreso (decisión 7).
 - RF-SEC-10 y RF-SEC-11 en estos cambios; RN-23, RNF-08, RNF-09, RNF-10, RNF-13, RNF-22, RNF-23 y RNF-29; ADR-004 y ADR-014; diseño en `docs/02` §3.1.
-- Recuperar la contraseña por correo, que todavía no tiene un requisito propio en `docs/01` (ver «Cambios propuestos a los documentos»).
+- RF-SEC-22: recuperar la contraseña con el Administrador y, si el correo está configurado, con un enlace.
 
 Prototipos aprobados el 2026-12-15:
 
@@ -108,13 +108,15 @@ Un equipo se pierde, lo roban o ya no se usa. Elena lo quita desde la web y deja
 
 ## Parte B. Mi cuenta y el ingreso
 
-### User Story 4 - Recuperar la contraseña por correo (Priority: P1)
+**El correo es opcional.** Sin correo configurado, el ERP funciona con sus propios medios y nada de esta parte se detiene. Con correo se suman el enlace para recuperar la contraseña y el correo de equipo nuevo; no reemplazan lo anterior. Los escenarios E25 a E33, E53 a E55, E58 y E62 son de una instalación con correo; E57 y E61, de una sin correo; el resto vale en las dos.
 
-Quien olvidó su contraseña pide un enlace, lo recibe en su correo del trabajo y crea una nueva sin llamar a nadie.
+### User Story 4 - Recuperar la contraseña (Priority: P1)
+
+Quien olvidó su contraseña vuelve a entrar con una temporal que le da un Administrador (CU-19-E40). Si la instalación tiene correo, también puede pedir un enlace, recibirlo en su correo del trabajo y crear una nueva sin llamar a nadie.
 
 **Why this priority**: es el pedido más común en cualquier sistema; hoy detiene a la persona hasta que un Administrador esté disponible.
 
-**Independent Test**: pedir el enlace con una cuenta normal, una sin correo, una dada de baja, una bloqueada y un usuario inventado; usar el enlace dos veces y después de vencido.
+**Independent Test**: sin correo configurado, tocar «Olvidé mi contraseña» en la web y en la app; con correo, pedir el enlace con una cuenta normal, una sin correo, una dada de baja, una bloqueada y un usuario inventado; usar el enlace dos veces y después de vencido.
 
 **Acceptance Scenarios**:
 
@@ -127,6 +129,9 @@ Quien olvidó su contraseña pide un enlace, lo recibe en su correo del trabajo 
 7. **CU-08-E31** **Dado** que la cuenta de Marco se bloqueó por 5 intentos fallidos, **Cuando** crea una contraseña nueva desde su correo, **Entonces** puede entrar de inmediato.
 8. **CU-08-E32** **Dado** que se pidieron 3 enlaces para Jorge en una hora, **Cuando** alguien pide otro, **Entonces** ve la misma pantalla y no se envía.
 9. **CU-08-E33** **Dado** que Diego está en el ingreso de la app, **Cuando** toca «Olvidé mi contraseña», **Entonces** hace lo mismo en el navegador del teléfono y después entra en la app con la contraseña nueva.
+10. **CU-08-E57** **Dado** que la instalación no tiene correo configurado, **Cuando** alguien toca «Olvidé mi contraseña» en la web o en la app, **Entonces** ve «Pide a tu Administrador una contraseña temporal», igual para todas las personas y sin «Enviar enlace»; si envía el pedido directo al servidor, no se crea ningún enlace y la respuesta no depende del usuario.
+11. **CU-08-E58** **Dado** que ya se llegó al tope de enlaces de un mismo origen o al tope general, **Cuando** alguien pide otro para cualquier cuenta, **Entonces** ve la misma pantalla, no se envía y, si es el tope general, el equipo técnico recibe un aviso.
+12. **CU-08-E62** **Dado** que el correo está configurado pero el servicio no responde, **Cuando** Jorge pide el enlace, **Entonces** ve la misma pantalla de siempre, el sistema reintenta mientras el enlace sirva y el equipo técnico recibe un aviso.
 
 ---
 
@@ -160,11 +165,11 @@ La historia 6, los escenarios CU-08-E44 a E49 y los requisitos FR-026 a FR-028 e
 
 ### User Story 7 - Ver mis sesiones y enterarme de un ingreso extraño (Priority: P2)
 
-Cada persona ve dónde tiene su cuenta abierta, cierra lo que no reconoce y recibe un correo cuando alguien entra desde un equipo nuevo.
+Cada persona ve dónde tiene su cuenta abierta, cierra lo que no reconoce y se entera cuando alguien entra desde un equipo nuevo: siempre con un aviso dentro del ERP y, si la instalación tiene correo, también con un correo.
 
 **Why this priority**: ayuda a notar un robo de contraseña; el Administrador ya puede cerrar sesiones.
 
-**Independent Test**: abrir la cuenta de Ana en dos navegadores y en la app, cerrar una sesión, y entrar desde un navegador nuevo con el aviso encendido y apagado.
+**Independent Test**: abrir la cuenta de Ana en dos navegadores y en la app, cerrar una sesión, y entrar desde un navegador nuevo: con correo, con el interruptor encendido y apagado; y sin correo configurado. En los tres casos, intentar quitar el aviso desde el navegador nuevo.
 
 **Acceptance Scenarios**:
 
@@ -174,6 +179,9 @@ Cada persona ve dónde tiene su cuenta abierta, cierra lo que no reconoce y reci
 4. **CU-08-E53** **Dado** que Ana tiene correo y «Avisarme por correo» encendido, **Cuando** alguien entra con su cuenta desde un navegador o equipo que ella no había usado, **Entonces** recibe en 5 minutos como máximo un correo con la fecha, la hora, el navegador o equipo y qué hacer si no fue ella.
 5. **CU-08-E54** **Dado** que Ana ya entró desde ese navegador, **Cuando** entra otra vez, **Entonces** no recibe otro correo; con el interruptor apagado no recibe ninguno.
 6. **CU-08-E55** **Dado** que Marco no tiene correo, **Cuando** abre Mi cuenta, **Entonces** «Avisarme por correo» está apagado y sin poder tocarse, y dice que pida al Administrador agregar su correo.
+7. **CU-08-E59** **Dado** que Ana tiene una sesión abierta en su navegador de siempre, **Cuando** alguien entra con su cuenta desde un navegador o equipo que ella no había usado, **Entonces** esa sesión y «Mis sesiones» muestran que entraron desde un equipo nuevo, con la fecha, la hora y el navegador o equipo, hasta que Ana lo revise. Si no tenía otra sesión abierta, lo ve en su próximo ingreso.
+8. **CU-08-E60** **Dado** ese aviso, **Cuando** quien entró desde el equipo nuevo intenta quitarlo, también enviando la solicitud directo al servidor, **Entonces** no puede y el aviso sigue; Ana sí lo quita desde un navegador o equipo que ya usaba antes de ese ingreso.
+9. **CU-08-E61** **Dado** que la instalación no tiene correo configurado, **Cuando** Ana abre Mi cuenta, **Entonces** no ve «Avisarme por correo», y sus sesiones y los avisos dentro del ERP funcionan igual.
 
 ---
 
@@ -195,14 +203,16 @@ Cada persona ve dónde tiene su cuenta abierta, cierra lo que no reconoce y reci
 
 **Cuenta e ingreso**
 
-- El servicio de correo no responde: la pantalla de «Olvidé mi contraseña» no cambia, el sistema reintenta mientras el enlace sirva y el equipo técnico recibe un aviso. El Administrador puede dar una contraseña temporal.
+- El servicio de correo está configurado y no responde: la pantalla de «Olvidé mi contraseña» no cambia, el sistema reintenta mientras el enlace sirva y el equipo técnico recibe un aviso. El Administrador puede dar una contraseña temporal.
+- La configuración del correo está incompleta: cuenta como no configurado, el servidor lo dice al equipo técnico al arrancar y el ERP funciona igual.
 - El correo de una persona está mal escrito: el enlace llega a otra persona, que tendría que abrirlo en 30 minutos. El correo muestra solo el nombre y el usuario, ningún dato de la tienda. El Administrador lo corrige en Usuarios.
 - Dos personas comparten el mismo correo: cada enlace dice de qué usuario es y cambia solo esa cuenta.
 - Una persona perdió su celular: no puede cambiarlo desde Mi cuenta; lo quita un Administrador (CU-19-E36).
-- La única Administradora olvida su contraseña: la recupera por correo si ya conectó su celular.
+- La única Administradora olvida su contraseña o pierde su celular: el equipo técnico la recupera desde el servidor (`docs/operacion/recuperar-administrador.md`). Si hay correo y ya conectó su celular, también puede pedir el enlace. Conviene tener dos Administradoras.
 - Una persona con contraseña temporal sin usar pide el enlace: puede crear la suya y la temporal deja de servir.
-- Alguien pide muchos enlaces para molestar a Jorge: recibe 3 por hora como máximo, y su contraseña y sus sesiones no cambian mientras no abra uno.
-- Alguien borra las cookies de su navegador: si tiene el aviso encendido, recibe un correo al entrar, porque el sistema ya no reconoce ese navegador.
+- Alguien pide muchos enlaces para molestar: Jorge recibe 3 por hora como máximo, y su contraseña y sus sesiones no cambian mientras no abra uno. Si los pide para muchas cuentas, lo frenan el tope por origen y el general (FR-037); mientras tanto, el Administrador puede dar contraseñas temporales.
+- Alguien borra las cookies de su navegador: recibe el aviso al entrar, porque el sistema ya no reconoce ese navegador.
+- Una persona cambia de equipo y ya no tiene el anterior: el aviso se quita solo a los 30 días.
 - El primer ingreso de una cuenta no envía aviso.
 - Un perfil deja de exigir el código a una persona: su celular sigue conectado y desde ese momento puede apagarlo en Mi cuenta.
 
@@ -235,7 +245,7 @@ Cada persona ve dónde tiene su cuenta abierta, cierra lo que no reconoce y reci
 
 **Recuperar la contraseña**
 
-- **FR-015**: Desde el ingreso de la web y de la app, una persona DEBE poder pedir un enlace con su usuario. La respuesta DEBE ser la misma y tardar parecido exista o no la cuenta, tenga o no correo.
+- **FR-015**: Desde el ingreso de la web y de la app, una persona que olvidó su contraseña DEBE saber cómo recuperarla. Sin correo configurado, la pantalla DEBE decirle que pida una temporal a su Administrador. Con correo configurado, DEBE poder además pedir un enlace con su usuario; la respuesta DEBE ser la misma y tardar parecido exista o no la cuenta, tenga o no correo. Lo que muestra la pantalla DEBE depender de la instalación, nunca de la persona.
 - **FR-016**: El enlace DEBE enviarse solo al correo registrado de una cuenta activa, vencer a los 30 minutos y servir una vez. Cambiar la contraseña por cualquier camino DEBE anular los enlaces anteriores. Como máximo se envían 3 por hora a una cuenta.
 - **FR-017**: Crear la contraseña desde el enlace DEBE aplicar las reglas de siempre (8 caracteres como mínimo y sin el usuario), cerrar todas las sesiones, anular la temporal si había una y quitar el bloqueo por intentos fallidos.
 - **FR-018**: El enlace NO DEBE reemplazar el código del celular. A una persona con accesos delicados que todavía no conectó su celular NO DEBE enviársele: si no, quien lea su correo podría conectar el suyo.
@@ -248,21 +258,29 @@ Cada persona ve dónde tiene su cuenta abierta, cierra lo que no reconoce y reci
 - **FR-022**: Quien no está obligado a usar el código DEBE poder encenderlo, y apagarlo con un código bueno. Quien está obligado NO DEBE poder apagarlo.
 - **FR-023**: Cambiar la contraseña o el celular propios DEBE cerrar las demás sesiones de esa persona en 60 segundos como máximo y conservar la que está usando.
 - **FR-024**: La web DEBE mostrar las sesiones abiertas de la persona y permitir cerrar una por una las que no está usando, con efecto en 60 segundos como máximo.
-- **FR-025**: En la app, Mi cuenta DEBE permitir cambiar la contraseña y cerrar la sesión, y verse también sin internet. El celular del código, las sesiones y los avisos se manejan en la web.
+- **FR-025**: En la app, Mi cuenta DEBE permitir cambiar la contraseña y cerrar la sesión, y verse también sin internet. El celular del código, las sesiones y «Avisarme por correo» se manejan en la web; el aviso de equipo nuevo dentro del ERP se ve y se quita en las dos (FR-038).
 
 **Código del celular**
 
 - **FR-034**: A quien usa el código DEBE pedírsele en cada ingreso, en la web y en la app, junto con su contraseña y sin opción de omitirlo por unos días. Mientras la sesión siga abierta no se repite, salvo donde otro requisito lo pide. Quién está obligado a usarlo no cambia (RF-SEC-02).
 
-**Avisos por correo**
+**Correo opcional**
 
-- **FR-029**: Cuando una persona con correo entra desde un navegador o equipo que no había usado antes, el sistema DEBE avisarle por correo, salvo que lo haya apagado. El aviso está encendido al inicio y no se envía en el primer ingreso de la cuenta. Si el correo falla, la persona entra igual.
+- **FR-035**: El correo DEBE ser opcional. Sin él, todo lo demás de esta especificación DEBE funcionar, y NO DEBEN mostrarse «Enviar enlace» ni «Avisarme por correo». Se activa en la configuración del servidor, con una prueba de envío para el equipo técnico; no hay pantalla para eso y la clave del servicio NO DEBE verse en el ERP ni en los registros.
+- **FR-036**: «No configurado» y «falló» DEBEN tratarse distinto. Si está configurado y falla, el sistema DEBE reintentar, avisar al equipo técnico y no cambiar lo que ve la persona.
+- **FR-037**: Además de los 3 enlaces por hora de cada cuenta (FR-016), DEBE haber un tope por origen y uno general: al inicio, 10 por hora desde un mismo origen y 50 por día en toda la instalación, como parámetros. Los avisos de equipo nuevo no cuentan en esos topes.
+
+**Avisos de equipo nuevo**
+
+- **FR-038**: Cuando una persona entra desde un navegador o equipo que no había usado antes, el ERP DEBE avisarle en sus otras sesiones, de la web y de la app, y en «Mis sesiones», con la fecha, la hora y el navegador o equipo. El aviso NO DEBE poder apagarse. Se quita cuando la persona lo revisa desde un navegador o equipo que ya usaba antes de ese ingreso, o solo a los 30 días; el equipo que lo originó y los que entraron después NO DEBEN poder quitarlo. No se crea en el primer ingreso de la cuenta.
+
+- **FR-029**: Si el correo está configurado, cuando una persona con correo entra desde un navegador o equipo que no había usado antes, el sistema DEBE avisarle también por correo, salvo que lo haya apagado. Ese correo está encendido al inicio y no se envía en el primer ingreso de la cuenta. Si el correo falla, la persona entra igual.
 - **FR-030**: Los correos DEBEN estar en español, decir de qué usuario se trata y qué hacer si no fue esa persona, y no incluir contraseñas, códigos ni datos de la tienda. El aviso de equipo nuevo NO DEBE traer enlaces.
 
 **Permisos, historial y errores**
 
 - **FR-031**: Cada operación DEBE declarar y verificar en el servidor su permiso y su sucursal. Equipos: `device:view` (ver), `device:create` (generar y anular códigos), `device:approve` (aprobar y rechazar) y `device:revoke` (quitar); los cuatro son delicados y de inicio solo los tiene el Administrador. Cuenta propia: `self:view` y `session:close`, que ya existen, y `self:edit`, nuevo, para la contraseña, el celular y los avisos; los tiene toda persona con cuenta, solo sobre la suya.
-- **FR-032**: DEBEN quedar en el registro que no se puede cambiar: generar y anular un código, registrar, aprobar, rechazar y quitar un equipo; pedir un enlace para una cuenta que existe, recuperar o cambiar la contraseña; cambiar, encender o apagar el celular; cerrar una sesión propia, encender o apagar los avisos, y cada intento rechazado por falta de permiso. Con persona si se conoce, fecha y equipo, y nunca con la contraseña, el código ni el enlace.
+- **FR-032**: DEBEN quedar en el registro que no se puede cambiar: generar y anular un código, registrar, aprobar, rechazar y quitar un equipo; pedir un enlace para una cuenta que existe, recuperar o cambiar la contraseña; cambiar, encender o apagar el celular; cerrar una sesión propia, encender o apagar los avisos, quitar un aviso de equipo nuevo, y cada intento rechazado por falta de permiso. Con persona si se conoce, fecha y equipo, y nunca con la contraseña, el código ni el enlace.
 - **FR-033**: Los errores DEBEN mostrarse junto al campo en una frase corta, el botón DEBE estar apagado hasta completar, y el servidor DEBE revisar las mismas reglas (RNF-29).
 
 ### Key Entities *(include if feature involves data)*
@@ -272,6 +290,7 @@ Cada persona ve dónde tiene su cuenta abierta, cierra lo que no reconoce y reci
 - **Enlace de recuperación**: cuenta, vencimiento y si ya se usó.
 - **Navegador o equipo conocido**: persona y desde dónde ya entró, para no repetir el aviso.
 - **Preferencia de avisos**: si la persona recibe el correo de equipo nuevo.
+- **Aviso de equipo nuevo**: persona, navegador o equipo que entró, fecha y hora, y cuándo y desde dónde se quitó.
 - **Sesión**: ya existe desde H1; suma el equipo registrado.
 
 ## Success Criteria *(mandatory)*
@@ -281,19 +300,20 @@ Cada persona ve dónde tiene su cuenta abierta, cierra lo que no reconoce y reci
 - **SC-001**: En la prueba con usuarios, una persona en la oficina y otra en la tienda registran y aprueban un equipo en menos de 3 minutos, sin ayuda técnica.
 - **SC-002**: Ninguna solicitud de un equipo sin registrar, por aprobar, rechazado o quitado recibe datos, comprobado de forma automática en todas las operaciones de la app y en cada cambio.
 - **SC-003**: En 50 equipos quitados seguidos, el 100 % queda sin acceso en su siguiente solicitud, y la app con conexión borra sus datos en menos de 1 minuto.
-- **SC-004**: El 95 % de los correos de recuperación y de aviso llega al servidor de correo de la persona en menos de 1 minuto, y el 99 % en menos de 5.
+- **SC-004**: Con correo configurado, el 95 % de los correos de recuperación y de aviso llega al servidor de correo de la persona en menos de 1 minuto, y el 99 % en menos de 5.
 - **SC-005**: Con usuarios que existen y que no existen, ni el mensaje ni el tiempo de respuesta permiten distinguirlos, medido en 100 intentos de cada uno.
-- **SC-006**: Una persona recupera su contraseña en menos de 3 minutos desde que le llega el correo, sin ayuda.
+- **SC-006**: Con correo configurado, una persona recupera su contraseña en menos de 3 minutos desde que le llega el correo, sin ayuda.
 - **SC-007**: Ninguno de los intentos de cambiar la cuenta de otra persona, enviados directo al servidor, tiene efecto.
 - **SC-008**: Demostrar que la solicitud viene de un equipo aprobado agrega menos de 50 milisegundos en el 95 % de las solicitudes de la app.
 - **SC-009**: Con 50 equipos, la lista y la ficha se muestran en menos de 1 segundo en el 95 % de los casos.
 - **SC-010**: Las pantallas web se usan solo con teclado, las de la app con el lector de pantalla del teléfono, y todas cumplen el contraste de RNF-13.
+- **SC-011**: Las pruebas de la Parte B se ejecutan con y sin correo configurado, y sin correo pasan todas las que no son del correo.
 
 ## Assumptions
 
 ### Decisiones
 
-Cada una dice lo que propone esta especificación. Estado al 2026-12-29, según lo que respondió la persona responsable del proyecto. Confirmar una decisión no aprueba la Parte B.
+Cada una dice lo que propone esta especificación. Estado al 2026-12-29, según lo que respondió la persona responsable del proyecto.
 
 | Decisión | Estado | Qué falta |
 |---|---|---|
@@ -301,7 +321,7 @@ Cada una dice lo que propone esta especificación. Estado al 2026-12-29, según 
 | 2. Quién entra en cada equipo | Confirmada con la Parte A | |
 | 3. Dónde se escribe la contraseña | Confirmada | |
 | 4. Sin enlace para quien no conectó su celular | Confirmada | |
-| 5. Servicio de correo | Abierta | Confirmar el proveedor, el dominio de la empresa y quién administra su configuración |
+| 5. El correo es opcional | Decidida, distinta de lo propuesto | Nada para construir. Para activarlo: elegir el servicio, el dominio de la empresa y quién lo administra |
 | 6. Plazos | Confirmada | |
 | 7. Código en cada ingreso | Decidida, distinta de lo propuesto | |
 | 8. Cerrar las otras sesiones | Confirmada | |
@@ -312,12 +332,12 @@ Cada una dice lo que propone esta especificación. Estado al 2026-12-29, según 
 2. **Quién entra en cada equipo** (FR-010): en una caja o depósito, solo quien trabaja en esa sucursal; en el celular de una persona, solo ella, con todas sus sucursales. No estaba escrito en ningún documento. Vale igual si el vendedor lleva la venta a una caja central o si cobra él mismo; cuál se usa hoy en la tienda se confirma para las ventas (CU-01). Que el vendedor prepare la venta en su equipo y la envíe a la caja no está en los documentos: si se quiere, necesita su propia especificación.
 3. **Dónde se escribe la contraseña** (FR-020): solo en la página de ingreso. El prototipo de Mi cuenta la pide en una ventana del ERP; se propone que «Cambiar» lleve a la página de ingreso y vuelva. Así el ERP nunca ve una contraseña, y la web y la app hacen lo mismo. Cambia un prototipo aprobado.
 4. **Sin enlace para quien tiene accesos delicados y no conectó su celular** (FR-018). Afecta solo a cuentas nuevas o a las que les quitaron el celular.
-5. **Servicio de correo.** El sistema todavía no envía ninguno y no hay proveedor elegido. Una persona debe decidir cuál se contrata y desde qué dirección se envía. Hace falta para la historia 4 y para los avisos de la 7; lo demás no lo espera. El resumen diario de stock (especificación 003) usará el mismo. En conversación está Resend, enviando desde el dominio de la empresa y sin servidor propio; no está confirmado. Antes de contratarlo hay que revisar la Ley 29733, porque recibiría nombres y correos del personal.
-6. **Plazos**: 30 minutos para el enlace, 3 enlaces por hora y 24 horas para ver un equipo «Sin conexión». Los 15 minutos del código, los 5 minutos del correo y los 7 días ya estaban en los prototipos o en los requisitos.
+5. **El correo es opcional** (FR-035 a FR-038). La propuesta era elegir un servicio antes de construir; se decidió que, sin correo, el ERP use sus propios medios. Primero se construye todo lo que funciona sin correo y al final el envío, por SMTP, para poder cambiar de servicio con la configuración. No hay servicio elegido: se compararon Resend, Amazon SES y el correo de Hostinger, y se recomendó empezar con Resend. Antes de activarlo con datos reales hay que revisar la Ley 29733, porque el servicio recibiría nombres y correos del personal. El resumen diario de stock (especificación 003) sigue la misma regla.
+6. **Plazos**: 30 minutos para el enlace, 3 enlaces por hora a una cuenta y 24 horas para ver un equipo «Sin conexión». Con el correo opcional se sumaron, confirmados también el 2026-12-29: 10 enlaces por hora desde un mismo origen, 50 por día en toda la instalación (FR-037) y 30 días para que el aviso de equipo nuevo se quite solo (FR-038). Los 15 minutos del código, los 5 minutos del correo y los 7 días ya estaban en los prototipos o en los requisitos.
 7. **El código se pide en cada ingreso** (FR-034). La propuesta era recordar el navegador por 7 días y no se aceptó. Es más seguro, y el costo es que quien entra varias veces al día escribe el código cada vez. Cambia RF-SEC-02 y dos prototipos aprobados: la página de ingreso y Mi cuenta.
 8. **Cambiar la contraseña o el celular cierra las otras sesiones** (FR-023), y la que se está usando sigue.
 9. **Se acaba la app sin registro** (FR-009): al publicar la Parte A en staging, los teléfonos de prueba dejan de entrar hasta que se registren.
-10. **El aviso de equipo nuevo empieza encendido** (FR-029), como en el prototipo, para quien tiene correo.
+10. **El correo de equipo nuevo empieza encendido** (FR-029), como en el prototipo, para quien tiene correo. El aviso dentro del ERP no se apaga (FR-038).
 
 ### Pantallas
 
@@ -333,13 +353,15 @@ Falta dibujar o ajustar, antes de construir cada historia:
 | Dónde | Qué falta | Historia |
 |---|---|---|
 | App, ingreso | «No trabajas en esta sucursal» y «Este teléfono es de otra persona» | 2 |
-| Página de ingreso | Enlace que ya no sirve, y las vistas de recuperar en el ancho de un teléfono | 4 |
-| Correos | Los dos textos: recuperar la contraseña e ingreso desde un equipo nuevo | 4 y 7 |
+| Ingreso de la web y de la app | «Olvidé mi contraseña» en una instalación sin correo | 4 |
+| Página de ingreso | Enlace que ya no sirve, y las vistas de recuperar en el ancho de un teléfono | 4, con correo |
+| Correos | Los dos textos: recuperar la contraseña e ingreso desde un equipo nuevo | 4 y 7, con correo |
 | Web, Mi cuenta | «Cambiar» contraseña lleva a la página de ingreso (decisión 3) | 5 |
 | Web, Mi cuenta | Ventana que pide un código antes de apagar «Pedir código del celular» | 5 |
 | Página de ingreso | Quitar «No pedirlo en este equipo por 7 días» de la vista del código (decisión 7) | 5 |
 | Web, Mi cuenta | Quitar «Recordar este equipo» (decisión 7) | 5 |
-| Web, Mi cuenta | «Avisarme por correo» para quien no tiene correo | 7 |
+| Web y app | Aviso de que entraron desde un equipo nuevo, y cómo se quita | 7 |
+| Web, Mi cuenta | «Avisarme por correo» para quien no tiene correo; en una instalación sin correo no se muestra | 7 |
 | Web, Mi cuenta | Las sesiones dicen «tienda Miraflores»; el sistema conoce el navegador, no el lugar | 7 |
 
 Partes dibujadas que esperan a su sprint y no se muestran todavía: el PIN y la huella en Mi cuenta (9), «Puede tener ventas sin enviar» y el aviso de ventas perdidas al quitar un equipo (12), y la pestaña «Para marcar asistencia» (asistencia).
@@ -349,7 +371,7 @@ Partes dibujadas que esperan a su sprint y no se muestran todavía: el PIN y la 
 - El ingreso, las sesiones y la app existen desde H1. El código del celular, la contraseña temporal, el bloqueo, el cierre de sesiones y el historial vienen de la especificación 007, cuya historia 6 ya está en `develop` en el servidor y en la web (2026-12-29).
 - CU-17 (especificación 001) usa de aquí el equipo activo, su sucursal, su persona dueña y su identidad para firmar.
 - Dispositivos es parte de Administración y no se vende aparte (especificación 008).
-- El plan divide el trabajo en un PR por historia, en el orden 1, 2, 3 y después 4, 5 y 7. Las historias 1 y 2 se publican juntas en staging.
+- El plan divide el trabajo en un PR por historia, en el orden 1, 2 y 3; después, lo que funciona sin correo (el aviso de «Olvidé mi contraseña», la 5 y la 7), y al final el envío por correo (el enlace de la 4 y el correo de la 7). Las historias 1 y 2 se publican juntas en staging.
 
 Por comprobar en el plan, porque puede cambiar lo que ve la persona:
 
@@ -358,17 +380,17 @@ Por comprobar en el plan, porque puede cambiar lo que ve la persona:
 
 ### Cambios propuestos a los documentos
 
-No se aplicaron todavía. Con la Parte A aprobada ya se pueden aplicar los de RF-SEC-07, `docs/02` §2.4 y `device:*` en §3.2; lo de ADR-004 y la especificación 005, al terminar la excepción de H1. Los demás esperan la Parte B.
+Aplicados el 2026-12-29, al aprobar la Parte B:
 
-- **`docs/01`**: agregar RF-SEC-22, «Recuperar la contraseña con un enlace de un solo uso enviado al correo registrado», prioridad M, Sprint 3. Hoy ningún requisito lo pide y solo aparece en el prototipo y en la especificación 007.
+- **`docs/01`**: RF-SEC-22 nuevo, recuperar la contraseña; RF-SEC-02 pide el código en cada ingreso (decisión 7); RF-SEC-21 sin «olvida el equipo recordado» y con el aviso dentro del ERP; RF-INV-09 y CU-25 con el resumen por correo opcional.
+- **`docs/02`**: §3.1 sin la fila «Equipo recordado (web)» y con la contraseña olvidada y el aviso de equipo nuevo; §10 y §14.3 con el correo opcional.
+
+Pendientes, cada uno con la historia que lo construye:
+
 - **`docs/01`, RF-SEC-07**: precisar que un equipo es de una sucursal o de una persona, y quién puede entrar en él (decisión 2).
-- **`docs/02` §2.4**: agregar las tablas de equipos y códigos de registro. Otras tablas ya nombran `device_id` y ninguna lo define.
-- **`docs/01`, RF-SEC-02**: quitar la frase que permite no repetir el código por 7 días en el mismo navegador y decir que se pide en cada ingreso (decisión 7).
-- **`docs/01`, RF-SEC-21**: quitar «olvida el equipo recordado».
-- **`docs/02` §3.1**: quitar la fila «Equipo recordado (web)» y sumar la recuperación por correo.
 - **`docs/02` §3.2**: detallar `device:*` en sus cuatro acciones y agregar `self:edit` a «Cualquier colaborador con usuario».
-- **`docs/02` §10**: el proveedor de correo (decisión 5), en un ADR si se contrata un servicio externo, porque recibe datos personales (Ley 29733).
 - **ADR-004 y especificación 005**: anotar que terminó la excepción temporal de H1.
+- **ADR del servicio de correo**: solo cuando se elija uno, porque recibe datos personales (Ley 29733).
 
 ## Out of Scope
 
