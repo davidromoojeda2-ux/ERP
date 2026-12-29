@@ -31,8 +31,9 @@
 
 ## Notes
 
-- Falta la aprobación de una persona: hay diez decisiones por confirmar en Assumptions. No llevan [NEEDS CLARIFICATION] porque cada una ya trae una propuesta.
+- Falta la aprobación de una persona. De las diez decisiones de Assumptions, seis están confirmadas (3, 4, 6, 8, 9 y 10) y cuatro abiertas (1, 2, 5 y 7), al 2026-12-29. No llevan [NEEDS CLARIFICATION] porque cada una ya trae una propuesta.
 - La decisión 5 (servicio de correo) no se resuelve con aprobar: alguien debe elegir el proveedor y la dirección de envío. Detiene la historia 4 y los avisos de la 7, no la Parte A.
+- La decisión 7 puede quitar la historia 6: si se pide el código en cada ingreso, se revisa la especificación y se repite esta lista.
 - Las pantallas que faltan están en la tabla «Pantallas» de Assumptions, cada una con la historia que la necesita.
 - Los permisos `recurso:acción` se nombran porque son una decisión del proyecto (ADR-014), no un detalle de implementación.
 - Los cambios a `docs/01`, `docs/02` y ADR-004 están propuestos en la especificación y no se aplicaron.

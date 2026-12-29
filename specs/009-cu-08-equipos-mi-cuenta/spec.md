@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-29
 
-**Status**: Borrador, por aprobar. Las diez decisiones de Assumptions esperan la confirmación de la persona responsable del proyecto. La Parte A se puede aprobar antes que la Parte B.
+**Status**: Borrador, por aprobar. De las diez decisiones de Assumptions, el 2026-12-29 se confirmaron seis (3, 4, 6, 8, 9 y 10) y siguen abiertas cuatro (1, 2, 5 y 7). La Parte A se puede aprobar antes que la Parte B.
 
 **Input**: User description: "Segunda parte de la seguridad del Sprint 3: registrar, aprobar y revocar equipos POS (RF-SEC-07), Mi cuenta en la web y en la app (RF-SEC-21, sin PIN ni huella), recuperar la contraseña por correo y recordar el equipo 7 días (RF-SEC-02)."
 
@@ -306,17 +306,30 @@ Cada persona ve dónde tiene su cuenta abierta, cierra lo que no reconoce y reci
 
 ## Assumptions
 
-### Decisiones por confirmar al aprobar
+### Decisiones
 
-Cada una dice lo que propone esta especificación. Lo que no se cambie queda confirmado con la aprobación.
+Cada una dice lo que propone esta especificación. Estado al 2026-12-29, según lo que respondió la persona responsable del proyecto. Confirmar una decisión no aprueba la especificación.
+
+| Decisión | Estado | Qué falta |
+|---|---|---|
+| 1. Una especificación en dos partes | Abierta | Su respuesta |
+| 2. Quién entra en cada equipo | Abierta | Su respuesta, y saber cómo se cobra hoy en la tienda |
+| 3. Dónde se escribe la contraseña | Confirmada | |
+| 4. Sin enlace para quien no conectó su celular | Confirmada | |
+| 5. Servicio de correo | Abierta | Confirmar el proveedor, el dominio de la empresa y quién administra su configuración |
+| 6. Plazos | Confirmada | |
+| 7. Recordar por 7 días | Abierta | Elegir entre pedir el código cada 7 días por navegador o en cada ingreso |
+| 8. Cerrar las otras sesiones | Confirmada | |
+| 9. Se acaba la app sin registro | Confirmada | |
+| 10. Aviso de equipo nuevo encendido | Confirmada | |
 
 1. **Una sola especificación, en dos partes.** Las cuatro piezas cambian el mismo módulo, el mismo contrato y el mismo servicio de ingreso, que en este proyecto se tocan en una sola rama a la vez: dos especificaciones no permitirían avanzar en paralelo. La Parte A no depende de la B, va primero y basta para CU-17. Si el correo se atrasa, la Parte A se aprueba y se construye sola.
-2. **Quién entra en cada equipo** (FR-010): en una caja o depósito, solo quien trabaja en esa sucursal; en el celular de una persona, solo ella, con todas sus sucursales. No estaba escrito en ningún documento.
+2. **Quién entra en cada equipo** (FR-010): en una caja o depósito, solo quien trabaja en esa sucursal; en el celular de una persona, solo ella, con todas sus sucursales. No estaba escrito en ningún documento. Falta saber si el vendedor lleva la venta a una caja central o cobra él mismo; ninguna de esas formas cambia esta regla. Que el vendedor prepare la venta en su equipo y la envíe a la caja no está en los documentos: si se quiere, necesita su propia especificación.
 3. **Dónde se escribe la contraseña** (FR-020): solo en la página de ingreso. El prototipo de Mi cuenta la pide en una ventana del ERP; se propone que «Cambiar» lleve a la página de ingreso y vuelva. Así el ERP nunca ve una contraseña, y la web y la app hacen lo mismo. Cambia un prototipo aprobado.
 4. **Sin enlace para quien tiene accesos delicados y no conectó su celular** (FR-018). Afecta solo a cuentas nuevas o a las que les quitaron el celular.
-5. **Servicio de correo.** El sistema todavía no envía ninguno y no hay proveedor elegido. Una persona debe decidir cuál se contrata y desde qué dirección se envía. Hace falta para la historia 4 y para los avisos de la 7; lo demás no lo espera. El resumen diario de stock (especificación 003) usará el mismo.
+5. **Servicio de correo.** El sistema todavía no envía ninguno y no hay proveedor elegido. Una persona debe decidir cuál se contrata y desde qué dirección se envía. Hace falta para la historia 4 y para los avisos de la 7; lo demás no lo espera. El resumen diario de stock (especificación 003) usará el mismo. En conversación está Resend, enviando desde el dominio de la empresa y sin servidor propio; no está confirmado. Antes de contratarlo hay que revisar la Ley 29733, porque recibiría nombres y correos del personal.
 6. **Plazos**: 30 minutos para el enlace, 3 enlaces por hora y 24 horas para ver un equipo «Sin conexión». Los 15 minutos del código, los 5 minutos del correo y los 7 días ya estaban en los prototipos o en los requisitos.
-7. **Recordar es solo para la web** (FR-026 y FR-027): 7 días fijos, no en la app, porque las cajas se comparten. Entrar así vale como entrar con código; si no, no serviría a quienes más lo necesitan.
+7. **Recordar es solo para la web** (FR-026 y FR-027): 7 días fijos, no en la app, porque las cajas se comparten. Entrar así vale como entrar con código; si no, no serviría a quienes más lo necesitan. Lo que se recuerda es el código, nunca la contraseña, que se pide siempre. Si se elige pedir el código en cada ingreso, sale la historia 6 con lo que depende de ella (CU-08-E44 a E49, FR-026 a FR-028 y lo de navegador recordado en CU-08-E51, FR-025, FR-031 y FR-032), y hay que cambiar RF-SEC-02.
 8. **Cambiar la contraseña o el celular cierra las otras sesiones** (FR-023), y la que se está usando sigue.
 9. **Se acaba la app sin registro** (FR-009): al publicar la Parte A en staging, los teléfonos de prueba dejan de entrar hasta que se registren.
 10. **El aviso de equipo nuevo empieza encendido** (FR-029), como en el prototipo, para quien tiene correo.
