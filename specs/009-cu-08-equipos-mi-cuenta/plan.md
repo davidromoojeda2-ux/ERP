@@ -1,6 +1,6 @@
 # Implementation Plan: Equipos de la app (CU-08, Parte A, Sprint 3)
 
-**Branch**: `chore/spec-009-equipos-mi-cuenta` (este plan); una rama `feat/cu-08-us<n>` por historia | **Date**: 2026-12-29 | **Spec**: [spec.md](spec.md) | **Estado**: por aprobar
+**Branch**: `chore/spec-009-equipos-mi-cuenta` (este plan); una rama `feat/cu-08-us<n>` por historia | **Date**: 2026-12-29 | **Spec**: [spec.md](spec.md) | **Aprobado**: 2026-12-29 por la persona responsable del proyecto
 
 **Input**: Feature specification from `specs/009-cu-08-equipos-mi-cuenta/spec.md`, Parte A, aprobada el 2026-12-29: historias 1 a 3, CU-08-E1 a E24, FR-001 a FR-014 y lo que FR-031 a FR-033 dicen de los equipos.
 
@@ -42,11 +42,11 @@ Decisiones en [research.md](research.md).
 | Principio | Cumple | Cómo |
 |---|---|---|
 | I. Especificación primero | Sí | Parte A aprobada el 2026-12-29. Las vistas que faltan se dibujan y las aprueba una persona antes de construir cada pantalla |
-| II. Contrato primero | Sí | Operaciones, evento y formato de la firma propuestos en [contracts/](contracts/); `contract-designer` los incorpora como primera tarea de cada historia |
+| II. Contrato primero | Sí, con una excepción | Operaciones, evento y formato de la firma propuestos en [contracts/](contracts/); `contract-designer` los incorpora como primera tarea de cada historia. `/mobile/me` pasa a exigir la firma en la misma dirección: ver Complexity Tracking |
 | III. Módulos con límites | Sí | Todo vive en `identity`, que ya es dueño de los equipos (`docs/02` §2.1). `channels` solo traduce HTTP y llama a `DeviceGate`; `audit` escucha el evento. Dominio sin Spring ni JPA |
 | IV. Pruebas primero | Sí | TDD con CU-08-E1 a E24, y una prueba que recorre todas las operaciones de la app con equipos no válidos (SC-002) |
 | V. Negocio peruano | Sí | Horas mostradas en America/Lima; textos en español de Perú. No hay montos |
-| VI. Seguridad y auditoría | Sí | Permiso y sucursal en la capa de aplicación; cada paso queda en `audit`; código guardado solo como HMAC; clave nueva en variable de entorno. Cada PR pasa por `security-reviewer` |
+| VI. Seguridad y auditoría | Sí | Permiso y sucursal en la capa de aplicación; cada paso queda en `audit`; código guardado solo como HMAC; clave nueva en variable de entorno. Reintentar es seguro sin `Idempotency-Key`: generar otro código anula el anterior, registrar se reconoce por la clave, y aprobar, rechazar o quitar exigen el estado anterior. Cada PR pasa por `security-reviewer` |
 | VII. Offline primero en la app | Sí | El registro se guarda en el equipo y sin internet la app sigue como hoy, con el límite de 12 horas. Registrar, aprobar y quitar necesitan conexión por naturaleza |
 | VIII. Simplicidad | Sí | Una firma en vez de otro token (R1); sin caché de equipos (R9); sin notificaciones push para borrar (R11); la hora se corrige, no se compensa (R3) |
 | IX. Componentes reutilizables | Sí | `qr-code` nace en `ui`. Lo demás ya existe: tabla, ficha lateral, ventana, motivo, avisos e insignias. En la app, código y tres palabras en `:core:designsystem` |
@@ -133,7 +133,8 @@ tests/e2e/                  # test_cu08_equipos.py
 
 | Orden | Historia | Base | Web | App |
 |---|---|---|---|---|
-| 1 | Registrar y aprobar | Contrato, tablas, permisos, código, firma en las dos operaciones del equipo, evento | Dispositivos completo, menos quitar | Clave, registro, tres palabras, QR |
+| 0 | Base, en su propio PR | Tablas, permisos, evento, formato de la firma y clave del servidor | | |
+| 1 | Registrar y aprobar | Contrato, código, decisión y firma en las dos operaciones del equipo | Dispositivos completo, menos quitar | Clave, registro, tres palabras, QR |
 | 2 | Solo equipos aprobados | Firma en toda `/mobile/**`, sesión atada al equipo, recorte por equipo, historial con su nombre, fin de `DeviceSignatureGuard` | La lista de sesiones muestra el equipo | Firma cada envío; avisos de sucursal, dueña y hora |
 | 3 | Quitar desde lejos | Quitar con motivo | Ventana de quitar y motivo en la ficha | Consulta cada 30 s, borrado y «Ya no tiene acceso» |
 
@@ -165,6 +166,7 @@ tests/e2e/                  # test_cu08_equipos.py
 | Violation | Why Needed | Simpler Alternative Rejected Because |
 |---|---|---|
 | Firma propia en vez de un estándar completo | FR-008 pide rechazar solicitudes alteradas y repetidas, y en el Sprint 12 no habrá token de una persona | DPoP no cubre el cuerpo; mTLS exige una autoridad de certificados propia (R1) |
+| `/mobile/me` exige la firma sin una versión nueva de la operación | ADR-004 ya pedía la firma en toda llamada de la app, y la especificación 005 solo la suspendió fuera de producción. La decisión 9 acepta que los teléfonos de prueba dejen de entrar | Mantener una versión sin firma dejaría abierta la puerta que esta historia cierra (FR-009) |
 | Una escritura por solicitud (`device_request`) | Es lo que impide repetir una solicitud capturada, con dos réplicas | En memoria no lo ve la otra réplica; en MongoDB pararía la app cuando caiga |
 | `uqr` en la web | El QR se arma en el navegador para no enviar el código a otro servicio | Escribir el algoritmo a mano es más código y más error |
 | `play-services-code-scanner` en la app | FR-003 pide leer el QR | CameraX con ML Kit suma permiso de cámara, pantalla propia y peso |
