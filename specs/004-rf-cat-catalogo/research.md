@@ -24,12 +24,13 @@ Fase 0 de `/speckit-plan`. Cada punto: decisión, por qué y alternativas. Base:
 
 ## R4. Códigos únicos
 - **Decisión:** índice único sobre `upper(sku)` y único parcial sobre `barcode`, sin excluir variantes inactivas ni productos eliminados. El código admite de 1 a 40 caracteres: letras, números, punto, guion, guion bajo y barra. El código de barras se guarda siempre con 13 dígitos; con 12 se antepone un cero y se comprueba el dígito de control. `findTakenCodes` dice de quién es cada código para el mensaje «Ya es de iPhone 15 128 GB negro.» (RF-CAT-E16); la violación del índice se traduce a `422` con el campo exacto.
+- **Intercambiar códigos entre variantes del mismo producto:** el índice se revisa fila por fila, así que `UpdateProduct` primero deja un código provisional (su `id`, y vacío el de barras) en las variantes que cambian y después pone los definitivos, en la misma transacción. Sin esto, corregir dos códigos puestos al revés respondería «ya es de otra variante».
 - **Por qué:** la consulta avisa al escribir y el índice cierra la carrera entre dos personas (RNF-29, última capa).
 - **Vectores compartidos:** `contracts/examples/ean13.json` con códigos válidos, de 12 dígitos y con el último dígito mal; los corren las pruebas de Java y de TypeScript.
 
 ## R5. Categorías, marcas y nombres
 - **Decisión:** la función SQL `catalog.fn_search_key(text)`, inmutable, quita espacios repetidos, pasa a minúsculas y cambia las letras con tilde y la ñ. Sostiene la columna generada `name_key`, con índices únicos: por padre en categorías, global en marcas y atributos, por atributo en valores. La profundidad máxima de dos niveles se valida en el dominio.
-- **Categoría con productos o con otras dentro (RF-CAT-E35):** crear una categoría dentro de otra y asignar un producto toman primero el bloqueo de la fila de la categoría (`FOR UPDATE` y `FOR SHARE`), así las dos operaciones no se cruzan.
+- **Categoría con productos o con otras dentro (RF-CAT-E35):** crear una categoría dentro de otra y asignar un producto toman primero el bloqueo de la fila de la categoría (`FOR UPDATE` y `FOR SHARE`), así las dos operaciones no se cruzan. Guardar un producto toma también `FOR SHARE` sobre su marca: si alguien la renombra a la vez, la búsqueda no se queda con el nombre anterior.
 - **Control propuesto y dibujo:** la categoría guarda `default_tracking_mode` (Celulares propone dos IMEI, RF-CAT-E7) e `icon_key`. Una categoría nueva toma los de su padre; si no tiene padre, sin serie y el dibujo genérico. No se editan en pantalla: la spec no lo pide.
 - **Datos iniciales:** las 11 categorías del prototipo, sus 7 atributos y sus valores llegan por migración. Las marcas las crea la tienda o la semilla de pruebas.
 
@@ -114,7 +115,7 @@ Fase 0 de `/speckit-plan`. Cada punto: decisión, por qué y alternativas. Base:
 - **Precios bajo el costo (RF-CAT-E53):** la web cruza los montos de `previewPriceChanges` con los costos y los cuenta. Quien no tiene el permiso no recibe ningún costo.
 
 ## R20. Permisos
-- **Decisión:** `CatalogPermissions` declara el módulo Catálogo del paquete Básico (`BASIC`, ADR-028), con `product:view`, `product:create`, `product:edit`, `product:delete`, `product:export`, `product_cost:view` y `warranty_policy:edit`. `price:edit` se define en `PricingPermissions`, que lo exige en sus casos de uso, y `CatalogPermissions` lo incluye en el módulo Catálogo: un módulo del menú necesita un permiso «ver» y `pricing` no tiene uno propio. Ninguno es sensible, como en el prototipo de perfiles (RF-SEC-18). El catálogo es de toda la empresa, así que basta tener el permiso en alguna sucursal; el filtro por sucursal se aplica solo al stock.
+- **Decisión:** `CatalogModule` (`catalog/infrastructure/config`) declara el módulo Catálogo del paquete Básico (`BASIC`, ADR-028), con `product:view`, `product:create`, `product:edit`, `product:delete`, `product:export`, `product_cost:view` y `warranty_policy:edit`. `price:edit` se define en `PricingPermissions`, que lo exige en sus casos de uso, y `CatalogModule` lo incluye en el módulo Catálogo: un módulo del menú necesita un permiso «ver» y `pricing` no tiene uno propio. Ninguno es sensible, como en el prototipo de perfiles (RF-SEC-18). El catálogo es de toda la empresa, así que basta tener el permiso en alguna sucursal; el filtro por sucursal se aplica solo al stock.
 - **Cambio de permiso en un minuto (RF-CAT-E56):** lo da el contexto de autorización del Sprint 3, que se lee en cada solicitud: rige desde la siguiente (`docs/02` §3.2).
 
 ## R21. Lo que el prototipo suma antes de construir
@@ -137,6 +138,9 @@ Esta historia se planeó el 2026-12-07, antes de construir `identity`, `audit` y
 | Nombres en el historial | API de usuarios de `identity`, que no existe | Se guarda el nombre junto al id, igual que en la auditoría |
 | Persistencia | Entidades JPA | `JdbcClient`, como los almacenes de `identity` |
 | Puertos, propiedades y librerías | Todos en la base | Cada uno llega con el primer caso de uso que lo usa (principio VIII): S3 con las fotos (US2); Excel y CSV con la importación (US8) |
+| Declaración del módulo | En `catalog/api` | En `catalog/infrastructure/config/CatalogModule.java`, porque `api` solo puede usar `shared` (`LayerRulesTest`); en `api` quedan los códigos de los permisos |
+| Quién y qué cambió en un evento | Tipos de `identity` | `Actor` y `FieldChange` pasan a `shared/event`, por la misma regla |
+| Reglas de arquitectura | `CatalogArchTest` | Las pruebas generales ya revisan todos los módulos; no se copian |
 | Componentes de la web | Angular Material | SCSS propio con Angular CDK dentro de `ui` (ADR-020) |
 
 - **Motivo opcional:** `Reason` del contrato es obligatorio (CU-19). El catálogo usa `OptionalReason` (FR-028).
