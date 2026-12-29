@@ -4,14 +4,14 @@
 
 **Created**: 2026-12-29
 
-**Status**: Borrador, por aprobar. De las diez decisiones de Assumptions, el 2026-12-29 se confirmaron seis (3, 4, 6, 8, 9 y 10) y siguen abiertas cuatro (1, 2, 5 y 7). La Parte A se puede aprobar antes que la Parte B.
+**Status**: Borrador, por aprobar. De las diez decisiones de Assumptions, el 2026-12-29 se tomaron siete (3, 4, 6, 7, 8, 9 y 10) y siguen abiertas tres (1, 2 y 5). La Parte A se puede aprobar antes que la Parte B.
 
 **Input**: User description: "Segunda parte de la seguridad del Sprint 3: registrar, aprobar y revocar equipos POS (RF-SEC-07), Mi cuenta en la web y en la app (RF-SEC-21, sin PIN ni huella), recuperar la contraseña por correo y recordar el equipo 7 días (RF-SEC-02)."
 
 **Cubre**:
 
-- De CU-08, lo que la especificación 007 dejó para después: el equipo registrado, la contraseña olvidada, el equipo recordado y la cuenta propia.
-- RF-SEC-07 completo, RF-SEC-21 menos el PIN y la huella o el rostro (Sprint 9), y la parte de RF-SEC-02 sobre no repetir el código por 7 días.
+- De CU-08, lo que la especificación 007 dejó para después: el equipo registrado, la contraseña olvidada y la cuenta propia.
+- RF-SEC-07 completo, RF-SEC-21 menos el PIN y la huella o el rostro (Sprint 9). El pedido incluía no repetir el código por 7 días (RF-SEC-02); se decidió no hacerlo y pedirlo en cada ingreso (decisión 7).
 - RF-SEC-10 y RF-SEC-11 en estos cambios; RN-23, RNF-08, RNF-09, RNF-10, RNF-13, RNF-22, RNF-23 y RNF-29; ADR-004 y ADR-014; diseño en `docs/02` §3.1.
 - Recuperar la contraseña por correo, que todavía no tiene un requisito propio en `docs/01` (ver «Cambios propuestos a los documentos»).
 
@@ -148,25 +148,11 @@ Cada persona abre Mi cuenta, ve qué puede hacer y cambia lo suyo.
 8. **CU-08-E41** **Dado** que el perfil de Elena exige el código, **Cuando** abre Mi cuenta, **Entonces** ese interruptor está encendido y fijo, con «Tu perfil lo necesita»; si envía el cambio directo al servidor, se rechaza.
 9. **CU-08-E42** **Dado** que Diego abre Mi cuenta en la app, **Cuando** la mira, **Entonces** ve su nombre, su perfil y su sucursal, y puede cambiar su contraseña o cerrar su sesión; no ve el PIN ni la huella. **Dado** que no hay internet, **Entonces** ve lo mismo, y cambiar la contraseña le dice que necesita internet.
 10. **CU-08-E43** **Dado** que Marco cambia la solicitud para nombrar a Diego, **Cuando** llega al servidor, **Entonces** no cambia la cuenta de Diego ni recibe datos suyos.
+11. **CU-08-E56** **Dado** que Elena entró con su código y cerró su sesión, **Cuando** entra otra vez en el mismo navegador, aunque sea minutos después, **Entonces** le piden su contraseña y un código, y la página no ofrece recordar el equipo.
 
 ---
 
-### User Story 6 - No repetir el código por 7 días (Priority: P2)
-
-Quien entra con código puede pedir que no se lo pidan en ese navegador por 7 días. La contraseña se pide siempre.
-
-**Why this priority**: Elena y Raúl entran varias veces al día; sin esto escriben el código cada vez.
-
-**Independent Test**: entrar con código y la opción encendida, volver a entrar en el mismo navegador y en otro, adelantar 7 días y repetir después de cada cambio que la anula.
-
-**Acceptance Scenarios**:
-
-1. **CU-08-E44** **Dado** que Elena enciende «No pedirlo en este equipo por 7 días» y escribe un código bueno, **Cuando** cierra su sesión y entra otra vez en ese navegador, **Entonces** le piden solo su contraseña y usa todos sus módulos, también los delicados.
-2. **CU-08-E45** **Dado** que pasaron 7 días desde ese código, aunque Elena haya entrado todos los días, **Cuando** entra otra vez, **Entonces** le piden el código.
-3. **CU-08-E46** **Dado** el navegador donde Elena encendió la opción, **Cuando** entra Raúl, **Entonces** a él sí le piden su código; **Cuando** Elena entra en otro navegador, **Entonces** también se lo piden.
-4. **CU-08-E47** **Dado** que Elena apaga «Recordar este equipo» en Mi cuenta, **Cuando** entra otra vez, **Entonces** le piden el código.
-5. **CU-08-E48** **Dado** un navegador recordado, **Cuando** Elena cambia o recupera su contraseña, cambia de celular, u otra Administradora le da una contraseña, le quita el celular o cierra sus sesiones, **Entonces** en el próximo ingreso le piden el código en todos sus navegadores.
-6. **CU-08-E49** **Dado** que Raúl inicia sesión en la app, **Cuando** le piden el código, **Entonces** no ve la opción de recordar.
+La historia 6, los escenarios CU-08-E44 a E49 y los requisitos FR-026 a FR-028 eran para no repetir el código por 7 días. Se retiraron el 2026-12-29 (decisión 7). Sus números no se vuelven a usar.
 
 ---
 
@@ -181,7 +167,7 @@ Cada persona ve dónde tiene su cuenta abierta, cierra lo que no reconoce y reci
 **Acceptance Scenarios**:
 
 1. **CU-08-E50** **Dado** que Ana tiene tres sesiones abiertas, **Cuando** abre Mi cuenta en la web, **Entonces** ve cada una con su navegador, o con el nombre del equipo si es de la app, y su último uso; la que está usando dice «Este equipo, ahora».
-2. **CU-08-E51** **Dado** esa lista, **Cuando** Ana cierra una sesión, **Entonces** en un minuto como máximo deja de recibir datos, y si ese navegador estaba recordado, vuelve a pedir el código.
+2. **CU-08-E51** **Dado** esa lista, **Cuando** Ana cierra una sesión, **Entonces** en un minuto como máximo deja de recibir datos.
 3. **CU-08-E52** **Dado** que Marco envía la solicitud para cerrar una sesión de Ana, **Cuando** llega al servidor, **Entonces** se rechaza y la sesión de Ana sigue abierta.
 4. **CU-08-E53** **Dado** que Ana tiene correo y «Avisarme por correo» encendido, **Cuando** alguien entra con su cuenta desde un navegador o equipo que ella no había usado, **Entonces** recibe en 5 minutos como máximo un correo con la fecha, la hora, el navegador o equipo y qué hacer si no fue ella.
 5. **CU-08-E54** **Dado** que Ana ya entró desde ese navegador, **Cuando** entra otra vez, **Entonces** no recibe otro correo; con el interruptor apagado no recibe ninguno.
@@ -214,7 +200,7 @@ Cada persona ve dónde tiene su cuenta abierta, cierra lo que no reconoce y reci
 - La única Administradora olvida su contraseña: la recupera por correo si ya conectó su celular.
 - Una persona con contraseña temporal sin usar pide el enlace: puede crear la suya y la temporal deja de servir.
 - Alguien pide muchos enlaces para molestar a Jorge: recibe 3 por hora como máximo, y su contraseña y sus sesiones no cambian mientras no abra uno.
-- Alguien borra las cookies de su navegador: le piden el código y, si tiene el aviso encendido, recibe un correo, porque el sistema ya no reconoce ese navegador.
+- Alguien borra las cookies de su navegador: si tiene el aviso encendido, recibe un correo al entrar, porque el sistema ya no reconoce ese navegador.
 - El primer ingreso de una cuenta no envía aviso.
 - Un perfil deja de exigir el código a una persona: su celular sigue conectado y desde ese momento puede apagarlo en Mi cuenta.
 
@@ -260,13 +246,11 @@ Cada persona ve dónde tiene su cuenta abierta, cierra lo que no reconoce y reci
 - **FR-022**: Quien no está obligado a usar el código DEBE poder encenderlo, y apagarlo con un código bueno. Quien está obligado NO DEBE poder apagarlo.
 - **FR-023**: Cambiar la contraseña o el celular propios DEBE cerrar las demás sesiones de esa persona en 60 segundos como máximo y conservar la que está usando.
 - **FR-024**: La web DEBE mostrar las sesiones abiertas de la persona y permitir cerrar una por una las que no está usando, con efecto en 60 segundos como máximo.
-- **FR-025**: En la app, Mi cuenta DEBE permitir cambiar la contraseña y cerrar la sesión, y verse también sin internet. El celular del código, las sesiones, el equipo recordado y los avisos se manejan en la web.
+- **FR-025**: En la app, Mi cuenta DEBE permitir cambiar la contraseña y cerrar la sesión, y verse también sin internet. El celular del código, las sesiones y los avisos se manejan en la web.
 
-**Recordar el equipo**
+**Código del celular**
 
-- **FR-026**: Al escribir un código bueno en la web, la persona DEBE poder pedir que ese navegador no se lo pida por 7 días, contados desde ese momento y sin alargarse con el uso. El plazo es un parámetro. La opción está apagada al inicio y no se ofrece en la app.
-- **FR-027**: Lo recordado DEBE valer solo para esa persona en ese navegador, y nunca reemplaza la contraseña. Entrar así cuenta como haber entrado con código para los accesos delicados.
-- **FR-028**: Lo recordado DEBE dejar de valer al apagarlo en Mi cuenta, al cerrar esa sesión desde la lista y, en todos los navegadores, al cambiar o recuperar la contraseña, al cambiar o quitar el celular, al dar una contraseña temporal, al dar de baja y cuando el Administrador cierra las sesiones. Cerrar la propia sesión con «Cerrar sesión» no lo quita.
+- **FR-034**: A quien usa el código DEBE pedírsele en cada ingreso, en la web y en la app, junto con su contraseña y sin opción de omitirlo por unos días. Mientras la sesión siga abierta no se repite, salvo donde otro requisito lo pide. Quién está obligado a usarlo no cambia (RF-SEC-02).
 
 **Avisos por correo**
 
@@ -275,8 +259,8 @@ Cada persona ve dónde tiene su cuenta abierta, cierra lo que no reconoce y reci
 
 **Permisos, historial y errores**
 
-- **FR-031**: Cada operación DEBE declarar y verificar en el servidor su permiso y su sucursal. Equipos: `device:view` (ver), `device:create` (generar y anular códigos), `device:approve` (aprobar y rechazar) y `device:revoke` (quitar); los cuatro son delicados y de inicio solo los tiene el Administrador. Cuenta propia: `self:view` y `session:close`, que ya existen, y `self:edit`, nuevo, para la contraseña, el celular, lo recordado y los avisos; los tiene toda persona con cuenta, solo sobre la suya.
-- **FR-032**: DEBEN quedar en el registro que no se puede cambiar: generar y anular un código, registrar, aprobar, rechazar y quitar un equipo; pedir un enlace para una cuenta que existe, recuperar o cambiar la contraseña; cambiar, encender o apagar el celular; recordar u olvidar un navegador; cerrar una sesión propia, encender o apagar los avisos, y cada intento rechazado por falta de permiso. Con persona si se conoce, fecha y equipo, y nunca con la contraseña, el código ni el enlace.
+- **FR-031**: Cada operación DEBE declarar y verificar en el servidor su permiso y su sucursal. Equipos: `device:view` (ver), `device:create` (generar y anular códigos), `device:approve` (aprobar y rechazar) y `device:revoke` (quitar); los cuatro son delicados y de inicio solo los tiene el Administrador. Cuenta propia: `self:view` y `session:close`, que ya existen, y `self:edit`, nuevo, para la contraseña, el celular y los avisos; los tiene toda persona con cuenta, solo sobre la suya.
+- **FR-032**: DEBEN quedar en el registro que no se puede cambiar: generar y anular un código, registrar, aprobar, rechazar y quitar un equipo; pedir un enlace para una cuenta que existe, recuperar o cambiar la contraseña; cambiar, encender o apagar el celular; cerrar una sesión propia, encender o apagar los avisos, y cada intento rechazado por falta de permiso. Con persona si se conoce, fecha y equipo, y nunca con la contraseña, el código ni el enlace.
 - **FR-033**: Los errores DEBEN mostrarse junto al campo en una frase corta, el botón DEBE estar apagado hasta completar, y el servidor DEBE revisar las mismas reglas (RNF-29).
 
 ### Key Entities *(include if feature involves data)*
@@ -284,7 +268,6 @@ Cada persona ve dónde tiene su cuenta abierta, cierra lo que no reconoce y reci
 - **Equipo**: nombre, sucursal, uso, modelo, persona dueña si es un celular, su identidad que no se puede copiar, estado, último uso, y quién lo registró, aprobó o quitó, cuándo y por qué.
 - **Código de registro**: equipo que se va a registrar, vencimiento, quién lo generó y si ya se usó o se anuló.
 - **Enlace de recuperación**: cuenta, vencimiento y si ya se usó.
-- **Navegador recordado**: persona, navegador y hasta cuándo no se pide el código.
 - **Navegador o equipo conocido**: persona y desde dónde ya entró, para no repetir el aviso.
 - **Preferencia de avisos**: si la persona recibe el correo de equipo nuevo.
 - **Sesión**: ya existe desde H1; suma el equipo registrado.
@@ -318,7 +301,7 @@ Cada una dice lo que propone esta especificación. Estado al 2026-12-29, según 
 | 4. Sin enlace para quien no conectó su celular | Confirmada | |
 | 5. Servicio de correo | Abierta | Confirmar el proveedor, el dominio de la empresa y quién administra su configuración |
 | 6. Plazos | Confirmada | |
-| 7. Recordar por 7 días | Abierta | Elegir entre pedir el código cada 7 días por navegador o en cada ingreso |
+| 7. Código en cada ingreso | Decidida, distinta de lo propuesto | |
 | 8. Cerrar las otras sesiones | Confirmada | |
 | 9. Se acaba la app sin registro | Confirmada | |
 | 10. Aviso de equipo nuevo encendido | Confirmada | |
@@ -329,7 +312,7 @@ Cada una dice lo que propone esta especificación. Estado al 2026-12-29, según 
 4. **Sin enlace para quien tiene accesos delicados y no conectó su celular** (FR-018). Afecta solo a cuentas nuevas o a las que les quitaron el celular.
 5. **Servicio de correo.** El sistema todavía no envía ninguno y no hay proveedor elegido. Una persona debe decidir cuál se contrata y desde qué dirección se envía. Hace falta para la historia 4 y para los avisos de la 7; lo demás no lo espera. El resumen diario de stock (especificación 003) usará el mismo. En conversación está Resend, enviando desde el dominio de la empresa y sin servidor propio; no está confirmado. Antes de contratarlo hay que revisar la Ley 29733, porque recibiría nombres y correos del personal.
 6. **Plazos**: 30 minutos para el enlace, 3 enlaces por hora y 24 horas para ver un equipo «Sin conexión». Los 15 minutos del código, los 5 minutos del correo y los 7 días ya estaban en los prototipos o en los requisitos.
-7. **Recordar es solo para la web** (FR-026 y FR-027): 7 días fijos, no en la app, porque las cajas se comparten. Entrar así vale como entrar con código; si no, no serviría a quienes más lo necesitan. Lo que se recuerda es el código, nunca la contraseña, que se pide siempre. Si se elige pedir el código en cada ingreso, sale la historia 6 con lo que depende de ella (CU-08-E44 a E49, FR-026 a FR-028 y lo de navegador recordado en CU-08-E51, FR-025, FR-031 y FR-032), y hay que cambiar RF-SEC-02.
+7. **El código se pide en cada ingreso** (FR-034). La propuesta era recordar el navegador por 7 días y no se aceptó. Es más seguro, y el costo es que quien entra varias veces al día escribe el código cada vez. Cambia RF-SEC-02 y dos prototipos aprobados: la página de ingreso y Mi cuenta.
 8. **Cambiar la contraseña o el celular cierra las otras sesiones** (FR-023), y la que se está usando sigue.
 9. **Se acaba la app sin registro** (FR-009): al publicar la Parte A en staging, los teléfonos de prueba dejan de entrar hasta que se registren.
 10. **El aviso de equipo nuevo empieza encendido** (FR-029), como en el prototipo, para quien tiene correo.
@@ -351,7 +334,8 @@ Aprobar, rechazar y quitar equipos sí está dibujado: `web-usuarios.html`, vist
 | Correos | Los dos textos: recuperar la contraseña e ingreso desde un equipo nuevo | 4 y 7 |
 | Web, Mi cuenta | «Cambiar» contraseña lleva a la página de ingreso (decisión 3) | 5 |
 | Web, Mi cuenta | Ventana que pide un código antes de apagar «Pedir código del celular» | 5 |
-| Web, Mi cuenta | «Recordar este equipo» solo se apaga; se enciende al escribir un código | 6 |
+| Página de ingreso | Quitar «No pedirlo en este equipo por 7 días» de la vista del código (decisión 7) | 5 |
+| Web, Mi cuenta | Quitar «Recordar este equipo» (decisión 7) | 5 |
 | Web, Mi cuenta | «Avisarme por correo» para quien no tiene correo | 7 |
 | Web, Mi cuenta | Las sesiones dicen «tienda Miraflores»; el sistema conoce el navegador, no el lugar | 7 |
 
@@ -362,11 +346,10 @@ Partes dibujadas que esperan a su sprint y no se muestran todavía: el PIN y la 
 - El ingreso, las sesiones y la app existen desde H1. El código del celular, la contraseña temporal, el bloqueo, el cierre de sesiones y el historial vienen de la especificación 007, cuya historia 6 termina ahora en la web: esta parte empieza después de integrarla.
 - CU-17 (especificación 001) usa de aquí el equipo activo, su sucursal, su persona dueña y su identidad para firmar.
 - Dispositivos es parte de Administración y no se vende aparte (especificación 008).
-- El plan divide el trabajo en un PR por historia, en el orden 1, 2, 3 y después 4 a 7. Las historias 1 y 2 se publican juntas en staging.
+- El plan divide el trabajo en un PR por historia, en el orden 1, 2, 3 y después 4, 5 y 7. Las historias 1 y 2 se publican juntas en staging.
 
 Por comprobar en el plan, porque puede cambiar lo que ve la persona:
 
-- Si el servicio de ingreso trae lo de recordar 7 días por navegador o hace falta una extensión (`docs/02` §3.1 lo dejó pendiente). Se comprueba primero.
 - Si puede enviar el enlace sin revelar si la cuenta existe, tampoco por el tiempo de respuesta.
 - Cuánto dura abierta la página «Crea tu contraseña». Otro hilo lo está midiendo. Importa porque una página que quedó abierta podría guardar una contraseña después de que otra persona la cambió (especificación 007, `research.md` R13), y el enlace por correo abre esa misma página.
 
@@ -377,11 +360,12 @@ No se aplicaron; esperan la aprobación.
 - **`docs/01`**: agregar RF-SEC-22, «Recuperar la contraseña con un enlace de un solo uso enviado al correo registrado», prioridad M, Sprint 3. Hoy ningún requisito lo pide y solo aparece en el prototipo y en la especificación 007.
 - **`docs/01`, RF-SEC-07**: precisar que un equipo es de una sucursal o de una persona, y quién puede entrar en él (decisión 2).
 - **`docs/02` §2.4**: agregar las tablas de equipos y códigos de registro. Otras tablas ya nombran `device_id` y ninguna lo define.
-- **`docs/02` §3.1**: resolver el «por verificar» del equipo recordado y sumar la recuperación por correo.
+- **`docs/01`, RF-SEC-02**: quitar la frase que permite no repetir el código por 7 días en el mismo navegador y decir que se pide en cada ingreso (decisión 7).
+- **`docs/01`, RF-SEC-21**: quitar «olvida el equipo recordado».
+- **`docs/02` §3.1**: quitar la fila «Equipo recordado (web)» y sumar la recuperación por correo.
 - **`docs/02` §3.2**: detallar `device:*` en sus cuatro acciones y agregar `self:edit` a «Cualquier colaborador con usuario».
 - **`docs/02` §10**: el proveedor de correo (decisión 5), en un ADR si se contrata un servicio externo, porque recibe datos personales (Ley 29733).
 - **ADR-004 y especificación 005**: anotar que terminó la excepción temporal de H1.
-- **Especificación 007, SC-007**: aclarar que un navegador recordado cuenta como ingreso con código.
 
 ## Out of Scope
 
@@ -394,3 +378,4 @@ No se aplicaron; esperan la aprobación.
 - Que cada persona cambie su nombre o su correo: lo hace el Administrador (especificación 007).
 - Recuperar la contraseña por WhatsApp o mensaje de texto, y códigos de respaldo para el celular.
 - Avisos por correo de otros cambios de la cuenta.
+- Recordar un navegador para no repetir el código del celular (decisión 7).
