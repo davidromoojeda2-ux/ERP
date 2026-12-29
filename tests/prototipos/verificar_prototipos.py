@@ -365,7 +365,7 @@ VISTAS_ACCESO = {
     "web-mi-cuenta.html": ((1440, 900), ("cuenta", "contrasena", "pin", "celular")),
     "app-acceso.html": ((412, 915), (
         "registrar", "registrar-error", "espera", "sin-conexion", "leer-qr", "por-aprobar", "inicio", "login", "crear-pin", "crear-pin-error",
-        "pin-listo", "pin-bloqueado", "mi-cuenta", "sin-acceso")),
+        "pin-listo", "pin-bloqueado", "mi-cuenta", "otra-sucursal", "otra-persona", "sucursal-cerrada", "hora", "sin-acceso")),
 }
 PANTALLAS.update({f"{a}?vista={v}": tam for a, (tam, vistas) in VISTAS_ACCESO.items() for v in vistas})
 
@@ -4209,6 +4209,27 @@ def recorrido_sin_conexion(page, espera):
     page.wait_for_selector("[data-v=por-aprobar]:visible")
 
 
+def recorrido_no_entra(equipo, titulo):
+    """CU-08-E15 y E16: dice por qué no entra, en qué equipo está, y vuelve a pedir usuario y contraseña."""
+    def recorrido(page, espera):
+        vista = page.locator(".p:visible")
+        espera(vista.locator(".p__device").inner_text() == equipo, "CU-08: el aviso no dice qué equipo es")
+        espera(vista.locator("h1").inner_text() == titulo, "CU-08: el aviso no dice por qué no entra")
+        espera(vista.locator("p").count() == 1, "FR-010: el aviso explica más de una frase")
+        vista.locator(".btn--pri").click()
+        page.wait_for_selector("[data-v=login]:visible")
+    return recorrido
+
+
+def recorrido_hora(page, espera):
+    """La hora incorrecta se ve en el aviso igual que en la barra del teléfono, y se puede comprobar otra vez."""
+    barra = page.evaluate("getComputedStyle(document.querySelector('.status span'), '::after').content").strip('"')
+    espera(page.locator(".reloj-eq b").inner_text() == barra, "el aviso y la barra del teléfono muestran horas distintas")
+    espera(page.locator(".p:visible .btn").all_inner_texts() == ["Abrir ajustes", "Comprobar ahora"], "la hora incorrecta no ofrece ajustes y comprobar")
+    page.click(".p:visible .btn--sec")
+    page.wait_for_selector("[data-v=login]:visible")
+
+
 def _pin(page, numeros):
     for n in numeros:
         page.click(f".keys:visible [data-n='{n}']")
@@ -4420,6 +4441,10 @@ RECORRIDOS = {
     ("web-acceso.html", "login"): recorrido_ingreso,
     ("app-acceso.html", "registrar"): recorrido_equipo,
     ("app-acceso.html", "sin-conexion"): recorrido_sin_conexion,
+    ("app-acceso.html", "otra-sucursal"): recorrido_no_entra("Caja 1, Centro", "No trabajas en esta sucursal"),
+    ("app-acceso.html", "otra-persona"): recorrido_no_entra("Celular de Jorge Ramos, Miraflores", "Este teléfono es de otra persona"),
+    ("app-acceso.html", "sucursal-cerrada"): recorrido_no_entra("Caja 1, San Isidro", "Esta sucursal está cerrada"),
+    ("app-acceso.html", "hora"): recorrido_hora,
     ("app-acceso.html", "crear-pin"): recorrido_crear_pin,
     ("web-usuarios.html", "dispositivo-persona"): recorrido_celular,
     ("web-usuarios.html", "dispositivo-registrado"): recorrido_rechazar,
