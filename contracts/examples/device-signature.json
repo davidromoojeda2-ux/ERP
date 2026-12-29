@@ -1,0 +1,24 @@
+[
+  {
+    "name": "Registrar un equipo",
+    "publicKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEUN4nPq7XPgAGI5PEnjLfTfn6PFPoCKCL8xIOgYZfUS06LTsTUjXhuHs8QLndBC4vq_FgsGbzM3xva8Ap2YPhZQ",
+    "keyId": "nkvnQeux-4LaV_t2yZ7vzqzPbG_RTdx3gyHZCIZUZIk",
+    "words": [
+      "mate",
+      "esbelto",
+      "quinoa"
+    ],
+    "request": {
+      "method": "POST",
+      "target": "/mobile/devices",
+      "body": "{\"code\":\"K7M492QX\",\"model\":\"Motorola Moto G84\"}",
+      "authorization": null,
+      "idempotencyKey": null,
+      "ifMatch": null
+    },
+    "timestamp": "1803222000",
+    "nonce": "ABEiM0RVZneImaq7zN3u_w",
+    "signedText": "TECHSTORE-EQUIPO-1\nPOST\n/mobile/devices\n1803222000\nABEiM0RVZneImaq7zN3u_w\n621f7c2e64339aa2b2d1d6a341956133b8ecb5a4292b8fe29cc4ac3bc577e189\n-\n-\n-",
+    "signature": "MEQCIFnhdVdaJ8i2nk0G2TvuCbbe7md4Uu1O7w5SzCSFYoRcAiB-LMHYVu54wgD3YWTi4pJM8-rO1DhUVRcZbt889rohiw"
+  }
+]

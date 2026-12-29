@@ -7,6 +7,7 @@ Contrato primero (constitución II, `CLAUDE.md`): toda operación HTTP o evento 
 | `openapi/` | `admin-api.yaml` (ERP web vía BFF), `mobile-api.yaml` (app Kotlin), `sync-api.yaml` (protocolo de sincronización, `docs/02` §4) |
 | `events/` | Un esquema JSON por evento de dominio (`docs/02` §2.3), por ejemplo `sale-confirmed.json` |
 | `examples/` | Ejemplos y vectores de prueba que usan los mocks (`mocks/`) y las pruebas de contrato |
+| [`device-signature.md`](device-signature.md) | Cómo firma la app cada solicitud (CU-08). Su ejemplo comprobado está en `examples/device-signature.json`, que prueban el servidor y la app |
 
 ## Reglas
 - Solo el agente `contract-designer` edita esta carpeta, con la skill `/endpoint`.
@@ -17,4 +18,4 @@ Contrato primero (constitución II, `CLAUDE.md`): toda operación HTTP o evento 
 - Todo cambio sube `info.version` del YAML. La web y la app guardan en `contrato/` una copia sin editar de la versión que usan (ADR-019).
 - Desde esa copia se generan los clientes `web/libs/api-client` y el de `mobile/`; no se escriben a mano.
 
-Versión 0.1.0: datos propios y cierre de sesión (`specs/005-h1-esqueleto-andante`). Versión 0.2.0 de `admin-api.yaml`: usuarios, perfiles, designaciones e historial (`specs/007-cu-19-usuarios-perfiles`), con sus tres eventos. Versión 0.4.0: catálogo, precios y garantías (`specs/004-rf-cat-catalogo`), con sus tres eventos y los vectores `price-math.json` (lo genera `tools/contracts/generar_price_math.py`) y `ean13.json`; `getProductStock` y `listVariantCosts` se construyen en el Sprint 5.
+Versión 0.1.0: datos propios y cierre de sesión (`specs/005-h1-esqueleto-andante`). Versión 0.2.0 de `admin-api.yaml`: usuarios, perfiles, designaciones e historial (`specs/007-cu-19-usuarios-perfiles`), con sus tres eventos. Versión 0.4.0: catálogo, precios y garantías (`specs/004-rf-cat-catalogo`), con sus tres eventos y los vectores `price-math.json` (lo genera `tools/contracts/generar_price_math.py`) y `ean13.json`; `getProductStock` y `listVariantCosts` se construyen en el Sprint 5. Para los equipos de la app (`specs/009-cu-08-equipos-mi-cuenta`): la firma versión 1 y el evento `device-changed.json`; sus operaciones llegan con la historia 1.
