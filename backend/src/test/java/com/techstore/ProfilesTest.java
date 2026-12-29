@@ -39,19 +39,25 @@ class ProfilesTest {
     @ValueSource(strings = {"local", "staging", "prod"})
     void serverKeysHaveNoDefaultValue(String name) {
         profile(name).run(context -> {
-            for (String key : List.of("techstore.audit.key", "techstore.keycloak-admin.secret")) {
+            for (String key :
+                    List.of("techstore.audit.key", "techstore.keycloak-admin.secret", "techstore.device-code.key")) {
                 assertThatIllegalArgumentException()
                         .as(key)
                         .isThrownBy(() -> context.getEnvironment().getRequiredProperty(key));
             }
         });
         profile(name)
-                .withPropertyValues("TECHSTORE_AUDIT_KEY=una", "TECHSTORE_KEYCLOAK_ADMIN_SECRET=otra")
+                .withPropertyValues(
+                        "TECHSTORE_AUDIT_KEY=una",
+                        "TECHSTORE_KEYCLOAK_ADMIN_SECRET=otra",
+                        "TECHSTORE_DEVICE_CODE_KEY=tercera")
                 .run(context -> {
                     assertThat(context.getEnvironment().getProperty("techstore.audit.key"))
                             .isEqualTo("una");
                     assertThat(context.getEnvironment().getProperty("techstore.keycloak-admin.secret"))
                             .isEqualTo("otra");
+                    assertThat(context.getEnvironment().getProperty("techstore.device-code.key"))
+                            .isEqualTo("tercera");
                 });
     }
 
@@ -60,8 +66,11 @@ class ProfilesTest {
     @ValueSource(strings = {"local", "staging", "prod"})
     void aMissingServerKeyIsNotTakenAsAKey(String name) {
         profile(name).run(context -> {
-            for (String key :
-                    List.of("techstore.audit.key", "techstore.keycloak-admin.secret", "techstore.web.client-secret")) {
+            for (String key : List.of(
+                    "techstore.audit.key",
+                    "techstore.keycloak-admin.secret",
+                    "techstore.device-code.key",
+                    "techstore.web.client-secret")) {
                 String bound = Binder.get(context.getEnvironment())
                         .bind(key, Bindable.of(String.class))
                         .get();

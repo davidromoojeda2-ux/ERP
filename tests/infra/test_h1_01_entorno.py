@@ -17,7 +17,7 @@ from pymongo.errors import OperationFailure
 from conftest import COMPOSE, RAIZ, del_proyecto, docker
 
 SERVICIOS = ("postgres", "keycloak", "mongo")
-DEL_SERVIDOR = ("TECHSTORE_KEYCLOAK_ADMIN_SECRET", "TECHSTORE_AUDIT_KEY")
+DEL_SERVIDOR = ("TECHSTORE_KEYCLOAK_ADMIN_SECRET", "TECHSTORE_AUDIT_KEY", "TECHSTORE_DEVICE_CODE_KEY")
 
 
 def git(*args):
@@ -171,7 +171,7 @@ def test_H1_01_E7_ninguna_contrasena_en_git_ni_en_pantalla(entorno):
     contrasenas = entorno.contrasenas()
     assert len(set(contrasenas.values())) == 6 and all(len(v) == 32 for v in contrasenas.values())
     del_servidor = {k: entorno.valores()[k] for k in DEL_SERVIDOR}
-    assert len(set(del_servidor.values())) == 2 and all(len(v) == 48 for v in del_servidor.values())
+    assert len(set(del_servidor.values())) == 3 and all(len(v) == 48 for v in del_servidor.values())
     contrasenas |= del_servidor
     salidas += [docker("logs", entorno.contenedor(s), check=False) for s in SERVICIOS]
     visibles = [k for k, v in contrasenas.items() if any(v in s for s in salidas)]
