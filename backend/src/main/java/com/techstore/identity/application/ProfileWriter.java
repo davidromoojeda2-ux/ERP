@@ -1,7 +1,5 @@
 package com.techstore.identity.application;
 
-import com.techstore.identity.api.events.Actor;
-import com.techstore.identity.api.events.FieldChange;
 import com.techstore.identity.api.events.ProfileChanged;
 import com.techstore.identity.application.port.out.ProfileStore;
 import com.techstore.identity.application.port.out.ProfileStore.StoredProfile;
@@ -13,6 +11,8 @@ import com.techstore.identity.domain.profile.ProfileName;
 import com.techstore.shared.error.BusinessException;
 import com.techstore.shared.error.ErrorKind;
 import com.techstore.shared.error.FieldError;
+import com.techstore.shared.event.Actor;
+import com.techstore.shared.event.FieldChange;
 import com.techstore.shared.id.Uuid7;
 import java.time.Instant;
 import java.util.List;
