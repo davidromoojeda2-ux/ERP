@@ -1,0 +1,22 @@
+[
+  {"input": "7501234567893", "valid": true, "stored": "7501234567893"},
+  {"input": "0195949036057", "valid": true, "stored": "0195949036057"},
+  {"input": "4006381333931", "valid": true, "stored": "4006381333931"},
+  {"input": "8806094678123", "valid": true, "stored": "8806094678123"},
+  {"input": "0000000000000", "valid": true, "stored": "0000000000000"},
+  {"input": "9771234567003", "valid": true, "stored": "9771234567003"},
+  {"input": "195949036057", "valid": true, "stored": "0195949036057"},
+  {"input": "036000291452", "valid": true, "stored": "0036000291452"},
+  {"input": "886094678123", "valid": true, "stored": "0886094678123"},
+  {"input": "7501234567894", "valid": false, "stored": null},
+  {"input": "5701234567893", "valid": false, "stored": null},
+  {"input": "195949036052", "valid": false, "stored": null},
+  {"input": "750123456789A", "valid": false, "stored": null},
+  {"input": "75O1234567893", "valid": false, "stored": null},
+  {"input": "12345678901", "valid": false, "stored": null},
+  {"input": "75012345678930", "valid": false, "stored": null},
+  {"input": "", "valid": false, "stored": null},
+  {"input": "750123 567893", "valid": false, "stored": null},
+  {"input": "750123-456789", "valid": false, "stored": null},
+  {"input": "٧٥٠١٢٣٤٥٦٧٨٩٣", "valid": false, "stored": null}
+]

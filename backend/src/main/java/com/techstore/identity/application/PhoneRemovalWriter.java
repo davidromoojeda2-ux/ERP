@@ -1,11 +1,11 @@
 package com.techstore.identity.application;
 
-import com.techstore.identity.api.events.Actor;
-import com.techstore.identity.api.events.FieldChange;
 import com.techstore.identity.api.events.UserAccountChanged;
 import com.techstore.identity.application.port.in.RemoveUserPhoneUseCase.UserSummary;
 import com.techstore.identity.application.port.out.UserPhoneStore;
 import com.techstore.identity.domain.policy.AccountAction;
+import com.techstore.shared.event.Actor;
+import com.techstore.shared.event.FieldChange;
 import com.techstore.shared.id.Uuid7;
 import java.time.Instant;
 import java.util.List;

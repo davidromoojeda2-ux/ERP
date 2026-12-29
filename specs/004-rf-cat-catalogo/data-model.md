@@ -1,10 +1,10 @@
 # Data Model: Catálogo, precios y garantías (RF-CAT, Sprints 4 y 5)
 
-Esquemas `catalog` y `pricing` (PostgreSQL, Flyway). Coincide con `docs/02` §2.4, que se ajusta en esta rama. Los ids son UUIDv7, las horas `timestamptz` y los montos `numeric(12,2)`. No hay claves foráneas entre esquemas (ADR-009): `pricing` guarda `variant_id` sin conocer `catalog`. La columna `row_version` para la app llega con la sincronización (Sprint 8).
+Esquemas `catalog` y `pricing` (PostgreSQL, Flyway). Coincide con `docs/02` §2.4, que se ajusta en esta rama. Los ids son UUIDv7, las horas `timestamptz` y los montos `numeric(12,2)`. No hay claves foráneas entre esquemas (ADR-009): `pricing` guarda `variant_id` sin conocer `catalog`. Junto a cada `updated_by`, `deleted_by` y `actor_id` va su `…_name`: el nombre de la persona en ese momento, como en la auditoría (research R22). Lo que otro módulo puede leer se llama `pub_…`. La columna `row_version` para la app llega con la sincronización (Sprint 8).
 
 ## Función `catalog.fn_search_key(text)`
 
-Inmutable. Recorta y junta espacios, pasa a minúsculas y cambia `áéíóúüñ` y las demás vocales con tilde por la letra simple. La usan `name_key`, `search_text` y la búsqueda (research R5, R15).
+Inmutable. Recorta y junta espacios, pasa a minúsculas y cambia `áéíóúüñç` y las demás vocales con tilde por la letra simple. La usan `name_key`, `search_text` y la búsqueda (research R5, R15).
 
 ## Category (agregado raíz, `catalog.category`)
 
@@ -13,7 +13,7 @@ Inmutable. Recorta y junta espacios, pasa a minúsculas y cambia `áéíóúüñ
 | id | uuid | PK |
 | parent_id | uuid nullable | Categoría donde está; esa no puede tener padre (dos niveles, FR-002) |
 | name | varchar(60) | Obligatorio |
-| name_key | text generado | `fn_search_key(name)`; único por nivel: `(coalesce(parent_id, cero), name_key)` |
+| name_key | text generado | `fn_search_key(name)`; único por nivel: `UNIQUE NULLS NOT DISTINCT (parent_id, name_key)` |
 | default_tracking_mode | varchar(10) | Control propuesto (RF-CAT-E7); una nueva toma el de su padre, o `NONE` |
 | icon_key | varchar(20) | Dibujo de la placa; una nueva toma el de su padre, o `GENERIC` |
 | updated_by, updated_at | uuid, timestamptz | |
@@ -122,7 +122,7 @@ Una variante se vende si está activa, su producto está `ACTIVO` y sin eliminar
 
 ## ChangeLog (`catalog.change_log`, solo inserción)
 
-id, entity_type (`PRODUCT/BRAND/CATEGORY/ATTRIBUTE`), entity_id, area (`CREATED/DATA/VARIANTS/PHOTOS/STATUS/WARRANTY/DELETED/RESTORED`), changes (jsonb: lista de `field`, `before`, `after`), reason varchar(300) nullable, actor_id, at. Índice `(entity_type, entity_id, at DESC)`.
+id, entity_type (`PRODUCT/BRAND/CATEGORY/ATTRIBUTE`), entity_id, kind (`CREATED/DATA/VARIANTS/PHOTOS/STATUS/WARRANTY/DELETED/RESTORED`), changes (jsonb: lista de `subject?`, `field`, `before`, `after`), reason varchar(300) nullable, actor_id, at. Índice `(entity_type, entity_id, at DESC)`.
 
 ## ProductImport (agregado raíz, `catalog.product_import`)
 
@@ -173,7 +173,7 @@ day date (PK, America/Lima), rate numeric(5,3) `CHECK (rate BETWEEN 1.000 AND 9.
 | id | uuid | PK; es la `Idempotency-Key` de `savePrices` |
 | kind | varchar(14) | `PRICES`, `LIST` o `EXCHANGE_RATE` |
 | request_hash | char(64) nullable | La misma clave con otro contenido se rechaza |
-| detail | jsonb nullable | Antes y después de una lista o del tipo de cambio |
+| detail | jsonb nullable | Solo en `LIST` y `EXCHANGE_RATE`: `listCode` o `day`, y `changes` (lista de `field`, `before`, `after`). Un `CHECK` exige la lista o el día |
 | changed_count | integer | |
 | reason | varchar(300) nullable | Motivo opcional (FR-028) |
 | actor_id, at | | |
@@ -184,9 +184,9 @@ day date (PK, America/Lima), rate numeric(5,3) `CHECK (rate BETWEEN 1.000 AND 9.
 
 | Vista | Columnas | La usan |
 |---|---|---|
-| `catalog.v_variant_ref` | variant_id, product_id, sku, barcode, name (producto y variante), brand_id, brand_name, category_id, category_name, parent_category_id, tracking_mode, active (variante activa y producto activo sin eliminar), search_text | `inventory` (CU-25 y R19), después `purchasing` y `reports` |
-| `pricing.v_variant_price` | variant_id, list_code, amount, currency, tax_included, revision | `catalog` (listado, ficha y tabla de precios) |
-| `pricing.v_price_change` | change_set_id, kind, variant_id nullable, list_code nullable, before, after, currency, detail, reason, actor_id, at | `catalog` (historial) |
+| `catalog.pub_variant_ref` | variant_id, product_id, sku, barcode, name (producto y variante), brand_id, brand_name, category_id, category_name, parent_category_id, tracking_mode, active (variante activa y producto activo sin eliminar), search_text | `inventory` (CU-25 y R19), después `purchasing` y `reports` |
+| `pricing.pub_variant_price` | variant_id, list_code, amount, currency, tax_included, revision | `catalog` (listado, ficha y tabla de precios) |
+| `pricing.pub_price_change` | change_set_id, kind, variant_id nullable, list_code nullable, before, after, currency, detail, reason, actor_id, actor_name, at | `catalog` (historial) |
 
 Orden de la tabla de precios: primero las variantes activas sin precio Público, después por nombre (FR-012).
 
@@ -194,7 +194,7 @@ Orden de la tabla de precios: primero las variantes activas sin precio Público,
 
 | Pieza | Sprint | Uso aquí |
 |---|---|---|
-| Permisos, perfiles, contexto de autorización y API de usuarios de `identity` | 3 | Permiso de cada caso de uso y nombres en el historial |
+| Permisos, perfiles y contexto de autorización de `identity` | 3 | Permiso de cada caso de uso y quién hizo cada cambio, con su nombre de ese momento (research R22) |
 | SeaweedFS en `infra/compose` (ADR-022) | 1 | Fotos |
 | `inventory.inventory_unit`, `inventory.stock` e `inventory.movement` con `variant_id` | 5 | US10: stock y costo |
 | `sales` | 9 | Prueba de punta a punta de `quoteForSale` (RF-CAT-E21) |

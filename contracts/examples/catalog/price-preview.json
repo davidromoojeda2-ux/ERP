@@ -1,0 +1,35 @@
+{
+  "changedCount": 1,
+  "invalidCount": 0,
+  "basis": [
+    {
+      "listCode": "PUBLICO",
+      "listVersion": 1,
+      "revision": 4
+    },
+    {
+      "listCode": "MAYORISTA",
+      "listVersion": 1,
+      "revision": 2
+    },
+    {
+      "listCode": "WEB",
+      "listVersion": 1,
+      "revision": 4
+    }
+  ],
+  "sample": {
+    "name": "iPhone 15 128 GB negro",
+    "listCode": "PUBLICO",
+    "before": "3599.00",
+    "after": "3419.00"
+  },
+  "items": [
+    {
+      "variantId": "01940000-0000-7000-8000-000000003101",
+      "listCode": "PUBLICO",
+      "taxAffectation": "GRAVADO",
+      "after": "3419.00"
+    }
+  ]
+}
