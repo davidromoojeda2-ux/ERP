@@ -21,8 +21,8 @@
 
     <h1>Hola, Lucía</h1>
     <p>Escribe tu PIN para seguir vendiendo.</p>
-    <div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
-    <div class="nota">Te quedan 5 intentos.</div>
+    <div class="dots"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="nota" role="status">Tienes 5 intentos.</div>
 
     <div class="keys"></div>
     <div class="p__turno">Turno tarde, hasta las 22:00</div>
@@ -31,6 +31,38 @@
 
 <script src="../compartido/catalogo-dibujos.js"></script>
 <script src="../compartido/base.js"></script>
-<script>document.querySelector('.keys').innerHTML = teclasPin('No soy Lucía');</script>
+<script>
+const TURNO = ['Lucía Vargas', 'Diego Ramos', 'Andrea Quispe', 'Kevin Torres'];
+const p = document.querySelector('.p'), el = (s) => p.querySelector(s), nombre = (n) => n.split(' ')[0];
+const cabeza = p.innerHTML;
+// Cada persona tiene sus 5 intentos. 000000 es el PIN incorrecto de prueba, igual que en la caja
+function pedir(quien) {
+  p.innerHTML = cabeza;
+  el('h1').textContent = `Hola, ${nombre(quien)}`;
+  el('.keys').innerHTML = teclasPin(`No soy ${nombre(quien)}`);
+  let quedan = 5;
+  usarPin(el('.dots'), el('.keys'), (pin) => {
+    if (pin !== '000000') return cambiar(`Listo, ${nombre(quien)}`, 'Ya puedes seguir vendiendo.', '<a class="btn btn--pri" href="pos-venta.html">Seguir vendiendo</a>');
+    quedan -= 1;
+    if (!quedan) return cambiar('Tu PIN se bloqueó', 'Fallaste 5 veces. Llama a un supervisor.', '<button class="btn btn--sec" type="button" data-llamar>Llamar a un supervisor</button>');
+    el('.dots').classList.add('dots--falla');
+    el('.nota').textContent = `PIN incorrecto, te ${quedan === 1 ? 'queda 1 intento' : `quedan ${quedan} intentos`}.`;
+  }, elegir);
+}
+// Deja la marca, la caja y el turno, y cambia lo del medio
+function cambiar(titulo, texto, pie) {
+  el('h1').textContent = titulo; el('h1 + p').textContent = texto;
+  ['.dots', '.nota', '.keys'].forEach((s) => el(s).remove());
+  el('.p__turno').insertAdjacentHTML('beforebegin', `<div class="p__pie">${pie}</div>`);
+  el('h1').tabIndex = -1; el('h1').focus({ focusVisible: false });
+}
+const elegir = () => cambiar('¿Quién eres?', 'Elige tu nombre.', TURNO.map((n) => `<button class="btn btn--sec" type="button" data-quien="${n}">${n}</button>`).join(''));
+p.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.quien) pedir(b.dataset.quien);
+  if ('llamar' in b.dataset) { el('h1 + p').textContent = 'Avisamos a Patricia León. Te ayudará a desbloquearlo.'; b.remove(); }
+});
+pedir(TURNO[0]);
+</script>
 </body>
 </html>

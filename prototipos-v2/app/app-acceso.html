@@ -42,7 +42,7 @@
     <div class="p__brand">Tech Solutions</div><div class="p__device">Motorola Moto G84</div>
     <h1>Registra este equipo</h1>
     <p>Escribe el código que te dio el administrador.</p>
-    <div class="cod" role="group" aria-label="Código de registro, 8 caracteres" data-pide="Escribe las 8 letras y números del código."><i>R</i><i>4</i><i>T</i><i>9</i><i>6</i><i class="ahora"></i><i></i><i></i></div>
+    <div class="cod" data-codigo role="group" aria-label="Código de registro, 8 letras y números" data-pide="Escribe las 8 letras y números del código."></div>
     <div class="p__pie"><button class="btn btn--pri" type="button" data-ir="por-aprobar" data-revisa>Registrar equipo</button><button class="btn btn--sec" type="button" data-ir="por-aprobar">Escanear código QR</button></div>
   </section>
 
@@ -84,8 +84,8 @@
   <section class="p" data-v="crear-pin">
     <div class="p__brand">Tech Solutions</div><div class="p__device">Celular de Diego Ramos, Centro</div>
     <h1>Crea tu PIN, Diego</h1>
-    <p>Lo usarás para abrir la app y confirmar tus ventas.</p>
-    <div class="dots" data-n="3"></div>
+    <p role="status">Lo usarás para abrir la app y confirmar tus ventas.</p>
+    <div class="dots" data-n="0"></div>
     <div class="nota">6 números que solo tú sepas.</div>
     <div class="keys" data-otro="Cancelar"></div>
   </section>
@@ -93,16 +93,23 @@
   <section class="p" data-v="crear-pin-error">
     <div class="p__brand">Tech Solutions</div><div class="p__device">Celular de Diego Ramos, Centro</div>
     <h1>Elige otro PIN</h1>
-    <p>Ese tiene números seguidos o repetidos.</p>
+    <p role="status">Ese tiene números seguidos o repetidos.</p>
     <div class="dots dots--falla" data-n="6"></div>
     <div class="keys" data-otro="Cancelar"></div>
+  </section>
+
+  <section class="p" data-v="pin-listo">
+    <div class="p__brand">Tech Solutions</div><div class="p__device">Celular de Diego Ramos, Centro</div>
+    <h1>Tu PIN está listo</h1>
+    <p>No se lo digas a nadie.</p>
+    <div class="p__pie"><a class="btn btn--pri" href="app-mis-leads.html?vista=inicio">Abrir la app</a></div>
   </section>
 
   <section class="p" data-v="pin-bloqueado">
     <div class="p__brand">Tech Solutions</div><div class="p__device">Celular de Diego Ramos, Centro</div>
     <h1>Tu PIN se bloqueó</h1>
     <p>Fallaste 5 veces; entra con tu contraseña o llama a un supervisor.</p>
-    <div class="p__pie"><button class="btn btn--pri" type="button" data-ir="login">Usar mi contraseña</button><button class="btn btn--sec" type="button">Llamar a un supervisor</button></div>
+    <div class="p__pie"><button class="btn btn--pri" type="button" data-ir="login">Usar mi contraseña</button><button class="btn btn--sec" type="button" data-llamar>Llamar a un supervisor</button></div>
   </section>
 
   <section class="p" data-v="mi-cuenta">
@@ -131,13 +138,27 @@
 <script src="../compartido/catalogo-dibujos.js"></script>
 <script src="../compartido/base.js"></script>
 <script>
-const T = { 'registrar': 'Registrar equipo', 'registrar-error': 'Código vencido', 'por-aprobar': 'Por aprobar', 'inicio': 'Equipo aprobado', 'login': 'Ingreso en el navegador', 'crear-pin': 'Crear PIN', 'crear-pin-error': 'PIN fácil de adivinar', 'pin-bloqueado': 'PIN bloqueado', 'mi-cuenta': 'Mi cuenta', 'sin-acceso': 'Equipo sin acceso' };
+const T = { 'registrar': 'Registrar equipo', 'registrar-error': 'Código vencido', 'por-aprobar': 'Por aprobar', 'inicio': 'Equipo aprobado', 'login': 'Ingreso en el navegador', 'crear-pin': 'Crear PIN', 'crear-pin-error': 'PIN fácil de adivinar', 'pin-listo': 'PIN creado', 'pin-bloqueado': 'PIN bloqueado', 'mi-cuenta': 'Mi cuenta', 'sin-acceso': 'Equipo sin acceso' };
 abrirVista(Object.fromEntries(Object.entries(T).map(([k, titulo]) => [k, { titulo }])), 'registrar');
 const VISTA = $('.screen').dataset.vista;
 $$('[data-v]').forEach((el) => { el.hidden = el.dataset.v !== VISTA; });
 $('#mostrar').addEventListener('change', (e) => { $('#clave').type = e.target.checked ? 'text' : 'password'; });
 $$('.dots').forEach((d) => { d.innerHTML = Array.from({ length: 6 }, (_, i) => `<i${i < d.dataset.n ? ' class="on"' : ''}></i>`).join(''); });
 $$('.keys').forEach((k) => { k.innerHTML = teclasPin(k.dataset.otro); });
+ponerCasillas($('.cod'), 8, /[^A-Za-z0-9]/g, 'Casilla', 'autocapitalize="characters" spellcheck="false"');
+$('[data-llamar]').addEventListener('click', (e) => { const p = document.createElement('p'); p.setAttribute('role', 'status'); p.textContent = 'Avisamos a Patricia León. Te ayudará a desbloquearlo.'; e.target.replaceWith(p); });
+// Crear el PIN: se escribe, se revisa que no sea fácil y se repite
+const crear = $(`[data-v="${VISTA}"] .keys`)?.parentElement;
+if (crear) {
+  const puntos = $('.dots', crear), decir = (t, p, falla) => { $('h1', crear).textContent = t; $('p', crear).textContent = p; $('.nota', crear)?.remove(); puntos.classList.toggle('dots--falla', !!falla); };
+  let primero = '';
+  usarPin(puntos, $('.keys', crear), (pin) => {
+    if (!primero && facil(pin)) decir('Elige otro PIN', 'Ese tiene números seguidos o repetidos.', true);
+    else if (!primero) { primero = pin; decir('Repite tu PIN', 'Escribe los mismos 6 números.'); }
+    else if (pin === primero) location.search = '?vista=pin-listo';
+    else { primero = ''; decir('No coinciden', 'Crea tu PIN otra vez.', true); }
+  }, () => { location.search = `?vista=${document.referrer.includes('vista=mi-cuenta') ? 'mi-cuenta' : 'login'}`; });
+}
 $$('[data-ico]').forEach((el) => { el.outerHTML = linea(ICONOS[el.dataset.ico]); });
 </script>
 </body>

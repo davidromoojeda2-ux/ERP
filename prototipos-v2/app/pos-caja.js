@@ -91,7 +91,7 @@
     revisar: () => { const t = difTotal(), mal = descuadra();
       return `<div class="arriba2"><h1${mal && t < 0 ? ' class="mal"' : ''}>${!mal ? 'El efectivo cuadra' : !t ? 'Un pago está anotado como otro' : falta(t)}</h1><p>Compara los demás pagos con tus comprobantes.</p></div><div class="revisa"><div class="lista"><div class="pagos" role="list" aria-label="Pagos de hoy">${MEDIO.map((m) => `<div class="pago" role="listitem" style="--c:var(--${MEDIOS[m][1]})">${dibujoMedio(m)}<span>${MEDIOS[m][0]}<small>${m === 'efe' ? CUANTO.efe() : plural(VENTAS[m], 'venta', 'ventas')}</small></span><b>${S(hayDe(m))}${dif(m) ? `<small class="mal">${falta(dif(m))}</small>` : ''}</b>${m === 'efe' ? boton('Contar otra vez', 'recontar') : boton('Corregir', m).replace('<button ', `<button aria-label="Corregir ${MEDIOS[m][0]}" `)}</div>`).join('')}</div>${mal ? grupo('por', '¿Qué pasó?', MOTIVOS.cerrar, E.por) : ''}</div>
         <aside class="dejas" aria-label="Lo que queda y lo que entregas">${grupo('deja', '¿Cuánto dejas para mañana?', ['fijo', 'Otro monto', 'Nada'], E.deja).replace('>fijo<', `>${S(FIJO)}<`).replace('>Otro monto<', E.deja === 'Otro monto' && E.queda ? `>Otro: ${S(E.queda)}<` : '>Otro monto<')}<p class="entrega">Entregas a ${nombre(FIRMA)}<b data-entrega>${S(contado() - queda())}</b></p>${cajon(true)}</aside></div>${acts('', sigue('Cerrar caja', 'pedir'))}`; },
-    listo: () => `<div class="centro">${cajon(queda() > 0)}<h1>${E.sinRed ? 'Cierre guardado' : 'Caja cerrada'}</h1>${E.sinRed ? '<p class="baja">Se confirma solo cuando vuelva internet.</p>' : ''}<div class="fin"><p class="entrega">Entrega a ${nombre(FIRMA)}<b>${S(contado() - queda())}</b></p><p class="entrega">Deja en la caja<b>${S(queda())}</b></p></div><div class="dos">${boton('Imprimir', 'imprimir')}${boton('Terminar', 'terminar', 'btn--pri')}</div></div>`,
+    listo: () => `<div class="centro">${cajon(queda() > 0)}<h1>${E.sinRed ? 'Cierre guardado' : 'Caja cerrada'}</h1>${E.sinRed ? '<p class="baja">Se confirma solo cuando vuelva internet.</p>' : ''}<div class="fin"><p class="entrega">Entrega a ${nombre(FIRMA)}<b>${S(contado() - queda())}</b></p><p class="entrega">Deja en la caja<b>${S(queda())}</b></p></div>${E.aviso ? `<p class="hecho" role="status" style="margin:0">${linea(ICONOS.listo)}${E.aviso}</p>` : ''}<div class="dos">${boton('Imprimir', 'imprimir')}${boton('Terminar', 'terminar', 'btn--pri')}</div></div>`,
   };
 
   // ---------- Ventanas ----------
@@ -149,7 +149,7 @@
     guardar: () => { if (!completo()) return; const v = Number(E.num) * 100; if (E.dlg === 'queda') irA('revisar', { deja: 'Otro monto', queda: v }); else { E.dice[E.dlg] = v; irA('revisar'); } },
     firmado: () => { if (E.paso === 'abierta') movido(); else if (E.paso === 'revisar') irA('listo'); else ACC.vender(); },
     terminar: () => irA('cerrada', { flujo: '', movs: [], habia: queda() }), vender: () => { location.href = 'pos-venta.html'; },
-    imprimir: () => {}, 'cerrar-dlg': () => abre(''),
+    imprimir: () => { E.aviso = 'El cierre se está imprimiendo.'; pintar('[data-acc="imprimir"]'); }, 'cerrar-dlg': () => abre(''),
   };
   function tecla(t) {
     const pon = (v, max) => t === 'b' ? v.slice(0, -1) : (v + t).replace(/^0+/, '').slice(0, max);

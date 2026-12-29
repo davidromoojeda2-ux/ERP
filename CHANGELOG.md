@@ -168,6 +168,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - La tienda nunca se queda sin quien administre los accesos (CU-19, historia 4, T063 a T066): el servidor no deja quitar el perfil Administrador a la última persona activa que lo tiene, ni que alguien se lo quite a sí misma, tampoco si dos personas lo intentan a la vez. La vista previa ya lo avisa. Falta mostrarlo en la pantalla.
 - Desplegables con la forma de la marca en todos los prototipos y como regla global en `docs/04`: lista blanca y redondeada, filas de 44 px y la opción elegida en amarillo suave con su visto.
 - Tres reglas decididas por el negocio el 2026-12-29: vender sin internet no tiene monto máximo (RF-OFF-08), el gerente aprueba compras hasta su límite y el almacenero registra ajustes de stock que aprueba el gerente. Especificación v1.7.37 y diseño v1.7.46 (§3.2). Los montos de compra siguen por validar con gerencia.
+- Prototipos: corregidas las 15 fallas de la guía de pruebas en tienda (P-01 a P-15). Ingreso hasta el inicio de cada persona, código del equipo y PIN que se escriben, usuarios y perfiles que quedan guardados mientras se usan, IMEI escrito a mano, ventas sin internet que se suman a la cola, y Stock mínimo con las cantidades y la fecha de Inventario. Un recorrido por falla en `tests/prototipos`, y la guía puesta al día.
 
 ## [0.1.0] - 2026-12-03
 ### Agregado

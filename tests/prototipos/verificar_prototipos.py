@@ -336,7 +336,7 @@ VISTAS_INVENTARIO = {
     "app-inventario.html": ((412, 915), (
         "inicio", "producto", "unidad", "no-encontrado", "contar-que", "contar", "contar-cantidad", "contar-duda",
         "contar-sin-internet", "contar-fin", "contar-cuadra", "contar-listo", "enviar-a", "enviar", "enviar-libre", "enviar-listo",
-        "recibir", "recibir-falta", "recibir-listo")),
+        "recibir", "recibir-mitad", "recibir-falta", "recibir-listo")),
 }
 PANTALLAS.update({f"{a}?vista={v}": tam for a, (tam, vistas) in VISTAS_INVENTARIO.items() for v in vistas})
 
@@ -353,7 +353,7 @@ VISTAS_ACCESO = {
     "web-acceso.html": ((1440, 900), (
         "login", "login-error", "login-bloqueado", "recuperar", "recuperar-enviado", "contrasena-nueva",
         "mfa-configurar", "mfa-codigo", "mfa-error", "sesion-vencida", "ingreso-caido", "cuenta-sin-acceso",
-        "sin-acceso", "sin-perfil")),
+        "inicio", "sin-acceso", "sin-perfil")),
     "web-perfiles.html": ((1440, 900), (
         "lista", "lista-designada", "nuevo", "editar", "editar-solo-ver", "editar-separacion", "editar-sensible", "editar-perdonar", "editar-soles", "editar-sin-tope", "editar-conflicto", "editar-rechazo",
         "editar-designada", "resumen", "ver-como", "desactivar", "comparar", "designados", "designar", "historial")),
@@ -364,7 +364,7 @@ VISTAS_ACCESO = {
     "web-mi-cuenta.html": ((1440, 900), ("cuenta", "contrasena", "pin", "celular")),
     "app-acceso.html": ((412, 915), (
         "registrar", "registrar-error", "por-aprobar", "inicio", "login", "crear-pin", "crear-pin-error",
-        "pin-bloqueado", "mi-cuenta", "sin-acceso")),
+        "pin-listo", "pin-bloqueado", "mi-cuenta", "sin-acceso")),
 }
 PANTALLAS.update({f"{a}?vista={v}": tam for a, (tam, vistas) in VISTAS_ACCESO.items() for v in vistas})
 
@@ -2200,7 +2200,7 @@ def verificar_inventario(page, fallas):
             page.click("[data-a=SIS]")
             page.click(".visor")
             espera("San Isidro" in page.locator("h1").inner_text() and "1 producto" in page.locator(".btn--pri").inner_text(), "no envía a la tienda elegida")
-        elif vista == "recibir":
+        elif vista == "recibir-mitad":
             for _ in range(2):
                 page.click(".visor")
             espera(page.locator(".btn--pri").inner_text() == "Recibir 4 productos", "recibir no completa el traslado")
@@ -3949,7 +3949,6 @@ def verificar_campos_en_rojo(page, fallas):
     caja.evaluate("""(d) => d.querySelectorAll('[data-pide]').forEach((c) => {
         const xs = c.matches('input, textarea') ? [c] : [...c.querySelectorAll('input')];
         xs.forEach((x) => { if (/radio|checkbox/.test(x.type)) x.checked = false; else x.value = ''; });
-        if (c.matches('.cod')) c.lastElementChild.textContent = '';
         c.dispatchEvent(new Event('input', { bubbles: true }));
     })""")
     page.wait_for_timeout(30)
@@ -3966,7 +3965,7 @@ def verificar_campos_en_rojo(page, fallas):
         if mal:
             fallas.append(f"campos vacíos que no se marcan en rojo con su frase: {mal}")
         foco = general or caja.evaluate("""(d) => { const c = [...d.querySelectorAll('[data-pide]')].find((x) => x.offsetParent);
-            return c.matches('.cod') || c === document.activeElement || c.contains(document.activeElement); }""")
+            return c === document.activeElement || c.contains(document.activeElement); }""")
         if not foco:
             fallas.append("el cursor no va al primer campo que falta")
         cortado = page.evaluate("""() => { const r = [...document.querySelectorAll('.screen .dialog')].find((x) => x.offsetParent);
@@ -4059,6 +4058,11 @@ def verificar_reglas_campos(page, fallas):
     page.wait_for_load_state("networkidle")
     if vista == "marcas":
         page.locator('[data-abrir="marca"]').click()
+    if vista == "usuario-nuevo":                           # empieza vacía: lo demás queda lleno para que el botón dependa solo de cada campo
+        page.fill("#nu-nombre", "Rocío Salinas")
+        page.fill("#nu-usuario", "rsalinas")
+        page.select_option("#nu-perfil", "cajero")
+        page.check("[data-suc=CEN]", force=True)
     for campo, xs, *resto in casos:
         con_regla(page, campo, xs, fallas, *resto)
     page.goto(page.url)
@@ -4149,8 +4153,282 @@ SE_ENCIENDE = {
     ("pos-cobro-separacion.html", "agregar"): [quita('[data-mas="magsafe"]'), toca('[data-mas="mica"]')],
     ("pos-cobro-reparacion.html", "factura-nueva"): [pon("[data-campo=n]", "Clínica Vida SAC"), pon("[data-campo=dir]", "Av. Brasil 1200")],
     ("pos-por-revisar.html", "contar"): [quita('[data-tecla="b"]'), toca('[data-tecla="4"]')],
+    ("web-usuarios.html", "usuario-nuevo"): [pon("#nu-nombre", "Rocío Salinas"), pon("#nu-usuario", "rsalinas"), ("elige", "#nu-perfil", ""), ("marca", "[data-suc=CEN]", "")],
+    ("app-acceso.html", "registrar"): [pon(f".cod input:nth-child({n})", c) for n, c in enumerate("K7M492QX", 1)],
     ("web-usuarios.html", "usuario-celular"): [("marca", "#ce-visto", ""), pon("[data-motivo]", "Perdió su celular")],
 }
+
+
+def recorrido_ingreso(page, espera):
+    """P-01: quien entra con su código llega a su inicio, con su nombre y solo sus módulos."""
+    page.fill("#usuario", "phuaman")
+    page.fill("#clave", "Prueba-2027")
+    page.click("[data-paso=login] [data-revisa]")
+    page.wait_for_selector("[data-paso=codigo] [data-revisa]")
+    for n, d in ((5, "2"), (6, "7")):
+        page.fill(f"[data-paso=codigo] .codigo input:nth-child({n})", d)
+    page.click("[data-paso=codigo] [data-revisa]")
+    page.wait_for_selector("#i-hola:visible")
+    espera(_texto(page, "#i-hola") == "Hola, Pedro" and "Sin acceso" not in _texto(page, ".erp"), "P-01: con el código correcto no llega a su inicio")
+    espera(page.locator("#i-mods a").all_inner_texts() == ["Inventario", "Compras"], "P-01: el inicio no muestra solo sus módulos (RN-23)")
+
+
+def recorrido_equipo(page, espera):
+    """P-02: el código del equipo se escribe, y solo completo deja seguir."""
+    page.locator(".cod input").first.focus()
+    page.keyboard.type("k7m4-92qx")
+    espera(page.evaluate("[...document.querySelectorAll('.cod input')].map((x) => x.value).join('')") == "K7M492QX", "P-02: las casillas del código no se llenan")
+    page.click("[data-v=registrar] [data-revisa]")
+    page.wait_for_selector("[data-v=por-aprobar]:visible")
+
+
+def _pin(page, numeros):
+    for n in numeros:
+        page.click(f".keys:visible [data-n='{n}']")
+    page.wait_for_timeout(240)
+
+
+def recorrido_crear_pin(page, espera):
+    """P-03: el PIN se escribe, no puede ser fácil y se repite (RF-SEC-21)."""
+    puestos = lambda: page.locator(".dots:visible .on").count()
+    _pin(page, "12")
+    page.click(".keys:visible [data-n=b]")
+    espera(puestos() == 1, "P-03: las teclas no escriben o no borran")
+    _pin(page, "23456")
+    espera("seguidos o repetidos" in _texto(page, ".p:visible"), "P-03: acepta un PIN con números seguidos")
+    _pin(page, "482915")
+    espera("Repite tu PIN" in _texto(page, ".p:visible"), "P-03: no pide repetir el PIN")
+    _pin(page, "482916")
+    espera("No coinciden" in _texto(page, ".p:visible"), "P-03: acepta dos PIN distintos")
+    page.keyboard.type("482915")
+    page.wait_for_timeout(240)
+    page.keyboard.type("482915")
+    page.wait_for_selector("[data-v=pin-listo]:visible")
+
+
+def recorrido_pin_turno(page, espera):
+    """P-03: el PIN de turno cuenta los intentos, se bloquea al quinto y deja cambiar de persona."""
+    _pin(page, "000000")
+    espera("quedan 4 intentos" in _texto(page, ".p"), "P-03: no cuenta el PIN incorrecto")
+    page.click("[data-otro-pin]")
+    page.click("[data-quien='Diego Ramos']")
+    espera("Hola, Diego" in _texto(page, ".p"), "P-03: «No soy Lucía» no deja elegir a otra persona")
+    for _ in range(5):
+        _pin(page, "000000")
+    espera("se bloqueó" in _texto(page, ".p") and page.locator(".key").count() == 0, "P-03: no se bloquea al quinto intento")
+    page.reload()
+    _pin(page, "482915")
+    espera("Listo, Lucía" in _texto(page, ".p"), "P-03: el PIN correcto no abre el turno")
+
+
+def recorrido_usuario_nuevo(page, espera):
+    """P-04: la persona creada aparece en la lista y la contraseña lleva su nombre."""
+    espera(page.input_value("#nu-nombre") == "" and page.locator("#dlg [data-suc]:checked").count() == 0, "P-04: la ventana ya viene llena")
+    page.fill("#nu-nombre", "Zoila Prado")
+    page.fill("#nu-usuario", "zprado")
+    page.select_option("#nu-perfil", "cajero")
+    page.check("[data-suc=CEN]", force=True)
+    page.wait_for_timeout(40)
+    page.click("#dlg [data-ok]")
+    espera("Contraseña de Zoila" in _texto(page, "#dlg"), "P-04: la contraseña sale con otro nombre")
+    page.click("#dlg [data-cerrar]")
+    espera("Zoila Prado" in _texto(page, "#filas .table__row--sel") and "Centro" in _texto(page, "#ficha"), "P-04: la persona creada no aparece en la lista")
+
+
+def recorrido_asignar(page, espera):
+    """P-05: quitar y agregar un perfil se ve en la ficha; no se puede dejar a nadie sin perfil."""
+    page.fill("#q", "Lucía Vargas")
+    page.click("#filas .table__row")
+    page.click("#ficha [data-abrir=asignar]")
+    page.fill("#dlg [data-motivo]", "Cambió de puesto")
+    page.wait_for_timeout(40)
+    espera(page.locator("#dlg [data-ok][aria-disabled=true]").count() == 1, "P-05: deja guardar sin cambiar nada")
+    page.click("[data-quita=cajero]")
+    page.click("[data-quita=vendedor]")
+    page.wait_for_timeout(40)
+    espera(page.locator("#dlg [data-ok][aria-disabled=true]").count() == 1, "P-05: deja a la persona sin ningún perfil")
+    page.click("[data-quita=vendedor]")
+    page.wait_for_timeout(40)
+    page.click("#dlg [data-ok]")
+    espera(page.evaluate("USUARIOS.find((x) => x.u === 'lvargas').asig.map(([p]) => p).join()") == "vendedor" and "Cajero" not in _texto(page, "#ficha .asig"), "P-05: «Quitar» no quita el perfil")
+    espera(aviso_libre(page), "P-05: no avisa que se guardó, o el aviso tapa algo")
+    page.click("#ficha [data-abrir=asignar]")
+    page.select_option("#as-perfil", "tecnico")
+    page.fill("#dlg [data-motivo]", "Apoya en el taller")
+    page.wait_for_timeout(40)
+    page.click("#dlg [data-ok]")
+    espera("Técnico" in _texto(page, "#ficha .asig"), "P-05: el perfil agregado no se ve")
+
+
+def recorrido_perfil(page, espera):
+    """P-06: lo guardado queda, también al ir al historial; y al recargar se empieza de cero."""
+    page.click("#filas [data-perfil=cajero] a")
+    page.wait_for_selector(".pane--editar [data-lim='0']")
+    page.fill("[data-lim='0']", "10")
+    page.locator("[data-lim='0']").blur()
+    page.click("#revisar")
+    page.fill("#dlg [data-motivo]", "Campaña escolar")
+    page.wait_for_timeout(40)
+    page.click("#dlg [data-ok]")
+    espera(_texto(page, "#cambios") == "Sin cambios" and page.input_value("[data-lim='0']") == "10", "P-06: guarda y sigue diciendo que hay cambios sin guardar")
+    espera(aviso_libre(page), "P-06: no avisa que se guardó, o el aviso tapa algo")
+    page.click("#ed-hist")
+    page.wait_for_selector("#h-filas [data-h]")
+    espera("de 5 % a 10 %" in _texto(page, "#h-filas") and "Campaña escolar" in _texto(page, "#h-filas"), "P-06: el cambio no queda en el historial")
+    page.reload()
+    espera("Campaña escolar" not in _texto(page, "#h-filas"), "P-06: al recargar no se empieza de cero")
+
+
+def recorrido_perfil_nuevo(page, espera):
+    """P-06: el perfil creado se abre con lo que se copió."""
+    page.fill("#p-nombre", "Caja de noche")
+    page.select_option("#p-de", "cajero")
+    page.wait_for_timeout(40)
+    page.click("#dlg [data-ok]")
+    page.wait_for_selector(".pane--editar #ed-n")
+    espera(_texto(page, "#ed-n") == "Caja de noche" and page.evaluate("P.size === PERFIL.cajero.perms.size"), "P-06: el perfil nuevo no se crea")
+
+
+def recorrido_designar(page, espera):
+    """P-06: la persona designada aparece en la lista."""
+    page.fill("#dlg [data-motivo]", "Organiza los turnos")
+    page.wait_for_timeout(40)
+    page.click("#dlg [data-ok]")
+    espera("Hugo Salas" in _texto(page, "#d-filas") and aviso_libre(page), "P-06: la persona designada no aparece")
+
+
+def recorrido_imei(page, espera):
+    """P-07: queda el IMEI que se escribió, y no se acepta dos veces."""
+    for _ in range(2):
+        page.fill("#imei", "352104118700099")
+        page.wait_for_timeout(40)
+        page.click("[data-agregar]")
+        espera(_texto(page, ".leido b").replace(" ", "") == "352104118700099", "P-07: agrega un IMEI distinto del que se escribió")
+        if page.locator(".dialog").count():
+            break
+        page.click("[data-pane=escribir]")
+    espera("Ya leíste este equipo" in _texto(page, ".screen") and _texto(page, "[data-van]") == "3", "P-07: acepta dos veces el mismo IMEI")
+
+
+def recorrido_sin_internet(page, espera):
+    """P-08: la venta hecha sin internet entra a la cola."""
+    page.click("[data-medio=efe]")
+    page.locator("[data-da]").first.click()
+    page.click("[data-quien=dramos]")
+    for n in "482915":
+        page.keyboard.press(n)
+    page.click("[data-acc=confirmar]")
+    espera("6 ventas por enviar" in _texto(page, ".cab"), "P-08: la venta sin internet no se suma a las que faltan enviar")
+    page.click("[data-acc=cola]")
+    espera(page.locator("#cola .fila-b").count() == 6 and "iPhone 15" in page.locator("#cola .fila-b").first.inner_text() and "411 ventas más" in _texto(page, "#cola"), "P-08: la venta nueva no está en la lista")
+
+
+def recorrido_conteos(page, espera):
+    """P-09: al abrir otro conteo sigue lo que ya se aprobó."""
+    page.click("[data-rev=CO-0018]")
+    page.click("[data-aprobar]")
+    page.click("[data-rev=AJ-0007]")
+    espera(page.evaluate("document.activeElement.dataset.rev") == "AJ-0007" and page.locator("[data-aprobar=AJ-0007]").count() == 1, "P-09: no abre el otro ajuste")
+    page.click("[data-rev=CO-0018]")
+    espera(page.locator("[data-aprobar]").count() == 0, "P-09: se pierde el conteo aprobado al abrir otro")
+
+
+def recorrido_compra(page, espera):
+    """P-10: enviar la compra no deja un error en la página (lo mira verificar_recorridos)."""
+    page.click("[data-enviar]")
+    page.wait_for_timeout(100)
+    espera("enviada para aprobar" in _texto(page, ".hecho"), "P-10: la compra no se envía")
+
+
+def recorrido_stock_igual(page, espera):
+    """P-11: Stock mínimo dice lo mismo que Inventario, con la misma fecha."""
+    minimo = page.evaluate("Object.fromEntries(Object.entries(STOCK).map(([s, xs]) => [s, Object.fromEntries(xs.map((p) => [p.sku, p.tienda + p.deposito]))]))")
+    hoy = page.locator(".screen").get_attribute("data-hoy")
+    page.goto(page.url.split("web-stock-minimo")[0] + "web-inventario.html")
+    tiene = page.evaluate("Object.fromEntries(['MIR', 'SIS'].map((t) => [t, Object.fromEntries(VARIANTES.map((x) => [x.sku, hay(x, t)]))]))")
+    otras = [(s, k, n, tiene[s].get(k)) for s, xs in minimo.items() for k, n in xs.items() if tiene[s].get(k) != n]
+    espera(hoy == "2027-02-22" and not otras, f"P-11: Stock mínimo no coincide con Inventario: {hoy}, {otras}")
+
+
+def recorrido_lector(page, espera):
+    """P-12: el lector lee productos distintos, con serie y sin serie."""
+    leidos = []
+    for _ in range(3):
+        page.click("[data-acc=lee]")
+        if page.locator("[data-acc=lee-imei]").count():
+            page.click("[data-acc=lee-imei]")
+        leidos.append(page.locator("[data-producto]").get_attribute("data-producto"))
+        page.click("[data-acc=quitar]")
+    espera(leidos[0] == "ip15" and len(set(leidos)) == 3, f"P-12: el lector siempre lee lo mismo: {leidos}")
+
+
+def recorrido_desde_cero(page, espera):
+    """P-13: enviar y recibir empiezan sin nada leído."""
+    boton = page.locator(".pie .btn--pri")
+    total = page.locator(".marca--si").count()
+    espera(total == 0 and boton.is_disabled() and _texto(page, ".pie .btn--pri").startswith("Escanea"), "P-13: la lista ya empieza con productos leídos")
+    page.click(".visor")
+    espera(page.locator(".marca--si, .marca:has-text('1/')").count() == 1, "P-13: leer el primero no lo marca")
+
+
+def recorrido_imprimir(page, espera):
+    """P-14: imprimir el cierre dice qué está pasando."""
+    page.click("[data-acc=imprimir]")
+    espera("El cierre se está imprimiendo" in _texto(page, ".hecho"), "P-14: «Imprimir» no hace nada")
+
+
+def recorrido_mi_cuenta(page, espera):
+    """P-15: guardar el PIN o la contraseña lo dice."""
+    for que, valor, dice in (("pin", "482915", "PIN guardado"), ("contrasena", "Prueba-2027", "Contraseña guardada")):
+        page.click(f"[data-abrir={que}]")
+        for campo, v in (("#c0", "actual-1"), ("#c1", valor), ("#c2", valor)):
+            page.fill(campo, v)
+        page.wait_for_timeout(40)
+        page.click("#dlg [data-ok]")
+        espera(dice in _texto(page, ".hecho") and "hoy" in _texto(page, f"[data-ult={que}]") and aviso_libre(page), f"P-15: no dice que se guardó ({que})")
+
+
+# Las 15 fallas que se corrigieron antes de las sesiones en tienda (docs/levantamiento/05-pruebas-en-tienda). verificar_recorridos también mira los errores de la página
+RECORRIDOS = {
+    ("web-acceso.html", "login"): recorrido_ingreso,
+    ("app-acceso.html", "registrar"): recorrido_equipo,
+    ("app-acceso.html", "crear-pin"): recorrido_crear_pin,
+    ("app-pin.html", ""): recorrido_pin_turno,
+    ("web-usuarios.html", "usuario-nuevo"): recorrido_usuario_nuevo,
+    ("web-usuarios.html", "usuarios"): recorrido_asignar,
+    ("web-perfiles.html", "lista"): recorrido_perfil,
+    ("web-perfiles.html", "nuevo"): recorrido_perfil_nuevo,
+    ("web-perfiles.html", "designar"): recorrido_designar,
+    ("app-recepcion.html", "escribir"): recorrido_imei,
+    ("pos-venta.html", "sin-internet-pago"): recorrido_sin_internet,
+    ("web-inventario.html", "conteos"): recorrido_conteos,
+    ("web-compras.html", "nueva-llena"): recorrido_compra,
+    ("web-stock-minimo.html", "minimos"): recorrido_stock_igual,
+    ("pos-venta.html", "inicio"): recorrido_lector,
+    ("app-inventario.html", "enviar"): recorrido_desde_cero,
+    ("app-inventario.html", "recibir"): recorrido_desde_cero,
+    ("pos-caja.html", "cerrar-listo"): recorrido_imprimir,
+    ("web-mi-cuenta.html", "cuenta"): recorrido_mi_cuenta,
+}
+
+
+def verificar_recorridos(page, fallas):
+    """Lo que hace la persona de punta a punta, sin errores en la consola."""
+    u = urlsplit(page.url)
+    paso = RECORRIDOS.get((u.path.rsplit("/", 1)[-1], (parse_qs(u.query).get("vista") or [""])[0]))
+    if not paso:
+        return
+    url, errores = page.url, []
+    page.goto(url)
+    page.wait_for_load_state("networkidle")
+    page.on("pageerror", lambda e: errores.append(str(e)))
+    try:
+        paso(page, lambda ok, texto: None if ok else fallas.append(texto))
+    except Exception as e:                                 # un paso que no se puede dar es una falla de esa pantalla, no de la suite
+        fallas.append(f"{paso.__name__}: el recorrido se detuvo: {' '.join(str(e).split())[:300]}")
+    fallas += [f"{paso.__name__}: error en la página: {e}" for e in errores]
+    page.goto(url)
+    page.wait_for_load_state("networkidle")
 
 
 def verificar_se_enciende(page, fallas):
@@ -5717,6 +5995,7 @@ def main() -> int:
             verificar_reglas_campos(page, fallas)
             verificar_boton_apagado(page, fallas)
             verificar_se_enciende(page, fallas)
+            verificar_recorridos(page, fallas)
             page.close()
             resultados[archivo] = fallas
         browser.close()

@@ -113,7 +113,7 @@
       <aside class="side" aria-label="Total"><h2>Total con IGV</h2><p class="suma">${soles(bruto)}</p><dl class="datos">${dato('inventario', 'Sin IGV', soles(neto))}${dato('recibo', 'IGV', soles(bruto - neto))}${N.prov ? dato('fecha', 'Pago', pagoDe(PROV[N.prov])) + dato('garantias', 'Garantía', `${PROV[N.prov].gar} meses`) : ''}</dl>
         <div class="side__acts"><p class="nota" role="note">${bruto > 500000 ? 'La aprueba un gerente.' : 'La aprueba otra persona.'}</p><button class="btn btn--pri" type="button" data-enviar>Enviar para aprobar</button><button class="btn btn--sec" type="button" data-borrador>Guardar borrador</button></div></aside></div>`;
     if (enfocar) $('#n-prov').focus();
-    esperar($('[data-enviar]'), faltanNueva, N, marcarNueva);
+    esperar($('[data-enviar]'), () => N ? faltanNueva() : [], N, marcarNueva);      // al guardar ya no hay compra a medias
   }
   // Cantidad y costo se marcan en su casilla; la frase va una sola vez, debajo de los productos
   function faltanNueva() {

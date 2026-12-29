@@ -74,7 +74,7 @@ const fila = (t, sub, boton) => `<div class="fila-c"><span>${t}<small>${sub}</sm
 const filaTog = (t, sub, on, extra = '') => `<label class="fila-c"><span>${t}<small>${sub}</small></span><input class="tog" type="checkbox" role="switch"${on ? ' checked' : ''} ${extra}></label>`;
 const cambiar = (d, t) => `<button class="btn btn--sec btn--sm" type="button" data-abrir="${d}" aria-label="Cambiar ${t}">Cambiar</button>`;
 const conPin = [...PS].some((k) => k.startsWith('ventas.'));
-$('#entrar').innerHTML = `<h2>Para entrar</h2>${fila('Contraseña', 'La cambiaste el 12/01', cambiar('contrasena', 'contraseña'))}${conPin ? fila('PIN', 'Para la app y las cajas', cambiar('pin', 'PIN')) : ''}
+$('#entrar').innerHTML = `<h2>Para entrar</h2>${fila('Contraseña', '<span data-ult="contrasena">La cambiaste el 12/01</span>', cambiar('contrasena', 'contraseña'))}${conPin ? fila('PIN', '<span data-ult="pin">Para la app y las cajas</span>', cambiar('pin', 'PIN')) : ''}
   ${YO.mfa ? fila('Celular para el código', 'Conectado el 09/02', cambiar('celular', 'celular')) : ''}
   ${filaTog('Pedir código del celular', exige ? 'Tu perfil lo necesita' : 'Protege tu cuenta si alguien sabe tu contraseña', exige || YO.mfa, exige ? 'disabled id="codigo"' : 'id="codigo"')}
   ${YO.mfa ? filaTog('Recordar este equipo', 'No pide el código hasta el 01/03', true, 'id="recordar"') : ''}${filaTog('Avisarme por correo', 'Si alguien entra desde un equipo nuevo', true, 'id="avisar"')}`;
@@ -95,7 +95,6 @@ const DLG = {
   pin: () => caja('Cambiar PIN', `${clave('c0', 'Tu contraseña', 'current-password')}<div class="dos">${numero('c1', 'PIN nuevo', 'Escribe tu PIN nuevo.')}${numero('c2', 'Repite el PIN', 'Repite el PIN nuevo.')}</div><ul class="reglas"><li data-regla="largo">6 números</li><li data-regla="facil">Sin números seguidos ni repetidos</li><li data-regla="igual">Los dos iguales</li></ul>${actos('Guardar PIN')}`),
   celular: () => caja('Cambiar de celular', `<p>Escribe el código que ves en tu celular actual.</p><label class="campo"><span class="campo__label">Código de 6 números</span><input type="text" id="c0" inputmode="numeric" maxlength="6" autocomplete="one-time-code" data-pide="Escribe los 6 números."></label><p class="campo__ayuda">Si ya no lo tienes, pide ayuda al administrador.</p>${actos('Continuar')}`),
 };
-const facil = (v) => /^(\d)\1+$/.test(v) || '01234567890'.includes(v) || '09876543210'.includes(v);
 const REGLAS = {
   contrasena: (a, b) => ({ largo: a.length >= 8, usuario: a !== '' && !norm(a).includes(YO.u), igual: a !== '' && a === b }),
   pin: (a, b) => ({ largo: /^\d{6}$/.test(a), facil: /^\d{6}$/.test(a) && !facil(a), igual: a !== '' && a === b }),
@@ -107,7 +106,8 @@ function validar(id) {                                     // la primera regla q
   return id === 'celular' ? [['#c0', dice('codigo')]] : [['#c1', dice('largo') || dice('usuario') || dice('facil')], ['#c2', dice('igual')]];
 }
 function abrir(id) {
-  mostrarDialogo(DLG[id](), id === 'celular' ? () => { location.href = 'web-acceso.html?vista=mfa-configurar'; } : null, null, () => validar(id));
+  const guardado = () => { $(`[data-ult="${id}"]`).textContent = id === 'pin' ? 'Lo cambiaste hoy' : 'La cambiaste hoy'; avisar(id === 'pin' ? 'PIN guardado.' : 'Contraseña guardada.'); };
+  mostrarDialogo(DLG[id](), id === 'celular' ? () => { location.href = 'web-acceso.html?vista=mfa-configurar'; } : guardado, null, () => validar(id));
   const revisar = () => {
     const ok = REGLAS[id]($('#c1')?.value, $('#c2')?.value);
     $$('[data-regla]').forEach((li) => li.classList.toggle('ok', ok[li.dataset.regla]));

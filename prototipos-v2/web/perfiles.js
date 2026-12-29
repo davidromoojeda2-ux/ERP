@@ -23,9 +23,27 @@ const VISTAS = {
   'historial': { pane: 'historial', titulo: 'Historial de cambios' },
 };
 const cfg = abrirVista(VISTAS, 'lista');
+// Lo guardado sigue al pasar de una sección a otra con un clic. Al recargar o abrir la página de nuevo se empieza de cero
+const DESIGNADOS = [{ n: 'Ana Torres', s: 'Miraflores', puede: 'Crear, editar y asignar perfiles', d: '16/02/2027', on: true }];
+const MEMORIA = 'perfiles-guardados';
+document.addEventListener('click', () => sessionStorage.setItem('perfiles-clic', Date.now()), true);
+document.addEventListener('keydown', () => sessionStorage.setItem('perfiles-clic', Date.now()), true);
+function recordar() {
+  sessionStorage.setItem(MEMORIA, JSON.stringify({ perfiles: PERFILES.map((p) => ({ ...p, def: undefined, perms: [...p.perms], lim: p.lim.map((v) => v === Infinity ? 'sin tope' : v) })), historial: HISTORIAL, designados: DESIGNADOS }));
+}
+(() => {
+  const pasando = performance.getEntriesByType('navigation')[0]?.type !== 'reload' && Date.now() - sessionStorage.getItem('perfiles-clic') < 4000;
+  const m = pasando && JSON.parse(sessionStorage.getItem(MEMORIA));
+  if (!m) { sessionStorage.removeItem(MEMORIA); return; }
+  m.perfiles.forEach((x) => {
+    const p = Object.assign(PERFIL[x.id] || {}, x, { perms: new Set(x.perms), lim: x.lim.map((v) => v === 'sin tope' ? Infinity : v) });
+    if (!PERFIL[x.id]) { PERFIL[x.id] = p; PERFILES.push(p); }
+  });
+  HISTORIAL.splice(0, HISTORIAL.length, ...m.historial); DESIGNADOS.splice(0, DESIGNADOS.length, ...m.designados);
+})();
 // Desde la lista se abre el perfil elegido, sin cambios: ?vista=editar&perfil=<id>
 const elegido = new URLSearchParams(location.search).get('perfil');
-if (PERFIL[elegido] && cfg.pane === 'editar') Object.assign(cfg, { id: elegido, mod: modulosDe(PERFIL[elegido].perms)[0].id, mas: [], menos: [], lim: [] });
+if (PERFIL[elegido] && cfg.pane === 'editar') Object.assign(cfg, { id: elegido, mod: (modulosDe(PERFIL[elegido].perms)[0] || MODULOS[0]).id, mas: [], menos: [], lim: [] });
 const YO = USUARIOS.find((x) => x.u === (cfg.yo || 'eparedes'));
 const MIOS = permsDe(YO), esAdmin = YO.u === 'eparedes';
 // El Administrador otorga cualquier permiso, salvo designar, que es solo del perfil Administrador.
@@ -176,7 +194,7 @@ function pintarHistorial() {
 // ---------- Diálogos ----------
 const DLG = {
   nuevo: () => caja('Crear perfil', `<label class="campo"><span class="campo__label">Nombre</span><input type="text" value="${cfg.pane === 'editar' ? `Copia de ${base.n}` : 'Cajero de campaña'}" maxlength="60" autocomplete="off" id="p-nombre" data-pide="Escribe el nombre del perfil." data-formato="titulo"></label>
-    <label class="campo"><span class="campo__label">Copiar permisos de</span><span class="sel"><select><option>Ninguno, empezar vacío</option>${opcionesPerfil(cfg.pane === 'editar' ? base.id : 'cajero', (p) => esAdmin || !superaA(YO, p))}</select></span></label>${actos('Crear perfil')}`),
+    <label class="campo"><span class="campo__label">Copiar permisos de</span><span class="sel"><select id="p-de"><option value="">Ninguno, empezar vacío</option>${opcionesPerfil(cfg.pane === 'editar' ? base.id : 'cajero', (p) => esAdmin || !superaA(YO, p))}</select></span></label>${actos('Crear perfil')}`),
   resumen: () => {
     const li = (k) => { const [m, a] = k.split('.'); return `<li data-cambio>${textoAccion(MOD[m], a)} <span>en ${MOD[m].n}</span></li>`; }, us = usuariosDe(base.id);
     return caja(`Cambios de ${base.n}`, `<div class="rev"><div><h3><i style="background:var(--grafito)"></i>Se gana</h3><ul>${ganados().map(li).join('') || '<li><span>Nada</span></li>'}</ul></div>
@@ -186,21 +204,49 @@ const DLG = {
     <p>${us.length ? `Cambia para ${plural(us.length, 'usuario', 'usuarios')}: ${lista(us.map((x) => x.n))}.` : 'Nadie usa este perfil todavía.'}</p>${motivo('Por ejemplo, revisan las compras de su tienda', cfg.dlg ? 'Revisan las compras de su tienda' : '')}${actos('Guardar perfil')}`, 'dialog--ancho');
   },
   desactivar: (p = base) => { const us = usuariosDe(p.id); return caja(`Desactivar ${p.n}`, `<p>${us.length ? `${lista(us.map((x) => x.n))} ${us.length === 1 ? 'perderá' : 'perderán'} estos permisos.` : 'Nadie usa este perfil.'}</p>${motivo('Por ejemplo, ya no se usa')}${actos('Desactivar perfil', 'btn--falla')}`); },
-  retirar: () => caja('Quitar designación de Ana Torres', `<p>Ya no podrá crear ni asignar perfiles.</p>${motivo('Por ejemplo, terminó la campaña')}${actos('Quitar designación', 'btn--falla')}`),
-  designar: () => caja('Designar a alguien', `<label class="campo"><span class="campo__label">Usuario</span><span class="sel"><select>${USUARIOS.filter((x) => x.asig[0][0] !== 'admin' && !x.designada).map((x) => `<option${x.u === 'hsalas' ? ' selected' : ''}>${x.n}</option>`).join('')}</select></span></label>
-    <div class="campo"><span class="campo__label">Con los perfiles podrá</span><div class="togs" role="group" aria-label="Con los perfiles podrá" data-pide="Enciende al menos una opción.">${[['Crear', 0], ['Editar', 1], ['Desactivar', 0], ['Asignar', 1]].map(([t, c]) => tog(t, c)).join('')}</div></div>${togSucursales(['SIS'])}${motivo('Por ejemplo, organiza los turnos')}${actos('Designar')}`),
+  retirar: (x) => caja(`Quitar designación de ${x.n}`, `<p>Ya no podrá crear ni asignar perfiles.</p>${motivo('Por ejemplo, terminó la campaña')}${actos('Quitar designación', 'btn--falla')}`),
+  designar: () => caja('Designar a alguien', `<label class="campo"><span class="campo__label">Usuario</span><span class="sel"><select id="d-quien">${USUARIOS.filter((x) => x.asig[0][0] !== 'admin' && !DESIGNADOS.some((y) => y.n === x.n)).map((x) => `<option${x.u === 'hsalas' ? ' selected' : ''}>${x.n}</option>`).join('')}</select></span></label>
+    <div class="campo"><span class="campo__label">Con los perfiles podrá</span><div class="togs" role="group" aria-label="Con los perfiles podrá" data-pide="Enciende al menos una opción.">${[['Crear', 0], ['Editar', 1], ['Desactivar', 0], ['Asignar', 1]].map(([t, c]) => tog(t, c, `data-puede="${t}"`)).join('')}</div></div>${togSucursales(['SIS'])}${motivo('Por ejemplo, organiza los turnos')}${actos('Designar')}`),
 };
 const REGLAS_DLG = {
   nuevo: () => { const x = PERFILES.find((p) => norm(p.n) === norm($('#p-nombre').value.trim())); return [['#p-nombre', x ? `Ya existe el perfil ${x.n}.` : '']]; },
 };
-const abrir = (id) => mostrarDialogo(DLG[id](), null, null, REGLAS_DLG[id]);
+const elMotivo = () => $('#dlg [data-motivo]').value.trim();
+const anotar = (o, c, m) => HISTORIAL.unshift({ f: '22/02 10:20', q: YO.n, o, c, m });
+const AL_ACEPTAR = {
+  resumen: () => {
+    const m = elMotivo(), dice = (k) => { const [a, b] = k.split('.'); return `${textoAccion(MOD[a], b)} en ${MOD[a].n}`; };
+    limCambiados().forEach((i) => anotar(base.n, `${LIMITES[i][0]}: de ${limite(base.lim[i], LIMITES[i][1])} a ${limite(LIM[i], LIMITES[i][1])}`, m));
+    perdidos().forEach((k) => anotar(base.n, `Quitó ${dice(k)}`, m)); ganados().forEach((k) => anotar(base.n, `Agregó ${dice(k)}`, m));
+    base.perms = new Set(P); base.lim = [...LIM]; recordar(); pintarEditor(); avisar('Perfil guardado.');
+  },
+  nuevo: () => {
+    const n = $('#p-nombre').value.trim().replace(/\s+/g, ' '), de = PERFIL[$('#p-de').value], id = `p${PERFILES.length + 1}`;
+    PERFILES.push({ id, n, d: '', propio: YO.n, perms: new Set(de ? de.perms : []), lim: de ? [...de.lim] : LIMITES.map(() => 0) });
+    PERFIL[id] = PERFILES.at(-1); anotar(n, `Creó el perfil${de ? ` desde ${de.n}` : ''}`, 'Perfil nuevo'); recordar();
+    location.search = `?vista=editar&perfil=${id}`;
+  },
+  desactivar: () => { base.inactivo = true; anotar(base.n, 'Desactivó el perfil', elMotivo()); recordar(); if (cfg.pane === 'lista') pintarLista(); avisar(`${base.n} quedó desactivado.`); },
+  designar: () => {
+    const n = $('#d-quien').value, puede = $$('#dlg [data-puede]:checked').map((x) => x.dataset.puede.toLowerCase()), s = enSucursales(sucursalesElegidas()), t = lista(puede);
+    DESIGNADOS.push({ n, s, puede: `${t[0].toUpperCase()}${t.slice(1)} perfiles`, d: '22/02/2027', on: true });
+    anotar(n, `Le dio los perfiles de ${s}`, elMotivo()); recordar(); pintarDesignados(); avisar(`${n} ya puede administrar perfiles.`);
+  },
+};
+function pintarDesignados() {
+  $('#d-filas').innerHTML = DESIGNADOS.map((x, i) => `<div class="table__row"><div class="cell-main">${x.n}</div><div class="cell">${x.s}</div><div class="cell">${x.puede}</div><div class="cell">${x.d}</div><input class="tog" type="checkbox" role="switch" aria-label="Designación de ${x.n}" data-designada="${i}"${x.on ? ' checked' : ''}></div>`).join('');
+}
+const abrir = (id) => mostrarDialogo(DLG[id](), AL_ACEPTAR[id], null, REGLAS_DLG[id]);
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-abrir]'); if (b) abrir(b.dataset.abrir); });
 // Apagar un perfil pide motivo; el interruptor no cambia hasta guardar
 document.addEventListener('change', (e) => {
-  const p = PERFIL[e.target.dataset.activo], t = e.target, fin = (v) => () => { p.inactivo = v; t.checked = !v; if (cfg.pane === 'lista') pintarLista(); };
+  const p = PERFIL[e.target.dataset.activo], t = e.target, fin = (v) => () => { p.inactivo = v; t.checked = !v; anotar(p.n, v ? 'Desactivó el perfil' : 'Activó el perfil', v ? elMotivo() : 'Se vuelve a usar'); recordar(); if (cfg.pane === 'lista') pintarLista(); };
   if (p && t.checked) fin(false)();
   else if (p) { t.checked = true; mostrarDialogo(DLG.desactivar(p), fin(true)); }
-  else if ('designada' in t.dataset && !t.checked) { t.checked = true; mostrarDialogo(DLG.retirar(), () => { t.checked = false; }); }
+  else if ('designada' in t.dataset) {
+    const x = DESIGNADOS[t.dataset.designada], poner = (on) => () => { x.on = on; t.checked = on; anotar(x.n, on ? 'La designación volvió a estar activa' : 'Se quitó la designación', on ? 'Se vuelve a usar' : elMotivo()); recordar(); };
+    if (t.checked) poner(true)(); else { t.checked = true; mostrarDialogo(DLG.retirar(x), poner(false)); }
+  }
 });
 
 if (cfg.pane === 'lista') {
@@ -209,6 +255,7 @@ if (cfg.pane === 'lista') {
   $('#q').addEventListener('input', () => { pag = 0; pintarLista(); }); pintarLista();
 }
 if (cfg.pane === 'editar') iniciarEditor();
+if (cfg.pane === 'designados') pintarDesignados();
 if (cfg.como) verComo();
 if (cfg.pane === 'comparar') { $('#c-a').innerHTML = opcionesPerfil('supervisor'); $('#c-b').innerHTML = opcionesPerfil('jefe'); ['#c-a', '#c-b', '#c-dif'].forEach((s) => $(s).addEventListener('change', pintarComparar)); pintarComparar(); }
 if (cfg.pane === 'historial') { $('#h-perfil').innerHTML = `<option value="">Todos los cambios</option>${PERFILES.map((p) => `<option value="${p.id}"${p.id === elegido ? ' selected' : ''}>${p.n}</option>`).join('')}`; $('#h-perfil').addEventListener('change', pintarHistorial); pintarHistorial(); }
