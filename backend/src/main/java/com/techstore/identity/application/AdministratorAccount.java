@@ -1,6 +1,5 @@
 package com.techstore.identity.application;
 
-import com.techstore.identity.api.events.Actor;
 import com.techstore.identity.application.port.in.AssignmentInput;
 import com.techstore.identity.application.port.in.CreateUserUseCase.CreateUserCommand;
 import com.techstore.identity.application.port.in.CreateUserUseCase.CreatedUser;
@@ -15,6 +14,7 @@ import com.techstore.identity.domain.user.UserCreation;
 import com.techstore.identity.domain.user.Username;
 import com.techstore.shared.error.BusinessException;
 import com.techstore.shared.error.ErrorKind;
+import com.techstore.shared.event.Actor;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.Set;

@@ -4,7 +4,7 @@ Guía para comprobar que la historia funciona. Los contratos están en [contract
 
 ## Requisitos previos
 - Sprint 1: PostgreSQL y SeaweedFS (ADR-022) en `infra/compose`; credenciales en variables de entorno, nunca en el repo.
-- Sprint 3: Keycloak, BFF, perfiles con los permisos del catálogo (`docs/02` §3.2), API de usuarios de `identity` y auditoría.
+- Sprint 3: Keycloak, BFF, perfiles con los permisos del catálogo (`docs/02` §3.2) y auditoría.
 - Sprint 5, solo para US10: unidades, stock y movimientos con `variant_id`.
 - Datos semilla (`backend/src/test/resources/seed/rf-cat.sql`): los 20 productos del prototipo (19 activos y el Galaxy S24 FE inactivo), sus marcas, precios y garantías; Elena Paredes (Administradora), Jorge Ramos (Comprador, Miraflores y San Isidro) y Ana Torres (Supervisora, solo `product:view`); reloj de prueba (`Clock`) en 22/02/2027, America/Lima, con tipo de cambio 3.742.
 - Archivos de prueba (`backend/src/test/resources/import/`): 248 filas con 6 errores distintos, 1 000 filas correctas, 5 000 filas correctas, uno vacío, uno con otras columnas y uno con fórmulas.
@@ -49,5 +49,5 @@ Resultado esperado: cada escenario `RF-CAT-E1` a `RF-CAT-E60` tiene al menos una
 - SC-003: los 1 000 casos de `contracts/examples/price-math.json` en Java y en TypeScript.
 - SC-004: `ProductImportPerformanceIT` con 1 000 filas (menos de 1 min en total) y 5 000 filas (menos de 20 s por paso).
 - SC-005: `QuoteForSaleTest` cubre variante inactiva, producto inactivo, eliminado y sin precio; la venta real se mide en el Sprint 9.
-- SC-006: `CatalogPermissionsTest` recorre todas las operaciones sin permiso y revisa que ninguna respuesta sin `product_cost:view` tenga costos.
+- SC-006: `CatalogAccessTest` recorre todas las operaciones sin permiso y revisa que ninguna respuesta sin `product_cost:view` tenga costos.
 - SC-007: `HistoryCompletenessIT` hace un cambio por cada operación de precio y de garantía y lo busca en el historial.

@@ -305,8 +305,8 @@ description: "Tareas de usuarios, perfiles y permisos (CU-19, Sprint 3)"
 - [x] T074 [US6] `identity/domain/policy/SensitiveAccountPolicy.java` y `allowedActions` en la ficha; la puerta de T036 se abre aquí para usuarios
 - [x] T075 [US6] Sesiones abiertas de la persona: `identity/api/OpenSessions.java`, implementada en `channels/webbff/MongoOpenSessions.java`, más las de la app desde Keycloak
 - [x] T076 [P] [US6] Aviso «Espera 15 minutos» en la página de ingreso y la de código, igual exista o no la cuenta, en `infra/keycloak/themes/techstore/login/`
-- [ ] T077 [US6] Ficha completa: bloqueo, contraseña, cambió de celular, sesiones, baja y reactivar en `web/app/usuarios/`
-- [ ] T078 [US6] Prueba de navegador (`CU-19-E36`, `CU-19-E38` a `CU-19-E44`) en `tests/e2e/test_cu19_usuarios.py`; borrar `tools/usuarios/desactivar-usuario.ps1` y `tests/e2e/test_h1_desactivar_usuario.py`, que esta pantalla reemplaza, y quitar la carpeta `tools/usuarios/` del mapa de `README.md` y del árbol de `docs/03` §2
+- [x] T077 [US6] Ficha completa: bloqueo, contraseña, cambió de celular, sesiones, baja y reactivar en `web/app/usuarios/`
+- [x] T078 [US6] Prueba de navegador (`CU-19-E36`, `CU-19-E38` a `CU-19-E44`) en `tests/e2e/test_cu19_cuentas.py`; borrar `tools/usuarios/desactivar-usuario.ps1` y `tests/e2e/test_h1_desactivar_usuario.py`, que esta pantalla reemplaza, y quitar la carpeta `tools/usuarios/` del mapa de `README.md` y del árbol de `docs/03` §2
 
 **Ajustes al construir el servidor** (2026-12-28):
 - T069: cinco fallos separados por más de un segundo bloquean 15 minutos. Dos fallos en menos de un segundo, que solo hace un programa, bloquean 60 segundos desde el segundo: es otra regla de Keycloak y se deja así. La ficha muestra la hora real en los dos casos.
@@ -319,6 +319,15 @@ description: "Tareas de usuarios, perfiles y permisos (CU-19, Sprint 3)"
 - T083: quien ve usuarios en una sucursal y asigna en otra vería hoy los datos de cuenta de las dos (FR-034). Se decide por persona en T083, en la ficha y en la lista; hasta entonces solo asigna el Administrador.
 - Por decidir antes de producción: la página «Crea tu contraseña» que quedó abierta (research R13), y si una cuenta que recibe su primer acceso delicado debe estrenar contraseña dada por el Administrador.
 - T076: el aviso reemplaza el formulario, como en `web-acceso.html`. Cuenta por usuario y por pestaña; volver a cargar la página no suma, entrar bien borra los fallos y solo sale tras un fallo. Si a la persona la desbloquearon y se equivoca otra vez en esa misma pestaña, lo ve aunque no esté bloqueada: «Volver» y la contraseña correcta la dejan entrar. En otro navegador se ve el mensaje de siempre (caso límite).
+
+**Ajustes al construir la pantalla** (2026-12-29):
+- T077: cada botón sale según `allowedActions`. «Historial» llega con la historia 8 e «Ir a Mi cuenta», cuando exista esa página.
+- T077: el contrato pide decir que se comprobó a la persona antes de quitar el celular. La ventana lleva el interruptor «Ya confirmé que es…», agregado también al prototipo.
+- T077: dice «Falló varias veces», no «5 veces», porque dos fallos en menos de un segundo también bloquean.
+- T077: mientras «Desbloquear ahora» o «Cerrar todas» esperan, el resto de la ficha queda apagado. Si no, la respuesta traería la versión de otra persona y el siguiente guardado pisaría su cambio sin avisar (FR-030).
+- T077: al insistir con Esc, el navegador cierra la ventana aunque se le pida que no. `ts-dialog` la vuelve a abrir mientras siga pedida; si no, se perdería la contraseña.
+- T078: la prueba va en su propio archivo, aparte de crear y asignar. También comprueba que la app no puede renovar su sesión después de reactivar la cuenta.
+- T078: quien no es Administrador no ve en la lista a quien tiene solo ese perfil, porque no lleva sucursal. En la prueba de `CU-19-E44`, Elena recibe además un perfil en Miraflores.
 
 **Checkpoint**: parte P1 completa; el sistema se puede usar con personas reales.
 

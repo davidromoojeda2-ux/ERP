@@ -1,6 +1,6 @@
 # Implementation Plan: Catálogo, precios y garantías (RF-CAT, Sprints 4 y 5)
 
-**Branch**: `feat/rf-cat-catalogo` | **Date**: 2026-12-07 | **Spec**: [spec.md](spec.md)
+**Branch**: una por parte (`feat/rf-cat-contrato`, `feat/rf-cat-base` y una por historia) | **Date**: 2026-12-07, puesto al día el 2026-12-29 ([R22](research.md)) | **Spec**: [spec.md](spec.md)
 
 **Input**: Feature specification from `specs/004-rf-cat-catalogo/spec.md` (aprobada el 2026-12-07 con el prototipo `web-catalogo.html`)
 
@@ -20,9 +20,9 @@ Decisiones en [research.md](research.md).
 
 **Language/Version**: Java 25 (LTS) con Maven en el backend (ADR-023); TypeScript con Angular en la web. Las versiones exactas las fija el esqueleto del Sprint 2.
 
-**Primary Dependencies**: Spring Boot + Spring Modulith (outbox, `@ApplicationModuleListener`), Spring Security (`PermissionEvaluator` propio), Spring Data JPA, Flyway, Lombok. Nuevas en el backend: Apache POI (`poi-ooxml`, lectura por eventos) y Apache Commons CSV para importar (R16), cliente S3 (R17, ADR-022) y ShedLock si los sprints anteriores no lo trajeron. Web: Angular (standalone, signals), Angular Material envuelto en `ui` (ADR-008), cliente generado desde `contracts/openapi/admin-api.yaml`.
+**Primary Dependencies**: Spring Boot + Spring Modulith (outbox, `@ApplicationModuleListener`), Spring Security (`PermissionEvaluator` propio), `JdbcClient`, Flyway, Lombok. Nuevas en el backend: Apache POI (`poi-ooxml`, lectura por eventos) y Apache Commons CSV para importar (R16), cliente S3 (R17, ADR-022); ShedLock ya está. Web: Angular (standalone, signals), SCSS propio y Angular CDK dentro de `ui` (ADR-020), cliente generado desde `contracts/openapi/admin-api.yaml`.
 
-**Storage**: PostgreSQL con la extensión `pg_trgm`. `catalog`: 13 tablas, función `fn_search_key`, función `fn_refresh_search` y vista `v_variant_ref`. `pricing`: 5 tablas y vistas `v_variant_price` y `v_price_change`. Fotos en almacenamiento S3 (ADR-022). Migraciones Flyway versionadas y repetibles (`R__` para vistas y `fn_refresh_search`).
+**Storage**: PostgreSQL con la extensión `pg_trgm`. `catalog`: 13 tablas, función `fn_search_key`, función `fn_refresh_search` y vista `pub_variant_ref`. `pricing`: 5 tablas y vistas `pub_variant_price` y `pub_price_change`. Fotos en almacenamiento S3 (ADR-022). Migraciones Flyway versionadas y repetibles (`R__` para vistas y `fn_refresh_search`).
 
 **Testing**: JUnit 5, AssertJ, Testcontainers (PostgreSQL y SeaweedFS), Spring Modulith `ApplicationModuleTest`, `Scenario` y `verify()`, ArchUnit (permiso declarado en cada puerto de entrada; sin consultas a tablas de otro esquema), pruebas de contrato contra el OpenAPI, pruebas de concurrencia (códigos, precios, categoría con productos), rendimiento con `@Tag("perf")` y `EXPLAIN`. Vectores compartidos `price-math.json` y `ean13.json`, que corren en Java y en TypeScript. Web: pruebas de componentes y servicios. Navegador: Playwright para Python (`tests/e2e`). Cada prueba lleva su ID `RF-CAT-E<n>` en el nombre.
 
@@ -44,11 +44,11 @@ Decisiones en [research.md](research.md).
 |---|---|---|
 | I. Especificación primero | Sí | `spec.md` aprobada el 2026-12-07 con el prototipo. El plan no agrega comportamiento; los cuatro detalles que faltaban en el prototipo se dibujaron en T005 y se aprobaron el 2026-12-07 (R21) |
 | II. Contrato primero | Sí | Operaciones, eventos y vectores propuestos en [contracts/](contracts/); `contract-designer` los pasa a `contracts/` como primera tarea |
-| III. Módulos con límites | Sí | `catalog` → `PricingApi` y vistas publicadas de `pricing`; `pricing` sin dependencia de `catalog`; los demás módulos usan `CatalogApi` y `catalog.v_variant_ref` (ADR-009). Dominio sin Spring ni JPA. Una transacción toca dos agregados: ver Complexity Tracking |
+| III. Módulos con límites | Sí | `catalog` → `PricingApi` y vistas publicadas de `pricing`; `pricing` sin dependencia de `catalog`; los demás módulos usan `CatalogApi` y `catalog.pub_variant_ref` (ADR-009). Dominio sin Spring ni JPA. Una transacción toca dos agregados: ver Complexity Tracking |
 | IV. Pruebas primero | Sí | TDD con `RF-CAT-E1..E60`: dominio, integración con Testcontainers, módulo, contrato, permisos, concurrencia, componentes web y Playwright. La parte con ventas de E21 (Sprint 9) y de E30 (Sprint 11) queda escrita y deshabilitada con su ID; su regla se prueba ahora en `CatalogApi` |
 | V. Negocio peruano | Sí | `Money` con `BigDecimal`, IGV 18 %, afectación del producto, soles y dólares, tipo de cambio por día de America/Lima (RN-12) |
-| VI. Seguridad y auditoría | Sí | Siete permisos del catálogo más `product:export`, sin pantalla todavía, verificados en la capa de aplicación (R20); `If-Match` en las ediciones, `Idempotency-Key` en crear y en guardar precios, y ningún reintento repite un cambio (R6); historial y eventos de auditoría con antes, después y motivo; costos solo con su permiso; lectura segura de Excel y fotos (R16, R17); credenciales de MinIO fuera del repo |
-| VII. Offline primero en la app | No aplica | Historia solo web. La app recibirá el catálogo con la sincronización (Sprint 8); `v_variant_ref` y `CatalogApi` ya quedan listas |
+| VI. Seguridad y auditoría | Sí | Siete permisos del catálogo más `product:export`, sin pantalla todavía, verificados en la capa de aplicación (R20); `If-Match` en las ediciones, `Idempotency-Key` en crear y en guardar precios, y ningún reintento repite un cambio (R6); historial y eventos de auditoría con antes, después y motivo; costos solo con su permiso; lectura segura de Excel y fotos (R16, R17); credenciales del almacenamiento S3 fuera del repo |
+| VII. Offline primero en la app | No aplica | Historia solo web. La app recibirá el catálogo con la sincronización (Sprint 8); `pub_variant_ref` y `CatalogApi` ya quedan listas |
 | VIII. Simplicidad | Sí | Búsqueda con PostgreSQL, sin otro servicio; importación en la petición, sin cola; tres listas fijas, sin editor de listas; la ganancia se calcula en la pantalla. Las dos dependencias nuevas están en Complexity Tracking |
 | IX. Componentes reutilizables | Sí | Pasos, interruptor, tabla, campo de monto, placa de categoría, etiqueta de precio y panel de historial en `ui`, con catálogo visual y pruebas (commits `feat(ui)`) |
 
@@ -57,7 +57,7 @@ Decisiones en [research.md](research.md).
 - la dependencia `catalog` → `pricing` y quién usa `CatalogApi` (R1);
 - la garantía con `scope` y `target_id`, en lugar de `product.warranty_policy_id` (R12);
 - `ProductStatusChanged` con `variantIds`, y los eventos nuevos `CatalogChanged` y `PricingChanged` (R14, R18);
-- la vista `catalog.v_variant_ref`, que reemplaza a `catalog.v_product_ref` antes de que exista.
+- la vista `catalog.pub_variant_ref`, que reemplaza a `catalog.v_product_ref` antes de que exista.
 
 ## Project Structure
 
@@ -91,14 +91,14 @@ backend/src/main/java/com/techstore/catalog/
 ├── domain/
 │   ├── organization/                # Category, Attribute, AttributeValue, Brand
 │   ├── product/                     # Product, Variant, Sku, Barcode, TrackingMode, TaxAffectation, ProductPhoto
-│   ├── warranty/                    # WarrantyPolicy, WarrantyResolver
-│   ├── importing/                   # ProductImport, ImportRow, ImportRowChecker
-│   └── history/                     # ChangeLogEntry
+│   ├── warranty/                    # WarrantyTarget, WarrantyTerms, WarrantyPolicy, WarrantyResolver
+│   └── importing/                   # ProductImport, ImportRow, ImportRowChecker
 ├── application/                     # un servicio por caso de uso (tasks.md)
 │   └── port/                        # in: casos de uso · out: repositorios, ProductSearchQuery, PhotoStorage,
-│                                    # SpreadsheetReader, SpreadsheetWriter, UserDirectory, Clock
+│                                    # SpreadsheetReader, SpreadsheetWriter
 └── infrastructure/
-    ├── persistence/                 # entidades JPA y consultas nativas
+    ├── config/                      # CatalogModule: lo que el módulo agrega a Perfiles y al menú
+    ├── persistence/                 # almacenes y consultas con JdbcClient
     ├── photos/                      # S3PhotoStorage, UnlinkedPhotosJob
     ├── spreadsheet/                 # XlsxReader, CsvReader, XlsxWriter, ImportCleanupJob
     └── web/                         # controladores generados desde el operationId
@@ -109,11 +109,10 @@ backend/src/main/java/com/techstore/pricing/
 ├── application/                     # ApplyPrices, PreviewPrices, QuotePrice, GetPricingSettings, UpdatePriceList, SetExchangeRate
 └── infrastructure/                  # persistence/, web/
 backend/src/main/java/com/techstore/inventory/          # Sprint 5: GetProductStock, ListVariantCosts
-backend/src/main/resources/db/migration/                # V<n>__catalog_organization.sql, V<n+1>__catalog_product.sql,
-                                                        # V<n+2>__catalog_warranty_history.sql, V<n+3>__catalog_import.sql,
-                                                        # V<n+4>__pricing.sql, V<n+5>__catalog_initial_data.sql,
-                                                        # R__catalog_fn_refresh_search.sql, R__catalog_v_variant_ref.sql,
-                                                        # R__pricing_views.sql
+backend/src/main/resources/db/migration/catalog/        # V<fecha>__catalog_organization.sql, …_product, …_warranty_history,
+                                                        # …_import y …_initial_data;
+                                                        # R__catalog_fn_refresh_search.sql, R__catalog_pub_variant_ref.sql
+backend/src/main/resources/db/migration/pricing/        # V<fecha>__pricing.sql, R__pricing_views.sql
 backend/src/test/java/com/techstore/catalog/            # unitarias, integración, módulo, contrato, permisos, concurrencia, rendimiento
 backend/src/test/java/com/techstore/pricing/
 backend/src/test/resources/seed/rf-cat.sql              # personas, 20 productos y precios del prototipo
@@ -135,10 +134,10 @@ infra/                                                  # bucket de fotos y vari
 
 ## Dependencias y orden
 
-1. **Antes (otras historias):** Sprint 1 (SeaweedFS en `infra/compose`), Sprint 2 (esqueleto, `ui`, `Money`, `ProblemDetail`) y Sprint 3 (catálogo de permisos, perfiles, `AuthorizationContext`, API de usuarios de `identity`, `permissionGuard`, auditoría).
+1. **Antes (otras historias):** Sprint 1 (SeaweedFS en `infra/compose`), Sprint 2 (esqueleto, `ui`, `Money`, `ProblemDetail`) y Sprint 3 (catálogo de permisos, perfiles, `AuthorizationContext`, `permissionGuard`, auditoría).
 2. **En el Sprint 4:** contrato → migraciones → dominio común → US1 (buscar) y US2 (crear) → US3 (editar) → US4 (precios) y US5 (garantías) → US6 a US9 → US11. Un PR por historia de usuario.
 3. **En el Sprint 5:** el inventario nace con `variant_id` y llama a `CatalogApi.markUsed`; después, US10 (stock, costo y ganancia).
-4. **Después:** CU-25 (Sprint 6) usa `v_variant_ref` y `ProductStatusChanged`; la sincronización (Sprint 8) agrega `row_version`; ventas (Sprint 9) activan la prueba de E21; garantías (Sprint 11), la de E30.
+4. **Después:** CU-25 (Sprint 6) usa `pub_variant_ref` y `ProductStatusChanged`; la sincronización (Sprint 8) agrega `row_version`; ventas (Sprint 9) activan la prueba de E21; garantías (Sprint 11), la de E30.
 5. **Prototipo:** `prototipos-v2/web/web-catalogo.html` aprobado el 2026-12-07. T005 agregó cuatro detalles, aprobados el mismo día (R21); el backend no espera.
 6. **Documentación:** en esta rama, `docs/02` §2.1, §2.3, §2.4 y §14, `uml/02-componentes`, `uml/04-clases-dominio` y los documentos técnicos de las specs 001 y 003; índice regenerado.
 

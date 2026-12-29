@@ -43,8 +43,9 @@ def clave_admin(k):
 
 
 def usuarios(k):
+    """Las cuentas del repositorio; las que otra prueba creó desde la pantalla no cuentan."""
     _, lista = pedir(f"{k.url}/admin/realms/techstore/users", token=clave_admin(k))
-    return {u["username"]: (u["id"], u["enabled"]) for u in lista}
+    return {u["username"]: (u["id"], u["enabled"]) for u in lista if u["id"].startswith(sub(""))}
 
 
 def direccion(k, cliente, **cambios):
