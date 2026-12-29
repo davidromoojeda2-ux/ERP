@@ -61,12 +61,13 @@ CREATE UNIQUE INDEX device_name_key ON identity.device (branch_id, name_key)
     WHERE status IN ('POR_APROBAR', 'ACTIVO');
 CREATE INDEX device_status_name_key_idx ON identity.device (status, name_key);
 
--- Números de un solo uso ya vistos: impide repetir una solicitud. Se borran a los 11 minutos
+-- Números de un solo uso ya vistos: impide repetir una solicitud. Se borran a los 11 minutos.
+-- Por huella y sin FK: quien usa un código todavía no es un equipo
 CREATE TABLE identity.device_request (
-    device_id   uuid        NOT NULL REFERENCES identity.device (id),
+    key_id      varchar(43) NOT NULL CHECK (key_id ~ '^[A-Za-z0-9_-]{43}$'),
     nonce       bytea       NOT NULL CHECK (octet_length(nonce) = 16),
     received_at timestamptz NOT NULL,
-    PRIMARY KEY (device_id, nonce)
+    PRIMARY KEY (key_id, nonce)
 );
 CREATE INDEX device_request_received_at_idx ON identity.device_request (received_at);
 

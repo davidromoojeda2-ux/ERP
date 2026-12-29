@@ -53,10 +53,10 @@ Números de un solo uso ya vistos (R3).
 
 | Campo | Tipo | Reglas |
 |---|---|---|
-| device_id + nonce | uuid FK + bytea (16) | PK: el segundo intento con el mismo número no entra |
+| key_id + nonce | varchar(43) + bytea (16) | PK: el segundo intento con el mismo número no entra. Sin FK: quien usa un código todavía no es un equipo |
 | received_at | timestamptz | Índice. Se borra a los 11 minutos |
 
-Se guarda en su propia transacción, antes de atender la solicitud: si esta falla, el número sigue usado.
+Se guarda en su propia transacción, antes de atender la solicitud: si esta falla, el número sigue usado. Solo se guarda si la firma es buena; crear claves es gratis, y lo que puede crecer lo limitan el freno de Traefik (R6) y el borrado a los 11 minutos.
 
 ### `identity.device_session`
 
@@ -87,7 +87,7 @@ Un código bueno borra la fila de ese equipo. Las filas sin cambios en 24 horas 
 | Dónde | Cambio |
 |---|---|
 | `identity.app_module`, `permission` | El catálogo suma «Dispositivos» (`devices`, Administración, orden 160, paquete Básico), con cuatro permisos delicados que de inicio solo tiene el Administrador: `device:view` (`VIEW`), `device:create` (`CREATE`), `device:approve` (`APPROVE`) y `device:revoke` (`OWN`, «Quitar equipos»). Los escribe el servidor al arrancar |
-| `audit.audit_entry` | Sin cambios de tabla: nuevo tipo `DEVICE` |
+| `audit.audit_entry` | Sin cambios de tabla: nuevo tipo `DEVICE`. El historial guarda hasta 60 caracteres del aparato y 120 del nombre con su sucursal, y recorta lo que pase; el dato entero queda en `identity` |
 
 Una migración, `V<fecha>__identity_devices.sql`, en la historia 1. No hay datos que convertir.
 

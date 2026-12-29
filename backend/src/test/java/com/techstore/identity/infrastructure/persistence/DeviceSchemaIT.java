@@ -99,6 +99,18 @@ class DeviceSchemaIT {
         assertThatNoException().isThrownBy(() -> request("caja 2", 9));
     }
 
+    /** Quien usa un código todavía no es un equipo: su número también se guarda (research R3). */
+    @Test
+    void FR_008_theNumberOfAKeyWithoutADeviceIsKeptToo() {
+        String save = """
+                insert into identity.device_request (key_id, nonce, received_at)
+                values (repeat('z', 43), decode(repeat('00', 16), 'hex'), now())
+                """;
+        db.sql(save).update();
+
+        rejects("device_request_pkey", () -> db.sql(save).update());
+    }
+
     @ParameterizedTest
     @CsvSource(delimiter = '|', textBlock = """
             device_code_use_check         | update identity.device_code set use = 'OTRO'
@@ -129,8 +141,8 @@ class DeviceSchemaIT {
             device_removal_check          | update identity.device set status = 'QUITADO', removed_at = now(), removed_by = created_by
             device_branch_id_fkey         | update identity.device set branch_id = gen_random_uuid()
             device_assigned_user_id_fkey  | update identity.device set use = 'CELULAR', assigned_user_id = gen_random_uuid()
-            device_request_nonce_check    | insert into identity.device_request (device_id, nonce, received_at) select id, '\\x00', now() from identity.device
-            device_request_device_id_fkey | insert into identity.device_request (device_id, nonce, received_at) values (gen_random_uuid(), decode(repeat('00', 16), 'hex'), now())
+            device_request_nonce_check    | insert into identity.device_request (key_id, nonce, received_at) select key_id, '\\x00', now() from identity.device
+            device_request_key_id_check   | insert into identity.device_request (key_id, nonce, received_at) values ('corta', decode(repeat('00', 16), 'hex'), now())
             device_session_device_id_fkey | insert into identity.device_session (session_id, device_id, user_id, started_at) select 's', gen_random_uuid(), created_by, now() from identity.device
             device_session_user_id_fkey   | insert into identity.device_session (session_id, device_id, user_id, started_at) select 's', id, gen_random_uuid(), now() from identity.device
             device_code_attempt_failures_check | insert into identity.device_code_attempt (source, failures, window_started_at) values ('*', -1, now())
@@ -214,8 +226,8 @@ class DeviceSchemaIT {
 
     private void request(String device, int nonce) {
         db.sql("""
-                insert into identity.device_request (device_id, nonce, received_at)
-                select id, decode(lpad(:nonce, 32, '0'), 'hex'), now() from identity.device where name_key = :device
+                insert into identity.device_request (key_id, nonce, received_at)
+                select key_id, decode(lpad(:nonce, 32, '0'), 'hex'), now() from identity.device where name_key = :device
                 """)
                 .param("nonce", String.valueOf(nonce))
                 .param("device", device)
