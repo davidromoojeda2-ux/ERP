@@ -33,6 +33,7 @@
   "ssoSessionIdleTimeout": 43200,
   "ssoSessionMaxLifespan": 43200,
   "accessTokenLifespan": 300,
+  "accessCodeLifespanUserAction": 300,
   "revokeRefreshToken": true,
   "refreshTokenMaxReuse": 0,
   "roles": {
