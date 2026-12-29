@@ -5,6 +5,8 @@ import static com.techstore.identity.KeycloakLogin.WRONG_PASSWORD;
 import static com.techstore.identity.KeycloakLogin.backInTheWeb;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doAnswer;
 
 import com.techstore.ContainersTestConfig;
 import com.techstore.audit.AuditData;
@@ -14,6 +16,7 @@ import com.techstore.identity.AccessData;
 import com.techstore.identity.H1Data;
 import com.techstore.identity.KeycloakLogin;
 import com.techstore.identity.application.port.in.system.ExpireTemporaryPasswordsUseCase;
+import com.techstore.identity.application.port.out.AccountProvider;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.UUID;
@@ -31,6 +34,7 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.session.SessionRepository;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -62,6 +66,9 @@ class TemporaryPasswordIT {
 
     @Autowired
     ExpireTemporaryPasswordsUseCase expire;
+
+    @MockitoSpyBean
+    AccountProvider accounts;
 
     private AdminWeb web;
 
@@ -125,7 +132,7 @@ class TemporaryPasswordIT {
         String temporary = create(username);
         expireAll();
 
-        assertThat(expire.expireDue()).isEqualTo(1);
+        await().atMost(Duration.ofSeconds(10)).until(() -> expire.expireDue() == 1);
 
         HttpResponse<String> late = browser().login(username, temporary);
         assertThat(late.body()).contains(WRONG_PASSWORD).doesNotContain(UPDATE_FORM);
@@ -133,6 +140,44 @@ class TemporaryPasswordIT {
                         .query(Integer.class)
                         .single())
                 .isZero();
+    }
+
+    /** Le dieron otra justo cuando vencía la anterior: la nueva sirve y conserva su propio vencimiento. */
+    @Test
+    void R13_aPasswordGivenWhileTheOldOneExpiresStillWorks() throws Exception {
+        String username = unique("jquinto");
+        create(username);
+        UUID user = db.sql("select id from identity.app_user where username = ?")
+                .param(username)
+                .query(UUID.class)
+                .single();
+        db.sql("update identity.temporary_password set issued_at = now() - interval '25 hours', "
+                        + "expires_at = now() - interval '1 hour'")
+                .update();
+        String[] second = new String[1];
+        doAnswer(call -> {
+                    second[0] = JsonMapper.shared()
+                            .readTree(web.send(
+                                            "POST",
+                                            web.session(ELENA_SUB),
+                                            "/api/users/" + user + "/temporary-password",
+                                            "")
+                                    .body())
+                            .at("/temporaryPassword")
+                            .asString();
+                    return call.callRealMethod();
+                })
+                .when(accounts)
+                .expireTemporaryPassword(any(), any());
+
+        expire.expireDue();
+
+        assertThat(browser().login(username, second[0]).body()).contains(UPDATE_FORM);
+        assertThat(db.sql("select expires_at > now() from identity.temporary_password where user_id = ?")
+                        .param(user)
+                        .query(Boolean.class)
+                        .single())
+                .isTrue();
     }
 
     @Test
@@ -143,7 +188,7 @@ class TemporaryPasswordIT {
         keycloak.newPassword(keycloak.login(username, temporary), "sol-de-enero-55", "sol-de-enero-55");
         expireAll();
 
-        expire.expireDue();
+        await().atMost(Duration.ofSeconds(10)).until(() -> expire.expireDue() == 1);
 
         assertThat(backInTheWeb(browser().login(username, "sol-de-enero-55"))).isTrue();
     }
@@ -152,9 +197,10 @@ class TemporaryPasswordIT {
         return new KeycloakLogin(new TestBrowser(port), issuer);
     }
 
+    /** Vence poco después de darse: Keycloak recuerda cuándo se creó, y una dada tras el vencimiento es otra. */
     private void expireAll() {
-        db.sql("update identity.temporary_password set issued_at = now() - interval '25 hours', "
-                        + "expires_at = now() - interval '1 hour'")
+        db.sql("update identity.temporary_password set issued_at = now() - interval '1 day', "
+                        + "expires_at = now() + interval '2 seconds'")
                 .update();
     }
 

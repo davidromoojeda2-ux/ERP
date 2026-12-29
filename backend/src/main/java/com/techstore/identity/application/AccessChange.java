@@ -19,7 +19,7 @@ import org.springframework.stereotype.Service;
 /**
  * Un cambio de accesos a la vez, decidido con los accesos de ese momento (research R6).
  *
- * <p>Puerta temporal: hasta US6 y US7, solo el Administrador cambia cuentas y perfiles (specs/007, T036, plan.md).
+ * <p>Puerta temporal: hasta US7, solo el Administrador crea cuentas y cambia perfiles (specs/007, T036, plan.md).
  */
 @Service
 class AccessChange {
@@ -62,6 +62,11 @@ class AccessChange {
 
     /** El equipo técnico desde el servidor (research R18): sin persona que revisar, pero también por turno. */
     void lockAsTechnicalTeam() {
+        lock();
+    }
+
+    /** Espera su turno; repetirlo en la misma transacción no espera otra vez. */
+    void lock() {
         lock.acquire();
     }
 
@@ -80,11 +85,5 @@ class AccessChange {
 
     private static boolean hasAdministrator(Set<Row> rows, Map<UUID, AssignableProfile> profiles) {
         return rows.stream().anyMatch(row -> profiles.get(row.profileId()).administrator());
-    }
-
-    void forbidSelf(AuthorizationContext actor, UUID targetUserId) {
-        if (actor.userId().equals(targetUserId)) {
-            throw new BusinessException(ErrorKind.FORBIDDEN, "OWN_ACCOUNT");
-        }
     }
 }

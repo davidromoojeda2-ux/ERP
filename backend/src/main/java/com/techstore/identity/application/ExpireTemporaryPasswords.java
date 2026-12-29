@@ -29,8 +29,8 @@ class ExpireTemporaryPasswords implements ExpireTemporaryPasswordsUseCase {
         BusinessException failure = null;
         for (Expired due : store.expiredTemporaryPasswords(Instant.now())) {
             try {
-                accounts.expireTemporaryPassword(due.keycloakSub());
-                store.forgetTemporaryPassword(due.userId());
+                accounts.expireTemporaryPassword(due.keycloakSub(), due.dueAt());
+                store.forgetTemporaryPassword(due.userId(), due.dueAt());
                 expired++;
             } catch (BusinessException unavailable) {
                 // Queda para la vuelta siguiente; una cuenta con problemas no detiene a las demás

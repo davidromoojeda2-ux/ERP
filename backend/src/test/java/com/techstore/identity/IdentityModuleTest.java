@@ -4,7 +4,9 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import com.techstore.ContainersTestConfig;
 import com.techstore.identity.api.ContractedPackages;
+import com.techstore.identity.api.OpenSessions;
 import com.techstore.identity.application.port.in.GetMyProfileUseCase;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -25,6 +27,12 @@ class IdentityModuleTest {
         @Bean
         ContractedPackages contractedPackages() {
             return code -> true;
+        }
+
+        /** Lo implementa {@code channels}, que tampoco arranca. */
+        @Bean
+        OpenSessions openSessions() {
+            return keycloakSub -> List.of();
         }
     }
 

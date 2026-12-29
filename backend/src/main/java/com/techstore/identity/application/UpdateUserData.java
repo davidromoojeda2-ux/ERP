@@ -5,6 +5,7 @@ import com.techstore.identity.application.port.in.UpdateUserDataUseCase;
 import com.techstore.identity.application.port.out.AccountProvider;
 import com.techstore.identity.application.port.out.UserAccountStore;
 import com.techstore.identity.application.port.out.UserAccountStore.Account;
+import com.techstore.identity.domain.policy.AccountAction;
 import com.techstore.identity.domain.user.PersonData;
 import com.techstore.shared.error.BusinessException;
 import com.techstore.shared.error.ErrorKind;
@@ -17,19 +18,19 @@ import org.springframework.stereotype.Service;
 @Service
 class UpdateUserData implements UpdateUserDataUseCase {
 
-    private final AccessChange accessChange;
+    private final AccountCare care;
     private final UserAccountStore store;
     private final AccountProvider accounts;
     private final UserAccountWriter writer;
     private final Actors actors;
 
     UpdateUserData(
-            AccessChange accessChange,
+            AccountCare care,
             UserAccountStore store,
             AccountProvider accounts,
             UserAccountWriter writer,
             Actors actors) {
-        this.accessChange = accessChange;
+        this.care = care;
         this.store = store;
         this.accounts = accounts;
         this.writer = writer;
@@ -38,7 +39,7 @@ class UpdateUserData implements UpdateUserDataUseCase {
 
     @Override
     public UserSummary execute(UpdateUserDataCommand command) {
-        accessChange.requireAdministrator();
+        care.require(command.userId(), AccountAction.EDIT_DATA);
         PersonData data = UserInput.data(command.displayName(), command.email());
         String reason = UserInput.reason(command.reason());
         Account target = store.find(command.userId())

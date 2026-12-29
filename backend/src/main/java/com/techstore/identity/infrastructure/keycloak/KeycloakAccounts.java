@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.slf4j.Logger;
@@ -37,8 +38,12 @@ import tools.jackson.databind.node.ObjectNode;
 @Component
 final class KeycloakAccounts implements AccountProvider {
 
+    /** Keycloak no toca lo que no llega; devolverlo desharía lo que otra persona cambió tras leerlo. */
+    private static final Set<String> CHANGED_BY_OTHERS = Set.of("requiredActions", "enabled");
+
     private static final Logger LOG = LoggerFactory.getLogger(KeycloakAccounts.class);
     private static final String CLIENT_ID = "techstore-identity";
+    private static final String APP_CLIENT_ID = "techstore-app";
     private static final String PHONE_GROUP = "codigo-celular";
     private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(2);
     private static final Duration READ_TIMEOUT = Duration.ofSeconds(5);
@@ -123,10 +128,11 @@ final class KeycloakAccounts implements AccountProvider {
         credential.put("type", "password").put("value", password).put("temporary", true);
         sendJson("PUT", "/users/" + keycloakSub + "/reset-password", credential);
         closeSessions(keycloakSub);
+        sendWithoutBody("DELETE", attemptsOf(keycloakSub));
     }
 
     @Override
-    public void expireTemporaryPassword(UUID keycloakSub) {
+    public void expireTemporaryPassword(UUID keycloakSub, Instant dueAt) {
         JsonNode user;
         try {
             user = getJson("/users/" + keycloakSub);
@@ -144,7 +150,9 @@ final class KeycloakAccounts implements AccountProvider {
             return;
         }
         for (JsonNode credential : getJson("/users/" + keycloakSub + "/credentials")) {
-            if ("password".equals(credential.path("type").asString())) {
+            boolean due = Instant.ofEpochMilli(credential.path("createdDate").asLong(0L))
+                    .isBefore(dueAt);
+            if (due && "password".equals(credential.path("type").asString())) {
                 sendWithoutBody(
                         "DELETE",
                         "/users/" + keycloakSub + "/credentials/"
@@ -157,6 +165,7 @@ final class KeycloakAccounts implements AccountProvider {
     public void updateEmail(UUID keycloakSub, String email) {
         ObjectNode user = (ObjectNode) getJson("/users/" + keycloakSub);
         user.put("email", email == null ? "" : email).put("emailVerified", false);
+        user.remove(CHANGED_BY_OTHERS);
         sendJson("PUT", "/users/" + keycloakSub, user);
     }
 
@@ -179,9 +188,7 @@ final class KeycloakAccounts implements AccountProvider {
             }
             Set<UUID> locked = new HashSet<>();
             for (UUID candidate : candidates) {
-                if (getJson("/attack-detection/brute-force/users/" + candidate)
-                        .path("disabled")
-                        .asBoolean(false)) {
+                if (isLocked(getJson(attemptsOf(candidate)))) {
                     locked.add(candidate);
                 }
             }
@@ -190,6 +197,76 @@ final class KeycloakAccounts implements AccountProvider {
             LOG.warn("Keycloak no dijo quién está bloqueado: la lista sale sin ese dato");
             return Set.of();
         }
+    }
+
+    @Override
+    public Optional<AccountState> stateOf(UUID keycloakSub) {
+        try {
+            JsonNode attempts = getJson(attemptsOf(keycloakSub));
+            Lock lock = isLocked(attempts)
+                    ? new Lock(
+                            Instant.ofEpochMilli(attempts.path("lastFailure").asLong(0L)),
+                            Instant.ofEpochSecond(
+                                    attempts.path("failedLoginNotBefore").asLong(0L)))
+                    : null;
+            List<Instant> appSessions = new ArrayList<>();
+            for (JsonNode session : getJson("/users/" + keycloakSub + "/sessions")) {
+                if (belongsToTheApp(session)) {
+                    appSessions.add(Instant.ofEpochMilli(session.path("start").asLong(0L)));
+                }
+            }
+            return Optional.of(new AccountState(lock, appSessions));
+        } catch (BusinessException unavailable) {
+            LOG.warn("Keycloak no dijo si la cuenta está bloqueada: la ficha sale sin ese dato");
+            return Optional.empty();
+        }
+    }
+
+    private static boolean belongsToTheApp(JsonNode session) {
+        for (JsonNode client : session.path("clients")) {
+            if (APP_CLIENT_ID.equals(client.asString())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Override
+    public boolean unlock(UUID keycloakSub) {
+        if (!isLocked(getJson(attemptsOf(keycloakSub)))) {
+            return false;
+        }
+        sendWithoutBody("DELETE", attemptsOf(keycloakSub));
+        return true;
+    }
+
+    private static String attemptsOf(UUID keycloakSub) {
+        return "/attack-detection/brute-force/users/" + keycloakSub;
+    }
+
+    private static boolean isLocked(JsonNode attempts) {
+        return attempts.path("disabled").asBoolean(false);
+    }
+
+    @Override
+    public void setEnabled(UUID keycloakSub, boolean enabled) {
+        try {
+            ObjectNode user = (ObjectNode) getJson("/users/" + keycloakSub);
+            if (user.path("enabled").asBoolean(false) != enabled) {
+                user.remove(CHANGED_BY_OTHERS);
+                sendJson("PUT", "/users/" + keycloakSub, user.put("enabled", enabled));
+            }
+        } catch (BusinessException failure) {
+            ignoreIfMissing(failure, keycloakSub);
+        }
+    }
+
+    /** Una cuenta borrada en Keycloak no tiene nada que cortar: el evento no se reintenta para siempre. */
+    private static void ignoreIfMissing(BusinessException failure, UUID keycloakSub) {
+        if (!(failure.getCause() instanceof HttpClientErrorException.NotFound)) {
+            throw failure;
+        }
+        LOG.warn("La cuenta {} ya no existe en Keycloak", keycloakSub);
     }
 
     @Override
@@ -227,7 +304,11 @@ final class KeycloakAccounts implements AccountProvider {
 
     @Override
     public void closeSessions(UUID keycloakSub) {
-        sendWithoutBody("POST", "/users/" + keycloakSub + "/logout");
+        try {
+            sendWithoutBody("POST", "/users/" + keycloakSub + "/logout");
+        } catch (BusinessException failure) {
+            ignoreIfMissing(failure, keycloakSub);
+        }
     }
 
     @Override

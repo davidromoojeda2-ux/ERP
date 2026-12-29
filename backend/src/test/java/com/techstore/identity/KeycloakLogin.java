@@ -45,6 +45,11 @@ public final class KeycloakLogin {
                 browser.post(action(page.body()), Map.of("password-new", password, "password-confirm", confirmation)));
     }
 
+    /** En la página «Escribe tu código». */
+    public HttpResponse<String> code(HttpResponse<String> page, String code) throws Exception {
+        return follow(browser.post(action(page.body()), Map.of("otp", code)));
+    }
+
     public static boolean backInTheWeb(HttpResponse<String> response) {
         return response.statusCode() == 302
                 && response.headers()

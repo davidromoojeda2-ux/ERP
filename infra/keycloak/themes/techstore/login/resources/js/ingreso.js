@@ -1,6 +1,9 @@
 // Un interruptor puede mostrar varios campos: «data-mostrar» lleva sus ids separados por espacios
-const camposDe = (interruptor) => interruptor.dataset.mostrar.split(' ').map((id) => document.getElementById(id));
 const interruptores = [...document.querySelectorAll('[data-mostrar]')];
+// Se buscan una sola vez: el aviso de espera quita el formulario
+const mostrados = new Map(interruptores.map((interruptor) =>
+  [interruptor, interruptor.dataset.mostrar.split(' ').map((id) => document.getElementById(id))]));
+const camposDe = (interruptor) => mostrados.get(interruptor);
 const ajustar = (interruptor) => {
   for (const campo of camposDe(interruptor)) campo.type = interruptor.checked ? 'text' : 'password';
 };
@@ -144,6 +147,51 @@ for (const formulario of document.querySelectorAll('[data-completar]')) {
     faltan[0].focus();
   });
   revisar();
+}
+
+// Keycloak responde lo mismo a una contraseña equivocada y a una cuenta bloqueada, para no revelar cuáles existen. Por
+// eso los fallos los cuenta la página, por usuario y solo en esta pestaña: al quinto dice que espere (CU-19-E38)
+const LIMITE = 5;
+const OLVIDO = 12 * 60 * 60 * 1000; // Keycloak también olvida los fallos a las 12 horas
+const guardado = {
+  leer() {
+    try { return JSON.parse(sessionStorage.getItem('ingreso-fallos')) || {}; } catch { return {}; }
+  },
+  guardar(datos) {
+    try { sessionStorage.setItem('ingreso-fallos', JSON.stringify(datos)); } catch { /* Sin memoria: queda el mensaje de siempre */ }
+  },
+};
+const intento = document.querySelector('[data-intento]');
+if (intento) {
+  const quien = () => (document.getElementById('username')?.value || intento.dataset.intento).trim().toLowerCase();
+  const datos = guardado.leer();
+  // Solo cuenta lo que se envió: volver a cargar la página no suma
+  const enviado = datos.enviado;
+  const cuentas = new Map(datos.cuentas);
+  if (enviado) {
+    let fallos = 0;
+    if (document.getElementById('input-error')) {
+      const antes = cuentas.get(enviado);
+      fallos = (antes && Date.now() - antes.ultimo < OLVIDO ? antes.fallos : 0) + 1;
+      cuentas.set(enviado, { fallos, ultimo: Date.now() });
+    } else if (document.getElementById('kc-form-login') && !document.querySelector('.aviso--falla')) {
+      // Volvió a empezar sin error, tampoco el de página vencida: el intento anterior entró
+      cuentas.delete(enviado);
+    }
+    guardado.guardar({ cuentas: [...cuentas] });
+    // Solo tras un fallo: a quien ya desbloquearon, su contraseña correcta lo deja seguir
+    if (fallos >= LIMITE) {
+      const paso = document.querySelector('.paso');
+      const aviso = document.querySelector('[data-espera]').content.cloneNode(true);
+      paso.replaceChildren(paso.querySelector('.marca'), aviso);
+      const titulo = paso.querySelector('h1');
+      document.title = titulo.textContent;
+      titulo.focus();
+    }
+  }
+  intento.addEventListener('submit', (evento) => {
+    if (!evento.defaultPrevented) guardado.guardar({ cuentas: guardado.leer().cuentas, enviado: quien() });
+  });
 }
 
 for (const formulario of document.forms) {

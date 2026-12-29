@@ -105,6 +105,15 @@ class ConcurrentAccessChangesIT {
     }
 
     @Test
+    void CU19_E27_twoAdministratorsWhoDeactivateEachOtherAtOnceLeaveOne() throws Exception {
+        List<HttpResponse<String>> responses =
+                together(() -> deactivate(elena, BEATRIZ), () -> deactivate(beatriz, ELENA));
+
+        assertThat(responses).extracting(HttpResponse::statusCode).containsExactlyInAnyOrder(200, 403);
+        assertThat(administrators()).hasSize(1);
+    }
+
+    @Test
     void CU19_E31_theSecondOfTwoSavesOfTheSameProfileChangesNothingAndSaysWhoWasFirst() throws Exception {
         List<HttpResponse<String>> responses =
                 together(() -> rename(elena, "Jefe de Elena"), () -> rename(beatriz, "Jefe de Beatriz"));
@@ -168,6 +177,16 @@ class ConcurrentAccessChangesIT {
                 cookie,
                 "/api/users/" + person + "/profiles",
                 "{\"assignments\":[],\"reason\":\"Cambio de puesto\"}",
+                "If-Match",
+                "\"0\"");
+    }
+
+    private HttpResponse<String> deactivate(String cookie, UUID person) throws Exception {
+        return web.send(
+                "POST",
+                cookie,
+                "/api/users/" + person + "/deactivate",
+                "{\"reason\":\"Dejó la empresa\"}",
                 "If-Match",
                 "\"0\"");
     }

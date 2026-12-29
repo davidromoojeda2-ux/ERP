@@ -40,6 +40,15 @@
     <p class="aviso aviso--${(tipo == 'error')?then('falla', 'info')}" role="${(tipo == 'error')?then('alert', 'status')}"<#if id?has_content> id="${id}"</#if>><span><#nested></span></p>
 </#macro>
 
+<#-- El quinto fallo de un usuario: ingreso.js lo muestra en lugar del formulario (CU-19-E38) -->
+<#macro espera>
+    <template data-espera>
+        <h1 id="kc-page-title" tabindex="-1">${msg("esperaTitle")}</h1>
+        <p>${msg("esperaMotivo")}</p>
+        <a class="boton boton--sec" href="${url.loginRestartFlowUrl}">${msg("esperaVolver")}</a>
+    </template>
+</#macro>
+
 <#-- Las casillas las dibuja ingreso.js, que guarda el código en el campo oculto -->
 <#macro codigo campo falla=false>
     <input type="hidden" id="${campo}" name="${campo}" value="">

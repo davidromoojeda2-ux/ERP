@@ -208,6 +208,11 @@ def test_RF_SEC_09_varios_intentos_fallidos_bloquean_la_cuenta(keycloak, pagina)
         escribir(pagina, "solo-keycloak", intento)
         pagina.wait_for_timeout(500)
         pagina.wait_for_load_state("networkidle")
+        # Desde el quinto, la página dice que espere (CU-19-E38)
+        volver = pagina.get_by_role("link", name="Volver")
+        if volver.count():
+            volver.click()
+            pagina.wait_for_selector("#username")
     assert pagina.locator("#kc-login").count() == 1 and not vueltas
 
 

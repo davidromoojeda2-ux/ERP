@@ -9,6 +9,7 @@ import com.techstore.identity.application.port.in.RemoveUserPhoneUseCase.UserSum
 import com.techstore.identity.application.port.out.UserAccountStore;
 import com.techstore.identity.application.port.out.UserAccountStore.Account;
 import com.techstore.identity.application.port.out.UserAccountStore.NewAccount;
+import com.techstore.identity.domain.policy.AccountAction;
 import com.techstore.identity.domain.user.Assignment;
 import com.techstore.identity.domain.user.AssignmentPlan;
 import com.techstore.identity.domain.user.AssignmentPlan.Row;
@@ -39,11 +40,14 @@ class UserAccountWriter {
 
     private final UserAccountStore store;
     private final AccessChange accessChange;
+    private final AccountCare care;
     private final ApplicationEventPublisher events;
 
-    UserAccountWriter(UserAccountStore store, AccessChange accessChange, ApplicationEventPublisher events) {
+    UserAccountWriter(
+            UserAccountStore store, AccessChange accessChange, AccountCare care, ApplicationEventPublisher events) {
         this.store = store;
         this.accessChange = accessChange;
+        this.care = care;
         this.events = events;
     }
 
@@ -112,7 +116,7 @@ class UserAccountWriter {
     /** Nombre y correo corregidos. */
     @Transactional
     UserSummary updateData(UUID userId, long expectedVersion, PersonData data, String reason, Actor actor) {
-        lock(actor);
+        care.lockFor(actor.userId(), userId, AccountAction.EDIT_DATA);
         Account target = current(userId, expectedVersion);
         if (target.data().equals(data)) {
             return store.summary(userId);

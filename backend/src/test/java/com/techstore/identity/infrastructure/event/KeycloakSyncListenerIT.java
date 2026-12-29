@@ -7,6 +7,7 @@ import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
 import com.techstore.ContainersTestConfig;
@@ -179,6 +180,34 @@ class KeycloakSyncListenerIT {
         assertThat(openTransactions).isNotEmpty().containsOnly(false);
         // Sigue pendiente: el trabajo de cada minuto la vuelve a entregar
         assertThat(pendingForListener()).isEqualTo(1);
+    }
+
+    @Test
+    void R11_takesToKeycloakHowTheAccountIsNow() {
+        db.sql("update identity.app_user set status = 'INACTIVO' where id = ?")
+                .param(MARCO)
+                .update();
+
+        publish(MARCO, UserAccountChanged.Kind.DEACTIVATED);
+        await().atMost(Duration.ofSeconds(10)).untilAsserted(() -> {
+            verify(accounts).setEnabled(MARCO_SUB, false);
+            verify(accounts).closeSessions(MARCO_SUB);
+        });
+
+        // Elena sigue activa: una baja que llega tarde no la apaga
+        publish(ELENA, UserAccountChanged.Kind.DEACTIVATED);
+        await().atMost(Duration.ofSeconds(10))
+                .untilAsserted(() -> verify(accounts).setEnabled(ELENA_SUB, true));
+        verify(accounts, never()).closeSessions(ELENA_SUB);
+
+        publish(ELENA, UserAccountChanged.Kind.SESSIONS_CLOSED);
+        await().atMost(Duration.ofSeconds(10))
+                .untilAsserted(() -> verify(accounts).closeSessions(ELENA_SUB));
+    }
+
+    private void publish(UUID user, UserAccountChanged.Kind kind) {
+        transaction.executeWithoutResult(status -> events.publishEvent(new UserAccountChanged(
+                Uuid7.next(), Instant.now(), Actor.system(), user, "Persona", kind, "Prueba", List.of())));
     }
 
     private int pendingForListener() {

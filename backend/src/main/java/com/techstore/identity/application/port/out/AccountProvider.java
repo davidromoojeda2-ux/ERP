@@ -2,11 +2,32 @@ package com.techstore.identity.application.port.out;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
 /** Administración de cuentas en el proveedor de identidad (research R11). */
 public interface AccountProvider {
+
+    /**
+     * Bloqueo por intentos fallidos.
+     *
+     * @param until desde cuándo puede volver a intentar
+     */
+    record Lock(Instant since, Instant until) {}
+
+    /**
+     * Lo que el proveedor sabe de una cuenta ahora mismo.
+     *
+     * @param lock {@code null} si no está bloqueada
+     * @param appSessions cuándo empezó cada sesión abierta en la app
+     */
+    record AccountState(Lock lock, List<Instant> appSessions) {
+
+        public AccountState {
+            appSessions = List.copyOf(appSessions);
+        }
+    }
 
     /**
      * Crea la cuenta sin contraseña, marcada con la clave del intento (research R12). Si ya existe y la creó ese mismo
@@ -17,17 +38,37 @@ public interface AccountProvider {
      */
     UUID createAccount(String username, String email, UUID creationKey);
 
-    /** Pone una contraseña que obliga a crear una propia en el siguiente ingreso y cierra sus sesiones (FR-021). */
+    /**
+     * Pone una contraseña que obliga a crear una propia en el siguiente ingreso, cierra sus sesiones y quita el bloqueo:
+     * quien la olvidó suele llegar bloqueado (FR-021, CU-19-E40).
+     */
     void setTemporaryPassword(UUID keycloakSub, String password);
 
-    /** Borra la contraseña temporal si la persona todavía no creó la suya (research R13). */
-    void expireTemporaryPassword(UUID keycloakSub);
+    /**
+     * Borra la contraseña temporal si la persona todavía no creó la suya (research R13).
+     *
+     * @param dueAt cuándo venció: una dada después es otra y se queda
+     */
+    void expireTemporaryPassword(UUID keycloakSub, Instant dueAt);
 
     /** Corrige el correo; {@code null} lo quita (FR-016). */
     void updateEmail(UUID keycloakSub, String email);
 
     /** Cuentas bloqueadas por intentos ahora mismo; vacío si el proveedor no responde (research R15). */
     Set<UUID> lockedAccounts();
+
+    /** Bloqueo y sesiones de la app de una cuenta; vacío si el proveedor no responde (research R14 y R15). */
+    Optional<AccountState> stateOf(UUID keycloakSub);
+
+    /**
+     * Quita el bloqueo por intentos (FR-023).
+     *
+     * @return {@code false} si no estaba bloqueada
+     */
+    boolean unlock(UUID keycloakSub);
+
+    /** Permite o impide el ingreso (FR-020). */
+    void setEnabled(UUID keycloakSub, boolean enabled);
 
     /** Cuándo conectó cada celular, del primero al último. Vacío si aún no conecta ninguno. */
     List<Instant> phonesConnectedAt(UUID keycloakSub);

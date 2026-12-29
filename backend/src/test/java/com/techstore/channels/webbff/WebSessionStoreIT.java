@@ -6,8 +6,12 @@ import com.mongodb.MongoClientSettings;
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.internal.MongoClientImpl;
 import com.techstore.ContainersTestConfig;
+import com.techstore.identity.api.OpenSessions;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Base64;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,6 +29,12 @@ class WebSessionStoreIT {
 
     @Autowired
     SessionRepository<?> sessions;
+
+    @Autowired
+    WebSessions webSessions;
+
+    @Autowired
+    OpenSessions openSessions;
 
     @Autowired
     MongoTemplate mongo;
@@ -46,6 +56,28 @@ class WebSessionStoreIT {
         saved.setLastAccessedTime(Instant.now().minus(Duration.ofMinutes(31)));
         repository.save(saved);
         assertThat(repository.findById(session.getId())).isNull();
+    }
+
+    @Test
+    void R14_findsOnlyTheOpenSessionsOfThatPerson() {
+        UUID jorge = UUID.randomUUID();
+        String open = TestWebSessions.open(sessions, jorge, Duration.ZERO);
+        String closed = TestWebSessions.open(sessions, jorge, Duration.ZERO);
+        TestWebSessions.open(sessions, jorge, Duration.ofMinutes(31));
+        TestWebSessions.open(sessions, UUID.randomUUID(), Duration.ZERO);
+        sessions.deleteById(id(closed));
+
+        assertThat(webSessions.openOf(jorge))
+                .singleElement()
+                .satisfies(session -> assertThat(session.getId()).isEqualTo(id(open)));
+        assertThat(openSessions.of(jorge))
+                .singleElement()
+                .satisfies(session -> assertThat(session.client()).isNull());
+        assertThat(openSessions.of(UUID.randomUUID())).isEmpty();
+    }
+
+    private static String id(String cookie) {
+        return new String(Base64.getDecoder().decode(cookie.substring("SESSION=".length())), StandardCharsets.UTF_8);
     }
 
     /** Quien escriba en MongoDB no puede hacer que el servidor cree objetos de cualquier clase. */

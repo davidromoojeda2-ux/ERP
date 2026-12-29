@@ -23,6 +23,10 @@ public record AppLogin(String issuer) {
 
     /** Respuesta de Keycloak después de escribir la contraseña. */
     public HttpResponse<String> typePassword(TestBrowser browser, String username) throws Exception {
+        return typePassword(browser, username, KeycloakTestConfig.PASSWORD);
+    }
+
+    private HttpResponse<String> typePassword(TestBrowser browser, String username, String password) throws Exception {
         String challenge = Base64.getUrlEncoder()
                 .withoutPadding()
                 .encodeToString(
@@ -33,14 +37,16 @@ public record AppLogin(String issuer) {
                 + "&code_challenge_method=S256&code_challenge=" + challenge);
         Matcher action = Pattern.compile("action=\"([^\"]+)\"").matcher(page.body());
         assertThat(action.find()).isTrue();
-        return browser.post(
-                action.group(1).replace("&amp;", "&"),
-                Map.of("username", username, "password", KeycloakTestConfig.PASSWORD));
+        return browser.post(action.group(1).replace("&amp;", "&"), Map.of("username", username, "password", password));
     }
 
     /** {@code access_token}, {@code id_token} y {@code refresh_token} de una persona. */
     public JsonNode tokens(TestBrowser browser, String username) throws Exception {
-        HttpResponse<String> loggedIn = typePassword(browser, username);
+        return tokens(browser, username, KeycloakTestConfig.PASSWORD);
+    }
+
+    public JsonNode tokens(TestBrowser browser, String username, String password) throws Exception {
+        HttpResponse<String> loggedIn = typePassword(browser, username, password);
         assertThat(loggedIn.statusCode()).isEqualTo(302);
         String location = loggedIn.headers().firstValue("location").orElseThrow();
         assertThat(location).startsWith(CALLBACK);
