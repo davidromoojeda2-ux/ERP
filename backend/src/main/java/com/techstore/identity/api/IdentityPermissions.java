@@ -1,5 +1,6 @@
 package com.techstore.identity.api;
 
+import static com.techstore.identity.api.PermissionAction.APPROVE;
 import static com.techstore.identity.api.PermissionAction.CREATE;
 import static com.techstore.identity.api.PermissionAction.EDIT;
 import static com.techstore.identity.api.PermissionAction.OWN;
@@ -8,7 +9,7 @@ import static com.techstore.identity.api.PermissionAction.VIEW;
 import java.util.List;
 import java.util.Set;
 
-/** Permisos de identity (docs/02 §3.2, specs/007 FR-038). */
+/** Permisos de identity (docs/02 §3.2, specs/007 FR-038, specs/009 FR-031). */
 public final class IdentityPermissions {
 
     /** Ver su nombre y sus sucursales: todo usuario activo. */
@@ -33,6 +34,20 @@ public final class IdentityPermissions {
     public static final String PROFILE_EDIT = "profile:edit";
     public static final String PROFILE_DEACTIVATE = "profile:deactivate";
     public static final String PROFILE_ASSIGN = "profile:assign";
+
+    public static final String DEVICE_VIEW = "device:view";
+
+    /** Generar y anular códigos de registro. */
+    public static final String DEVICE_CREATE = "device:create";
+
+    /** Aprobar y rechazar. */
+    public static final String DEVICE_APPROVE = "device:approve";
+
+    /** Quitar un equipo desde lejos. */
+    public static final String DEVICE_REVOKE = "device:revoke";
+
+    /** Registrarse y ver cómo va: lo tiene el equipo que probó su clave, nunca una persona (specs/009, research R4). */
+    public static final String DEVICE_ENROLL = "device:enroll";
 
     /** Solo el Administrador designa quién administra perfiles (RF-SEC-20). */
     public static final String PROFILE_DELEGATE = "profile:delegate";
@@ -71,11 +86,25 @@ public final class IdentityPermissions {
             Set.of(),
             List.of());
 
+    private static final AppModuleDefinition DEVICES = new AppModuleDefinition(
+            "devices",
+            "Dispositivos",
+            PackageCode.BASIC,
+            GROUP,
+            160,
+            List.of(
+                    sensitive(DEVICE_VIEW, VIEW, "Ver"),
+                    sensitive(DEVICE_CREATE, CREATE, "Crear"),
+                    sensitive(DEVICE_APPROVE, APPROVE, "Aprobar"),
+                    sensitive(DEVICE_REVOKE, OWN, "Quitar equipos")),
+            Set.of(),
+            List.of());
+
     private IdentityPermissions() {}
 
     /** Módulos que identity agrega al catálogo. */
     public static List<AppModuleDefinition> modules() {
-        return List.of(USERS, PROFILES);
+        return List.of(USERS, PROFILES, DEVICES);
     }
 
     /** Todo lo de Administración es delicado (FR-024). */

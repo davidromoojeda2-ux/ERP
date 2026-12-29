@@ -1,7 +1,7 @@
 """CU-19, historias 2 y 4: los perfiles, un módulo a la vez, y su efecto en quien los usa (specs/007, T062), y lo que
 evita dejar la tienda sin control (T068).
 
-Hoy solo existen los módulos Usuarios y Perfiles y permisos, y los dos piden el código del celular. Por eso
+Hoy solo existen los módulos Usuarios, Perfiles y permisos y Dispositivos, y todos piden el código del celular. Por eso
 quien usa el perfil es Beatriz, que puede entrar con código: durante la prueba deja de ser Administradora.
 """
 import json
@@ -120,7 +120,7 @@ def test_CU_19_E8_E11_y_E15_ve_los_perfiles_cambia_acciones_y_las_descarta(
         expect(lista.get_by_role("button", name=nombre, exact=True)).to_be_visible()
         expect(interruptor(lista, f"{nombre} activo")).to_be_checked()
     fila = lista.get_by_role("row").filter(has=erp.get_by_role("button", name="Administrador", exact=True))
-    expect(fila.get_by_role("cell")).to_have_text(["Usuarios y Perfiles y permisos", "2 usuarios", ""])
+    expect(fila.get_by_role("cell")).to_have_text(["Usuarios, Perfiles y permisos y Dispositivos", "2 usuarios", ""])
     revisar(erp, "cu-19-perfiles")
 
     # El que administra no se apaga: lo dice y sigue encendido

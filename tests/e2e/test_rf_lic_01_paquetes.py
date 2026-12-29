@@ -68,7 +68,7 @@ def test_RF_LIC_01_E3_E9_E16_solo_con_el_basico_usuarios_funciona_y_nada_nombra_
         with erp.expect_response("**/api/me/authorization") as respuesta:
             erp.goto(ruta)
         # E16: lo que llega del servidor tampoco nombra otro módulo, aunque la pantalla no lo muestre
-        assert respuesta.value.json()["availableModules"] == ["users", "profiles"]
+        assert respuesta.value.json()["availableModules"] == ["users", "profiles", "devices"]
         assert not AJENOS.search(respuesta.value.text())
         expect(titulo(erp)).to_have_text("Hola, Elena Paredes")
         assert erp.url.endswith(":4200/")
