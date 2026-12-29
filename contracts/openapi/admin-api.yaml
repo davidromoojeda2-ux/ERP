@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: TechStore, API del ERP web
-  version: 0.4.0
+  version: 0.5.0
   description: Operaciones de la web por el BFF. Las rutas de ingreso son de Spring Security y quedan fuera (ADR-004).
 servers:
   - url: /
@@ -20,6 +20,8 @@ tags:
     description: Quién más administra perfiles
   - name: History
     description: Historial; lo atiende el módulo audit
+  - name: Devices
+    description: Equipos de la app
   - name: Products
     description: Productos, sus variantes y su historial
   - name: ProductPhotos
@@ -533,6 +535,128 @@ paths:
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '500': { $ref: '#/components/responses/InternalError' }
+  /api/device-owners:
+    get:
+      operationId: listDeviceOwners
+      tags: [Devices]
+      summary: Personas que pueden ser dueñas de un celular en esa sucursal (CU-08, FR-001, E9).
+      description: Activas y con un perfil en la sucursal, por nombre; 20 como máximo.
+      x-permission: device:create
+      security: [{ webSession: [] }]
+      parameters:
+        - { name: branchId, in: query, required: true, schema: { type: string, format: uuid } }
+        - { name: q, in: query, description: 'Nombre, sin distinguir tildes ni mayúsculas', schema: { type: string, maxLength: 80, pattern: '^[^\x00-\x1F\x7F]*$' } }
+      responses:
+        '200': { $ref: '#/components/responses/DeviceOwners' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '500': { $ref: '#/components/responses/InternalError' }
+  /api/device-codes:
+    post:
+      operationId: createDeviceCode
+      tags: [Devices]
+      summary: Genera el código para registrar un equipo (CU-08, FR-001, FR-002, E1, E2, E9).
+      description: >
+        El código se muestra solo en esta respuesta. Generar otro para el mismo nombre y sucursal anula el anterior, por
+        eso repetir la solicitud no hace daño. 409 code=DEVICE_NAME_TAKEN, BRANCH_INACTIVE o DEVICE_OWNER_NOT_ALLOWED.
+      x-permission: device:create
+      security: [{ webSession: [], csrf: [] }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/DeviceCodeCreate' } } }
+      responses:
+        '201': { $ref: '#/components/responses/DeviceCode' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '500': { $ref: '#/components/responses/InternalError' }
+  /api/device-codes/{codeId}/cancel:
+    parameters:
+      - { name: codeId, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      operationId: cancelDeviceCode
+      tags: [Devices]
+      summary: Anula un código que no se usó (CU-08, FR-002, E6).
+      description: Si ya estaba anulado o vencido responde 204 igual. 409 code=DEVICE_CODE_USED si un equipo ya lo usó.
+      x-permission: device:create
+      security: [{ webSession: [], csrf: [] }]
+      responses:
+        '204': { description: El código ya no sirve. }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '500': { $ref: '#/components/responses/InternalError' }
+  /api/devices:
+    get:
+      operationId: listDevices
+      tags: [Devices]
+      summary: Equipos, primero los que esperan aprobación y al final los que no tienen acceso (CU-08, FR-007, E3, E10).
+      description: Solo los de las sucursales donde la persona tiene device:view.
+      x-permission: device:view
+      security: [{ webSession: [] }]
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+        - { name: size, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
+      responses:
+        '200': { $ref: '#/components/responses/DeviceList' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '500': { $ref: '#/components/responses/InternalError' }
+  /api/devices/{deviceId}:
+    parameters: [{ $ref: '#/components/parameters/DeviceId' }]
+    get:
+      operationId: getDevice
+      tags: [Devices]
+      summary: Ficha del equipo (CU-08, FR-007, E3, E22).
+      x-permission: device:view
+      security: [{ webSession: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/Device' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '500': { $ref: '#/components/responses/InternalError' }
+  /api/devices/{deviceId}/approve:
+    parameters: [{ $ref: '#/components/parameters/DeviceId' }]
+    post:
+      operationId: approveDevice
+      tags: [Devices]
+      summary: Aprueba el equipo; desde ese momento puede usarse (CU-08, FR-006, E4).
+      description: 409 code=DEVICE_ALREADY_DECIDED, con quién decidió y cuándo, si otra persona lo hizo antes.
+      x-permission: device:approve
+      security: [{ webSession: [], csrf: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/Device' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '500': { $ref: '#/components/responses/InternalError' }
+  /api/devices/{deviceId}/reject:
+    parameters: [{ $ref: '#/components/parameters/DeviceId' }]
+    post:
+      operationId: rejectDevice
+      tags: [Devices]
+      summary: Rechaza el equipo; queda sin acceso (CU-08, FR-006, E5).
+      description: 409 code=DEVICE_ALREADY_DECIDED, con quién decidió y cuándo, si otra persona lo hizo antes.
+      x-permission: device:approve
+      security: [{ webSession: [], csrf: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/Device' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
         '422': { $ref: '#/components/responses/Invalid' }
         '500': { $ref: '#/components/responses/InternalError' }
   /api/catalog/products:
@@ -1200,6 +1324,7 @@ components:
     ETag: { description: 'Versión, por ejemplo "3"', schema: { type: string } }
     NoStore: { schema: { type: string, const: no-store } }
   parameters:
+    DeviceId: { name: deviceId, in: path, required: true, schema: { type: string, format: uuid } }
     ProfileId: { name: profileId, in: path, required: true, schema: { type: string, format: uuid } }
     UserId: { name: userId, in: path, required: true, schema: { type: string, format: uuid } }
     IfMatch: { name: If-Match, in: header, required: true, description: Versión que vio la persona (ETag), schema: { type: string } }
@@ -1422,7 +1547,7 @@ components:
                 traceId: '4bf92f3577b34da6a3ce929d0e0e4736'
                 limit: 3000
     NotFound:
-      description: code=<RECURSO>_NOT_FOUND, por ejemplo PROFILE_NOT_FOUND, USER_NOT_FOUND o PRODUCT_NOT_FOUND. También si la persona no es de sus sucursales.
+      description: code=<RECURSO>_NOT_FOUND, por ejemplo PROFILE_NOT_FOUND, USER_NOT_FOUND, DEVICE_NOT_FOUND, DEVICE_CODE_NOT_FOUND o PRODUCT_NOT_FOUND. Al consultar, también si la persona o el equipo no es de sus sucursales.
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
@@ -1449,6 +1574,22 @@ components:
                 traceId: '4bf92f3577b34da6a3ce929d0e0e4736'
                 changedBy: Beatriz Luna
                 changedAt: '2027-02-03T15:20:00Z'
+            device-name-taken:
+              value:
+                type: 'about:blank'
+                title: No se pudo procesar la solicitud
+                status: 409
+                code: DEVICE_NAME_TAKEN
+                traceId: '4bf92f3577b34da6a3ce929d0e0e4736'
+            device-already-decided:
+              value:
+                type: 'about:blank'
+                title: No se pudo procesar la solicitud
+                status: 409
+                code: DEVICE_ALREADY_DECIDED
+                traceId: '4bf92f3577b34da6a3ce929d0e0e4736'
+                changedBy: Elena Paredes
+                changedAt: '2027-02-22T15:21:00Z'
     BadRequest:
       description: code=BAD_REQUEST. El cuerpo no se puede leer o falta una cabecera obligatoria. Un valor de otro tipo es un 422 con su campo.
       content:
@@ -1973,6 +2114,83 @@ components:
       description: Archivo de Excel.
       content:
         application/vnd.openxmlformats-officedocument.spreadsheetml.sheet: { schema: { type: string, format: binary } }
+    DeviceOwners:
+      description: Personas encontradas.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/DeviceOwners' }
+          examples:
+            device-owners:
+              value:
+                items:
+                  - { id: '01940000-0000-7000-8000-000000000012', name: Jorge Ramos }
+    DeviceCode:
+      description: Código vigente por 15 minutos.
+      headers: { Cache-Control: { $ref: '#/components/headers/NoStore' } }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/DeviceCode' }
+          examples:
+            device-code:
+              value:
+                id: '01940000-0000-7000-8000-000000000901'
+                code: K7M492QX
+                expiresAt: '2027-02-22T15:33:00Z'
+    DeviceList:
+      description: Una página de equipos.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/DevicePage' }
+          examples:
+            devices:
+              value:
+                items:
+                  - { id: '01940000-0000-7000-8000-000000000901', name: Caja 3, branch: { id: '01940000-0000-7000-8000-000000000104', name: Centro }, use: CAJA, status: PENDING, lastSeenAt: '2027-02-22T15:20:00Z' }
+                  - { id: '01940000-0000-7000-8000-000000000902', name: Caja 1, branch: { id: '01940000-0000-7000-8000-000000000104', name: Centro }, use: CAJA, status: ACTIVE, lastSeenAt: '2027-02-22T15:18:00Z' }
+                page: 0
+                size: 50
+                total: 2
+    Device:
+      description: Ficha del equipo como quedó.
+      headers: { Cache-Control: { $ref: '#/components/headers/NoStore' } }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/DeviceDetail' }
+          examples:
+            device-pending:
+              value:
+                id: '01940000-0000-7000-8000-000000000901'
+                name: Caja 3
+                branch: { id: '01940000-0000-7000-8000-000000000104', name: Centro }
+                use: CAJA
+                status: PENDING
+                model: Motorola Moto G84
+                owner: null
+                words: [mate, esbelto, quinoa]
+                lastSeenAt: '2027-02-22T15:20:00Z'
+                codeCreated: { by: Elena Paredes, at: '2027-02-22T15:18:00Z' }
+                registeredAt: '2027-02-22T15:20:00Z'
+                decided: null
+                removed: null
+                removalReason: null
+                allowedActions: [APPROVE, REJECT]
+            device-removed:
+              value:
+                id: '01940000-0000-7000-8000-000000000902'
+                name: Caja 1
+                branch: { id: '01940000-0000-7000-8000-000000000104', name: Centro }
+                use: CAJA
+                status: REMOVED
+                model: Motorola Moto G84
+                owner: null
+                words: null
+                lastSeenAt: '2027-02-22T14:55:00Z'
+                codeCreated: { by: Elena Paredes, at: '2027-02-15T14:00:00Z' }
+                registeredAt: '2027-02-15T14:03:00Z'
+                decided: { by: Elena Paredes, at: '2027-02-15T14:05:00Z' }
+                removed: { by: Elena Paredes, at: '2027-02-22T15:00:00Z' }
+                removalReason: Se perdió en el traslado
+                allowedActions: []
   schemas:
     MyProfile:
       type: object
@@ -2928,3 +3146,93 @@ components:
             changed: { type: array, maxItems: 50, items: { $ref: '#/components/schemas/ChangedPrice' } }
             changedTotal: { type: integer, description: Cuántos cambiaron en total; changed trae los primeros }
             listCode: { $ref: '#/components/schemas/ListCode' }
+    DeviceUse:
+      type: string
+      description: Caja, depósito o celular de una persona.
+      enum: [CAJA, DEPOSITO, CELULAR]
+    DeviceStatus:
+      type: string
+      description: >
+        PENDING «Por aprobar»; ACTIVE «Activo»; OFFLINE «Sin conexión», activo con más de 24 horas sin comunicarse;
+        REJECTED y REMOVED «Sin acceso».
+      enum: [PENDING, ACTIVE, OFFLINE, REJECTED, REMOVED]
+    DeviceCodeCreate:
+      type: object
+      additionalProperties: false
+      required: [branchId, use, name]
+      properties:
+        branchId: { type: string, format: uuid }
+        use: { $ref: '#/components/schemas/DeviceUse' }
+        name: { type: string, minLength: 1, maxLength: 60, pattern: '^(?=.*\S)[^\x00-\x1F\x7F]*$', example: Caja 3 }
+        ownerId: { type: string, format: uuid, description: 'Obligatorio con CELULAR y prohibido con los demás: si no, 422 en ownerId' }
+    DeviceCode:
+      type: object
+      additionalProperties: false
+      required: [id, code, expiresAt]
+      properties:
+        id: { type: string, format: uuid, description: El equipo que use el código tendrá este mismo id }
+        code: { type: string, pattern: '^[2-9ACDEFGHJKMNPQRTUVWXY]{8}$', description: La web lo muestra en dos grupos de cuatro y en un cuadro QR }
+        expiresAt: { type: string, format: date-time }
+    DeviceRow:
+      type: object
+      additionalProperties: false
+      required: [id, name, branch, use, status, lastSeenAt]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        branch: { $ref: '#/components/schemas/NamedRef' }
+        use: { $ref: '#/components/schemas/DeviceUse' }
+        ownerName: { type: string, description: Solo con CELULAR }
+        status: { $ref: '#/components/schemas/DeviceStatus' }
+        lastSeenAt: { type: [string, 'null'], format: date-time }
+    DevicePage:
+      type: object
+      additionalProperties: false
+      required: [items, page, size, total]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/DeviceRow' } }
+        page: { type: integer }
+        size: { type: integer }
+        total: { type: integer }
+    Signature:
+      type: object
+      additionalProperties: false
+      description: Quién y cuándo.
+      required: [by, at]
+      properties:
+        by: { type: string, example: Elena Paredes }
+        at: { type: string, format: date-time }
+    DeviceDetail:
+      type: object
+      additionalProperties: false
+      required: [id, name, branch, use, status, model, owner, words, lastSeenAt, codeCreated, registeredAt, decided, removed, removalReason, allowedActions]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        branch: { $ref: '#/components/schemas/NamedRef' }
+        use: { $ref: '#/components/schemas/DeviceUse' }
+        status: { $ref: '#/components/schemas/DeviceStatus' }
+        model: { type: string }
+        owner: { oneOf: [{ $ref: '#/components/schemas/NamedRef' }, { type: 'null' }] }
+        words:
+          type: [array, 'null']
+          description: Las tres palabras, solo mientras está por aprobar.
+          minItems: 3
+          maxItems: 3
+          items: { type: string }
+        lastSeenAt: { type: [string, 'null'], format: date-time }
+        codeCreated: { $ref: '#/components/schemas/Signature' }
+        registeredAt: { type: string, format: date-time }
+        decided: { description: Quién lo aprobó o lo rechazó, oneOf: [{ $ref: '#/components/schemas/Signature' }, { type: 'null' }] }
+        removed: { oneOf: [{ $ref: '#/components/schemas/Signature' }, { type: 'null' }] }
+        removalReason: { type: [string, 'null'] }
+        allowedActions:
+          type: array
+          description: Lo que quien mira puede hacer ahora; lo demás no se muestra.
+          items: { type: string, enum: [APPROVE, REJECT, REMOVE] }
+    DeviceOwners:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, maxItems: 20, items: { $ref: '#/components/schemas/NamedRef' } }

@@ -110,16 +110,36 @@ const catalogo = [
   [200, 'variant-costs', 'GET', '/api/inventory/variant-costs', web],
 ];
 
+// CU-08: la app va firmada por el equipo y sin token
+const firma = { 'X-Device-Signature': 'mock' };
+const conCodigo = ['POST', '/mobile/devices', { ...firma, 'X-Device-Key': 'mock' }, { code: 'k7m4 92qx', model: 'Motorola Moto G84' }];
+const registrar = { branchId: id, use: 'CAJA', name: 'Caja 3' };
+const equipos = [
+  ['admin', 200, 'device-owners', 'GET', `/api/device-owners?branchId=${id}`, web],
+  ['admin', 201, 'device-code', 'POST', '/api/device-codes', csrf, registrar],
+  ['admin', 409, 'device-name-taken', 'POST', '/api/device-codes', csrf, registrar],
+  ['admin', 200, 'devices', 'GET', '/api/devices', web],
+  ['admin', 200, 'device-pending', 'GET', `/api/devices/${id}`, web],
+  ['admin', 200, 'device-removed', 'GET', `/api/devices/${id}`, web],
+  ['admin', 409, 'device-already-decided', 'POST', `/api/devices/${id}/approve`, csrf],
+  ['mobile', 201, 'my-device-pending', ...conCodigo],
+  ['mobile', 200, 'my-device-active', 'GET', '/mobile/devices/current', firma],
+  ['mobile', 401, 'device-rejected', 'GET', '/mobile/devices/current', firma],
+  ['mobile', 409, 'device-code-invalid', ...conCodigo], ['mobile', 429, 'device-code-wait', ...conCodigo],
+  ['mobile', 422, 'device-invalid', ...conCodigo],
+];
+
 const archivo = () => {
   const partes = new FormData();
   partes.append('file', new Blob(['contenido']), 'archivo.bin');
   return partes;
 };
-for (const [carpeta, estado, nombre, method, ruta, headers, cuerpo] of [
-  ...accesos.map((c) => ['access', ...c]), ...catalogo.map((c) => ['catalog', ...c])]) {
+for (const [carpeta, api, estado, nombre, method, ruta, headers, cuerpo] of [
+  ...accesos.map((c) => ['access', 'admin', ...c]), ...catalogo.map((c) => ['catalog', 'admin', ...c]),
+  ...equipos.map((c) => ['devices', ...c])]) {
   test(`el mock de ${method} ${ruta} responde ${estado} ${nombre}`, async () => {
     const conArchivo = cuerpo === 'archivo';
-    const r = await fetch(mocks.admin.url + ruta, { method, body: conArchivo ? archivo() : cuerpo && JSON.stringify(cuerpo),
+    const r = await fetch(mocks[api].url + ruta, { method, body: conArchivo ? archivo() : cuerpo && JSON.stringify(cuerpo),
       headers: { ...headers, ...(conArchivo ? {} : { 'Content-Type': 'application/json' }), Prefer: `code=${estado}, example=${nombre}` } });
     assert.equal(r.status, estado);
     assert.deepEqual(await r.json(), ejemplo(nombre, carpeta));
@@ -134,6 +154,8 @@ const rechazados = [
   ['tipo de cambio 37.42 (FR-013)', 'PUT', '/api/pricing/exchange-rates/2027-02-22', etag, { rate: '37.42' }],
   ['nombre vacío (RF-CAT-E9)', 'POST', '/api/catalog/products', conClave, { ...ficha, name: ' ' }],
   ['producto nuevo sin variantes (FR-005)', 'POST', '/api/catalog/products', conClave, { ...ficha, variants: [] }],
+  ['equipo sin nombre (CU-08, FR-001)', 'POST', '/api/device-codes', csrf, { ...registrar, name: ' ' }],
+  ['equipo con otro uso (CU-08, FR-001)', 'POST', '/api/device-codes', csrf, { ...registrar, use: 'OTRO' }],
 ];
 for (const [falta, method, ruta, headers, cuerpo] of rechazados) {
   test(`el contrato rechaza ${falta}`, async () => {
@@ -163,6 +185,7 @@ test('cada archivo de ejemplo se usa en algún mock', () => {
   assert.deepEqual(readdirSync(join(contratos, 'examples', 'me')).sort(), [...usados].sort());
   assert.deepEqual(readdirSync(join(contratos, 'examples', 'access')).sort(), accesos.map((c) => `${c[1]}.json`).sort());
   assert.deepEqual(readdirSync(join(contratos, 'examples', 'catalog')).sort(), catalogo.map((c) => `${c[1]}.json`).sort());
+  assert.deepEqual(readdirSync(join(contratos, 'examples', 'devices')).sort(), equipos.map((c) => `${c[2]}.json`).sort());
 });
 
 test('los vectores de cálculo son 1 000 y traen los montos de la especificación (SC-003)', () => {
@@ -204,7 +227,7 @@ test('el ejemplo de la firma del equipo se comprueba y su guía dice lo mismo (C
 
 test('los esquemas que comparten la web y la app son iguales', () => {
   const [admin, mobile] = ['admin', 'mobile'].map((a) => parse(leer(a)).components.schemas);
-  for (const nombre of ['MyProfile', 'BranchRef', 'Problem']) assert.deepEqual(admin[nombre], mobile[nombre]);
+  for (const nombre of ['MyProfile', 'BranchRef', 'Problem', 'ValidationProblem', 'DeviceUse']) assert.deepEqual(admin[nombre], mobile[nombre]);
 });
 
 test('toda operación de la web dice qué responde sin sesión, sin permiso y si falla', () => {

@@ -69,8 +69,8 @@ description: "Tareas de los equipos de la app (CU-08, Parte A, Sprint 3)"
 
 ### Contrato (base)
 
-- [ ] T016 [US1] Incorporar a `contracts/openapi/admin-api.yaml` las operaciones `listDeviceOwners`, `createDeviceCode`, `cancelDeviceCode`, `listDevices`, `getDevice`, `approveDevice` y `rejectDevice`, y a `contracts/openapi/mobile-api.yaml` `registerDevice` y `getMyDevice`, con ejemplos en `contracts/examples/devices/` y `info.version` nueva en ambos; el estado `REMOVED`, la acción `REMOVE` y los campos de quitar entran desde ahora para no romper el contrato en la historia 3 (agente `contract-designer`)
-- [ ] T017 [US1] Generar las interfaces nuevas: sumar `Devices` a `apis` en los dos contratos de `backend/pom.xml`
+- [X] T016 [US1] Incorporar a `contracts/openapi/admin-api.yaml` las operaciones `listDeviceOwners`, `createDeviceCode`, `cancelDeviceCode`, `listDevices`, `getDevice`, `approveDevice` y `rejectDevice`, y a `contracts/openapi/mobile-api.yaml` `registerDevice` y `getMyDevice`, con ejemplos en `contracts/examples/devices/` y `info.version` nueva en ambos; el estado `REMOVED`, la acción `REMOVE` y los campos de quitar entran desde ahora para no romper el contrato en la historia 3 (agente `contract-designer`)
+- [X] T017 [US1] Generar las interfaces nuevas: sumar `Devices` a `apis` en los dos contratos de `backend/pom.xml`
 
 ### Tests for User Story 1 (primero, deben fallar)
 
