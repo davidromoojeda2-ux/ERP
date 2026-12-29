@@ -23,16 +23,16 @@
 - **Abra antes:** `web/web-acceso.html`
 - **Entregue:** tarjeta A
 - **Lea:** «Entre al sistema con estos datos. Le pedirá un código que está en el celular; los primeros números ya están escritos».
-- **Se logra cuando:** completa el código y toca «Entrar».
+- **Se logra cuando:** completa el código, toca «Entrar» y sale «Hola, Elena».
 - **Mire:** ¿entiende de dónde sale el código? ¿Qué piensa de «No pedirlo en este equipo por 7 días»?
-- **Solo para usted:** después sale «Sin acceso» (P-01). Diga: «Aquí termina la muestra».
+- **Solo para usted:** los dos números que faltan están en la tarjeta. Si escribe bien el usuario, entra como Elena.
 
 ### 2. Entra una persona nueva (6 min)
 - **Abra antes:** `web/web-usuarios.html`
-- **Lea:** «Mañana empieza Rocío Salinas. Será cajera, pero en la tienda Centro. Cree su cuenta. Dígame cómo le daría su contraseña».
-- **Se logra cuando:** deja solo Centro, sale la contraseña de Rocío y dice que vence en 24 horas o que solo se ve una vez.
-- **Mire:** ¿revisa la tienda antes de crear? ¿Qué haría con esa contraseña?
-- **Solo para usted:** el nombre ya sale escrito y la tienda marcada es San Isidro. Hay que apagarla y encender Centro.
+- **Lea:** «Mañana empieza Rocío Salinas. Será cajera, pero en la tienda Centro. Su usuario será rsalinas. Cree su cuenta. Dígame cómo le daría su contraseña».
+- **Se logra cuando:** elige Cajero y solo Centro, sale la contraseña de Rocío y dice que vence en 24 horas o que solo se ve una vez.
+- **Mire:** ¿entiende qué es «Perfil»? ¿Revisa la tienda antes de crear? ¿Qué haría con esa contraseña?
+- **Solo para usted:** «Crear usuario», nombre, usuario, «Cajero», encender Centro, «Crear usuario». El correo se puede dejar vacío. Al cerrar la contraseña, Rocío sale en la lista.
 
 ### 3. Alguien no puede entrar (3 min)
 - **Abra antes:** `web/web-usuarios.html`
@@ -51,9 +51,9 @@
 ### 5. Cambiar lo que puede hacer un puesto (10 min)
 - **Abra antes:** `web/web-perfiles.html`
 - **Lea:** «Desde mañana, quienes trabajan en caja pueden dar hasta 10 % de descuento sin pedir permiso. Haga el cambio. Antes de guardar, dígame a quién le cambia».
-- **Se logra cuando:** dice que pasa de 5 % a 10 %, que le cambia a Lucía Vargas, escribe un motivo y toca «Guardar perfil».
+- **Se logra cuando:** dice que pasa de 5 % a 10 %, que le cambia a Lucía Vargas, escribe un motivo, toca «Guardar perfil» y sale «Perfil guardado».
 - **Mire:** ¿se pierde entre tantas opciones? ¿Lee el resumen antes de guardar?
-- **Solo para usted:** abrir «Cajero», «Descuento máximo» en 10, tocar fuera del campo, «Revisar cambios», motivo, «Guardar perfil». Lo guardado no queda (P-06).
+- **Solo para usted:** abrir «Cajero», «Descuento máximo» en 10, tocar fuera del campo, «Revisar cambios», motivo, «Guardar perfil».
 
 ### 6. Una caja nueva pide permiso (5 min)
 - **Abra antes:** `web/web-usuarios.html?vista=dispositivos`

@@ -48,9 +48,9 @@
 - **Abra antes:** `web/web-mi-cuenta.html`
 - **Entregue:** la tarjeta
 - **Lea:** «Esta es la cuenta de Ana Torres, supervisora. ¿Hasta cuánto puede autorizar en una devolución? Después, cambie su PIN».
-- **Se logra cuando:** dice S/ 3 000, toca «Guardar PIN» y la ventana se cierra.
+- **Se logra cuando:** dice S/ 3 000, toca «Guardar PIN» y sale «PIN guardado».
 - **Mire:** ¿encuentra el límite? ¿Entiende qué PIN no se permite?
-- **Solo para usted:** «Cambiar» junto a PIN. No se permiten números seguidos ni repetidos. Al guardar no sale ningún aviso (P-15).
+- **Solo para usted:** «Cambiar» junto a PIN. No se permiten números seguidos ni repetidos.
 
 ## Reglas por confirmar
 Haga la pregunta; no lea la regla hasta que responda. El detalle está en [reglas-por-confirmar.md](reglas-por-confirmar.md).

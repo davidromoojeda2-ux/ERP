@@ -59,25 +59,35 @@ Al terminar cada tarea pregunte: «Del 1 al 5, ¿qué tan fácil fue? 1 es muy d
 3. Pregunte: «¿Hay algo de su trabajo que no vio en estas pantallas?».
 4. Agradezca y diga cuándo sabrán qué cambió.
 
-## Lo que ya sabemos que falla o es de mentira
-Lo comprobamos en el navegador el 29 de diciembre de 2026. No es culpa de la persona: siga el guion. No se corrigió nada.
+## Lo que es de mentira en las pantallas
+No es culpa de la persona: siga el guion.
 
-| ID | Pantalla | Qué pasa | Qué hacer |
-|---|---|---|---|
-| P-01 | Entrar en la computadora (`web/web-acceso.html`) | Con el código correcto termina en «Sin acceso», con el nombre de otra persona | La tarea acaba al tocar «Entrar». Diga: «Aquí termina la muestra» |
-| P-02 | Celular nuevo (`app/app-acceso.html`) | Las casillas del código no se pueden llenar y «Registrar equipo» no se enciende | Se avanza con «Escanear código QR» |
-| P-03 | Crear el PIN (`app/app-acceso.html?vista=crear-pin`) y PIN de turno (`app/app-pin.html`) | Los números no responden | La tarea acaba al llegar a «Crea tu PIN». No use `app-pin.html` |
-| P-04 | Crear usuario (`web/web-usuarios.html`) | Sale ya escrito con Rocío Salinas. Al crear otro nombre, la contraseña dice «Rocío» y la persona no aparece en la lista | La tarea usa a Rocío. Acaba al ver la contraseña |
-| P-05 | Cambiar los perfiles de un usuario (`web/web-usuarios.html`) | «Quitar» no hace nada y lo guardado no se ve | No está en el guion |
-| P-06 | Cambiar un perfil (`web/web-perfiles.html`) | Al guardar, la ventana se cierra y sigue diciendo «1 cambio sin guardar» | La tarea acaba al tocar «Guardar perfil» |
-| P-07 | Escribir un IMEI a mano (`app/app-recepcion.html`) | Se agrega un equipo con otro número, no el que se escribió | No está en el guion |
-| P-08 | Vender sin internet (`app/pos-venta.html?vista=sin-internet`) | Dice «5 ventas por enviar» y no sube después de vender | Si la persona lo nota, anótelo como acierto |
-| P-09 | Conteos por aprobar (`web/web-inventario.html`) | Al abrir otro conteo, se pierde lo que se acaba de corregir | Una sola tarea por vez y recargue |
-| P-10 | Enviar una compra para aprobar (`web/web-compras.html`) | La compra se envía bien, pero la página guarda un error que no se ve | Nada |
-| P-11 | Stock bajo (`web/web-stock-minimo.html`) | Las fechas son de marzo y el Galaxy A55 tiene 4; en Inventario tiene 5 y es febrero | No compare las dos pantallas |
-| P-12 | Lector de la caja (`app/pos-venta.html`) | Siempre lee un iPhone 15 | Los demás productos se buscan por nombre |
-| P-13 | Recibir y enviar entre tiendas (`app/app-inventario.html`) | La lista ya empieza con algunos productos leídos | El guion lo tiene en cuenta |
-| P-14 | «Imprimir» al cerrar la caja (`app/pos-caja.html`) | No imprime | Diga: «Imaginemos que salió el papel» |
-| P-15 | Cambiar el PIN (`web/web-mi-cuenta.html`) | La ventana se cierra sin decir que se guardó | La tarea acaba ahí. Anote si la persona duda de que se guardó |
+- **Nada queda guardado.** Al recargar la página se borra todo lo hecho.
+- **Lector de la caja:** tocar el dibujo es como pasar un producto por el lector. Primero lee un iPhone 15. Después va cambiando: funda MagSafe, monitor LG, cargador Anker y parlante JBL. Los demás productos se buscan por nombre.
+- **Lector del celular:** cada toque en el recuadro lee el producto que sigue.
+- **Imprimir:** dice que está imprimiendo, pero no sale papel. Diga: «Imaginemos que salió el papel».
+- **Código del celular para entrar y código del equipo nuevo:** sirve cualquiera que esté completo.
+- **PIN y contraseña:** sirve cualquiera que cumpla lo que pide la pantalla.
 
-En la caja sirve cualquier PIN de 6 números, menos `000000`.
+## Fallas que ya se corrigieron
+Las encontramos el 29 de diciembre de 2026 y las corregimos antes de las sesiones. Si alguna vuelve a pasar, anótela con su número.
+
+| ID | Pantalla | Qué hace ahora |
+|---|---|---|
+| P-01 | Entrar en la computadora (`web/web-acceso.html`) | Con el código llega a su inicio, con su nombre y sus módulos |
+| P-02 | Celular nuevo (`app/app-acceso.html`) | El código del equipo se puede escribir |
+| P-03 | Crear el PIN (`app/app-acceso.html`) y PIN de turno (`app/app-pin.html`) | Los números responden. El PIN nuevo se pide dos veces y no puede ser fácil |
+| P-04 | Crear usuario (`web/web-usuarios.html`) | Empieza vacío. La persona nueva sale en la lista y la contraseña lleva su nombre |
+| P-05 | Cambiar los perfiles de un usuario (`web/web-usuarios.html`) | «Quitar» funciona y lo guardado se ve |
+| P-06 | Cambiar un perfil (`web/web-perfiles.html`) | Lo guardado queda y sale en el historial |
+| P-07 | Escribir un IMEI a mano (`app/app-recepcion.html`) | Queda el número que se escribió. No acepta el mismo dos veces |
+| P-08 | Vender sin internet (`app/pos-venta.html?vista=sin-internet`) | La venta nueva se suma a las que faltan enviar |
+| P-09 | Conteos por aprobar (`web/web-inventario.html`) | Al abrir otro conteo sigue lo que ya se aprobó |
+| P-10 | Enviar una compra para aprobar (`web/web-compras.html`) | Ya no deja un error escondido |
+| P-11 | Stock bajo (`web/web-stock-minimo.html`) | Tiene la misma fecha y las mismas cantidades que Inventario |
+| P-12 | Lector de la caja (`app/pos-venta.html`) | Lee productos distintos |
+| P-13 | Recibir y enviar entre tiendas (`app/app-inventario.html`) | La lista empieza sin nada leído |
+| P-14 | «Imprimir» al cerrar la caja (`app/pos-caja.html`) | Avisa que se está imprimiendo |
+| P-15 | Cambiar el PIN o la contraseña (`web/web-mi-cuenta.html`) | Avisa que se guardó |
+
+En la caja y en el PIN de turno sirve cualquier PIN de 6 números, menos `000000`, que siempre sale mal.

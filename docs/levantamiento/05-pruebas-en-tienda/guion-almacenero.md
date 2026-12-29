@@ -28,17 +28,17 @@
 
 ### 2. Recibir lo que mandó otra tienda (5 min)
 - **Abra antes:** `app/app-inventario.html`
-- **Lea:** «Llegó la caja que mandó la tienda Centro. Ya leyó 2 productos. Lea uno más. Lo último no vino en la caja. Termine de recibir».
+- **Lea:** «Llegó la caja que mandó la tienda Centro. Debían venir 4 productos, pero solo vinieron 3. Léalos y termine de recibir».
 - **Se logra cuando:** sale «Recibiste 3 productos» y dice que falta 1.
 - **Mire:** ¿nota qué falta? ¿Entiende qué pasa con lo que no llegó? ¿A quién avisaría?
-- **Solo para usted:** «Recibir», un toque en el recuadro, «Recibir 3 de 4», «Recibir 3».
+- **Solo para usted:** «Recibir», 3 toques en el recuadro, «Recibir 3 de 4», «Recibir 3».
 
 ### 3. Enviar lo que pide otra tienda (4 min)
 - **Abra antes:** `app/app-inventario.html`
 - **Lea:** «La tienda Centro le pidió 3 productos. Envíeselos».
 - **Se logra cuando:** sale «En camino a Centro».
 - **Mire:** ¿encuentra el pedido? ¿Entiende qué falta leer?
-- **Solo para usted:** «Centro te pide 3», un toque en el recuadro, «Enviar 3 productos».
+- **Solo para usted:** «Centro te pide 3», 3 toques en el recuadro, «Enviar 3 productos».
 
 ### 4. Contar (8 min)
 - **Abra antes:** `app/app-inventario.html`
