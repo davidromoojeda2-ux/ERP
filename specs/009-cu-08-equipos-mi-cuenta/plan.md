@@ -4,7 +4,7 @@
 
 **Input**: Feature specification from `specs/009-cu-08-equipos-mi-cuenta/spec.md`, Parte A, aprobada el 2026-12-29: historias 1 a 3, CU-08-E1 a E24, FR-001 a FR-014 y lo que FR-031 a FR-033 dicen de los equipos.
 
-**Fuera de este plan**: la Parte B (Mi cuenta, recuperar la contraseña y avisos por correo), que espera su aprobación y el servicio de correo.
+**Fuera de este plan**: la Parte B (Mi cuenta, recuperar la contraseña y avisos por correo), aprobada el 2026-12-29 con el correo opcional. Tendrá su propio plan.
 
 ## Summary
 

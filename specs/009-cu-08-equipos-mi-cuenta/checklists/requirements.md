@@ -31,9 +31,9 @@
 
 ## Notes
 
-- La Parte A está aprobada desde el 2026-12-29. La Parte B falta aprobar, y de las diez decisiones de Assumptions solo queda abierta la 5. No lleva [NEEDS CLARIFICATION] porque no cambia lo que hace el sistema, solo con qué servicio envía los correos.
-- La decisión 5 (servicio de correo) no se resuelve con aprobar: alguien debe elegir el proveedor y la dirección de envío. Detiene la historia 4 y los avisos de la 7, no la Parte A.
+- Las dos partes están aprobadas desde el 2026-12-29 y las diez decisiones de Assumptions, tomadas.
+- Con la decisión 5 (el correo es opcional) se agregaron CU-08-E57 a E62, FR-035 a FR-038 y SC-011, y elegir un servicio ya no detiene ninguna historia. Se repasó esta lista después del cambio.
 - Con la decisión 7 se retiró la historia 6 (CU-08-E44 a E49 y FR-026 a FR-028) y se agregaron CU-08-E56 y FR-034. Se repasó esta lista después del cambio.
 - Las pantallas que faltan están en la tabla «Pantallas» de Assumptions, cada una con la historia que la necesita.
 - Los permisos `recurso:acción` se nombran porque son una decisión del proyecto (ADR-014), no un detalle de implementación.
-- Los cambios a `docs/01`, `docs/02` y ADR-004 están propuestos en la especificación y no se aplicaron.
+- Los cambios a `docs/01` y `docs/02` de la Parte B están aplicados; los demás figuran como pendientes en la especificación, con la historia que los construye.
