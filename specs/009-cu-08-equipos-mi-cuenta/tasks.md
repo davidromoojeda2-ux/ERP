@@ -74,7 +74,7 @@ description: "Tareas de los equipos de la app (CU-08, Parte A, Sprint 3)"
 
 ### Tests for User Story 1 (primero, deben fallar)
 
-- [ ] T018 [P] [US1] Pruebas del dominio: 28 caracteres permitidos, normalización del código, vencimiento a los 15 minutos, pasos de estado, segunda decisión rechazada y «Sin conexión» a las 24 horas, en `test/identity/domain/device/DeviceCodeTest.java` y `test/identity/domain/device/DeviceTest.java`
+- [X] T018 [P] [US1] Pruebas del dominio: 28 caracteres permitidos, normalización del código, vencimiento a los 15 minutos, pasos de estado, segunda decisión rechazada y «Sin conexión» a las 24 horas, en `test/identity/domain/device/DeviceCodeTest.java` y `test/identity/domain/device/DeviceTest.java`
 - [ ] T019 [P] [US1] Pruebas de códigos: E1, E2 (también sin tildes, en otra sucursal, y dos personas a la vez), E9 (dueña inactiva o de otra sucursal), anular, y que generar otro anula el anterior; el código no aparece en base, historial ni log, en `test/identity/application/DeviceCodesIT.java`
 - [ ] T020 [P] [US1] Pruebas del registro por HTTP con `TestDevice`: E3, E6 (cinco causas con la misma respuesta), E7 (también con un código bueno), E8, dos equipos con el mismo código a la vez, freno general de 500, sucursal cerrada entre medio, y firma, hora, número o `X-Device-Key` malos; ni la clave ni las palabras quedan en el historial ni en el log, en `test/channels/mobileapi/DeviceEnrollmentIT.java`
 - [ ] T021 [P] [US1] Pruebas de decisión y lista: E4, E5, dos decisiones a la vez con quién y cuándo, orden de la lista, ficha completa y E10 (lista de Miraflores; registro y aprobación para Centro con `403` registrado), en `test/identity/application/DevicesIT.java`
@@ -82,7 +82,7 @@ description: "Tareas de los equipos de la app (CU-08, Parte A, Sprint 3)"
 
 ### Implementation for User Story 1 (base)
 
-- [ ] T023 [US1] Dominio `CodeText`, `DeviceCode`, `Device`, `DeviceUse`, `DeviceStatus` y `DevicePresence` en `identity/domain/device/` (`data-model.md`, «Dominio» y «Estados»)
+- [X] T023 [US1] Dominio `CodeText`, `DeviceCode`, `Device`, `DeviceUse`, `DeviceStatus` y `DevicePresence` en `identity/domain/device/` (`data-model.md`, «Dominio» y «Estados»)
 - [ ] T024 [US1] Persistencia en `identity/infrastructure/persistence/JdbcDeviceStore.java`, `JdbcDeviceRequests.java` y `JdbcDeviceCodeAttempts.java`, con sus puertos en `identity/application/port/out/`; bloqueo de la sucursal y del código, y cambio de estado condicionado (`data-model.md`, «Concurrencia»)
 - [ ] T025 [US1] HMAC del código con `TECHSTORE_DEVICE_CODE_KEY` en `identity/infrastructure/security/DeviceCodeSeal.java`, con `ServerSecret.requireStrong` (research R5); el servidor no arranca sin ella, comprobado en `test/ProfilesTest.java`
 - [ ] T026 [US1] Casos de uso `CreateDeviceCode`, `CancelDeviceCode` y `ListDeviceOwners` en `identity/application/`, con permiso `device:create` y sucursal, y el evento en la misma transacción
