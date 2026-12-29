@@ -1,0 +1,179 @@
+# Propuesta para contracts/openapi/mobile-api.yaml. contract-designer la incorpora antes de implementar (constitución II).
+# Estas dos operaciones van firmadas por el equipo y sin token: todavía no hay una persona (research R4).
+# Desde la historia 2, todas las demás operaciones de /mobile/** exigen mobileToken y deviceSignature a la vez,
+# y suman a sus respuestas DeviceRejected (401) y DeviceNotForYou (403).
+# Formato de la firma: device-signature.md
+openapi: 3.1.0
+info:
+  title: TechStore, API de la app - equipos (CU-08, Parte A)
+  version: 0.0.0-propuesta
+  description: Registrar el equipo y saber si ya puede usarse.
+servers:
+  - url: /
+tags:
+  - { name: Devices, description: Este equipo }
+  - { name: Me, description: Datos propios }
+paths:
+  /mobile/devices:
+    post:
+      operationId: registerDevice
+      tags: [Devices]
+      summary: Usa el código y deja el equipo por aprobar (FR-003 a FR-005, CU-08-E3, E6 a E8).
+      description: >
+        Si la misma clave ya se registró, responde 200 con su registro y no gasta otro código (E8). Un código vencido,
+        usado, anulado, mal escrito o inexistente da siempre 409 code=DEVICE_CODE_INVALID, sin decir la causa.
+      x-permission: device:enroll
+      security: [{ deviceSignature: [], deviceKey: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DeviceRegistration' }
+      responses:
+        '200': { $ref: '#/components/responses/MyDevice' }
+        '201': { $ref: '#/components/responses/MyDevice' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/DeviceRejected' }
+        '409': { $ref: '#/components/responses/InvalidCode' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '429': { $ref: '#/components/responses/WaitToRetry' }
+        '500': { $ref: '#/components/responses/InternalError' }
+  /mobile/devices/current:
+    get:
+      operationId: getMyDevice
+      tags: [Devices]
+      summary: Cómo está este equipo (FR-005, FR-014, CU-08-E4, E5, E19, E20).
+      description: >
+        La usan «Comprobar ahora» y la consulta cada 30 segundos con la app en pantalla. Rechazado o quitado responde
+        401 code=DEVICE_REMOVED, como cualquier otra operación.
+      x-permission: device:enroll
+      security: [{ deviceSignature: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/MyDevice' }
+        '401': { $ref: '#/components/responses/DeviceRejected' }
+        '500': { $ref: '#/components/responses/InternalError' }
+  /mobile/me:
+    get:
+      operationId: getMyMobileProfile
+      tags: [Me]
+      summary: Ya existe. Ejemplo de cómo cambian todas las operaciones con persona (FR-008, FR-010, CU-08-E11 a E16).
+      description: En una caja o depósito, branches trae solo la sucursal del equipo.
+      x-permission: self:view
+      security: [{ mobileToken: [], deviceSignature: [] }]
+      responses:
+        '200': { description: Sin cambios en su forma. }
+        '401': { $ref: '#/components/responses/DeviceRejected' }
+        '403': { $ref: '#/components/responses/DeviceNotForYou' }
+        '500': { $ref: '#/components/responses/InternalError' }
+components:
+  securitySchemes:
+    mobileToken: { type: http, scheme: bearer, bearerFormat: JWT }
+    deviceSignature: { type: apiKey, in: header, name: X-Device-Signature }
+    deviceKey: { type: apiKey, in: header, name: X-Device-Key, description: 'Clave pública del equipo, solo al registrarse' }
+  responses:
+    MyDevice:
+      description: El registro de este equipo.
+      headers:
+        Cache-Control: { schema: { type: string, const: no-store } }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/MyDevice' }
+          examples:
+            por-aprobar:
+              value: { id: '01940000-0000-7000-8000-000000000901', name: Caja 3, branchName: Centro, use: CAJA, status: PENDING, words: [mate, esbelto, quinoa] }
+            aprobado:
+              value: { id: '01940000-0000-7000-8000-000000000901', name: Caja 3, branchName: Centro, use: CAJA, status: ACTIVE, words: null }
+    DeviceRejected:
+      description: >
+        code=DEVICE_UNVERIFIED (sin firma, firma mala o solicitud repetida), DEVICE_UNKNOWN (sin registrar),
+        DEVICE_REMOVED (rechazado o quitado: la app borra todo), DEVICE_CLOCK (hora equivocada) o DEVICE_PENDING (por
+        aprobar; nunca al registrarse ni al consultar el equipo). Con persona, además UNAUTHENTICATED o SESSION_EXPIRED.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          examples:
+            removed:
+              value: { type: 'about:blank', title: Este equipo ya no tiene acceso, status: 401, code: DEVICE_REMOVED, traceId: 4bf92f3577b34da6a3ce929d0e0e4736 }
+    DeviceNotForYou:
+      description: >
+        code=DEVICE_WRONG_BRANCH (no trabaja en la sucursal del equipo), DEVICE_BRANCH_CLOSED o DEVICE_WRONG_OWNER (el
+        teléfono es de otra persona). El intento queda registrado (CU-08-E15, E16).
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    InvalidCode:
+      description: code=DEVICE_CODE_INVALID. No se registró nada.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    WaitToRetry:
+      description: code=DEVICE_CODE_WAIT. Demasiados códigos incorrectos; también si el código era bueno (CU-08-E7).
+      headers:
+        Retry-After: { description: Segundos que faltan, schema: { type: integer, minimum: 1, maximum: 900 } }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    BadRequest:
+      description: code=BAD_REQUEST. El cuerpo no se puede leer.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Invalid:
+      description: code=VALIDATION_FAILED con errors[] por campo.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/ValidationProblem' }
+    InternalError:
+      description: code=INTERNAL_ERROR.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+  schemas:
+    DeviceRegistration:
+      type: object
+      additionalProperties: false
+      required: [code, model]
+      properties:
+        code: { type: string, minLength: 1, maxLength: 20, description: 'Como lo escribió la persona: el servidor quita espacios y guiones y lo pasa a mayúsculas', example: k7m4 92qx }
+        model: { type: string, minLength: 1, maxLength: 80, pattern: '^[^\x00-\x1F\x7F]*$', example: Motorola Moto G84 }
+    MyDevice:
+      type: object
+      additionalProperties: false
+      required: [id, name, branchName, use, status, words]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string, example: Caja 3 }
+        branchName: { type: string, example: Centro }
+        use: { type: string, enum: [CAJA, DEPOSITO, CELULAR] }
+        status: { type: string, enum: [PENDING, ACTIVE] }
+        words:
+          type: [array, 'null']
+          description: Solo mientras está por aprobar.
+          minItems: 3
+          maxItems: 3
+          items: { type: string }
+    Problem:
+      type: object
+      required: [type, title, status, code, traceId]
+      properties:
+        type: { type: string, format: uri-reference }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        code: { type: string }
+        traceId: { type: string }
+    ValidationProblem:
+      allOf:
+        - $ref: '#/components/schemas/Problem'
+        - type: object
+          required: [errors]
+          properties:
+            errors:
+              type: array
+              items:
+                type: object
+                required: [field, code, message]
+                properties:
+                  field: { type: string, example: code }
+                  code: { type: string, example: REQUIRED }
+                  message: { type: string, example: Escribe el código. }
