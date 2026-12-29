@@ -104,7 +104,7 @@ Fase 0 de `/speckit-plan`. Cada punto: decisión, por qué y alternativas. Base:
 - **Alternativas:** enlaces firmados de S3 (expone otro servicio); guardar imágenes en PostgreSQL (hace crecer los respaldos).
 
 ## R18. Historial y auditoría
-- **Decisión:** `catalog.change_log` y `pricing.price_change` se escriben en la misma transacción del cambio, con persona, hora, antes, después y motivo. `getProductHistory` junta los cambios del producto, sus precios (vista publicada `pricing.v_price_change`), los de las listas y los de garantía de su marca y su categoría desde que existe el producto (SC-007). Los nombres salen de la API pública de `identity`. Sin motivo, la pantalla dice «Sin motivo» (RF-CAT-E58).
+- **Decisión:** `catalog.change_log` y `pricing.price_change` se escriben en la misma transacción del cambio, con persona, hora, antes, después y motivo. `getProductHistory` junta los cambios del producto, sus precios (vista publicada `pricing.pub_price_change`), los de las listas y los de garantía de su marca y su categoría desde que existe el producto (SC-007). Cada registro guarda el nombre de la persona en ese momento (R22). Sin motivo, la pantalla dice «Sin motivo» (RF-CAT-E58).
 - **Auditoría:** eventos `CatalogChanged` y `PricingChanged` por el outbox; un cambio masivo se parte en eventos de hasta 500 precios con el mismo `changeSetId`.
 - **Por qué:** el historial es parte de la pantalla y debe verse al guardar; la auditoría encadenada tiene otro permiso (`audit:read`) y llega por evento.
 
@@ -114,10 +114,31 @@ Fase 0 de `/speckit-plan`. Cada punto: decisión, por qué y alternativas. Base:
 - **Precios bajo el costo (RF-CAT-E53):** la web cruza los montos de `previewPriceChanges` con los costos y los cuenta. Quien no tiene el permiso no recibe ningún costo.
 
 ## R20. Permisos
-- **Decisión:** `CatalogPermissions` declara la entrada de menú Catálogo, `product:view`, `product:create`, `product:edit`, `product:delete`, `product:export`, `product_cost:view` y `warranty_policy:edit`. `PricingPermissions` declara `price:edit` con el menú `catalog`. Ninguno es sensible, como en el prototipo de perfiles (RF-SEC-18). El catálogo es de toda la empresa, así que basta tener el permiso en alguna sucursal; el filtro por sucursal se aplica solo al stock.
-- **Cambio de permiso en un minuto (RF-CAT-E56):** lo da el contexto de autorización del Sprint 3 (`docs/02` §3.2, vida máxima de 60 s).
+- **Decisión:** `CatalogPermissions` declara el módulo Catálogo del paquete Básico (`BASIC`, ADR-028), con `product:view`, `product:create`, `product:edit`, `product:delete`, `product:export`, `product_cost:view` y `warranty_policy:edit`. `price:edit` se define en `PricingPermissions`, que lo exige en sus casos de uso, y `CatalogPermissions` lo incluye en el módulo Catálogo: un módulo del menú necesita un permiso «ver» y `pricing` no tiene uno propio. Ninguno es sensible, como en el prototipo de perfiles (RF-SEC-18). El catálogo es de toda la empresa, así que basta tener el permiso en alguna sucursal; el filtro por sucursal se aplica solo al stock.
+- **Cambio de permiso en un minuto (RF-CAT-E56):** lo da el contexto de autorización del Sprint 3, que se lee en cada solicitud: rige desde la siguiente (`docs/02` §3.2).
 
 ## R21. Lo que el prototipo suma antes de construir
 - **Estado:** dibujados y aprobados el 2026-12-07.
 - **Decisión:** la tarea T005 actualiza `web-catalogo.html` con cuatro detalles y los aprueba una persona antes de las pantallas que los usan: agregar un valor en el paso de variantes (RF-CAT-E13), los tres atributos de la categoría, el aviso de que los precios no se cargarán al importar sin permiso (RF-CAT-E43) y los eliminados con «Recuperar» (RF-CAT-E38).
 - **Por qué:** la spec ya los define y la pantalla sigue al prototipo (RNF-23). El backend no espera por esto.
+
+## R22. Puesta al día antes de construir (2026-12-29)
+Esta historia se planeó el 2026-12-07, antes de construir `identity`, `audit` y los paquetes. El comportamiento de `spec.md` no cambia; esto precisa cómo se construye.
+
+| Tema | Antes | Ahora |
+|---|---|---|
+| Migraciones | `V<n>` en una sola carpeta | `V<yyyyMMddHHmm>__…` en `db/migration/<módulo>/` |
+| Vistas que leen otros módulos | `v_…` | `pub_…`: lo exige `CrossSchemaArchTest` |
+| Permisos | Semilla de `identity` | Los declara el código y `identity` los guarda al arrancar (specs/007 R4). El módulo se publica con US1, su primera operación: antes, el Administrador vería en Perfiles acciones que no hacen nada |
+| Rutas | `/catalog`, `/pricing`, `/inventory` | Con `/api` delante: el prefijo decide la cadena de seguridad (ADR-004) |
+| Errores 409, 428 y 422 | Un manejador por módulo | Los traduce `channels/security`; los módulos solo lanzan `BusinessException` |
+| Quién lo cambió, en un 409 | Objeto con id y nombre | Solo el nombre, como en el resto del contrato |
+| Eventos de auditoría | `actorUserId` y `area` | `actor` (persona, nombre, canal y equipo) y `kind`, como los de `identity` |
+| Nombres en el historial | API de usuarios de `identity`, que no existe | Se guarda el nombre junto al id, igual que en la auditoría |
+| Persistencia | Entidades JPA | `JdbcClient`, como los almacenes de `identity` |
+| Puertos, propiedades y librerías | Todos en la base | Cada uno llega con el primer caso de uso que lo usa (principio VIII): S3 con las fotos (US2); Excel y CSV con la importación (US8) |
+| Componentes de la web | Angular Material | SCSS propio con Angular CDK dentro de `ui` (ADR-020) |
+
+- **Motivo opcional:** `Reason` del contrato es obligatorio (CU-19). El catálogo usa `OptionalReason` (FR-028).
+- **Páginas:** los listados siguen con número de página y total (R15), como `listUsers`.
+- **Orden de entrega:** contrato en un PR, base del servidor en otro y la base de la web (T023, T030, T031) después, para no cruzarse con las historias abiertas de CU-19.

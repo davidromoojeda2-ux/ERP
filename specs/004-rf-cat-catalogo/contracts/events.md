@@ -22,11 +22,12 @@ Se publica cuando cambia si una o más variantes se pueden vender: al activar o 
 | occurredAt | timestamp (UTC) | |
 | entityType | enum `PRODUCT`, `BRAND`, `CATEGORY`, `ATTRIBUTE` | Los cambios de garantía van con la entidad a la que se aplican |
 | entityId | uuid | |
-| area | enum `CREATED`, `DATA`, `VARIANTS`, `PHOTOS`, `STATUS`, `WARRANTY`, `DELETED`, `RESTORED` | |
+| entityName | string | Nombre en ese momento |
+| kind | enum `CREATED`, `DATA`, `VARIANTS`, `PHOTOS`, `STATUS`, `WARRANTY`, `DELETED`, `RESTORED` | Es el `area` de `catalog.change_log` |
 | changes | array `{ field, before?, after? }` | Los mismos de `catalog.change_log` |
 | reason | string? | Hasta 300 caracteres |
 | importId | uuid? | Si vino de un archivo |
-| actorUserId | uuid | |
+| actor | `{ userId, name, channel, client? }` | El mismo de los eventos de `identity` |
 
 ## Evento `PricingChanged` (`pricing` → `audit`)
 
@@ -39,7 +40,7 @@ Se publica cuando cambia si una o más variantes se pueden vender: al activar o 
 | items | array `{ variantId, listCode, before?, after, currency }` | Hasta 500 por evento; solo en `PRICES` |
 | detail | object? `{ before?, after }` | En `LIST` y `EXCHANGE_RATE` |
 | reason | string? | |
-| actorUserId | uuid | |
+| actor | `{ userId, name, channel, client? }` | El mismo de los eventos de `identity` |
 
 ## `CatalogApi` (API pública de `catalog`)
 

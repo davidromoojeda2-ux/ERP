@@ -9,7 +9,7 @@
 El responsable de reposición fija un mínimo por producto y sucursal, y quienes reciben avisos se enteran una sola vez por caída cuando el disponible llega al mínimo.
 - **Backend (`inventory`):** agregados `StockMinimum` y `LowStockAlert`; disponible para el aviso calculado en la vista publicada `inventory.v_alert_available` (tienda + depósito + lo que está en tránsito entre ellos dentro de la sucursal − separadas; sin reservas de carrito); evaluación por el evento interno `StockChanged`, serializada por producto y sucursal con `SELECT … FOR UPDATE` sobre el mínimo y un índice único parcial que impide dos avisos abiertos; `StockBelowMinimum` y `StockMinimumChanged` por el outbox.
 - **Avisos (`notifications`):** push por FCM (API HTTP v1) a los usuarios con `stock_alert:receive` en la sucursal, idempotente por aviso y usuario; fuera de 08:00–21:00 se agrupa en un push a las 08:00; resumen diario por correo a las 08:00 con ShedLock, uno por usuario, sucursal y día, nunca vacío. Registro de envíos para la idempotencia y la medición.
-- **Listados:** "Stock mínimo", "Stock bajo" y "Sin movimiento" (`inventory.fn_stale_stock`), con datos del producto desde la vista publicada `catalog.v_variant_ref`.
+- **Listados:** "Stock mínimo", "Stock bajo" y "Sin movimiento" (`inventory.fn_stale_stock`), con datos del producto desde la vista publicada `catalog.pub_variant_ref`.
 - **Seguridad:** permisos `stock_minimum:view/edit` y `stock_alert:view/receive` (ADR-014), filtro por sucursal (sucursal ajena = 404), auditoría por `StockMinimumChanged`, `If-Match` en las escrituras.
 - **Web:** tres pantallas con componentes de `ui`, fieles al prototipo. **App:** registra el token de push y abre la consulta de stock del producto al tocar el aviso (lee Room).
 
@@ -59,7 +59,7 @@ Decisiones en [research.md](research.md).
 - `status` en `catalog.product` y el evento `ProductStatusChanged` (edge case de producto desactivado, R7);
 - `notifications.push_token` y `notifications.notification_delivery` (FR-007 a FR-009, R9 a R11);
 - la operación `getStockMinimum` y las de token de push en §14.6;
-- las vistas publicadas `inventory.v_alert_available` y `catalog.v_variant_ref` en §14.1;
+- las vistas publicadas `inventory.v_alert_available` y `catalog.pub_variant_ref` en §14.1;
 - el permiso base `push_token:register` en §3.2 (R10);
 - las transferencias en tránsito dentro de la sucursal en el disponible para el aviso, §14.1 (R2).
 
@@ -121,7 +121,7 @@ backend/src/main/resources/db/migration/               # V<n>__inventory_stock_m
                                                        # V<n+2>__inventory_stock_separated.sql (si falta), V<n+3>__inventory_movement_idx.sql,
                                                        # V<n+4>__notifications_push.sql, V<n+5>__platform_shedlock.sql (si falta),
                                                        # R__inventory_v_alert_available.sql, R__inventory_fn_stale_stock.sql,
-                                                       # R__catalog_v_variant_ref.sql (si falta)
+                                                       # R__catalog_pub_variant_ref.sql (si falta)
 backend/src/test/java/com/techstore/inventory/         # unitarias, integración, módulo, contrato, permisos, concurrencia, rendimiento
 backend/src/test/java/com/techstore/notifications/     # push, horario, agrupado, resumen, idempotencia
 

@@ -32,13 +32,13 @@ Fase 0 de `/speckit-plan`. Cada punto: decisión, por qué y alternativas. Base:
 - **Alternativas:** guardar el motivo de "dejar de reponer" en la tabla (lo pide la auditoría, no la pantalla; queda en el evento y en `audit`).
 
 ## R6. Datos del producto en los listados
-- **Decisión:** los listados de `inventory` leen `catalog.v_variant_ref` (variant_id, sku, name, brand_id, brand_name, category_id, category_name, tracking_mode, active), una vista que `catalog` publica a propósito, con el índice de trigramas de búsqueda de productos que ya pide ADR-009. Si el Sprint 4 aún no la publica, esta historia la agrega en `catalog` como migración repetible (`R__`).
+- **Decisión:** los listados de `inventory` leen `catalog.pub_variant_ref` (variant_id, sku, name, brand_id, brand_name, category_id, category_name, tracking_mode, active), una vista que `catalog` publica a propósito, con el índice de trigramas de búsqueda de productos que ya pide ADR-009. Si el Sprint 4 aún no la publica, esta historia la agrega en `catalog` como migración repetible (`R__`).
 - **Qué productos lista "Stock mínimo":** los productos activos con fila de stock en algún almacén de la sucursal o con fila de mínimo en ella; el buscador permite además fijar el mínimo de un producto activo del catálogo sin stock aún en la sucursal.
 - **Por qué:** ADR-009 permite leer entre módulos solo vistas o funciones publicadas; filtrar por categoría y marca y buscar por nombre o SKU con paginación en 5 000 productos (SC-005) necesita la consulta en la base, no ids traídos de otro módulo.
 - **Alternativas:** réplica local de productos en `inventory` alimentada por eventos (otra copia y otro consumidor); pedir ids a `CatalogApi` y paginar en Java (no escala con 5 000 productos ordenados por nombre).
 
 ## R7. Producto desactivado
-- **Decisión:** la evaluación lee `active` de `catalog.v_variant_ref`. Para cerrar el aviso al desactivar (edge case de la spec), `inventory` consume `ProductStatusChanged(active, variantIds)` de `catalog`: al desactivar cierra los avisos abiertos de esas variantes en todas las sucursales (`close_reason = PRODUCT_INACTIVE`); al reactivar evalúa cada sucursal con mínimo. Si el Sprint 4 no publica ese evento, esta historia lo agrega en `catalog` (una línea en el caso de uso de activar o desactivar).
+- **Decisión:** la evaluación lee `active` de `catalog.pub_variant_ref`. Para cerrar el aviso al desactivar (edge case de la spec), `inventory` consume `ProductStatusChanged(active, variantIds)` de `catalog`: al desactivar cierra los avisos abiertos de esas variantes en todas las sucursales (`close_reason = PRODUCT_INACTIVE`); al reactivar evalúa cada sucursal con mínimo. Si el Sprint 4 no publica ese evento, esta historia lo agrega en `catalog` (una línea en el caso de uso de activar o desactivar).
 - **Por qué:** la spec pide cerrarlo al desactivar, no en la próxima venta; los productos inactivos no se venden, así que sin evento el aviso quedaría abierto para siempre.
 - **Alternativas:** cerrar en el job de las 08:00 (el aviso seguiría abierto y aparecería en el listado hasta el día siguiente).
 

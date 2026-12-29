@@ -1,6 +1,6 @@
 # Data Model: Catálogo, precios y garantías (RF-CAT, Sprints 4 y 5)
 
-Esquemas `catalog` y `pricing` (PostgreSQL, Flyway). Coincide con `docs/02` §2.4, que se ajusta en esta rama. Los ids son UUIDv7, las horas `timestamptz` y los montos `numeric(12,2)`. No hay claves foráneas entre esquemas (ADR-009): `pricing` guarda `variant_id` sin conocer `catalog`. La columna `row_version` para la app llega con la sincronización (Sprint 8).
+Esquemas `catalog` y `pricing` (PostgreSQL, Flyway). Coincide con `docs/02` §2.4, que se ajusta en esta rama. Los ids son UUIDv7, las horas `timestamptz` y los montos `numeric(12,2)`. No hay claves foráneas entre esquemas (ADR-009): `pricing` guarda `variant_id` sin conocer `catalog`. Junto a cada `updated_by`, `deleted_by` y `actor_id` va su `…_name`: el nombre de la persona en ese momento, como en la auditoría (research R22). Lo que otro módulo puede leer se llama `pub_…`. La columna `row_version` para la app llega con la sincronización (Sprint 8).
 
 ## Función `catalog.fn_search_key(text)`
 
@@ -184,9 +184,9 @@ day date (PK, America/Lima), rate numeric(5,3) `CHECK (rate BETWEEN 1.000 AND 9.
 
 | Vista | Columnas | La usan |
 |---|---|---|
-| `catalog.v_variant_ref` | variant_id, product_id, sku, barcode, name (producto y variante), brand_id, brand_name, category_id, category_name, parent_category_id, tracking_mode, active (variante activa y producto activo sin eliminar), search_text | `inventory` (CU-25 y R19), después `purchasing` y `reports` |
-| `pricing.v_variant_price` | variant_id, list_code, amount, currency, tax_included, revision | `catalog` (listado, ficha y tabla de precios) |
-| `pricing.v_price_change` | change_set_id, kind, variant_id nullable, list_code nullable, before, after, currency, detail, reason, actor_id, at | `catalog` (historial) |
+| `catalog.pub_variant_ref` | variant_id, product_id, sku, barcode, name (producto y variante), brand_id, brand_name, category_id, category_name, parent_category_id, tracking_mode, active (variante activa y producto activo sin eliminar), search_text | `inventory` (CU-25 y R19), después `purchasing` y `reports` |
+| `pricing.pub_variant_price` | variant_id, list_code, amount, currency, tax_included, revision | `catalog` (listado, ficha y tabla de precios) |
+| `pricing.pub_price_change` | change_set_id, kind, variant_id nullable, list_code nullable, before, after, currency, detail, reason, actor_id, at | `catalog` (historial) |
 
 Orden de la tabla de precios: primero las variantes activas sin precio Público, después por nombre (FR-012).
 
@@ -194,7 +194,7 @@ Orden de la tabla de precios: primero las variantes activas sin precio Público,
 
 | Pieza | Sprint | Uso aquí |
 |---|---|---|
-| Permisos, perfiles, contexto de autorización y API de usuarios de `identity` | 3 | Permiso de cada caso de uso y nombres en el historial |
+| Permisos, perfiles y contexto de autorización de `identity` | 3 | Permiso de cada caso de uso y quién hizo cada cambio, con su nombre de ese momento (research R22) |
 | SeaweedFS en `infra/compose` (ADR-022) | 1 | Fotos |
 | `inventory.inventory_unit`, `inventory.stock` e `inventory.movement` con `variant_id` | 5 | US10: stock y costo |
 | `sales` | 9 | Prueba de punta a punta de `quoteForSale` (RF-CAT-E21) |
