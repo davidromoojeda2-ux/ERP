@@ -1,0 +1,18 @@
+[
+  {
+    "id": "01940000-0000-7000-8000-000000002202",
+    "name": "Apple",
+    "active": true,
+    "storeMonths": 12,
+    "productCount": 3,
+    "version": 1
+  },
+  {
+    "id": "01940000-0000-7000-8000-000000002208",
+    "name": "Samsung",
+    "active": true,
+    "storeMonths": null,
+    "productCount": 4,
+    "version": 1
+  }
+]

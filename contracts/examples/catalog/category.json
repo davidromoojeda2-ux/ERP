@@ -1,0 +1,14 @@
+{
+  "id": "01940000-0000-7000-8000-000000002012",
+  "name": "Relojes",
+  "parentId": "01940000-0000-7000-8000-000000002005",
+  "attributeIds": [
+    "01940000-0000-7000-8000-000000002102"
+  ],
+  "defaultTrackingMode": "NONE",
+  "iconKey": "ACCESSORY",
+  "hasChildren": false,
+  "productCount": 0,
+  "warranty": null,
+  "version": 1
+}

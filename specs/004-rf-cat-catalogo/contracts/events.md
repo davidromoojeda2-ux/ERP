@@ -1,6 +1,6 @@
-# Eventos y API pública del catálogo (propuesta)
+# Eventos y API pública del catálogo
 
-`contract-designer` los incorpora a `contracts/events/` antes de implementarlos (constitución II). Se publican con el registro de publicaciones de Spring Modulith (outbox) en la misma transacción del cambio; los consumidores son idempotentes por `eventId`. Ninguno lleva costos ni datos de clientes.
+Incorporados a `contracts/events/` el 2026-12-29, que es lo que manda. Se publican con el registro de publicaciones de Spring Modulith (outbox) en la misma transacción del cambio; los consumidores son idempotentes por `eventId`. Ninguno lleva costos ni datos de clientes.
 
 ## Evento `ProductStatusChanged` (`catalog` → `inventory`)
 
@@ -37,8 +37,8 @@ Se publica cuando cambia si una o más variantes se pueden vender: al activar o 
 | occurredAt | timestamp (UTC) | |
 | changeSetId | uuid | Un cambio masivo se parte en varios eventos con el mismo id |
 | kind | enum `PRICES`, `LIST`, `EXCHANGE_RATE` | |
-| items | array `{ variantId, listCode, before?, after, currency }` | Hasta 500 por evento; solo en `PRICES` |
-| detail | object? `{ before?, after }` | En `LIST` y `EXCHANGE_RATE` |
+| prices | array `{ variantId, listCode, before?, after, currency }` | Hasta 500 por evento; solo en `PRICES` |
+| changes | array `{ field, before?, after? }` | En `LIST` y `EXCHANGE_RATE`; vacío en `PRICES` |
 | reason | string? | |
 | actor | `{ userId, name, channel, client? }` | El mismo de los eventos de `identity` |
 

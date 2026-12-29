@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ProductStatusChanged",
+  "description": "Cambió si una o más variantes se pueden vender: al activar o desactivar el producto, o al apagar o encender un valor. Lo publica catalog; desde el Sprint 6 lo escucha inventory, que cierra o evalúa sus avisos de stock bajo (CU-25).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "eventId",
+    "occurredAt",
+    "productId",
+    "active",
+    "variantIds"
+  ],
+  "properties": {
+    "eventId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "UUIDv7. Los consumidores lo usan para no repetir el efecto."
+    },
+    "occurredAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "productId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "active": {
+      "type": "boolean",
+      "description": "Estado nuevo de las variantes de la lista."
+    },
+    "variantIds": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "uniqueItems": true,
+      "description": "Solo las que cambiaron.",
+      "items": {
+        "type": "string",
+        "format": "uuid"
+      }
+    }
+  },
+  "examples": [
+    {
+      "eventId": "01940000-0000-7000-8000-000000000911",
+      "occurredAt": "2027-02-22T15:20:00Z",
+      "productId": "01940000-0000-7000-8000-000000003001",
+      "active": false,
+      "variantIds": [
+        "01940000-0000-7000-8000-000000003101",
+        "01940000-0000-7000-8000-000000003102"
+      ]
+    }
+  ]
+}

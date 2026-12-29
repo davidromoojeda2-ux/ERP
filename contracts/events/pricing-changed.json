@@ -1,0 +1,185 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PricingChanged",
+  "description": "Cambiaron precios, una lista o el tipo de cambio. Lo publica pricing; lo escucha audit. Un cambio masivo se parte en varios eventos con el mismo changeSetId. Nunca lleva costos.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "eventId",
+    "occurredAt",
+    "actor",
+    "changeSetId",
+    "kind",
+    "changes",
+    "prices"
+  ],
+  "properties": {
+    "eventId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "UUIDv7. Los consumidores lo usan para no repetir el efecto."
+    },
+    "occurredAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "channel"
+      ],
+      "properties": {
+        "userId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid",
+          "description": "Vacío si lo hizo el sistema o el equipo técnico."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "El nombre de ese momento."
+        },
+        "channel": {
+          "enum": [
+            "WEB",
+            "APP",
+            "SYSTEM"
+          ]
+        },
+        "client": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 60,
+          "examples": [
+            "Chrome en Windows"
+          ]
+        }
+      }
+    },
+    "changeSetId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "kind": {
+      "enum": [
+        "PRICES",
+        "LIST",
+        "EXCHANGE_RATE"
+      ]
+    },
+    "reason": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 300
+    },
+    "changes": {
+      "type": "array",
+      "description": "En LIST y EXCHANGE_RATE, con nombres legibles; en PRICES viene vacío.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "field"
+        ],
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "before": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "after": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "prices": {
+      "type": "array",
+      "maxItems": 500,
+      "description": "Solo en PRICES.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "variantId",
+          "listCode",
+          "after",
+          "currency"
+        ],
+        "properties": {
+          "variantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "listCode": {
+            "enum": [
+              "PUBLICO",
+              "MAYORISTA",
+              "WEB"
+            ]
+          },
+          "before": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{1,10}\\.\\d{2}$",
+            "description": "Vacío si no tenía precio."
+          },
+          "after": {
+            "type": "string",
+            "pattern": "^\\d{1,10}\\.\\d{2}$"
+          },
+          "currency": {
+            "enum": [
+              "PEN",
+              "USD"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "eventId": "01940000-0000-7000-8000-000000000913",
+      "occurredAt": "2027-02-22T15:20:00Z",
+      "actor": {
+        "userId": "01940000-0000-7000-8000-000000000013",
+        "name": "Elena Paredes",
+        "channel": "WEB",
+        "client": "Chrome en Windows"
+      },
+      "changeSetId": "01940000-0000-7000-8000-000000004001",
+      "kind": "PRICES",
+      "reason": "Igualamos a la competencia",
+      "changes": [],
+      "prices": [
+        {
+          "variantId": "01940000-0000-7000-8000-000000003101",
+          "listCode": "PUBLICO",
+          "before": "3699.00",
+          "after": "3599.00",
+          "currency": "PEN"
+        }
+      ]
+    }
+  ]
+}
