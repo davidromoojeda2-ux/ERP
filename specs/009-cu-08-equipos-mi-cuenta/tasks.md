@@ -113,7 +113,7 @@ description: "Tareas de los equipos de la app (CU-08, Parte A, Sprint 3)"
 
 ### Verificación
 
-- [ ] T044 [US1] Prueba de navegador de E1 a E5, E9 y E10, con un equipo simulado que firma y también solo con teclado (SC-010), en `tests/e2e/test_cu08_equipos.py`
+- [X] T044 [US1] Prueba de navegador de E1 a E5, E9 y E10, con un equipo simulado que firma y también solo con teclado (SC-010), en `tests/e2e/test_cu08_equipos.py`
 
 **Checkpoint**: un equipo real se registra y se aprueba. La app todavía funciona sin registro: por eso esta historia no se publica sola en staging.
 
@@ -127,7 +127,7 @@ description: "Tareas de los equipos de la app (CU-08, Parte A, Sprint 3)"
 
 ### Comprobar antes de construir
 
-- [ ] T045 [US2] Comprobar con el Keycloak real que el token de la app trae `sid`, que se conserva al renovarlo y que coincide con el identificador de la administración, en `test/identity/infrastructure/keycloak/AppSessionIdIT.java`; si no lo trae, agregarlo en `infra/keycloak/realm-techstore.json` y anotar el resultado en `research.md` R12 y R16
+- [X] T045 [US2] Comprobar con el Keycloak real que el token de la app trae `sid`, que se conserva al renovarlo y que coincide con el identificador de la administración, en `test/identity/infrastructure/keycloak/AppSessionIdIT.java`; si no lo trae, agregarlo en `infra/keycloak/realm-techstore.json` y anotar el resultado en `research.md` R12 y R16
 - [ ] T046 [US2] Medir la firma con `DeviceKey` en el equipo más lento de la tienda, en `mobile/core/security`: `DeviceKeyTimingTest.kt` de `androidTest`, y anotar el resultado en `research.md` R2. Si firmar más comprobar pasa de 50 ms en el 95 %, detener la historia y revisar R1 con una persona (SC-008)
 - [X] T047 [P] [US2] Dibujar en `prototipos-v2/app/app-acceso.html` «No trabajas en esta sucursal», «Este teléfono es de otra persona», la sucursal cerrada y «Corrige la fecha y la hora de este equipo», y obtener su aprobación (agente `ux-designer`)
 - [ ] T048 [US2] En `contracts/openapi/mobile-api.yaml`, exigir la firma además del token en toda operación con persona, con los `401` y `403` de `mobile-api.devices.yaml`; sumar el nombre del equipo a las sesiones de `UserDetail` en `contracts/openapi/admin-api.yaml`, y subir las versiones (agente `contract-designer`)
