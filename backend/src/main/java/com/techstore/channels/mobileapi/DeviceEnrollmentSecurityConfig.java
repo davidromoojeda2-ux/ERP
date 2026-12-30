@@ -26,10 +26,14 @@ class DeviceEnrollmentSecurityConfig {
     private static final RequestMatcher CURRENT =
             PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, "/mobile/devices/current");
 
+    /** Un registro lleva el código y el modelo: menos de 1 KB. */
+    private static final int MAX_BODY = 4 * 1024;
+
     @Bean
     @Order(15)
     SecurityFilterChain deviceEnrollment(HttpSecurity http, DeviceGate gate) {
         DeviceSignatureFilter signature = new DeviceSignatureFilter(
+                MAX_BODY,
                 call -> HttpMethod.POST.matches(call.method()) ? gate.enrolling(call) : gate.registered(call));
         return http.securityMatcher(new OrRequestMatcher(REGISTER, CURRENT))
                 .authorizeHttpRequests(requests -> requests.anyRequest().authenticated())

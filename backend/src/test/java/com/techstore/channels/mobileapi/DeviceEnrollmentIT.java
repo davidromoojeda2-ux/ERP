@@ -108,14 +108,13 @@ class DeviceEnrollmentIT {
         JsonNode mine = ok(devices.register(tablet, newCode()), 201);
         String words = String.join(
                 ", ", mine.at("/words").valueStream().map(JsonNode::asString).toList());
-        String history = String.join(
-                " ",
-                data.db()
-                        .sql("select to_jsonb(e)::text from audit.audit_entry e")
-                        .query(String.class)
-                        .list());
-
         data.history(2);
+        String history = String.join(" ", data.db().sql("""
+                        select to_jsonb(e)::text from audit.audit_entry e
+                        union all select to_jsonb(p)::text from platform.event_publication p
+                        """).query(String.class).list());
+
+        assertThat(history).as("ya llegó el registro").contains("Equipo por registrar");
         for (String secret : List.of(tablet.publicKey(), tablet.keyId(), words)) {
             assertThat(history).doesNotContain(secret);
             assertThat(output.getAll()).doesNotContain(secret);
@@ -218,7 +217,11 @@ class DeviceEnrollmentIT {
 
         failed(devices.register(TestDevice.create(), NOBODY_HAS_IT), 409, "DEVICE_CODE_INVALID");
 
-        failed(devices.register(TestDevice.create(), good), 429, "DEVICE_CODE_WAIT");
+        TestDevice another = TestDevice.create();
+        failed(devices.register(another, good), 429, "DEVICE_CODE_WAIT");
+        assertThat(attempts(another.keyId()))
+                .as("con el freno puesto, crear claves no llena la tabla")
+                .isEmpty();
         assertThat(output.getAll()).containsOnlyOnce("500 códigos incorrectos");
         assertThat(ok(devices.register(tablet, good), 200).at("/name").asString())
                 .as("quien ya se registró no espera")
@@ -343,7 +346,8 @@ class DeviceEnrollmentIT {
     @Test
     void FR_008_aSignedHeaderSentTwiceIsRejected() throws Exception {
         String body = DeviceWeb.body(newCode());
-        for (String header : List.of("Idempotency-Key", "If-Match", "X-Device-Key", "X-Device-Signature")) {
+        for (String header :
+                List.of("Authorization", "Idempotency-Key", "If-Match", "X-Device-Key", "X-Device-Signature")) {
             String[] once =
                     tablet.enrollmentHeaders("POST", DEVICES, body, "Content-Type", "application/json", header, "uno");
             unverified(
@@ -354,8 +358,8 @@ class DeviceEnrollmentIT {
     }
 
     @Test
-    void FR_008_aBodyOverOneMegabyteIsNotRead() throws Exception {
-        String body = DeviceWeb.body("x".repeat(1024 * 1024));
+    void FR_008_aBodyLargerThanARegistrationIsNotRead() throws Exception {
+        String body = DeviceWeb.body("x".repeat(4 * 1024));
 
         failed(
                 devices.app()
@@ -377,6 +381,8 @@ class DeviceEnrollmentIT {
                         .valueStream()
                         .map(error -> error.at("/field").asString()))
                 .containsExactly("code", "model");
+        JsonNode blank = ok(send("{\"code\":\"K7M492QX\",\"model\":\" \"}"), 422);
+        assertThat(blank.at("/errors/0/field").asString()).isEqualTo("model");
         failed(send("{"), 400, "BAD_REQUEST");
         assertThat(attempts("*")).as("no son códigos incorrectos").isEmpty();
     }

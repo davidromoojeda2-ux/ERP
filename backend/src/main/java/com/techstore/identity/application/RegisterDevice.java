@@ -15,7 +15,6 @@ import com.techstore.identity.domain.device.Device;
 import com.techstore.identity.domain.device.DeviceKey;
 import com.techstore.shared.error.BusinessException;
 import com.techstore.shared.error.ErrorKind;
-import com.techstore.shared.error.FieldError;
 import com.techstore.shared.event.Actor;
 import com.techstore.shared.event.FieldChange;
 import java.time.Duration;
@@ -68,15 +67,18 @@ class RegisterDevice implements RegisterDeviceUseCase {
     @Override
     @Transactional(noRollbackFor = BusinessException.class)
     public Registration execute(RegisterDeviceCommand command) {
-        requireModel(command.model());
         AppDevice caller = current.get().orElseThrow();
+        if (caller.id() == null) {
+            // Antes de guardar nada: con el freno puesto, crear claves no llena la tabla
+            requireNoWait(attempts.find(caller.keyId()));
+        }
         CodeBrake brake = attempts.lock(caller.keyId(), Instant.now());
         Optional<StoredDevice> known = devices.findByKeyId(caller.keyId());
         if (known.isPresent()) {
             attempts.forget(caller.keyId());
             return new Registration(views.mine(known.get().device()), false);
         }
-        requireNoWait(brake);
+        requireNoWait(Optional.of(brake));
 
         Device device = CodeText.normalize(command.code())
                 .flatMap(code -> codes.lockBySeal(seal.of(code)))
@@ -96,16 +98,10 @@ class RegisterDevice implements RegisterDeviceUseCase {
         return new Registration(views.mine(device), true);
     }
 
-    private static void requireModel(String model) {
-        if (model.isBlank()) {
-            throw BusinessException.invalid(List.of(new FieldError("model", "REQUIRED", "Completa este dato.")));
-        }
-    }
-
     /** Este intento no se cuenta: ni siquiera se mira el código. */
-    private void requireNoWait(CodeBrake mine) {
+    private void requireNoWait(Optional<CodeBrake> mine) {
         Instant now = Instant.now();
-        Optional<Duration> wait = Stream.concat(Stream.of(mine), attempts.find(DeviceCodeAttempts.EVERYONE).stream())
+        Optional<Duration> wait = Stream.concat(mine.stream(), attempts.find(DeviceCodeAttempts.EVERYONE).stream())
                 .flatMap(brake -> brake.waitAt(now).stream())
                 .max(Comparator.naturalOrder());
         if (wait.isPresent()) {

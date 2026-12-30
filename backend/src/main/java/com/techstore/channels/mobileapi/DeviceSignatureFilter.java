@@ -41,12 +41,15 @@ class DeviceSignatureFilter extends OncePerRequestFilter {
     private static final List<String> ONLY_ONCE =
             List.of(SIGNATURE, KEY, IDEMPOTENCY_KEY, HttpHeaders.IF_MATCH, HttpHeaders.AUTHORIZATION);
 
-    private static final int MAX_BODY = 1024 * 1024;
-
+    private final int maxBody;
     private final Function<SignedCall, AppDevice> gate;
 
-    /** @param gate revisa la firma o lanza una {@link BusinessException} con su código */
-    DeviceSignatureFilter(Function<SignedCall, AppDevice> gate) {
+    /**
+     * @param maxBody en bytes: se lee en memoria antes de saber quién lo envía
+     * @param gate revisa la firma o lanza una {@link BusinessException} con su código
+     */
+    DeviceSignatureFilter(int maxBody, Function<SignedCall, AppDevice> gate) {
+        this.maxBody = maxBody;
         this.gate = gate;
     }
 
@@ -57,8 +60,8 @@ class DeviceSignatureFilter extends OncePerRequestFilter {
             ErrorCodes.send(request, response, HttpStatus.UNAUTHORIZED, "DEVICE_UNVERIFIED");
             return;
         }
-        byte[] body = request.getInputStream().readNBytes(MAX_BODY + 1);
-        if (body.length > MAX_BODY) {
+        byte[] body = request.getInputStream().readNBytes(maxBody + 1);
+        if (body.length > maxBody) {
             ErrorCodes.send(request, response, HttpStatus.CONTENT_TOO_LARGE, "REQUEST_TOO_LARGE");
             return;
         }
