@@ -97,9 +97,9 @@ description: "Tareas de los equipos de la app (CU-08, Parte A, Sprint 3)"
 
 ### Implementation for User Story 1 (web, con la base ya integrada)
 
-- [ ] T034 [P] [US1] Componente `qr-code` en `web/libs/ui/src/qr-code/`, con `uqr` 0.1.3 agregado con pnpm, texto alternativo, historia de Storybook y prueba de que el cuadro contiene `TECHSTORE:EQUIPO:<código>`
-- [ ] T035 [US1] Copiar el contrato, regenerar el cliente y crear el estado de Dispositivos en `web/app/dispositivos/data/dispositivos.store.ts`, `web/app/dispositivos/models.ts` y `web/app/dispositivos/dispositivos.routes.ts`, con la entrada del menú en `web/app/modules.ts`; consulta cada 5 segundos solo mientras el código está vigente y en pantalla (research R14)
-- [ ] T036 [US1] Pantallas en `web/app/dispositivos/pages/dispositivos.page.ts` y `web/app/dispositivos/ui/` (`device-list.ts`, `device-panel.ts`, `register-device-form.ts`, `device-code.ts`, `device-words.ts`): lista, lista vacía, ficha, registrar, código con QR, anular, aprobar y rechazar, con sus pruebas de E1 a E5, E9 y E10, botón apagado y errores por campo (FR-033)
+- [X] T034 [P] [US1] Componente `qr-code` en `web/libs/ui/src/qr-code/`, con `uqr` 0.1.3 agregado con pnpm, texto alternativo, historia de Storybook y prueba de que el cuadro contiene `TECHSTORE:EQUIPO:<código>`
+- [X] T035 [US1] Copiar el contrato, regenerar el cliente y crear el estado de Dispositivos en `web/app/dispositivos/data/dispositivos.store.ts`, `web/app/dispositivos/models.ts` y `web/app/dispositivos/dispositivos.routes.ts`, con la entrada del menú en `web/app/modules.ts`; consulta cada 5 segundos solo mientras el código está vigente y en pantalla (research R14)
+- [X] T036 [US1] Pantallas en `web/app/dispositivos/pages/dispositivos.page.ts` y `web/app/dispositivos/ui/` (`device-list.ts`, `device-panel.ts`, `register-device-form.ts`, `device-code.ts`, `device-words.ts`): lista, lista vacía, ficha, registrar, código con QR, anular, aprobar y rechazar, con sus pruebas de E1 a E5, E9 y E10, botón apagado y errores por campo (FR-033)
 
 ### Implementation for User Story 1 (app, con la base ya integrada)
 
