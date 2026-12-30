@@ -103,13 +103,13 @@ description: "Tareas de los equipos de la app (CU-08, Parte A, Sprint 3)"
 
 ### Implementation for User Story 1 (app, con la base ya integrada)
 
-- [ ] T037 [P] [US1] Clave del equipo en `mobile/core/security`: `DeviceKey.kt`, P-256 no exportable en el TEE y sin StrongBox (research R2), con prueba en equipo de que no se puede exportar y de que borrar la clave la inutiliza, en `DeviceKeyTest.kt` de `androidTest`
-- [ ] T038 [US1] Firma en `mobile/core/network`: `auth/DeviceSigner.kt` como *network interceptor*, probada con MockWebServer y con `mobile/contrato/device-signature.json`, copia sin editar del ejemplo de la base junto a `mobile-api.yaml`; firma el `Content-Type` que de verdad sale, con el `charset` que OkHttp agregue; un cliente sin token para las dos operaciones del equipo en `NetworkModule.kt`
-- [ ] T039 [US1] Estado del registro en `mobile/core/domain` (`device/DeviceRegistration.kt`, `device/DeviceRepository.kt`) y `mobile/core/data` (`device/DeviceRegistrationRepository.kt`), en un archivo cifrado; repetir el envío usa la misma clave (E8), y cerrar sesión o vencer no lo borra (FR-011, E17)
-- [ ] T040 [P] [US1] Componentes `CodeField.kt` y `ThreeWords.kt` en `mobile/core/designsystem`, accesibles con TalkBack, con sus pruebas
-- [ ] T041 [US1] Módulo `mobile/feature/device`, incluido en `mobile/settings.gradle.kts`, con `DeviceViewModel.kt` y `DeviceUiState.kt`: sin registrar, por aprobar, aprobado, rechazado, espera y sin conexión, con pruebas de E3 a E8
-- [ ] T042 [US1] Pantallas `RegisterDeviceScreen.kt`, `PendingDeviceScreen.kt`, `ApprovedDeviceScreen.kt` y `NoAccessScreen.kt` en `mobile/feature/device`; al ser rechazado, borra la clave y el registro y permite empezar con un código nuevo (E5)
-- [ ] T043 [US1] Lectura del QR con `play-services-code-scanner` 16.1.0 en `mobile/feature/device`: `QrReader.kt`; si no está disponible queda el código a mano (research R13), y mostrar el registro antes del ingreso en `mobile/app`: `MainActivity.kt`
+- [X] T037 [P] [US1] Clave del equipo en `mobile/core/security`: `DeviceKey.kt`, P-256 no exportable en el TEE y sin StrongBox (research R2), con prueba en equipo de que no se puede exportar y de que borrar la clave la inutiliza, en `DeviceKeyTest.kt` de `androidTest`
+- [X] T038 [US1] Firma en `mobile/core/network`: `auth/DeviceSigner.kt` como *network interceptor*, probada con MockWebServer y con `mobile/contrato/device-signature.json`, copia sin editar del ejemplo de la base junto a `mobile-api.yaml`; firma el `Content-Type` que de verdad sale, con el `charset` que OkHttp agregue; un cliente sin token para las dos operaciones del equipo en `NetworkModule.kt`
+- [X] T039 [US1] Estado del registro en `mobile/core/domain` (`device/DeviceRegistration.kt`, `device/DeviceRepository.kt`) y `mobile/core/data` (`device/DeviceRegistrationRepository.kt`), en un archivo cifrado; repetir el envío usa la misma clave (E8), y cerrar sesión o vencer no lo borra (FR-011, E17)
+- [X] T040 [P] [US1] Componentes `CodeField.kt` y `ThreeWords.kt` en `mobile/core/designsystem`, accesibles con TalkBack, con sus pruebas
+- [X] T041 [US1] Módulo `mobile/feature/device`, incluido en `mobile/settings.gradle.kts`, con `DeviceViewModel.kt` y `DeviceUiState.kt`: sin registrar, por aprobar, aprobado, rechazado, espera y sin conexión, con pruebas de E3 a E8
+- [X] T042 [US1] Pantallas `RegisterDeviceScreen.kt`, `PendingDeviceScreen.kt`, `ApprovedDeviceScreen.kt` y `NoAccessScreen.kt` en `mobile/feature/device`; al ser rechazado, borra la clave y el registro y permite empezar con un código nuevo (E5)
+- [X] T043 [US1] Lectura del QR con `play-services-code-scanner` 16.1.0 en `mobile/feature/device`: `QrReader.kt`; si no está disponible queda el código a mano (research R13), y mostrar el registro antes del ingreso en `mobile/app`: `MainActivity.kt`
 
 ### Verificación
 
