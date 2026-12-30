@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | **Aceptada** el 2026-12-05 por la persona responsable del proyecto, con cuatro precisiones de la decisión. La precisión 5 se agregó el 2026-12-07 a su pedido. La precisión 6 se aprobó el 2026-12-16 con el plan de CU-19. `security-reviewer` revisa la configuración del realm en el Sprint 3 |
+| Estado | **Aceptada** el 2026-12-05 por la persona responsable del proyecto, con cuatro precisiones de la decisión. La precisión 5 se agregó el 2026-12-07 a su pedido. La precisión 6 se aprobó el 2026-12-16 con el plan de CU-19 y la 7, el 2026-12-30 con el de Mi cuenta (CU-08). `security-reviewer` revisa la configuración del realm en el Sprint 3 |
 | Fecha | Propuesta: 2026-12-04 · Aceptada: 2026-12-05 |
 | Requisitos | RF-SEC-01, RF-SEC-02, RF-SEC-07, RF-SEC-08, RF-SEC-09, RF-SEC-11, RF-SEC-12, RF-SEC-18, RNF-08, RNF-09; `docs/02` §3.1 |
 | Relacionados | ADR-014 (Keycloak solo autentica; perfiles en `identity`), ADR-015 (Keycloak en Dokploy; sesiones del BFF en MongoDB), ADR-003 (app nativa), ADR-005 (sincronización autenticada por el dispositivo), ADR-009 (esquemas del ERP) |
@@ -90,6 +90,20 @@ Se decide:
    - **Código del celular:** el flujo de ingreso `techstore-ingreso` lo pide a quien tiene el rol `codigo-celular` o ya conectó su celular. El servidor comprueba en el token que se usó (`amr`).
    - **Quién decide el acceso:** PostgreSQL. Si Keycloak no responde, lo pendiente se reintenta y ningún acceso se abre de más.
    - Detalle en `specs/007-cu-19-usuarios-perfiles/research.md` R10 a R15.
+7. **Cambios de la cuenta propia (2026-12-30, plan de CU-08).** Cada persona cambia su contraseña y su celular desde Mi cuenta. Los datos nuevos se escriben solo en la página de Keycloak, sin extensiones: el ERP la abre con una acción (`kc_action`).
+
+   | Opción | A favor | En contra |
+   |---|---|---|
+   | **Página de Keycloak con `kc_action`, y el servidor se entera por sus eventos** | La contraseña nunca pasa por el ERP; Keycloak pide la actual y aplica sus reglas y su bloqueo | El servidor se entera hasta 20 segundos después si la persona cierra la ventana |
+   | Formulario propio y API de administración | Una sola pantalla | La contraseña pasa por el ERP, que tendría que repetir las reglas y el bloqueo |
+   | Extensión de Keycloak que avise al servidor | Aviso inmediato | Código Java que revisar en cada versión de Keycloak |
+
+   - **Clientes para volver:** `techstore-web-account` y `techstore-app-account`. El de la web no tiene alcances y nadie canjea su código. El de la app es el segundo cliente con el destinatario `techstore-mobile-api` (control 1): la app se queda con los tokens nuevos, porque el navegador del teléfono puede haber perdido su sesión.
+   - **Sesión conservada:** tras un cambio propio se cierran las demás sesiones y sigue la que se está usando, reconocida por su `sid`. Un cierre del Administrador no conserva ninguna.
+   - **Comprobar un código dentro del ERP:** `techstore-code-check` tiene un flujo propio, `techstore-solo-codigo`, que revisa usuario y código, sin contraseña. No tiene alcances: su token no dice de quién es ni entra a ninguna API. La sesión que crea se cierra en el momento.
+   - **Riesgo:** quien tenga la clave de `techstore-code-check` puede probar códigos. Lo frenan el bloqueo de 5 intentos de Keycloak y un tope de 5 comprobaciones cada 15 minutos en el ERP. La clave va en `TECHSTORE_KEYCLOAK_CODE_CHECK_SECRET`.
+   - **Conectar un celular** necesita un permiso del ERP de 10 minutos y un solo uso. Sin él, el servidor borra el celular nuevo.
+   - Detalle en `specs/009-cu-08-equipos-mi-cuenta/research.md` R17 a R23.
 
 ## Consecuencias
 - Más fácil: login, MFA y bloqueo sin construirlos; cerrar todas las sesiones de un usuario desde un solo lugar; cumplir ASVS en la web sin tokens en el navegador.

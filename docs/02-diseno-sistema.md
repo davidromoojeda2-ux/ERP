@@ -717,7 +717,7 @@ El cliente valida para avisar al instante; el servidor valida para decidir. Ning
 | 001 | [Monolito modular con Spring Modulith y hexagonal](adr/ADR-001-monolito-modular-spring-modulith.md) | Aceptada |
 | 002 | [Angular para web (ERP y futura tienda con SSR)](adr/ADR-002-angular-web.md) | Aceptada (negocio) |
 | 003 | [Kotlin nativo + Compose para la app](adr/ADR-003-kotlin-compose-app.md) | Aceptada (negocio) |
-| 004 | [Keycloak como proveedor de identidad; BFF para web](adr/ADR-004-keycloak-bff.md) | Aceptada (2026-12-05) |
+| 004 | [Keycloak como proveedor de identidad; BFF para web](adr/ADR-004-keycloak-bff.md) | Aceptada (2026-12-05; precisión 7, 2026-12-30) |
 | 005 | [Offline-first en la app con sincronización por operaciones idempotentes](adr/ADR-005-offline-first-operaciones-idempotentes.md) | Aceptada (2026-12-05) |
 | 006 | [Reconocimiento de voz solo en el dispositivo y gramática local; el intérprete con LLM de RF-VOZ-11 recibe solo texto](adr/ADR-006-voz-gramatica-local.md) | Aceptada (2026-12-05) |
 | 007 | [Comprobantes firmados en el backend con certificado propio y enviados a una OSE; modelo genérico hasta elegirla](adr/ADR-007-ose-pse-contingencia.md) | Aceptada (2026-12-05) |
