@@ -119,6 +119,24 @@ class SignedRequestTest {
         }
     }
 
+    /** Quien firma «-» por una cabecera vacía, o al revés, firma otra cosa. */
+    @Test
+    void CU08_E14_anEmptyHeaderIsNotTheSameAsNothing() throws GeneralSecurityException {
+        KeyPair pair = generate();
+        DeviceKey key = DeviceKey.of(pair.getPublic().getEncoded());
+        for (int field : new int[] {5, 6, 7}) {
+            SignedRequest empty = change(FULL, field, "");
+            SignedRequest absent = change(FULL, field, null);
+
+            assertThat(empty.isSignedBy(key, sign(pair, empty)))
+                    .as("vacío el dato %s", field)
+                    .isTrue();
+            assertThat(empty.isSignedBy(key, sign(pair, absent)))
+                    .as("dato %s", field)
+                    .isFalse();
+        }
+    }
+
     @Test
     void theSignatureOfAnotherDeviceIsRejected() throws GeneralSecurityException {
         assertThat(FULL.isSignedBy(KEY, sign(generate(), FULL))).isFalse();

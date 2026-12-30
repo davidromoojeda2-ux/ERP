@@ -33,7 +33,7 @@ Once líneas en UTF-8, unidas con `\n` y sin salto final:
 10. Valor de `If-Match`, o `-`
 11. Valor de `Content-Type` tal como se envía, con su `charset` si lo lleva, o `-`
 
-El `-` marca lo que no va. Una solicitud que mande `-` como valor de `Idempotency-Key`, de `If-Match` o de `Content-Type` se rechaza con `DEVICE_UNVERIFIED`: su texto sería igual al de una sin esa cabecera.
+El `-` marca lo que no va. Una solicitud que mande `-` como valor de `Idempotency-Key`, de `If-Match` o de `Content-Type` se rechaza con `DEVICE_UNVERIFIED`: su texto sería igual al de una sin esa cabecera. Una cabecera vacía no es lo mismo que ausente: su línea queda vacía. Los valores van sin espacios al principio ni al final.
 
 El tipo de contenido va en el texto porque decide cómo se lee el cuerpo: sin él, alguien podría cambiarlo en el camino sin que se note. Se firma el valor final, porque la librería que envía puede agregarle el `charset`.
 
