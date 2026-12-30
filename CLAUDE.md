@@ -91,6 +91,7 @@ Una historia de punta a punta: `/historia <id>`.
 
 ## Definición de terminado
 - `spec.md`, `plan.md` y `tasks.md` de la historia al día y todas las tareas marcadas.
+- Cada tarea se marca `[X]` en `tasks.md` en el mismo PR que la termina, sin esperar al cierre de la historia; si necesita la aprobación de una persona, al recibirla.
 - Criterios Gherkin cubiertos por pruebas que pasan; comandos ejecutados y su salida en el PR.
 - Backend: `mvn test` (o `mvn verify` con puertas de calidad) y verificación de módulos. Web: `pnpm lint`, `pnpm test`. App: `./gradlew testDebugUnitTest ktlintCheck detekt`.
 - Si se tocaron pantallas: `python tests/prototipos/verificar_prototipos.py` o la prueba de navegador equivalente.
