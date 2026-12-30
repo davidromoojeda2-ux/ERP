@@ -19,7 +19,7 @@ X-Device-Key: <clave pública>          (solo en POST /mobile/devices)
 
 ## Texto que se firma
 
-Diez líneas en UTF-8, unidas con `\n` y sin salto final:
+Once líneas en UTF-8, unidas con `\n` y sin salto final:
 
 1. `TECHSTORE-EQUIPO-1`
 2. `k`
@@ -31,12 +31,15 @@ Diez líneas en UTF-8, unidas con `\n` y sin salto final:
 8. SHA-256 del valor de `Authorization`, en hexadecimal minúscula, o `-` si no va
 9. Valor de `Idempotency-Key`, o `-`
 10. Valor de `If-Match`, o `-`
+11. Valor de `Content-Type` tal como se envía, con su `charset` si lo lleva, o `-`
 
-El `-` marca lo que no va. Una solicitud que mande `-` como valor de `Idempotency-Key` o de `If-Match` se rechaza con `DEVICE_UNVERIFIED`: su texto sería igual al de una sin esa cabecera.
+El `-` marca lo que no va. Una solicitud que mande `-` como valor de `Idempotency-Key`, de `If-Match` o de `Content-Type` se rechaza con `DEVICE_UNVERIFIED`: su texto sería igual al de una sin esa cabecera. Una cabecera vacía no es lo mismo que ausente: su línea queda vacía. Los valores van sin espacios al principio ni al final.
+
+El tipo de contenido va en el texto porque decide cómo se lee el cuerpo: sin él, alguien podría cambiarlo en el camino sin que se note. Se firma el valor final, porque la librería que envía puede agregarle el `charset`.
 
 La huella va en el texto porque, sin ella, de una firma se puede calcular otra clave con la que también vale.
 
-`Authorization`, `Idempotency-Key`, `If-Match`, `X-Device-Signature` y `X-Device-Key` van una sola vez. Con dos valores de cualquiera, la solicitud se rechaza con `DEVICE_UNVERIFIED`: se revisaría uno y se usaría otro.
+`Authorization`, `Idempotency-Key`, `If-Match`, `Content-Type`, `X-Device-Signature` y `X-Device-Key` van una sola vez. Con dos valores de cualquiera, la solicitud se rechaza con `DEVICE_UNVERIFIED`: se revisaría uno y se usaría otro.
 
 El servidor no va en el texto: cada entorno tiene sus propios equipos registrados, y una clave de staging no existe en producción.
 
@@ -46,18 +49,19 @@ Clave creada solo para este ejemplo; su parte privada no se guardó. El servidor
 
 | Dato | Valor |
 |---|---|
-| Clave pública | `MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEln0p6ew32pHPrCjoke5DcqBY8Sv9A47hYp2-gRkvTWtvCa4lQ3E_ZQaHldU5TAKGiBLC19UeEMS1fo4-LhfoUw` |
-| `k` | `X_PxdEiShbCovyL594Qa7V2yVKb3Sq-JlbB0cBfmZgQ` |
-| Palabras | escarcha, medalla, empanada |
+| Clave pública | `MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEEfDJ6n4qTpXYCt7NQ3Z0ipi0loJqEWifPMa3mGd1wgP6_TdDlpNhDF5UoruIjUVOWM4V_-kW5WQQnzBWjTzItQ` |
+| `k` | `OTH0WCOYTEZ4DZ-I44-0Xmd-ciO3buo_BiwfUKJ7UnY` |
+| Palabras | carreta, lente, arte |
 | Solicitud | `POST /mobile/devices` |
 | Cuerpo | `{"code":"K7M492QX","model":"Motorola Moto G84"}` |
+| `Content-Type` | `application/json; charset=utf-8` |
 | `t` | `1803222000` |
 | `n` | `ABEiM0RVZneImaq7zN3u_w` |
-| `s` | `MEUCIQCEOeTpySGCpychP_XuGLhojESKvreJl9u83uqTXxZMdAIgErKlIRHiZWWxS2S74KN6eiEy4yjGkoSRtFDjAzJWqjw` |
+| `s` | `MEUCIQDRjbYYB2EP7OFVT_cMwOZh9Vhn97ZcwQcdRc-0iKP4bgIgI50RxwePU10uYPcxqCzEmJkvlj-DY7EbtLcVzX78VsY` |
 
 ```text
 TECHSTORE-EQUIPO-1
-X_PxdEiShbCovyL594Qa7V2yVKb3Sq-JlbB0cBfmZgQ
+OTH0WCOYTEZ4DZ-I44-0Xmd-ciO3buo_BiwfUKJ7UnY
 POST
 /mobile/devices
 1803222000
@@ -66,6 +70,7 @@ ABEiM0RVZneImaq7zN3u_w
 -
 -
 -
+application/json; charset=utf-8
 ```
 
 **Palabras:** los primeros 33 bits de la huella, en tres grupos de 11. Cada grupo es la posición, desde 0, en `identity/palabras-contrasena.txt`. Esa lista no puede cambiar de orden mientras haya equipos por aprobar.

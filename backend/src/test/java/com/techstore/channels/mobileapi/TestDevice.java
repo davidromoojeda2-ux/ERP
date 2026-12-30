@@ -82,7 +82,8 @@ public record TestDevice(KeyPair pair, Instant time, String nonce) {
                 hex(body),
                 token == null ? "-" : hex(token),
                 orDash(find(headers, "Idempotency-Key")),
-                orDash(find(headers, "If-Match")));
+                orDash(find(headers, "If-Match")),
+                orDash(find(headers, "Content-Type")));
         return "v=1;k=%s;t=%s;n=%s;s=%s".formatted(keyId(), seconds, number, sign(text));
     }
 

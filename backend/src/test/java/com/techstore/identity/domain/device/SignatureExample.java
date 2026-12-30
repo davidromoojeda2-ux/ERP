@@ -20,7 +20,13 @@ record SignatureExample(
         String signature) {
 
     record Request(
-            String method, String target, String body, String authorization, String idempotencyKey, String ifMatch) {}
+            String method,
+            String target,
+            String body,
+            String authorization,
+            String idempotencyKey,
+            String ifMatch,
+            String contentType) {}
 
     static SignatureExample load() {
         try {
