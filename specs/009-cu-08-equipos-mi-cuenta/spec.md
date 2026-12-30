@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-29
 
-**Status**: Parte A aprobada por la persona responsable del proyecto el 2026-12-29: historias 1 a 3, CU-08-E1 a E24, FR-001 a FR-014 y lo que FR-031 a FR-033 dicen de los equipos. **Parte B aprobada** por la misma persona el 2026-12-29, con el correo opcional (decisión 5): historias 4, 5 y 7, CU-08-E25 a E43 y E50 a E62, FR-015 a FR-025, FR-029, FR-030 y FR-034 a FR-038, y lo que FR-031 a FR-033 dicen de la cuenta propia. Las diez decisiones de Assumptions están tomadas. El 2026-12-30 la misma persona aprobó CU-08-E63, de la historia 3: los equipos de una sucursal cerrada siguen en la lista y se pueden quitar.
+**Status**: Parte A aprobada por la persona responsable del proyecto el 2026-12-29: historias 1 a 3, CU-08-E1 a E24, FR-001 a FR-014 y lo que FR-031 a FR-033 dicen de los equipos. **Parte B aprobada** por la misma persona el 2026-12-29, con el correo opcional (decisión 5): historias 4, 5 y 7, CU-08-E25 a E43 y E50 a E62, FR-015 a FR-025, FR-029, FR-030 y FR-034 a FR-038, y lo que FR-031 a FR-033 dicen de la cuenta propia. Las diez decisiones de Assumptions están tomadas. El 2026-12-30 la misma persona aprobó CU-08-E63, de la historia 3: los equipos de una sucursal cerrada siguen en la lista y se pueden quitar. Ese día aprobó también el plan de la Parte B sin correo, y que quien usa el código del celular lo escriba además al cambiar su contraseña (FR-020, CU-08-E35).
 
 **Input**: User description: "Segunda parte de la seguridad del Sprint 3: registrar, aprobar y revocar equipos POS (RF-SEC-07), Mi cuenta en la web y en la app (RF-SEC-21, sin PIN ni huella), recuperar la contraseña por correo y recordar el equipo 7 días (RF-SEC-02)."
 
@@ -147,7 +147,7 @@ Cada persona abre Mi cuenta, ve qué puede hacer y cambia lo suyo.
 **Acceptance Scenarios**:
 
 1. **CU-08-E34** **Dado** que Ana abre Mi cuenta en la web, **Cuando** mira sus datos, **Entonces** ve sus perfiles con sus sucursales, los módulos a los que entra y sus límites, sin poder cambiarlos; no ve nada del PIN.
-2. **CU-08-E35** **Dado** que Ana escribe bien su contraseña actual, **Cuando** guarda una nueva que cumple las reglas, **Entonces** la anterior deja de servir, sus otras sesiones se cierran en un minuto como máximo y la que está usando sigue abierta.
+2. **CU-08-E35** **Dado** que Ana escribe bien su contraseña actual y, si usa el código del celular, también un código bueno, **Cuando** guarda una nueva que cumple las reglas, **Entonces** la anterior deja de servir, sus otras sesiones se cierran en un minuto como máximo y la que está usando sigue abierta.
 3. **CU-08-E36** **Dado** que Ana escribe mal su contraseña actual, **Cuando** intenta cambiarla, **Entonces** no cambia y el fallo cuenta para el bloqueo de 5 intentos.
 4. **CU-08-E37** **Dado** una contraseña nueva de menos de 8 caracteres, con su usuario o que no se repite igual, **Cuando** Ana la escribe, **Entonces** ve qué regla falta y no puede guardarla.
 5. **CU-08-E38** **Dado** que Ana cambió de teléfono y conserva el anterior, **Cuando** escribe un código del anterior y conecta el nuevo, **Entonces** los códigos del anterior dejan de servir y sus otras sesiones se cierran.
@@ -214,6 +214,8 @@ Cada persona ve dónde tiene su cuenta abierta, cierra lo que no reconoce y se e
 - Alguien pide muchos enlaces para molestar: Jorge recibe 3 por hora como máximo, y su contraseña y sus sesiones no cambian mientras no abra uno. Si los pide para muchas cuentas, lo frenan el tope por origen y el general (FR-037); mientras tanto, el Administrador puede dar contraseñas temporales.
 - Alguien borra las cookies de su navegador: recibe el aviso al entrar, porque el sistema ya no reconoce ese navegador.
 - Una persona cambia de equipo y ya no tiene el anterior: el aviso se quita solo a los 30 días.
+- Un extraño entra desde dos equipos: el primero no puede quitar el aviso del segundo, porque un equipo con su propio aviso pendiente no responde ninguno.
+- Alguien prueba códigos del celular en Mi cuenta: después de 5 comprobaciones en 15 minutos, buenas o malas, debe esperar.
 - El primer ingreso de una cuenta no envía aviso.
 - Un perfil deja de exigir el código a una persona: su celular sigue conectado y desde ese momento puede apagarlo en Mi cuenta.
 
@@ -254,7 +256,7 @@ Cada persona ve dónde tiene su cuenta abierta, cierra lo que no reconoce y se e
 **Mi cuenta**
 
 - **FR-019**: Mi cuenta DEBE mostrar a cada persona sus perfiles con sus sucursales, y en la web también sus módulos y límites, sin poder cambiarlos. Cada persona DEBE ver y cambiar solo su propia cuenta.
-- **FR-020**: Cambiar la contraseña DEBE pedir la actual en ese momento, aunque la sesión esté abierta, y aplicar las reglas de siempre. Los fallos cuentan para el bloqueo de 5 intentos. La contraseña DEBE escribirse solo en la página de ingreso, tanto desde la web como desde la app.
+- **FR-020**: Cambiar la contraseña DEBE pedir la actual en ese momento, aunque la sesión esté abierta, y aplicar las reglas de siempre. A quien usa el código del celular DEBE pedirle también uno. Los fallos cuentan para el bloqueo de 5 intentos. La contraseña DEBE escribirse solo en la página de ingreso, tanto desde la web como desde la app.
 - **FR-021**: Cambiar de celular DEBE pedir un código del anterior; el anterior sirve hasta conectar el nuevo.
 - **FR-022**: Quien no está obligado a usar el código DEBE poder encenderlo, y apagarlo con un código bueno. Quien está obligado NO DEBE poder apagarlo.
 - **FR-023**: Cambiar la contraseña o el celular propios DEBE cerrar las demás sesiones de esa persona en 60 segundos como máximo y conservar la que está usando.
@@ -366,7 +368,7 @@ Con la misma aprobación, las sesiones de Mi cuenta dicen el navegador y ya no l
 
 Ese mismo día aprobó los dibujos de la historia 5:
 
-- **Cambiar la contraseña en la web** (CU-08-E35 a E37, FR-020): `web-acceso.html`, `contrasena-actual`, `contrasena-actual-error` y `contrasena-cambiar`, y `web-mi-cuenta.html`, `contrasena-guardada`. Son dos pasos: la nueva se pide recién cuando la actual es correcta. «Cancelar» regresa a Mi cuenta sin cambiar nada. Al guardar, Mi cuenta lo dice y muestra solo la sesión que se está usando.
+- **Cambiar la contraseña en la web** (CU-08-E35 a E37, FR-020): `web-acceso.html`, `contrasena-actual`, `contrasena-actual-error` y `contrasena-cambiar`, y `web-mi-cuenta.html`, `contrasena-guardada`. Son dos pasos: la nueva se pide recién cuando la actual es correcta. Quien usa el código ve en medio la página que ya existe para escribirlo (`mfa-codigo`), también desde la app. «Cancelar» regresa a Mi cuenta sin cambiar nada. Al guardar, Mi cuenta lo dice y muestra solo la sesión que se está usando.
 - **Cambiar la contraseña en la app** (CU-08-E42): `app-acceso.html`, `contrasena-actual`, `contrasena-cambiar` y `contrasena-guardada`, con los mismos dos pasos en el navegador del teléfono. Sin internet, `cuenta-sin-internet`: «Cambiar contraseña» está apagado y dice «Necesitas internet».
 - **Cambiar de celular** (CU-08-E38 y E39): `web-mi-cuenta.html`, `celular` y `celular-guardado`, y `web-acceso.html`, `celular-nuevo`, que dice «El anterior sirve hasta que conectes este».
 - **Encender y apagar el código** (CU-08-E40): `web-mi-cuenta.html`, `codigo-apagado`, `codigo-encendido`, `codigo-apagar` y `codigo-apagar-error`, y `web-acceso.html`, `celular-encender`. El interruptor no cambia hasta conectar el celular o escribir un código bueno.

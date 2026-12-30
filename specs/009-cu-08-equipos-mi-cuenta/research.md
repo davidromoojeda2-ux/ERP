@@ -138,9 +138,9 @@ Decisiones de CU-08-E57 y de las historias 5 y 7, sin el envío por correo, que 
 - **Lo que dice la dirección al volver no se cree:** la pantalla pregunta al servidor qué cambió (R19).
 
 ## R18. Quien usa el código también lo escribe al cambiar su contraseña
-- **Pendiente de una persona.** El dibujo aprobado (`contrasena-actual`) pide solo la contraseña, y FR-034 dice que el código no se repite con la sesión abierta, «salvo donde otro requisito lo pide».
+- **Decisión (FR-020, E35):** sí, aprobado por la persona responsable del proyecto el 2026-12-30. El dibujo (`contrasena-actual`) pedía solo la contraseña, y FR-034 dice que el código no se repite con la sesión abierta, «salvo donde otro requisito lo pide».
 - **Medido:** Keycloak vuelve a pedir todo el ingreso: contraseña y, a quien lo usa, código. Tampoco lo evitan sus niveles de autenticación (nivel 1 contraseña, nivel 2 código con 12 horas de validez): se probó y lo pidió igual.
-- **Propuesta:** aceptarlo y escribirlo en FR-020. Quien usa el código ve una página más, «Escribe tu código», que ya existe. Protege mejor: quien encuentra la computadora abierta y sabe la contraseña no puede cambiarla. A quien no usa código no le cambia nada.
+- **Por qué:** quien usa el código ve una página más, «Escribe tu código», que ya existe, y queda mejor protegido: quien encuentra la computadora abierta y sabe la contraseña no puede cambiarla. A quien no usa código no le cambia nada.
 - **Alternativas:** una extensión de Keycloak en Java, que habría que mantener y revisar en cada versión; o un flujo de solo contraseña para esos clientes, que se descarta: cualquiera con la contraseña de otra persona obtendría una sesión sin código.
 
 ## R19. Cómo se entera el servidor

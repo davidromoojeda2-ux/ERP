@@ -175,7 +175,7 @@ tests/e2e/                  # test_cu08_equipos.py
 
 # Parte B sin correo
 
-**Branch**: `feat/cu-08-parte-b-plan` (este plan); una rama `feat/cu-08-<historia>` por historia | **Date**: 2026-12-30 | **Aprobado**: pendiente
+**Branch**: `feat/cu-08-parte-b-plan` (este plan); una rama `feat/cu-08-<historia>` por historia | **Date**: 2026-12-30 | **Aprobado**: 2026-12-30 por la persona responsable del proyecto
 
 **Input**: la Parte B de `spec.md`, aprobada el 2026-12-29, en lo que funciona sin correo:
 
@@ -209,7 +209,7 @@ Las versiones, las pruebas y los repositorios son los de la Parte A. **No suma n
 
 | Principio | Cumple | Cómo |
 |---|---|---|
-| I. Especificación primero | Sí, con una decisión pendiente | Parte B aprobada el 2026-12-29 y dibujos el 2026-12-30. R18 pide una frase nueva en FR-020: se escribe en `spec.md` antes de construir la historia 5 |
+| I. Especificación primero | Sí | Parte B aprobada el 2026-12-29 y dibujos el 2026-12-30. La decisión de R18 ya está en FR-020 y CU-08-E35 |
 | II. Contrato primero | Sí | [admin-api.account.yaml](contracts/admin-api.account.yaml), [mobile-api.account.yaml](contracts/mobile-api.account.yaml) y [events.md](contracts/events.md). Todo es compatible: solo suma |
 | III. Módulos con límites | Sí | Todo en `identity`; `channels` guarda la sesión y la cookie y llama a su API; `audit` escucha el evento |
 | IV. Pruebas primero | Sí | Una prueba por escenario, con el Keycloak real donde decide Keycloak |
@@ -223,7 +223,6 @@ Las versiones, las pruebas y los repositorios son los de la Parte A. **No suma n
 
 | Documento | Cambio | Historia |
 |---|---|---|
-| `spec.md`, FR-020 y E35 | Quien usa el código también lo escribe (R18), si se aprueba | 5 |
 | ADR-004 *, precisión 7 | Cambios de la cuenta propia en Keycloak, sesión conservada, cliente que comprueba códigos | 5 |
 | `docs/02` §2.4, §3.1 y §3.2 | Tablas, cómo se cierran las demás sesiones, `self:edit` para todo colaborador | 5 y 7 |
 | `docs/uml/04` y `12` | Clases nuevas; cambio de contraseña y aviso en la secuencia | 5 y 7 |

@@ -10,7 +10,7 @@ description: "Tareas de Mi cuenta y los avisos, sin correo (CU-08, Parte B)"
 
 **Por qué un archivo aparte**: [tasks.md](tasks.md) es de la Parte A y se marca al mismo tiempo en otras ramas. La numeración continúa desde T085; T135 y T136 se agregaron después y van donde están escritas. `/speckit-implement` lee `tasks.md`: al usarlo para esta parte, indica este archivo.
 
-**Prerequisites**: plan aprobado, con la decisión de R18. Los dibujos de E57, de la historia 5 y del aviso ya están aprobados (2026-12-30).
+**Prerequisites**: plan aprobado el 2026-12-30, con la decisión de R18. Los dibujos de E57, de la historia 5 y del aviso ya están aprobados (2026-12-30).
 
 **Tests**: obligatorias (constitución, principio IV). Cada una lleva su ID (`CU-08-E<n>`; en Java, `CU08_E<n>_…`), va primero y debe fallar antes de construir.
 
@@ -47,7 +47,7 @@ description: "Tareas de Mi cuenta y los avisos, sin correo (CU-08, Parte B)"
 
 ### Antes de construir
 
-- [ ] T089 [US5] Escribir en `spec.md` (FR-020 y CU-08-E35) lo que se decidió en research R18 y anotar la aprobación (agente `spec-writer`)
+- [X] T089 [US5] Escribir en `spec.md` (FR-020 y CU-08-E35) lo que se decidió en research R18 y anotar la aprobación (agente `spec-writer`)
 - [ ] T090 [P] [US5] Precisión 7 en `docs/adr/ADR-004-keycloak-bff.md`: cambios de la cuenta propia en Keycloak, sesión conservada, cliente que comprueba códigos y `techstore-app-account` como segundo cliente con el alcance de la app (R17, R20, R21, agente `arquitecto`)
 - [ ] T091 [US5] Incorporar las operaciones de la historia 5 de `contracts/admin-api.account.yaml` y `contracts/mobile-api.account.yaml` a `contracts/openapi/`, los valores de `kind` a `contracts/events/user-account-changed.json`, ejemplos en `contracts/examples/me/` y versiones nuevas (agente `contract-designer`)
 
