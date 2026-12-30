@@ -14,7 +14,8 @@ import java.util.Optional;
 public record CodeBrake(int failures, Instant windowStartedAt, Instant blockedUntil) {
 
     private static final int MAX_FROM_DEVICE = 5;
-    private static final int MAX_FROM_ANYONE = 500;
+    private static final int MAX_FROM_ANYONE = 3_000;
+    private static final int WARNING_FROM_ANYONE = 500;
     private static final Duration WAIT = Duration.ofMinutes(15);
 
     public static CodeBrake start(Instant now) {
@@ -26,6 +27,11 @@ public record CodeBrake(int failures, Instant windowStartedAt, Instant blockedUn
         return blockedUntil != null && now.isBefore(blockedUntil)
                 ? Optional.of(Duration.between(now, blockedUntil))
                 : Optional.empty();
+    }
+
+    /** Si con este incorrecto de cualquiera toca avisar al equipo técnico: una vez por ventana, sin detener a nadie. */
+    public boolean reachesWarning() {
+        return failures == WARNING_FROM_ANYONE;
     }
 
     /** Otro incorrecto del mismo equipo. Después de esperar, la cuenta empieza otra vez. */
