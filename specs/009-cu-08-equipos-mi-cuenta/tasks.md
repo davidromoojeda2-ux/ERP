@@ -6,7 +6,7 @@ description: "Tareas de los equipos de la app (CU-08, Parte A, Sprint 3)"
 
 **Input**: `specs/009-cu-08-equipos-mi-cuenta/` ([plan.md](plan.md), [spec.md](spec.md), [research.md](research.md), [data-model.md](data-model.md), [contracts/](contracts/), [quickstart.md](quickstart.md))
 
-**Alcance**: Parte A, historias 1 a 3 (CU-08-E1 a E24). La Parte B, aprobada el 2026-12-29, tendrá su propio plan y sus propias tareas.
+**Alcance**: Parte A, historias 1 a 3 (CU-08-E1 a E24 y E63). La Parte B, aprobada el 2026-12-29, tendrá su propio plan y sus propias tareas.
 
 **Prerequisites**: CU-19 hasta la historia 6, ya en `develop`. Prototipos `web-usuarios.html` y `app-acceso.html`, con las vistas nuevas aprobadas antes de construir cada pantalla.
 
@@ -171,19 +171,24 @@ description: "Tareas de los equipos de la app (CU-08, Parte A, Sprint 3)"
 
 - [ ] T065 [P] [US3] Dibujar en `prototipos-v2/web/web-usuarios.html` el motivo, quién lo quitó y cuándo en la ficha de un equipo sin acceso, y obtener su aprobación (agente `ux-designer`)
 - [ ] T066 [US3] Incorporar `removeDevice` a `contracts/openapi/admin-api.yaml`, con ejemplos y versión nueva (agente `contract-designer`)
+- [ ] T079 [P] [US3] Dibujar en `prototipos-v2/web/web-usuarios.html` la marca «Sucursal cerrada» en la lista y en la ficha, y obtener su aprobación (agente `ux-designer`)
+- [ ] T080 [US3] En `contracts/openapi/admin-api.yaml`, decir en `DeviceRow` y `DeviceDetail` si la sucursal está cerrada, junto con T066 y en la misma versión (agente `contract-designer`)
 
 ### Tests for User Story 3 (primero, deben fallar)
 
 - [ ] T067 [P] [US3] Pruebas de quitar: E19 en la siguiente solicitud, E21 con `422`, E22 (nombre libre, ficha anterior y clave quitada que no se puede volver a registrar), E23, E24, quitar uno por aprobar o ya quitado con `409`, y 50 equipos seguidos (SC-003), en `test/identity/application/RemoveDeviceIT.java`; ampliar `DevicesContractTest`
 - [ ] T068 [P] [US3] Pruebas del borrado en `mobile/core/data`: E19, E20, y que solo `DEVICE_REMOVED` borra (ni `DEVICE_UNKNOWN`, ni otro `401`, ni un corte), en `device/DeviceRemovalTest.kt`, y del borrado real de base, sesión y clave en `androidTest`
+- [ ] T081 [P] [US3] Pruebas de E63 en `test/identity/application/ClosedBranchDevicesIT.java`: lista, ficha y quitar con la sucursal cerrada; generar código y aprobar se rechazan; quien no tenía la sucursal no la ve; y al abrirla otra vez el equipo vuelve a servir si no lo quitaron
 
 ### Implementation for User Story 3
 
 - [ ] T069 [US3] Caso de uso `RemoveDevice` en `identity/application/`, con `device:revoke`, sucursal, motivo según `data-model.md` `device.removal_reason` y evento `REMOVED`, y su operación en `identity/infrastructure/web/DevicesController.java`
+- [ ] T082 [US3] Equipos de sucursales cerradas en `identity/application/ViewDevices.java` y `RemoveDevice`, solo para `device:view` y `device:revoke`: hoy los accesos de una persona solo cuentan sucursales abiertas (`EffectiveAccess`), y eso no cambia para lo demás
+- [ ] T083 [US3] Marca «Sucursal cerrada» en `web/app/dispositivos/ui/device-list.ts` y `web/app/dispositivos/ui/device-panel.ts`, con su prueba de E63
 - [ ] T070 [US3] Ventana para quitar con `reason-form` y motivo en la ficha, en `web/app/dispositivos/ui/remove-device.ts` y `web/app/dispositivos/ui/device-panel.ts`, con pruebas de E19, E21 y E22
 - [ ] T071 [US3] Borrado en `mobile/core/data`: `session/DeviceSessionRepository.kt` y `device/DeviceRegistrationRepository.kt`: base, sesión, marcas de tiempo, registro y clave, en un orden que se puede retomar si la app se cierra a la mitad
 - [ ] T072 [US3] Consulta de `GET /mobile/devices/current` cada 30 segundos con la app en pantalla, al volver a ella y al recuperar la conexión, en `mobile/core/domain`: `device/WatchDevice.kt`, y «Este equipo ya no tiene acceso» en `mobile/app`: `MainActivity.kt` (research R11)
-- [ ] T073 [US3] Ampliar `tests/e2e/test_cu08_equipos.py` con E19, E21, E22 y E24, y agregar la línea de la historia en `CHANGELOG.md`
+- [ ] T073 [US3] Ampliar `tests/e2e/test_cu08_equipos.py` con E19, E21, E22, E24 y E63, y agregar la línea de la historia en `CHANGELOG.md`
 
 **Checkpoint**: un equipo perdido se apaga desde la web en su siguiente solicitud.
 
@@ -202,7 +207,7 @@ description: "Tareas de los equipos de la app (CU-08, Parte A, Sprint 3)"
 ## Dependencies & Execution Order
 
 - **Setup** → **Foundational** → **US1** → **US2** → **US3** → **Polish**. No se cambia el orden: US2 necesita equipos aprobados y US3 necesita que el servidor ya exija el equipo.
-- T001 a T003 no detienen a la base: solo a las pantallas (T036 y T041 a T043). Igual T047 con T063, y T065 con T070: sin la aprobación de una persona no se construye la pantalla.
+- T001 a T003 no detienen a la base: solo a las pantallas (T036 y T041 a T043). Igual T047 con T063, T065 con T070 y T079 con T083: sin la aprobación de una persona no se construye la pantalla.
 - T045 y T046 van antes de cualquier otra tarea de US2, porque pueden cambiar el diseño. T046 necesita T037.
 - Dentro de cada historia: contrato → pruebas que fallan → dominio → casos de uso → controladores → web y app → navegador.
 - Entre repositorios: primero la base en `develop`; después web y app, a la vez, con el contrato copiado.
