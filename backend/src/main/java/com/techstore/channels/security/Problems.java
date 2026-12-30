@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.net.URI;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -15,6 +16,17 @@ import org.springframework.http.ResponseEntity;
 
 /** Arma el error {@code Problem} del contrato. */
 final class Problems {
+
+    /** Los códigos que dicen algo más que su estado. */
+    private static final Map<String, String> TITLES = Map.of(
+            "NO_ACCESS", "No tienes acceso al ERP",
+            "SESSION_EXPIRED", "Tu sesión venció",
+            "CSRF_INVALID", "No se pudo validar la solicitud",
+            "VALIDATION_FAILED", "Revisa los datos",
+            "IDENTITY_PROVIDER_UNAVAILABLE", "El servicio de ingreso no responde",
+            "DEVICE_REMOVED", "Este equipo ya no tiene acceso",
+            "DEVICE_CODE_INVALID", "El código no sirve",
+            "DEVICE_CODE_WAIT", "Espera para volver a intentar");
 
     /** Solo los campos del contrato: sin detalle ni dirección, que repetirían lo que envió la persona. */
     @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -51,7 +63,7 @@ final class Problems {
 
     static ResponseEntity<Object> of(HttpServletRequest request, HttpStatusCode status, BusinessException error) {
         return answer(
-                HttpHeaders.EMPTY,
+                retryAfter(error),
                 new Problem(
                         TYPE,
                         title(status, error.code()),
@@ -62,6 +74,17 @@ final class Problems {
                         error.changedBy(),
                         error.changedAt(),
                         error.limit()));
+    }
+
+    /** En segundos completos: antes de esa hora volvería a fallar. */
+    private static HttpHeaders retryAfter(BusinessException error) {
+        if (error.waitFor() == null) {
+            return HttpHeaders.EMPTY;
+        }
+        HttpHeaders headers = new HttpHeaders();
+        long seconds = error.waitFor().plusSeconds(1).minusNanos(1).toSeconds();
+        headers.set(HttpHeaders.RETRY_AFTER, String.valueOf(seconds));
+        return headers;
     }
 
     private static ResponseEntity<Object> answer(HttpHeaders headers, Problem problem) {
@@ -84,20 +107,17 @@ final class Problems {
     }
 
     private static String title(HttpStatusCode status, String code) {
-        return switch (code) {
-            case "NO_ACCESS" -> "No tienes acceso al ERP";
-            case "SESSION_EXPIRED" -> "Tu sesión venció";
-            case "CSRF_INVALID" -> "No se pudo validar la solicitud";
-            case "VALIDATION_FAILED" -> "Revisa los datos";
-            case "IDENTITY_PROVIDER_UNAVAILABLE" -> "El servicio de ingreso no responde";
-            default ->
-                switch (status.value()) {
-                    case 401 -> "Debes ingresar";
-                    case 403 -> "No tienes permiso";
-                    case 404 -> "No se encontró";
-                    case 500 -> "Ocurrió un error inesperado";
-                    default -> "No se pudo procesar la solicitud";
-                };
+        String title = TITLES.get(code);
+        return title == null ? title(status) : title;
+    }
+
+    private static String title(HttpStatusCode status) {
+        return switch (status.value()) {
+            case 401 -> "Debes ingresar";
+            case 403 -> "No tienes permiso";
+            case 404 -> "No se encontró";
+            case 500 -> "Ocurrió un error inesperado";
+            default -> "No se pudo procesar la solicitud";
         };
     }
 }
