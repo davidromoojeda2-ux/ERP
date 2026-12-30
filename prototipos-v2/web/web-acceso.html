@@ -13,8 +13,10 @@
   Elemento propio: la placa. Los equipos que vende la tienda se conectan a Tech Solutions y la única pista clara
   sale de la placa y lleva al formulario.
   Reglas: contraseña de 8 caracteres o más (pedido del negocio, 2026-12-07). Propuestas por aprobar: bloqueo de
-  15 minutos tras 5 intentos fallidos, enlace de recuperación de 5 minutos, contraseña temporal del administrador
-  para quien no tiene correo y recordar un equipo 7 días sin volver a pedir el código.
+  15 minutos tras 5 intentos fallidos y recordar un equipo 7 días sin volver a pedir el código.
+  El correo es opcional (spec 009, decisión 5). «Olvidé mi contraseña» lleva a «olvide» si la instalación no tiene correo y a
+  «recuperar» si lo tiene: depende de la instalación, nunca de la persona (CU-08-E57, FR-015).
+  «inicio-equipo-nuevo»: ese aviso sale igual en todas las páginas del ERP hasta que la persona lo revise (CU-08-E59, FR-038).
   Los mensajes no dicen si un usuario existe. El aviso de bloqueo cuenta los intentos del navegador; Keycloak, sin
   personalizar, solo repite el error de credenciales.
 -->
@@ -74,6 +76,12 @@
   .sin__acts { display: flex; gap: 10px; }
   .modulos { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; max-width: 860px; }
   .modulos a { width: 200px; min-height: 148px; padding: 20px 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; border-radius: var(--r-caja); background: var(--antiestatica); color: var(--tinta); font-size: 19px; font-weight: 600; line-height: 1.2; text-decoration: none; }
+  [data-paso="olvide"] h1 { text-wrap: balance; }
+  .paso .bola { width: 96px; height: 96px; }
+  .paso .bola svg { width: 48px; height: 48px; }
+  .sin { position: relative; }
+  .sin > .banner { position: absolute; left: 20px; right: 20px; top: 20px; text-align: left; }
+  .sin > .banner p { margin: 0; font-size: 18px; color: var(--tinta); }
   .modulos a:hover { background: var(--grafito-suave); }
   .modulos svg { width: 44px; height: 44px; color: var(--grafito); }
 </style>
@@ -116,13 +124,20 @@
       <div class="banner banner--falla" role="alert" data-solo="login-error"><p>El usuario o la contraseña no coinciden.</p></div>
       <label class="campo"><span class="campo__label">Usuario</span><input type="text" id="usuario" autocomplete="username" autocapitalize="none" spellcheck="false" data-pide="Escribe tu usuario." data-formato="usuario" maxlength="30"></label>
       <label class="campo"><span class="campo__label">Contraseña</span><input type="password" id="clave" autocomplete="current-password" data-pide="Escribe tu contraseña."></label>
-      <div class="pie"><label class="perm"><span>Mostrar contraseña</span><input class="tog" type="checkbox" role="switch" data-mostrar="clave"></label><button class="link" type="button" data-ir="recuperar">Olvidé mi contraseña</button></div>
+      <div class="pie"><label class="perm"><span>Mostrar contraseña</span><input class="tog" type="checkbox" role="switch" data-mostrar="clave"></label><button class="link" type="button" data-ir="olvide">Olvidé mi contraseña</button></div>
       <button class="btn btn--pri" type="button" data-ir="mfa-codigo" data-revisa>Iniciar sesión</button>
     </form>
 
     <section class="paso" data-paso="bloqueado">
       <h1>Espera 15 minutos</h1>
       <p>Hubo 5 intentos fallidos en este navegador.</p>
+      <button class="btn btn--sec" type="button" data-ir="login">Volver</button>
+    </section>
+
+    <section class="paso" data-paso="olvide">
+      <span class="bola bola--suave" id="llave" aria-hidden="true"></span>
+      <h1>Pide a tu administrador una contraseña temporal</h1>
+      <p>Con ella entras y creas la tuya.</p>
       <button class="btn btn--sec" type="button" data-ir="login">Volver</button>
     </section>
 
@@ -200,7 +215,8 @@
   <!-- ===================== ERP web: sin acceso (RF-SEC-16) ===================== -->
   <div class="erp">
     <nav class="riel" id="riel" aria-label="Módulos"></nav>
-    <main class="sin" data-solo="inicio">
+    <main class="sin" data-solo="inicio inicio-equipo-nuevo">
+      <div class="banner banner--ate" role="status" data-solo="inicio-equipo-nuevo"><p>Entraron a tu cuenta desde un equipo nuevo: Chrome en Android, hoy 22/02 a las 10:12.</p><a class="btn btn--sec btn--sm" href="web-mi-cuenta.html?vista=equipo-nuevo">Revisar</a></div>
       <h1 id="i-hola"></h1>
       <p id="i-que"></p>
       <nav class="modulos" id="i-mods" aria-label="Tus módulos"></nav>
@@ -229,7 +245,8 @@ const VISTAS = {
   'login': { paso: 'login', titulo: 'Inicio de sesión' },
   'login-error': { paso: 'login', titulo: 'Contraseña incorrecta' },
   'login-bloqueado': { paso: 'bloqueado', titulo: 'Ingreso bloqueado' },
-  'recuperar': { paso: 'recuperar', titulo: 'Recuperar contraseña' },
+  'olvide': { paso: 'olvide', titulo: 'Olvidé mi contraseña, sin correo' },
+  'recuperar': { paso: 'recuperar', titulo: 'Olvidé mi contraseña, con correo' },
   'recuperar-enviado': { paso: 'enviado', titulo: 'Enlace enviado' },
   'contrasena-nueva': { paso: 'nueva', titulo: 'Primer ingreso, contraseña nueva' },
   'mfa-configurar': { paso: 'enrolar', titulo: 'Conectar el celular' },
@@ -239,6 +256,7 @@ const VISTAS = {
   'ingreso-caido': { paso: 'caido', titulo: 'Servicio de ingreso caído' },
   'cuenta-sin-acceso': { paso: 'cuenta', titulo: 'Cuenta sin acceso' },
   'inicio': { pane: 'erp', titulo: 'Inicio, después de entrar' },
+  'inicio-equipo-nuevo': { pane: 'erp', yo: 'atorres', titulo: 'Aviso de equipo nuevo' },
   'sin-acceso': { pane: 'erp', titulo: 'Sin acceso' },
   'sin-perfil': { pane: 'erp', titulo: 'Usuario sin perfil' },
 };
@@ -248,9 +266,10 @@ const VISTA = $('.screen').dataset.vista;
 // Quien entró: el usuario escrito en el ingreso acompaña hasta el inicio. Otro usuario inventado entra como Elena
 $('#usuario').addEventListener('input', (e) => sessionStorage.setItem('usuario', e.target.value.trim().toLowerCase()));
 if (cfg.paso === 'login') sessionStorage.removeItem('usuario');
-const ENTRO = sessionStorage.getItem('usuario');
+const ENTRO = cfg.yo || sessionStorage.getItem('usuario');
+$('#llave').innerHTML = linea(ICONOS.perfiles);
 $$('.paso').forEach((el) => { el.style.display = el.dataset.paso === cfg.paso ? 'flex' : 'none'; });
-$$('[data-solo]').forEach((el) => { el.hidden = el.dataset.solo !== VISTA; });
+$$('[data-solo]').forEach((el) => { el.hidden = !el.dataset.solo.split(' ').includes(VISTA); });
 
 // Código de 6 dígitos: avanza solo y acepta pegar
 $$('[data-codigo]').forEach((c) => {
@@ -297,7 +316,7 @@ $('#i-mods').innerHTML = suyos.map((m) => `<a href="${PAGINAS[m.id]}">${linea(IC
 // ERP: solo los módulos del perfil (denegación por defecto, RN-23)
 $('#riel').innerHTML = VISTA === 'sin-perfil'
   ? `${marcaRiel('Sin sucursal')}${yoRiel('Rocío Salinas, sin perfil')}`
-  : (() => { const x = VISTA === 'inicio' ? QUIEN : USUARIOS.find((y) => y.u === 'phuaman'); return riel(x, PERFIL[x.asig[0][0]].n, ''); })();
+  : (() => { const x = cfg.pane === 'erp' && VISTA !== 'sin-acceso' ? QUIEN : USUARIOS.find((y) => y.u === 'phuaman'); return riel(x, PERFIL[x.asig[0][0]].n, ''); })();
 $('#comprobar').addEventListener('click', () => { $('#sin-p').textContent = 'Todavía no tienes perfil. Pide al administrador que te asigne uno.'; });
 </script>
 </body>

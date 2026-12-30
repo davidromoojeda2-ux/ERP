@@ -351,9 +351,9 @@ PANTALLAS.update({f"web-stock-minimo.html?vista={v}": (1440, 900) for v in VISTA
 # Acceso, usuarios, perfiles y autorizaciones (CU-08, CU-09 y CU-19), con ?vista=
 VISTAS_ACCESO = {
     "web-acceso.html": ((1440, 900), (
-        "login", "login-error", "login-bloqueado", "recuperar", "recuperar-enviado", "contrasena-nueva",
+        "login", "login-error", "login-bloqueado", "olvide", "recuperar", "recuperar-enviado", "contrasena-nueva",
         "mfa-configurar", "mfa-codigo", "mfa-error", "sesion-vencida", "ingreso-caido", "cuenta-sin-acceso",
-        "inicio", "sin-acceso", "sin-perfil")),
+        "inicio", "inicio-equipo-nuevo", "sin-acceso", "sin-perfil")),
     "web-perfiles.html": ((1440, 900), (
         "lista", "lista-designada", "nuevo", "editar", "editar-solo-ver", "editar-separacion", "editar-sensible", "editar-perdonar", "editar-soles", "editar-sin-tope", "editar-conflicto", "editar-rechazo",
         "editar-designada", "resumen", "ver-como", "desactivar", "comparar", "designados", "designar", "historial")),
@@ -362,10 +362,11 @@ VISTAS_ACCESO = {
         "usuario-historial", "usuario-baja", "usuario-datos", "usuario-reactivado", "usuarios-designada", "asignar-designada",
         "dispositivos", "dispositivos-vacio", "dispositivo-nuevo", "dispositivo-persona", "dispositivo-codigo", "dispositivo-registrado",
         "dispositivo-rechazado", "dispositivo-quitado", "dispositivo-cerrada", "dispositivo-quitar")),
-    "web-mi-cuenta.html": ((1440, 900), ("cuenta", "contrasena", "pin", "celular")),
+    "web-mi-cuenta.html": ((1440, 900), ("cuenta", "contrasena", "pin", "celular", "equipo-nuevo", "equipo-nuevo-no", "equipo-nuevo-ahi")),
     "app-acceso.html": ((412, 915), (
-        "registrar", "registrar-error", "espera", "sin-conexion", "leer-qr", "por-aprobar", "inicio", "login", "crear-pin", "crear-pin-error",
-        "pin-listo", "pin-bloqueado", "mi-cuenta", "otra-sucursal", "otra-persona", "sucursal-cerrada", "hora", "sin-acceso")),
+        "registrar", "registrar-error", "espera", "sin-conexion", "leer-qr", "por-aprobar", "inicio", "login", "olvide", "crear-pin", "crear-pin-error",
+        "pin-listo", "pin-bloqueado", "mi-cuenta", "otra-sucursal", "otra-persona", "sucursal-cerrada", "hora",
+        "equipo-nuevo", "equipo-nuevo-no", "sin-acceso")),
 }
 PANTALLAS.update({f"{a}?vista={v}": tam for a, (tam, vistas) in VISTAS_ACCESO.items() for v in vistas})
 
@@ -391,7 +392,7 @@ PANTALLAS.update({f"web-leads.html?vista={v}": (1440, 900) for v in VISTAS_LEADS
 
 # app-mis-leads.html (RF-MKT-12, CU-21): avisos, lista, conversación y «¿Viene de un lead?» con ?vista=
 VISTAS_APP_LEADS = (
-    "aviso", "aviso-responder", "aviso-recojo", "inicio", "inicio-te-escribio", "inicio-al-dia", "inicio-sin-internet", "inicio-paso-a-otro",
+    "aviso", "aviso-responder", "aviso-recojo", "inicio", "inicio-te-escribio", "inicio-al-dia", "inicio-sin-internet", "inicio-paso-a-otro", "inicio-equipo-nuevo",
     "lead", "lead-deshacer", "lead-separo", "lead-responder", "lead-enviar", "lead-foto", "lead-separar", "lead-separar-espera",
     "lead-sin-internet", "lead-24h", "lead-24h-sin-permiso", "lead-datos", "lead-devolver", "lead-no-compro",
     "cobro", "cobro-saldo", "cobro-reconocido", "cobro-duda", "cobro-listo")
@@ -4474,9 +4475,73 @@ def recorrido_mi_cuenta(page, espera):
         espera(dice in _texto(page, ".hecho") and "hoy" in _texto(page, f"[data-ult={que}]") and aviso_libre(page), f"P-15: no dice que se guardó ({que})")
 
 
+def recorrido_olvide(volver):
+    """CU-08-E57: sin correo, dice a quién pedir la contraseña temporal; no pide el usuario ni ofrece el enlace."""
+    def recorrido(page, espera):
+        pantalla = page.locator(".screen")
+        espera("Pide a tu administrador una contraseña temporal" in pantalla.inner_text() and "Enviar enlace" not in pantalla.inner_text(), "CU-08-E57: no dice qué hacer, o ofrece el enlace sin correo")
+        espera(page.locator(".screen input:visible").count() == 0, "CU-08-E57: pide el usuario sin necesitarlo")
+        page.click('[data-ir="login"]:visible')
+        page.wait_for_selector(volver)
+        page.locator(".screen").get_by_text("Olvidé mi contraseña").click()
+        page.wait_for_url("**vista=olvide")
+    return recorrido
+
+
+def recorrido_revisar(destino):
+    """CU-08-E59: el aviso de equipo nuevo lleva a la pregunta."""
+    def recorrido(page, espera):
+        aviso = page.locator(".banner--ate:visible")
+        espera(aviso.count() == 1 and "equipo nuevo" in aviso.inner_text() and aviso.locator("button").count() == 0, "CU-08-E59: no avisa, o deja quitar el aviso sin revisarlo")
+        aviso.get_by_text("Revisar").click()
+        page.wait_for_selector(destino)
+    return recorrido
+
+
+def recorrido_fui_yo(page, espera):
+    """CU-08-E59 y E61: contestar «Sí» quita el aviso y deja la sesión en la lista."""
+    espera(page.locator("#avisar").count() == 0, "CU-08-E61: muestra «Avisarme por correo» sin correo")
+    espera("hoy 22/02 a las 10:12" in _texto(page, ".nuevo") and "Chrome en Android" in _texto(page, ".nuevo"), "CU-08-E59: el aviso no dice desde dónde y cuándo")
+    page.click("[data-fui]")
+    espera(page.locator(".nuevo").count() == 0 and "Chrome en Android" in _texto(page, "#sesiones") and aviso_libre(page), "CU-08-E60: el aviso sigue o la sesión desaparece")
+    espera(page.evaluate("document.activeElement.getAttribute('aria-label')") == "Cerrar Chrome en Android", "al contestar se pierde el lugar con el teclado")
+
+
+def recorrido_no_fui_yo(page, espera):
+    """CU-08-E59 y FR-023: «No fui yo» lleva a cambiar la contraseña y cierra las demás sesiones."""
+    page.click("#dlg [data-cerrar]")
+    espera(page.locator(".nuevo").count() == 1, "CU-08-E59: cancelar quita el aviso")
+    page.click('[data-abrir="nofui"]')
+    page.click("#dlg [data-ok]")
+    for campo, v in (("#c0", "actual-1"), ("#c1", "Prueba-2027"), ("#c2", "Prueba-2027")):
+        page.fill(campo, v)
+    page.wait_for_timeout(40)
+    page.click("#dlg [data-ok]")
+    espera(page.locator(".nuevo, [data-cerrar-ses]").count() == 0 and "Este equipo, ahora" in _texto(page, "#sesiones"), "FR-023: cambiar la contraseña no cierra las otras sesiones")
+
+
+def recorrido_ahi(page, espera):
+    """CU-08-E60: desde el equipo nuevo el aviso se ve, pero no se contesta."""
+    espera("Confírmalo desde un equipo que ya usabas" in _texto(page, ".nuevo") and page.locator(".nuevo button, .nuevo a").count() == 0, "CU-08-E60: el equipo nuevo puede quitar su propio aviso")
+
+
+def recorrido_no_fui_app(page, espera):
+    page.locator("[data-v=equipo-nuevo]").get_by_text("No fui yo").click()
+    page.locator("[data-v=equipo-nuevo-no] .btn--pri").click()
+    page.wait_for_selector("[data-v=login]:visible")
+
+
 # Las 15 fallas que se corrigieron antes de las sesiones en tienda (docs/levantamiento/05-pruebas-en-tienda). verificar_recorridos también mira los errores de la página
 RECORRIDOS = {
     ("web-acceso.html", "login"): recorrido_ingreso,
+    ("web-acceso.html", "olvide"): recorrido_olvide("[data-paso=login]:visible"),
+    ("app-acceso.html", "olvide"): recorrido_olvide("[data-v=login]:visible"),
+    ("web-acceso.html", "inicio-equipo-nuevo"): recorrido_revisar("[data-fui]"),
+    ("app-mis-leads.html", "inicio-equipo-nuevo"): recorrido_revisar("[data-v=equipo-nuevo]:visible"),
+    ("web-mi-cuenta.html", "equipo-nuevo"): recorrido_fui_yo,
+    ("web-mi-cuenta.html", "equipo-nuevo-no"): recorrido_no_fui_yo,
+    ("web-mi-cuenta.html", "equipo-nuevo-ahi"): recorrido_ahi,
+    ("app-acceso.html", "equipo-nuevo"): recorrido_no_fui_app,
     ("app-acceso.html", "registrar"): recorrido_equipo,
     ("app-acceso.html", "sin-conexion"): recorrido_sin_conexion,
     ("app-acceso.html", "otra-sucursal"): recorrido_no_entra("Caja 1, Centro", "No trabajas en esta sucursal"),
