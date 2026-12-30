@@ -64,3 +64,47 @@ E11, E13, E14, E18 y E24 se comprueban en las pruebas automáticas, porque hay q
 | Lista y ficha | Prueba de rendimiento con 50 equipos y 1 000 quitados | 1 s en el 95 % (SC-009) |
 | Quitar 50 equipos seguidos | Prueba automática | 100 % rechazado en su siguiente solicitud (SC-003) |
 | Registrar y aprobar | Dos personas sin ayuda, una en la oficina y otra en la tienda | 3 minutos (SC-001) |
+
+---
+
+# Parte B sin correo: Mi cuenta y avisos
+
+Cubre CU-08-E34 a E43, E50 a E52, E56, E57 y E59 a E61. Decisiones R17 a R32.
+
+## Requisitos previos
+- Los de la Parte A y `TECHSTORE_KEYCLOAK_CODE_CHECK_SECRET`, que en local genera `infra/compose/entorno.ps1`.
+- El realm con los clientes nuevos. En un entorno que ya existe hay que aplicarlos sin borrar cuentas (`infra/keycloak/README.md`).
+- Ana y Marco sin código; Elena obligada a usarlo; Diego en la app, con un equipo aprobado.
+- Las pruebas automáticas son los mismos comandos de la Parte A.
+
+## Recorrido manual en staging
+
+| Paso | Escenarios | Resultado esperado |
+|---|---|---|
+| Tocar «Olvidé mi contraseña» en la web y en la app | E57 | «Pide a tu administrador una contraseña temporal», sin pedir el usuario |
+| Ana abre Mi cuenta | E34, E61 | Sus perfiles, módulos y límites, sin poder cambiarlos; nada del PIN ni del correo |
+| Ana, con otra sesión en Firefox y otra en la app, cambia su contraseña; primero escribe mal la actual y después una nueva corta | E35, E36, E37 | Las otras dos sesiones se cierran en menos de un minuto; la suya sigue |
+| Elena cambia su contraseña | E35, R18 | Le pide la contraseña y también el código |
+| Elena cambia de celular: una vez cancela, otra termina | E38, E39 | Al cancelar sirve el anterior; al terminar, solo el nuevo |
+| Marco enciende el código, sale, entra y lo apaga | E40 | Se lo piden al entrar; para apagarlo escribe un código |
+| Elena mira ese interruptor | E41 | Fijo, «Tu perfil lo necesita» |
+| Diego abre Mi cuenta en la app, con y sin internet | E42 | Ve lo mismo; sin internet no puede cambiar la contraseña |
+| Elena sale y entra otra vez | E56 | Contraseña y código |
+| Ana mira sus tres sesiones y cierra la de la app | E50, E51 | Cada una con su nombre; la app sale en menos de un minuto |
+| Ana entra en un navegador nuevo con otra sesión abierta | E59, E60 | El aviso sale en las dos; solo la anterior puede responder |
+| Desde la anterior toca «No fui yo» y cancela; después lo termina | E59, FR-038 | Al cancelar, el aviso sigue; al terminar, se va |
+
+## Comprobaciones de seguridad
+- Cada operación con un identificador de otra persona agregado en la dirección, el cuerpo y las cabeceras: sin efecto ni datos (E43, E52, SC-007).
+- `CONFIGURE_TOTP` y `UPDATE_PASSWORD` pedidos a mano con `techstore-web`, sin pasar por Mi cuenta, también con el ERP ya cerrado en ese navegador: el celular nuevo se borra; una contraseña nueva cierra las demás sesiones.
+- `delete_credential` y las otras acciones que no se usan, pedidas a mano: Keycloak responde con error (R32).
+- Un token de `techstore-code-check` o de `techstore-web-account` en `/api/**` y `/mobile/**`: `401`.
+- La respuesta de Mis sesiones no trae el identificador real de ninguna.
+- Contraseñas, códigos, cookies y `sid` no aparecen en logs, eventos ni historial.
+
+## Medidas
+
+| Qué | Límite |
+|---|---|
+| Cerrar las demás sesiones, también si la persona cierra la ventana antes de volver | 60 s (FR-023) |
+| Cerrar una sesión de la lista | 60 s (FR-024) |

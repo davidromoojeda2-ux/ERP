@@ -1,6 +1,6 @@
 # Research: Equipos de la app (CU-08, Parte A)
 
-Decisiones técnicas de las historias 1 a 3. La Parte B (Mi cuenta y correo) se aprobó el 2026-12-29 y tendrá su propia investigación; no entra aquí. Lo que dice «comprobado» se revisó el 2026-12-29 en el código de `develop`, en la fuente enlazada o con una prueba; lo demás se comprueba en la tarea que se indica.
+Decisiones técnicas de las historias 1 a 3. Las de la Parte B sin correo están desde R17. Lo que dice «comprobado» se revisó el 2026-12-29 en el código de `develop`, en la fuente enlazada o con una prueba; lo demás se comprueba en la tarea que se indica.
 
 ## R1. Cómo demuestra un equipo que es él
 - **Decisión:** el equipo firma cada solicitud a `/mobile/**` con su clave (ECDSA P-256, SHA-256) y manda una sola cabecera, `X-Device-Signature`, con cinco datos: versión, huella de la clave (`k`), hora (`t`), número de un solo uso (`n`) y firma (`s`). El texto firmado incluye la huella, método, dirección con sus parámetros, hora, número, resumen del cuerpo, resumen del token de la persona, `Idempotency-Key`, `If-Match` y `Content-Type`. Formato exacto en [contracts/device-signature.md](contracts/device-signature.md).
@@ -121,3 +121,111 @@ Decisiones técnicas de las historias 1 a 3. La Parte B (Mi cuenta y correo) se 
 - **Por comprobar:** que el token de la app trae `sid` y que se conserva al renovarlo, con el Keycloak real de las pruebas, al empezar la historia 2. Si no lo trae, se agrega en el realm.
 - **Límite:** si alguien copia un token recién creado y lo usa antes que el equipo dueño, la sesión queda en el equipo equivocado y la persona ve que debe ingresar otra vez. Necesita, además, tener ya un equipo aprobado.
 - **Alternativa:** DPoP en Keycloak ataría el token a la clave desde que nace y quitaría ese límite. Exige que AppAuth firme el canje del código, y se suma a la firma en vez de reemplazarla (R1).
+
+---
+
+# Parte B sin correo: Mi cuenta y el ingreso
+
+Decisiones de CU-08-E57 y de las historias 5 y 7, sin el envío por correo, que tendrá su plan. «Medido» quiere decir probado el 2026-12-30 con Keycloak 26.8.4 real, el realm y el tema del repositorio, y cuentas de prueba. Lo demás se comprueba en la tarea que se indica.
+
+## R17. La contraseña y el celular nuevos se escriben en la página de ingreso
+- **Decisión (FR-020):** Mi cuenta abre la página de ingreso de Keycloak con una acción pedida: `kc_action=UPDATE_PASSWORD` o `kc_action=CONFIGURE_TOTP`. Al terminar o cancelar, Keycloak devuelve a la persona a Mi cuenta. No hay extensión de Keycloak.
+- **Clientes propios:** `techstore-web-account` y `techstore-app-account`. Con ellos el tema sabe que debe decir «Escribe tu contraseña actual», y el regreso no pasa por el ingreso de la web.
+  - El de la web es confidencial, no tiene alcances y nadie canjea su código: solo sirve para volver. Vuelve a una dirección del servidor, que redirige a Mi cuenta sin parámetros, porque Keycloak agrega el `sid` real (medido).
+  - El de la app tiene los mismos alcances que `techstore-app`. La app sí canjea el código y se queda con los tokens nuevos, porque si el navegador del teléfono perdió su sesión, Keycloak crea otra y cierra la anterior. Todo lo que hoy reconoce solo a `techstore-app` debe reconocer también a este.
+- **Medido:** pide la contraseña actual aunque la sesión esté abierta (E35); una mala suma al bloqueo de 5 (E36); al terminar la sesión de Keycloak es la misma (`sid`), también con un cliente aparte; «Cancelar» vuelve sin cambiar nada (E39); el tema recibe el nombre del cliente. Si el navegador no tiene sesión, pide usuario y contraseña, y nace otra sesión.
+- **Por comprobar:** que el cliente de la app canjea su código y renueva, y que la app descarta los tokens si en el navegador había otra persona.
+- **Lo que dice la dirección al volver no se cree:** la pantalla pregunta al servidor qué cambió (R19).
+
+## R18. Quien usa el código también lo escribe al cambiar su contraseña
+- **Decisión (FR-020, E35):** sí, aprobado por la persona responsable del proyecto el 2026-12-30. El dibujo (`contrasena-actual`) pedía solo la contraseña, y FR-034 dice que el código no se repite con la sesión abierta, «salvo donde otro requisito lo pide».
+- **Medido:** Keycloak vuelve a pedir todo el ingreso: contraseña y, a quien lo usa, código. Tampoco lo evitan sus niveles de autenticación (nivel 1 contraseña, nivel 2 código con 12 horas de validez): se probó y lo pidió igual.
+- **Por qué:** quien usa el código ve una página más, «Escribe tu código», que ya existe, y queda mejor protegido: quien encuentra la computadora abierta y sabe la contraseña no puede cambiarla. A quien no usa código no le cambia nada.
+- **Alternativas:** una extensión de Keycloak en Java, que habría que mantener y revisar en cada versión; o un flujo de solo contraseña para esos clientes, que se descarta: cualquiera con la contraseña de otra persona obtendría una sesión sin código.
+
+## R19. Cómo se entera el servidor
+- **Decisión:** Keycloak guarda el evento `UPDATE_CREDENTIAL` y el servidor lo lee en dos momentos: cuando la persona vuelve a Mi cuenta (`settleMyAccountChanges`) y en un trabajo cada 20 segundos, en una sola réplica, por si cerró la ventana antes de volver.
+- **Alcance:** cuentan los eventos de cualquier cliente, no solo los de R17. La acción se puede pedir a mano con `techstore-web`, y las demás sesiones también deben cerrarse.
+- **Una sola vez:** cada cambio se guarda en `identity.account_change`, con el identificador del evento como único. Los dos caminos pueden correr a la vez.
+- **En orden:** Keycloak los entrega del más nuevo al más antiguo (medido); se aplican al revés, con la fila de la persona bloqueada.
+- **Lo pendiente se dice:** si el cambio ya se anotó y falta algo en Keycloak, `settleMyAccountChanges` lo termina o responde `503`. Nunca una lista vacía, que la pantalla leería como «canceló».
+- **Medido:** el evento trae la persona, la hora, si fue `password` u `otp`, y en `code_id` el `sid` de la sesión que hizo el cambio. Se puede leer 0,2 segundos después del cambio, con la cuenta de servicio `techstore-identity`. No dice qué celular fue. Hoy el realm no los guarda: hay que sumar el tipo a `enabledEventTypes`.
+- **Límite:** Keycloak conserva los eventos 24 horas. Si el servidor está apagado más que eso, el cambio vale, pero no queda en el historial; las sesiones, de 12 horas, ya habrían vencido.
+- **Alternativa:** una extensión que avise al servidor en el momento; más piezas para ganar segundos.
+
+## R20. Cerrar las demás sesiones y conservar la que se usa
+- **Decisión (FR-023):** al corte que ya existe (`app_user.sessions_valid_from`) se suma `kept_session_id`, el `sid` que se salva. Una sesión vale si ingresó después del corte o si es la conservada. Cualquier otro corte (Administrador, baja) borra esa excepción y el permiso de R22.
+- **Un cambio atrasado no revive nada:** el corte de una contraseña es la hora del cambio. Si al aplicarlo ya hay un corte posterior, este se queda y no se conserva ninguna sesión.
+- **Dónde está el `sid`:** la web lo guarda en su sesión al ingresar y la app lo trae en su token. Las sesiones abiertas antes de publicar esto no lo tienen y se cierran con el primer cambio propio.
+- **Además:** la página manda `logout-sessions=on`, y Keycloak cierra sus otras sesiones. Medido: la app ya no pudo renovar. Solo con eso, un token de la app seguiría vivo hasta 5 minutos; por eso hace falta el corte.
+- **Medido:** `auth_time` queda en segundos y el evento en milisegundos. Sin la sesión conservada, el corte rechazaría la sesión nueva de la app por esa diferencia.
+- **Caso límite:** si el navegador de la computadora perdió la sesión de Keycloak, el cambio nace en otra sesión y la persona debe ingresar otra vez en la web.
+
+## R21. Comprobar un código dentro de Mi cuenta
+- **Decisión (FR-021, FR-022):** la ventana envía los seis números al servidor, y este pregunta a Keycloak con un cliente confidencial, `techstore-code-check`, cuyo flujo solo revisa usuario y código. La persona sale siempre de la sesión, nunca de la solicitud (E43).
+- **Medido:** un código malo da `400` y suma al bloqueo de 5; uno bueno da `200` y pone el conteo en cero; el mismo código no sirve dos veces. Con la cuenta bloqueada responde igual que con un código malo, y con una cuenta sin celular, `500`: el servidor revisa las dos cosas aparte.
+- **Tope propio:** 5 comprobaciones por persona cada 15 minutos, buenas o malas (`identity.code_check`). Sin él, quien tuviera la sesión y el teléfono de alguien podría reiniciar el conteo con cada código bueno y seguir probando contraseñas.
+- **Cuidados:** la sesión que crea se cierra en el momento (medido: `204`); el cliente no tiene alcances, así que sus tokens no abren ninguna API; su secreto va en una variable de entorno, `TECHSTORE_KEYCLOAK_CODE_CHECK_SECRET`.
+- **Por comprobar:** un código bueno con el cliente ya sin alcances (se midió con `techstore-identity`).
+- **Alternativa:** hacerlo todo en la página de ingreso quitaría este cliente, pero cambia las ventanas aprobadas `celular` y `codigo-apagar`.
+
+## R22. Conectar un celular pide un permiso
+- **Decisión (E38 a E40):** todo celular se conecta con un permiso de 10 minutos en `identity.phone_change`, que da `startMyPhoneConnection`: al cambiar, después de un código bueno del anterior; al encender, sin código. Con él se abre `CONFIGURE_TOTP`.
+- **El permiso vale una vez,** para la sesión que lo pidió, y se gasta en la misma transacción que aplica el cambio. Se compara con la hora del evento, no con la hora en que corre el trabajo.
+- **Con permiso:** el servidor conserva el celular nuevo, borra los demás y cierra las otras sesiones. Si la persona cancela, no pasa nada (E39).
+- **Sin permiso:** se borra el nuevo. Si había otro, además se cierran todas las sesiones, como hoy hace `RegisterLoginService`. Única excepción: quien está obligado y no tenía ninguno, porque lo conecta al ingresar.
+- **Por qué también al encender:** la sesión de Keycloak dura 12 horas y la del ERP 30 minutos sin uso. Sin permiso, quien encuentre un navegador donde el ERP ya se cerró podría conectar su teléfono a mano.
+- **Qué celular es:** el evento no lo dice (medido). Es el creado justo antes: la diferencia fue de 9 y 32 milisegundos. Lo que se borra y lo que queda se decide una vez y se guarda por su identificador; un reintento no lo vuelve a decidir.
+- **Un ingreso en medio:** con un permiso vigente, `RegisterLoginService` no borra ningún celular; esa sesión entra sin accesos delicados hasta que se aplique el cambio.
+- **Nombre:** Keycloak rechaza dos celulares con el mismo nombre (medido), y el tema los llama siempre «Celular». El tema agrega la fecha y la hora al nombre; no se ve en pantalla.
+- **Mientras haya dos:** Keycloak acepta códigos del primero (medido). Dura lo que tarda en volver a Mi cuenta, o 20 segundos. Por eso, al cambiar de celular el corte es la hora en que se aplica.
+- **Sin pedir la contraseña otra vez:** Keycloak la pide si el ingreso fue hace más de 5 minutos. Para seguir los dibujos, `max_auth_age` de `CONFIGURE_TOTP` pasa a 43200 segundos, el largo de la sesión (medido). Lo que protege es el permiso.
+
+## R23. Encender y apagar el código
+- **Encender (E40):** R22 sin celular previo. El ingreso ya pide el código a quien tiene uno conectado, así que rige desde el próximo. No cierra otras sesiones.
+- **Apagar:** código bueno (R21) y borrar el celular con lo que ya usa CU-19. Quien está obligado recibe `409 PHONE_REQUIRED`, aunque envíe la solicitud a mano (E41); «obligado» se calcula en el momento y con el turno de `AccessLock`, para que nadie cambie sus perfiles mientras tanto. No cierra otras sesiones.
+- **«Entró con código» se pierde al apagarlo:** la sesión web lo guarda al ingresar. Desde ahora vale solo si la persona tiene un celular conectado, o conservaría accesos delicados que recibiera después.
+- **Riesgo aceptado:** alguien que usa la computadora con el ERP todavía abierto de una persona sin código puede conectar su propio teléfono y dejarla afuera. Un Administrador lo quita (CU-19-E36) y queda en el historial.
+
+## R24. Mis sesiones
+- **Decisión (FR-024):** la lista une las sesiones web (MongoDB) y las de la app (Keycloak), con su último uso. Las de la app llevan el nombre del equipo, desde `device_session` (R12, R16). La que hace la solicitud va marcada.
+- **Identificador:** el resumen SHA-256 del identificador real, que nunca sale del servidor porque con él se podría suplantar la sesión. El servidor lo busca solo entre las sesiones de esa persona: una ajena da `404` (E52).
+- **Cerrar:** la web se borra de MongoDB y vale al instante, y también se cierra su sesión de Keycloak. En la app se cierra la de Keycloak (medido: `204`) y su `sid` se guarda en `identity.closed_session`; el servidor la rechaza en la siguiente solicitud, sin esperar los 5 minutos del token (E51), aunque esa sesión todavía no hubiera hecho ninguna.
+- **Si Keycloak no responde:** `503`, como en Usuarios. No se muestra una lista a medias que parezca completa.
+
+## R25. Qué es un equipo ya usado
+- **Decisión (FR-038):** `identity.known_client`, por persona. En la app, el equipo registrado. En la web, una cookie `__Host-` con 32 bytes al azar, `HttpOnly`, `Secure` y de 400 días, que es lo máximo que aceptan los navegadores; la base guarda solo su resumen.
+- **La cookie no da acceso:** solo dice «este navegador ya se usó». Dos personas en el mismo navegador se cuentan aparte.
+- **Cuándo se anota:** aparte de la revisión del celular, que a veces termina antes. En la web, siempre al abrir la sesión; si no se puede guardar, no se abre. En la app, la primera vez que se usa cada `sid` (R16), aunque la persona haya ingresado después en otro lado.
+- **Al publicar:** nadie tiene equipos conocidos. El primer ingreso de cada cuenta guarda el suyo sin avisar, igual que en una cuenta nueva. Hoy solo hay cuentas de prueba; si ya hubiera personas reales, habría que revisar esto antes de publicar.
+- **Borrar las cookies o usar una ventana privada** cuenta como equipo nuevo (ya está en los casos límite).
+- **Alternativa:** reconocer por navegador y dirección de internet: la dirección cambia sola y toda la tienda comparte una.
+
+## R26. Quién puede quitar el aviso
+- **Decisión (E60):** cada sesión sabe con qué equipo conocido entró. Puede responder solo si ese equipo se usó por primera vez **antes** del ingreso avisado. Tampoco responde un equipo que tiene su propio aviso pendiente: si no, un extraño que entra desde dos equipos quitaría el segundo aviso con el primero. Lo decide el servidor; si no, `403 NOTICE_NEEDS_KNOWN_CLIENT`.
+- **«Sí, fui yo»** quita el aviso. **«No fui yo»** lo deja marcado y abre el cambio de contraseña. Si se completa en 15 minutos y desde ese mismo navegador o equipo, el aviso se quita y el equipo extraño se olvida, de modo que otro ingreso suyo volvería a avisar. Si se cancela, el aviso sigue. Se compara el equipo y no la sesión, porque en el teléfono puede nacer otra (R17).
+- **Vence** a los 30 días. No se puede apagar.
+
+## R27. Cómo llega el aviso a las pantallas
+- **Web:** viaja en `getMyAuthorization`, que ya se consulta al abrir, al volver a la pestaña y cada 50 segundos con uso. No suma consultas ni alarga la sesión.
+- **App:** en `getMyMobileAccount`, al abrir, al volver a la app y al recuperar la conexión. Sin notificación push.
+
+## R28. «Olvidé mi contraseña» sin correo
+- **Decisión (E57):** una vista dentro de la misma página de ingreso, que se muestra con un enlace interno (`#olvide`) y CSS, sin consultar al servidor. Por eso es igual para todas las personas. Vale para la web y para la app, que usan esa página.
+- **Medido:** con `resetPasswordAllowed` apagado, pedir el enlace directo a Keycloak da `400` y la misma página, exista o no el usuario.
+- **Después:** el plan del correo decide aquí mismo si se muestra «Enviar enlace».
+
+## R29. Mi cuenta en la app sin internet
+- **Decisión (E42):** la app guarda perfiles y sucursales junto al perfil que ya tiene en su base cifrada, y los borra con él. «Cambiar contraseña» se apaga sin conexión.
+
+## R30. Permisos e historial
+- **`self:edit`** se suma a los permisos base de toda cuenta activa, sin aparecer en los perfiles. Ver usa `self:view` y cerrar una sesión propia, `session:close` (FR-031). Ninguna operación recibe una persona.
+- **Historial:** nuevos valores de `UserAccountChanged.kind` (ver [contracts/events.md](contracts/events.md)). Con la persona como autora y el navegador o equipo de la sesión que hizo el cambio, si todavía existe.
+
+## R31. El código en cada ingreso (E56)
+- **Decisión:** no se construye nada. La web ya ingresa con `prompt=login` y la página nunca ofreció recordar el equipo. Solo se agrega la prueba.
+
+## R32. Apagar en Keycloak las acciones que no se usan
+- **Decisión:** el realm deja encendidas solo `UPDATE_PASSWORD` y `CONFIGURE_TOTP`. Va con E57, sin esperar a la historia 5, porque ya pasa hoy.
+- **Medido:** el realm no declara sus acciones y Keycloak trae varias encendidas. Con la sesión abierta y el identificador del celular, `kc_action=delete_credential` ofreció borrarlo: así Elena, obligada, se saltaría E41. Apagada, vuelve con error. También están encendidas las de cambiar los datos propios, que hace el Administrador, y las de llaves y códigos de respaldo.
+- **Por comprobar:** que el ingreso siga igual con `VERIFY_PROFILE` apagada, y que el realm se importe con esta lista.
