@@ -361,7 +361,7 @@ VISTAS_ACCESO = {
         "usuarios", "usuario-bloqueado", "usuario-nuevo", "usuario-creado", "usuario-asignar", "usuario-celular",
         "usuario-historial", "usuario-baja", "usuario-datos", "usuario-reactivado", "usuarios-designada", "asignar-designada",
         "dispositivos", "dispositivos-vacio", "dispositivo-nuevo", "dispositivo-persona", "dispositivo-codigo", "dispositivo-registrado",
-        "dispositivo-rechazado", "dispositivo-quitar")),
+        "dispositivo-rechazado", "dispositivo-quitado", "dispositivo-quitar")),
     "web-mi-cuenta.html": ((1440, 900), ("cuenta", "contrasena", "pin", "celular")),
     "app-acceso.html": ((412, 915), (
         "registrar", "registrar-error", "espera", "sin-conexion", "leer-qr", "por-aprobar", "inicio", "login", "crear-pin", "crear-pin-error",
@@ -4202,6 +4202,25 @@ def recorrido_rechazar(page, espera):
     espera("Sin acceso" in ficha and "Lo rechazó" in ficha and "Elena Paredes" in ficha, "CU-08-E5: la ficha no dice quién lo rechazó")
 
 
+def recorrido_quitado(page, espera):
+    """CU-08-E22 y FR-007: la ficha dice por qué, quién y cuándo se quitó, y ya no ofrece el interruptor."""
+    ficha = _texto(page, "#d-ficha")
+    for dato in ("Motivo", "Se lo robaron en el paradero", "Lo quitó", "Elena Paredes, 19/02 09:20", "Lo aprobó", "Generó el código", "regístralo de nuevo"):
+        espera(dato in ficha, f"CU-08-E22: la ficha del equipo quitado no dice «{dato}»")
+    espera(page.locator("#d-ficha .tog").count() == 0, "un equipo quitado todavía muestra «Puede usarse»")
+
+
+def recorrido_quitar(page, espera):
+    """CU-08-E19 y E22: el motivo escrito llega tal cual a la ficha, también uno de 300 letras."""
+    largo = ("Se perdió en el traslado <b>a la tienda</b> y nadie lo encontró. " * 6)[:299] + "."
+    page.fill("#dlg [data-motivo]", largo)
+    page.click("#dlg [data-ok]")
+    espera(page.locator("#d-ficha .porque p").inner_text() == largo, "CU-08-E22: el motivo escrito no llega a la ficha")
+    espera("Elena Paredes, 22/02 10:20" in _texto(page, "#d-ficha"), "CU-08-E22: la ficha no dice quién lo quitó y cuándo")
+    espera(page.evaluate("(() => { const f = document.querySelector('#d-ficha'); return f.scrollWidth <= f.clientWidth; })()"), "un motivo largo se sale de la ficha")
+    espera(page.evaluate("document.activeElement.dataset.d") == "caja2mir", "al quitar un equipo se pierde el lugar con el teclado")
+
+
 def recorrido_sin_conexion(page, espera):
     """El código escrito no se pierde sin internet y se puede enviar otra vez (CU-08-E8)."""
     espera(page.evaluate("[...document.querySelectorAll('[data-v=sin-conexion] .cod input')].map((x) => x.value).join('')") == "K7M492QX", "sin internet se pierde el código escrito")
@@ -4448,6 +4467,8 @@ RECORRIDOS = {
     ("app-acceso.html", "crear-pin"): recorrido_crear_pin,
     ("web-usuarios.html", "dispositivo-persona"): recorrido_celular,
     ("web-usuarios.html", "dispositivo-registrado"): recorrido_rechazar,
+    ("web-usuarios.html", "dispositivo-quitado"): recorrido_quitado,
+    ("web-usuarios.html", "dispositivo-quitar"): recorrido_quitar,
     ("app-pin.html", ""): recorrido_pin_turno,
     ("web-usuarios.html", "usuario-nuevo"): recorrido_usuario_nuevo,
     ("web-usuarios.html", "usuarios"): recorrido_asignar,
