@@ -55,7 +55,7 @@ Las de esta parte que están en `specs/007` ya se aprobaron. Se pregunta para sa
 
 | N.º | Pregunta | Qué dice hoy | De dónde sale | A quién |
 |---|---|---|---|---|
-| R-24 | ¿Quién debe usar un código del celular para entrar? | Quien pueda hacer cosas delicadas, como administrador, gerente y contador. Los demás eligen. En la misma computadora se puede no pedir por 7 días | RF-SEC-02 | Administrador, gerencia |
+| R-24 | ¿Quién debe usar un código del celular para entrar? | Quien pueda hacer cosas delicadas, como administrador, gerente y contador. Los demás eligen. Se pide cada vez que se entra, también en la misma computadora | RF-SEC-02 | Administrador, gerencia |
 | R-25 | ¿Cómo debe ser una contraseña y cuánto sirve la primera? | 8 caracteres o más y sin el nombre de usuario. La primera vence en 24 horas y se ve una sola vez | RF-SEC-09, `specs/007` (CU-19-E18) | Administrador |
 | R-26 | ¿Cuánto tiempo puede quedar abierta una cuenta sin usarse? | 30 minutos en la computadora. En la caja, el turno dura 12 horas como máximo | RNF-09 | Administrador, gerencia |
 | R-27 | ¿Quién aprueba una tablet o un celular nuevo? | El administrador, con un código que sirve una vez. La pantalla agrega tres palabras para comprobar por teléfono, y el código vence en 15 minutos | `docs/02` §3.1. Las palabras y los 15 minutos son solo prototipo | Administrador |

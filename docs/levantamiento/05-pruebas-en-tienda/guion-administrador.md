@@ -24,7 +24,7 @@
 - **Entregue:** tarjeta A
 - **Lea:** «Entre al sistema con estos datos. Le pedirá un código que está en el celular; los primeros números ya están escritos».
 - **Se logra cuando:** completa el código, toca «Entrar» y sale «Hola, Elena».
-- **Mire:** ¿entiende de dónde sale el código? ¿Qué piensa de «No pedirlo en este equipo por 7 días»?
+- **Mire:** ¿entiende de dónde sale el código? ¿Qué piensa de que lo pida cada vez que entra?
 - **Solo para usted:** los dos números que faltan están en la tarjeta. Si escribe bien el usuario, entra como Elena.
 
 ### 2. Entra una persona nueva (6 min)

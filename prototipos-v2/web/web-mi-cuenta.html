@@ -10,6 +10,8 @@
 <!--
   Prototipo de CU-08 (RF-SEC-02, 04, 09, 14 y 21), Sprint 3. Cada persona cambia lo suyo sin pedir ayuda.
   Nadie cambia aquí sus perfiles: solo los ve. El código del celular no se apaga si el perfil lo pide (RF-SEC-18).
+  La contraseña se escribe solo en la página de ingreso: «Cambiar» lleva allá y vuelve (CU-08-E35, FR-020). El código se pide en cada ingreso (FR-034).
+  Apagar el código pide antes uno bueno; cambiar de celular, uno del anterior (CU-08-E38 y E40). Las vistas «codigo» son de Marco, a quien su perfil no se lo exige.
   Equipo nuevo (CU-08-E59 a E61, FR-038): la pregunta sale en «Sesiones abiertas» y solo se contesta desde un equipo que ya se usaba.
   Las vistas «equipo-nuevo» son de una instalación sin correo: no muestran «Avisarme por correo».
   El PIN aparece si la persona trabaja con Ventas. ?usuario=<usuario> muestra la cuenta de otra persona del ejemplo.
@@ -66,30 +68,38 @@
 <script>
 const cfg = abrirVista({
   'cuenta': { pane: 'cuenta', titulo: 'Mi cuenta' },
-  'contrasena': { pane: 'cuenta', dlg: 'contrasena', titulo: 'Cambiar contraseña' },
+  'contrasena-guardada': { pane: 'cuenta', hizo: 'contrasena', titulo: 'Contraseña cambiada' },
   'pin': { pane: 'cuenta', dlg: 'pin', titulo: 'Cambiar PIN' },
   'celular': { pane: 'cuenta', dlg: 'celular', titulo: 'Cambiar de celular' },
+  'celular-guardado': { pane: 'cuenta', hizo: 'celular', titulo: 'Celular cambiado' },
+  'codigo-apagado': { pane: 'cuenta', yo: 'mhuaman', titulo: 'Código apagado' },
+  'codigo-encendido': { pane: 'cuenta', yo: 'mhuaman', hizo: 'codigo', titulo: 'Código encendido' },
+  'codigo-apagar': { pane: 'cuenta', yo: 'mhuaman', con: true, dlg: 'apagar', titulo: 'Apagar el código' },
+  'codigo-apagar-error': { pane: 'cuenta', yo: 'mhuaman', con: true, dlg: 'apagar', mal: true, titulo: 'Código incorrecto' },
   'equipo-nuevo': { pane: 'cuenta', nuevo: 1, titulo: 'Entraron desde un equipo nuevo' },
   'equipo-nuevo-no': { pane: 'cuenta', nuevo: 1, dlg: 'nofui', titulo: 'No fui yo' },
   'equipo-nuevo-ahi': { pane: 'cuenta', nuevo: 1, ahi: true, titulo: 'Visto desde el equipo nuevo' },
 }, 'cuenta');
-const YO = USUARIOS.find((x) => x.u === new URLSearchParams(location.search).get('usuario')) || USUARIOS.find((x) => x.u === 'atorres');
+const YO = USUARIOS.find((x) => x.u === new URLSearchParams(location.search).get('usuario')) || USUARIOS.find((x) => x.u === (cfg.yo || 'atorres'));
 const PS = permsDe(YO), CARGO = { atorres: 'Supervisora', eparedes: 'Administradora' }[YO.u] || PERFIL[YO.asig[0][0]].n;
-const exige = exigeMfa(PS);
+const exige = exigeMfa(PS), HOY = cfg.hizo;
+let conCodigo = YO.mfa || !!cfg.con || HOY === 'codigo';
 // Sesiones: navegador y último uso, sin el lugar, porque el sistema no lo conoce (CU-08-E50)
 const HACE = ['Este equipo, ahora', 'Ayer a las 18:10'], NUEVO = { t: 'Chrome en Android', u: 'hoy 22/02 a las 10:12', nuevo: true };
-let ses = YO.ses.map((t, i) => ({ t: t.split(',')[0], u: HACE[i] }));
+let ses = (YO.ses.length ? YO.ses : ['Chrome en Windows']).map((t, i) => ({ t: t.split(',')[0], u: HACE[i] }));
 if (cfg.ahi) ses = [NUEVO, { t: ses[0].t, u: 'Hoy a las 10:19' }]; else if (cfg.nuevo) ses.splice(1, 0, NUEVO);
+if (HOY === 'contrasena' || HOY === 'celular') ses = ses.slice(0, 1);      // cierra las demás y contesta el aviso (FR-023)
 $('#riel').innerHTML = riel(YO, CARGO, '');
 
 const fila = (t, sub, boton) => `<div class="fila-c"><span>${t}<small>${sub}</small></span>${boton}</div>`;
 const filaTog = (t, sub, on, extra = '') => `<label class="fila-c"><span>${t}<small>${sub}</small></span><input class="tog" type="checkbox" role="switch"${on ? ' checked' : ''} ${extra}></label>`;
 const cambiar = (d, t) => `<button class="btn btn--sec btn--sm" type="button" data-abrir="${d}" aria-label="Cambiar ${t}">Cambiar</button>`;
 const conPin = [...PS].some((k) => k.startsWith('ventas.'));
-$('#entrar').innerHTML = `<h2>Para entrar</h2>${fila('Contraseña', '<span data-ult="contrasena">La cambiaste el 12/01</span>', cambiar('contrasena', 'contraseña'))}${conPin ? fila('PIN', '<span data-ult="pin">Para la app y las cajas</span>', cambiar('pin', 'PIN')) : ''}
-  ${YO.mfa ? fila('Celular para el código', 'Conectado el 09/02', cambiar('celular', 'celular')) : ''}
-  ${filaTog('Pedir código del celular', exige ? 'Tu perfil lo necesita' : 'Protege tu cuenta si alguien sabe tu contraseña', exige || YO.mfa, exige ? 'disabled id="codigo"' : 'id="codigo"')}
-  ${YO.mfa ? filaTog('Recordar este equipo', 'No pide el código hasta el 01/03', true, 'id="recordar"') : ''}${cfg.nuevo ? '' : filaTog('Avisarme por correo', 'Si alguien entra desde un equipo nuevo', true, 'id="avisar"')}`;
+const pintarEntrar = () => { $('#entrar').innerHTML = `<h2>Para entrar</h2>${fila('Contraseña', HOY === 'contrasena' ? 'La cambiaste hoy' : 'La cambiaste el 12/01', '<button class="btn btn--sec btn--sm" type="button" data-ingreso="contrasena-actual" aria-label="Cambiar contraseña">Cambiar</button>')}${conPin ? fila('PIN', '<span data-ult="pin">Para la app y las cajas</span>', cambiar('pin', 'PIN')) : ''}
+  ${conCodigo ? fila('Celular para el código', HOY === 'celular' || HOY === 'codigo' ? 'Conectado hoy' : 'Conectado el 09/02', cambiar('celular', 'celular')) : ''}
+  ${filaTog('Pedir código del celular', exige ? 'Tu perfil lo necesita' : 'Protege tu cuenta si alguien sabe tu contraseña', exige || conCodigo, exige ? 'disabled id="codigo"' : 'id="codigo"')}
+  ${cfg.nuevo ? '' : filaTog('Avisarme por correo', 'Si alguien entra desde un equipo nuevo', true, 'id="avisar"')}`; };
+pintarEntrar();
 
 function pintarSesiones() {
   const n = ses.find((s) => s.nuevo);
@@ -104,44 +114,61 @@ $('#der').innerHTML = `<div><h2>${YO.n}</h2>${YO.asig.map(([p, s]) => `<p>${PERF
 
 const clave = (id, t, auto, pide = 'Escribe tu contraseña.') => `<label class="campo"><span class="campo__label">${t}</span><input type="password" id="${id}" autocomplete="${auto}" data-pide="${pide}"></label>`;
 const numero = (id, t, pide) => `<label class="campo"><span class="campo__label">${t}</span><input type="password" id="${id}" inputmode="numeric" maxlength="6" autocomplete="off" data-pide="${pide}"></label>`;
+const codigo = '<label class="campo"><span class="campo__label">Código de 6 números</span><input type="text" id="c0" inputmode="numeric" maxlength="6" autocomplete="one-time-code" data-pide="Escribe los 6 números."></label><p class="campo__ayuda">Si ya no lo tienes, pide ayuda al administrador.</p>';
 const DLG = {
-  contrasena: () => caja('Cambiar contraseña', `${clave('c0', 'Contraseña actual', 'current-password', 'Escribe tu contraseña actual.')}${clave('c1', 'Contraseña nueva', 'new-password', 'Escribe tu contraseña nueva.')}${clave('c2', 'Repite la nueva', 'new-password', 'Repite la contraseña nueva.')}${tog('Mostrar contraseñas', false, 'data-mostrar')}
-    <ul class="reglas"><li data-regla="largo">8 caracteres o más</li><li data-regla="usuario">Sin tu usuario</li><li data-regla="igual">Las dos iguales</li></ul>${actos('Guardar contraseña')}`),
   pin: () => caja('Cambiar PIN', `${clave('c0', 'Tu contraseña', 'current-password')}<div class="dos">${numero('c1', 'PIN nuevo', 'Escribe tu PIN nuevo.')}${numero('c2', 'Repite el PIN', 'Repite el PIN nuevo.')}</div><ul class="reglas"><li data-regla="largo">6 números</li><li data-regla="facil">Sin números seguidos ni repetidos</li><li data-regla="igual">Los dos iguales</li></ul>${actos('Guardar PIN')}`),
   nofui: () => caja('Cambia tu contraseña ahora', `<p>Al cambiarla se cierran tus otras sesiones.</p>${actos('Cambiar contraseña')}`),
-  celular: () => caja('Cambiar de celular', `<p>Escribe el código que ves en tu celular actual.</p><label class="campo"><span class="campo__label">Código de 6 números</span><input type="text" id="c0" inputmode="numeric" maxlength="6" autocomplete="one-time-code" data-pide="Escribe los 6 números."></label><p class="campo__ayuda">Si ya no lo tienes, pide ayuda al administrador.</p>${actos('Continuar')}`),
+  celular: () => caja('Cambiar de celular', `<p>Escribe el código que ves en tu celular actual.</p>${codigo}${actos('Continuar')}`),
+  apagar: () => caja('Apagar el código del celular', `<p>Para apagarlo, escribe el código que ves en tu celular.</p>${cfg.mal ? '<div class="banner banner--falla" role="alert"><p>Código incorrecto. Espera el siguiente.</p></div>' : ''}${codigo}${actos('Apagar código')}`),
 };
 const REGLAS = {
-  contrasena: (a, b) => ({ largo: a.length >= 8, usuario: a !== '' && !norm(a).includes(YO.u), igual: a !== '' && a === b }),
   pin: (a, b) => ({ largo: /^\d{6}$/.test(a), facil: /^\d{6}$/.test(a) && !facil(a), igual: a !== '' && a === b }),
   nofui: () => ({}),
   celular: () => ({ codigo: /^\d{6}$/.test($('#c0').value) }),
+  apagar: () => REGLAS.celular(),
 };
-const FRASE = { largo: { contrasena: 'Usa 8 caracteres o más.', pin: 'Escribe 6 números.' }, usuario: 'No incluyas tu usuario.', facil: 'No uses números seguidos ni repetidos.', igual: { contrasena: 'No coincide con la nueva.', pin: 'No coincide con el nuevo.' }, codigo: 'Escribe los 6 números.' };
+const FRASE = { largo: 'Escribe 6 números.', facil: 'No uses números seguidos ni repetidos.', igual: 'No coincide con el nuevo.', codigo: 'Escribe los 6 números.' };
 function validar(id) {                                     // la primera regla que no cumple cada campo
-  const ok = REGLAS[id]($('#c1')?.value, $('#c2')?.value), dice = (r) => r in ok && !ok[r] ? FRASE[r][id] || FRASE[r] : '';
-  return id === 'nofui' ? [] : id === 'celular' ? [['#c0', dice('codigo')]] : [['#c1', dice('largo') || dice('usuario') || dice('facil')], ['#c2', dice('igual')]];
+  const ok = REGLAS[id]($('#c1')?.value, $('#c2')?.value), dice = (r) => r in ok && !ok[r] ? FRASE[r] : '';
+  return id === 'nofui' ? [] : $('#c0') && !$('#c1') ? [['#c0', dice('codigo')]] : [['#c1', dice('largo') || dice('facil')], ['#c2', dice('igual')]];
 }
 function abrir(id) {
-  const guardado = () => {
-    if (id === 'contrasena') { ses = ses.slice(0, 1); pintarSesiones(); }      // cierra las demás y contesta el aviso (FR-023)
-    $(`[data-ult="${id}"]`).textContent = id === 'pin' ? 'Lo cambiaste hoy' : 'La cambiaste hoy'; avisar(id === 'pin' ? 'PIN guardado.' : 'Contraseña guardada.'); };
-  mostrarDialogo(DLG[id](), id === 'celular' ? () => { location.href = 'web-acceso.html?vista=mfa-configurar'; } : id === 'nofui' ? () => abrir('contrasena') : guardado, null, () => validar(id));
+  const AL_GUARDAR = {
+    pin: () => { $('[data-ult="pin"]').textContent = 'Lo cambiaste hoy'; avisar('PIN guardado.'); },
+    nofui: () => alIngreso('contrasena-actual'),
+    celular: () => alIngreso('celular-nuevo'),
+    apagar: () => { conCodigo = false; pintarEntrar(); $('#codigo').focus(); avisar('Código apagado. Entras solo con tu contraseña.'); },
+  };
+  mostrarDialogo(DLG[id](), AL_GUARDAR[id], null, () => validar(id));
   const revisar = () => {
     const ok = REGLAS[id]($('#c1')?.value, $('#c2')?.value);
     $$('[data-regla]').forEach((li) => li.classList.toggle('ok', ok[li.dataset.regla]));
   };
   $$('#dlg .campo input').forEach((i) => i.addEventListener('input', revisar));
-  $('[data-mostrar]')?.addEventListener('change', (e) => $$('#c0, #c1, #c2').forEach((i) => { i.type = e.target.checked ? 'text' : 'password'; }));
+  ($('#c0') || $('#dlg [data-ok]')).focus();
   revisar();
 }
+// La página de ingreso sabe quién es y a dónde regresa si cancela
+function alIngreso(vista) {
+  sessionStorage.setItem('usuario', YO.u); sessionStorage.setItem('vuelve', cfg.nuevo ? 'equipo-nuevo' : conCodigo || !cfg.yo ? 'cuenta' : 'codigo-apagado');
+  location.href = `web-acceso.html?vista=${vista}`;
+}
+// Encender lleva a conectar el celular; apagar pide antes un código. Hasta entonces el interruptor no cambia
+document.addEventListener('change', (e) => {
+  if (e.target.id !== 'codigo') return;
+  const on = e.target.checked; e.target.checked = !on;
+  if (on) alIngreso('celular-encender'); else abrir('apagar');
+});
 document.addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.ingreso) alIngreso(b.dataset.ingreso);
   if (b.dataset.abrir) abrir(b.dataset.abrir);
   if ('fui' in b.dataset) { Object.assign(ses.find((s) => s.nuevo), { nuevo: false, u: 'Hoy a las 10:12' }); pintarSesiones(); $('[data-cerrar-ses]').focus(); avisar('Listo, ya conocemos ese equipo.'); }
   if (b.dataset.cerrarSes) { ses.splice(b.dataset.cerrarSes, 1); pintarSesiones(); }
 });
 if (cfg.dlg) abrir(cfg.dlg);
+if (cfg.mal) { $('#c0').value = '408117'; $('#c0').setAttribute('aria-invalid', 'true'); }
+if (HOY) avisar({ contrasena: 'Contraseña guardada.', celular: 'Celular conectado. Cerramos tus otras sesiones.', codigo: 'Listo. Te pediremos el código cuando entres.' }[HOY]);
 </script>
 </body>
 </html>
