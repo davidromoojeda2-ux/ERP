@@ -21,5 +21,6 @@ techstore:
     key: clave-de-codigos-solo-para-pruebas
   keycloak-admin:
     secret: secreto-de-administrador-de-prueba
+    code-check-secret: secreto-de-codigos-de-prueba-local
   # Cada prueba llama a su trabajo cuando lo necesita
   background-jobs: false

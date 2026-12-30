@@ -57,7 +57,7 @@ class LockoutIT {
                         "credentialData",
                         "{\"subType\":\"totp\",\"period\":30,\"digits\":6,\"counter\":0,\"algorithm\":\"HmacSHA1\"}");
         issuer = KeycloakServer.createRealm(REALM, realm);
-        accounts = new KeycloakAccounts(issuer, new KeycloakAdminProperties(null, SECRET));
+        accounts = new KeycloakAccounts(issuer, new KeycloakAdminProperties(null, SECRET, SECRET));
     }
 
     @Test

@@ -24,6 +24,7 @@ public class KeycloakTestConfig {
 
     private static final String SECRET = UUID.randomUUID().toString();
     private static final String ADMIN_SECRET = UUID.randomUUID().toString();
+    private static final String CODE_CHECK_SECRET = UUID.randomUUID().toString();
 
     @Bean
     DynamicPropertyRegistrar keycloakProperties() {
@@ -31,6 +32,7 @@ public class KeycloakTestConfig {
             properties.add("techstore.web.issuer", () -> Realm.ISSUER);
             properties.add("techstore.web.client-secret", () -> SECRET);
             properties.add("techstore.keycloak-admin.secret", () -> ADMIN_SECRET);
+            properties.add("techstore.keycloak-admin.code-check-secret", () -> CODE_CHECK_SECRET);
         };
     }
 
@@ -47,6 +49,8 @@ public class KeycloakTestConfig {
                 ((ObjectNode) client).put("secret", SECRET);
             } else if ("techstore-identity".equals(clientId)) {
                 ((ObjectNode) client).put("secret", ADMIN_SECRET);
+            } else if ("techstore-code-check".equals(clientId)) {
+                ((ObjectNode) client).put("secret", CODE_CHECK_SECRET);
             }
         });
         ArrayNode users = realm.withArrayProperty("users");

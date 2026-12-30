@@ -55,7 +55,7 @@ class KeycloakAccountsIT {
     @BeforeAll
     static void start() {
         issuer = KeycloakServer.createRealm(REALM, realm());
-        accounts = new KeycloakAccounts(issuer, new KeycloakAdminProperties(null, SECRET));
+        accounts = new KeycloakAccounts(issuer, new KeycloakAdminProperties(null, SECRET, SECRET));
     }
 
     @Test
@@ -91,7 +91,7 @@ class KeycloakAccountsIT {
     void R11_usesTheInternalAddressAndNotThePublicOne() {
         KeycloakAccounts internal = new KeycloakAccounts(
                 "https://ingreso.techstore.invalid/realms/" + REALM,
-                new KeycloakAdminProperties(KeycloakServer.url() + "/", SECRET));
+                new KeycloakAdminProperties(KeycloakServer.url() + "/", SECRET, SECRET));
 
         assertThat(internal.phonesConnectedAt(SIN_CELULAR)).isEmpty();
     }
@@ -222,7 +222,7 @@ class KeycloakAccountsIT {
         try {
             KeycloakAccounts scripted = new KeycloakAccounts(
                     "http://localhost:" + keycloak.getAddress().getPort() + "/realms/techstore",
-                    new KeycloakAdminProperties(null, SECRET));
+                    new KeycloakAdminProperties(null, SECRET, SECRET));
             scripted.updateEmail(SIN_CELULAR, "despues@example.com");
             scripted.setEnabled(SIN_CELULAR, false);
         } finally {
@@ -266,7 +266,7 @@ class KeycloakAccountsIT {
         try {
             KeycloakAccounts hanging = new KeycloakAccounts(
                     "http://localhost:" + slow.getAddress().getPort() + "/realms/techstore",
-                    new KeycloakAdminProperties(null, SECRET));
+                    new KeycloakAdminProperties(null, SECRET, SECRET));
             Instant started = Instant.now();
             assertThatThrownBy(() -> hanging.phonesConnectedAt(SIN_CELULAR))
                     .isInstanceOf(BusinessException.class)

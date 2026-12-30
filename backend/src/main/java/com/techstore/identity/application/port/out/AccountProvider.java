@@ -1,5 +1,6 @@
 package com.techstore.identity.application.port.out;
 
+import com.techstore.identity.domain.account.ConnectedPhone;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -15,6 +16,27 @@ public interface AccountProvider {
      * @param until desde cuándo puede volver a intentar
      */
     record Lock(Instant since, Instant until) {}
+
+    /** Qué cambió una persona en la página de ingreso. */
+    enum CredentialKind {
+        PASSWORD,
+        PHONE
+    }
+
+    /**
+     * Un cambio que hizo la propia persona en la página de ingreso (specs/009, R19).
+     *
+     * @param eventId el del aviso del proveedor: no se repite
+     * @param sessionId el {@code sid} de la sesión que lo hizo, o {@code null} si no se sabe
+     * @param fromApp si lo abrió la app y no la web
+     */
+    record CredentialChange(
+            UUID eventId,
+            UUID keycloakSub,
+            CredentialKind kind,
+            Instant occurredAt,
+            String sessionId,
+            boolean fromApp) {}
 
     /**
      * Una sesión abierta en la app.
@@ -80,6 +102,18 @@ public interface AccountProvider {
 
     /** Cuándo conectó cada celular, del primero al último. Vacío si aún no conecta ninguno. */
     List<Instant> phonesConnectedAt(UUID keycloakSub);
+
+    /** Los cambios de todos desde entonces, del más antiguo al más nuevo. El proveedor los recuerda 24 horas. */
+    List<CredentialChange> credentialChanges(Instant since);
+
+    /** Los de una persona. */
+    List<CredentialChange> credentialChanges(UUID keycloakSub, Instant since);
+
+    /** Los celulares conectados, del primero al último. */
+    List<ConnectedPhone> phones(UUID keycloakSub);
+
+    /** Borra ese celular y ningún otro; si ya no está, no hay nada que hacer. */
+    void removePhone(UUID keycloakSub, UUID phoneId);
 
     /** Deja solo el primer celular que conectó. */
     void removeExtraPhones(UUID keycloakSub);
