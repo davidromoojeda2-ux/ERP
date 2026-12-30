@@ -30,3 +30,32 @@
 ## `audit.api`
 
 `DeniedAttempt.entityType` suma `DEVICE`, y su `client` pasa de «App» al nombre del equipo (FR-012, E18).
+
+---
+
+# Parte B sin correo: cuenta propia (propuesta)
+
+## `UserAccountChanged` (existe; suma valores a `kind`)
+
+| `kind` | Cuándo | Historia |
+|---|---|---|
+| `PASSWORD_CHANGED` | La persona creó o cambió su contraseña | 5 |
+| `PHONE_CONNECTED` | Conectó su primer celular o encendió el código | 5 |
+| `PHONE_CHANGED` | Cambió de celular | 5 |
+| `PHONE_DISCARDED` | Apareció un celular sin permiso y se borró (R22) | 5 |
+| `PHONE_DISCONNECTED` | Apagó el código | 5 |
+| `OWN_SESSION_CLOSED` | Cerró una de sus sesiones; `changes` dice cuál por su nombre | 7 |
+| `NEW_CLIENT_CONFIRMED` | «Sí, fui yo» | 7 |
+| `NEW_CLIENT_REJECTED` | «No fui yo» y cambió su contraseña | 7 |
+
+- `actor` es la misma persona, con `channel` y `client` de la sesión que hizo el cambio; si ya no existe, `client` va vacío. En `PHONE_DISCARDED` el autor es el sistema.
+- Sumar valores a una lista cerrada exige publicar `audit` en el mismo despliegue: los dos viven en el backend.
+- **Nunca lleva** contraseñas, códigos, `sid`, la cookie del navegador ni sus resúmenes.
+
+## `identity.api`
+
+| Elemento | Para qué |
+|---|---|
+| `IdentityPermissions.SELF_EDIT` | `self:edit`, permiso base de toda cuenta activa (R30) |
+| `SessionValidity.isValid(persona, ingreso, sid)` | Suma el `sid` para conservar la sesión que hizo el cambio (R20) |
+| `LoginFacts` | Suma el `sid` y el navegador o equipo del ingreso (R20, R25) |

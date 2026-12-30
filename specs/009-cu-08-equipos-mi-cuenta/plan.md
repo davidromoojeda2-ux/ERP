@@ -4,7 +4,7 @@
 
 **Input**: Feature specification from `specs/009-cu-08-equipos-mi-cuenta/spec.md`, Parte A, aprobada el 2026-12-29: historias 1 a 3, CU-08-E1 a E24, FR-001 a FR-014 y lo que FR-031 a FR-033 dicen de los equipos.
 
-**Fuera de este plan**: la Parte B (Mi cuenta, recuperar la contraseña y avisos por correo), aprobada el 2026-12-29 con el correo opcional. Tendrá su propio plan.
+**Parte B**: lo que funciona sin correo está al final, en «Parte B sin correo». El envío por correo (el enlace de la historia 4 y el correo de la 7) tendrá su propio plan.
 
 ## Summary
 
@@ -170,3 +170,133 @@ tests/e2e/                  # test_cu08_equipos.py
 | Una escritura por solicitud (`device_request`) | Es lo que impide repetir una solicitud capturada, con dos réplicas | En memoria no lo ve la otra réplica; en MongoDB pararía la app cuando caiga |
 | `uqr` en la web | El QR se arma en el navegador para no enviar el código a otro servicio | Escribir el algoritmo a mano es más código y más error |
 | `play-services-code-scanner` en la app | FR-003 pide leer el QR | CameraX con ML Kit suma permiso de cámara, pantalla propia y peso |
+
+---
+
+# Parte B sin correo
+
+**Branch**: `feat/cu-08-parte-b-plan` (este plan); una rama `feat/cu-08-<historia>` por historia | **Date**: 2026-12-30 | **Aprobado**: pendiente
+
+**Input**: la Parte B de `spec.md`, aprobada el 2026-12-29, en lo que funciona sin correo:
+
+| Bloque | Escenarios | Requisitos |
+|---|---|---|
+| Historia 4, solo el aviso | CU-08-E57 | FR-015 sin correo |
+| Historia 5, completa | CU-08-E34 a E43 y E56 | FR-019 a FR-023, FR-025, FR-034 |
+| Historia 7, sin el correo | CU-08-E50 a E52 y E59 a E61 | FR-024, FR-038 |
+| Todos | | FR-031 a FR-033 de la cuenta propia, FR-035; SC-007, SC-010 y SC-011 |
+
+**Fuera de este plan**: el enlace por correo (E25 a E33, E58, E62), el correo de equipo nuevo y «Avisarme por correo» (E53 a E55), y el PIN en Mi cuenta (Sprint 9).
+
+## Resumen
+
+- **Olvidé mi contraseña:** la página de ingreso dice a quién pedirle una temporal. Es solo un texto; no consulta nada.
+- **Mi cuenta:** la persona ve lo suyo. Para cambiar la contraseña o el celular va a la página de ingreso y vuelve. El servidor se entera por los eventos de Keycloak, cierra las demás sesiones y conserva la que está usando.
+- **Mis sesiones y avisos:** la persona ve dónde tiene su cuenta abierta y cierra lo que no reconoce. Si alguien entra desde un equipo que no usaba, sus otras sesiones lo avisan, y solo un equipo anterior puede responder.
+
+Decisiones R17 a R32 en [research.md](research.md); tablas en [data-model.md](data-model.md); tareas en [tasks-parte-b.md](tasks-parte-b.md).
+
+## Contexto técnico
+
+Las versiones, las pruebas y los repositorios son los de la Parte A. **No suma ninguna dependencia** ni extensión de Keycloak.
+
+- **Datos:** 6 tablas nuevas, 1 columna en `app_user` y dos migraciones.
+- **Keycloak:** 3 clientes nuevos, 1 flujo que solo revisa el código, el evento `UPDATE_CREDENTIAL` guardado, `max_auth_age` del celular, las acciones que no se usan apagadas y cambios en 2 páginas del tema.
+- **Contrato:** 9 operaciones para la web y 4 para la app; `getMyAuthorization` suma un campo; 1 evento suma valores.
+- **Límites:** cerrar sesiones en 60 segundos como máximo; la contraseña nunca pasa por el ERP; ninguna operación recibe una persona.
+
+## Revisión de la constitución
+
+| Principio | Cumple | Cómo |
+|---|---|---|
+| I. Especificación primero | Sí, con una decisión pendiente | Parte B aprobada el 2026-12-29 y dibujos el 2026-12-30. R18 pide una frase nueva en FR-020: se escribe en `spec.md` antes de construir la historia 5 |
+| II. Contrato primero | Sí | [admin-api.account.yaml](contracts/admin-api.account.yaml), [mobile-api.account.yaml](contracts/mobile-api.account.yaml) y [events.md](contracts/events.md). Todo es compatible: solo suma |
+| III. Módulos con límites | Sí | Todo en `identity`; `channels` guarda la sesión y la cookie y llama a su API; `audit` escucha el evento |
+| IV. Pruebas primero | Sí | Una prueba por escenario, con el Keycloak real donde decide Keycloak |
+| V. Negocio peruano | Sí | Horas en America/Lima y textos en español de Perú. No hay montos |
+| VI. Seguridad y auditoría | Sí | `self:edit` en la capa de aplicación, sobre la cuenta de la sesión; cada cambio queda en `audit`; secreto nuevo en variable de entorno. Cada PR pasa por `security-reviewer`. Sin `Idempotency-Key`: repetir una operación deja el mismo resultado |
+| VII. Offline primero en la app | Sí | Mi cuenta se ve sin internet. Cambiar la contraseña necesita conexión por naturaleza |
+| VIII. Simplicidad | Sí | Sin extensión de Keycloak (R17, R19); el aviso viaja en una consulta que ya existe (R27); «Olvidé mi contraseña» no usa el servidor (R28) |
+| IX. Componentes reutilizables | Sí | `code-field` nace en `ui`. Lo demás ya existe: ventana, interruptor, franja, avisos |
+
+**Documentos que cambian.** Los marcados con * son rutas críticas y necesitan la aprobación del dueño:
+
+| Documento | Cambio | Historia |
+|---|---|---|
+| `spec.md`, FR-020 y E35 | Quien usa el código también lo escribe (R18), si se aprueba | 5 |
+| ADR-004 *, precisión 7 | Cambios de la cuenta propia en Keycloak, sesión conservada, cliente que comprueba códigos | 5 |
+| `docs/02` §2.4, §3.1 y §3.2 | Tablas, cómo se cierran las demás sesiones, `self:edit` para todo colaborador | 5 y 7 |
+| `docs/uml/04` y `12` | Clases nuevas; cambio de contraseña y aviso en la secuencia | 5 y 7 |
+| `infra/keycloak/` * y `contracts/` * | Realm, tema, contrato y evento | 4, 5 y 7 |
+
+## Estructura
+
+```text
+contracts/openapi/{admin-api,mobile-api}.yaml, contracts/events/user-account-changed.json
+infra/keycloak/realm-techstore.json                   # clientes, flujo del código, evento, max_auth_age
+infra/keycloak/themes/techstore/login/                # login.ftl, login-config-totp.ftl, textos y estilos
+
+backend/src/main/java/com/techstore/identity/
+├── api/                  # IdentityPermissions.SELF_EDIT, SessionValidity y LoginFacts con sid
+├── domain/account/       # SessionCutoff, PhoneChange, NewClientNotice
+├── application/          # GetMyAccount, StartMyPasswordChange, StartMyPhoneConnection, DisconnectMyPhone,
+│                         # SettleAccountChanges, CodeChecks, ListMySessions, CloseMySession, KnownClients,
+│                         # AnswerNewClientNotice
+└── infrastructure/
+    ├── keycloak/         # KeycloakAccounts (eventos, dos celulares), KeycloakPhoneCodes
+    ├── persistence/      # JdbcAccountChanges, JdbcPhoneChanges, JdbcKnownClients, JdbcNewClientNotices
+    ├── scheduling/       # SettleAccountChangesJob (20 s), CleanAccountDataJob (diario)
+    └── web/              # MyAccountController, MobileMyAccountController
+backend/src/main/java/com/techstore/channels/
+├── webbff/               # sid y known_client en la sesión, AccountReturn, KnownBrowserCookie, lista de sesiones
+├── mobileapi/            # sid del token en la revisión del corte
+└── security/SessionCutoffFilter.java
+
+web/libs/ui/              # code-field
+web/projects/erp-admin/src/app/mi-cuenta/             # página, celular, apagar código, sesiones, equipo nuevo
+web/projects/erp-admin/src/app/shell.ts               # enlace a Mi cuenta y franja del aviso
+
+mobile/core/{network/auth,data/profile,domain/account}/   # cambio en el navegador, cuenta guardada
+mobile/feature/account/                               # Mi cuenta y equipo nuevo
+
+tests/e2e/test_cu08_mi_cuenta.py
+```
+
+## Dependencias y orden
+
+| Orden | Bloque | Base | Web | App | Necesita |
+|---|---|---|---|---|---|
+| 1 | E57 y acciones apagadas (R32) | Tema y realm de Keycloak | | | Nada: puede ir ya |
+| 2 | Historia 5 | Realm, corte con sesión conservada, eventos, código, cuenta | Mi cuenta, contraseña y celular | Mi cuenta y contraseña | La app, su historia 2 de la Parte A integrada |
+| 3 | Historia 7 | Equipos conocidos, avisos, sesiones | Mis sesiones, franja y respuesta | Franja y respuesta | Historia 5 y la historia 2 de la Parte A (`device_session`, nombre del equipo) |
+
+1. **En paralelo:** E57 toca solo Keycloak. La historia 5 en la base y la web no depende de los equipos, pero comparte `identity`, `contracts/` y la seguridad de `channels` con las historias 2 y 3 de la Parte A: van de a una rama.
+2. **El correo** va después de la historia 7, con su plan.
+3. **Publicación:** primero el realm, después el backend; el backend nuevo sin los clientes nuevos dejaría fallar solo los cambios de Mi cuenta. En staging el realm se actualiza sin borrar cuentas, y hoy no hay un modo escrito: es tarea de la historia 5.
+
+## Escenarios de calidad y riesgos
+
+| Escenario | Cómo se cubre | Riesgo que queda |
+|---|---|---|
+| Roban la contraseña y entran desde otro equipo | Aviso en las otras sesiones; ese equipo no puede quitarlo (R26) | Quien tenga su contraseña y no use código también puede cambiársela: lo resuelve el Administrador |
+| Cambian la contraseña y cierran la ventana | El trabajo de 20 segundos cierra las demás sesiones igual (R19) | Ninguno conocido |
+| Conectan un celular a mano, también donde el ERP ya se cerró | Sin permiso de Mi cuenta se borra el nuevo (R22) | Hasta 20 segundos conectado |
+| El Administrador cierra las sesiones mientras se aplica un cambio | Manda su corte y no se conserva ninguna (R20) | Ninguno conocido |
+| Prueban contraseñas desde una sesión abierta | Bloqueo de 5, y tope de códigos para que no se reinicie (R21) | Ninguno conocido |
+| Alguien usa el ERP abierto de una persona sin código | La contraseña pide la actual | Puede encender el código con su teléfono y dejarla afuera (R23); un Administrador lo quita |
+| Copian la lista de Mis sesiones | Solo lleva resúmenes (R24) | Ninguno conocido |
+
+| Riesgo | Qué se hace |
+|---|---|
+| Keycloak cambia el evento o la acción en otra versión | Pruebas con el Keycloak real de `infra/keycloak`; se ven al subir de versión |
+| El corte cierra la sesión que se acaba de abrir en un primer ingreso con contraseña temporal | Prueba propia antes de activar la lectura de eventos (T093) |
+| El navegador del teléfono no conserva la sesión | La app canjea el código y se queda con los tokens nuevos (R17); se prueba en un teléfono real |
+| No entra en el Sprint 3 | E57 y la historia 5 valen solas; la 7 puede pasar al siguiente. Lo decide una persona |
+
+## Complejidad que se acepta
+
+| Qué | Por qué | Alternativa más simple descartada |
+|---|---|---|
+| Un trabajo cada 20 segundos que lee eventos | FR-023 pide 60 segundos aunque la persona no vuelva a Mi cuenta | Aplicarlo solo al volver deja abiertas las otras sesiones si cierra la ventana |
+| Un cliente de Keycloak que comprueba solo el código | Las ventanas aprobadas piden el código dentro de Mi cuenta | Guardar la clave del celular en el ERP: duplicaría el secreto y su bloqueo |
+| Dos clientes para la cuenta | El título correcto y no mezclar el regreso con el ingreso | Uno solo no sirve: la app necesita tokens y la web no debe recibirlos |

@@ -1,0 +1,294 @@
+# Propuesta para contracts/openapi/admin-api.yaml. contract-designer la incorpora antes de implementar (constitución II).
+# Historia 5: account, password, phone y account-changes. Historia 7: sessions, new-client-notices y newClientNotice.
+# Ninguna operación recibe una persona: siempre es la de la sesión (CU-08-E43).
+openapi: 3.1.0
+info:
+  title: TechStore, API de la web - Mi cuenta (CU-08, Parte B sin correo)
+  version: 0.0.0-propuesta
+  description: La cuenta propia, sus sesiones y los avisos de equipo nuevo.
+servers:
+  - url: /
+tags:
+  - { name: MyAccount, description: Cuenta propia }
+paths:
+  /api/me/account:
+    get:
+      operationId: getMyAccount
+      tags: [MyAccount]
+      summary: Perfiles con sus sucursales y estado del código (FR-019, CU-08-E34, E41).
+      description: Los módulos y límites ya vienen en getMyAuthorization.
+      x-permission: self:view
+      security: [{ webSession: [] }]
+      responses:
+        '200':
+          description: Mi cuenta.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MyAccount' }
+              example:
+                displayName: Elena Paredes
+                username: eparedes
+                profiles: [{ name: Administrador, allBranches: true, branches: [] }]
+                phone: { connected: true, required: true }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '500': { $ref: '#/components/responses/InternalError' }
+  /api/me/password/start:
+    post:
+      operationId: startMyPasswordChange
+      tags: [MyAccount]
+      summary: Dirección de la página de ingreso donde se cambia la contraseña (FR-020, CU-08-E35).
+      x-permission: self:edit
+      security: [{ webSession: [], csrf: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/Continue' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '500': { $ref: '#/components/responses/InternalError' }
+  /api/me/phone/start:
+    post:
+      operationId: startMyPhoneConnection
+      tags: [MyAccount]
+      summary: Encender el código o cambiar de celular (FR-021, FR-022, CU-08-E38, E40).
+      description: >
+        Con un celular ya conectado, code es obligatorio: si falta, 422 con code=REQUIRED en el campo code. El permiso para
+        conectar otro dura 10 minutos y vale solo para esta sesión.
+      x-permission: self:edit
+      security: [{ webSession: [], csrf: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                code: { $ref: '#/components/schemas/PhoneCode' }
+      responses:
+        '200': { $ref: '#/components/responses/Continue' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/InvalidCode' }
+        '429': { $ref: '#/components/responses/AccountLocked' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/IdentityUnavailable' }
+  /api/me/phone/disconnect:
+    post:
+      operationId: disconnectMyPhone
+      tags: [MyAccount]
+      summary: Apagar el código (FR-022, CU-08-E40, E41).
+      x-permission: self:edit
+      security: [{ webSession: [], csrf: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [code]
+              properties:
+                code: { $ref: '#/components/schemas/PhoneCode' }
+      responses:
+        '204': { description: El próximo ingreso no pide código. }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409':
+          description: code=PHONE_REQUIRED (su perfil lo necesita) o PHONE_NOT_CONNECTED.
+          content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+        '422': { $ref: '#/components/responses/InvalidCode' }
+        '429': { $ref: '#/components/responses/AccountLocked' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/IdentityUnavailable' }
+  /api/me/account-changes/settle:
+    post:
+      operationId: settleMyAccountChanges
+      tags: [MyAccount]
+      summary: Aplica lo que la persona acaba de cambiar en la página de ingreso y dice qué fue (FR-023, CU-08-E35, E38).
+      description: >
+        La llama Mi cuenta al volver. Devuelve lo que cambió desde que esta sesión abrió la página de ingreso; si canceló, la
+        lista viene vacía (E39). Si queda algo por terminar en Keycloak, 503 y nunca una lista vacía. Repetirla no cambia nada.
+        Si la persona no vuelve, el servidor lo aplica solo.
+      x-permission: self:edit
+      security: [{ webSession: [], csrf: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/AccountChanges' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/IdentityUnavailable' }
+  /api/me/sessions:
+    get:
+      operationId: listMySessions
+      tags: [MyAccount]
+      summary: Sesiones abiertas de la persona, en la web y en la app (FR-024, CU-08-E50).
+      x-permission: self:view
+      security: [{ webSession: [] }]
+      responses:
+        '200':
+          description: La actual primero; después, por último uso.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [sessions]
+                properties:
+                  sessions: { type: array, maxItems: 100, items: { $ref: '#/components/schemas/MySession' } }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/IdentityUnavailable' }
+  /api/me/sessions/{sessionKey}/close:
+    post:
+      operationId: closeMySession
+      tags: [MyAccount]
+      summary: Cierra otra sesión propia (FR-024, CU-08-E51, E52).
+      x-permission: session:close
+      security: [{ webSession: [], csrf: [] }]
+      parameters:
+        - { name: sessionKey, in: path, required: true, schema: { $ref: '#/components/schemas/SessionKey' } }
+      responses:
+        '204': { description: Cerrada. }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404':
+          description: code=SESSION_NOT_FOUND. Ya estaba cerrada, no existe o es de otra persona; no se distingue.
+          content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+        '409':
+          description: code=CURRENT_SESSION. Para la que está usando existe «Cerrar sesión».
+          content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/IdentityUnavailable' }
+  /api/me/new-client-notices/{noticeId}/confirm:
+    post:
+      operationId: confirmMyNewClient
+      tags: [MyAccount]
+      summary: «Sí, fui yo», quita el aviso (FR-038, CU-08-E60).
+      x-permission: self:edit
+      security: [{ webSession: [], csrf: [] }]
+      parameters: [{ $ref: '#/components/parameters/NoticeId' }]
+      responses:
+        '204': { description: Quitado. }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/NeedsKnownClient' }
+        '404': { $ref: '#/components/responses/NoticeNotFound' }
+        '500': { $ref: '#/components/responses/InternalError' }
+  /api/me/new-client-notices/{noticeId}/reject:
+    post:
+      operationId: rejectMyNewClient
+      tags: [MyAccount]
+      summary: «No fui yo», abre el cambio de contraseña (FR-038, CU-08-E59).
+      description: El aviso sigue hasta que la contraseña cambie, en 15 minutos y desde este mismo navegador.
+      x-permission: self:edit
+      security: [{ webSession: [], csrf: [] }]
+      parameters: [{ $ref: '#/components/parameters/NoticeId' }]
+      responses:
+        '200': { $ref: '#/components/responses/Continue' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/NeedsKnownClient' }
+        '404': { $ref: '#/components/responses/NoticeNotFound' }
+        '500': { $ref: '#/components/responses/InternalError' }
+components:
+  securitySchemes:
+    webSession: { type: apiKey, in: cookie, name: SESSION, description: La de admin-api.yaml }
+    csrf: { type: apiKey, in: header, name: X-XSRF-TOKEN, description: La de admin-api.yaml }
+  parameters:
+    NoticeId: { name: noticeId, in: path, required: true, schema: { type: string, format: uuid } }
+  schemas:
+    PhoneCode: { type: string, pattern: '^[0-9]{6}$', description: Los seis números del celular conectado }
+    SessionKey: { type: string, pattern: '^[A-Za-z0-9_-]{43}$', description: Resumen; no sirve para usar la sesión }
+    MyAccount:
+      type: object
+      additionalProperties: false
+      required: [displayName, username, profiles, phone]
+      properties:
+        displayName: { type: string, minLength: 1, maxLength: 120 }
+        username: { type: string }
+        profiles:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [name, allBranches, branches]
+            properties:
+              name: { type: string }
+              allBranches: { type: boolean }
+              branches: { type: array, items: { type: string }, description: Nombres; vacío con allBranches }
+        phone:
+          type: object
+          additionalProperties: false
+          required: [connected, required]
+          properties:
+            connected: { type: boolean }
+            required: { type: boolean, description: Su perfil lo exige y no puede apagarlo }
+    MySession:
+      type: object
+      additionalProperties: false
+      required: [key, channel, client, lastUsedAt, current]
+      properties:
+        key: { $ref: '#/components/schemas/SessionKey' }
+        channel: { type: string, enum: [WEB, APP] }
+        client: { type: string, maxLength: 120, examples: [Chrome en Windows, 'Caja 1, Centro'] }
+        lastUsedAt: { type: string, format: date-time }
+        current: { type: boolean }
+    NewClientNotice:
+      type: object
+      description: >
+        El más reciente sin responder. MyAuthorization suma newClientNotice, de este tipo o nulo, y así sale en todas las
+        páginas (research R27).
+      additionalProperties: false
+      required: [id, channel, client, occurredAt, canAnswer]
+      properties:
+        id: { type: string, format: uuid }
+        channel: { type: string, enum: [WEB, APP] }
+        client: { type: string, maxLength: 120 }
+        occurredAt: { type: string, format: date-time }
+        canAnswer: { type: boolean, description: Falso en un equipo que entró después o que tiene su propio aviso; el servidor lo revisa igual }
+    Problem:
+      type: object
+      description: El de admin-api.yaml.
+      required: [type, title, status, code]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        code: { type: string }
+  responses:
+    Continue:
+      description: La web lleva a la persona a esa dirección, que siempre es la del servicio de ingreso.
+      headers:
+        Cache-Control: { schema: { type: string, const: no-store } }
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [continueUrl]
+            properties:
+              continueUrl: { type: string, format: uri }
+    AccountChanges:
+      description: Lo que cambió.
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [changes]
+            properties:
+              changes:
+                type: array
+                items: { type: string, enum: [PASSWORD_CHANGED, PHONE_CONNECTED, PHONE_CHANGED, PHONE_DISCARDED] }
+          example: { changes: [PASSWORD_CHANGED] }
+    BadRequest: { description: El cuerpo no se puede leer. }
+    Unauthenticated: { description: code=UNAUTHENTICATED o SESSION_EXPIRED. }
+    Forbidden: { description: code=FORBIDDEN o CSRF_INVALID. }
+    NoticeNotFound: { description: code=NOTICE_NOT_FOUND. Ya se respondió, venció o es de otra persona. }
+    NeedsKnownClient: { description: code=NOTICE_NEEDS_KNOWN_CLIENT. Este equipo entró después del ingreso avisado o tiene su propio aviso. También FORBIDDEN o CSRF_INVALID. }
+    InvalidCode: { description: 'ValidationProblem con field=code: REQUIRED, INVALID_FORMAT o PHONE_CODE_INVALID.' }
+    AccountLocked: { description: 'code=ACCOUNT_LOCKED (cinco intentos fallidos) o CODE_CHECK_WAIT (cinco comprobaciones en 15 minutos), con Retry-After.' }
+    IdentityUnavailable: { description: code=IDENTITY_PROVIDER_UNAVAILABLE. }
+    InternalError: { description: code=INTERNAL_ERROR. }

@@ -1,0 +1,86 @@
+# Propuesta para contracts/openapi/mobile-api.yaml. contract-designer la incorpora antes de implementar (constitución II).
+# Historia 5: account y account-changes. Historia 7: newClientNotice y new-client-notices.
+# Desde la historia 2 también exigen deviceSignature, con los errores de mobile-api.devices.yaml.
+# Los esquemas NewClientNotice, Problem y las respuestas son los de admin-api.account.yaml.
+openapi: 3.1.0
+info:
+  title: TechStore, API de la app - Mi cuenta (CU-08, Parte B sin correo)
+  version: 0.0.0-propuesta
+  description: La cuenta propia y el aviso de equipo nuevo.
+servers:
+  - url: /
+tags:
+  - { name: MyAccount, description: Cuenta propia }
+paths:
+  /mobile/me/account:
+    get:
+      operationId: getMyMobileAccount
+      tags: [MyAccount]
+      summary: Nombre, perfiles con sus sucursales y aviso de equipo nuevo (FR-019, FR-025, CU-08-E42, E59).
+      x-permission: self:view
+      security: [{ mobileToken: [], deviceSignature: [] }]
+      responses:
+        '200':
+          description: Mi cuenta.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [displayName, profiles]
+                properties:
+                  displayName: { type: string, minLength: 1, maxLength: 120 }
+                  profiles: { type: array, items: { $ref: 'admin-api.account.yaml#/components/schemas/MyAccount/properties/profiles/items' } }
+                  newClientNotice:
+                    description: Desde la historia 7.
+                    oneOf: [{ $ref: 'admin-api.account.yaml#/components/schemas/NewClientNotice' }, { type: 'null' }]
+        '401': { $ref: 'admin-api.account.yaml#/components/responses/Unauthenticated' }
+        '403': { $ref: 'admin-api.account.yaml#/components/responses/Forbidden' }
+        '500': { $ref: 'admin-api.account.yaml#/components/responses/InternalError' }
+  /mobile/me/account-changes/settle:
+    post:
+      operationId: settleMyMobileAccountChanges
+      tags: [MyAccount]
+      summary: Aplica el cambio de contraseña hecho en el navegador del teléfono (FR-023, CU-08-E42).
+      description: Con el token que recibió al volver. Devuelve los cambios de los últimos 10 minutos; si canceló, la app no la llama.
+      x-permission: self:edit
+      security: [{ mobileToken: [], deviceSignature: [] }]
+      responses:
+        '200': { $ref: 'admin-api.account.yaml#/components/responses/AccountChanges' }
+        '401': { $ref: 'admin-api.account.yaml#/components/responses/Unauthenticated' }
+        '403': { $ref: 'admin-api.account.yaml#/components/responses/Forbidden' }
+        '500': { $ref: 'admin-api.account.yaml#/components/responses/InternalError' }
+        '503': { $ref: 'admin-api.account.yaml#/components/responses/IdentityUnavailable' }
+  /mobile/me/new-client-notices/{noticeId}/confirm:
+    post:
+      operationId: confirmMyNewClientInApp
+      tags: [MyAccount]
+      summary: «Sí, fui yo», quita el aviso (FR-038, CU-08-E60).
+      x-permission: self:edit
+      security: [{ mobileToken: [], deviceSignature: [] }]
+      parameters: [{ $ref: 'admin-api.account.yaml#/components/parameters/NoticeId' }]
+      responses:
+        '204': { description: Quitado. }
+        '401': { $ref: 'admin-api.account.yaml#/components/responses/Unauthenticated' }
+        '403': { $ref: 'admin-api.account.yaml#/components/responses/NeedsKnownClient' }
+        '404': { $ref: 'admin-api.account.yaml#/components/responses/NoticeNotFound' }
+        '500': { $ref: 'admin-api.account.yaml#/components/responses/InternalError' }
+  /mobile/me/new-client-notices/{noticeId}/reject:
+    post:
+      operationId: rejectMyNewClientInApp
+      tags: [MyAccount]
+      summary: «No fui yo» (FR-038, CU-08-E59).
+      description: Después la app abre el cambio de contraseña. El aviso sigue hasta que la contraseña cambie.
+      x-permission: self:edit
+      security: [{ mobileToken: [], deviceSignature: [] }]
+      parameters: [{ $ref: 'admin-api.account.yaml#/components/parameters/NoticeId' }]
+      responses:
+        '204': { description: Anotado. }
+        '401': { $ref: 'admin-api.account.yaml#/components/responses/Unauthenticated' }
+        '403': { $ref: 'admin-api.account.yaml#/components/responses/NeedsKnownClient' }
+        '404': { $ref: 'admin-api.account.yaml#/components/responses/NoticeNotFound' }
+        '500': { $ref: 'admin-api.account.yaml#/components/responses/InternalError' }
+components:
+  securitySchemes:
+    mobileToken: { type: http, scheme: bearer, bearerFormat: JWT, description: El de mobile-api.yaml }
+    deviceSignature: { type: apiKey, in: header, name: X-Device-Signature, description: device-signature.md }

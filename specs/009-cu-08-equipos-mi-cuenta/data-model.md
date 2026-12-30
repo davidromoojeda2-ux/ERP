@@ -147,3 +147,128 @@ Un trabajo cada 10 minutos, en una sola réplica (ShedLock), borra las filas ven
 | Registro (id, nombre, sucursal, uso, palabras, estado) | Archivo cifrado `equipo`, con `EncryptedFile` |
 
 Cerrar la sesión o dejar que venza no toca ninguno de los dos (FR-011).
+
+---
+
+# Parte B sin correo: Mi cuenta y avisos
+
+Mismo esquema y mismas reglas. Dos migraciones: `V<fecha>__identity_own_account.sql` (historia 5) y `V<fecha>__identity_known_clients.sql` (historia 7). No hay datos que convertir. Ninguna tabla guarda contraseñas, códigos ni tokens.
+
+## Historia 5
+
+### `identity.app_user` (cambia)
+
+| Campo | Tipo | Reglas |
+|---|---|---|
+| kept_session_id | varchar(64)? | `sid` que sigue valiendo aunque ingresó antes de `sessions_valid_from` (R20). Todo corte que no sea un cambio propio lo deja vacío. `CHECK`: solo si hay `sessions_valid_from` |
+
+### `identity.account_change`
+
+Cambios de contraseña o celular que hizo la propia persona, para aplicarlos una sola vez (R19).
+
+| Campo | Tipo | Reglas |
+|---|---|---|
+| event_id | uuid PK | El del evento de Keycloak |
+| user_id | uuid FK `app_user` | |
+| kind | varchar(10) | `PASSWORD` o `PHONE` |
+| occurred_at | timestamptz | La del evento, con milisegundos |
+| session_id | varchar(64)? | `sid` que hizo el cambio |
+| result | varchar(16) | `PASSWORD_CHANGED`, `PHONE_CONNECTED`, `PHONE_CHANGED` o `PHONE_DISCARDED`. Se decide al insertar y no cambia |
+| credentials_to_remove | uuid[] | Celulares que hay que borrar en Keycloak; vacío si ninguno. Uno que ya no existe cuenta como borrado |
+| applied_at | timestamptz? | Vacío mientras falte borrarlos: el trabajo lo reintenta |
+
+Se borra a las 48 horas de aplicado; el historial queda en `audit`.
+
+### `identity.phone_change`
+
+Permiso para conectar un celular, al encender o al cambiar (R22). Se borra al usarlo y con cualquier corte ajeno.
+
+| Campo | Tipo | Reglas |
+|---|---|---|
+| user_id | uuid PK, FK `app_user` | Uno por persona; pedirlo otra vez lo reemplaza |
+| session_id | varchar(64) | Solo vale para el cambio hecho desde esa sesión |
+| granted_at / expires_at | timestamptz | `granted_at` + 10 minutos. Se comparan con la hora del evento |
+
+### `identity.code_check`
+
+Tope de comprobaciones de código (R21).
+
+| Campo | Tipo | Reglas |
+|---|---|---|
+| user_id | uuid PK, FK `app_user` | |
+| checks | smallint | Buenas y malas en la ventana; máximo 5 |
+| window_started_at | timestamptz | La ventana dura 15 minutos |
+
+## Historia 7
+
+### `identity.known_client`
+
+Navegadores y equipos que cada persona ya usó (R25).
+
+| Campo | Tipo | Reglas |
+|---|---|---|
+| id | uuid PK | La sesión web lo guarda para saber con cuál entró |
+| user_id | uuid FK `app_user` | |
+| browser_hash | bytea (32)? | SHA-256 de la cookie |
+| device_id | uuid? FK `device` | `CHECK`: uno de los dos, nunca ambos |
+| name | varchar(120) | «Chrome en Windows» o «Caja 1, Centro» |
+| first_login_at / last_login_at | timestamptz | |
+
+Únicos parciales `(user_id, browser_hash)` y `(user_id, device_id)`. Se borra tras 400 días sin uso.
+
+### `identity.new_client_notice`
+
+| Campo | Tipo | Reglas |
+|---|---|---|
+| id | uuid PK | |
+| user_id | uuid FK `app_user` | Índice `(user_id, expires_at)` |
+| known_client_id | uuid? FK `known_client`, vacío si se borra | |
+| channel / client_name | varchar(3) / varchar(120) | `WEB` o `APP`; copia del nombre |
+| occurred_at / expires_at | timestamptz | `occurred_at` + 30 días |
+| rejected_at / rejected_client_id | timestamptz? / uuid? | «No fui yo» y desde qué equipo conocido, a la espera del cambio de contraseña. Juntos (`CHECK`) |
+
+La fila se borra al responder o al vencer; quién respondió y desde dónde queda en `audit`.
+
+### `identity.closed_session`
+
+Sesiones de la app cerradas por su dueña (R24).
+
+| Campo | Tipo | Reglas |
+|---|---|---|
+| session_id | varchar(64) PK | El `sid`. Se revisa antes de reclamar la sesión en `device_session` |
+| user_id | uuid FK `app_user` | |
+| closed_at | timestamptz | Se borra a las 24 horas |
+
+### Sesión web (MongoDB)
+
+Suma `sid` y `account_step_at`, cuándo abrió la página de ingreso para un cambio (historia 5), y `known_client` (historia 7). Una sesión anterior sin ellos sigue sirviendo, pero no se conserva tras un cambio propio ni puede responder avisos.
+
+## Dominio
+
+| Clase | Qué protege |
+|---|---|
+| `SessionCutoff` | Una sesión vale si ingresó desde el corte o es la conservada; un cambio atrasado no retrocede el corte (R20) |
+| `PhoneChange` | Permiso de un solo uso, de esa sesión y vigente en la hora del evento; decide qué celular queda (R22) |
+| `NewClientNotice` | Quién puede responder: un equipo usado antes y sin aviso propio pendiente (R26) |
+
+## Estados
+
+```text
+celular:  SIN CELULAR ──encender, con permiso──► CONECTADO ──código bueno, si no es obligado──► SIN CELULAR
+                                       └─ código bueno ─► CAMBIO EN CURSO (10 min) ──conecta otro──► CONECTADO
+                                                              └── cancela o vence ──► CONECTADO, el mismo
+
+aviso:    PENDIENTE ──«Sí, fui yo»──► quitado
+             ├──«No fui yo»──► RECHAZADO ──cambia la contraseña──► quitado, y el equipo se olvida
+             │                     └── cancela, o pasan 15 min ──► PENDIENTE
+             └──30 días──► quitado
+```
+
+## Concurrencia
+- El regreso a Mi cuenta y el trabajo de 20 segundos pueden leer el mismo evento: gana el primero que inserta en `account_change`. Los de una persona se aplican del más antiguo al más nuevo, con su fila bloqueada.
+- Una transacción guarda la decisión y el corte, gasta el permiso y publica el evento. Después se borran en Keycloak los celulares anotados. Si falla, `applied_at` queda vacío y se reintenta solo ese borrado.
+- Si el Administrador cerró las sesiones entre el cambio y su aplicación, manda su corte y no se conserva ninguna.
+- Si alguien ingresa mientras hay un cambio en curso, no se borra ningún celular (R22).
+
+## Limpieza
+Un trabajo diario, en una sola réplica, borra lo vencido de `account_change`, `phone_change`, `code_check`, `closed_session`, `known_client` y `new_client_notice`.
