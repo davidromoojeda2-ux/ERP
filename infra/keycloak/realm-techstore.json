@@ -29,7 +29,7 @@
   "eventsListeners": [],
   "eventsEnabled": true,
   "eventsExpiration": 86400,
-  "enabledEventTypes": ["USER_DISABLED_BY_TEMPORARY_LOCKOUT"],
+  "enabledEventTypes": ["USER_DISABLED_BY_TEMPORARY_LOCKOUT", "UPDATE_CREDENTIAL"],
   "ssoSessionIdleTimeout": 43200,
   "ssoSessionMaxLifespan": 43200,
   "accessTokenLifespan": 300,
@@ -197,6 +197,61 @@
       "optionalClientScopes": []
     },
     {
+      "clientId": "techstore-web-account",
+      "name": "TechStore web, Mi cuenta",
+      "description": "Solo abre un cambio de la cuenta propia y vuelve: nadie canjea su código (specs/009, R17)",
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": false,
+      "baseUrl": "http://localhost:4200/mi-cuenta",
+      "redirectUris": ["http://localhost:4200/login/oauth2/account"],
+      "webOrigins": [],
+      "attributes": { "pkce.code.challenge.method": "S256" },
+      "defaultClientScopes": [],
+      "optionalClientScopes": []
+    },
+    {
+      "clientId": "techstore-app-account",
+      "name": "TechStore app, Mi cuenta",
+      "description": "Cambia la contraseña desde la app, que se queda con los tokens nuevos (specs/009, R17)",
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": false,
+      "redirectUris": ["com.techstore.app:/oauth2redirect"],
+      "webOrigins": [],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "com.techstore.app:/oauth2redirect"
+      },
+      "defaultClientScopes": ["basic", "techstore-mobile-api"],
+      "optionalClientScopes": []
+    },
+    {
+      "clientId": "techstore-code-check",
+      "name": "TechStore, código del celular",
+      "description": "El servidor comprueba un código dentro de Mi cuenta. Sin alcances: sus tokens no abren nada (specs/009, R21)",
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": false,
+      "authenticationFlowBindingOverrides": { "direct_grant": "7c0e2f5e-5a0c-4a53-9a55-0c8c0de00009" },
+      "defaultClientScopes": [],
+      "optionalClientScopes": []
+    },
+    {
       "clientId": "techstore-identity",
       "name": "TechStore cuentas",
       "protocol": "openid-connect",
@@ -222,7 +277,7 @@
     }
   ],
   "requiredActions": [
-    {"alias": "CONFIGURE_TOTP", "name": "Configure OTP", "providerId": "CONFIGURE_TOTP", "enabled": true, "defaultAction": false, "priority": 10, "config": {}},
+    {"alias": "CONFIGURE_TOTP", "name": "Configure OTP", "providerId": "CONFIGURE_TOTP", "enabled": true, "defaultAction": false, "priority": 10, "config": {"max_auth_age": "43200"}},
     {"alias": "UPDATE_PASSWORD", "name": "Update Password", "providerId": "UPDATE_PASSWORD", "enabled": true, "defaultAction": false, "priority": 20, "config": {}},
     {"alias": "delete_credential", "name": "Delete Credential", "providerId": "delete_credential", "enabled": false, "defaultAction": false, "priority": 30, "config": {}},
     {"alias": "CONFIGURE_RECOVERY_AUTHN_CODES", "name": "Recovery Authentication Codes", "providerId": "CONFIGURE_RECOVERY_AUTHN_CODES", "enabled": false, "defaultAction": false, "priority": 40, "config": {}},
@@ -268,6 +323,30 @@
     }
   ],
   "authenticationFlows": [
+    {
+      "id": "7c0e2f5e-5a0c-4a53-9a55-0c8c0de00009",
+      "alias": "techstore-solo-codigo",
+      "description": "Usuario y código del celular, sin contraseña: solo para techstore-code-check (specs/009, R21)",
+      "providerId": "basic-flow",
+      "topLevel": true,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "direct-grant-validate-username",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 10,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticator": "direct-grant-validate-otp",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 20,
+          "userSetupAllowed": false
+        }
+      ]
+    },
     {
       "alias": "techstore-ingreso",
       "description": "Contraseña y código del celular para accesos delicados o celular ya conectado (research R10)",
