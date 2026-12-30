@@ -22,7 +22,7 @@ cd mobile; .\gradlew.bat testDebugUnitTest ktlintCheck detekt
 ```powershell
 python tests/e2e/test_cu_25_stock_minimo.py
 ```
-Resultado esperado: cada escenario `CU-25-E1` a `CU-25-E33` tiene al menos una prueba con su ID en el nombre y todas pasan, salvo E12 y las de ventas, que quedan con `@Disabled("CU-23 / Sprint 9")` y su ID hasta que existan las separaciones y las ventas; `ApplicationModules.verify()`, la prueba de arquitectura de ADR-009 (sin consultas entre esquemas salvo vistas publicadas) y la prueba de permisos declarados (RNF-22) en verde.
+Resultado esperado: cada escenario `CU-25-E1` a `CU-25-E34` tiene al menos una prueba con su ID en el nombre y todas pasan, salvo E12 y las de ventas, que quedan con `@Disabled("CU-23 / Sprint 9")` y su ID hasta que existan las separaciones y las ventas; `ApplicationModules.verify()`, la prueba de arquitectura de ADR-009 (sin consultas entre esquemas salvo vistas publicadas) y la prueba de permisos declarados (RNF-22) en verde.
 
 ## Recorrido manual en staging
 | Paso | Escenarios | Resultado esperado |
@@ -39,6 +39,7 @@ Resultado esperado: cada escenario `CU-25-E1` a `CU-25-E33` tiene al menos una p
 | Con el reloj a las 22:30, el cargador llega a su mínimo; ejecutar el job de las 08:00 | E16 | Sin push a las 22:30; a las 08:00 un push agrupado "1 producto bajo el mínimo" por destinatario |
 | Caja sin conexión registra salidas; reconectar a las 11:40 | E17 | El aviso se abre al sincronizar y sale el push |
 | Ejecutar el resumen de las 08:00 dos veces | E19..E22 | Un correo por usuario y sucursal con avisos (Mailpit); ninguno de San Isidro; el segundo intento no envía nada; el usuario sin correo queda `SKIPPED` |
+| Quitar la configuración del correo y ejecutar el job de las 08:00 | E34 | Ningún correo en Mailpit ni fila `STOCK_DIGEST_EMAIL`; «Stock bajo» muestra los productos |
 | Lucía abre Inventario › Stock bajo y filtra | E23, E24 | Orden por faltante; "faltan 2" y "faltan 4"; filtros correctos |
 | Entra el usuario sin permisos de Inventario | E25 | No ve los menús; la API responde 403 |
 | Jorge deja de reponer la funda sin motivo y luego con "Modelo descontinuado"; baja el stock; la reanuda | E26..E29 | Sin motivo no guarda; con motivo cierra el aviso y queda auditado; sin avisos mientras no se repone; al reanudar se abre el aviso y sale el push |
@@ -46,6 +47,6 @@ Resultado esperado: cada escenario `CU-25-E1` a `CU-25-E33` tiene al menos una p
 
 ## Medición
 - SC-001: en el piloto, para cada push dentro del horario, `notification_delivery.sent_at` menos la hora del último movimiento del producto en los almacenes de la sucursal anterior a `low_stock_alert.opened_at` (p95 < 1 min); los avisos abiertos por un cambio del mínimo no cuentan; consulta en el PR.
-- SC-003: revisar durante dos semanas del piloto las horas de envío del resumen (todas antes de las 08:10) y que no haya correos vacíos.
+- SC-003 (con correo configurado): revisar durante dos semanas del piloto las horas de envío del resumen (todas antes de las 08:10) y que no haya correos vacíos.
 - SC-004: cronometrar a dos compradores fijando un mínimo desde la lista (< 15 s); resultado en el PR.
 - SC-005: `StockListsPerformanceIT` (`@Tag("perf")`) con 5 000 productos y 20 000 unidades serializadas: los tres listados < 2 s y `EXPLAIN` sin recorridos completos de tablas grandes.

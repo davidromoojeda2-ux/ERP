@@ -35,3 +35,4 @@
 - Las decisiones de fondo ya las tomó la persona responsable del proyecto el 2026-12-05 (mínimo por producto y sucursal, push y resumen diario, un aviso por caída, "Sin movimiento" solo de consulta con 90 días) y están en `docs/01` v1.7.5.
 - Supuestos a confirmar al aprobar: el borrador de OC desde "Stock bajo" pasa al Sprint 7 con las órdenes de compra; ventas y separaciones se prueban cuando existan sus módulos; horario de push, hora del resumen y plazo de "Sin movimiento" son de toda la empresa; esta historia construye el envío de push si aún no existe.
 - Aprobada el 2026-12-05, con el prototipo `web-stock-minimo.html`; lista para `/speckit-plan`.
+- El 2026-12-29 el correo pasó a ser opcional (especificación 009, decisión 5): se ajustaron la historia 3, FR-009 y SC-003, se agregó CU-25-E34 y se repasó esta lista.

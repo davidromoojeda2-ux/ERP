@@ -57,7 +57,9 @@ NOT -> INV : avisos abiertos por sucursal
 NOT -> REP : sugerencias nuevas del día
 NOT -> IDN : destinatarios por permiso
 NOT -> GW : un push agrupado por usuario y sucursal\ncon los avisos abiertos entre las 21:00\ny las 08:00 que siguen abiertos
-NOT -> GW : un correo por usuario, sucursal y día\n(no se envía si está vacío; registro de envíos)
+opt correo configurado (es opcional)
+  NOT -> GW : un correo por usuario, sucursal y día\n(no se envía si está vacío; registro de envíos)
+end
 
 == Atender el aviso (RN-42) ==
 COM -> WEB : Stock bajo › crear borrador de OC\ncon la cantidad sugerida

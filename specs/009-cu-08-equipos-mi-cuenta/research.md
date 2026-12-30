@@ -1,6 +1,6 @@
 # Research: Equipos de la app (CU-08, Parte A)
 
-Decisiones técnicas de las historias 1 a 3. La Parte B (Mi cuenta y correo) no está aprobada y no entra aquí. Lo que dice «comprobado» se revisó el 2026-12-29 en el código de `develop`, en la fuente enlazada o con una prueba; lo demás se comprueba en la tarea que se indica.
+Decisiones técnicas de las historias 1 a 3. La Parte B (Mi cuenta y correo) se aprobó el 2026-12-29 y tendrá su propia investigación; no entra aquí. Lo que dice «comprobado» se revisó el 2026-12-29 en el código de `develop`, en la fuente enlazada o con una prueba; lo demás se comprueba en la tarea que se indica.
 
 ## R1. Cómo demuestra un equipo que es él
 - **Decisión:** el equipo firma cada solicitud a `/mobile/**` con su clave (ECDSA P-256, SHA-256) y manda una sola cabecera, `X-Device-Signature`, con cinco datos: versión, huella de la clave (`k`), hora (`t`), número de un solo uso (`n`) y firma (`s`). El texto firmado incluye la huella, método, dirección con sus parámetros, hora, número, resumen del cuerpo, resumen del token de la persona, `Idempotency-Key` e `If-Match`. Formato exacto en [contracts/device-signature.md](contracts/device-signature.md).

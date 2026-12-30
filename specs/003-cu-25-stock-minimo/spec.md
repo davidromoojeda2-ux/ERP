@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-05
 
-**Status**: Aprobada por la persona responsable del proyecto el 2026-12-05, junto con el prototipo `web-stock-minimo.html`, incluidos los supuestos de borrador de OC en el Sprint 7, ventas y separaciones probadas cuando existan sus módulos, parámetros de horario y plazo para toda la empresa y envío de push construido en esta historia si aún no existe.
+**Status**: Aprobada por la persona responsable del proyecto el 2026-12-05, junto con el prototipo `web-stock-minimo.html`, incluidos los supuestos de borrador de OC en el Sprint 7, ventas y separaciones probadas cuando existan sus módulos, parámetros de horario y plazo para toda la empresa y envío de push construido en esta historia si aún no existe. El 2026-12-29 la misma persona decidió que el correo es opcional (especificación 009, decisión 5): cambian la historia 3, FR-009 y SC-003, y se agrega CU-25-E34.
 
 **Input**: User description: "Historia CU-25 parte del Sprint 6 (RF-INV-09, RN-41): el responsable de reposición de cada sucursal (permiso stock_minimum:edit) fija el stock mínimo por producto y sucursal; cuando el disponible de la sucursal (almacenes de tienda y depósito menos unidades separadas; sin reservas de carrito) llega al mínimo o baja de él, se abre un aviso de stock bajo y se envía un push en la app a quienes tengan stock_alert:receive en esa sucursal, una sola vez por caída (horario de push 08:00 a 21:00; fuera de él, un push agrupado a las 08:00); a las 08:00 se envía un resumen diario por correo (no se envía si está vacío); el aviso se cierra solo cuando el disponible supera el mínimo; el responsable puede dejar de reponer o reanudar un producto en la sucursal; listados de solo lectura "Stock bajo" (con borrador de orden de compra) y "Sin movimiento" (más de 90 días, parámetro, sin avisos). Las sugerencias según las ventas (RF-INV-11) quedan para el Sprint 14 en otra spec."
 
@@ -62,11 +62,11 @@ Cuando un movimiento deja el disponible de un producto en la sucursal en el mín
 
 ### User Story 3 - Recibir el resumen diario por correo (Priority: P2)
 
-A las 08:00, cada persona con `stock_alert:receive` recibe por correo, por cada una de sus sucursales con avisos abiertos, la lista de productos en el mínimo o por debajo. Si no hay avisos abiertos, no recibe nada.
+Si la instalación tiene correo configurado, a las 08:00 cada persona con `stock_alert:receive` recibe por correo, por cada una de sus sucursales con avisos abiertos, la lista de productos en el mínimo o por debajo. Si no hay avisos abiertos, no recibe nada. Sin correo configurado no hay resumen: quedan el push y el listado «Stock bajo», que no dependen de él.
 
 **Why this priority**: cubre a quien no tiene la app a mano o no vio el push, y deja una foto diaria del problema; el push ya entrega el valor principal.
 
-**Independent Test**: con avisos abiertos en una sucursal y ninguno en otra, ejecutar el resumen de las 08:00 y revisar a quién llega, con qué contenido y a quién no llega.
+**Independent Test**: con avisos abiertos en una sucursal y ninguno en otra, ejecutar el resumen de las 08:00 y revisar a quién llega, con qué contenido y a quién no llega; repetirlo sin correo configurado.
 
 **Acceptance Scenarios**:
 
@@ -74,6 +74,7 @@ A las 08:00, cada persona con `stock_alert:receive` recibe por correo, por cada 
 2. **CU-25-E20** **Dado** que San Isidro no tiene avisos abiertos a las 08:00, **Cuando** corre el resumen, **Entonces** nadie recibe correo de San Isidro.
 3. **CU-25-E21** **Dado** que Jorge tiene avisos abiertos en Miraflores y en San Isidro, **Cuando** corre el resumen, **Entonces** recibe un correo por sucursal.
 4. **CU-25-E22** **Dado** que el resumen de las 08:00 ya se envió hoy, **Cuando** el proceso se ejecuta otra vez el mismo día (por un reintento), **Entonces** nadie recibe un segundo correo.
+5. **CU-25-E34** **Dado** que la instalación no tiene correo configurado y Miraflores tiene 3 avisos abiertos, **Cuando** son las 08:00, **Entonces** no se intenta ningún correo ni queda un envío fallido, el push agrupado sale igual si corresponde y «Stock bajo» muestra los 3 productos.
 
 ---
 
@@ -135,10 +136,11 @@ Jorge abre Inventario › Sin movimiento y ve las unidades con serie o IMEI y la
 - Sucursal sin almacenes de tienda ni depósito: su disponible es 0; si tiene mínimos, sus productos quedan con aviso abierto.
 - Producto sin mínimo o con mínimo 0: nunca abre avisos.
 - Un usuario pierde `stock_alert:receive`: deja de recibir push y correos desde ese momento, aunque haya avisos abiertos; los destinatarios se resuelven al enviar.
-- Dispositivo sin permiso de notificaciones o sin la app con sesión: no recibe el push; el resumen por correo sigue llegando.
-- Falla del servicio de push: el envío se reintenta; el resumen de las 08:00 cubre lo que no llegó. Un aviso cerrado antes de que el reintento funcione ya no se envía.
+- Dispositivo sin permiso de notificaciones o sin la app con sesión: no recibe el push; quedan el listado «Stock bajo» y, si hay correo configurado, el resumen.
+- Falla del servicio de push: el envío se reintenta; lo que no llegó se ve en «Stock bajo» y, si hay correo configurado, en el resumen de las 08:00. Un aviso cerrado antes de que el reintento funcione ya no se envía.
 - Aviso que se abre y se cierra antes de las 08:00 fuera del horario: no genera push ni aparece en el resumen.
 - Usuario sin correo registrado: no recibe el resumen; el envío lo registra para el soporte, sin detener los demás correos.
+- Correo configurado que falla: se reintenta y el equipo técnico recibe un aviso; no es lo mismo que no tenerlo configurado.
 
 ## Requirements *(mandatory)*
 
@@ -152,7 +154,7 @@ Jorge abre Inventario › Sin movimiento y ve las unidades con serie o IMEI y la
 - **FR-006**: El sistema DEBE evaluar el aviso después de cada cambio que afecte el disponible para el aviso (entradas, salidas, ventas, devoluciones, ajustes, conteos, transferencias, separaciones confirmadas, vencidas, canceladas o completadas) y después de cada cambio del mínimo o de la reposición. Las operaciones que llegan de una caja sin conexión se evalúan al sincronizarse.
 - **FR-007**: Al abrir un aviso, el sistema DEBE enviar un solo push a la app de cada usuario con `stock_alert:receive` en la sucursal, con la sucursal, el producto, el disponible y el mínimo, sin datos de clientes. Tocar el push DEBE abrir la consulta de stock del producto en esa sucursal.
 - **FR-008**: El push DEBE enviarse solo entre las 08:00 y las 21:00 (America/Lima, parámetro de configuración). Los avisos que se abren fuera de ese horario DEBEN agruparse en un solo push por usuario y sucursal a las 08:00, con la cantidad de productos, contando solo los avisos que siguen abiertos.
-- **FR-009**: A las 08:00 (America/Lima), el sistema DEBE enviar a cada usuario con `stock_alert:receive` un correo por cada una de sus sucursales con avisos abiertos, con cada producto, su disponible, su mínimo y la fecha de apertura del aviso, y un enlace al listado "Stock bajo". No DEBE enviarse un correo sin avisos, ni más de un resumen por usuario, sucursal y día.
+- **FR-009**: Si el correo está configurado, a las 08:00 (America/Lima) el sistema DEBE enviar a cada usuario con `stock_alert:receive` un correo por cada una de sus sucursales con avisos abiertos, con cada producto, su disponible, su mínimo y la fecha de apertura del aviso, y un enlace al listado "Stock bajo". No DEBE enviarse un correo sin avisos, ni más de un resumen por usuario, sucursal y día. Sin correo configurado NO DEBE intentarse ni registrarse como falla, y el resto de la historia DEBE funcionar igual.
 - **FR-010**: El sistema DEBE listar, en Inventario › Stock bajo, los avisos abiertos de las sucursales del usuario con el disponible, el mínimo, las unidades que faltan para superar el mínimo y la fecha de apertura, ordenados de mayor a menor faltante, con filtros por sucursal, categoría y marca y búsqueda por nombre o SKU.
 - **FR-011**: El sistema DEBE permitir a un usuario con `stock_minimum:edit` dejar de reponer un producto en una sucursal, con un motivo obligatorio, y reanudarlo. Un producto sin reposición no abre avisos en esa sucursal (RN-42).
 - **FR-012**: El sistema DEBE listar, en Inventario › Sin movimiento, las unidades con serie o IMEI y las cantidades de productos sin serie, por almacén de la sucursal, cuyo último movimiento tiene más días que el plazo elegido (90 por defecto, parámetro de configuración; el usuario puede elegir otro plazo en el filtro), con la fecha del último movimiento y los días transcurridos. Este listado no DEBE generar avisos.
@@ -173,7 +175,7 @@ Jorge abre Inventario › Sin movimiento y ve las unidades con serie o IMEI y la
 
 - **SC-001**: Dentro del horario de push, el 95 % de los push de stock bajo llega al dispositivo en menos de 1 minuto desde el movimiento que abrió el aviso, medido en el piloto.
 - **SC-002**: Cero avisos duplicados y cero push repetidos por aviso en una prueba de 100 movimientos simultáneos sobre el mismo producto y sucursal.
-- **SC-003**: Los resúmenes del día llegan antes de las 08:10 a todos los destinatarios con avisos abiertos, y no se envía ningún correo vacío, verificado durante dos semanas del piloto.
+- **SC-003**: Con correo configurado, los resúmenes del día llegan antes de las 08:10 a todos los destinatarios con avisos abiertos, y no se envía ningún correo vacío, verificado durante dos semanas del piloto.
 - **SC-004**: Jorge fija o cambia el mínimo de un producto en menos de 15 segundos desde la lista, sin ayuda, en la prueba con usuarios.
 - **SC-005**: Los listados "Stock mínimo", "Stock bajo" y "Sin movimiento" responden en menos de 2 segundos en una sucursal con 5 000 productos y 20 000 unidades con serie.
 - **SC-006**: El 100 % de las operaciones de esta historia rechaza a usuarios sin el permiso correspondiente, verificado por la prueba automática de permisos (RNF-22).
@@ -184,7 +186,7 @@ Jorge abre Inventario › Sin movimiento y ve las unidades con serie o IMEI y la
 - Los almacenes con su tipo (tienda, depósito, servicio técnico, mermas), los movimientos y el kárdex existen desde el Sprint 5 (RF-INV-01..05); las reservas de carrito y las transferencias llegan en el mismo Sprint 6 (RF-INV-06, RF-INV-08).
 - Las ventas (Sprint 9) y las separaciones (CU-23) aún no existen en el Sprint 6: el aviso reacciona a cualquier movimiento, y las pruebas de ventas y separaciones se agregan cuando esos módulos publiquen sus eventos. Hasta entonces, las unidades separadas valen 0.
 - El catálogo de permisos y los perfiles configurables existen desde el Sprint 3 (ADR-014); esta historia declara los permisos `stock_minimum:*` y `stock_alert:*` y los agrega a las plantillas de perfil de `docs/02` §3.2.
-- El registro de dispositivos existe desde el Sprint 3. Si el envío de push y el registro del token de notificaciones del dispositivo todavía no existen, esta historia los construye en `notifications`; el correo usa el adaptador de correo de `notifications` con la dirección de la cuenta del usuario.
+- El registro de dispositivos existe desde el Sprint 3. Si el envío de push y el registro del token de notificaciones del dispositivo todavía no existen, esta historia los construye en `notifications`; el correo es opcional y usa el mismo envío que la especificación 009, con la dirección de la cuenta del usuario.
 - El horario de push (08:00 a 21:00), la hora del resumen (08:00) y el plazo de "Sin movimiento" (90 días) son parámetros de configuración de toda la empresa, no de cada sucursal.
 - La pantalla se arma con componentes de la librería `ui` y los tokens v2 (RNF-23); el prototipo `web-stock-minimo.html` se aprueba antes de implementar la interfaz.
 
