@@ -22,7 +22,17 @@ class TestDeviceTest {
     @Test
     void theServerAcceptsWhatItSigns() {
         String[] headers = device.headers(
-                "POST", TARGET, BODY, "Authorization", "Bearer x", "Idempotency-Key", "abc", "If-Match", "\"3\"");
+                "POST",
+                TARGET,
+                BODY,
+                "Authorization",
+                "Bearer x",
+                "Idempotency-Key",
+                "abc",
+                "If-Match",
+                "\"3\"",
+                "Content-Type",
+                "application/json");
 
         assertThat(accepted(headers, BODY)).isTrue();
         assertThat(accepted(headers, BODY + " ")).isFalse();
@@ -84,7 +94,8 @@ class TestDeviceTest {
                         body.getBytes(StandardCharsets.UTF_8),
                         sent.get("Authorization"),
                         sent.get("Idempotency-Key"),
-                        sent.get("If-Match"))
+                        sent.get("If-Match"),
+                        sent.get("Content-Type"))
                 .isSignedBy(DeviceKey.of(device.publicKey()), signature.get("s"));
     }
 

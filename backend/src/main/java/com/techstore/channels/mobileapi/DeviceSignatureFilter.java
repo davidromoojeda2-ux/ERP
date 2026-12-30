@@ -38,8 +38,8 @@ class DeviceSignatureFilter extends OncePerRequestFilter {
     private static final String IDEMPOTENCY_KEY = "Idempotency-Key";
 
     /** Con dos valores se revisaría uno y se usaría otro. */
-    private static final List<String> ONLY_ONCE =
-            List.of(SIGNATURE, KEY, IDEMPOTENCY_KEY, HttpHeaders.IF_MATCH, HttpHeaders.AUTHORIZATION);
+    private static final List<String> ONLY_ONCE = List.of(
+            SIGNATURE, KEY, IDEMPOTENCY_KEY, HttpHeaders.IF_MATCH, HttpHeaders.AUTHORIZATION, HttpHeaders.CONTENT_TYPE);
 
     private final int maxBody;
     private final Function<SignedCall, AppDevice> gate;
@@ -95,7 +95,8 @@ class DeviceSignatureFilter extends OncePerRequestFilter {
                 body,
                 request.getHeader(HttpHeaders.AUTHORIZATION),
                 request.getHeader(IDEMPOTENCY_KEY),
-                request.getHeader(HttpHeaders.IF_MATCH));
+                request.getHeader(HttpHeaders.IF_MATCH),
+                request.getHeader(HttpHeaders.CONTENT_TYPE));
     }
 
     /** De la conexión, el cuerpo solo se puede leer una vez: aquí empieza de nuevo en cada lectura. */

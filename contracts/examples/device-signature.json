@@ -1,12 +1,12 @@
 [
   {
     "name": "Registrar un equipo",
-    "publicKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEln0p6ew32pHPrCjoke5DcqBY8Sv9A47hYp2-gRkvTWtvCa4lQ3E_ZQaHldU5TAKGiBLC19UeEMS1fo4-LhfoUw",
-    "keyId": "X_PxdEiShbCovyL594Qa7V2yVKb3Sq-JlbB0cBfmZgQ",
+    "publicKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEEfDJ6n4qTpXYCt7NQ3Z0ipi0loJqEWifPMa3mGd1wgP6_TdDlpNhDF5UoruIjUVOWM4V_-kW5WQQnzBWjTzItQ",
+    "keyId": "OTH0WCOYTEZ4DZ-I44-0Xmd-ciO3buo_BiwfUKJ7UnY",
     "words": [
-      "escarcha",
-      "medalla",
-      "empanada"
+      "carreta",
+      "lente",
+      "arte"
     ],
     "request": {
       "method": "POST",
@@ -14,11 +14,12 @@
       "body": "{\"code\":\"K7M492QX\",\"model\":\"Motorola Moto G84\"}",
       "authorization": null,
       "idempotencyKey": null,
-      "ifMatch": null
+      "ifMatch": null,
+      "contentType": "application/json; charset=utf-8"
     },
     "timestamp": "1803222000",
     "nonce": "ABEiM0RVZneImaq7zN3u_w",
-    "signedText": "TECHSTORE-EQUIPO-1\nX_PxdEiShbCovyL594Qa7V2yVKb3Sq-JlbB0cBfmZgQ\nPOST\n/mobile/devices\n1803222000\nABEiM0RVZneImaq7zN3u_w\n621f7c2e64339aa2b2d1d6a341956133b8ecb5a4292b8fe29cc4ac3bc577e189\n-\n-\n-",
-    "signature": "MEUCIQCEOeTpySGCpychP_XuGLhojESKvreJl9u83uqTXxZMdAIgErKlIRHiZWWxS2S74KN6eiEy4yjGkoSRtFDjAzJWqjw"
+    "signedText": "TECHSTORE-EQUIPO-1\nOTH0WCOYTEZ4DZ-I44-0Xmd-ciO3buo_BiwfUKJ7UnY\nPOST\n/mobile/devices\n1803222000\nABEiM0RVZneImaq7zN3u_w\n621f7c2e64339aa2b2d1d6a341956133b8ecb5a4292b8fe29cc4ac3bc577e189\n-\n-\n-\napplication/json; charset=utf-8",
+    "signature": "MEUCIQDRjbYYB2EP7OFVT_cMwOZh9Vhn97ZcwQcdRc-0iKP4bgIgI50RxwePU10uYPcxqCzEmJkvlj-DY7EbtLcVzX78VsY"
   }
 ]
