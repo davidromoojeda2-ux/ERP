@@ -44,7 +44,7 @@ El equipo registrado (FR-005 a FR-007).
 
 - Único parcial `(branch_id, name_key)` con estado `POR_APROBAR` o `ACTIVO`: un equipo rechazado o quitado libera su nombre.
 - `CHECK`: `decided_*` vacío solo con `POR_APROBAR`.
-- Índice `(status, name_key)` para la lista.
+- Índice `(branch_id, status, name_key)` para la lista, que siempre se pide por sucursales.
 - Nunca se borra una fila (FR-014, RN-27).
 
 ### `identity.device_request`
