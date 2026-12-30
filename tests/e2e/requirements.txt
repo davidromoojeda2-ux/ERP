@@ -1,2 +1,4 @@
 -r ../infra/requirements.txt
 playwright==1.65.3
+# Firma del equipo simulado (equipo_simulado.py)
+cryptography==51.0.1
