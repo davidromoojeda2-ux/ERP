@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-29
 
-**Status**: Parte A aprobada por la persona responsable del proyecto el 2026-12-29: historias 1 a 3, CU-08-E1 a E24, FR-001 a FR-014 y lo que FR-031 a FR-033 dicen de los equipos. **Parte B aprobada** por la misma persona el 2026-12-29, con el correo opcional (decisión 5): historias 4, 5 y 7, CU-08-E25 a E43 y E50 a E62, FR-015 a FR-025, FR-029, FR-030 y FR-034 a FR-038, y lo que FR-031 a FR-033 dicen de la cuenta propia. Las diez decisiones de Assumptions están tomadas. El 2026-12-30 la misma persona decidió que los equipos de una sucursal cerrada sigan en la lista y se puedan quitar (CU-08-E63, historia 3); los demás detalles de ese escenario se aprueban con el PR que lo agrega.
+**Status**: Parte A aprobada por la persona responsable del proyecto el 2026-12-29: historias 1 a 3, CU-08-E1 a E24, FR-001 a FR-014 y lo que FR-031 a FR-033 dicen de los equipos. **Parte B aprobada** por la misma persona el 2026-12-29, con el correo opcional (decisión 5): historias 4, 5 y 7, CU-08-E25 a E43 y E50 a E62, FR-015 a FR-025, FR-029, FR-030 y FR-034 a FR-038, y lo que FR-031 a FR-033 dicen de la cuenta propia. Las diez decisiones de Assumptions están tomadas. El 2026-12-30 la misma persona aprobó CU-08-E63, de la historia 3: los equipos de una sucursal cerrada siguen en la lista y se pueden quitar.
 
 **Input**: User description: "Segunda parte de la seguridad del Sprint 3: registrar, aprobar y revocar equipos POS (RF-SEC-07), Mi cuenta en la web y en la app (RF-SEC-21, sin PIN ni huella), recuperar la contraseña por correo y recordar el equipo 7 días (RF-SEC-02)."
 
