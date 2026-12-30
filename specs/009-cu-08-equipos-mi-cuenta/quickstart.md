@@ -27,7 +27,7 @@ mobile\gradlew.bat -p mobile testDebugUnitTest ktlintCheck detekt
 ```powershell
 python -m pytest tests/e2e -k cu08
 ```
-Resultado esperado: cada escenario CU-08-E1 a E24 tiene al menos una prueba con su ID y todas pasan. También quedan en verde los límites de módulos, los permisos declarados y las pruebas de CU-19.
+Resultado esperado: cada escenario CU-08-E1 a E24 y E63 tiene al menos una prueba con su ID y todas pasan. También quedan en verde los límites de módulos, los permisos declarados y las pruebas de CU-19.
 
 ## Recorrido manual en staging
 

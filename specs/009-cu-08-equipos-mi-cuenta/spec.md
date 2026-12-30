@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-29
 
-**Status**: Parte A aprobada por la persona responsable del proyecto el 2026-12-29: historias 1 a 3, CU-08-E1 a E24, FR-001 a FR-014 y lo que FR-031 a FR-033 dicen de los equipos. **Parte B aprobada** por la misma persona el 2026-12-29, con el correo opcional (decisión 5): historias 4, 5 y 7, CU-08-E25 a E43 y E50 a E62, FR-015 a FR-025, FR-029, FR-030 y FR-034 a FR-038, y lo que FR-031 a FR-033 dicen de la cuenta propia. Las diez decisiones de Assumptions están tomadas.
+**Status**: Parte A aprobada por la persona responsable del proyecto el 2026-12-29: historias 1 a 3, CU-08-E1 a E24, FR-001 a FR-014 y lo que FR-031 a FR-033 dicen de los equipos. **Parte B aprobada** por la misma persona el 2026-12-29, con el correo opcional (decisión 5): historias 4, 5 y 7, CU-08-E25 a E43 y E50 a E62, FR-015 a FR-025, FR-029, FR-030 y FR-034 a FR-038, y lo que FR-031 a FR-033 dicen de la cuenta propia. Las diez decisiones de Assumptions están tomadas. El 2026-12-30 la misma persona aprobó CU-08-E63, de la historia 3: los equipos de una sucursal cerrada siguen en la lista y se pueden quitar.
 
 **Input**: User description: "Segunda parte de la seguridad del Sprint 3: registrar, aprobar y revocar equipos POS (RF-SEC-07), Mi cuenta en la web y en la app (RF-SEC-21, sin PIN ni huella), recuperar la contraseña por correo y recordar el equipo 7 días (RF-SEC-02)."
 
@@ -103,6 +103,7 @@ Un equipo se pierde, lo roban o ya no se usa. Elena lo quita desde la web y deja
 4. **CU-08-E22** **Dado** que Elena quitó Caja 1, **Cuando** quiere usarla otra vez, **Entonces** debe registrarla con un código nuevo y aprobarla; la anterior sigue en la lista, «Sin acceso», con quién la quitó, cuándo y por qué.
 5. **CU-08-E23** **Dado** que Jorge tiene su teléfono y una computadora con sesión abierta, **Cuando** Elena quita el teléfono, **Entonces** su sesión de la computadora sigue abierta.
 6. **CU-08-E24** **Dado** una persona sin permiso para quitar equipos, **Cuando** envía esa solicitud al servidor, **Entonces** se rechaza, el equipo sigue funcionando y el intento queda registrado.
+7. **CU-08-E63** **Dado** que Caja 1 es de Centro y Centro se cerró, **Cuando** Elena abre Dispositivos, **Entonces** Caja 1 sigue en la lista con la marca «Sucursal cerrada», y puede ver su ficha y quitarla con un motivo; no puede generar un código ni aprobar un equipo de Centro, tampoco enviando la solicitud directo al servidor.
 
 ---
 
@@ -198,7 +199,7 @@ Cada persona ve dónde tiene su cuenta abierta, cierra lo que no reconoce y se e
 - Un equipo pasa a otra tienda, cambia de nombre o de dueño: se quita y se registra otra vez.
 - Dan de baja a la dueña de un teléfono: deja de entrar, como en la especificación 007, y sus datos se borran al conectarse. El teléfono sigue en la lista hasta que alguien lo quite; si la reactivan, vuelve a servirle.
 - A la dueña de un teléfono le cambian las sucursales: el teléfono trabaja con las nuevas.
-- Se cierra una sucursal: nadie trabaja en sus cajas; si se abre otra vez, vuelven a servir sin registrarlas.
+- Se cierra una sucursal: nadie trabaja en sus cajas; si se abre otra vez, vuelven a servir sin registrarlas, salvo las que se hayan quitado. Mientras tanto siguen en la lista (CU-08-E63).
 - Un equipo registrado lleva más de 24 horas sin comunicarse: se ve «Sin conexión». No pierde su registro por eso.
 
 **Cuenta e ingreso**
@@ -228,7 +229,7 @@ Cada persona ve dónde tiene su cuenta abierta, cierra lo que no reconoce y se e
 - **FR-004**: Tras 5 códigos incorrectos seguidos, un equipo DEBE esperar 15 minutos. El servidor DEBE frenar también a quien prueba códigos sin usar la app.
 - **FR-005**: Un equipo que usó su código DEBE quedar «Por aprobar», sin acceso a ningún dato. El equipo y la web DEBEN mostrar las mismas tres palabras, que salen de la identidad de ese equipo: otro equipo muestra otras. Repetir el envío desde el mismo equipo NO DEBE crear otro registro.
 - **FR-006**: Aprobar DEBE dejar el equipo en uso; rechazar DEBE dejarlo sin acceso. La identidad del equipo se crea en él y NO DEBE poder copiarse a otro.
-- **FR-007**: La lista DEBE mostrar nombre, sucursal, último uso y estado: «Por aprobar», «Activo», «Sin conexión» (más de 24 horas sin comunicarse) o «Sin acceso». Primero van los que esperan aprobación. La ficha DEBE mostrar el modelo, la persona dueña si la hay, y quién generó el código, lo aprobó, lo rechazó o lo quitó, y cuándo.
+- **FR-007**: La lista DEBE mostrar nombre, sucursal, último uso y estado: «Por aprobar», «Activo», «Sin conexión» (más de 24 horas sin comunicarse) o «Sin acceso». Primero van los que esperan aprobación. Los equipos de una sucursal cerrada DEBEN seguir en la lista, con la marca «Sucursal cerrada», para quien puede ver los de esa sucursal. La ficha DEBE mostrar el modelo, la persona dueña si la hay, y quién generó el código, lo aprobó, lo rechazó o lo quitó, y cuándo.
 
 **Usar equipos**
 
@@ -240,7 +241,7 @@ Cada persona ve dónde tiene su cuenta abierta, cierra lo que no reconoce y se e
 
 **Quitar equipos**
 
-- **FR-013**: Quitar un equipo DEBE pedir un motivo de hasta 300 caracteres y regir desde la siguiente solicitud de ese equipo. No cierra las sesiones de la persona en otros equipos.
+- **FR-013**: Quitar un equipo DEBE pedir un motivo de hasta 300 caracteres y regir desde la siguiente solicitud de ese equipo. No cierra las sesiones de la persona en otros equipos. También se puede quitar un equipo de una sucursal cerrada.
 - **FR-014**: Un equipo quitado o rechazado que se comunica con el servidor DEBE borrar los datos y las sesiones guardados en él, y mostrar que ya no tiene acceso. Para volver a usarlo necesita un código nuevo. Su ficha anterior se conserva.
 
 **Recuperar la contraseña**
@@ -356,6 +357,7 @@ Falta dibujar o ajustar, antes de construir cada historia:
 
 | Dónde | Qué falta | Historia |
 |---|---|---|
+| Web, Dispositivos | La marca «Sucursal cerrada» en la lista y en la ficha | 3 |
 | Ingreso de la web y de la app | «Olvidé mi contraseña» en una instalación sin correo | 4 |
 | Página de ingreso | Enlace que ya no sirve, y las vistas de recuperar en el ancho de un teléfono | 4, con correo |
 | Correos | Los dos textos: recuperar la contraseña e ingreso desde un equipo nuevo | 4 y 7, con correo |
