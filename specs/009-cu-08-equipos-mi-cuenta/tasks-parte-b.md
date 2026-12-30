@@ -49,7 +49,7 @@ description: "Tareas de Mi cuenta y los avisos, sin correo (CU-08, Parte B)"
 
 - [X] T089 [US5] Escribir en `spec.md` (FR-020 y CU-08-E35) lo que se decidió en research R18 y anotar la aprobación (agente `spec-writer`)
 - [ ] T090 [P] [US5] Precisión 7 en `docs/adr/ADR-004-keycloak-bff.md`: cambios de la cuenta propia en Keycloak, sesión conservada, cliente que comprueba códigos y `techstore-app-account` como segundo cliente con el alcance de la app (R17, R20, R21, agente `arquitecto`)
-- [ ] T091 [US5] Incorporar las operaciones de la historia 5 de `contracts/admin-api.account.yaml` y `contracts/mobile-api.account.yaml` a `contracts/openapi/`, los valores de `kind` a `contracts/events/user-account-changed.json`, ejemplos en `contracts/examples/me/` y versiones nuevas (agente `contract-designer`)
+- [X] T091 [US5] Incorporar las operaciones de la historia 5 de `contracts/admin-api.account.yaml` y `contracts/mobile-api.account.yaml` a `contracts/openapi/`, los valores de `kind` a `contracts/events/user-account-changed.json`, ejemplos en `contracts/examples/account/` y versiones nuevas (agente `contract-designer`)
 
 ### Tests (primero, deben fallar)
 

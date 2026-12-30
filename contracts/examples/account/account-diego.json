@@ -1,0 +1,12 @@
+{
+  "displayName": "Diego Quispe",
+  "profiles": [
+    {
+      "name": "Cajero",
+      "allBranches": false,
+      "branches": [
+        "Centro"
+      ]
+    }
+  ]
+}

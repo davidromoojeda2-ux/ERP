@@ -1,0 +1,7 @@
+{
+  "type": "about:blank",
+  "title": "Espera para volver a intentar",
+  "status": 429,
+  "code": "CODE_CHECK_WAIT",
+  "traceId": "4bf92f3577b34da6a3ce929d0e0e4736"
+}

@@ -1,0 +1,15 @@
+{
+  "displayName": "Elena Paredes",
+  "username": "eparedes",
+  "profiles": [
+    {
+      "name": "Administrador",
+      "allBranches": true,
+      "branches": []
+    }
+  ],
+  "phone": {
+    "connected": true,
+    "required": true
+  }
+}
