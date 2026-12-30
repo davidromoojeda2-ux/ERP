@@ -103,6 +103,7 @@ Decisiones técnicas de las historias 1 a 3. La Parte B (Mi cuenta y correo) se 
   - *Contenido:* `TECHSTORE:EQUIPO:K7M492QX`. Cualquier otro texto se trata como código que no sirve.
 - **Por qué:** la app no toca la cámara ni la imagen, y no hay que diseñar otra pantalla. El QR se arma en el navegador para que el código no pase por otro servicio.
 - **Límite:** necesita Google Play y descarga el lector la primera vez. Si falla, queda escribir el código a mano, que siempre está.
+- **Privacidad (Ley 29733):** según Google, la imagen y el código leído no salen del equipo, pero la librería le envía datos de uso: marca, modelo, versión de Android, rendimiento y un identificador del equipo para diagnóstico. Antes de producción, una persona decide si basta con informarlo al personal y en Google Play, o si se cambia por un lector que no envía nada, como ZXing, con permiso de cámara y pantalla propia.
 - **Alternativa:** CameraX con ML Kit funciona sin Google Play, pero suma permiso, pantalla propia y peso.
 
 ## R14. Avisar en la web que el equipo ya se registró
