@@ -9,6 +9,7 @@ import com.techstore.channels.mobileapi.TestDevice;
 import com.techstore.channels.security.HttpProbe;
 import com.techstore.identity.H1Data;
 import java.net.http.HttpResponse;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import javax.sql.DataSource;
@@ -106,8 +107,9 @@ class DevicesIT {
         assertThat(late.at("/changedBy").asString()).isEqualTo(elenaFirst ? "Elena Paredes" : "Beatriz Luna");
         JsonNode detail = ok(devices.detail(elena, id), 200);
         assertThat(detail.at("/status").asString()).isEqualTo(elenaFirst ? "ACTIVE" : "REJECTED");
-        assertThat(late.at("/changedAt").asString())
-                .isEqualTo(detail.at("/decided/at").asString());
+        // Se comparan los instantes: el mismo puede escribirse con o sin ceros al final
+        assertThat(Instant.parse(late.at("/changedAt").asString()))
+                .isEqualTo(Instant.parse(detail.at("/decided/at").asString()));
         assertThat(data.history(3)).hasSize(3);
     }
 
