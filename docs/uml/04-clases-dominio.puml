@@ -372,12 +372,38 @@ package identity {
     Varios perfiles suman acciones y
     rige el mayor límite (RN-23)
   end note
-  class Device {
+  class DeviceCode <<AggregateRoot>> {
     id: DeviceId
-    publicKey: String
-    status: DeviceStatus
-    lastSyncAt: Instant
+    createdBy: UserId
+    createdAt: Instant
+    expiresAt: Instant
+    usedAt: Instant?
+    cancelledAt: Instant?
+    isValid(now)
+    use(key, model, now)
   }
+  class Device <<AggregateRoot>> {
+    id: DeviceId
+    model: String
+    key: DeviceKey
+    status: DeviceStatus
+    registeredAt: Instant
+    decidedBy: UserId?
+    decidedAt: Instant?
+    approve(by, now)
+    reject(by, now)
+  }
+  class DeviceAssignment <<ValueObject>> {
+    branchId: BranchId
+    use: DeviceUse
+    name: DeviceName
+    ownerId: UserId?
+  }
+  note bottom of DeviceCode
+    8 letras y números, 15 minutos y un
+    solo uso. El equipo hereda su id y
+    espera a que lo aprueben (CU-08)
+  end note
 }
 
 package workforce {
@@ -504,7 +530,11 @@ Warehouse ..> Branch : branchId
 UserProfile "*" --> "1" Profile
 Profile "*" --> "*" Permission
 Profile "1" *-- "0..*" ProfileLimit
-UserAccount "1" --> "0..*" Device : opera
+DeviceCode "1" --> "0..1" Device : registra
+DeviceCode *-- DeviceAssignment
+Device *-- DeviceAssignment
+DeviceAssignment ..> Branch : branchId
+DeviceAssignment ..> UserAccount : ownerId (solo celular)
 UserAccount "1" *-- "0..*" ProfileDelegation : designada (RF-SEC-20)
 UserAccount "1" *-- "0..1" TemporaryPassword
 UserAccount "1" --> "0..1" SellerCredential : PIN de vendedor
