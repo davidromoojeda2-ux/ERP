@@ -205,13 +205,29 @@ class DeviceEnrollmentIT {
     }
 
     @Test
-    void FR_004_withFiveHundredWrongCodesNobodyRegistersAndTheTechnicalTeamSeesIt(CapturedOutput output)
+    void FR_004_withFiveHundredWrongCodesTheTechnicalTeamIsWarnedOnceAndDevicesStillRegister(CapturedOutput output)
+            throws Exception {
+        String good = newCode();
+        wrongFromEveryone(498);
+        failed(devices.register(TestDevice.create(), NOBODY_HAS_IT), 409, "DEVICE_CODE_INVALID");
+        assertThat(output.getAll()).doesNotContain("códigos incorrectos");
+
+        failed(devices.register(TestDevice.create(), NOBODY_HAS_IT), 409, "DEVICE_CODE_INVALID");
+        failed(devices.register(TestDevice.create(), NOBODY_HAS_IT), 409, "DEVICE_CODE_INVALID");
+
+        assertThat(output.getAll())
+                .containsOnlyOnce("códigos incorrectos")
+                .contains("500 códigos incorrectos")
+                .doesNotContain("no se registran equipos");
+        ok(devices.register(tablet, good), 201);
+    }
+
+    @Test
+    void FR_004_withThreeThousandWrongCodesNobodyRegistersAndTheTechnicalTeamSeesIt(CapturedOutput output)
             throws Exception {
         String good = newCode();
         ok(devices.register(tablet, newCode("Caja 1")), 201);
-        data.db()
-                .sql("insert into identity.device_code_attempt values ('*', 498, now(), null)")
-                .update();
+        wrongFromEveryone(2_998);
         failed(devices.register(TestDevice.create(), NOBODY_HAS_IT), 409, "DEVICE_CODE_INVALID");
         assertThat(output.getAll()).doesNotContain("códigos incorrectos");
 
@@ -222,7 +238,7 @@ class DeviceEnrollmentIT {
         assertThat(attempts(another.keyId()))
                 .as("con el freno puesto, crear claves no llena la tabla")
                 .isEmpty();
-        assertThat(output.getAll()).containsOnlyOnce("500 códigos incorrectos");
+        assertThat(output.getAll()).containsOnlyOnce("3000 códigos incorrectos");
         assertThat(ok(devices.register(tablet, good), 200).at("/name").asString())
                 .as("quien ya se registró no espera")
                 .isEqualTo("Caja 1");
@@ -435,6 +451,13 @@ class DeviceEnrollmentIT {
 
     private String newCode(String name) throws Exception {
         return devices.code(elena, CENTRO, name).at("/code").asString();
+    }
+
+    private void wrongFromEveryone(int failures) {
+        data.db()
+                .sql("insert into identity.device_code_attempt values ('*', ?, now(), null)")
+                .param(failures)
+                .update();
     }
 
     private HttpResponse<String> send(String body) throws Exception {
