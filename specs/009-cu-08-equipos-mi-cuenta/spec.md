@@ -358,7 +358,7 @@ Por comprobar en el plan, porque puede cambiar lo que ve la persona:
 
 ### Cambios propuestos a los documentos
 
-No se aplicaron todavía. Con la Parte A aprobada ya se pueden aplicar los de RF-SEC-07, `docs/02` §2.4 y `device:*` en §3.2; lo de ADR-004 y la especificación 005, al terminar la excepción de H1. Los demás esperan la Parte B.
+Con la historia 1 (2026-12-29) se aplicaron los de RF-SEC-07, `docs/02` §2.4 y `device:*` en §3.2. Lo de ADR-004 y la especificación 005 se aplica al terminar la excepción de H1, con la historia 2. Los demás esperan la Parte B.
 
 - **`docs/01`**: agregar RF-SEC-22, «Recuperar la contraseña con un enlace de un solo uso enviado al correo registrado», prioridad M, Sprint 3. Hoy ningún requisito lo pide y solo aparece en el prototipo y en la especificación 007.
 - **`docs/01`, RF-SEC-07**: precisar que un equipo es de una sucursal o de una persona, y quién puede entrar en él (decisión 2).

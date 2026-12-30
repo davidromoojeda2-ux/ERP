@@ -46,7 +46,7 @@ Decisiones técnicas de las historias 1 a 3. La Parte B (Mi cuenta y correo) no 
   2. Para todos: con 500 incorrectos en 15 minutos, los registros se detienen hasta que termine ese plazo y el equipo técnico ve un aviso en el log.
   3. En Traefik: 20 por minuto por dirección de internet en `POST /mobile/devices`.
 - **Por qué:** crear otra clave es gratis para quien no usa la app, así que el freno por equipo no basta. Con el segundo, la probabilidad de acertar un código vigente es de una en 750 millones. El ERP no usa la dirección de internet porque hoy no la recibe de forma confiable del proxy.
-- **Riesgo aceptado:** alguien con muchas direcciones podría detener los registros por un rato. No afecta a los equipos ya aprobados.
+- **Riesgo aceptado:** alguien podría detener los registros por un rato. No afecta a los equipos ya registrados. Hoy basta una dirección de internet y, con el tercer freno (T058), bastan dos: 20 por minuto son 300 en 15 minutos. **Por decidir:** subir el tope de todos, por ejemplo a 10 000, y dejar en 500 solo el aviso (revisión de seguridad del 2026-12-29).
 
 ## R7. Las tres palabras
 - **Decisión:** el servidor las calcula con los primeros 33 bits de la huella de la clave y la lista de 2 048 palabras que ya usa para las contraseñas temporales. Las entrega al equipo y a la web; no se guardan.
