@@ -68,7 +68,8 @@ class DeviceGateService implements DeviceGate {
                 call.body(),
                 call.authorization(),
                 call.idempotencyKey(),
-                call.ifMatch());
+                call.ifMatch(),
+                call.contentType());
         if (!request.isSignedBy(key, proof.signature())) {
             throw DeviceDenied.unverified();
         }

@@ -14,6 +14,7 @@ import com.techstore.identity.application.DeviceWeb;
 import java.net.http.HttpResponse;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Stream;
@@ -366,11 +367,42 @@ class DeviceEnrollmentIT {
                 List.of("Authorization", "Idempotency-Key", "If-Match", "X-Device-Key", "X-Device-Signature")) {
             String[] once =
                     tablet.enrollmentHeaders("POST", DEVICES, body, "Content-Type", "application/json", header, "uno");
-            unverified(
-                    body,
-                    Stream.concat(Stream.of(once), Stream.of(header, "dos")).toArray(String[]::new));
+            unverified(body, with(once, header, "dos"));
         }
         unverified(body, tablet.enrollmentHeaders("POST", DEVICES, body, "Idempotency-Key", "-"));
+    }
+
+    @Test
+    void FR_008_theContentTypeIsAlsoSigned() throws Exception {
+        String body = DeviceWeb.body(newCode());
+        String[] signed = tablet.enrollmentHeaders("POST", DEVICES, body, "Content-Type", "application/json");
+        String[] signedWithout = tablet.enrollmentHeaders("POST", DEVICES, body);
+
+        unverified(body, replaced(signed, 1, "application/json; charset=utf-8"));
+        unverified(body, Arrays.copyOfRange(signed, 2, signed.length));
+        unverified(body, with(signedWithout, "Content-Type", "application/json"));
+        unverified(body, with(signedWithout, "Content-Type", "-"));
+        unverified(body, with(signed, "Content-Type", "application/json"));
+        unverified(body, with(signed, "Content-Type", "text/plain"));
+
+        assertThat(registered()).isZero();
+        ok(devices.app().send("POST", DEVICES, body, signed), 201);
+    }
+
+    /** OkHttp puede agregar el {@code charset}: se firma lo que sale. */
+    @Test
+    void FR_008_theContentTypeWithItsCharsetIsAccepted() throws Exception {
+        String body = DeviceWeb.body(newCode());
+
+        ok(
+                devices.app()
+                        .send(
+                                "POST",
+                                DEVICES,
+                                body,
+                                tablet.enrollmentHeaders(
+                                        "POST", DEVICES, body, "Content-Type", "application/json; charset=utf-8")),
+                201);
     }
 
     @Test
@@ -471,6 +503,10 @@ class DeviceEnrollmentIT {
 
     private void unverified(String body, String... headers) throws Exception {
         failed(devices.app().send("POST", DEVICES, body, headers), 401, "DEVICE_UNVERIFIED");
+    }
+
+    private static String[] with(String[] headers, String name, String value) {
+        return Stream.concat(Stream.of(headers), Stream.of(name, value)).toArray(String[]::new);
     }
 
     private static String[] replaced(String[] headers, int position, String value) {

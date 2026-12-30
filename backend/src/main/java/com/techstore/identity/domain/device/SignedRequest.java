@@ -13,7 +13,8 @@ import java.util.HexFormat;
  * @param timestamp segundos desde 1970, como texto
  * @param nonce número de un solo uso
  * @param body vacío si no hay cuerpo
- * @param authorization {@code null} si no va, como los dos siguientes
+ * @param authorization {@code null} si no va, como los tres siguientes
+ * @param contentType tal como se envió: decide cómo se lee el cuerpo
  */
 public record SignedRequest(
         String method,
@@ -23,7 +24,8 @@ public record SignedRequest(
         byte[] body,
         String authorization,
         String idempotencyKey,
-        String ifMatch) {
+        String ifMatch,
+        String contentType) {
 
     private static final String VERSION = "TECHSTORE-EQUIPO-1";
 
@@ -48,7 +50,7 @@ public record SignedRequest(
      */
     public boolean isSignedBy(DeviceKey key, String signature) {
         // Con «-» escrito de verdad, el texto sería el mismo que sin la cabecera
-        if (ABSENT.equals(idempotencyKey) || ABSENT.equals(ifMatch)) {
+        if (ABSENT.equals(idempotencyKey) || ABSENT.equals(ifMatch) || ABSENT.equals(contentType)) {
             return false;
         }
         if (signature == null || signature.length() > MAX_SIGNATURE || signature.endsWith("=")) {
@@ -61,7 +63,7 @@ public record SignedRequest(
         }
     }
 
-    /** Diez líneas en UTF-8, sin salto final. Con la huella, la firma no vale para otra clave calculada a partir de ella. */
+    /** Once líneas en UTF-8, sin salto final. Con la huella, la firma no vale para otra clave calculada a partir de ella. */
     byte[] text(DeviceKey key) {
         return String.join(
                         "\n",
@@ -74,7 +76,8 @@ public record SignedRequest(
                         hash(body),
                         authorization == null ? ABSENT : hash(authorization.getBytes(StandardCharsets.UTF_8)),
                         idempotencyKey == null ? ABSENT : idempotencyKey,
-                        ifMatch == null ? ABSENT : ifMatch)
+                        ifMatch == null ? ABSENT : ifMatch,
+                        contentType == null ? ABSENT : contentType)
                 .getBytes(StandardCharsets.UTF_8);
     }
 

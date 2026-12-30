@@ -211,15 +211,15 @@ test('el ejemplo de la firma del equipo se comprueba y su guía dice lo mismo (C
   const guia = readFileSync(join(contratos, 'device-signature.md'), 'utf8').replaceAll('\r\n', '\n');
   const resumen = (dato, forma) => createHash('sha256').update(dato).digest(forma);
   for (const c of ejemplo('device-signature', '.')) {
-    const { method, target, body, authorization, idempotencyKey, ifMatch } = c.request;
+    const { method, target, body, authorization, idempotencyKey, ifMatch, contentType } = c.request;
     const spki = Buffer.from(c.publicKey, 'base64url');
     assert.equal(resumen(spki, 'base64url'), c.keyId);
     const texto = ['TECHSTORE-EQUIPO-1', c.keyId, method, target, c.timestamp, c.nonce, resumen(body, 'hex'),
-      authorization === null ? '-' : resumen(authorization, 'hex'), idempotencyKey ?? '-', ifMatch ?? '-'].join('\n');
+      authorization === null ? '-' : resumen(authorization, 'hex'), idempotencyKey ?? '-', ifMatch ?? '-', contentType ?? '-'].join('\n');
     assert.equal(texto, c.signedText);
     const clave = createPublicKey({ key: spki, format: 'der', type: 'spki' });
     assert.ok(verify('sha256', Buffer.from(texto), clave, Buffer.from(c.signature, 'base64url')));
-    for (const dato of [c.publicKey, c.keyId, c.nonce, c.signature, body, c.words.join(', '), `\`\`\`text\n${texto}\n\`\`\``]) {
+    for (const dato of [c.publicKey, c.keyId, c.nonce, c.signature, body, contentType, c.words.join(', '), `\`\`\`text\n${texto}\n\`\`\``]) {
       assert.ok(guia.includes(dato), dato);
     }
   }
