@@ -352,7 +352,8 @@ PANTALLAS.update({f"web-stock-minimo.html?vista={v}": (1440, 900) for v in VISTA
 VISTAS_ACCESO = {
     "web-acceso.html": ((1440, 900), (
         "login", "login-error", "login-bloqueado", "olvide", "recuperar", "recuperar-enviado", "contrasena-nueva",
-        "mfa-configurar", "mfa-codigo", "mfa-error", "sesion-vencida", "ingreso-caido", "cuenta-sin-acceso",
+        "mfa-configurar", "mfa-codigo", "mfa-error", "contrasena-actual", "contrasena-actual-error", "contrasena-cambiar",
+        "celular-nuevo", "celular-encender", "sesion-vencida", "ingreso-caido", "cuenta-sin-acceso",
         "inicio", "inicio-equipo-nuevo", "sin-acceso", "sin-perfil")),
     "web-perfiles.html": ((1440, 900), (
         "lista", "lista-designada", "nuevo", "editar", "editar-solo-ver", "editar-separacion", "editar-sensible", "editar-perdonar", "editar-soles", "editar-sin-tope", "editar-conflicto", "editar-rechazo",
@@ -362,10 +363,11 @@ VISTAS_ACCESO = {
         "usuario-historial", "usuario-baja", "usuario-datos", "usuario-reactivado", "usuarios-designada", "asignar-designada",
         "dispositivos", "dispositivos-vacio", "dispositivo-nuevo", "dispositivo-persona", "dispositivo-codigo", "dispositivo-registrado",
         "dispositivo-rechazado", "dispositivo-quitado", "dispositivo-cerrada", "dispositivo-quitar")),
-    "web-mi-cuenta.html": ((1440, 900), ("cuenta", "contrasena", "pin", "celular", "equipo-nuevo", "equipo-nuevo-no", "equipo-nuevo-ahi")),
+    "web-mi-cuenta.html": ((1440, 900), ("cuenta", "contrasena-guardada", "pin", "celular", "celular-guardado",
+        "codigo-apagado", "codigo-encendido", "codigo-apagar", "codigo-apagar-error", "equipo-nuevo", "equipo-nuevo-no", "equipo-nuevo-ahi")),
     "app-acceso.html": ((412, 915), (
         "registrar", "registrar-error", "espera", "sin-conexion", "leer-qr", "por-aprobar", "inicio", "login", "olvide", "crear-pin", "crear-pin-error",
-        "pin-listo", "pin-bloqueado", "mi-cuenta", "otra-sucursal", "otra-persona", "sucursal-cerrada", "hora",
+        "pin-listo", "pin-bloqueado", "mi-cuenta", "contrasena-actual", "contrasena-cambiar", "contrasena-guardada", "cuenta-sin-internet", "otra-sucursal", "otra-persona", "sucursal-cerrada", "hora",
         "equipo-nuevo", "equipo-nuevo-no", "sin-acceso")),
 }
 PANTALLAS.update({f"{a}?vista={v}": tam for a, (tam, vistas) in VISTAS_ACCESO.items() for v in vistas})
@@ -3831,8 +3833,8 @@ def verificar_acceso(page, fallas):
         esperado = ["30"] if vista in ("mfa-codigo", "mfa-error", "sesion-vencida") else []
         if marcas != esperado:
             fallas.append(f"regla de tiempo con marcas {marcas}, se espera {esperado} (30 s del código, 30 min de sesión)")
-        if vista == "contrasena-nueva":
-            for clave, vale in (("gato-27", False), ("gatos-27", True)):
+        if vista in ("contrasena-nueva", "contrasena-cambiar"):
+            for clave, vale in (("gato-27", False), ("gatos-27", True), *((("atorres-27", False),) if vista == "contrasena-cambiar" else ())):
                 page.fill("#n1", clave)
                 page.fill("#n2", clave)
                 page.wait_for_timeout(30)
@@ -3857,8 +3859,10 @@ def verificar_acceso(page, fallas):
             verificar_apagado(page, selector, fallas)
     if vista == "usuario-datos":
         verificar_corregir_datos(page, fallas)
-    if vista in ("contrasena", "pin"):
+    if vista == "pin":
         verificar_mi_cuenta(page, vista, fallas)
+    if archivo in ("web-acceso.html", "web-mi-cuenta.html") and re.search(r"7 días|Recordar este equipo|No pedirlo", page.locator(".screen").inner_text()):
+        fallas.append("ofrece no pedir el código por unos días (CU-08-E56)")
     if vista == "cuenta" and page.locator("#codigo").is_enabled():
         fallas.append("se puede apagar el código del celular que el perfil exige (RF-SEC-02)")
 
@@ -4016,8 +4020,10 @@ REGLAS_CAMPOS = {                                           # archivo y vista: c
     ("web-catalogo.html", "editar-variantes"): [
         ('[data-v="0.sku"]', [("", "Falta el código."), ("IP 15", "Solo letras, números y guion."), ("IP15-NUEVO", "")], "#guardar"),
         ('[data-v="0.ean"]', [("1234", "Revisa los números."), ("", "")], "#guardar")],
-    ("web-mi-cuenta.html", "contrasena"): [
-        ("#c1", [("corta", "Usa 8 caracteres o más."), ("atorres-27", "No incluyas tu usuario.")])],
+    ("web-acceso.html", "contrasena-cambiar"): [
+        ("#n1", [("corta", "Usa 8 caracteres o más."), ("atorres-27", "No incluyas tu usuario.")], "#n-ok")],
+    ("app-acceso.html", "contrasena-cambiar"): [
+        ("#n1", [("corta", "Usa 8 caracteres o más."), ("dramos-27", "No incluyas tu usuario.")], "#n-ok")],
     ("web-mi-cuenta.html", "pin"): [("#c1", [("12", "Escribe 6 números."), ("123456", "No uses números seguidos ni repetidos."), ("111111", "No uses números seguidos ni repetidos.")])],
     ("web-acceso.html", "contrasena-nueva"): [("#n1", [("corta", "Usa 8 caracteres o más."), ("", "Escribe tu contraseña nueva.")], "#n-ok")],
     ("web-campanas.html", "nueva"): [
@@ -4465,14 +4471,100 @@ def recorrido_imprimir(page, espera):
 
 
 def recorrido_mi_cuenta(page, espera):
-    """P-15: guardar el PIN o la contraseña lo dice."""
-    for que, valor, dice in (("pin", "482915", "PIN guardado"), ("contrasena", "Prueba-2027", "Contraseña guardada")):
-        page.click(f"[data-abrir={que}]")
-        for campo, v in (("#c0", "actual-1"), ("#c1", valor), ("#c2", valor)):
-            page.fill(campo, v)
-        page.wait_for_timeout(40)
+    """P-15: guardar el PIN o la contraseña lo dice. CU-08-E35 y FR-020: la contraseña se escribe en la página de ingreso y vuelve."""
+    page.click("[data-abrir=pin]")
+    for campo, v in (("#c0", "actual-1"), ("#c1", "482915"), ("#c2", "482915")):
+        page.fill(campo, v)
+    page.wait_for_timeout(40)
+    page.click("#dlg [data-ok]")
+    espera("PIN guardado" in _texto(page, ".hecho") and "hoy" in _texto(page, "[data-ult=pin]") and aviso_libre(page), "P-15: no dice que se guardó (pin)")
+    page.click("[data-ingreso=contrasena-actual]")
+    page.wait_for_selector("[data-paso=actual]:visible")
+    espera(_texto(page, "#q-quien") == "Ana Torres", "FR-019: no dice de quién es la contraseña")
+    page.click("[data-paso=actual] [data-volver]")
+    page.wait_for_selector("#sesiones")
+    espera(page.locator("[data-cerrar-ses]").count() == 1 and page.locator(".hecho").count() == 0, "CU-08-E35: cancelar cambia algo")
+    page.click("[data-ingreso=contrasena-actual]")
+    _escribir_contrasena(page)
+    espera("Contraseña guardada" in _texto(page, ".hecho") and "La cambiaste hoy" in _texto(page, "#entrar") and aviso_libre(page), "P-15: no dice que se guardó (contraseña)")
+    espera(page.locator("[data-cerrar-ses]").count() == 0 and "Este equipo, ahora" in _texto(page, "#sesiones"), "FR-023: cambiar la contraseña no cierra las otras sesiones")
+
+
+def _escribir_contrasena(page):
+    """Los dos pasos de la página de ingreso de la web: la actual y la nueva."""
+    page.wait_for_selector("[data-paso=actual]:visible")
+    page.fill("#actual", "actual-1")
+    page.click("[data-paso=actual] [data-revisa]")
+    page.wait_for_selector("[data-paso=nueva]:visible")
+    for campo in ("#n1", "#n2"):
+        page.fill(campo, "Prueba-2027")
+    page.click("#n-ok")
+    page.wait_for_selector("#sesiones")
+
+
+def _poner_codigo(page):
+    page.locator("[data-paso=enrolar] .codigo input").first.focus()
+    page.keyboard.type("408172")
+    page.click("#conectar")
+    page.wait_for_selector("#sesiones")
+
+
+def recorrido_cambiar_celular(page, espera):
+    """CU-08-E38 y E39: un código del anterior, conectar el nuevo y se cierran las otras sesiones; cancelar no cambia nada."""
+    for termina in (False, True):
+        if not page.locator("#dlg").is_visible():
+            page.click("[data-abrir=celular]")
+        page.fill("#c0", "408172")
         page.click("#dlg [data-ok]")
-        espera(dice in _texto(page, ".hecho") and "hoy" in _texto(page, f"[data-ult={que}]") and aviso_libre(page), f"P-15: no dice que se guardó ({que})")
+        page.wait_for_selector("[data-paso=enrolar]:visible")
+        espera("El anterior sirve hasta que conectes este" in _texto(page, "[data-paso=enrolar]"), "CU-08-E39: no dice que el anterior sigue sirviendo")
+        if termina:
+            _poner_codigo(page)
+        else:
+            page.click("[data-paso=enrolar] [data-volver]")
+            page.wait_for_selector("#sesiones")
+        espera(("Conectado hoy" in _texto(page, "#entrar")) == termina and page.locator("[data-cerrar-ses]").count() == (0 if termina else 1), "CU-08-E38 o E39: el celular o las sesiones no quedan como deben")
+
+
+def recorrido_encender(page, espera):
+    """CU-08-E40: encender lleva a conectar el celular; si cancela, sigue apagado; apagar pide un código."""
+    page.click("#codigo")
+    page.wait_for_selector("[data-paso=enrolar]:visible")
+    page.click("[data-paso=enrolar] [data-volver]")
+    page.wait_for_selector("#codigo")
+    espera(not page.is_checked("#codigo"), "CU-08-E40: queda encendido sin conectar el celular")
+    page.click("#codigo")
+    page.wait_for_selector("[data-paso=enrolar]:visible")
+    _poner_codigo(page)
+    espera(page.is_checked("#codigo") and "Conectado hoy" in _texto(page, "#entrar"), "CU-08-E40: no queda encendido")
+    page.click("#codigo")
+    espera(page.locator("#dlg").is_visible() and page.is_checked("#codigo"), "CU-08-E40: se apaga sin pedir un código")
+    page.click("#dlg [data-cerrar]")
+    espera(page.is_checked("#codigo"), "CU-08-E40: cancelar lo apaga")
+    page.click("#codigo")
+    page.fill("#c0", "408172")
+    page.click("#dlg [data-ok]")
+    espera(not page.is_checked("#codigo") and "Celular para el código" not in _texto(page, "#entrar") and "Código apagado" in _texto(page, ".hecho"), "CU-08-E40: con un código bueno no se apaga")
+    espera(page.evaluate("document.activeElement.id") == "codigo", "al apagarlo se pierde el lugar con el teclado")
+
+
+def recorrido_contrasena_app(page, espera):
+    """CU-08-E42 y FR-020: en la app la contraseña se cambia en la página de ingreso y se vuelve a Mi cuenta."""
+    page.click("#cambiar")
+    page.wait_for_selector("[data-v=contrasena-actual]:visible")
+    page.fill("#actual", "actual-1")
+    page.click("[data-v=contrasena-actual] [data-revisa]")
+    page.wait_for_selector("[data-v=contrasena-cambiar]:visible")
+    for campo in ("#n1", "#n2"):
+        page.fill(campo, "Prueba-2027")
+    page.click("#n-ok")
+    page.wait_for_selector("#cambiar")
+    espera("Contraseña guardada" in _texto(page, ".hecho"), "CU-08-E42: no dice que se guardó")
+
+
+def recorrido_cuenta_sin_internet(page, espera):
+    espera(page.locator("#cambiar").is_disabled() and "Necesitas internet" in _texto(page, "#cambiar"), "CU-08-E42: no dice que cambiar la contraseña necesita internet")
+    espera("Diego Ramos, vendedor en Centro" in page.locator(".screen").inner_text(), "CU-08-E42: sin internet no muestra la cuenta")
 
 
 def recorrido_olvide(volver):
@@ -4513,10 +4605,11 @@ def recorrido_no_fui_yo(page, espera):
     espera(page.locator(".nuevo").count() == 1, "CU-08-E59: cancelar quita el aviso")
     page.click('[data-abrir="nofui"]')
     page.click("#dlg [data-ok]")
-    for campo, v in (("#c0", "actual-1"), ("#c1", "Prueba-2027"), ("#c2", "Prueba-2027")):
-        page.fill(campo, v)
-    page.wait_for_timeout(40)
+    page.click("[data-paso=actual] [data-volver]")
+    page.wait_for_selector(".nuevo")
+    page.click('[data-abrir="nofui"]')
     page.click("#dlg [data-ok]")
+    _escribir_contrasena(page)
     espera(page.locator(".nuevo, [data-cerrar-ses]").count() == 0 and "Este equipo, ahora" in _texto(page, "#sesiones"), "FR-023: cambiar la contraseña no cierra las otras sesiones")
 
 
@@ -4528,7 +4621,9 @@ def recorrido_ahi(page, espera):
 def recorrido_no_fui_app(page, espera):
     page.locator("[data-v=equipo-nuevo]").get_by_text("No fui yo").click()
     page.locator("[data-v=equipo-nuevo-no] .btn--pri").click()
-    page.wait_for_selector("[data-v=login]:visible")
+    page.wait_for_selector("[data-v=contrasena-actual]:visible")
+    page.locator("[data-v=contrasena-actual] [data-volver]").click()
+    page.wait_for_selector("[data-v=equipo-nuevo]:visible")
 
 
 # Las 15 fallas que se corrigieron antes de las sesiones en tienda (docs/levantamiento/05-pruebas-en-tienda). verificar_recorridos también mira los errores de la página
@@ -4542,6 +4637,10 @@ RECORRIDOS = {
     ("web-mi-cuenta.html", "equipo-nuevo-no"): recorrido_no_fui_yo,
     ("web-mi-cuenta.html", "equipo-nuevo-ahi"): recorrido_ahi,
     ("app-acceso.html", "equipo-nuevo"): recorrido_no_fui_app,
+    ("web-mi-cuenta.html", "celular"): recorrido_cambiar_celular,
+    ("web-mi-cuenta.html", "codigo-apagado"): recorrido_encender,
+    ("app-acceso.html", "mi-cuenta"): recorrido_contrasena_app,
+    ("app-acceso.html", "cuenta-sin-internet"): recorrido_cuenta_sin_internet,
     ("app-acceso.html", "registrar"): recorrido_equipo,
     ("app-acceso.html", "sin-conexion"): recorrido_sin_conexion,
     ("app-acceso.html", "otra-sucursal"): recorrido_no_entra("Caja 1, Centro", "No trabajas en esta sucursal"),
@@ -4750,9 +4849,8 @@ def verificar_apagado(page, selector, fallas):
 
 
 def verificar_mi_cuenta(page, vista, fallas):
-    """Mi cuenta: contraseña de 8 o más y PIN de 6 números que no sean seguidos ni repetidos (RF-SEC-09, RF-SEC-21)."""
-    casos = {"contrasena": (("gato-27", False), ("gatos-27", True), ("atorres-27", False)),
-             "pin": (("123456", False), ("777777", False), ("40817", False), ("408172", True))}[vista]
+    """Mi cuenta: PIN de 6 números que no sean seguidos ni repetidos (RF-SEC-21)."""
+    casos = {"pin": (("123456", False), ("777777", False), ("40817", False), ("408172", True))}[vista]
     page.fill("#c0", "actual")
     for valor, vale in casos:
         page.fill("#c1", valor)

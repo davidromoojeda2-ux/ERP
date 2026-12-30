@@ -12,8 +12,10 @@
   Keycloak (ADR-004): HTML simple, sin datos del ERP. "Sin acceso" y "Sin perfil" ya son del ERP web.
   Elemento propio: la placa. Los equipos que vende la tienda se conectan a Tech Solutions y la única pista clara
   sale de la placa y lleva al formulario.
-  Reglas: contraseña de 8 caracteres o más (pedido del negocio, 2026-12-07). Propuestas por aprobar: bloqueo de
-  15 minutos tras 5 intentos fallidos y recordar un equipo 7 días sin volver a pedir el código.
+  Reglas: contraseña de 8 caracteres o más (pedido del negocio, 2026-12-07). Bloqueo de
+  15 minutos tras 5 intentos fallidos. El código se pide en cada ingreso y no se puede omitir por unos días (CU-08-E56, FR-034).
+  Cambiar la contraseña desde Mi cuenta también ocurre aquí, en dos pasos: la actual y la nueva. El ERP nunca la ve (FR-020).
+  Conectar un celular tiene tres textos: el primer ingreso, cambiar de celular (CU-08-E38) y encender el código (CU-08-E40).
   El correo es opcional (spec 009, decisión 5). «Olvidé mi contraseña» lleva a «olvide» si la instalación no tiene correo y a
   «recuperar» si lo tiene: depende de la instalación, nunca de la persona (CU-08-E57, FR-015).
   «inicio-equipo-nuevo»: ese aviso sale igual en todas las páginas del ERP hasta que la persona lo revise (CU-08-E59, FR-038).
@@ -76,7 +78,11 @@
   .sin__acts { display: flex; gap: 10px; }
   .modulos { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; max-width: 860px; }
   .modulos a { width: 200px; min-height: 148px; padding: 20px 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; border-radius: var(--r-caja); background: var(--antiestatica); color: var(--tinta); font-size: 19px; font-weight: 600; line-height: 1.2; text-decoration: none; }
-  [data-paso="olvide"] h1 { text-wrap: balance; }
+  .quien { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 600; }
+  .paso .quien .bola { width: 48px; height: 48px; }
+  .paso .quien .bola svg { width: 24px; height: 24px; }
+  .paso .pie .link { text-decoration: none; }
+  .paso h1 { text-wrap: balance; }
   .paso .bola { width: 96px; height: 96px; }
   .paso .bola svg { width: 48px; height: 48px; }
   .sin { position: relative; }
@@ -155,8 +161,21 @@
       <button class="btn btn--sec" type="button" data-ir="login">Volver</button>
     </section>
 
+    <form class="paso" data-paso="actual" novalidate>
+      <div class="quien"><span class="bola bola--suave" id="q-cara" aria-hidden="true"></span><span id="q-quien"></span></div>
+      <h1>Escribe tu contraseña actual</h1>
+      <p>Después creas la nueva.</p>
+      <div class="banner banner--falla" role="alert" data-solo="contrasena-actual-error"><p>Esa no es tu contraseña actual.</p></div>
+      <label class="campo"><span class="campo__label">Contraseña actual</span><input type="password" id="actual" autocomplete="current-password" data-pide="Escribe tu contraseña actual."></label>
+      <label class="perm"><span>Mostrar contraseña</span><input class="tog" type="checkbox" role="switch" data-mostrar="actual"></label>
+      <button class="btn btn--pri" type="button" data-ir="contrasena-cambiar" data-revisa>Continuar</button>
+      <div class="pie"><a class="link" data-volver>Cancelar</a></div>
+    </form>
+
     <form class="paso" data-paso="nueva" novalidate>
-      <h1>Crea tu contraseña</h1>
+      <h1 data-solo="contrasena-nueva">Crea tu contraseña</h1>
+      <h1 data-solo="contrasena-cambiar">Crea tu contraseña nueva</h1>
+      <p data-solo="contrasena-cambiar">Al guardarla se cierran tus otras sesiones.</p>
       <label class="campo"><span class="campo__label">Contraseña nueva</span><input type="password" id="n1" autocomplete="new-password" data-pide="Escribe tu contraseña nueva."></label>
       <label class="campo"><span class="campo__label">Repítela</span><input type="password" id="n2" autocomplete="new-password" data-pide="Repite la contraseña."></label>
       <label class="perm"><span>Mostrar contraseña</span><input class="tog" type="checkbox" role="switch" data-mostrar="n1 n2"></label>
@@ -166,11 +185,15 @@
         <li data-regla="igual">Las dos coinciden</li>
       </ul>
       <button class="btn btn--pri" type="button" id="n-ok" data-ir="inicio">Guardar contraseña</button>
+      <div class="pie" data-solo="contrasena-cambiar"><a class="link" data-volver>Cancelar</a></div>
     </form>
 
     <form class="paso paso--ancho" data-paso="enrolar" novalidate>
-      <h1>Conecta tu celular</h1>
-      <p>Desde hoy entras con tu contraseña y un código.</p>
+      <h1 data-solo="mfa-configurar celular-encender">Conecta tu celular</h1>
+      <p data-solo="mfa-configurar">Desde hoy entras con tu contraseña y un código.</p>
+      <p data-solo="celular-encender">Te pediremos un código cada vez que entres.</p>
+      <h1 data-solo="celular-nuevo">Conecta tu celular nuevo</h1>
+      <p data-solo="celular-nuevo">El anterior sirve hasta que conectes este.</p>
       <div class="enrolar">
         <div class="qr" id="qr" role="img" aria-label="Código QR de ejemplo"></div>
         <ol>
@@ -179,7 +202,7 @@
           <li>Escribe los 6 números que aparecen.<div class="codigo" data-codigo role="group" aria-label="Código de 6 números" data-pide="Escribe los 6 números."></div></li>
         </ol>
       </div>
-      <button class="btn btn--pri" type="button" data-ir="inicio" data-revisa>Conectar</button>
+      <div class="sin__acts"><button class="btn btn--pri" type="button" id="conectar" data-ir="inicio" data-revisa>Conectar</button><a class="btn btn--sec" data-volver data-solo="celular-nuevo celular-encender">Cancelar</a></div>
     </form>
 
     <form class="paso" data-paso="codigo" novalidate>
@@ -188,7 +211,6 @@
       <div class="banner banner--falla" role="alert" data-solo="mfa-error"><p>Código incorrecto. Espera el siguiente.</p></div>
       <div class="codigo" data-codigo role="group" aria-label="Código de 6 números" data-pide="Escribe los 6 números."></div>
       <div><div id="seg"></div><div class="tiempo__pie"><span>Cambia en 18 segundos</span></div></div>
-      <label class="perm"><span>No pedirlo en este equipo por 7 días</span><input class="tog" type="checkbox" role="switch" id="recordar"></label>
       <button class="btn btn--pri" type="button" data-ir="inicio" data-revisa>Entrar</button>
     </form>
 
@@ -250,8 +272,13 @@ const VISTAS = {
   'recuperar-enviado': { paso: 'enviado', titulo: 'Enlace enviado' },
   'contrasena-nueva': { paso: 'nueva', titulo: 'Primer ingreso, contraseña nueva' },
   'mfa-configurar': { paso: 'enrolar', titulo: 'Conectar el celular' },
-  'mfa-codigo': { paso: 'codigo', titulo: 'Código y recordar equipo' },
+  'mfa-codigo': { paso: 'codigo', titulo: 'Código del celular' },
   'mfa-error': { paso: 'codigo', titulo: 'Código incorrecto' },
+  'contrasena-actual': { paso: 'actual', propia: 'contrasena-guardada', titulo: 'Cambiar contraseña, la actual' },
+  'contrasena-actual-error': { paso: 'actual', propia: 'contrasena-guardada', titulo: 'La actual no coincide' },
+  'contrasena-cambiar': { paso: 'nueva', propia: 'contrasena-guardada', titulo: 'Cambiar contraseña, la nueva' },
+  'celular-nuevo': { paso: 'enrolar', propia: 'celular-guardado', titulo: 'Cambiar de celular' },
+  'celular-encender': { paso: 'enrolar', propia: 'codigo-encendido', yo: 'mhuaman', titulo: 'Encender el código' },
   'sesion-vencida': { paso: 'vencida', titulo: 'Sesión vencida' },
   'ingreso-caido': { paso: 'caido', titulo: 'Servicio de ingreso caído' },
   'cuenta-sin-acceso': { paso: 'cuenta', titulo: 'Cuenta sin acceso' },
@@ -266,7 +293,7 @@ const VISTA = $('.screen').dataset.vista;
 // Quien entró: el usuario escrito en el ingreso acompaña hasta el inicio. Otro usuario inventado entra como Elena
 $('#usuario').addEventListener('input', (e) => sessionStorage.setItem('usuario', e.target.value.trim().toLowerCase()));
 if (cfg.paso === 'login') sessionStorage.removeItem('usuario');
-const ENTRO = cfg.yo || sessionStorage.getItem('usuario');
+const ENTRO = cfg.yo || sessionStorage.getItem('usuario') || (cfg.propia ? 'atorres' : null);
 $('#llave').innerHTML = linea(ICONOS.perfiles);
 $$('.paso').forEach((el) => { el.style.display = el.dataset.paso === cfg.paso ? 'flex' : 'none'; });
 $$('[data-solo]').forEach((el) => { el.hidden = !el.dataset.solo.split(' ').includes(VISTA); });
@@ -276,13 +303,23 @@ $$('[data-codigo]').forEach((c) => {
   ponerCasillas(c, 6, /\D/g, 'Número', 'inputmode="numeric"');
 });
 const poner = (texto) => [...texto].forEach((d, i) => { $$('[data-paso="codigo"] [data-codigo] input')[i].value = d; });
-if (VISTA === 'mfa-codigo') { poner('4081'); $('#recordar').checked = true; }
+if (VISTA === 'mfa-codigo') poner('4081');
 if (VISTA === 'mfa-error') { poner('408117'); $('[data-paso="codigo"] .codigo').classList.add('codigo--falla'); }
 $('#seg').innerHTML = reglaTiempo(30, 12, 5);
 $('#inactiva').innerHTML = reglaTiempo(30, 30, 5, true);
 
 if (VISTA === 'login-error') { $('#usuario').value = 'jramos'; ['#usuario', '#clave'].forEach((s) => $(s).setAttribute('aria-invalid', 'true')); }
 $$('[data-mostrar]').forEach((t) => t.addEventListener('change', () => t.dataset.mostrar.split(' ').forEach((id) => { $(`#${id}`).type = t.checked ? 'text' : 'password'; })));
+
+// Lo que se cambia desde Mi cuenta empieza y termina allá. «Cancelar» regresa a donde estaba y no cambia nada (CU-08-E39)
+if (cfg.propia) {
+  const alla = (v) => `web-mi-cuenta.html?vista=${v}&usuario=${ENTRO}`;
+  $('#q-cara').innerHTML = linea(ICONOS.persona);
+  $('#q-quien').textContent = (USUARIOS.find((x) => x.u === ENTRO) || USUARIOS[0]).n;
+  $$('[data-volver]').forEach((a) => { a.href = alla(sessionStorage.getItem('vuelve') || 'cuenta'); });
+  ['#n-ok', '#conectar'].forEach((s) => { delete $(s).dataset.ir; $(s).addEventListener('click', () => { location.href = alla(cfg.propia); }); });
+}
+if (VISTA === 'contrasena-actual-error') $('#actual').setAttribute('aria-invalid', 'true');
 
 // Contraseña nueva: cada regla se marca al cumplirse
 const reglas = () => {
