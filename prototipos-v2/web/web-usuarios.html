@@ -25,6 +25,8 @@
   .screen[data-yo="designada"] :is(.t-us .table__row > :nth-child(4), #sel-suc, #crear) { display: none; }
   .ficha__dato { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
   .t-di .table__row { grid-template-columns: minmax(0, 1fr) 150px 150px 134px; }
+  .porque { padding: 16px 20px 18px; border-radius: 20px; background: var(--antiestatica); }
+  .porque p { margin-top: 4px; font-size: 20px; font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; }
   .ficha__t { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   .asig { display: flex; flex-direction: column; }
   .asig > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 5px 0; border-bottom: 1px solid var(--linea); }
@@ -113,6 +115,7 @@ const VISTAS = {
   'dispositivo-persona': { pane: 'dispositivos', sel: 'caja3cen', dlg: 'persona', titulo: 'Celular de una persona' },
   'dispositivo-registrado': { pane: 'dispositivos', sel: 'caja3cen', dlg: 'registrado', titulo: 'El equipo ya usó el código' },
   'dispositivo-rechazado': { pane: 'dispositivos', sel: 'caja2sis', titulo: 'Equipo rechazado' },
+  'dispositivo-quitado': { pane: 'dispositivos', sel: 'a15', titulo: 'Equipo que se quitó' },
   'dispositivo-quitar': { pane: 'dispositivos', sel: 'caja2mir', dlg: 'quitar', titulo: 'Quitar equipo sin conexión' },
 };
 const cfg = abrirVista(VISTAS, 'usuarios');
@@ -135,7 +138,7 @@ const EQUIPOS = [
   { id: 'caja1sis', n: TAB, s: 'SIS', uso: 'Caja 1', ult: '22/02 10:19', e: 'activo', quien: 'Elena Paredes, 10/02' },
   { id: 'a54', n: 'Samsung Galaxy A54', s: 'MIR', uso: 'Celular de Jorge Ramos', ult: '22/02 09:31', e: 'activo', quien: 'Elena Paredes, 11/02' },
   { id: 'g84', n: 'Motorola Moto G84', s: 'CEN', uso: 'Celular de Diego Ramos', ult: '22/02 09:05', e: 'activo', quien: 'Elena Paredes, 11/02' },
-  { id: 'a15', n: 'Samsung Galaxy A15', s: 'CEN', uso: 'Celular de Andrea Quispe', ult: '18/02 21:14', e: 'sin', quien: 'Elena Paredes, 19/02', motivo: 'Se lo robaron' },
+  { id: 'a15', n: 'Samsung Galaxy A15', s: 'CEN', uso: 'Celular de Andrea Quispe', ult: '18/02 21:14', e: 'sin', quien: 'Elena Paredes, 19/02 09:20', motivo: 'Se lo robaron en el paradero', aprobo: 'Elena Paredes, 11/02', cod: 'Beatriz Luna, 11/02' },
   { id: 'caja2sis', n: LEN, s: 'SIS', uso: 'Caja 2', ult: '21/02 17:35', e: 'sin', rechazado: true, quien: 'Elena Paredes, 21/02 17:40' },
 ];
 const persona = () => USUARIOS.find((y) => y.u === SEL), equipo = () => EQUIPOS.find((y) => y.id === SEL);
@@ -185,9 +188,9 @@ function pintarEquipos() {
   $('#d-pie').textContent = plural(EQUIPOS.length, 'equipo', 'equipos');
   const d = equipo(), nuevo = d.e === 'nuevo';
   $('#d-ficha').innerHTML = `<div class="ficha__t"><h2>${d.uso}</h2>${estadoEquipo(d)}</div><p class="side__sub">${d.n}, ${SUCURSALES[d.s]}</p>
-    ${nuevo ? '<p>Llama a la tienda: el equipo debe mostrar estas palabras.</p><div class="secreto"><b>nube papel tren</b></div>' : tog('Puede usarse', d.e === 'activo', `data-equipo${d.e === 'sin' ? ' disabled' : ''}`)}
-    ${d.e === 'activo' && d.lejos ? '<div class="banner banner--falla"><p>Puede tener ventas sin enviar.</p></div>' : ''}${d.e === 'sin' ? '<p>Para usarlo otra vez, regístralo de nuevo.</p>' : ''}
-    <dl class="kv"><div><dt>${nuevo ? 'Lo registró' : d.rechazado ? 'Lo rechazó' : d.e === 'sin' ? 'Lo quitó' : 'Lo aprobó'}</dt><dd>${d.quien}</dd></div>${d.motivo ? `<div><dt>Motivo</dt><dd>${d.motivo}</dd></div>` : ''}<div><dt>${d.rechazado ? 'Se registró' : 'Último uso'}</dt><dd>${d.ult}</dd></div></dl>
+    ${nuevo ? '<p>Llama a la tienda: el equipo debe mostrar estas palabras.</p><div class="secreto"><b>nube papel tren</b></div>' : d.e === 'activo' ? tog('Puede usarse', true, 'data-equipo') : ''}${d.motivo ? `<div class="porque"><h3>Motivo</h3><p>${esc(d.motivo)}</p></div>` : ''}
+    ${d.e === 'activo' && d.lejos ? '<div class="banner banner--falla"><p>Puede tener ventas sin enviar.</p></div>' : ''}
+    <dl class="kv"><div><dt>${nuevo ? 'Lo registró' : d.rechazado ? 'Lo rechazó' : d.e === 'sin' ? 'Lo quitó' : 'Lo aprobó'}</dt><dd>${d.quien}</dd></div><div><dt>${d.rechazado ? 'Se registró' : 'Último uso'}</dt><dd>${d.ult}</dd></div>${d.motivo ? `<div><dt>Lo aprobó</dt><dd>${d.aprobo}</dd></div><div><dt>Generó el código</dt><dd>${d.cod}</dd></div>` : ''}</dl>${d.e === 'sin' ? '<p>Para usarlo otra vez, regístralo de nuevo.</p>' : ''}
     ${nuevo ? '<div class="side__acts"><button class="btn btn--pri" type="button" data-decidir="activo">Aprobar equipo</button><button class="btn btn--sec" type="button" data-decidir="sin">Rechazar</button></div>' : ''}`;
 }
 
@@ -287,7 +290,7 @@ const AL_ACEPTAR = {
   persona: () => { location.search = '?vista=dispositivo-codigo'; },
   baja: () => { Object.assign(persona(), { baja: true, bloqueado: null, ses: [] }); pintar(); },
   celular: () => { Object.assign(persona(), { mfa: false, ses: [] }); pintar(); },
-  quitar: () => { Object.assign(equipo(), { e: 'sin', quien: 'Elena Paredes, 22/02' }); pintar(); },
+  quitar: () => { const d = equipo(); Object.assign(d, { e: 'sin', motivo: $('#dlg [data-motivo]').value.trim(), aprobo: d.quien, cod: d.quien, quien: 'Elena Paredes, 22/02 10:20' }); pintar(); $(`[data-d="${d.id}"]`).focus(); },
 };
 function abrir(id) {
   if (id === 'asignar' && ZONA) id = 'asignar-zona';
