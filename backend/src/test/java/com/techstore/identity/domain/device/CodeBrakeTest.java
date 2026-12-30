@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /** Freno a quien prueba códigos: por equipo y para todos (FR-004, CU-08-E7, research R6). */
@@ -41,10 +43,10 @@ class CodeBrakeTest {
     }
 
     @Test
-    void FR_004_withFiveHundredWrongCodesEveryoneWaitsUntilTheWindowEnds() {
+    void FR_004_withThreeThousandWrongCodesEveryoneWaitsUntilTheWindowEnds() {
         Instant end = NOW.plus(WAIT);
         CodeBrake brake = CodeBrake.start(NOW);
-        for (int wrong = 1; wrong <= 499; wrong++) {
+        for (int wrong = 1; wrong <= 2_999; wrong++) {
             brake = brake.wrongFromAnyone(NOW.plusSeconds(60));
         }
         assertThat(brake.waitAt(NOW.plusSeconds(60))).isEmpty();
@@ -53,6 +55,21 @@ class CodeBrakeTest {
 
         assertThat(brake.waitAt(NOW.plusSeconds(60))).contains(WAIT.minusSeconds(60));
         assertThat(brake.waitAt(end)).isEmpty();
+    }
+
+    @Test
+    void FR_004_theTechnicalTeamIsWarnedOnceAtFiveHundredAndNobodyWaits() {
+        CodeBrake brake = CodeBrake.start(NOW);
+        List<Integer> warnedAt = new ArrayList<>();
+        for (int wrong = 1; wrong <= 600; wrong++) {
+            brake = brake.wrongFromAnyone(NOW);
+            if (brake.reachesWarning()) {
+                warnedAt.add(wrong);
+            }
+        }
+
+        assertThat(warnedAt).containsExactly(500);
+        assertThat(brake.waitAt(NOW)).isEmpty();
     }
 
     @Test

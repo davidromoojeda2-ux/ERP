@@ -116,6 +116,10 @@ class RegisterDevice implements RegisterDeviceUseCase {
         CodeBrake before = attempts.lock(DeviceCodeAttempts.EVERYONE, now);
         CodeBrake after = before.wrongFromAnyone(now);
         attempts.save(DeviceCodeAttempts.EVERYONE, after);
+        if (after.reachesWarning()) {
+            LOG.warn(
+                    "Van {} códigos incorrectos en 15 minutos: alguien puede estar probando códigos", after.failures());
+        }
         if (before.waitAt(now).isEmpty() && after.waitAt(now).isPresent()) {
             LOG.warn(
                     "Van {} códigos incorrectos en 15 minutos: no se registran equipos hasta {}",
