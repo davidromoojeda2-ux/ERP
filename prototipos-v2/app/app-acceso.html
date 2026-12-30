@@ -42,6 +42,18 @@
   .leeqr__marco > .esq { position: absolute; inset: 0; color: var(--etiqueta); }
   .leeqr__qr { background: var(--papel); border-radius: 10px; padding: 12px; }
   .leeqr .btn { width: 100%; font-size: 20px; padding: 18px 20px; }
+  /* Avisos de quién puede usar el equipo: el dibujo dice cuál es y la marca, si tiene arreglo ahí mismo */
+  .sello { position: relative; width: 112px; height: 112px; margin-top: 44px; border-radius: 50%; background: var(--antiestatica); color: var(--grafito); display: flex; align-items: center; justify-content: center; }
+  .sello svg { width: 54px; height: 54px; margin: -6px 0 0 -6px; }
+  .sello i { position: absolute; right: -4px; bottom: -4px; width: 44px; height: 44px; border: 4px solid var(--papel); border-radius: 50%; background: var(--rojo); color: var(--papel); display: flex; align-items: center; justify-content: center; font: 700 24px/1 var(--sans); }
+  .sello i svg { width: 22px; height: 22px; margin: 0; }
+  .sello--ate i { background: var(--ambar); color: var(--tinta); }
+  .sello + h1 { margin-top: 28px; }
+  .reloj-eq { margin-top: 28px; padding: 20px 26px; border-radius: var(--r-caja); background: var(--antiestatica); font-size: 18px; }
+  .reloj-eq b { display: block; margin-top: 4px; font-size: 48px; font-weight: 600; line-height: 1.1; }
+  .reloj-eq span { display: block; }
+  .screen[data-vista="hora"] .status span:first-child { font-size: 0; }
+  .screen[data-vista="hora"] .status span:first-child::after { content: '03:16'; font-size: 16px; }
   .screen[data-vista="sin-conexion"] .status span:last-child { font-size: 0; }
   .screen[data-vista="sin-conexion"] .status span:last-child::after { content: 'Sin internet 82 %'; font-size: 16px; }
 </style>
@@ -160,6 +172,44 @@
     <div class="p__pie"><button class="btn btn--sec" type="button" data-ir="inicio">Cerrar sesión</button></div>
   </section>
 
+  <!--
+    Avisos de la historia 2 (CU-08-E15 y E16, FR-010; research R8). Los tres primeros salen después de iniciar sesión: la app ya la cerró
+    y el botón vuelve a pedir usuario y contraseña. Solo usan lo que la app ya sabe: el nombre del equipo y su sucursal.
+    «hora» puede salir en cualquier momento y no cierra la sesión; «Abrir ajustes» lleva a la fecha y la hora de Android.
+  -->
+  <section class="p" data-v="otra-sucursal">
+    <div class="p__brand">Tech Solutions</div><div class="p__device">Caja 1, Centro</div>
+    <div class="sello" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M24 43C14 31 10 25 10 19A14 14 0 0 1 38 19C38 25 34 31 24 43Z"/><circle cx="24" cy="19" r="5"/></svg><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M5 5L19 19M19 5L5 19"/></svg></i></div>
+    <h1>No trabajas en esta sucursal</h1>
+    <p>Si te toca atender en Centro, avisa al administrador.</p>
+    <div class="p__pie"><button class="btn btn--pri" type="button" data-ir="login">Entrar con otra cuenta</button></div>
+  </section>
+
+  <section class="p" data-v="otra-persona">
+    <div class="p__brand">Tech Solutions</div><div class="p__device">Celular de Jorge Ramos, Miraflores</div>
+    <div class="sello" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="11" y="4" width="26" height="40" rx="5"/><circle cx="24" cy="18" r="5"/><path d="M15.500 34C15.500 28 19 26 24 26S32.500 28 32.500 34"/></svg><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M5 5L19 19M19 5L5 19"/></svg></i></div>
+    <h1>Este teléfono es de otra persona</h1>
+    <p>Usa el tuyo o una caja de tu sucursal.</p>
+    <div class="p__pie"><button class="btn btn--pri" type="button" data-ir="login">Entrar con otra cuenta</button></div>
+  </section>
+
+  <section class="p" data-v="sucursal-cerrada">
+    <div class="p__brand">Tech Solutions</div><div class="p__device">Caja 1, San Isidro</div>
+    <div class="sello" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 22V41H39V22M6 20L10 8H38L42 20ZM16 41V27H32V41M16 32H32M16 36.500H32"/></svg><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M5 5L19 19M19 5L5 19"/></svg></i></div>
+    <h1>Esta sucursal está cerrada</h1>
+    <p>Sus cajas no funcionan hasta que el administrador la abra otra vez.</p>
+    <div class="p__pie"><button class="btn btn--pri" type="button" data-ir="login">Volver a intentar</button></div>
+  </section>
+
+  <section class="p" data-v="hora">
+    <div class="p__brand">Tech Solutions</div><div class="p__device">Caja 1, Centro</div>
+    <div class="sello sello--ate" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="17"/><path d="M24 13V24L32 29"/></svg><i>!</i></div>
+    <h1>Corrige la fecha y la hora de este equipo</h1>
+    <p>Enciende la hora automática en los ajustes.</p>
+    <div class="reloj-eq">Este equipo dice<b>03:16</b><span>Domingo 21 de febrero</span></div>
+    <div class="p__pie"><button class="btn btn--pri" type="button" data-ir="login">Abrir ajustes</button><button class="btn btn--sec" type="button" data-ir="login">Comprobar ahora</button></div>
+  </section>
+
   <section class="p" data-v="sin-acceso">
     <div class="p__brand">Tech Solutions</div><div class="p__device">Motorola Moto G84</div>
     <h1>Este equipo ya no tiene acceso</h1>
@@ -174,7 +224,7 @@
 <script src="../compartido/catalogo-dibujos.js"></script>
 <script src="../compartido/base.js"></script>
 <script>
-const T = { 'registrar': 'Registrar equipo', 'registrar-error': 'Código vencido', 'espera': 'Espera de 15 minutos', 'sin-conexion': 'Sin conexión', 'leer-qr': 'Leer el QR', 'por-aprobar': 'Por aprobar', 'inicio': 'Equipo aprobado', 'login': 'Ingreso en el navegador', 'crear-pin': 'Crear PIN', 'crear-pin-error': 'PIN fácil de adivinar', 'pin-listo': 'PIN creado', 'pin-bloqueado': 'PIN bloqueado', 'mi-cuenta': 'Mi cuenta', 'sin-acceso': 'Equipo sin acceso' };
+const T = { 'registrar': 'Registrar equipo', 'registrar-error': 'Código vencido', 'espera': 'Espera de 15 minutos', 'sin-conexion': 'Sin conexión', 'leer-qr': 'Leer el QR', 'por-aprobar': 'Por aprobar', 'inicio': 'Equipo aprobado', 'login': 'Ingreso en el navegador', 'crear-pin': 'Crear PIN', 'crear-pin-error': 'PIN fácil de adivinar', 'pin-listo': 'PIN creado', 'pin-bloqueado': 'PIN bloqueado', 'mi-cuenta': 'Mi cuenta', 'otra-sucursal': 'No trabaja en la sucursal', 'otra-persona': 'Teléfono de otra persona', 'sucursal-cerrada': 'Sucursal cerrada', 'hora': 'Hora incorrecta', 'sin-acceso': 'Equipo sin acceso' };
 abrirVista(Object.fromEntries(Object.entries(T).map(([k, titulo]) => [k, { titulo }])), 'registrar');
 const VISTA = $('.screen').dataset.vista;
 $$('[data-v]').forEach((el) => { el.hidden = el.dataset.v !== VISTA; });

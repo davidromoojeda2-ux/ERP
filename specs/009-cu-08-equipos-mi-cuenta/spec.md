@@ -348,11 +348,12 @@ La persona responsable del proyecto aprobó el 2026-12-29 lo que faltaba de la h
 - `web-usuarios.html`: `dispositivos-vacio`, `dispositivo-persona`, `dispositivo-codigo` con el cuadro QR, `dispositivo-registrado` (la ventana del código pasa sola a las tres palabras, research R14) y `dispositivo-rechazado`. La ficha de un equipo quitado muestra el motivo, y Caja 3 la registró Elena.
 - `app-acceso.html`: `espera`, `sin-conexion` y `leer-qr`. Esta última es una referencia: la pantalla real es la del lector de Google (research R13).
 
+Ese mismo día aprobó los avisos de la historia 2, en `app-acceso.html`: `otra-sucursal`, `otra-persona`, `sucursal-cerrada` y `hora`. Los tres primeros salen con la sesión ya cerrada y su botón vuelve a pedir usuario y contraseña. `hora` muestra la que tiene el equipo y abre los ajustes de Android; en un teléfono bajo debe poder deslizarse.
+
 Falta dibujar o ajustar, antes de construir cada historia:
 
 | Dónde | Qué falta | Historia |
 |---|---|---|
-| App, ingreso | «No trabajas en esta sucursal» y «Este teléfono es de otra persona» | 2 |
 | Ingreso de la web y de la app | «Olvidé mi contraseña» en una instalación sin correo | 4 |
 | Página de ingreso | Enlace que ya no sirve, y las vistas de recuperar en el ancho de un teléfono | 4, con correo |
 | Correos | Los dos textos: recuperar la contraseña e ingreso desde un equipo nuevo | 4 y 7, con correo |
