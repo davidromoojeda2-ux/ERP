@@ -93,7 +93,7 @@ Decisiones técnicas de las historias 1 a 3. Las de la Parte B sin correo están
   - Un evento nuevo, `DeviceChanged`, que `audit` guarda. El código nunca viaja en él.
   - Lo hecho desde la app se registra con canal `APP` y equipo «Caja 1, Centro». Hoy `Actors` escribe siempre `WEB` (comprobado) y se corrige.
   - La lista de sesiones de la persona muestra el nombre del equipo: cruza las sesiones de Keycloak con `identity.device_session` (R16).
-- **Por comprobar:** que el dato `sid` del token es el mismo identificador que devuelve la administración de Keycloak, con el Keycloak real de las pruebas, al empezar la historia 2. Si no lo es, la lista se cruza por la hora de ingreso.
+- **Comprobado el 2026-12-30** (T045, `AppSessionIdIT`): el dato `sid` del token es el mismo identificador que devuelve la administración de Keycloak 26.8.4, leído con la cuenta de servicio `techstore-identity`. No hace falta cruzar la lista por la hora de ingreso.
 - **`DeviceSessionStarted`** no se crea aquí: ninguna historia de la Parte A lo usa. Lo define CU-17 cuando lo necesite.
 
 ## R13. Cuadro QR
@@ -119,7 +119,7 @@ Decisiones técnicas de las historias 1 a 3. Las de la Parte B sin correo están
 - **Decisión:** `identity.device_session` une cada sesión de Keycloak (el dato `sid` del token) con el primer equipo que la usa. Si otro equipo presenta un token de esa sesión, el servidor responde `401 UNAUTHENTICATED`. Un token de la app sin `sid` también se rechaza.
 - **Por qué:** la firma sola prueba que el equipo está aprobado, no que la sesión sea suya. Sin esto, la sesión de Lucía copiada de Caja 1 a Caja 3, las dos de Centro, funcionaría, y E13 lo prohíbe.
 - **Costo:** una lectura por clave primaria en cada solicitud, y una escritura por ingreso.
-- **Por comprobar:** que el token de la app trae `sid` y que se conserva al renovarlo, con el Keycloak real de las pruebas, al empezar la historia 2. Si no lo trae, se agrega en el realm.
+- **Comprobado el 2026-12-30** (T045, `AppSessionIdIT`) con Keycloak 26.8.4 y el realm del repositorio: el token de acceso de la app trae `sid`, se conserva en dos renovaciones seguidas y cada ingreso recibe otro. El realm no cambia.
 - **Límite:** si alguien copia un token recién creado y lo usa antes que el equipo dueño, la sesión queda en el equipo equivocado y la persona ve que debe ingresar otra vez. Necesita, además, tener ya un equipo aprobado.
 - **Alternativa:** DPoP en Keycloak ataría el token a la clave desde que nace y quitaría ese límite. Exige que AppAuth firme el canje del código, y se suma a la firma en vez de reemplazarla (R1).
 
