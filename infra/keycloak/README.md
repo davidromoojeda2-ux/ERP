@@ -24,7 +24,9 @@ Está en `themes/techstore/login/`, con la vista aprobada de `prototipos-v2/web/
 powershell -NoProfile -File infra/compose/entorno.ps1 iniciar
 ```
 
-Si creaste las cuentas antes de H1-17, usa `-Recrear` una vez para que aparezca. Keycloak no puede usar los estilos de la web: si cambian los colores en `docs/04`, cámbialos también en `resources/css/ingreso.css`. En staging va dentro de la imagen ([`Dockerfile`](Dockerfile)). Al subir la versión de Keycloak, cámbiala también ahí y corre `tests/e2e/test_h1_pagina_ingreso.py`.
+Si creaste las cuentas antes de H1-17, usa `-Recrear` una vez para que aparezca. Keycloak no puede usar los estilos de la web: si cambian los colores en `docs/04`, cámbialos también en `resources/css/ingreso.css`. En staging va dentro de la imagen ([`Dockerfile`](Dockerfile)). Al subir la versión de Keycloak, cámbiala también ahí y corre `tests/e2e/test_h1_pagina_ingreso.py`, `tests/e2e/test_cu08_mi_cuenta.py` y, con la misma versión en `KeycloakServer.java` del servidor, `RealmLoginFlowIT`: avisa si Keycloak trae una acción que el realm no declara.
+
+«Olvidé mi contraseña» solo dice a quién pedir una temporal (CU-08-E57): no usa correo ni consulta al servidor.
 
 ## Cuentas y clientes
 
@@ -53,6 +55,10 @@ Las contraseñas y el secreto de la web se generan en `infra/keycloak/.env`, den
 | `techstore-identity` | Servicio (`client_credentials`, permisos `manage-users`, `view-users`, `query-groups`, `view-events` y alcance `kc-admin-api`) | — |
 
 Todo cliente nuevo declara `optionalClientScopes: []`: si no, Keycloak le permite pedir sesiones sin vencimiento (`offline_access`). Solo `techstore-app` recibe el destinatario `techstore-mobile-api` (ADR-004, control 1), y solo `techstore-identity` recibe `kc-admin-api` (`TECHSTORE_KEYCLOAK_ADMIN_SECRET` en `infra/compose/.env`).
+
+## Acciones de la cuenta
+
+Keycloak deja pedir acciones desde la dirección (`kc_action`), aunque el ERP no las ofrezca. El realm las declara todas y enciende solo `UPDATE_PASSWORD` y `CONFIGURE_TOTP`: así nadie se quita el celular ni cambia sus datos por su cuenta (specs/009, R32). Un realm creado antes del 30/12/2026 las tiene encendidas: en local usa `-Recrear`; en staging, apágalas en Authentication → Required actions. Revísalas ahí también después de subir la versión.
 
 ## Código del celular y bloqueo
 

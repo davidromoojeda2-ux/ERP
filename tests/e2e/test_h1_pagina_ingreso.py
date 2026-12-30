@@ -55,8 +55,7 @@ def test_vista_aprobada(ingreso):
     expect(ingreso.locator("#password")).to_have_attribute("spellcheck", "false")
     expect(ingreso.get_by_role("button", name="Iniciar sesión")).to_be_visible()
     expect(ingreso.get_by_text("Nunca des tu contraseña ni tu código.")).to_be_visible()
-    # La recuperación llega en el Sprint 3
-    expect(ingreso.get_by_text("Olvidé")).to_have_count(0)
+    expect(ingreso.get_by_role("link", name="Olvidé mi contraseña")).to_be_visible()
     assert ingreso.evaluate("document.fonts.ready.then(() => document.fonts.check('600 16px Barlow'))")
     assert ingreso.evaluate("[...document.fonts].some(f => f.family === 'Barlow' && f.status === 'loaded')")
 
@@ -84,11 +83,11 @@ def test_se_usa_solo_con_el_teclado(keycloak, ingreso):
     vueltas = escuchar_vuelta(ingreso, WEB)
     ingreso.keyboard.type("ana")
     orden = []
-    for _ in range(3):
+    for _ in range(4):
         ingreso.keyboard.press("Tab")
         orden.append(ingreso.evaluate("document.activeElement.id"))
         assert ingreso.evaluate("getComputedStyle(document.activeElement).outlineStyle") == "solid"
-    assert orden == ["password", "mostrar", "kc-login"]
+    assert orden == ["password", "mostrar", "ir-olvide", "kc-login"]
     ingreso.focus("#password")
     ingreso.evaluate("clave => document.activeElement.value = clave", keycloak.clave("ana"))
     ingreso.keyboard.press("Enter")
