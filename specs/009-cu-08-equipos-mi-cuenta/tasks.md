@@ -171,7 +171,7 @@ description: "Tareas de los equipos de la app (CU-08, Parte A, Sprint 3)"
 
 - [X] T065 [P] [US3] Dibujar en `prototipos-v2/web/web-usuarios.html` el motivo, quién lo quitó y cuándo en la ficha de un equipo sin acceso, y obtener su aprobación (agente `ux-designer`)
 - [ ] T066 [US3] Incorporar `removeDevice` a `contracts/openapi/admin-api.yaml`, con ejemplos y versión nueva (agente `contract-designer`)
-- [ ] T079 [P] [US3] Dibujar en `prototipos-v2/web/web-usuarios.html` la marca «Sucursal cerrada» en la lista y en la ficha, y obtener su aprobación (agente `ux-designer`)
+- [X] T079 [P] [US3] Dibujar en `prototipos-v2/web/web-usuarios.html` la marca «Sucursal cerrada» en la lista y en la ficha, y obtener su aprobación (agente `ux-designer`)
 - [ ] T080 [US3] En `contracts/openapi/admin-api.yaml`, decir en `DeviceRow` y `DeviceDetail` si la sucursal está cerrada, junto con T066 y en la misma versión (agente `contract-designer`)
 
 ### Tests for User Story 3 (primero, deben fallar)
