@@ -14,7 +14,8 @@ public final class AccessData {
     public static void clear(DataSource dataSource) {
         JdbcClient db = JdbcClient.create(dataSource);
         db.sql("""
-                truncate identity.device_request, identity.device_session, identity.device_code_attempt,
+                truncate identity.account_change, identity.phone_change, identity.code_check,
+                    identity.device_request, identity.device_session, identity.device_code_attempt,
                     identity.device, identity.device_code,
                     identity.user_profile, identity.profile_delegation, identity.temporary_password,
                     identity.app_user, identity.branch
