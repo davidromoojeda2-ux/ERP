@@ -8,6 +8,7 @@ const VISTAS = {
   'inicio-al-dia': { pane: 'inicio', sinEspera: true, alDia: true, titulo: 'Nadie te espera' },
   'inicio-sin-internet': { pane: 'inicio', sinRed: true, titulo: 'Sin internet' },
   'inicio-paso-a-otro': { pane: 'inicio', perdio: 'luis', titulo: 'Se acabó el tiempo' },
+  'inicio-equipo-nuevo': { pane: 'inicio', nuevo: true, titulo: 'Entraron desde un equipo nuevo' },
   'lead': { pane: 'lead', id: 'luis', titulo: 'Primera respuesta' },
   'lead-deshacer': { pane: 'lead', id: 'luis', envia: 'espero', titulo: 'Respuesta lista enviada' },
   'lead-separo': { pane: 'lead', id: 'rosa', titulo: 'Cliente que ya separó' },
@@ -76,6 +77,8 @@ function pintarAviso() {
 
 // ---------- Inicio: un cliente a la vez; los demás esperan abajo ----------
 let foco = null;
+// Sale arriba en todas las pantallas principales de la app hasta que lo revise (CU-08-E59, FR-038)
+const EQUIPO_NUEVO = '<div class="banner banner--ate banner--rev" role="status"><p>Entraron a tu cuenta desde un equipo nuevo.</p><a class="btn btn--sec btn--sm" href="app-acceso.html?vista=equipo-nuevo">Revisar</a></div>';
 function pintarInicio() {
   const orden = (a, b) => !!b.espera - !!a.espera || (b.int === 'pri') - (a.int === 'pri') || (a.espera ? faltan(a) - faltan(b) : porContestar(b) - porContestar(a));
   const xs = mios().sort(orden), l = foco ? LEAD[foco] : xs.find(porContestar), otros = xs.filter((x) => x !== l);
@@ -85,7 +88,7 @@ function pintarInicio() {
     <p class="uno__m">${esc(l.ult)}</p>
     <div class="uno__b"><a class="btn btn--pri" href="${conversacion}${l.sep && !l.espera ? '&tomado=1' : ''}">${porContestar(l) && !cfg.sinRed ? 'Responder' : 'Ver conversación'}</a>${puedeLlamar(l) ? bolaA('llamar', `Llamar a ${l.n}`, `${conversacion}&llama=1`, 'bola--lisa') : ''}</div>`;
   const fila = (x) => `<button type="button" data-foco="${x.id}">${plazo(x)}<span class="txt"><b>${primero(x)}</b><small>${esc(x.ult)}</small></span>${x.espera ? `<em>${faltan(x)} min</em>` : porContestar(x) ? '<span class="punto" role="img" aria-label="Te escribió"></span>' : x.sep ? `<em class="separo">${linea(DIB.separo)}${ESTADOS.SEPARADO}</em>` : ''}</button>`;
-  pantalla.innerHTML = `${estado('10:20')}<h1 class="titulo">Leads</h1>${aviso ? franja(aviso, cfg.sinRed ? 'sin-red' : 'banner--nota') : ''}<main class="uno heroe" data-cliente="${l ? l.id : ''}">${l ? cliente() : `<div class="aldia"><span class="bola bola--pri">${linea(ICONOS.listo)}</span><h2>Nadie te espera</h2><p>Te avisamos cuando te toque un lead.</p></div>`}</main>
+  pantalla.innerHTML = `${estado('10:20')}<h1 class="titulo">Leads</h1>${aviso ? franja(aviso, cfg.sinRed ? 'sin-red' : 'banner--nota') : ''}${cfg.nuevo ? EQUIPO_NUEVO : ''}<main class="uno heroe" data-cliente="${l ? l.id : ''}">${l ? cliente() : `<div class="aldia"><span class="bola bola--pri">${linea(ICONOS.listo)}</span><h2>Nadie te espera</h2><p>Te avisamos cuando te toque un lead.</p></div>`}</main>
     <section class="siguen" aria-label="Tus otros clientes"><div class="filas">${otros.map(fila).join('')}</div></section>${menuApp('leads')}`;
 }
 

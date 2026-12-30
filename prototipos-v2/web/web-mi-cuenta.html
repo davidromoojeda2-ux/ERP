@@ -10,6 +10,8 @@
 <!--
   Prototipo de CU-08 (RF-SEC-02, 04, 09, 14 y 21), Sprint 3. Cada persona cambia lo suyo sin pedir ayuda.
   Nadie cambia aquí sus perfiles: solo los ve. El código del celular no se apaga si el perfil lo pide (RF-SEC-18).
+  Equipo nuevo (CU-08-E59 a E61, FR-038): la pregunta sale en «Sesiones abiertas» y solo se contesta desde un equipo que ya se usaba.
+  Las vistas «equipo-nuevo» son de una instalación sin correo: no muestran «Avisarme por correo».
   El PIN aparece si la persona trabaja con Ventas. ?usuario=<usuario> muestra la cuenta de otra persona del ejemplo.
 -->
 <style>
@@ -31,6 +33,10 @@
   .reglas li::before { content: ''; width: 14px; height: 14px; border: 2px solid var(--contorno); border-radius: 50%; }
   .reglas .ok { color: var(--grafito); font-weight: 600; }
   .reglas .ok::before { background: var(--grafito); border-color: var(--grafito); }
+  .nuevo { margin: 8px 0 6px; }
+  .nuevo p { font-size: 18px; font-weight: 600; }
+  .nuevo small { display: block; margin-top: 2px; font-size: 16px; font-weight: 400; color: var(--tinta-suave); }
+  .nuevo .btn { flex: none; }
   .dialog .perm { margin: 0 -12px; border: 0; min-height: 36px; }
 </style>
 <script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
@@ -63,11 +69,17 @@ const cfg = abrirVista({
   'contrasena': { pane: 'cuenta', dlg: 'contrasena', titulo: 'Cambiar contraseña' },
   'pin': { pane: 'cuenta', dlg: 'pin', titulo: 'Cambiar PIN' },
   'celular': { pane: 'cuenta', dlg: 'celular', titulo: 'Cambiar de celular' },
+  'equipo-nuevo': { pane: 'cuenta', nuevo: 1, titulo: 'Entraron desde un equipo nuevo' },
+  'equipo-nuevo-no': { pane: 'cuenta', nuevo: 1, dlg: 'nofui', titulo: 'No fui yo' },
+  'equipo-nuevo-ahi': { pane: 'cuenta', nuevo: 1, ahi: true, titulo: 'Visto desde el equipo nuevo' },
 }, 'cuenta');
 const YO = USUARIOS.find((x) => x.u === new URLSearchParams(location.search).get('usuario')) || USUARIOS.find((x) => x.u === 'atorres');
 const PS = permsDe(YO), CARGO = { atorres: 'Supervisora', eparedes: 'Administradora' }[YO.u] || PERFIL[YO.asig[0][0]].n;
 const exige = exigeMfa(PS);
-let ses = [...YO.ses];
+// Sesiones: navegador y último uso, sin el lugar, porque el sistema no lo conoce (CU-08-E50)
+const HACE = ['Este equipo, ahora', 'Ayer a las 18:10'], NUEVO = { t: 'Chrome en Android', u: 'hoy 22/02 a las 10:12', nuevo: true };
+let ses = YO.ses.map((t, i) => ({ t: t.split(',')[0], u: HACE[i] }));
+if (cfg.ahi) ses = [NUEVO, { t: ses[0].t, u: 'Hoy a las 10:19' }]; else if (cfg.nuevo) ses.splice(1, 0, NUEVO);
 $('#riel').innerHTML = riel(YO, CARGO, '');
 
 const fila = (t, sub, boton) => `<div class="fila-c"><span>${t}<small>${sub}</small></span>${boton}</div>`;
@@ -77,10 +89,13 @@ const conPin = [...PS].some((k) => k.startsWith('ventas.'));
 $('#entrar').innerHTML = `<h2>Para entrar</h2>${fila('Contraseña', '<span data-ult="contrasena">La cambiaste el 12/01</span>', cambiar('contrasena', 'contraseña'))}${conPin ? fila('PIN', '<span data-ult="pin">Para la app y las cajas</span>', cambiar('pin', 'PIN')) : ''}
   ${YO.mfa ? fila('Celular para el código', 'Conectado el 09/02', cambiar('celular', 'celular')) : ''}
   ${filaTog('Pedir código del celular', exige ? 'Tu perfil lo necesita' : 'Protege tu cuenta si alguien sabe tu contraseña', exige || YO.mfa, exige ? 'disabled id="codigo"' : 'id="codigo"')}
-  ${YO.mfa ? filaTog('Recordar este equipo', 'No pide el código hasta el 01/03', true, 'id="recordar"') : ''}${filaTog('Avisarme por correo', 'Si alguien entra desde un equipo nuevo', true, 'id="avisar"')}`;
+  ${YO.mfa ? filaTog('Recordar este equipo', 'No pide el código hasta el 01/03', true, 'id="recordar"') : ''}${cfg.nuevo ? '' : filaTog('Avisarme por correo', 'Si alguien entra desde un equipo nuevo', true, 'id="avisar"')}`;
 
 function pintarSesiones() {
-  $('#sesiones').innerHTML = `<h2>Sesiones abiertas</h2>${ses.map((t, i) => fila(t, i ? 'Ayer a las 18:10' : 'Este equipo, ahora', i ? `<button class="btn btn--sec btn--sm" type="button" data-cerrar-ses="${i}" aria-label="Cerrar ${t}">Cerrar</button>` : '')).join('')}`;
+  const n = ses.find((s) => s.nuevo);
+  const pregunta = !n ? '' : cfg.ahi ? `<div class="banner banner--ate nuevo"><p>Entraste desde este equipo nuevo ${n.u}<small>Confírmalo desde un equipo que ya usabas.</small></p></div>`
+    : `<div class="banner banner--ate nuevo" role="group" aria-labelledby="nuevo-t"><p id="nuevo-t">¿Entraste tú desde ${n.t}?<small>Equipo nuevo, ${n.u}</small></p><button class="btn btn--sec btn--sm" type="button" data-fui>Sí, fui yo</button><button class="btn btn--sec btn--sm" type="button" data-abrir="nofui">No fui yo</button></div>`;
+  $('#sesiones').innerHTML = `<h2>Sesiones abiertas</h2>${pregunta}${ses.map((s, i) => s.nuevo && !cfg.ahi ? '' : fila(s.t, s.nuevo ? 'Este equipo, ahora' : s.u, i ? `<button class="btn btn--sec btn--sm" type="button" data-cerrar-ses="${i}" aria-label="Cerrar ${s.t}">Cerrar</button>` : '')).join('')}`;
 }
 pintarSesiones();
 const lims = LIMITES.map(([t, u], i) => [t, u, Math.max(...YO.asig.map(([p]) => PERFIL[p].lim[i]))]).filter(([, , v]) => v);
@@ -93,21 +108,25 @@ const DLG = {
   contrasena: () => caja('Cambiar contraseña', `${clave('c0', 'Contraseña actual', 'current-password', 'Escribe tu contraseña actual.')}${clave('c1', 'Contraseña nueva', 'new-password', 'Escribe tu contraseña nueva.')}${clave('c2', 'Repite la nueva', 'new-password', 'Repite la contraseña nueva.')}${tog('Mostrar contraseñas', false, 'data-mostrar')}
     <ul class="reglas"><li data-regla="largo">8 caracteres o más</li><li data-regla="usuario">Sin tu usuario</li><li data-regla="igual">Las dos iguales</li></ul>${actos('Guardar contraseña')}`),
   pin: () => caja('Cambiar PIN', `${clave('c0', 'Tu contraseña', 'current-password')}<div class="dos">${numero('c1', 'PIN nuevo', 'Escribe tu PIN nuevo.')}${numero('c2', 'Repite el PIN', 'Repite el PIN nuevo.')}</div><ul class="reglas"><li data-regla="largo">6 números</li><li data-regla="facil">Sin números seguidos ni repetidos</li><li data-regla="igual">Los dos iguales</li></ul>${actos('Guardar PIN')}`),
+  nofui: () => caja('Cambia tu contraseña ahora', `<p>Al cambiarla se cierran tus otras sesiones.</p>${actos('Cambiar contraseña')}`),
   celular: () => caja('Cambiar de celular', `<p>Escribe el código que ves en tu celular actual.</p><label class="campo"><span class="campo__label">Código de 6 números</span><input type="text" id="c0" inputmode="numeric" maxlength="6" autocomplete="one-time-code" data-pide="Escribe los 6 números."></label><p class="campo__ayuda">Si ya no lo tienes, pide ayuda al administrador.</p>${actos('Continuar')}`),
 };
 const REGLAS = {
   contrasena: (a, b) => ({ largo: a.length >= 8, usuario: a !== '' && !norm(a).includes(YO.u), igual: a !== '' && a === b }),
   pin: (a, b) => ({ largo: /^\d{6}$/.test(a), facil: /^\d{6}$/.test(a) && !facil(a), igual: a !== '' && a === b }),
+  nofui: () => ({}),
   celular: () => ({ codigo: /^\d{6}$/.test($('#c0').value) }),
 };
 const FRASE = { largo: { contrasena: 'Usa 8 caracteres o más.', pin: 'Escribe 6 números.' }, usuario: 'No incluyas tu usuario.', facil: 'No uses números seguidos ni repetidos.', igual: { contrasena: 'No coincide con la nueva.', pin: 'No coincide con el nuevo.' }, codigo: 'Escribe los 6 números.' };
 function validar(id) {                                     // la primera regla que no cumple cada campo
   const ok = REGLAS[id]($('#c1')?.value, $('#c2')?.value), dice = (r) => r in ok && !ok[r] ? FRASE[r][id] || FRASE[r] : '';
-  return id === 'celular' ? [['#c0', dice('codigo')]] : [['#c1', dice('largo') || dice('usuario') || dice('facil')], ['#c2', dice('igual')]];
+  return id === 'nofui' ? [] : id === 'celular' ? [['#c0', dice('codigo')]] : [['#c1', dice('largo') || dice('usuario') || dice('facil')], ['#c2', dice('igual')]];
 }
 function abrir(id) {
-  const guardado = () => { $(`[data-ult="${id}"]`).textContent = id === 'pin' ? 'Lo cambiaste hoy' : 'La cambiaste hoy'; avisar(id === 'pin' ? 'PIN guardado.' : 'Contraseña guardada.'); };
-  mostrarDialogo(DLG[id](), id === 'celular' ? () => { location.href = 'web-acceso.html?vista=mfa-configurar'; } : guardado, null, () => validar(id));
+  const guardado = () => {
+    if (id === 'contrasena') { ses = ses.slice(0, 1); pintarSesiones(); }      // cierra las demás y contesta el aviso (FR-023)
+    $(`[data-ult="${id}"]`).textContent = id === 'pin' ? 'Lo cambiaste hoy' : 'La cambiaste hoy'; avisar(id === 'pin' ? 'PIN guardado.' : 'Contraseña guardada.'); };
+  mostrarDialogo(DLG[id](), id === 'celular' ? () => { location.href = 'web-acceso.html?vista=mfa-configurar'; } : id === 'nofui' ? () => abrir('contrasena') : guardado, null, () => validar(id));
   const revisar = () => {
     const ok = REGLAS[id]($('#c1')?.value, $('#c2')?.value);
     $$('[data-regla]').forEach((li) => li.classList.toggle('ok', ok[li.dataset.regla]));
@@ -119,6 +138,7 @@ function abrir(id) {
 document.addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.abrir) abrir(b.dataset.abrir);
+  if ('fui' in b.dataset) { Object.assign(ses.find((s) => s.nuevo), { nuevo: false, u: 'Hoy a las 10:12' }); pintarSesiones(); $('[data-cerrar-ses]').focus(); avisar('Listo, ya conocemos ese equipo.'); }
   if (b.dataset.cerrarSes) { ses.splice(b.dataset.cerrarSes, 1); pintarSesiones(); }
 });
 if (cfg.dlg) abrir(cfg.dlg);

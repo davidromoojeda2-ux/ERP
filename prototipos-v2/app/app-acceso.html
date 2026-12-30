@@ -49,9 +49,15 @@
   .sello i svg { width: 22px; height: 22px; margin: 0; }
   .sello--ate i { background: var(--ambar); color: var(--tinta); }
   .sello + h1 { margin-top: 28px; }
-  .reloj-eq { margin-top: 28px; padding: 20px 26px; border-radius: var(--r-caja); background: var(--antiestatica); font-size: 18px; }
+  .reloj-eq, .eq-n { margin-top: 28px; padding: 20px 26px; border-radius: var(--r-caja); background: var(--antiestatica); font-size: 18px; }
   .reloj-eq b { display: block; margin-top: 4px; font-size: 48px; font-weight: 600; line-height: 1.1; }
   .reloj-eq span { display: block; }
+  .eq-n :is(b, span) { display: block; }
+  .eq-n b { margin-bottom: 4px; font-size: 26px; font-weight: 600; line-height: 1.2; }
+  .llave { width: 88px; height: 88px; margin-top: 24px; }
+  .llave svg { width: 44px; height: 44px; }
+  .web .llave + h1 { margin-top: 4px; }
+  .web p { font-size: 20px; line-height: 1.3; color: var(--tinta-suave); margin-top: -8px; }
   .screen[data-vista="hora"] .status span:first-child { font-size: 0; }
   .screen[data-vista="hora"] .status span:first-child::after { content: '03:16'; font-size: 16px; }
   .screen[data-vista="sin-conexion"] .status span:last-child { font-size: 0; }
@@ -125,7 +131,19 @@
       <label class="campo"><span class="campo__label">Contraseña</span><input type="password" id="clave" autocomplete="current-password" data-pide="Escribe tu contraseña."></label>
       <label class="perm"><span>Mostrar contraseña</span><input class="tog" type="checkbox" role="switch" id="mostrar"></label>
       <button class="btn btn--pri" type="button" data-ir="crear-pin" data-revisa>Iniciar sesión</button>
-      <a href="../web/web-acceso.html?vista=recuperar">Olvidé mi contraseña</a>
+      <a href="?vista=olvide">Olvidé mi contraseña</a>
+    </div>
+  </section>
+
+  <!-- Sin correo configurado (CU-08-E57): la misma página de la web, en el navegador del teléfono -->
+  <section class="web" data-v="olvide">
+    <div class="url"><span><i data-ico="candado"></i>acceso.techstore.example</span></div>
+    <div class="web__f">
+      <div class="p__brand">Tech Solutions</div>
+      <span class="bola bola--suave llave" aria-hidden="true"><i data-ico="perfiles"></i></span>
+      <h1>Pide a tu administrador una contraseña temporal</h1>
+      <p>Con ella entras y creas la tuya.</p>
+      <button class="btn btn--sec" type="button" data-ir="login">Volver</button>
     </div>
   </section>
 
@@ -210,6 +228,22 @@
     <div class="p__pie"><button class="btn btn--pri" type="button" data-ir="login">Abrir ajustes</button><button class="btn btn--sec" type="button" data-ir="login">Comprobar ahora</button></div>
   </section>
 
+  <!-- Equipo nuevo (CU-08-E59 y E60, FR-038): se llega tocando el aviso que sale en la app. Los dos botones pesan igual, para que nadie conteste «Sí» sin leer -->
+  <section class="p" data-v="equipo-nuevo">
+    <div class="p__brand">Tech Solutions</div><div class="p__device">Celular de Diego Ramos, Centro</div>
+    <div class="sello sello--ate" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 38H9A4 4 0 0 1 5 34V12A4 4 0 0 1 9 8H35A4 4 0 0 1 39 12V13"/><rect x="28" y="19" width="15" height="23" rx="3.500"/></svg><i>!</i></div>
+    <h1>¿Entraste tú desde este equipo nuevo?</h1>
+    <div class="eq-n"><b>Chrome en Windows</b><span>Hoy 22/02 a las 10:12</span></div>
+    <div class="p__pie"><a class="btn btn--sec" href="app-mis-leads.html?vista=inicio">Sí, fui yo</a><button class="btn btn--sec" type="button" data-ir="equipo-nuevo-no">No fui yo</button></div>
+  </section>
+
+  <section class="p" data-v="equipo-nuevo-no">
+    <div class="p__brand">Tech Solutions</div><div class="p__device">Celular de Diego Ramos, Centro</div>
+    <h1>Cambia tu contraseña ahora</h1>
+    <p>Al cambiarla se cierran tus otras sesiones.</p>
+    <div class="p__pie"><button class="btn btn--pri" type="button" data-ir="login">Cambiar contraseña</button><button class="btn btn--sec" type="button" data-ir="equipo-nuevo">Volver</button></div>
+  </section>
+
   <section class="p" data-v="sin-acceso">
     <div class="p__brand">Tech Solutions</div><div class="p__device">Motorola Moto G84</div>
     <h1>Este equipo ya no tiene acceso</h1>
@@ -224,7 +258,7 @@
 <script src="../compartido/catalogo-dibujos.js"></script>
 <script src="../compartido/base.js"></script>
 <script>
-const T = { 'registrar': 'Registrar equipo', 'registrar-error': 'Código vencido', 'espera': 'Espera de 15 minutos', 'sin-conexion': 'Sin conexión', 'leer-qr': 'Leer el QR', 'por-aprobar': 'Por aprobar', 'inicio': 'Equipo aprobado', 'login': 'Ingreso en el navegador', 'crear-pin': 'Crear PIN', 'crear-pin-error': 'PIN fácil de adivinar', 'pin-listo': 'PIN creado', 'pin-bloqueado': 'PIN bloqueado', 'mi-cuenta': 'Mi cuenta', 'otra-sucursal': 'No trabaja en la sucursal', 'otra-persona': 'Teléfono de otra persona', 'sucursal-cerrada': 'Sucursal cerrada', 'hora': 'Hora incorrecta', 'sin-acceso': 'Equipo sin acceso' };
+const T = { 'registrar': 'Registrar equipo', 'registrar-error': 'Código vencido', 'espera': 'Espera de 15 minutos', 'sin-conexion': 'Sin conexión', 'leer-qr': 'Leer el QR', 'por-aprobar': 'Por aprobar', 'inicio': 'Equipo aprobado', 'login': 'Ingreso en el navegador', 'olvide': 'Olvidé mi contraseña, sin correo', 'crear-pin': 'Crear PIN', 'crear-pin-error': 'PIN fácil de adivinar', 'pin-listo': 'PIN creado', 'pin-bloqueado': 'PIN bloqueado', 'mi-cuenta': 'Mi cuenta', 'otra-sucursal': 'No trabaja en la sucursal', 'otra-persona': 'Teléfono de otra persona', 'sucursal-cerrada': 'Sucursal cerrada', 'hora': 'Hora incorrecta', 'equipo-nuevo': 'Equipo nuevo', 'equipo-nuevo-no': 'Equipo nuevo, no fui yo', 'sin-acceso': 'Equipo sin acceso' };
 abrirVista(Object.fromEntries(Object.entries(T).map(([k, titulo]) => [k, { titulo }])), 'registrar');
 const VISTA = $('.screen').dataset.vista;
 $$('[data-v]').forEach((el) => { el.hidden = el.dataset.v !== VISTA; });
