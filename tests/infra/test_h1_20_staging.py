@@ -64,8 +64,9 @@ class Staging:
             **{k: secrets.token_hex(16) for k in (
                 "TECHSTORE_PG_ADMIN_PASSWORD", "TECHSTORE_PG_ERP_PASSWORD", "TECHSTORE_PG_KEYCLOAK_PASSWORD",
                 "TECHSTORE_MONGO_ADMIN_PASSWORD", "TECHSTORE_MONGO_ERP_PASSWORD", "TECHSTORE_KEYCLOAK_ADMIN_PASSWORD")},
-            # Solo la usa crear-cuentas.ps1; en Dokploy va con el servidor (H1-21)
+            # Solo las usa crear-cuentas.ps1; en Dokploy van con el servidor (H1-21)
             "TECHSTORE_KEYCLOAK_ADMIN_SECRET": secrets.token_hex(24),
+            "TECHSTORE_KEYCLOAK_CODE_CHECK_SECRET": secrets.token_hex(24),
         }
         self.env = tmp / "staging.env"
         self.env.write_text("".join(f"{k}={v}\n" for k, v in self.claves.items()), encoding="ascii")

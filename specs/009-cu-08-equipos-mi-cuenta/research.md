@@ -135,7 +135,8 @@ Decisiones de CU-08-E57 y de las historias 5 y 7, sin el envío por correo, que 
   - El de la web es confidencial, no tiene alcances y nadie canjea su código: solo sirve para volver. Vuelve a una dirección del servidor, que redirige a Mi cuenta sin parámetros, porque Keycloak agrega el `sid` real (medido).
   - El de la app tiene los mismos alcances que `techstore-app`. La app sí canjea el código y se queda con los tokens nuevos, porque si el navegador del teléfono perdió su sesión, Keycloak crea otra y cierra la anterior. Todo lo que hoy reconoce solo a `techstore-app` debe reconocer también a este.
 - **Medido:** pide la contraseña actual aunque la sesión esté abierta (E35); una mala suma al bloqueo de 5 (E36); al terminar la sesión de Keycloak es la misma (`sid`), también con un cliente aparte; «Cancelar» vuelve sin cambiar nada (E39); el tema recibe el nombre del cliente. Si el navegador no tiene sesión, pide usuario y contraseña, y nace otra sesión.
-- **Por comprobar:** que el cliente de la app canjea su código y renueva, y que la app descarta los tokens si en el navegador había otra persona.
+- **Comprobado (T092, `OwnAccountFlowIT`):** el cliente de la app canjea su código, sus tokens traen el destinatario de la app y el mismo `sid`, y se renuevan. En el mismo segundo del ingreso Keycloak no repite la contraseña, porque la acaba de recibir.
+- **Por comprobar:** que la app descarta los tokens si en el navegador había otra persona (T114).
 - **Lo que dice la dirección al volver no se cree:** la pantalla pregunta al servidor qué cambió (R19).
 
 ## R18. Quien usa el código también lo escribe al cambiar su contraseña
@@ -167,7 +168,7 @@ Decisiones de CU-08-E57 y de las historias 5 y 7, sin el envío por correo, que 
 - **Medido:** un código malo da `400` y suma al bloqueo de 5; uno bueno da `200` y pone el conteo en cero; el mismo código no sirve dos veces. Con la cuenta bloqueada responde igual que con un código malo, y con una cuenta sin celular, `500`: el servidor revisa las dos cosas aparte.
 - **Tope propio:** 5 comprobaciones por persona cada 15 minutos, buenas o malas (`identity.code_check`). Sin él, quien tuviera la sesión y el teléfono de alguien podría reiniciar el conteo con cada código bueno y seguir probando contraseñas.
 - **Cuidados:** la sesión que crea se cierra en el momento (medido: `204`); el cliente no tiene alcances, así que sus tokens no abren ninguna API; su secreto va en una variable de entorno, `TECHSTORE_KEYCLOAK_CODE_CHECK_SECRET`.
-- **Por comprobar:** un código bueno con el cliente ya sin alcances (se midió con `techstore-identity`).
+- **Comprobado (T099):** con el cliente ya sin alcances, un código bueno da `200`; el token no trae persona ni destinatario. Una contraseña no le sirve.
 - **Alternativa:** hacerlo todo en la página de ingreso quitaría este cliente, pero cambia las ventanas aprobadas `celular` y `codigo-apagar`.
 
 ## R22. Conectar un celular pide un permiso
