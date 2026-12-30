@@ -20,7 +20,7 @@ Prototipos aprobados el 2026-12-15:
 - `prototipos-v2/web/web-usuarios.html`: `dispositivos`, `dispositivo-nuevo`, `dispositivo-codigo` y `dispositivo-quitar`.
 - `prototipos-v2/app/app-acceso.html`: `registrar`, `registrar-error`, `por-aprobar`, `inicio`, `login`, `mi-cuenta` y `sin-acceso`.
 - `prototipos-v2/web/web-acceso.html`: `recuperar`, `recuperar-enviado`, `contrasena-nueva` y `mfa-codigo`.
-- `prototipos-v2/web/web-mi-cuenta.html`: `cuenta`, `contrasena` y `celular`.
+- `prototipos-v2/web/web-mi-cuenta.html`: `cuenta` y `celular`. También `contrasena`, que se retiró el 2026-12-30: la contraseña se escribe en la página de ingreso (decisión 3).
 
 Prototipos de la historia 1 aprobados el 2026-12-29 (T001 a T003): ver «Pantallas».
 
@@ -362,7 +362,15 @@ También el 2026-12-30 aprobó los primeros dibujos de la Parte B:
 - **La pregunta «¿Entraste tú?»**: `web-mi-cuenta.html`, `equipo-nuevo` y `equipo-nuevo-no`, y `app-acceso.html`, `equipo-nuevo` y `equipo-nuevo-no`. «Sí, fui yo» quita el aviso. «No fui yo» lleva a cambiar la contraseña, que cierra las demás sesiones (FR-023); si se cancela, el aviso sigue. Los dos botones se ven iguales, para que nadie conteste «Sí» sin leer.
 - **En el equipo nuevo**: `web-mi-cuenta.html`, `equipo-nuevo-ahi`. El aviso se ve sin botones y dice «Confírmalo desde un equipo que ya usabas».
 
-Con la misma aprobación, las sesiones de Mi cuenta dicen el navegador y ya no la tienda (CU-08-E50). En la web, después de «No fui yo» el prototipo todavía abre la ventana de contraseña de Mi cuenta: manda la decisión 3, y se ajusta con el dibujo de la historia 5.
+Con la misma aprobación, las sesiones de Mi cuenta dicen el navegador y ya no la tienda (CU-08-E50). «No fui yo» lleva a la página de ingreso, como cualquier cambio de contraseña.
+
+Ese mismo día aprobó los dibujos de la historia 5:
+
+- **Cambiar la contraseña en la web** (CU-08-E35 a E37, FR-020): `web-acceso.html`, `contrasena-actual`, `contrasena-actual-error` y `contrasena-cambiar`, y `web-mi-cuenta.html`, `contrasena-guardada`. Son dos pasos: la nueva se pide recién cuando la actual es correcta. «Cancelar» regresa a Mi cuenta sin cambiar nada. Al guardar, Mi cuenta lo dice y muestra solo la sesión que se está usando.
+- **Cambiar la contraseña en la app** (CU-08-E42): `app-acceso.html`, `contrasena-actual`, `contrasena-cambiar` y `contrasena-guardada`, con los mismos dos pasos en el navegador del teléfono. Sin internet, `cuenta-sin-internet`: «Cambiar contraseña» está apagado y dice «Necesitas internet».
+- **Cambiar de celular** (CU-08-E38 y E39): `web-mi-cuenta.html`, `celular` y `celular-guardado`, y `web-acceso.html`, `celular-nuevo`, que dice «El anterior sirve hasta que conectes este».
+- **Encender y apagar el código** (CU-08-E40): `web-mi-cuenta.html`, `codigo-apagado`, `codigo-encendido`, `codigo-apagar` y `codigo-apagar-error`, y `web-acceso.html`, `celular-encender`. El interruptor no cambia hasta conectar el celular o escribir un código bueno.
+- **Sin omitir el código** (CU-08-E56, decisión 7): se quitaron «No pedirlo en este equipo por 7 días» y «Recordar este equipo».
 
 Falta dibujar o ajustar, antes de construir cada historia:
 
@@ -370,13 +378,9 @@ Falta dibujar o ajustar, antes de construir cada historia:
 |---|---|---|
 | Página de ingreso | Enlace que ya no sirve, y las vistas de recuperar en el ancho de un teléfono | 4, con correo |
 | Correos | Los dos textos: recuperar la contraseña e ingreso desde un equipo nuevo | 4 y 7, con correo |
-| Web, Mi cuenta | «Cambiar» contraseña lleva a la página de ingreso (decisión 3) | 5 |
-| Web, Mi cuenta | Ventana que pide un código antes de apagar «Pedir código del celular» | 5 |
-| Página de ingreso | Quitar «No pedirlo en este equipo por 7 días» de la vista del código (decisión 7) | 5 |
-| Web, Mi cuenta | Quitar «Recordar este equipo» (decisión 7) | 5 |
 | Web, Mi cuenta | «Avisarme por correo» para quien no tiene correo; en una instalación sin correo no se muestra | 7 |
 
-Partes dibujadas que esperan a su sprint y no se muestran todavía: el PIN y la huella en Mi cuenta (9), «Puede tener ventas sin enviar» y el aviso de ventas perdidas al quitar un equipo (12), y la pestaña «Para marcar asistencia» (asistencia).
+Partes dibujadas que esperan a su sprint y no se muestran todavía: el PIN y la huella en Mi cuenta (9), «Puede tener ventas sin enviar» y el aviso de ventas perdidas al quitar un equipo (12), y la pestaña «Para marcar asistencia» (asistencia). Antes de construir el PIN hay que corregir su ventana, que todavía pide la contraseña dentro del ERP (FR-020).
 
 ### Dependencias
 
