@@ -350,6 +350,8 @@ La persona responsable del proyecto aprobó el 2026-12-29 lo que faltaba de la h
 
 Ese mismo día aprobó los avisos de la historia 2, en `app-acceso.html`: `otra-sucursal`, `otra-persona`, `sucursal-cerrada` y `hora`. Los tres primeros salen con la sesión ya cerrada y su botón vuelve a pedir usuario y contraseña. `hora` muestra la que tiene el equipo y abre los ajustes de Android; en un teléfono bajo debe poder deslizarse.
 
+El 2026-12-30 aprobó la ficha de un equipo quitado, de la historia 3, en `web-usuarios.html`, vista `dispositivo-quitado`: motivo, quién lo quitó y cuándo, último uso, quién lo aprobó y quién generó el código. «Puede usarse» no se muestra en un equipo quitado ni en uno rechazado.
+
 Falta dibujar o ajustar, antes de construir cada historia:
 
 | Dónde | Qué falta | Historia |
