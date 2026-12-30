@@ -52,7 +52,7 @@ def test_RF_LIC_01_E3_E9_E16_solo_con_el_basico_usuarios_funciona_y_nada_nombra_
     erp.on("console", lambda m: errores.append(m.text) if m.type in ("error", "warning") else None)
     erp.on("pageerror", lambda e: errores.append(str(e)))
 
-    assert menu(erp) == [INICIO, "Usuarios", "Perfiles y permisos"]
+    assert menu(erp) == [INICIO, "Usuarios", "Perfiles y permisos", "Dispositivos"]
     sin_ajenos(erp)
 
     # E9: Usuarios se abre y muestra la ficha de una persona
@@ -72,7 +72,7 @@ def test_RF_LIC_01_E3_E9_E16_solo_con_el_basico_usuarios_funciona_y_nada_nombra_
         assert not AJENOS.search(respuesta.value.text())
         expect(titulo(erp)).to_have_text("Hola, Elena Paredes")
         assert erp.url.endswith(":4200/")
-        assert menu(erp) == [INICIO, "Usuarios", "Perfiles y permisos"]
+        assert menu(erp) == [INICIO, "Usuarios", "Perfiles y permisos", "Dispositivos"]
         sin_ajenos(erp)
     assert not errores
 
