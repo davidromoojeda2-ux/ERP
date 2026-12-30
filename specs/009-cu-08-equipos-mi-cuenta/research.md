@@ -228,4 +228,5 @@ Decisiones de CU-08-E57 y de las historias 5 y 7, sin el envío por correo, que 
 ## R32. Apagar en Keycloak las acciones que no se usan
 - **Decisión:** el realm deja encendidas solo `UPDATE_PASSWORD` y `CONFIGURE_TOTP`. Va con E57, sin esperar a la historia 5, porque ya pasa hoy.
 - **Medido:** el realm no declara sus acciones y Keycloak trae varias encendidas. Con la sesión abierta y el identificador del celular, `kc_action=delete_credential` ofreció borrarlo: así Elena, obligada, se saltaría E41. Apagada, vuelve con error. También están encendidas las de cambiar los datos propios, que hace el Administrador, y las de llaves y códigos de respaldo.
-- **Por comprobar:** que el ingreso siga igual con `VERIFY_PROFILE` apagada, y que el realm se importe con esta lista.
+- **Comprobado (T086, T135):** el realm se importa con las 14 acciones declaradas, 12 apagadas, y ninguna queda sin declarar. El ingreso sigue igual con `VERIFY_PROFILE` apagada, también con una contraseña temporal.
+- **El orden cuenta:** Keycloak pide las pendientes por `priority`. La lista conserva el de siempre: primero conectar el celular y después crear la contraseña.

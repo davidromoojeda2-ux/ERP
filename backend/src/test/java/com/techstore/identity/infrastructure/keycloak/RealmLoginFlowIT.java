@@ -22,6 +22,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ArrayNode;
@@ -52,9 +54,11 @@ class RealmLoginFlowIT {
     private static final String APP_OTP_SECRET = otpSecret();
     private static final String EX_GROUP_OTP_SECRET = otpSecret();
     private static final String ANA_OTP_SECRET = otpSecret();
+    private static final String CARLA_OTP_SECRET = otpSecret();
 
     private static final UUID ANA_ID = UUID.fromString("01940000-0000-7000-8000-000000000214");
     private static final UUID EX_GROUP_ID = UUID.fromString("01940000-0000-7000-8000-000000000291");
+    private static final UUID CARLA_ID = UUID.fromString("01940000-0000-7000-8000-000000000292");
 
     private static String issuer;
     private static final HttpClient HTTP =
@@ -230,6 +234,142 @@ class RealmLoginFlowIT {
                 .isEqualTo(403);
     }
 
+    @Test
+    void CU08_E57_askingForTheResetLinkDirectlyIsRejectedTheSameForEveryone() throws Exception {
+        String before = accountOf("jramos");
+
+        HttpResponse<String> known = requestResetLink("jramos");
+        HttpResponse<String> unknown = requestResetLink("nadie");
+
+        assertThat(known.statusCode()).isEqualTo(400).isEqualTo(unknown.statusCode());
+        assertThat(visibleText(known)).isNotBlank().isEqualTo(visibleText(unknown));
+        assertThat(accountOf("jramos")).isEqualTo(before);
+    }
+
+    @Test
+    void R32_onlyTheActionsInUseAreEnabled() throws Exception {
+        JsonNode actions = JsonMapper.shared()
+                .readTree(adminRequest(KeycloakServer.adminToken(), "GET", "/authentication/required-actions", null)
+                        .body());
+
+        List<String> enabled = actions.valueStream()
+                .filter(action -> action.get("enabled").asBoolean())
+                .map(action -> action.get("alias").asString())
+                .toList();
+        assertThat(enabled).containsExactlyInAnyOrder("UPDATE_PASSWORD", "CONFIGURE_TOTP");
+        // Una versión nueva de Keycloak puede traer otra: el realm también debe declararla
+        String undeclared = adminRequest(
+                        KeycloakServer.adminToken(), "GET", "/authentication/unregistered-required-actions", null)
+                .body();
+        assertThat(JsonMapper.shared().readTree(undeclared)).isEmpty();
+    }
+
+    @Test
+    void R32_firstLoginConnectsThePhoneAndThenCreatesThePassword() throws Exception {
+        TestBrowser browser = new TestBrowser(4200);
+        HttpResponse<String> phonePage = submitPassword(browser, authUrl(WEB_CLIENT, WEB_REDIRECT), "nueva");
+        String secret = hiddenValue(phonePage.body(), "totpSecret");
+
+        HttpResponse<String> passwordPage = followKeycloakRedirects(
+                browser,
+                browser.post(
+                        formAction(phonePage.body()),
+                        Map.of("totp", TotpCodes.now(secret), "totpSecret", secret, "userLabel", "")));
+        assertThat(passwordPage.body()).contains("name=\"password-new\"");
+
+        String newPassword = UUID.randomUUID().toString();
+        HttpResponse<String> loggedIn = followKeycloakRedirects(
+                browser,
+                browser.post(
+                        formAction(passwordPage.body()),
+                        Map.of("password-new", newPassword, "password-confirm", newPassword)));
+        assertThat(extractAuthCode(loggedIn, WEB_REDIRECT)).isNotBlank();
+    }
+
+    @Test
+    void R32_nobodyRemovesTheirOwnPhoneByAskingKeycloakDirectly() throws Exception {
+        TestBrowser browser = new TestBrowser(4200);
+        HttpResponse<String> otpPage = submitPassword(browser, authUrl(WEB_CLIENT, WEB_REDIRECT), "cvega");
+        Instant window = TotpCodes.waitForFreshWindow(6);
+        extractAuthCode(
+                browser.post(formAction(otpPage.body()), Map.of("otp", TotpCodes.at(CARLA_OTP_SECRET, window))),
+                WEB_REDIRECT);
+        String phone = findOtpCredentialId(carlasCredentials());
+
+        assertActionRejected(browser, "delete_credential:" + phone);
+
+        assertThat(findOtpCredentialId(carlasCredentials())).isEqualTo(phone);
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+            strings = {
+                "UPDATE_PROFILE",
+                "UPDATE_EMAIL",
+                "delete_account",
+                "webauthn-register",
+                "webauthn-register-passwordless",
+                "CONFIGURE_RECOVERY_AUTHN_CODES"
+            })
+    void R32_anActionNotInUseReturnsAnErrorWhenAskedByHand(String action) throws Exception {
+        TestBrowser browser = new TestBrowser(4200);
+        extractAuthCode(submitPassword(browser, authUrl(WEB_CLIENT, WEB_REDIRECT), "jramos"), WEB_REDIRECT);
+
+        assertActionRejected(browser, action);
+    }
+
+    private static void assertActionRejected(TestBrowser browser, String action) throws Exception {
+        HttpResponse<String> response = followKeycloakRedirects(
+                browser, browser.get(authUrl(WEB_CLIENT, WEB_REDIRECT).replace("prompt=login", "kc_action=" + action)));
+
+        if (response.body().contains("id=\"kc-form-login\"")) {
+            // Para borrar la cuenta pide otra vez la contraseña si el ingreso fue hace más de un segundo
+            response = followKeycloakRedirects(
+                    browser, browser.post(formAction(response.body()), Map.of("password", PASSWORD)));
+        }
+
+        assertThat(response.statusCode()).as(visibleText(response)).isEqualTo(302);
+        assertThat(response.headers().firstValue("location").orElseThrow())
+                .startsWith(WEB_REDIRECT)
+                .contains("kc_action_status=error");
+    }
+
+    /** Lo que un restablecimiento cambiaría: las acciones pendientes y las credenciales. */
+    private static String accountOf(String username) throws Exception {
+        String token = KeycloakServer.adminToken();
+        JsonNode user = JsonMapper.shared()
+                .readTree(adminRequest(token, "GET", "/users?exact=true&username=" + username, null)
+                        .body())
+                .get(0);
+        return user.get("requiredActions")
+                + adminRequest(token, "GET", "/users/" + user.get("id").asString() + "/credentials", null)
+                        .body();
+    }
+
+    private static JsonNode carlasCredentials() throws Exception {
+        return JsonMapper.shared()
+                .readTree(adminRequest(KeycloakServer.adminToken(), "GET", "/users/" + CARLA_ID + "/credentials", null)
+                        .body());
+    }
+
+    /** Desde la página de ingreso abierta, como lo haría quien cambia la dirección a mano. */
+    private static HttpResponse<String> requestResetLink(String username) throws Exception {
+        TestBrowser browser = new TestBrowser(4200);
+        String action =
+                formAction(browser.get(authUrl(WEB_CLIENT, WEB_REDIRECT)).body());
+        return browser.post(
+                action.replace("/login-actions/authenticate", "/login-actions/reset-credentials"),
+                Map.of("username", username));
+    }
+
+    private static String visibleText(HttpResponse<String> page) {
+        return page.body()
+                .replaceAll("(?s)<(script|head)\\b.*?</\\1>", "")
+                .replaceAll("<[^>]+>", " ")
+                .replaceAll("\\s+", " ")
+                .strip();
+    }
+
     private static ObjectNode realm() {
         ObjectNode realm = KeycloakServer.repositoryRealm();
         realm.get("clients").forEach(client -> {
@@ -247,6 +387,9 @@ class RealmLoginFlowIT {
         addUser(users, UUID.randomUUID(), "usuariomovil", List.of(GROUP_PATH), APP_OTP_SECRET);
         addUser(users, EX_GROUP_ID, "exdelicado", List.of(GROUP_PATH), EX_GROUP_OTP_SECRET);
         addUser(users, ANA_ID, "atorres", List.of(GROUP_PATH), ANA_OTP_SECRET);
+        addUser(users, CARLA_ID, "cvega", List.of(GROUP_PATH), CARLA_OTP_SECRET);
+        addUser(users, UUID.randomUUID(), "nueva", List.of(GROUP_PATH), null);
+        ((ObjectNode) users.get(users.size() - 1)).putArray("requiredActions").add("UPDATE_PASSWORD");
         return realm;
     }
 
