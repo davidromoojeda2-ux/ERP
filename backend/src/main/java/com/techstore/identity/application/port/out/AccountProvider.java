@@ -17,12 +17,20 @@ public interface AccountProvider {
     record Lock(Instant since, Instant until) {}
 
     /**
+     * Una sesión abierta en la app.
+     *
+     * @param id su {@code sid}
+     * @param startedAt cuándo empezó
+     */
+    record AppSession(String id, Instant startedAt) {}
+
+    /**
      * Lo que el proveedor sabe de una cuenta ahora mismo.
      *
      * @param lock {@code null} si no está bloqueada
-     * @param appSessions cuándo empezó cada sesión abierta en la app
+     * @param appSessions las abiertas en la app
      */
-    record AccountState(Lock lock, List<Instant> appSessions) {
+    record AccountState(Lock lock, List<AppSession> appSessions) {
 
         public AccountState {
             appSessions = List.copyOf(appSessions);

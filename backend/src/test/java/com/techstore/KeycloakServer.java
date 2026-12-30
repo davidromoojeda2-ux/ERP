@@ -22,6 +22,9 @@ public final class KeycloakServer {
     private static final String ADMIN_PASSWORD = UUID.randomUUID().toString();
     private static final String URL = start();
 
+    /** Un cliente nombra su flujo por identificador, que no se repite entre los realms de un mismo servidor. */
+    private static final String CODE_FLOW = "7c0e2f5e-5a0c-4a53-9a55-0c8c0de00009";
+
     private KeycloakServer() {}
 
     public static String url() {
@@ -45,7 +48,9 @@ public final class KeycloakServer {
                 .uri(URL + "/admin/realms")
                 .header("Authorization", "Bearer " + adminToken())
                 .contentType(MediaType.APPLICATION_JSON)
-                .body(realm.put("realm", name).toString())
+                .body(realm.put("realm", name)
+                        .toString()
+                        .replace(CODE_FLOW, UUID.randomUUID().toString()))
                 .retrieve()
                 .toBodilessEntity();
         return issuer(name);

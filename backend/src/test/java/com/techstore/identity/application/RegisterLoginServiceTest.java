@@ -13,6 +13,7 @@ import com.techstore.identity.api.LoginFacts;
 import com.techstore.identity.application.port.out.AccountProvider;
 import com.techstore.identity.application.port.out.UserLogins;
 import com.techstore.identity.application.port.out.UserLogins.LoginState;
+import com.techstore.identity.domain.account.SessionCutoff;
 import com.techstore.shared.error.BusinessException;
 import com.techstore.shared.error.ErrorKind;
 import java.time.Instant;
@@ -27,6 +28,7 @@ class RegisterLoginServiceTest {
 
     private static final UUID SUB = UUID.randomUUID();
     private static final UUID USER = UUID.randomUUID();
+    private static final String SID = "ana-1";
     private static final Instant LOGIN = Instant.parse("2027-02-01T15:00:00Z");
 
     private final UserLogins users = mock(UserLogins.class);
@@ -128,8 +130,10 @@ class RegisterLoginServiceTest {
     void SC_007_aTokenWithoutLoginTimeIsNeverStrong() {
         stored(Instant.now().minusSeconds(60), null);
 
-        assertThat(service.register(new LoginFacts(SUB, null, false, false))).isFalse();
-        assertThat(service.register(new LoginFacts(SUB, null, true, false))).isFalse();
+        assertThat(service.register(new LoginFacts(SUB, null, false, false, SID)))
+                .isFalse();
+        assertThat(service.register(new LoginFacts(SUB, null, true, false, SID)))
+                .isFalse();
         verify(users, never()).recordLogin(any(), any(), any());
     }
 
@@ -141,15 +145,16 @@ class RegisterLoginServiceTest {
     }
 
     private boolean app(boolean otp) {
-        return service.register(new LoginFacts(SUB, LOGIN, otp, false));
+        return service.register(new LoginFacts(SUB, LOGIN, otp, false, SID));
     }
 
     private boolean web(boolean otp) {
-        return service.register(new LoginFacts(SUB, LOGIN, otp, true));
+        return service.register(new LoginFacts(SUB, LOGIN, otp, true, SID));
     }
 
     private void stored(Instant phone, Instant lastLogin) {
-        when(users.findByKeycloakSub(SUB)).thenReturn(Optional.of(new LoginState(USER, phone, lastLogin, null)));
+        when(users.findByKeycloakSub(SUB))
+                .thenReturn(Optional.of(new LoginState(USER, phone, lastLogin, SessionCutoff.NONE)));
     }
 
     private void connected(Instant at) {

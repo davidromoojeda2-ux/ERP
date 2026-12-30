@@ -43,7 +43,10 @@ final class KeycloakAccounts implements AccountProvider {
 
     private static final Logger LOG = LoggerFactory.getLogger(KeycloakAccounts.class);
     private static final String CLIENT_ID = "techstore-identity";
-    private static final String APP_CLIENT_ID = "techstore-app";
+
+    /** El ingreso de la app y sus cambios de Mi cuenta: con los dos se queda con tokens (specs/009, R17). */
+    private static final Set<String> APP_CLIENTS = Set.of("techstore-app", "techstore-app-account");
+
     private static final String PHONE_GROUP = "codigo-celular";
     private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(2);
     private static final Duration READ_TIMEOUT = Duration.ofSeconds(5);
@@ -209,10 +212,12 @@ final class KeycloakAccounts implements AccountProvider {
                             Instant.ofEpochSecond(
                                     attempts.path("failedLoginNotBefore").asLong(0L)))
                     : null;
-            List<Instant> appSessions = new ArrayList<>();
+            List<AppSession> appSessions = new ArrayList<>();
             for (JsonNode session : getJson("/users/" + keycloakSub + "/sessions")) {
                 if (belongsToTheApp(session)) {
-                    appSessions.add(Instant.ofEpochMilli(session.path("start").asLong(0L)));
+                    appSessions.add(new AppSession(
+                            session.path("id").asString(),
+                            Instant.ofEpochMilli(session.path("start").asLong(0L))));
                 }
             }
             return Optional.of(new AccountState(lock, appSessions));
@@ -224,7 +229,7 @@ final class KeycloakAccounts implements AccountProvider {
 
     private static boolean belongsToTheApp(JsonNode session) {
         for (JsonNode client : session.path("clients")) {
-            if (APP_CLIENT_ID.equals(client.asString())) {
+            if (APP_CLIENTS.contains(client.asString())) {
                 return true;
             }
         }

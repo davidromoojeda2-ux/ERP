@@ -14,10 +14,12 @@ class JdbcUserPhoneStore implements UserPhoneStore {
 
     private final JdbcClient db;
     private final UserSummaries summaries;
+    private final SessionCuts cuts;
 
-    JdbcUserPhoneStore(JdbcClient db, UserSummaries summaries) {
+    JdbcUserPhoneStore(JdbcClient db, UserSummaries summaries, SessionCuts cuts) {
         this.db = db;
         this.summaries = summaries;
+        this.cuts = cuts;
     }
 
     @Override
@@ -46,12 +48,12 @@ class JdbcUserPhoneStore implements UserPhoneStore {
         db.sql("""
                         update identity.app_user
                         set phone_connected_at = null,
-                            sessions_valid_from = ?,
                             updated_by = ?,
                             updated_at = ?,
                             version = version + 1
                         where id = ?
-                        """).param(ts).param(actorId).param(ts).param(userId).update();
+                        """).param(actorId).param(ts).param(userId).update();
+        cuts.cut(userId, now);
 
         return summaries.of(userId);
     }

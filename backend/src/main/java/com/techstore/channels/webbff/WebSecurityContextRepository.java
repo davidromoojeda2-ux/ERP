@@ -1,6 +1,7 @@
 package com.techstore.channels.webbff;
 
 import com.techstore.channels.security.ClientName;
+import com.techstore.identity.api.LoginDetails;
 import com.techstore.identity.api.LoginFacts;
 import com.techstore.identity.api.RegisterLogin;
 import jakarta.servlet.http.HttpServletRequest;
@@ -31,6 +32,7 @@ class WebSecurityContextRepository implements SecurityContextRepository {
     static final String LOGIN_AT = "login_at";
     static final String STRONG = "strong";
     static final String CLIENT = "client";
+    static final String SID = "sid";
     private static final String STRONG_AUTHORITY = "AUTH_STRONG";
 
     private final RegisterLogin registerLogin;
@@ -51,7 +53,8 @@ class WebSecurityContextRepository implements SecurityContextRepository {
                     strong ? List.of(new SimpleGrantedAuthority(STRONG_AUTHORITY)) : List.of();
             PreAuthenticatedAuthenticationToken login =
                     new PreAuthenticatedAuthenticationToken(new WebPrincipal(sub), null, authorities);
-            login.setDetails(session.getAttribute(CLIENT));
+            login.setDetails(
+                    new LoginDetails((String) session.getAttribute(CLIENT), (String) session.getAttribute(SID)));
             context.setAuthentication(login);
         }
         return context;
@@ -66,13 +69,17 @@ class WebSecurityContextRepository implements SecurityContextRepository {
             Instant authTime = user.getIdToken().getClaimAsInstant("auth_time");
             List<String> amr = user.getIdToken().getClaimAsStringList("amr");
             boolean otpInToken = amr != null && amr.contains("otp");
-            boolean strong = registerLogin.register(new LoginFacts(sub, authTime, otpInToken, true));
+            String sid = user.getIdToken().getClaimAsString(SID);
+            boolean strong = registerLogin.register(new LoginFacts(sub, authTime, otpInToken, true, sid));
 
             HttpSession session = request.getSession();
             session.setAttribute(SUB, user.getSubject());
             session.setAttribute(ID_TOKEN, user.getIdToken().getTokenValue());
             session.setAttribute(LOGIN_AT, authTime);
             session.setAttribute(STRONG, strong);
+            if (sid != null) {
+                session.setAttribute(SID, sid);
+            }
             String client = ClientName.of(request.getHeader("User-Agent"));
             if (client != null) {
                 session.setAttribute(CLIENT, client);

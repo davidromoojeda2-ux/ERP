@@ -1,5 +1,6 @@
 package com.techstore.channels.security;
 
+import com.techstore.identity.api.LoginDetails;
 import com.techstore.identity.api.SessionValidity;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -19,7 +20,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
  * Rechaza con 401 {@code SESSION_EXPIRED} cualquier sesión web o token de la app emitido antes de
- * {@code sessions_valid_from} (T034, research R14).
+ * {@code sessions_valid_from} (specs/007 R14), salvo la que hizo un cambio propio (specs/009 R20).
  */
 public class SessionCutoffFilter extends OncePerRequestFilter {
 
@@ -38,7 +39,8 @@ public class SessionCutoffFilter extends OncePerRequestFilter {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (trust.isAuthenticated(auth)) {
             UUID sub = parseUuid(auth.getName());
-            if (sub != null && !sessionValidity.isValid(sub, loginAt(request, auth))) {
+            String sessionId = auth.getDetails() instanceof LoginDetails login ? login.sessionId() : null;
+            if (sub != null && !sessionValidity.isValid(sub, loginAt(request, auth), sessionId)) {
                 HttpSession session = request.getSession(false);
                 if (session != null) {
                     session.invalidate();

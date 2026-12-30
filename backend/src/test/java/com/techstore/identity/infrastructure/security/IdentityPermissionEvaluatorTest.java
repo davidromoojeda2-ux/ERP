@@ -31,7 +31,7 @@ class IdentityPermissionEvaluatorTest {
     /** Puede anular y ver sueldos en Miraflores; no tiene nada en Centro. */
     private static IdentityPermissionEvaluator evaluator(UUID sub, Status status) {
         Optional<AppUser> user =
-                Optional.ofNullable(status).map(known -> new AppUser(UUID.randomUUID(), "Persona", known));
+                Optional.ofNullable(status).map(known -> new AppUser(UUID.randomUUID(), "Persona", known, false));
         ProfileAssignment supervisor = new ProfileAssignment(
                 null,
                 Status.ACTIVO,

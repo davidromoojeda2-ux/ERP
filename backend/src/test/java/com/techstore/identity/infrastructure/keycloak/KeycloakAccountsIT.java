@@ -181,7 +181,8 @@ class KeycloakAccountsIT {
 
         assertThat(accounts.stateOf(sub).orElseThrow().appSessions())
                 .singleElement()
-                .satisfies(startedAt -> assertThat(startedAt).isCloseTo(Instant.now(), within(10, ChronoUnit.SECONDS)));
+                .satisfies(session ->
+                        assertThat(session.startedAt()).isCloseTo(Instant.now(), within(10, ChronoUnit.SECONDS)));
         accounts.closeSessions(sub);
         assertThat(accounts.stateOf(sub).orElseThrow().appSessions()).isEmpty();
     }

@@ -17,10 +17,9 @@ class SessionValidityService implements SessionValidity {
     }
 
     @Override
-    public boolean isValid(UUID keycloakSub, Instant loginAt) {
+    public boolean isValid(UUID keycloakSub, Instant loginAt, String sessionId) {
         return users.findByKeycloakSub(keycloakSub)
-                .map(UserLogins.LoginState::sessionsValidFrom)
-                .map(cutoff -> loginAt != null && !loginAt.isBefore(cutoff))
+                .map(state -> state.cutoff().allows(loginAt, sessionId))
                 .orElse(true);
     }
 }

@@ -21,4 +21,9 @@ record TestAccount(UUID sub) implements CurrentAccount {
     public String client() {
         return null;
     }
+
+    @Override
+    public String sessionId() {
+        return null;
+    }
 }
