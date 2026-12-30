@@ -361,7 +361,7 @@ VISTAS_ACCESO = {
         "usuarios", "usuario-bloqueado", "usuario-nuevo", "usuario-creado", "usuario-asignar", "usuario-celular",
         "usuario-historial", "usuario-baja", "usuario-datos", "usuario-reactivado", "usuarios-designada", "asignar-designada",
         "dispositivos", "dispositivos-vacio", "dispositivo-nuevo", "dispositivo-persona", "dispositivo-codigo", "dispositivo-registrado",
-        "dispositivo-rechazado", "dispositivo-quitado", "dispositivo-quitar")),
+        "dispositivo-rechazado", "dispositivo-quitado", "dispositivo-cerrada", "dispositivo-quitar")),
     "web-mi-cuenta.html": ((1440, 900), ("cuenta", "contrasena", "pin", "celular")),
     "app-acceso.html": ((412, 915), (
         "registrar", "registrar-error", "espera", "sin-conexion", "leer-qr", "por-aprobar", "inicio", "login", "crear-pin", "crear-pin-error",
@@ -4210,6 +4210,25 @@ def recorrido_quitado(page, espera):
     espera(page.locator("#d-ficha .tog").count() == 0, "un equipo quitado todavía muestra «Puede usarse»")
 
 
+def recorrido_cerrada(page, espera):
+    """CU-08-E63 y FR-007: el equipo de una sucursal cerrada sigue en la lista, no se usa ni se aprueba, y se puede quitar."""
+    fila, ficha = page.locator('[data-d="caja1sur"]'), page.locator("#d-ficha")
+    espera(fila.locator(".cerrada").inner_text() == "Sucursal cerrada" and page.locator("#d-filas .cerrada").count() == 1, "CU-08-E63: la lista no marca solo la sucursal cerrada")
+    espera(ficha.locator(".cerrada").count() == 1 and ficha.locator(".tog, [data-decidir]").count() == 0, "CU-08-E63: la ficha no lleva la marca, o deja usar o aprobar el equipo")
+    for otro in page.locator("#d-filas [data-d]").evaluate_all("(xs) => xs.map((x) => x.dataset.d)"):
+        page.click(f'[data-d="{otro}"]')
+        espera("Generó el código" in _texto(page, "#d-ficha"), f"FR-007: la ficha de {otro} no dice quién generó el código")
+    page.click('[data-abrir="equipo"]')
+    espera("Surquillo" not in page.locator("#eq-tienda option").all_inner_texts(), "CU-08-E63: deja generar un código para una sucursal cerrada")
+    page.click("#dlg [data-cerrar]")
+    fila.click()
+    ficha.locator('[data-abrir="quitar"]').click()
+    page.fill("#dlg [data-motivo]", "Se vendió")
+    page.click("#dlg [data-ok]")
+    espera("Sin acceso" in _texto(page, "#d-ficha") and "Se vendió" in _texto(page, "#d-ficha") and ficha.locator(".cerrada").count() == 1, "CU-08-E63: no se puede quitar el equipo, o pierde la marca")
+    espera("de nuevo" not in _texto(page, "#d-ficha"), "CU-08-E63: invita a registrarlo otra vez en una sucursal cerrada")
+
+
 def recorrido_quitar(page, espera):
     """CU-08-E19 y E22: el motivo escrito llega tal cual a la ficha, también uno de 300 letras."""
     largo = ("Se perdió en el traslado <b>a la tienda</b> y nadie lo encontró. " * 6)[:299] + "."
@@ -4468,6 +4487,7 @@ RECORRIDOS = {
     ("web-usuarios.html", "dispositivo-persona"): recorrido_celular,
     ("web-usuarios.html", "dispositivo-registrado"): recorrido_rechazar,
     ("web-usuarios.html", "dispositivo-quitado"): recorrido_quitado,
+    ("web-usuarios.html", "dispositivo-cerrada"): recorrido_cerrada,
     ("web-usuarios.html", "dispositivo-quitar"): recorrido_quitar,
     ("app-pin.html", ""): recorrido_pin_turno,
     ("web-usuarios.html", "usuario-nuevo"): recorrido_usuario_nuevo,

@@ -353,11 +353,12 @@ Ese mismo día aprobó los avisos de la historia 2, en `app-acceso.html`: `otra-
 
 El 2026-12-30 aprobó la ficha de un equipo quitado, de la historia 3, en `web-usuarios.html`, vista `dispositivo-quitado`: motivo, quién lo quitó y cuándo, último uso, quién lo aprobó y quién generó el código. «Puede usarse» no se muestra en un equipo quitado ni en uno rechazado.
 
+Ese mismo día aprobó la marca «Sucursal cerrada» (CU-08-E63), en `web-usuarios.html`, vista `dispositivo-cerrada`. La marca va debajo de la sucursal en la lista y también en la ficha. Mientras la sucursal esté cerrada, la ficha cambia «Puede usarse» por el botón «Quitar equipo» y dice «Nadie puede usarlo hasta que Surquillo abra otra vez»; «Sin conexión» va en gris, porque ahí es lo normal. Una vez quitado, dice «Para usarlo otra vez, regístralo en una sucursal abierta». Con la misma aprobación, todas las fichas muestran quién generó el código (FR-007); en un equipo por aprobar reemplaza a «Lo registró».
+
 Falta dibujar o ajustar, antes de construir cada historia:
 
 | Dónde | Qué falta | Historia |
 |---|---|---|
-| Web, Dispositivos | La marca «Sucursal cerrada» en la lista y en la ficha | 3 |
 | Ingreso de la web y de la app | «Olvidé mi contraseña» en una instalación sin correo | 4 |
 | Página de ingreso | Enlace que ya no sirve, y las vistas de recuperar en el ancho de un teléfono | 4, con correo |
 | Correos | Los dos textos: recuperar la contraseña e ingreso desde un equipo nuevo | 4 y 7, con correo |
