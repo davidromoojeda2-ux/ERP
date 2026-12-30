@@ -130,7 +130,7 @@ Quien olvidó su contraseña vuelve a entrar con una temporal que le da un Admin
 7. **CU-08-E31** **Dado** que la cuenta de Marco se bloqueó por 5 intentos fallidos, **Cuando** crea una contraseña nueva desde su correo, **Entonces** puede entrar de inmediato.
 8. **CU-08-E32** **Dado** que se pidieron 3 enlaces para Jorge en una hora, **Cuando** alguien pide otro, **Entonces** ve la misma pantalla y no se envía.
 9. **CU-08-E33** **Dado** que Diego está en el ingreso de la app, **Cuando** toca «Olvidé mi contraseña», **Entonces** hace lo mismo en el navegador del teléfono y después entra en la app con la contraseña nueva.
-10. **CU-08-E57** **Dado** que la instalación no tiene correo configurado, **Cuando** alguien toca «Olvidé mi contraseña» en la web o en la app, **Entonces** ve «Pide a tu Administrador una contraseña temporal», igual para todas las personas y sin «Enviar enlace»; si envía el pedido directo al servidor, no se crea ningún enlace y la respuesta no depende del usuario.
+10. **CU-08-E57** **Dado** que la instalación no tiene correo configurado, **Cuando** alguien toca «Olvidé mi contraseña» en la web o en la app, **Entonces** ve «Pide a tu administrador una contraseña temporal», igual para todas las personas y sin «Enviar enlace»; si envía el pedido directo al servidor, no se crea ningún enlace y la respuesta no depende del usuario.
 11. **CU-08-E58** **Dado** que ya se llegó al tope de enlaces de un mismo origen o al tope general, **Cuando** alguien pide otro para cualquier cuenta, **Entonces** ve la misma pantalla, no se envía y, si es el tope general, el equipo técnico recibe un aviso.
 12. **CU-08-E62** **Dado** que el correo está configurado pero el servicio no responde, **Cuando** Jorge pide el enlace, **Entonces** ve la misma pantalla de siempre, el sistema reintenta mientras el enlace sirva y el equipo técnico recibe un aviso.
 
@@ -355,20 +355,26 @@ El 2026-12-30 aprobó la ficha de un equipo quitado, de la historia 3, en `web-u
 
 Ese mismo día aprobó la marca «Sucursal cerrada» (CU-08-E63), en `web-usuarios.html`, vista `dispositivo-cerrada`. La marca va debajo de la sucursal en la lista y también en la ficha. Mientras la sucursal esté cerrada, la ficha cambia «Puede usarse» por el botón «Quitar equipo» y dice «Nadie puede usarlo hasta que Surquillo abra otra vez»; «Sin conexión» va en gris, porque ahí es lo normal. Una vez quitado, dice «Para usarlo otra vez, regístralo en una sucursal abierta». Con la misma aprobación, todas las fichas muestran quién generó el código (FR-007); en un equipo por aprobar reemplaza a «Lo registró».
 
+También el 2026-12-30 aprobó los primeros dibujos de la Parte B:
+
+- **«Olvidé mi contraseña» sin correo** (CU-08-E57): vista `olvide` de `web-acceso.html` y de `app-acceso.html`. Dice «Pide a tu administrador una contraseña temporal» y «Con ella entras y creas la tuya», sin pedir el usuario. «administrador» va en minúscula, como en el resto de las pantallas.
+- **Aviso de equipo nuevo** (CU-08-E59 a E61, FR-038): una franja con «Revisar» y sin forma de cerrarla, que no impide seguir trabajando. Está dibujada en el inicio de la web (`web-acceso.html`, `inicio-equipo-nuevo`) y en Leads de la app (`app-mis-leads.html`, `inicio-equipo-nuevo`), y sale igual en todas las páginas de la web y en las pantallas principales de la app.
+- **La pregunta «¿Entraste tú?»**: `web-mi-cuenta.html`, `equipo-nuevo` y `equipo-nuevo-no`, y `app-acceso.html`, `equipo-nuevo` y `equipo-nuevo-no`. «Sí, fui yo» quita el aviso. «No fui yo» lleva a cambiar la contraseña, que cierra las demás sesiones (FR-023); si se cancela, el aviso sigue. Los dos botones se ven iguales, para que nadie conteste «Sí» sin leer.
+- **En el equipo nuevo**: `web-mi-cuenta.html`, `equipo-nuevo-ahi`. El aviso se ve sin botones y dice «Confírmalo desde un equipo que ya usabas».
+
+Con la misma aprobación, las sesiones de Mi cuenta dicen el navegador y ya no la tienda (CU-08-E50). En la web, después de «No fui yo» el prototipo todavía abre la ventana de contraseña de Mi cuenta: manda la decisión 3, y se ajusta con el dibujo de la historia 5.
+
 Falta dibujar o ajustar, antes de construir cada historia:
 
 | Dónde | Qué falta | Historia |
 |---|---|---|
-| Ingreso de la web y de la app | «Olvidé mi contraseña» en una instalación sin correo | 4 |
 | Página de ingreso | Enlace que ya no sirve, y las vistas de recuperar en el ancho de un teléfono | 4, con correo |
 | Correos | Los dos textos: recuperar la contraseña e ingreso desde un equipo nuevo | 4 y 7, con correo |
 | Web, Mi cuenta | «Cambiar» contraseña lleva a la página de ingreso (decisión 3) | 5 |
 | Web, Mi cuenta | Ventana que pide un código antes de apagar «Pedir código del celular» | 5 |
 | Página de ingreso | Quitar «No pedirlo en este equipo por 7 días» de la vista del código (decisión 7) | 5 |
 | Web, Mi cuenta | Quitar «Recordar este equipo» (decisión 7) | 5 |
-| Web y app | Aviso de que entraron desde un equipo nuevo, y cómo se quita | 7 |
 | Web, Mi cuenta | «Avisarme por correo» para quien no tiene correo; en una instalación sin correo no se muestra | 7 |
-| Web, Mi cuenta | Las sesiones dicen «tienda Miraflores»; el sistema conoce el navegador, no el lugar | 7 |
 
 Partes dibujadas que esperan a su sprint y no se muestran todavía: el PIN y la huella en Mi cuenta (9), «Puede tener ventas sin enviar» y el aviso de ventas perdidas al quitar un equipo (12), y la pestaña «Para marcar asistencia» (asistencia).
 
