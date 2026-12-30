@@ -113,15 +113,17 @@ class ProblemDetailHandlerTest {
     }
 
     @Test
-    void aMissingParameterIsABadRequest() throws Exception {
-        assertExample(get("/api/personas"), "bad-request");
+    void RNF_29_aMissingParameterIsAnErrorOfItsField() throws Exception {
+        JsonNode problem = problem(get("/api/personas"), 422, "VALIDATION_FAILED");
+
+        assertThat(problem.get("errors")).hasSize(1);
+        assertThat(problem.get("errors").get(0).get("field").asString()).isEqualTo("size");
+        assertThat(problem.get("errors").get(0).get("code").asString()).isEqualTo("REQUIRED");
     }
 
     @Test
     void aBodyThatCannotBeReadIsABadRequest() throws Exception {
-        MockHttpServletResponse response = post("/api/perfiles", "{\"name\":", "\"3\"");
-
-        assertThat(problem(response, 400, "BAD_REQUEST").has("errors")).isFalse();
+        assertExample(post("/api/perfiles", "{\"name\":", "\"3\""), "bad-request");
     }
 
     @ParameterizedTest

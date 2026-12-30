@@ -21,6 +21,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.exc.InputCoercionException;
 import tools.jackson.databind.exc.MismatchedInputException;
+import tools.jackson.databind.exc.ValueInstantiationException;
 
 /** Convierte los errores de forma y de tipo en los {@code errors[]} del contrato (RNF-29). */
 final class FieldErrors {
@@ -49,7 +50,10 @@ final class FieldErrors {
     /** De un cuerpo con un valor de otro tipo. Vacío si no se puede leer o no es el objeto esperado. */
     static List<FieldError> of(HttpMessageNotReadableException error) {
         if (error.getCause() instanceof JacksonException cause
-                && (cause instanceof MismatchedInputException || cause instanceof InputCoercionException)) {
+                && (cause instanceof MismatchedInputException
+                        || cause instanceof InputCoercionException
+                        // Un valor fuera de la lista del contrato
+                        || cause instanceof ValueInstantiationException)) {
             String field = path(cause.getPath());
             return field.isEmpty() ? List.of() : List.of(invalidFormat(field));
         }

@@ -17,6 +17,8 @@ techstore:
     client-secret: secreto-de-prueba
   audit:
     key: clave-del-registro-solo-para-pruebas
+  device-code:
+    key: clave-de-codigos-solo-para-pruebas
   keycloak-admin:
     secret: secreto-de-administrador-de-prueba
   # Cada prueba llama a su trabajo cuando lo necesita

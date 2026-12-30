@@ -28,6 +28,11 @@ class DeviceKeyTest {
     }
 
     @Test
+    void FR_032_writtenByMistakeItSaysNothing() {
+        assertThat(DeviceKey.of(EXAMPLE.publicKey())).hasToString("DeviceKey[]");
+    }
+
+    @Test
     void FR_005_anotherDeviceShowsOtherWords() throws GeneralSecurityException {
         DeviceKey other = DeviceKey.of(generate("EC", "secp256r1"));
 

@@ -32,6 +32,31 @@ BE -> IDN : registrar ingreso\n(hora, si hubo código, navegador)
 BE --> WEB : Set-Cookie SESSION (HttpOnly, Secure, SameSite=Strict)\n+ token CSRF
 note right of WEB : Los tokens nunca llegan al navegador
 
+== Registrar un equipo (CU-08-E1 a E10) ==
+Usuario -> WEB : generar código\n(sucursal, uso y nombre)
+WEB -> BE : POST /api/device-codes
+BE -> IDN : hasPermission(branch, "device:create")
+BE -> IDN : guardar solo el HMAC del código
+BE -> AUD : DeviceChanged (CODE_CREATED)
+BE --> WEB : código de 8 letras y números,\n15 minutos y un solo uso
+Usuario -> APP : escribir el código o leer el QR
+APP -> APP : crear su clave en Android Keystore
+APP -> BE : POST /mobile/devices\n(X-Device-Key, X-Device-Signature, sin token)
+BE -> IDN : firma, hora y número de un solo uso
+alt código que no sirve
+  BE --> APP : 409, igual para toda causa\n(5 seguidos: 429 por 15 minutos)
+else código vigente
+  BE -> IDN : equipo por aprobar
+  BE -> AUD : DeviceChanged (REGISTERED)
+  BE --> APP : tres palabras que salen de su clave
+end
+Usuario -> WEB : comparar las tres palabras y aprobar
+WEB -> BE : POST /api/devices/{deviceId}/approve
+BE -> IDN : hasPermission(branch, "device:approve")
+BE -> AUD : DeviceChanged (APPROVED)
+APP -> BE : GET /mobile/devices/current (solo la firma)
+BE --> APP : aprobado: ya puede pedir el ingreso
+
 == App POS (código + PKCE) ==
 Usuario -> APP : iniciar sesión
 APP -> KC : authorize (PKCE, navegador del sistema)

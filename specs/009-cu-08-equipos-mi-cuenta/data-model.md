@@ -44,7 +44,7 @@ El equipo registrado (FR-005 a FR-007).
 
 - Único parcial `(branch_id, name_key)` con estado `POR_APROBAR` o `ACTIVO`: un equipo rechazado o quitado libera su nombre.
 - `CHECK`: `decided_*` vacío solo con `POR_APROBAR`.
-- Índice `(status, name_key)` para la lista.
+- Índice `(branch_id, status, name_key)` para la lista, que siempre se pide por sucursales.
 - Nunca se borra una fila (FR-014, RN-27).
 
 ### `identity.device_request`
@@ -97,7 +97,8 @@ Una migración, `V<fecha>__identity_devices.sql`, en la historia 1. No hay datos
 |---|---|
 | `DeviceCode` | Vigente si no venció, no se usó y no se anuló. `use(key, model, now)` devuelve el `Device` |
 | `CodeText` | Los 28 caracteres, la normalización (sin espacios ni guiones, en mayúsculas) y el azar |
-| `Device` | Los pasos de estado; `approve`, `reject` y `remove` devuelven el evento |
+| `Device` | Los pasos de estado: `approve`, `reject` y `remove` devuelven el equipo en su estado nuevo, o nada si ya se había decidido. El evento lo publica el caso de uso, porque el dominio no usa `identity/api` |
+| `CodeBrake` | Cuántos códigos incorrectos van, de un equipo y de todos, y cuánto hay que esperar (R6) |
 | `DeviceKey` | Clave P-256 válida, su huella y sus tres palabras |
 | `SignedRequest` | El texto que se firma y su revisión |
 | `DevicePresence` | «Sin conexión» si pasaron más de 24 horas |

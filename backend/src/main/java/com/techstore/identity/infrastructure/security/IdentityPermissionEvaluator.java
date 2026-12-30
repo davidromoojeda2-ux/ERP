@@ -34,6 +34,10 @@ class IdentityPermissionEvaluator implements PermissionEvaluator {
 
     @Override
     public boolean hasPermission(Authentication authentication, Object target, Object permission) {
+        // Lo tiene el equipo que firmó, y nada más que eso: nunca una persona (specs/009, research R4)
+        if (IdentityPermissions.DEVICE_ENROLL.equals(permission)) {
+            return target == null && SecurityContextDevice.of(authentication).isPresent();
+        }
         if (target != null || account.keycloakSub().isEmpty()) {
             return false;
         }

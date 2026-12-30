@@ -165,7 +165,7 @@ class DeviceSchemaIT {
 
     @ParameterizedTest
     @CsvSource(delimiter = '|', textBlock = """
-            device         | (status, name_key)
+            device         | (branch_id, status, name_key)
             device_request | (received_at)
             """)
     void queriesHaveTheirIndex(String table, String columns) {

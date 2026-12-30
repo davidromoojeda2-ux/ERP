@@ -18,6 +18,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingRequestHeaderException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.ServletRequestBindingException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -106,6 +107,16 @@ class ProblemDetailHandler extends ResponseEntityExceptionHandler {
                 : Problems.invalid(servlet(request), FieldErrors.of(argument));
     }
 
+    @Override
+    protected ResponseEntity<Object> handleMissingServletRequestParameter(
+            MissingServletRequestParameterException error,
+            HttpHeaders headers,
+            HttpStatusCode status,
+            WebRequest request) {
+        return Problems.invalid(
+                servlet(request), List.of(new FieldError(error.getParameterName(), "REQUIRED", "Completa este dato.")));
+    }
+
     /** Sin la versión que vio la persona no se cambia nada (FR-030). */
     @Override
     protected ResponseEntity<Object> handleServletRequestBindingException(
@@ -134,10 +145,12 @@ class ProblemDetailHandler extends ResponseEntityExceptionHandler {
 
     private static HttpStatus status(ErrorKind kind) {
         return switch (kind) {
+            case UNAUTHENTICATED -> HttpStatus.UNAUTHORIZED;
             case FORBIDDEN -> HttpStatus.FORBIDDEN;
             case NOT_FOUND -> HttpStatus.NOT_FOUND;
             case CONFLICT -> HttpStatus.CONFLICT;
             case INVALID -> HttpStatus.UNPROCESSABLE_CONTENT;
+            case TOO_MANY -> HttpStatus.TOO_MANY_REQUESTS;
             case UNAVAILABLE -> HttpStatus.SERVICE_UNAVAILABLE;
         };
     }

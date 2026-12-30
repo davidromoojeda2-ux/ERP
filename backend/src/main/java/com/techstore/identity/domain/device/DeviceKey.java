@@ -138,8 +138,9 @@ public final class DeviceKey {
         return Arrays.hashCode(encoded);
     }
 
+    /** Sin la huella: de ella salen las tres palabras (FR-032). */
     @Override
     public String toString() {
-        return "DeviceKey[" + id() + "]";
+        return "DeviceKey[]";
     }
 }

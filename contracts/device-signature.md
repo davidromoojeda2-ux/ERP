@@ -72,5 +72,5 @@ ABEiM0RVZneImaq7zN3u_w
 
 ## Límites
 - 5 minutos de diferencia con la hora del servidor, hacia atrás o hacia adelante.
-- Cuerpo de hasta 1 MB; más que eso, `413`. Quien agregue subida de fotos desde la app revisa este límite.
+- Cuerpo de hasta 4 KB en las dos operaciones de registro, porque se lee antes de saber quién lo envía, y de hasta 1 MB en las demás; más que eso, `413`. Quien agregue subida de fotos desde la app revisa este límite.
 - Otra versión de `v` se rechaza con `DEVICE_UNVERIFIED`.

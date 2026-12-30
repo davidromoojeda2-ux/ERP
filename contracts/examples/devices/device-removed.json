@@ -1,0 +1,29 @@
+{
+  "id": "01940000-0000-7000-8000-000000000902",
+  "name": "Caja 1",
+  "branch": {
+    "id": "01940000-0000-7000-8000-000000000104",
+    "name": "Centro"
+  },
+  "use": "CAJA",
+  "status": "REMOVED",
+  "model": "Motorola Moto G84",
+  "owner": null,
+  "words": null,
+  "lastSeenAt": "2027-02-22T14:55:00Z",
+  "codeCreated": {
+    "by": "Elena Paredes",
+    "at": "2027-02-15T14:00:00Z"
+  },
+  "registeredAt": "2027-02-15T14:03:00Z",
+  "decided": {
+    "by": "Elena Paredes",
+    "at": "2027-02-15T14:05:00Z"
+  },
+  "removed": {
+    "by": "Elena Paredes",
+    "at": "2027-02-22T15:00:00Z"
+  },
+  "removalReason": "Se perdió en el traslado",
+  "allowedActions": []
+}

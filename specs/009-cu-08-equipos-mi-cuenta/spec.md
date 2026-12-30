@@ -386,10 +386,11 @@ Aplicados el 2026-12-29, al aprobar la Parte B:
 - **`docs/01`**: RF-SEC-22 nuevo, recuperar la contraseña; RF-SEC-02 pide el código en cada ingreso (decisión 7); RF-SEC-21 sin «olvida el equipo recordado» y con el aviso dentro del ERP; RF-INV-09 y CU-25 con el resumen por correo opcional.
 - **`docs/02`**: §3.1 sin la fila «Equipo recordado (web)» y con la contraseña olvidada y el aviso de equipo nuevo; §10 y §14.3 con el correo opcional.
 
+Aplicados con la historia 1 (2026-12-29): de quién es cada equipo y quién entra en él (RF-SEC-07, decisión 2), y las tablas de equipos y `device:*` en sus cuatro acciones (`docs/02` §2.4 y §3.2).
+
 Pendientes, cada uno con la historia que lo construye:
 
-- **`docs/01`, RF-SEC-07**: precisar que un equipo es de una sucursal o de una persona, y quién puede entrar en él (decisión 2).
-- **`docs/02` §3.2**: detallar `device:*` en sus cuatro acciones y agregar `self:edit` a «Cualquier colaborador con usuario».
+- **`docs/02` §3.2**: agregar `self:edit` a «Cualquier colaborador con usuario».
 - **ADR-004 y especificación 005**: anotar que terminó la excepción temporal de H1.
 - **ADR del servicio de correo**: solo cuando se elija uno, porque recibe datos personales (Ley 29733).
 

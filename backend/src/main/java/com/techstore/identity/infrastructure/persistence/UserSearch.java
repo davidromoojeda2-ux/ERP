@@ -18,7 +18,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 final class UserSearch {
 
     /** Sin {@code user:view} solo se busca por nombre: tampoco ve el usuario (FR-034). */
-    private static final String NAME_ONLY_KEY = "lower(translate(u.display_name, 'ÁÉÍÓÚÜÑáéíóúüñ', 'AEIOUUNaeiouun'))";
+    static final String NAME_ONLY_KEY = "lower(translate(u.display_name, 'ÁÉÍÓÚÜÑáéíóúüñ', 'AEIOUUNaeiouun'))";
 
     private final JdbcClient db;
     private final UserSummaries summaries;
@@ -110,7 +110,7 @@ final class UserSearch {
         };
     }
 
-    private static String escape(String text) {
+    static String escape(String text) {
         return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
     }
 

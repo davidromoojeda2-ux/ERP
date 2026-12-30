@@ -96,7 +96,12 @@ class DeniedAttempts {
     private record Target(String type, UUID id) {
 
         private static final List<Map.Entry<String, String>> TYPES = List.of(
-                Map.entry("profileId", "PROFILE"), Map.entry("userId", "USER"), Map.entry("branchId", "BRANCH"));
+                Map.entry("profileId", "PROFILE"),
+                Map.entry("userId", "USER"),
+                Map.entry("branchId", "BRANCH"),
+                Map.entry("deviceId", "DEVICE"),
+                // El equipo hereda el id de su código
+                Map.entry("codeId", "DEVICE"));
 
         static Target of(HttpServletRequest request) {
             if (request.getAttribute(HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE) instanceof Map<?, ?> path) {

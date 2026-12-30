@@ -3,6 +3,7 @@ package com.techstore.identity.infrastructure.security;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
+import com.techstore.identity.api.AppDevice;
 import com.techstore.identity.domain.AppUser;
 import com.techstore.identity.domain.Branch;
 import com.techstore.identity.domain.Status;
@@ -17,6 +18,8 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.web.authentication.preauth.PreAuthenticatedAuthenticationToken;
 
 /** Permiso en una sucursal y en alguna (specs/007, research R3). */
 class IdentityPermissionEvaluatorTest {
@@ -60,6 +63,25 @@ class IdentityPermissionEvaluatorTest {
     @ValueSource(strings = {"sale:create", "self:edit", "self", ""})
     void FR_001_anyOtherPermissionIsDenied(String permission) {
         assertThat(allows(SUB, Status.ACTIVO, permission)).isFalse();
+    }
+
+    @Test
+    void CU08_FR_031_onlyADeviceThatProvedItsKeyCanEnroll() {
+        Authentication device =
+                new PreAuthenticatedAuthenticationToken(new AppDevice(null, "huella", "clave"), null, List.of());
+        Authentication person = new PreAuthenticatedAuthenticationToken(SUB.toString(), null, List.of());
+
+        assertThat(evaluator(null, null).hasPermission(device, null, "device:enroll"))
+                .isTrue();
+        assertThat(evaluator(null, null).hasPermission(device, null, "self:view"))
+                .isFalse();
+        assertThat(evaluator(null, null).hasPermission(device, null, "session:close"))
+                .isFalse();
+        assertThat(evaluator(null, null).hasPermission(device, MIRAFLORES, "device:enroll"))
+                .isFalse();
+        assertThat(evaluator(SUB, Status.ACTIVO).hasPermission(person, null, "device:enroll"))
+                .isFalse();
+        assertThat(allows(SUB, Status.ACTIVO, "device:enroll")).isFalse();
     }
 
     @Test

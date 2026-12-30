@@ -1,0 +1,30 @@
+{
+  "id": "01940000-0000-7000-8000-000000000901",
+  "name": "Caja 3",
+  "branch": {
+    "id": "01940000-0000-7000-8000-000000000104",
+    "name": "Centro"
+  },
+  "use": "CAJA",
+  "status": "PENDING",
+  "model": "Motorola Moto G84",
+  "owner": null,
+  "words": [
+    "mate",
+    "esbelto",
+    "quinoa"
+  ],
+  "lastSeenAt": "2027-02-22T15:20:00Z",
+  "codeCreated": {
+    "by": "Elena Paredes",
+    "at": "2027-02-22T15:18:00Z"
+  },
+  "registeredAt": "2027-02-22T15:20:00Z",
+  "decided": null,
+  "removed": null,
+  "removalReason": null,
+  "allowedActions": [
+    "APPROVE",
+    "REJECT"
+  ]
+}
