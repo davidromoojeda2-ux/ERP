@@ -129,7 +129,7 @@ description: "Tareas de los equipos de la app (CU-08, Parte A, Sprint 3)"
 
 - [ ] T045 [US2] Comprobar con el Keycloak real que el token de la app trae `sid`, que se conserva al renovarlo y que coincide con el identificador de la administración, en `test/identity/infrastructure/keycloak/AppSessionIdIT.java`; si no lo trae, agregarlo en `infra/keycloak/realm-techstore.json` y anotar el resultado en `research.md` R12 y R16
 - [ ] T046 [US2] Medir la firma con `DeviceKey` en el equipo más lento de la tienda, en `mobile/core/security`: `DeviceKeyTimingTest.kt` de `androidTest`, y anotar el resultado en `research.md` R2. Si firmar más comprobar pasa de 50 ms en el 95 %, detener la historia y revisar R1 con una persona (SC-008)
-- [ ] T047 [P] [US2] Dibujar en `prototipos-v2/app/app-acceso.html` «No trabajas en esta sucursal», «Este teléfono es de otra persona», la sucursal cerrada y «Corrige la fecha y la hora de este equipo», y obtener su aprobación (agente `ux-designer`)
+- [X] T047 [P] [US2] Dibujar en `prototipos-v2/app/app-acceso.html` «No trabajas en esta sucursal», «Este teléfono es de otra persona», la sucursal cerrada y «Corrige la fecha y la hora de este equipo», y obtener su aprobación (agente `ux-designer`)
 - [ ] T048 [US2] En `contracts/openapi/mobile-api.yaml`, exigir la firma además del token en toda operación con persona, con los `401` y `403` de `mobile-api.devices.yaml`; sumar el nombre del equipo a las sesiones de `UserDetail` en `contracts/openapi/admin-api.yaml`, y subir las versiones (agente `contract-designer`)
 
 ### Tests for User Story 2 (primero, deben fallar)
@@ -170,7 +170,7 @@ description: "Tareas de los equipos de la app (CU-08, Parte A, Sprint 3)"
 
 **Independent Test**: quitar un equipo con conexión y otro sin conexión, volver a conectar el segundo y registrar de nuevo el primero.
 
-- [ ] T065 [P] [US3] Dibujar en `prototipos-v2/web/web-usuarios.html` el motivo, quién lo quitó y cuándo en la ficha de un equipo sin acceso, y obtener su aprobación (agente `ux-designer`)
+- [X] T065 [P] [US3] Dibujar en `prototipos-v2/web/web-usuarios.html` el motivo, quién lo quitó y cuándo en la ficha de un equipo sin acceso, y obtener su aprobación (agente `ux-designer`)
 - [ ] T066 [US3] Incorporar `removeDevice` a `contracts/openapi/admin-api.yaml`, con ejemplos y versión nueva (agente `contract-designer`)
 - [ ] T079 [P] [US3] Dibujar en `prototipos-v2/web/web-usuarios.html` la marca «Sucursal cerrada» en la lista y en la ficha, y obtener su aprobación (agente `ux-designer`)
 - [ ] T080 [US3] En `contracts/openapi/admin-api.yaml`, decir en `DeviceRow` y `DeviceDetail` si la sucursal está cerrada, junto con T066 y en la misma versión (agente `contract-designer`)
