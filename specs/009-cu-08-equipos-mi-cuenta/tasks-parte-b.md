@@ -29,11 +29,11 @@ description: "Tareas de Mi cuenta y los avisos, sin correo (CU-08, Parte B)"
 
 **Independent Test**: tocar el enlace en la web y en la app, con y sin JavaScript, y pedir el enlace directo a Keycloak con un usuario que existe y otro que no.
 
-- [ ] T085 [P] [US4] Prueba de navegador de E57 en `tests/e2e/test_cu08_mi_cuenta.py`: texto de la vista `olvide`, sin «Enviar enlace», mismo contenido para cualquier usuario, volver al ingreso, solo teclado y ancho de teléfono (SC-010)
-- [ ] T086 [P] [US4] Prueba en `test/identity/infrastructure/keycloak/RealmLoginFlowIT.java`: pedir el restablecimiento directo da la misma respuesta con un usuario que existe y otro que no, y no crea nada (E57). En el mismo archivo, `delete_credential` y las demás acciones que no se usan, pedidas a mano, dan error, y el ingreso sigue igual (R32)
-- [ ] T087 [US4] Vista `olvide` en `infra/keycloak/themes/techstore/login/login.ftl`, sus textos en `messages/messages_es.properties` y su estilo en `resources/`, con enlace interno y sin servidor (research R28, agente `devops-agent`)
-- [ ] T135 [US4] Acciones que no se usan apagadas en `infra/keycloak/realm-techstore.json` (research R32, agente `devops-agent`)
-- [ ] T088 [US4] Línea de la historia en `CHANGELOG.md` y vista comprobada contra `prototipos-v2/web/web-acceso.html` y `prototipos-v2/app/app-acceso.html`
+- [X] T085 [P] [US4] Prueba de navegador de E57 en `tests/e2e/test_cu08_mi_cuenta.py`: texto de la vista `olvide`, sin «Enviar enlace», mismo contenido para cualquier usuario, volver al ingreso, solo teclado y ancho de teléfono (SC-010)
+- [X] T086 [P] [US4] Prueba en `test/identity/infrastructure/keycloak/RealmLoginFlowIT.java`: pedir el restablecimiento directo da la misma respuesta con un usuario que existe y otro que no, y no crea nada (E57). En el mismo archivo, `delete_credential` y las demás acciones que no se usan, pedidas a mano, dan error, y el ingreso sigue igual (R32)
+- [X] T087 [US4] Vista `olvide` en `infra/keycloak/themes/techstore/login/login.ftl`, sus textos en `messages/messages_es.properties` y su estilo en `resources/`, con enlace interno y sin servidor (research R28, agente `devops-agent`)
+- [X] T135 [US4] Acciones que no se usan apagadas en `infra/keycloak/realm-techstore.json` (research R32, agente `devops-agent`)
+- [X] T088 [US4] Línea de la historia en `CHANGELOG.md` y vista comprobada contra `prototipos-v2/web/web-acceso.html` y `prototipos-v2/app/app-acceso.html`
 
 **Checkpoint**: se publica sola. No depende de nada más.
 
