@@ -46,7 +46,21 @@ public record AppLogin(String issuer) {
     }
 
     public JsonNode tokens(TestBrowser browser, String username, String password) throws Exception {
-        HttpResponse<String> loggedIn = typePassword(browser, username, password);
+        return exchange(browser, typePassword(browser, username, password));
+    }
+
+    /** Quien usa el código de su celular. */
+    public JsonNode tokens(TestBrowser browser, String username, String password, String otp) throws Exception {
+        HttpResponse<String> page = typePassword(browser, username, password);
+        while (page.statusCode() == 302) {
+            page = browser.get(page.headers().firstValue("location").orElseThrow());
+        }
+        Matcher action = Pattern.compile("<form[^>]*action=\"([^\"]+)\"").matcher(page.body());
+        assertThat(action.find()).isTrue();
+        return exchange(browser, browser.post(action.group(1).replace("&amp;", "&"), Map.of("otp", otp)));
+    }
+
+    private JsonNode exchange(TestBrowser browser, HttpResponse<String> loggedIn) throws Exception {
         assertThat(loggedIn.statusCode()).isEqualTo(302);
         String location = loggedIn.headers().firstValue("location").orElseThrow();
         assertThat(location).startsWith(CALLBACK);

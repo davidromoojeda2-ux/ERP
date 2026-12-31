@@ -15,6 +15,9 @@ public final class IdentityPermissions {
     /** Ver su nombre y sus sucursales: todo usuario activo. */
     public static final String SELF_VIEW = "self:view";
 
+    /** Cambiar su contraseña y su celular: todo usuario activo (specs/009, R30). */
+    public static final String SELF_EDIT = "self:edit";
+
     /** Cerrar su sesión: toda sesión autenticada, también la de un usuario desactivado. */
     public static final String SESSION_CLOSE = "session:close";
 

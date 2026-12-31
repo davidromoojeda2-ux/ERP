@@ -17,7 +17,7 @@ public record AuthorizationContext(
 
     /** Los tiene todo usuario activo, aunque no tenga perfiles ni sucursales. */
     private static final Set<String> ACTIVE_USER =
-            Set.of(IdentityPermissions.SELF_VIEW, IdentityPermissions.SESSION_CLOSE);
+            Set.of(IdentityPermissions.SELF_VIEW, IdentityPermissions.SELF_EDIT, IdentityPermissions.SESSION_CLOSE);
 
     public AuthorizationContext {
         branches = Map.copyOf(branches);

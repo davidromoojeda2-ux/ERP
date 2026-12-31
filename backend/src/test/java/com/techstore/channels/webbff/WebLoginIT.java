@@ -110,7 +110,7 @@ class WebLoginIT {
         assertThat(String.join("\n", browser.received)).doesNotContain("eyJ");
         String id = new String(Base64.getDecoder().decode(browser.cookie("SESSION")));
         assertThat(sessions.findById(id).getAttributeNames())
-                .containsExactlyInAnyOrder("sub", "id_token", "login_at", "strong", "sid");
+                .containsExactlyInAnyOrder("sub", "id_token", "login_at", "strong", "sid", "client");
         assertThat(sessions.findById(id).<String>getAttribute("sub")).isEqualTo(H1Data.ANA.toString());
     }
 

@@ -1,5 +1,6 @@
 package com.techstore.channels.webbff;
 
+import com.techstore.channels.security.HttpProbe;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URLEncoder;
@@ -31,6 +32,24 @@ public class TestBrowser {
         server = "http://localhost:" + port;
     }
 
+    /** Una operación de la web, con el control contra solicitudes ajenas que ella pone. */
+    public HttpResponse<String> postJson(String path, String json) throws IOException, InterruptedException {
+        jar(server).put("XSRF-TOKEN", "csrf-de-prueba");
+        return new HttpProbe(URI.create(server).getPort())
+                .send(
+                        "POST",
+                        path,
+                        json,
+                        "Content-Type",
+                        "application/json",
+                        "X-XSRF-TOKEN",
+                        "csrf-de-prueba",
+                        "Cookie",
+                        jar(server).entrySet().stream()
+                                .map(c -> c.getKey() + "=" + c.getValue())
+                                .collect(Collectors.joining("; ")));
+    }
+
     public HttpResponse<String> get(String url) throws IOException, InterruptedException {
         return send(url, null);
     }
@@ -53,7 +72,9 @@ public class TestBrowser {
             real = server + real.substring(WEB.length());
         }
         String origin = "http://localhost:" + URI.create(real).getPort();
-        HttpRequest.Builder request = HttpRequest.newBuilder(URI.create(real)).timeout(Duration.ofSeconds(20));
+        HttpRequest.Builder request = HttpRequest.newBuilder(URI.create(real))
+                .timeout(Duration.ofSeconds(20))
+                .header("User-Agent", "Mozilla/5.0 (Windows NT 10.0) Chrome/140.0");
         if (!jar(origin).isEmpty()) {
             request.header(
                     "Cookie",
