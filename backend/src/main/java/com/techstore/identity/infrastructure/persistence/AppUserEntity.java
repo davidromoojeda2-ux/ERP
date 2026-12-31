@@ -30,8 +30,10 @@ class AppUserEntity {
     @Enumerated(EnumType.STRING)
     private Status status;
 
+    @Column
     private Instant phoneConnectedAt;
 
+    @Column
     private Instant codeOffAt;
 
     AppUser toDomain() {
