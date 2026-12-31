@@ -22,7 +22,8 @@ public record UserAccountChanged(
         changes = List.copyOf(changes);
     }
 
-    /** {@code RECOVERED}: lo hizo el equipo técnico desde el servidor. */
+    /** {@code RECOVERED}: lo hizo el equipo técnico desde el servidor. Desde {@code PASSWORD_CHANGED}, la propia persona; un
+     * celular conectado sin permiso ({@code PHONE_DISCARDED}) lo quita el sistema. */
     public enum Kind {
         CREATED,
         DATA,
@@ -32,6 +33,11 @@ public record UserAccountChanged(
         SESSIONS_CLOSED,
         DEACTIVATED,
         REACTIVATED,
-        RECOVERED
+        RECOVERED,
+        PASSWORD_CHANGED,
+        PHONE_CONNECTED,
+        PHONE_CHANGED,
+        PHONE_DISCARDED,
+        PHONE_DISCONNECTED
     }
 }

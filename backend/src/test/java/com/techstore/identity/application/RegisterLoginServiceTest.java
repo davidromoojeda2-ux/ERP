@@ -10,9 +10,11 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.techstore.identity.api.LoginFacts;
+import com.techstore.identity.application.port.out.AccountChanges;
 import com.techstore.identity.application.port.out.AccountProvider;
 import com.techstore.identity.application.port.out.UserLogins;
 import com.techstore.identity.application.port.out.UserLogins.LoginState;
+import com.techstore.identity.domain.account.PhoneChange;
 import com.techstore.identity.domain.account.SessionCutoff;
 import com.techstore.shared.error.BusinessException;
 import com.techstore.shared.error.ErrorKind;
@@ -33,7 +35,9 @@ class RegisterLoginServiceTest {
 
     private final UserLogins users = mock(UserLogins.class);
     private final AccountProvider accounts = mock(AccountProvider.class);
-    private final RegisterLoginService service = new RegisterLoginService(users, accounts);
+    private final SettleAccountChanges settle = mock(SettleAccountChanges.class);
+    private final AccountChanges changes = mock(AccountChanges.class);
+    private final RegisterLoginService service = new RegisterLoginService(users, accounts, settle, changes);
 
     @Test
     void R10_connectingThePhoneCountsAsACodeOnlyWithinThirtyMinutes() {
@@ -115,6 +119,34 @@ class RegisterLoginServiceTest {
         order.verify(accounts).removeExtraPhones(SUB);
         verify(users, never()).recordLogin(any(), any(), any());
         assertThat(web(true)).isFalse();
+    }
+
+    @Test
+    void CU08_R22_aLoginInTheMiddleOfAPhoneChangeRemovesNothing() {
+        stored(LOGIN.minusSeconds(86_400), LOGIN.minusSeconds(3_600));
+        when(accounts.phonesConnectedAt(SUB)).thenReturn(List.of(LOGIN.minusSeconds(600), LOGIN.minusSeconds(10)));
+        when(changes.permit(USER)).thenReturn(Optional.of(PhoneChange.grant("ana-otra", Instant.now())));
+
+        assertThat(web(true)).isFalse();
+
+        verify(settle).settle(SUB);
+        verify(accounts, never()).removeExtraPhones(any());
+        verify(users, never()).closeSessions(any(), any());
+        verify(users, never()).recordLogin(any(), any(), any());
+    }
+
+    @Test
+    void CU08_R19_aChangeNobodyAppliedYetIsAppliedBeforeCountingPhones() {
+        stored(LOGIN.minusSeconds(86_400), LOGIN.minusSeconds(3_600));
+        Instant newPhone = LOGIN.minusSeconds(30);
+        when(accounts.phonesConnectedAt(SUB))
+                .thenReturn(List.of(LOGIN.minusSeconds(86_400), newPhone))
+                .thenReturn(List.of(newPhone));
+
+        assertThat(web(true)).isTrue();
+
+        verify(accounts, never()).removeExtraPhones(any());
+        verify(users).recordLogin(USER, LOGIN, newPhone);
     }
 
     @Test

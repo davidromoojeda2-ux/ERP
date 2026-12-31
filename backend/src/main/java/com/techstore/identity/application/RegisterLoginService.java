@@ -2,6 +2,7 @@ package com.techstore.identity.application;
 
 import com.techstore.identity.api.LoginFacts;
 import com.techstore.identity.api.RegisterLogin;
+import com.techstore.identity.application.port.out.AccountChanges;
 import com.techstore.identity.application.port.out.AccountProvider;
 import com.techstore.identity.application.port.out.UserLogins;
 import com.techstore.identity.application.port.out.UserLogins.LoginState;
@@ -29,10 +30,15 @@ class RegisterLoginService implements RegisterLogin {
 
     private final UserLogins users;
     private final AccountProvider accounts;
+    private final SettleAccountChanges settle;
+    private final AccountChanges changes;
 
-    RegisterLoginService(UserLogins users, AccountProvider accounts) {
+    RegisterLoginService(
+            UserLogins users, AccountProvider accounts, SettleAccountChanges settle, AccountChanges changes) {
         this.users = users;
         this.accounts = accounts;
+        this.settle = settle;
+        this.changes = changes;
     }
 
     @Override
@@ -56,19 +62,33 @@ class RegisterLoginService implements RegisterLogin {
         List<Instant> phones;
         try {
             phones = accounts.phonesConnectedAt(facts.keycloakSub());
+            if (phones.size() > 1 || !Objects.equals(first(phones), state.phoneConnectedAt())) {
+                // Un celular que el ERP no conoce: puede ser un cambio que nadie aplicó todavía (specs/009, R22)
+                settle.settle(facts.keycloakSub());
+                phones = accounts.phonesConnectedAt(facts.keycloakSub());
+            }
         } catch (BusinessException unavailable) {
             // Un fallo de Keycloak nunca abre un acceso delicado (SC-007). Sin registrarlo, se pregunta otra vez
             return Optional.empty();
         }
         if (phones.size() > 1) {
-            removeHiddenPhones(state.id(), facts.keycloakSub());
+            // Con un permiso vigente es su cambio en curso: no se borra nada y este ingreso no cuenta como con código
+            if (changes.permit(state.id())
+                    .filter(permit -> Instant.now().isBefore(permit.expiresAt()))
+                    .isEmpty()) {
+                removeHiddenPhones(state.id(), facts.keycloakSub());
+            }
             return Optional.empty();
         }
-        Optional<Instant> phone = phones.stream().findFirst();
+        Optional<Instant> phone = Optional.ofNullable(first(phones));
         if (isNewLogin(facts, state) || !Objects.equals(phone.orElse(null), state.phoneConnectedAt())) {
             users.recordLogin(state.id(), facts.authTime(), phone.orElse(null));
         }
         return phone;
+    }
+
+    private static Instant first(List<Instant> phones) {
+        return phones.isEmpty() ? null : phones.getFirst();
     }
 
     private static boolean isNewLogin(LoginFacts facts, LoginState state) {
