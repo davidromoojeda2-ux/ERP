@@ -103,6 +103,8 @@ Se decide:
    - **Comprobar un código dentro del ERP:** `techstore-code-check` tiene un flujo propio, `techstore-solo-codigo`, que revisa usuario y código, sin contraseña. No tiene alcances: su token no dice de quién es ni entra a ninguna API. La sesión que crea se cierra en el momento.
    - **Riesgo:** quien tenga la clave de `techstore-code-check` puede probar códigos. Lo frenan el bloqueo de 5 intentos de Keycloak y un tope de 5 comprobaciones cada 15 minutos en el ERP. La clave va en `TECHSTORE_KEYCLOAK_CODE_CHECK_SECRET`.
    - **Conectar un celular** necesita un permiso del ERP de 10 minutos y un solo uso. Sin él, el servidor borra el celular nuevo.
+   - **Riesgo aceptado, ingreso a medias:** quien ya sabe la contraseña puede dejar abierta la página «Crea tu contraseña nueva» y renovarla. Si después el Administrador da una contraseña temporal, esa página todavía puede reemplazarla, porque Keycloak cierra sesiones pero no ingresos sin terminar. La persona nota que la temporal no le sirve, el historial muestra el cambio y el Administrador da otra. No ocurre cuando la persona cambia su propia contraseña, ni a quien usa código si el Administrador no se lo quita: el ingreso a medias también lo habría pedido.
+   - **Pendiente para la firma de equipos:** quien usa una computadora con la sesión de Keycloak abierta puede pedir ahí tokens de la app sin escribir la contraseña (`techstore-app` y `techstore-app-account`). Hoy solo muestran su nombre, perfiles y sucursales. La firma del equipo (R16) lo cierra.
    - Detalle en `specs/009-cu-08-equipos-mi-cuenta/research.md` R17 a R23.
 
 ## Consecuencias

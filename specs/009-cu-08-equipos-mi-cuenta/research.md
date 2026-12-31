@@ -152,6 +152,7 @@ Decisiones de CU-08-E57 y de las historias 5 y 7, sin el envío por correo, que 
 - **En orden:** Keycloak los entrega del más nuevo al más antiguo (medido); se aplican al revés, con la fila de la persona bloqueada.
 - **Lo pendiente se dice:** si el cambio ya se anotó y falta algo en Keycloak, `settleMyAccountChanges` lo termina o responde `503`. Nunca una lista vacía, que la pantalla leería como «canceló».
 - **Medido:** el evento trae la persona, la hora, si fue `password` u `otp`, y en `code_id` el `sid` de la sesión que hizo el cambio. Se puede leer 0,2 segundos después del cambio, con la cuenta de servicio `techstore-identity`. No dice qué celular fue. Hoy el realm no los guarda: hay que sumar el tipo a `enabledEventTypes`.
+- **Una falla no detiene a las demás:** el trabajo sigue con la persona siguiente si una da error, y aplica el cambio aunque no pueda leer desde qué navegador se hizo.
 - **Límite:** Keycloak conserva los eventos 24 horas. Si el servidor está apagado más que eso, el cambio vale, pero no queda en el historial; las sesiones, de 12 horas, ya habrían vencido.
 - **Alternativa:** una extensión que avise al servidor en el momento; más piezas para ganar segundos.
 
@@ -161,6 +162,7 @@ Decisiones de CU-08-E57 y de las historias 5 y 7, sin el envío por correo, que 
 - **Dónde está el `sid`:** la web lo guarda en su sesión al ingresar y la app lo trae en su token. Las sesiones abiertas antes de publicar esto no lo tienen y se cierran con el primer cambio propio.
 - **Además:** la página manda `logout-sessions=on`, y Keycloak cierra sus otras sesiones. Medido: la app ya no pudo renovar. Solo con eso, un token de la app seguiría vivo hasta 5 minutos; por eso hace falta el corte.
 - **Medido:** `auth_time` queda en segundos y el evento en milisegundos. Sin la sesión conservada, el corte rechazaría la sesión nueva de la app por esa diferencia.
+- **En el mismo segundo:** `auth_time` no trae milisegundos, así que un ingreso hecho en el mismo segundo del cambio parece anterior y se cierra. Basta entrar otra vez.
 - **Caso límite:** si el navegador de la computadora perdió la sesión de Keycloak, el cambio nace en otra sesión y la persona debe ingresar otra vez en la web.
 
 ## R21. Comprobar un código dentro de Mi cuenta
@@ -178,7 +180,8 @@ Decisiones de CU-08-E57 y de las historias 5 y 7, sin el envío por correo, que 
 - **Sin permiso:** se borra el nuevo. Si había otro, además se cierran todas las sesiones, como hoy hace `RegisterLoginService`. Única excepción: quien está obligado y no tenía ninguno, porque lo conecta al ingresar.
 - **Por qué también al encender:** la sesión de Keycloak dura 12 horas y la del ERP 30 minutos sin uso. Sin permiso, quien encuentre un navegador donde el ERP ya se cerró podría conectar su teléfono a mano.
 - **Qué celular es:** el evento no lo dice (medido). Es el creado justo antes: la diferencia fue de 9 y 32 milisegundos. Lo que se borra y lo que queda se decide una vez y se guarda por su identificador; un reintento no lo vuelve a decidir.
-- **Un ingreso en medio:** con un permiso vigente, `RegisterLoginService` no borra ningún celular; esa sesión entra sin accesos delicados hasta que se aplique el cambio.
+- **Cambiar la contraseña en otra sesión anula el permiso:** la que lo pidió queda cerrada, y conectar el celular no debe revivirla.
+- **Un ingreso en medio:** con un permiso vigente o un cambio a medio terminar, `RegisterLoginService` no borra ningún celular; esa sesión entra sin accesos delicados hasta que se aplique el cambio.
 - **Nombre:** Keycloak rechaza dos celulares con el mismo nombre (medido), y el tema los llama siempre «Celular». El tema agrega la fecha y la hora al nombre; no se ve en pantalla.
 - **Mientras haya dos:** Keycloak acepta códigos del primero (medido). Dura lo que tarda en volver a Mi cuenta, o 20 segundos. Por eso, al cambiar de celular el corte es la hora en que se aplica.
 - **Sin pedir la contraseña otra vez:** Keycloak la pide si el ingreso fue hace más de 5 minutos. Para seguir los dibujos, `max_auth_age` de `CONFIGURE_TOTP` pasa a 43200 segundos, el largo de la sesión (medido). Lo que protege es el permiso.
@@ -186,7 +189,9 @@ Decisiones de CU-08-E57 y de las historias 5 y 7, sin el envío por correo, que 
 ## R23. Encender y apagar el código
 - **Encender (E40):** R22 sin celular previo. El ingreso ya pide el código a quien tiene uno conectado, así que rige desde el próximo. No cierra otras sesiones.
 - **Apagar:** código bueno (R21) y borrar el celular con lo que ya usa CU-19. Quien está obligado recibe `409 PHONE_REQUIRED`, aunque envíe la solicitud a mano (E41); «obligado» se calcula en el momento y con el turno de `AccessLock`, para que nadie cambie sus perfiles mientras tanto. No cierra otras sesiones.
-- **«Entró con código» se pierde al apagarlo:** la sesión web lo guarda al ingresar. Desde ahora vale solo si la persona tiene un celular conectado, o conservaría accesos delicados que recibiera después.
+- **«Entró con código» se pierde al apagarlo:** la sesión web lo guarda al ingresar. Desde ahora vale solo si la persona tiene un celular conectado, o conservaría accesos delicados que recibiera después. Tampoco vuelve si conecta otro celular en esa sesión: `code_off_at` guarda la hora en que lo apagó, y los accesos delicados piden un ingreso posterior.
+- **Conectar el celular al ingresar cuenta como código solo en ese ingreso** (precisa R10 de la spec 007). El servidor compara el `sid` del aviso con el de la sesión. Medido: quien sabía la contraseña y dejaba un ingreso a medias entraba «con código» si la dueña conectaba su celular en ese rato.
+- **Si Keycloak lo borró y la respuesta no llegó,** repetir termina lo que faltaba y responde `204`: solo dice «no tiene celular» cuando el ERP tampoco lo tiene.
 - **Riesgo aceptado:** alguien que usa la computadora con el ERP todavía abierto de una persona sin código puede conectar su propio teléfono y dejarla afuera. Un Administrador lo quita (CU-19-E36) y queda en el historial.
 
 ## R24. Mis sesiones

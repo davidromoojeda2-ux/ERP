@@ -161,6 +161,7 @@ Mismo esquema y mismas reglas. Dos migraciones: `V<fecha>__identity_own_account.
 | Campo | Tipo | Reglas |
 |---|---|---|
 | kept_session_id | varchar(64)? | `sid` que sigue valiendo aunque ingresó antes de `sessions_valid_from` (R20). Todo corte que no sea un cambio propio lo deja vacío. `CHECK`: solo si hay `sessions_valid_from` |
+| code_off_at | timestamptz? | Cuándo apagó el código por última vez (R23). Un ingreso anterior ya no cuenta como hecho con él, aunque después conecte otro celular |
 
 ### `identity.account_change`
 

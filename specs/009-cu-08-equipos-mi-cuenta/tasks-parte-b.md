@@ -73,7 +73,7 @@ description: "Tareas de Mi cuenta y los avisos, sin correo (CU-08, Parte B)"
 - [X] T105 [US5] `identity/application/SettleAccountChanges.java` y `identity/infrastructure/scheduling/SettleAccountChangesJob.java` (20 segundos, una réplica), con el orden de «Concurrencia» de `data-model.md`; `identity/application/RegisterLoginService.java` aplica antes el cambio en curso (R19, R22)
 - [X] T106 [US5] `self:edit` en `identity/api/IdentityPermissions.java` y en los permisos base de `identity/api/AuthorizationContext.java`, con `test/architecture/PermissionDeclaredTest.java` (R30)
 - [X] T107 [US5] Casos de uso `GetMyAccount`, `StartMyPasswordChange`, `StartMyPhoneConnection` y `DisconnectMyPhone` en `identity/application/`, y sus operaciones en `identity/infrastructure/web/MyAccountController.java` y `MobileMyAccountController.java`. El regreso de Keycloak en `channels/webbff/AccountReturn.java`, que redirige a Mi cuenta sin parámetros (R17)
-- [X] T108 [US5] Historial: textos de los valores nuevos en `audit/infrastructure/event/`, con el canal y el equipo de la sesión que hizo el cambio
+- [X] T108 [US5] Historial: `audit/infrastructure/event/` ya arma la acción con el tipo del evento, así que no cambió; `identity/application/AccountChangeWriter.java` pone el canal y el navegador de la sesión que hizo el cambio. En la app dice «App»: el nombre del equipo espera la sesión atada al equipo (T054 de `tasks.md`)
 - [X] T109 [US5] Limpieza diaria en `identity/infrastructure/scheduling/CleanAccountDataJob.java` según «Limpieza» de `data-model.md`
 - [X] T110 [P] [US5] `docs/02-diseno-sistema.md` §2.4, §3.1 y §3.2, `docs/uml/04-clases-dominio.puml` y `docs/uml/12-secuencia-autenticacion.puml` con sus SVG, e índice regenerado (agente `disenador-sistema`)
 

@@ -325,6 +325,7 @@ package identity {
     status: UserStatus
     sessionCutoff: SessionCutoff
     phoneConnectedAt: Instant?
+    codeOffAt: Instant?
     version: long
     assign(profile, branches)
     deactivate()
