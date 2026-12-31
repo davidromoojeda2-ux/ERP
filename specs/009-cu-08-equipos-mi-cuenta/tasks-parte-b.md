@@ -75,7 +75,7 @@ description: "Tareas de Mi cuenta y los avisos, sin correo (CU-08, Parte B)"
 - [X] T107 [US5] Casos de uso `GetMyAccount`, `StartMyPasswordChange`, `StartMyPhoneConnection` y `DisconnectMyPhone` en `identity/application/`, y sus operaciones en `identity/infrastructure/web/MyAccountController.java` y `MobileMyAccountController.java`. El regreso de Keycloak en `channels/webbff/AccountReturn.java`, que redirige a Mi cuenta sin parámetros (R17)
 - [X] T108 [US5] Historial: textos de los valores nuevos en `audit/infrastructure/event/`, con el canal y el equipo de la sesión que hizo el cambio
 - [X] T109 [US5] Limpieza diaria en `identity/infrastructure/scheduling/CleanAccountDataJob.java` según «Limpieza» de `data-model.md`
-- [ ] T110 [P] [US5] `docs/02-diseno-sistema.md` §2.4, §3.1 y §3.2, `docs/uml/04-clases-dominio.puml` y `docs/uml/12-secuencia-autenticacion.puml` con sus SVG, e índice regenerado (agente `disenador-sistema`)
+- [X] T110 [P] [US5] `docs/02-diseno-sistema.md` §2.4, §3.1 y §3.2, `docs/uml/04-clases-dominio.puml` y `docs/uml/12-secuencia-autenticacion.puml` con sus SVG, e índice regenerado (agente `disenador-sistema`)
 
 ### Implementation (web y app, con la base ya integrada)
 

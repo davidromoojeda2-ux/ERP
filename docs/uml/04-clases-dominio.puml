@@ -323,7 +323,8 @@ package identity {
     displayName: String
     email: String?
     status: UserStatus
-    sessionsValidFrom: Instant?
+    sessionCutoff: SessionCutoff
+    phoneConnectedAt: Instant?
     version: long
     assign(profile, branches)
     deactivate()
@@ -362,6 +363,33 @@ package identity {
   class SellerCredential {
     pinHash: String
   }
+  class SessionCutoff <<ValueObject>> {
+    from: Instant?
+    keptSession: String?
+    allows(loginAt, sessionId)
+    afterOwnChange(at, sessionId)
+  }
+  class PhoneChange {
+    sessionId: String
+    grantedAt: Instant
+    expiresAt: Instant
+    covers(sessionId, at)
+  }
+  class AccountChange {
+    eventId: UUID
+    kind: CredentialKind
+    occurredAt: Instant
+    sessionId: String?
+    result: AccountChangeResult
+    phonesToRemove: Set<UUID>
+    appliedAt: Instant?
+  }
+  note bottom of AccountChange
+    Cada cambio propio se aplica una vez
+    y cierra las demás sesiones. Un celular
+    sin permiso queda PHONE_DISCARDED
+    (CU-08, RF-SEC-21)
+  end note
   class TemporaryPassword {
     issuedAt: Instant
     expiresAt: Instant
@@ -537,6 +565,9 @@ DeviceAssignment ..> Branch : branchId
 DeviceAssignment ..> UserAccount : ownerId (solo celular)
 UserAccount "1" *-- "0..*" ProfileDelegation : designada (RF-SEC-20)
 UserAccount "1" *-- "0..1" TemporaryPassword
+UserAccount "1" *-- "1" SessionCutoff
+UserAccount "1" *-- "0..1" PhoneChange : permiso de 10 min
+UserAccount "1" *-- "0..*" AccountChange
 UserAccount "1" --> "0..1" SellerCredential : PIN de vendedor
 Sale "1" *-- "1..*" SaleSeller
 SaleSeller "*" --> "1" Employee
