@@ -136,7 +136,7 @@ Decisiones de CU-08-E57 y de las historias 5 y 7, sin el envío por correo, que 
   - El de la app tiene los mismos alcances que `techstore-app`. La app sí canjea el código y se queda con los tokens nuevos, porque si el navegador del teléfono perdió su sesión, Keycloak crea otra y cierra la anterior. Todo lo que hoy reconoce solo a `techstore-app` debe reconocer también a este.
 - **Medido:** pide la contraseña actual aunque la sesión esté abierta (E35); una mala suma al bloqueo de 5 (E36); al terminar la sesión de Keycloak es la misma (`sid`), también con un cliente aparte; «Cancelar» vuelve sin cambiar nada (E39); el tema recibe el nombre del cliente. Si el navegador no tiene sesión, pide usuario y contraseña, y nace otra sesión.
 - **Comprobado (T092, `OwnAccountFlowIT`):** el cliente de la app canjea su código, sus tokens traen el destinatario de la app y el mismo `sid`, y se renuevan. En el mismo segundo del ingreso Keycloak no repite la contraseña, porque la acaba de recibir.
-- **Por comprobar:** que la app descarta los tokens si en el navegador había otra persona (T114).
+- **Comprobado (T114):** si en el navegador había otra persona, la app descarta sus tokens y sigue con los suyos (`AccountChangeFlowTest`).
 - **Lo que dice la dirección al volver no se cree:** la pantalla pregunta al servidor qué cambió (R19).
 
 ## R18. Quien usa el código también lo escribe al cambiar su contraseña
