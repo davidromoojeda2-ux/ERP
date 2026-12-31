@@ -3,8 +3,11 @@ spring:
   application:
     name: techstore
   autoconfigure:
-    # Sin el usuario que Spring crea por defecto: las personas ingresan con Keycloak
-    exclude: org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
+    exclude:
+      # Sin el usuario que Spring crea por defecto: las personas ingresan con Keycloak
+      - org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
+      # Encendería los trabajos programados aunque techstore.background-jobs los apague
+      - org.springframework.modulith.moments.autoconfigure.MomentsAutoConfiguration
   flyway:
     locations: classpath:db/migration
     # El historial va en el esquema técnico (ADR-009)

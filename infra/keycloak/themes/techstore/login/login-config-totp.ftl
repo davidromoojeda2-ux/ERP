@@ -1,11 +1,14 @@
 <#import "template.ftl" as layout>
 <#assign falla = messagesPerField.existsError('totp', 'userLabel')>
+<#-- Mi cuenta abre esta página con su propio cliente (specs/009, R17) -->
+<#assign cuenta = ((client.clientId)!'')?ends_with('-account')>
+<#assign otro = cuenta && (totp.otpCredentials)?? && totp.otpCredentials?size gt 0>
 <#-- El aviso propio de Keycloak repite el título -->
 <@layout.registrationLayout displayMessage=(!falla && message?? && message.type == 'error'); section>
     <#if section = "header">
-        ${msg("loginTotpTitle")}
+        ${msg(otro?then("celularNuevoTitle", "loginTotpTitle"))}
     <#elseif section = "form">
-        <p>${msg("loginTotpSubtitulo")}</p>
+        <p>${msg(otro?then("celularNuevoSubtitulo", cuenta?then("encenderSubtitulo", "loginTotpSubtitulo")))}</p>
         <#if falla>
             <@layout.aviso id="input-error">${kcSanitize(messagesPerField.getFirstError('totp', 'userLabel'))?no_esc}</@layout.aviso>
         </#if>
@@ -28,9 +31,21 @@
                 </ol>
             </div>
             <input type="hidden" name="totpSecret" value="${totp.totpSecret}">
-            <input type="hidden" name="userLabel" value="Celular">
+            <#-- Keycloak no acepta dos celulares con el mismo nombre: la hora los distingue y nadie la ve -->
+            <input type="hidden" name="userLabel" value="Celular ${.now?string("yyyy-MM-dd HH:mm:ss.SSS")}">
+            <#if otro>
+                <input type="hidden" name="logout-sessions" value="on">
+            </#if>
             <#if mode??><input type="hidden" name="mode" value="${mode}"></#if>
-            <button class="boton" id="saveTOTPBtn" type="submit">${msg("conectarCelular")}</button>
+            <div class="acciones">
+                <button class="boton" id="saveTOTPBtn" type="submit">${msg("conectarCelular")}</button>
+                <#if isAppInitiatedAction??>
+                    <button class="boton boton--sec" id="cancelar" type="submit" form="salir" name="cancel-aia" value="true">${msg("cancelar")}</button>
+                </#if>
+            </div>
         </form>
+        <#if isAppInitiatedAction??>
+            <form id="salir" action="${url.loginAction}" method="post"></form>
+        </#if>
     </#if>
 </@layout.registrationLayout>

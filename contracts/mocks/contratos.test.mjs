@@ -129,6 +129,17 @@ const equipos = [
   ['mobile', 422, 'device-invalid', ...conCodigo],
 ];
 
+// CU-08: Mi cuenta
+const conectar = ['POST', '/api/me/phone/start', csrf, { code: '123456' }];
+const cuenta = [
+  ['admin', 200, 'account-elena', 'GET', '/api/me/account', web],
+  ['admin', 200, 'account-step', 'POST', '/api/me/password/start', csrf],
+  ['admin', 422, 'phone-code-invalid', ...conectar], ['admin', 429, 'code-check-wait', ...conectar],
+  ['admin', 409, 'phone-required', 'POST', '/api/me/phone/disconnect', csrf, { code: '123456' }],
+  ['admin', 200, 'password-changed', 'POST', '/api/me/account-changes/settle', csrf],
+  ['mobile', 200, 'account-diego', 'GET', '/mobile/me/account', app],
+];
+
 const archivo = () => {
   const partes = new FormData();
   partes.append('file', new Blob(['contenido']), 'archivo.bin');
@@ -136,7 +147,7 @@ const archivo = () => {
 };
 for (const [carpeta, api, estado, nombre, method, ruta, headers, cuerpo] of [
   ...accesos.map((c) => ['access', 'admin', ...c]), ...catalogo.map((c) => ['catalog', 'admin', ...c]),
-  ...equipos.map((c) => ['devices', ...c])]) {
+  ...equipos.map((c) => ['devices', ...c]), ...cuenta.map((c) => ['account', ...c])]) {
   test(`el mock de ${method} ${ruta} responde ${estado} ${nombre}`, async () => {
     const conArchivo = cuerpo === 'archivo';
     const r = await fetch(mocks[api].url + ruta, { method, body: conArchivo ? archivo() : cuerpo && JSON.stringify(cuerpo),
@@ -155,6 +166,7 @@ const rechazados = [
   ['nombre vacío (RF-CAT-E9)', 'POST', '/api/catalog/products', conClave, { ...ficha, name: ' ' }],
   ['producto nuevo sin variantes (FR-005)', 'POST', '/api/catalog/products', conClave, { ...ficha, variants: [] }],
   ['equipo sin nombre (CU-08, FR-001)', 'POST', '/api/device-codes', csrf, { ...registrar, name: ' ' }],
+  ['código de cinco números (CU-08, FR-033)', 'POST', '/api/me/phone/disconnect', csrf, { code: '12345' }],
   ['equipo con otro uso (CU-08, FR-001)', 'POST', '/api/device-codes', csrf, { ...registrar, use: 'OTRO' }],
 ];
 for (const [falta, method, ruta, headers, cuerpo] of rechazados) {
@@ -186,6 +198,7 @@ test('cada archivo de ejemplo se usa en algún mock', () => {
   assert.deepEqual(readdirSync(join(contratos, 'examples', 'access')).sort(), accesos.map((c) => `${c[1]}.json`).sort());
   assert.deepEqual(readdirSync(join(contratos, 'examples', 'catalog')).sort(), catalogo.map((c) => `${c[1]}.json`).sort());
   assert.deepEqual(readdirSync(join(contratos, 'examples', 'devices')).sort(), equipos.map((c) => `${c[2]}.json`).sort());
+  assert.deepEqual(readdirSync(join(contratos, 'examples', 'account')).sort(), cuenta.map((c) => `${c[2]}.json`).sort());
 });
 
 test('los vectores de cálculo son 1 000 y traen los montos de la especificación (SC-003)', () => {

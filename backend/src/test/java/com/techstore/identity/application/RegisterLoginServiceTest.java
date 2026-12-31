@@ -10,9 +10,12 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.techstore.identity.api.LoginFacts;
+import com.techstore.identity.application.port.out.AccountChanges;
 import com.techstore.identity.application.port.out.AccountProvider;
 import com.techstore.identity.application.port.out.UserLogins;
 import com.techstore.identity.application.port.out.UserLogins.LoginState;
+import com.techstore.identity.domain.account.PhoneChange;
+import com.techstore.identity.domain.account.SessionCutoff;
 import com.techstore.shared.error.BusinessException;
 import com.techstore.shared.error.ErrorKind;
 import java.time.Instant;
@@ -27,11 +30,14 @@ class RegisterLoginServiceTest {
 
     private static final UUID SUB = UUID.randomUUID();
     private static final UUID USER = UUID.randomUUID();
+    private static final String SID = "ana-1";
     private static final Instant LOGIN = Instant.parse("2027-02-01T15:00:00Z");
 
     private final UserLogins users = mock(UserLogins.class);
     private final AccountProvider accounts = mock(AccountProvider.class);
-    private final RegisterLoginService service = new RegisterLoginService(users, accounts);
+    private final SettleAccountChanges settle = mock(SettleAccountChanges.class);
+    private final AccountChanges changes = mock(AccountChanges.class);
+    private final RegisterLoginService service = new RegisterLoginService(users, accounts, settle, changes);
 
     @Test
     void R10_connectingThePhoneCountsAsACodeOnlyWithinThirtyMinutes() {
@@ -54,6 +60,43 @@ class RegisterLoginServiceTest {
 
         assertThat(web(false)).isTrue();
         verify(users).recordLogin(USER, LOGIN, newPhone);
+    }
+
+    /** Lo conectó otra sesión hace un momento: este ingreso solo probó la contraseña. */
+    @Test
+    void R10_aPhoneConnectedInAnotherSessionDoesNotCountAsACode() {
+        stored(LOGIN.minusSeconds(60), null);
+        connected(LOGIN.minusSeconds(60));
+        when(changes.connectedPhone(USER, SID)).thenReturn(false);
+
+        assertThat(web(false)).isFalse();
+        assertThat(app(false)).isFalse();
+        assertThat(web(true)).isTrue();
+    }
+
+    /** Apagó el código y su sesión de la app sigue: no se pregunta a Keycloak en cada solicitud. */
+    @Test
+    void CU08_R23_afterTurningTheCodeOffTheAppDoesNotAskKeycloakEveryTime() {
+        stored(null, LOGIN);
+
+        assertThat(app(true)).isFalse();
+
+        verify(accounts, never()).phonesConnectedAt(any());
+    }
+
+    /** Otro ya decidió el cambio y le falta borrar el anterior: aquí no se elige cuál queda. */
+    @Test
+    void CU08_R22_aLoginWhileTheChangeIsBeingFinishedRemovesNothing() {
+        stored(LOGIN.minusSeconds(86_400), LOGIN.minusSeconds(3_600));
+        when(accounts.phonesConnectedAt(SUB)).thenReturn(List.of(LOGIN.minusSeconds(600), LOGIN.minusSeconds(10)));
+        when(changes.pending(SUB))
+                .thenReturn(
+                        List.of(new AccountChanges.Pending(UUID.randomUUID(), SUB, List.of(UUID.randomUUID()), false)));
+
+        assertThat(web(true)).isFalse();
+
+        verify(accounts, never()).removeExtraPhones(any());
+        verify(users, never()).closeSessions(any(), any());
     }
 
     @Test
@@ -116,6 +159,34 @@ class RegisterLoginServiceTest {
     }
 
     @Test
+    void CU08_R22_aLoginInTheMiddleOfAPhoneChangeRemovesNothing() {
+        stored(LOGIN.minusSeconds(86_400), LOGIN.minusSeconds(3_600));
+        when(accounts.phonesConnectedAt(SUB)).thenReturn(List.of(LOGIN.minusSeconds(600), LOGIN.minusSeconds(10)));
+        when(changes.permit(USER)).thenReturn(Optional.of(PhoneChange.grant("ana-otra", Instant.now())));
+
+        assertThat(web(true)).isFalse();
+
+        verify(settle).settle(SUB);
+        verify(accounts, never()).removeExtraPhones(any());
+        verify(users, never()).closeSessions(any(), any());
+        verify(users, never()).recordLogin(any(), any(), any());
+    }
+
+    @Test
+    void CU08_R19_aChangeNobodyAppliedYetIsAppliedBeforeCountingPhones() {
+        stored(LOGIN.minusSeconds(86_400), LOGIN.minusSeconds(3_600));
+        Instant newPhone = LOGIN.minusSeconds(30);
+        when(accounts.phonesConnectedAt(SUB))
+                .thenReturn(List.of(LOGIN.minusSeconds(86_400), newPhone))
+                .thenReturn(List.of(newPhone));
+
+        assertThat(web(true)).isTrue();
+
+        verify(accounts, never()).removeExtraPhones(any());
+        verify(users).recordLogin(USER, LOGIN, newPhone);
+    }
+
+    @Test
     void R10_theAppAsksKeycloakOnceAndThenComparesTheStoredDate() {
         stored(LOGIN.minusSeconds(60), LOGIN);
 
@@ -128,8 +199,10 @@ class RegisterLoginServiceTest {
     void SC_007_aTokenWithoutLoginTimeIsNeverStrong() {
         stored(Instant.now().minusSeconds(60), null);
 
-        assertThat(service.register(new LoginFacts(SUB, null, false, false))).isFalse();
-        assertThat(service.register(new LoginFacts(SUB, null, true, false))).isFalse();
+        assertThat(service.register(new LoginFacts(SUB, null, false, false, SID)))
+                .isFalse();
+        assertThat(service.register(new LoginFacts(SUB, null, true, false, SID)))
+                .isFalse();
         verify(users, never()).recordLogin(any(), any(), any());
     }
 
@@ -141,15 +214,17 @@ class RegisterLoginServiceTest {
     }
 
     private boolean app(boolean otp) {
-        return service.register(new LoginFacts(SUB, LOGIN, otp, false));
+        return service.register(new LoginFacts(SUB, LOGIN, otp, false, SID));
     }
 
     private boolean web(boolean otp) {
-        return service.register(new LoginFacts(SUB, LOGIN, otp, true));
+        return service.register(new LoginFacts(SUB, LOGIN, otp, true, SID));
     }
 
     private void stored(Instant phone, Instant lastLogin) {
-        when(users.findByKeycloakSub(SUB)).thenReturn(Optional.of(new LoginState(USER, phone, lastLogin, null)));
+        when(changes.connectedPhone(USER, SID)).thenReturn(true);
+        when(users.findByKeycloakSub(SUB))
+                .thenReturn(Optional.of(new LoginState(USER, phone, lastLogin, SessionCutoff.NONE)));
     }
 
     private void connected(Instant at) {

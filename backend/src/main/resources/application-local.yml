@@ -30,3 +30,4 @@ techstore:
     key: ${TECHSTORE_DEVICE_CODE_KEY}
   keycloak-admin:
     secret: ${TECHSTORE_KEYCLOAK_ADMIN_SECRET}
+    code-check-secret: ${TECHSTORE_KEYCLOAK_CODE_CHECK_SECRET}

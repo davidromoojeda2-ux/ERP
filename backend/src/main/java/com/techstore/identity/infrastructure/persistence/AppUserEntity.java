@@ -8,6 +8,7 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import java.time.Instant;
 import java.util.UUID;
 import org.hibernate.annotations.Immutable;
 
@@ -29,7 +30,13 @@ class AppUserEntity {
     @Enumerated(EnumType.STRING)
     private Status status;
 
+    @Column
+    private Instant phoneConnectedAt;
+
+    @Column
+    private Instant codeOffAt;
+
     AppUser toDomain() {
-        return new AppUser(id, displayName, status);
+        return new AppUser(id, displayName, status, phoneConnectedAt != null, codeOffAt);
     }
 }

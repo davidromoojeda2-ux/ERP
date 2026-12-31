@@ -5,6 +5,7 @@ import static org.mockito.Mockito.when;
 
 import com.techstore.ContainersTestConfig;
 import com.techstore.channels.webbff.KeycloakTestConfig;
+import com.techstore.identity.AccessData;
 import com.techstore.identity.H1Data;
 import com.techstore.identity.application.port.out.AccountProvider;
 import java.net.http.HttpResponse;
@@ -127,6 +128,7 @@ class ListUsersIT {
 
     @Test
     void CU19_E5_withUserViewInABranchOnlyPeopleOfThatBranch() throws Exception {
+        AccessData.connectPhone(dataSource, ANA_SUB);
         grant("SUPERVISOR", "user:view");
 
         assertThat(names(list(web.session(ANA_SUB), "?size=100")))
@@ -137,6 +139,7 @@ class ListUsersIT {
 
     @Test
     void FR_034_whoOnlyAssignsSeesNameAndProfilesButNotTheAccount() throws Exception {
+        AccessData.connectPhone(dataSource, ANA_SUB);
         grant("SUPERVISOR", "profile:assign");
 
         JsonNode page = list(web.session(ANA_SUB), "?q=ramos");

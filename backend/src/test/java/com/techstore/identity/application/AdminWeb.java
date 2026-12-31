@@ -30,7 +30,12 @@ public final class AdminWeb {
 
     /** @param loginAt a qué hora escribió su contraseña */
     public String session(UUID keycloakSub, Instant loginAt) {
-        return open(sessions, keycloakSub, loginAt);
+        return open(sessions, keycloakSub, loginAt, null);
+    }
+
+    /** @param sid el de su sesión en Keycloak */
+    public String session(UUID keycloakSub, Instant loginAt, String sid) {
+        return open(sessions, keycloakSub, loginAt, sid);
     }
 
     public HttpResponse<String> get(String cookie, String path) throws Exception {
@@ -47,13 +52,17 @@ public final class AdminWeb {
     }
 
     @SuppressWarnings("unchecked")
-    private static <S extends Session> String open(SessionRepository<S> repository, UUID sub, Instant loginAt) {
+    private static <S extends Session> String open(
+            SessionRepository<S> repository, UUID sub, Instant loginAt, String sid) {
         S session = repository.createSession();
         session.setAttribute("sub", sub.toString());
         session.setAttribute("id_token", "token-de-" + sub);
         session.setAttribute("login_at", loginAt);
         session.setAttribute("strong", true);
         session.setAttribute("client", "Chrome en Windows");
+        if (sid != null) {
+            session.setAttribute("sid", sid);
+        }
         repository.save(session);
         return TestWebSessions.cookie(session.getId());
     }

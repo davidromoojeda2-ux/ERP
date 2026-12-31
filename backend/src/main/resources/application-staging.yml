@@ -21,3 +21,4 @@ techstore:
   keycloak-admin:
     url: ${TECHSTORE_KEYCLOAK_ADMIN_URL:}
     secret: ${TECHSTORE_KEYCLOAK_ADMIN_SECRET}
+    code-check-secret: ${TECHSTORE_KEYCLOAK_CODE_CHECK_SECRET}

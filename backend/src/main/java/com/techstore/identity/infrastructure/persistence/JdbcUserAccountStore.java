@@ -31,10 +31,12 @@ class JdbcUserAccountStore implements UserAccountStore {
 
     private final JdbcClient db;
     private final UserSummaries summaries;
+    private final SessionCuts cuts;
 
-    JdbcUserAccountStore(JdbcClient db, UserSummaries summaries) {
+    JdbcUserAccountStore(JdbcClient db, UserSummaries summaries, SessionCuts cuts) {
         this.db = db;
         this.summaries = summaries;
+        this.cuts = cuts;
     }
 
     @Override
@@ -207,20 +209,19 @@ class JdbcUserAccountStore implements UserAccountStore {
         db.sql("delete from identity.profile_delegation where user_id = ?")
                 .param(userId)
                 .update();
-        db.sql("""
-                        update identity.app_user
-                        set status = 'INACTIVO', delegation_notice = false, sessions_valid_from = ?
-                        where id = ?
-                        """).param(Timestamp.from(now)).param(userId).update();
+        db.sql("update identity.app_user set status = 'INACTIVO', delegation_notice = false where id = ?")
+                .param(userId)
+                .update();
+        cuts.cut(userId, now);
         touch(userId, actorId, now);
     }
 
     @Override
     public void reactivate(UUID userId, UUID actorId, Instant now) {
-        db.sql("update identity.app_user set status = 'ACTIVO', sessions_valid_from = ? where id = ?")
-                .param(Timestamp.from(now))
+        db.sql("update identity.app_user set status = 'ACTIVO' where id = ?")
                 .param(userId)
                 .update();
+        cuts.cut(userId, now);
         touch(userId, actorId, now);
     }
 

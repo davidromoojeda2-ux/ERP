@@ -45,6 +45,7 @@ def servidor(imagen):
         "TECHSTORE_KEYCLOAK_ISSUER": "https://login.invalid/realms/techstore",
         "TECHSTORE_WEB_CLIENT_SECRET": clave,
         "TECHSTORE_KEYCLOAK_ADMIN_SECRET": secrets.token_hex(32),
+        "TECHSTORE_KEYCLOAK_CODE_CHECK_SECRET": secrets.token_hex(32),
         "TECHSTORE_AUDIT_KEY": secrets.token_hex(32),
         "TECHSTORE_DEVICE_CODE_KEY": secrets.token_hex(32),
     }

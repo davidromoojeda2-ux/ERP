@@ -18,15 +18,17 @@ import org.springframework.http.ResponseEntity;
 final class Problems {
 
     /** Los códigos que dicen algo más que su estado. */
-    private static final Map<String, String> TITLES = Map.of(
-            "NO_ACCESS", "No tienes acceso al ERP",
-            "SESSION_EXPIRED", "Tu sesión venció",
-            "CSRF_INVALID", "No se pudo validar la solicitud",
-            "VALIDATION_FAILED", "Revisa los datos",
-            "IDENTITY_PROVIDER_UNAVAILABLE", "El servicio de ingreso no responde",
-            "DEVICE_REMOVED", "Este equipo ya no tiene acceso",
-            "DEVICE_CODE_INVALID", "El código no sirve",
-            "DEVICE_CODE_WAIT", "Espera para volver a intentar");
+    private static final Map<String, String> TITLES = Map.ofEntries(
+            Map.entry("NO_ACCESS", "No tienes acceso al ERP"),
+            Map.entry("SESSION_EXPIRED", "Tu sesión venció"),
+            Map.entry("CSRF_INVALID", "No se pudo validar la solicitud"),
+            Map.entry("VALIDATION_FAILED", "Revisa los datos"),
+            Map.entry("IDENTITY_PROVIDER_UNAVAILABLE", "El servicio de ingreso no responde"),
+            Map.entry("DEVICE_REMOVED", "Este equipo ya no tiene acceso"),
+            Map.entry("DEVICE_CODE_INVALID", "El código no sirve"),
+            Map.entry("DEVICE_CODE_WAIT", "Espera para volver a intentar"),
+            Map.entry("ACCOUNT_LOCKED", "Cuenta bloqueada por un rato"),
+            Map.entry("CODE_CHECK_WAIT", "Espera para volver a intentar"));
 
     /** Solo los campos del contrato: sin detalle ni dirección, que repetirían lo que envió la persona. */
     @JsonInclude(JsonInclude.Include.NON_NULL)

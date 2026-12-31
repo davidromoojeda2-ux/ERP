@@ -15,15 +15,20 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.datasource.DelegatingDataSource;
 import org.springframework.modulith.events.FailedEventPublications;
+import org.springframework.scheduling.annotation.ScheduledAnnotationBeanPostProcessor;
 
 /** Dos servidores con la misma base: un trabajo no corre en los dos a la vez (specs/007, research R9). */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Import(ContainersTestConfig.class)
 class JobLockIT {
+
+    @Autowired
+    ApplicationContext server;
 
     @Autowired
     DataSource dataSource;
@@ -37,6 +42,13 @@ class JobLockIT {
     @AfterEach
     void clear() {
         db.sql("delete from platform.shedlock").update();
+    }
+
+    /** En las pruebas cada trabajo se llama a mano: uno que corriera solo cambiaría los datos a mitad de otra prueba. */
+    @Test
+    void theWholeServerRunsNoJobWhenTheyAreTurnedOff() {
+        assertThat(server.getBeansOfType(ScheduledAnnotationBeanPostProcessor.class))
+                .isEmpty();
     }
 
     @Test

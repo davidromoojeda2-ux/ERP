@@ -85,6 +85,7 @@ class WebSecurityConfig {
                 .logout(AbstractHttpConfigurer::disable)
                 .requestCache(AbstractHttpConfigurer::disable)
                 .addFilterBefore(new LoginAvailabilityFilter(web), OAuth2AuthorizationRequestRedirectFilter.class)
+                .addFilterBefore(new AccountReturn(web), OAuth2AuthorizationRequestRedirectFilter.class)
                 .addFilterBefore(new SessionCutoffFilter(sessionValidity), AuthorizationFilter.class)
                 .addFilterAfter(new WebLogoutHandler(web, json), AuthorizationFilter.class)
                 .build();

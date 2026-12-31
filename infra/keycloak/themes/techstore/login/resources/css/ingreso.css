@@ -115,6 +115,13 @@ form { display: flex; flex-direction: column; align-items: stretch; gap: 1.25rem
 .enrolar .codigo input { flex-basis: 3rem; height: 3.75rem; border-radius: 16px; font-size: 1.75rem; }
 .enrolar .codigo input:nth-child(3) { margin-right: .375rem; }
 .paso--ancho .boton { align-self: flex-start; min-width: 11rem; }
+.acciones { display: flex; flex-wrap: wrap; gap: .75rem; }
+
+/* Mi cuenta: quién cambia su contraseña, y «Cancelar» con aspecto de enlace */
+.quien { display: flex; align-items: center; gap: .75rem; font-size: 1.25rem; font-weight: 600; overflow-wrap: anywhere; }
+.quien .bola { flex: none; width: 3rem; height: 3rem; }
+.quien .bola svg { width: 1.5rem; height: 1.5rem; }
+button.enlace { padding: 0; border: 0; background: none; text-decoration: underline; cursor: pointer; }
 
 /* Con el dibujo al lado, el cuadro y las seis casillas no caben */
 @media (max-width: 1199px) {

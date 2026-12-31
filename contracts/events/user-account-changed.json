@@ -83,9 +83,14 @@
         "SESSIONS_CLOSED",
         "DEACTIVATED",
         "REACTIVATED",
-        "RECOVERED"
+        "RECOVERED",
+        "PASSWORD_CHANGED",
+        "PHONE_CONNECTED",
+        "PHONE_CHANGED",
+        "PHONE_DISCARDED",
+        "PHONE_DISCONNECTED"
       ],
-      "description": "RECOVERED: lo hizo el equipo técnico desde el servidor."
+      "description": "RECOVERED: lo hizo el equipo técnico desde el servidor. De PASSWORD_CHANGED en adelante los hizo la persona en su cuenta; PHONE_DISCARDED es un celular conectado sin permiso, que quitó el sistema (CU-08)."
     },
     "reason": {
       "type": [

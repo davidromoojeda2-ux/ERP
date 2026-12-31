@@ -3,6 +3,7 @@ package com.techstore.identity.application;
 import static org.awaitility.Awaitility.await;
 
 import com.techstore.audit.AuditData;
+import com.techstore.identity.AccessData;
 import com.techstore.identity.H1Data;
 import java.net.http.HttpResponse;
 import java.time.Duration;
@@ -31,6 +32,7 @@ public record DeviceData(DataSource dataSource, JdbcClient db) {
     public void load() {
         AuditData.clear(dataSource);
         CatalogData.load(dataSource);
+        AccessData.connectPhone(dataSource, OMAR_SUB);
         db.sql("""
                 insert into identity.profile_permission (profile_id, permission_code)
                 select id, unnest(array['device:view', 'device:create', 'device:approve'])

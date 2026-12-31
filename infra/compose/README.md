@@ -46,11 +46,12 @@ Las contraseñas están en `infra/compose/.env`, dentro de la carpeta principal 
 
 ## Claves del servidor
 
-El mismo archivo guarda tres claves que usa el servidor. Sin las dos primeras no arranca; la tercera la exigirá cuando se puedan registrar equipos (CU-08, historia 1). Si tu entorno es anterior, `iniciar` las agrega sin tocar tus datos.
+El mismo archivo guarda cuatro claves que usa el servidor. Sin ellas no arranca. Si tu entorno es anterior, `iniciar` las agrega sin tocar tus datos.
 
 | Variable | Para qué sirve |
 |---|---|
 | `TECHSTORE_KEYCLOAK_ADMIN_SECRET` | Administrar las cuentas de ingreso desde el ERP |
+| `TECHSTORE_KEYCLOAK_CODE_CHECK_SECRET` | Comprobar el código del celular cuando alguien lo cambia o lo apaga en Mi cuenta |
 | `TECHSTORE_AUDIT_KEY` | Sellar el registro de cambios, para notar si alguien lo altera. Si la pierdes, el registro anterior ya no se puede comprobar |
 | `TECHSTORE_DEVICE_CODE_KEY` | Proteger los códigos con que se registran los equipos de la app, que no se guardan tal cual. Si la pierdes, pon otra: solo dejan de servir los códigos de los últimos 15 minutos |
 

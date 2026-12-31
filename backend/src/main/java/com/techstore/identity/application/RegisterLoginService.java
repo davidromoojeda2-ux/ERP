@@ -2,6 +2,7 @@ package com.techstore.identity.application;
 
 import com.techstore.identity.api.LoginFacts;
 import com.techstore.identity.api.RegisterLogin;
+import com.techstore.identity.application.port.out.AccountChanges;
 import com.techstore.identity.application.port.out.AccountProvider;
 import com.techstore.identity.application.port.out.UserLogins;
 import com.techstore.identity.application.port.out.UserLogins.LoginState;
@@ -29,25 +30,29 @@ class RegisterLoginService implements RegisterLogin {
 
     private final UserLogins users;
     private final AccountProvider accounts;
+    private final SettleAccountChanges settle;
+    private final AccountChanges changes;
 
-    RegisterLoginService(UserLogins users, AccountProvider accounts) {
+    RegisterLoginService(
+            UserLogins users, AccountProvider accounts, SettleAccountChanges settle, AccountChanges changes) {
         this.users = users;
         this.accounts = accounts;
+        this.settle = settle;
+        this.changes = changes;
     }
 
     @Override
     public boolean register(LoginFacts facts) {
         return facts.authTime() != null
                 && users.findByKeycloakSub(facts.keycloakSub())
-                        .flatMap(state -> phone(facts, state))
-                        .filter(phone -> facts.otpInToken() || isFirstConnectionLogin(phone, facts.authTime()))
+                        .filter(state -> phone(facts, state)
+                                .filter(phone -> facts.otpInToken() || connectedItToEnter(facts, state, phone))
+                                .isPresent())
                         .isPresent();
     }
 
     private Optional<Instant> phone(LoginFacts facts, LoginState state) {
-        // También con código: pudo escribirlo justo antes de que le quitaran el celular
-        boolean unknown = state.phoneConnectedAt() == null && facts.otpInToken();
-        return facts.checkProvider() || unknown || isNewLogin(facts, state)
+        return facts.checkProvider() || isNewLogin(facts, state)
                 ? confirmedPhone(facts, state)
                 : Optional.ofNullable(state.phoneConnectedAt());
     }
@@ -56,19 +61,47 @@ class RegisterLoginService implements RegisterLogin {
         List<Instant> phones;
         try {
             phones = accounts.phonesConnectedAt(facts.keycloakSub());
+            if (phones.size() > 1 || !Objects.equals(first(phones), state.phoneConnectedAt())) {
+                // Un celular que el ERP no conoce: puede ser un cambio que nadie aplicó todavía (specs/009, R22)
+                settle.settle(facts.keycloakSub());
+                phones = accounts.phonesConnectedAt(facts.keycloakSub());
+            }
         } catch (BusinessException unavailable) {
             // Un fallo de Keycloak nunca abre un acceso delicado (SC-007). Sin registrarlo, se pregunta otra vez
             return Optional.empty();
         }
         if (phones.size() > 1) {
-            removeHiddenPhones(state.id(), facts.keycloakSub());
+            // Es su cambio en curso: no se borra nada y este ingreso no cuenta como con código
+            if (!isChangingPhone(facts.keycloakSub(), state.id())) {
+                removeHiddenPhones(state.id(), facts.keycloakSub());
+            }
             return Optional.empty();
         }
-        Optional<Instant> phone = phones.stream().findFirst();
+        Optional<Instant> phone = Optional.ofNullable(first(phones));
         if (isNewLogin(facts, state) || !Objects.equals(phone.orElse(null), state.phoneConnectedAt())) {
             users.recordLogin(state.id(), facts.authTime(), phone.orElse(null));
         }
         return phone;
+    }
+
+    /** Primero el permiso y después lo pendiente: al decidir el cambio, uno se borra y lo otro aparece. */
+    private boolean isChangingPhone(UUID keycloakSub, UUID userId) {
+        return changes.permit(userId)
+                        .filter(permit -> Instant.now().isBefore(permit.expiresAt()))
+                        .isPresent()
+                || !changes.pending(keycloakSub).isEmpty();
+    }
+
+    /**
+     * Lo conectó en este mismo ingreso, así que lo tiene en la mano. Si fue en otra sesión, quien dejó su ingreso a medias
+     * solo probó la contraseña.
+     */
+    private boolean connectedItToEnter(LoginFacts facts, LoginState state, Instant phone) {
+        return isFirstConnectionLogin(phone, facts.authTime()) && changes.connectedPhone(state.id(), facts.sessionId());
+    }
+
+    private static Instant first(List<Instant> phones) {
+        return phones.isEmpty() ? null : phones.getFirst();
     }
 
     private static boolean isNewLogin(LoginFacts facts, LoginState state) {

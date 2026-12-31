@@ -12,6 +12,7 @@ import com.techstore.identity.H1Data;
 import com.techstore.identity.application.AdminWeb;
 import com.techstore.identity.application.port.out.AccountProvider;
 import com.techstore.identity.application.port.out.AccountProvider.AccountState;
+import com.techstore.identity.application.port.out.AccountProvider.AppSession;
 import com.techstore.identity.application.port.out.AccountProvider.Lock;
 import com.techstore.shared.error.BusinessException;
 import com.techstore.shared.error.ErrorKind;
@@ -102,6 +103,9 @@ class UsersContractTest {
                 select id, unnest(array['profile:view', 'profile:assign']) from identity.profile where code = 'SUPERVISOR'
                 on conflict do nothing
                 """).update();
+        db.sql("update identity.app_user set phone_connected_at = now() where keycloak_sub = ?")
+                .param(ANA_SUB)
+                .update();
         String ana = web.session(ANA_SUB);
 
         follows("listUsers", web.get(ana, "/api/users?q=ramos"), 200);
@@ -170,7 +174,8 @@ class UsersContractTest {
         String reason = "{\"reason\":\"Dejó la empresa\"}";
         when(accounts.stateOf(JORGE_SUB))
                 .thenReturn(Optional.of(new AccountState(
-                        new Lock(Instant.now(), Instant.now().plusSeconds(900)), List.of(Instant.now()))));
+                        new Lock(Instant.now(), Instant.now().plusSeconds(900)),
+                        List.of(new AppSession("jorge-app", Instant.now())))));
         web.session(JORGE_SUB);
 
         follows("getUser", web.get(elena, user), 200);

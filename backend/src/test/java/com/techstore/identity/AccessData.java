@@ -1,5 +1,6 @@
 package com.techstore.identity;
 
+import java.util.UUID;
 import javax.sql.DataSource;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -14,7 +15,8 @@ public final class AccessData {
     public static void clear(DataSource dataSource) {
         JdbcClient db = JdbcClient.create(dataSource);
         db.sql("""
-                truncate identity.device_request, identity.device_session, identity.device_code_attempt,
+                truncate identity.account_change, identity.phone_change, identity.code_check,
+                    identity.device_request, identity.device_session, identity.device_code_attempt,
                     identity.device, identity.device_code,
                     identity.user_profile, identity.profile_delegation, identity.temporary_password,
                     identity.app_user, identity.branch
@@ -28,6 +30,14 @@ public final class AccessData {
                 .update();
         db.sql("delete from identity.profile where code is null").update();
         db.sql("update identity.profile set status = 'ACTIVO' where status <> 'ACTIVO'")
+                .update();
+    }
+
+    /** Desde ahora tiene un celular conectado: sin él, haber entrado con código no cuenta (specs/009, R23). */
+    public static void connectPhone(DataSource dataSource, UUID keycloakSub) {
+        JdbcClient.create(dataSource)
+                .sql("update identity.app_user set phone_connected_at = now() where keycloak_sub = ?")
+                .param(keycloakSub)
                 .update();
     }
 

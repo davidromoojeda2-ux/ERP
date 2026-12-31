@@ -660,7 +660,7 @@ class AccountCareIT {
         // En una PC el reloj de Docker puede ir algo adelantado; en el servidor es el mismo
         await().atMost(Duration.ofSeconds(5))
                 .until(() -> accounts.stateOf(account.sub()).orElseThrow().appSessions().stream()
-                        .allMatch(startedAt -> startedAt.isBefore(Instant.now())));
+                        .allMatch(session -> session.startedAt().isBefore(Instant.now())));
         return token;
     }
 

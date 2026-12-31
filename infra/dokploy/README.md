@@ -60,10 +60,16 @@ Después entra a `http://localhost:18081/admin/`.
 
 ## Crear las cuentas ficticias
 
-Con el túnel abierto. `staging.env` va fuera del proyecto y lleva `TECHSTORE_KEYCLOAK_PORT=18081`, `TECHSTORE_KEYCLOAK_ADMIN_PASSWORD` y `TECHSTORE_KEYCLOAK_ADMIN_SECRET` (el mismo que usará el servidor). El otro archivo lo crea el comando con las contraseñas de cada cuenta:
+Con el túnel abierto. `staging.env` va fuera del proyecto y lleva `TECHSTORE_KEYCLOAK_PORT=18081`, `TECHSTORE_KEYCLOAK_ADMIN_PASSWORD`, `TECHSTORE_KEYCLOAK_ADMIN_SECRET` y `TECHSTORE_KEYCLOAK_CODE_CHECK_SECRET` (los mismos que usará el servidor). El otro archivo lo crea el comando con las contraseñas de cada cuenta:
 
 ```powershell
 powershell -NoProfile -File infra/keycloak/crear-cuentas.ps1 -UrlWeb https://erp-staging.<dominio> -ArchivoClaves <carpeta>\staging.env -ArchivoCuentas <carpeta>\cuentas-staging.env
+```
+
+Si después cambia `realm-techstore.json`, llévalo sin borrar las cuentas:
+
+```powershell
+powershell -NoProfile -File infra/keycloak/crear-cuentas.ps1 -Actualizar -UrlWeb https://erp-staging.<dominio> -ArchivoClaves <carpeta>\staging.env
 ```
 
 ## Qué se registra

@@ -1,0 +1,14 @@
+{
+  "type": "about:blank",
+  "title": "Revisa los datos",
+  "status": 422,
+  "code": "VALIDATION_FAILED",
+  "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
+  "errors": [
+    {
+      "field": "code",
+      "code": "PHONE_CODE_INVALID",
+      "message": "Ese código no es correcto."
+    }
+  ]
+}

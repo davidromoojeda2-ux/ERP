@@ -28,6 +28,7 @@ class MongoOpenSessions implements OpenSessions {
     private static OpenSession describe(MongoSession session) {
         Instant loginAt = session.getAttribute(WebSecurityContextRepository.LOGIN_AT);
         return new OpenSession(
+                session.getAttribute(WebSecurityContextRepository.SID),
                 session.getAttribute(WebSecurityContextRepository.CLIENT),
                 Objects.requireNonNullElse(loginAt, session.getCreationTime()));
     }

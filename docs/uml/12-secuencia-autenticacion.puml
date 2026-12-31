@@ -70,12 +70,35 @@ BE -> IDN : dispositivo activo y asignado a la sucursal
 BE --> APP : contexto + hash del PIN de turno (para contingencia)
 Usuario -> APP : define/ingresa PIN de turno (12 h)
 
+== Cambiar contraseña o celular en Mi cuenta (CU-08-E34 a E43) ==
+Usuario -> WEB : cambiar contraseña o celular
+WEB -> BE : POST /api/me/password/start\no /api/me/phone/start (código del celular, si tiene)
+BE -> IDN : hasPermission("self:edit")
+opt ya tiene un celular
+  BE -> KC : comprobar el código (cliente techstore-code-check)
+  note right of BE : 422 código incorrecto. 429 con la cuenta\nbloqueada o tras 5 comprobaciones en 15 min
+end
+BE -> IDN : permiso de 10 min para esta sesión (solo celular)
+BE --> WEB : dirección de la página de ingreso
+Usuario -> KC : contraseña actual (y código, si lo usa)\ny la contraseña o el celular nuevos
+KC --> BE : GET /login/oauth2/account
+BE --> WEB : redirección a Mi cuenta, sin parámetros
+WEB -> BE : POST /api/me/account-changes/settle
+note right of BE : También en todo ingreso y cada 20 s:\nla persona pudo cerrar la ventana antes de volver
+BE -> KC : leer los cambios (UPDATE_CREDENTIAL)
+BE -> IDN : aplicar cada uno una vez:\ncerrar las demás sesiones y conservar esta
+BE -> AUD : UserAccountChanged
+opt celular
+  BE -> KC : quitar el anterior, o el nuevo si no había permiso
+end
+BE --> WEB : qué cambió (503 si falta algo en Keycloak)
+
 == Autorización de cada operación ==
 APP -> BE : POST /mobile/sales (Bearer, Idempotency-Key, X-Device-Signature)
 BE -> BE : validar JWT (firma JWKS, iss, exp, nbf,\naud = techstore-mobile-api)\ny la firma del dispositivo
 note right of BE : OAuth2 Resource Server en /mobile/**.\nDel token solo se usa sub;\nlos permisos salen de identity (ADR-004)
 BE -> IDN : ¿el ingreso sigue valiendo? (sessions_valid_from)
-opt sesiones cerradas, contraseña nueva, celular quitado o baja
+opt sesiones cerradas, contraseña o celular cambiados desde otra sesión,\ncelular quitado o baja
   IDN --> BE : no
   BE --> APP : 401 (entrar otra vez)
 end

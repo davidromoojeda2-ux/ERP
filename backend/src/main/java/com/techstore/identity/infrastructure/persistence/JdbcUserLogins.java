@@ -1,6 +1,7 @@
 package com.techstore.identity.infrastructure.persistence;
 
 import com.techstore.identity.application.port.out.UserLogins;
+import com.techstore.identity.domain.account.SessionCutoff;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.Optional;
@@ -12,15 +13,17 @@ import org.springframework.stereotype.Component;
 class JdbcUserLogins implements UserLogins {
 
     private final JdbcClient db;
+    private final SessionCuts cuts;
 
-    JdbcUserLogins(JdbcClient db) {
+    JdbcUserLogins(JdbcClient db, SessionCuts cuts) {
         this.db = db;
+        this.cuts = cuts;
     }
 
     @Override
     public Optional<LoginState> findByKeycloakSub(UUID keycloakSub) {
         return db.sql("""
-                        select id, phone_connected_at, last_login_at, sessions_valid_from
+                        select id, phone_connected_at, last_login_at, sessions_valid_from, kept_session_id
                         from identity.app_user
                         where keycloak_sub = ?
                         """)
@@ -29,7 +32,8 @@ class JdbcUserLogins implements UserLogins {
                         rs.getObject("id", UUID.class),
                         instant(rs.getTimestamp("phone_connected_at")),
                         instant(rs.getTimestamp("last_login_at")),
-                        instant(rs.getTimestamp("sessions_valid_from"))))
+                        new SessionCutoff(
+                                instant(rs.getTimestamp("sessions_valid_from")), rs.getString("kept_session_id"))))
                 .optional();
     }
 
@@ -53,10 +57,7 @@ class JdbcUserLogins implements UserLogins {
 
     @Override
     public void closeSessions(UUID userId, Instant at) {
-        db.sql("update identity.app_user set sessions_valid_from = ? where id = ?")
-                .param(Timestamp.from(at))
-                .param(userId)
-                .update();
+        cuts.cut(userId, at);
     }
 
     private static Instant instant(Timestamp ts) {

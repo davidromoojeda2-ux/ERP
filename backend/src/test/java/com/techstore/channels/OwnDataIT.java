@@ -21,6 +21,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -114,6 +115,117 @@ class OwnDataIT {
             boolean usersOfTheWeb = channel == Channel.WEB && path.startsWith("/users/");
             assertThat(response.statusCode()).as(path).isEqualTo(usersOfTheWeb ? 403 : 404);
             assertThat(response.body()).doesNotContain("Ana", "Surco", "San Isidro");
+        }
+    }
+
+    /** Ninguna operación de Mi cuenta recibe a quién: lo que se agregue a mano no cambia de quién se trata (SC-007). */
+    @ParameterizedTest
+    @EnumSource
+    void CU08_E43_hisOwnAccountIsAlwaysHisEvenIfHeAsksForOthers(Channel channel) throws Exception {
+        String[] luis = login(channel, H1Data.LUIS);
+        UUID ana = H1Data.id("001");
+        String others = "?userId=" + ana + "&sub=" + H1Data.ANA;
+
+        HttpResponse<String> account = probe.get(
+                channel.prefix + "/me/account" + others,
+                luis[0],
+                luis[1],
+                "X-User-Id",
+                ana.toString(),
+                "X-Session-Id",
+                "de-ana");
+        assertThat(account.statusCode()).isEqualTo(200);
+        assertThat(json.readTree(account.body()).path("displayName").asString()).startsWith("Luis");
+        assertThat(account.body()).doesNotContain("Ana", ana.toString(), H1Data.ANA.toString());
+        for (String path : List.of("/me/account/" + ana, "/users/" + ana + "/account")) {
+            assertThat(probe.get(channel.prefix + path, luis).statusCode())
+                    .as(path)
+                    .isEqualTo(404);
+        }
+    }
+
+    @Test
+    void CU08_E43_aBodyThatNamesAnotherPersonIsRejected() throws Exception {
+        String[] luis = login(Channel.WEB, H1Data.LUIS);
+        String another = "{\"code\":\"123456\",\"userId\":\"" + H1Data.id("001") + "\"}";
+        for (String path : List.of("/phone/start", "/phone/disconnect")) {
+            HttpResponse<String> response = probe.send(
+                    "POST",
+                    "/api/me" + path,
+                    another,
+                    "Content-Type",
+                    "application/json",
+                    "Cookie",
+                    luis[1] + "; XSRF-TOKEN=de-luis",
+                    "X-XSRF-TOKEN",
+                    "de-luis");
+            assertThat(response.statusCode()).as(path + " " + response.body()).isEqualTo(422);
+            assertThat(json.readTree(response.body()).at("/errors/0/field").asString())
+                    .isEqualTo("userId");
+        }
+    }
+
+    /** Lo que diga la dirección o una cabecera no cambia de quién se trata: nada se mueve en la cuenta de Ana. */
+    @Test
+    void CU08_E43_everyOperationIsAboutWhoeverSignedIn() throws Exception {
+        String others = "?userId=" + H1Data.id("001") + "&sub=" + H1Data.ANA;
+        String[] web = login(Channel.WEB, H1Data.LUIS);
+        String[] app = login(Channel.APP, H1Data.LUIS);
+        String before = accountOfAna();
+
+        for (String path : List.of(
+                "/api/me/password/start",
+                "/api/me/phone/start",
+                "/api/me/phone/disconnect",
+                "/api/me/account-changes/settle",
+                "/mobile/me/account-changes/settle")) {
+            boolean mobile = path.startsWith("/mobile");
+            String cookie = web[1] + "; XSRF-TOKEN=de-luis";
+            HttpResponse<String> response = probe.send(
+                    "POST",
+                    path + others,
+                    path.contains("/phone/") ? "{\"code\":\"123456\"}" : "",
+                    "Content-Type",
+                    "application/json",
+                    mobile ? app[0] : "Cookie",
+                    mobile ? app[1] : cookie,
+                    "X-XSRF-TOKEN",
+                    "de-luis",
+                    "X-User-Id",
+                    H1Data.id("001").toString(),
+                    "X-Session-Id",
+                    "de-ana");
+            assertThat(response.statusCode()).as(path + " " + response.body()).isNotEqualTo(403);
+            assertThat(response.body()).as(path).doesNotContain("Ana", H1Data.ANA.toString());
+            assertThat(accountOfAna()).as(path).isEqualTo(before);
+        }
+    }
+
+    private String accountOfAna() {
+        return JdbcClient.create(dataSource)
+                .sql("""
+                        select to_jsonb(u) || jsonb_build_object(
+                            'permits', (select count(*) from identity.phone_change p where p.user_id = u.id),
+                            'checks', (select count(*) from identity.code_check c where c.user_id = u.id),
+                            'changes', (select count(*) from identity.account_change a where a.user_id = u.id))
+                        from identity.app_user u where u.keycloak_sub = ?
+                        """)
+                .param(H1Data.ANA)
+                .query(String.class)
+                .single();
+    }
+
+    /** Los clientes de Mi cuenta solo sirven para la página de ingreso: sus tokens no abren la app. */
+    @ParameterizedTest
+    @ValueSource(strings = {"techstore-code-check", "techstore-web-account"})
+    void CU08_E43_tokensOfTheAccountClientsOpenNothing(String client) throws Exception {
+        TestTokens tokens = new TestTokens(issuer);
+        for (List<String> audience : List.of(List.<String>of(), List.of(client))) {
+            String token = tokens.changed(
+                    H1Data.LUIS, claims -> claims.claim("azp", client).claims(all -> all.put("aud", audience)));
+            assertThat(probe.get("/mobile/me/account", "Authorization", "Bearer " + token)
+                            .statusCode())
+                    .isEqualTo(401);
         }
     }
 

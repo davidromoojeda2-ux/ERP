@@ -1,8 +1,10 @@
 # Crea el realm techstore y las cuentas ficticias de H1 y CU-19 en el Keycloak local (specs/005 y 007).
-# Uso: crear-cuentas.ps1 [-Recrear | -VerClaveCelular]. Para staging: infra/dokploy/README.md. Sin tildes a proposito (PowerShell 5.1).
+# Uso: crear-cuentas.ps1 [-Recrear | -Actualizar | -VerClaveCelular]. Para staging: infra/dokploy/README.md. Sin tildes a proposito (PowerShell 5.1).
 param(
     # Borra el realm y lo crea otra vez, por ejemplo si cambio realm-techstore.json
     [switch]$Recrear,
+    # Suma lo nuevo de realm-techstore.json sin tocar las cuentas ni cerrar sesiones
+    [switch]$Actualizar,
     # Muestra la clave de elena para una app de codigos y termina
     [switch]$VerClaveCelular,
     # Otra web, por ejemplo la de staging
@@ -35,8 +37,73 @@ function ConvertTo-Base32([string]$texto) {
     -join ([regex]::Matches($bits, '.{5}') | ForEach-Object { 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'[[Convert]::ToInt32($_.Value, 2)] })
 }
 
+# El realm del repositorio con sus secretos
+function Read-Realm([string]$claveWeb) {
+    $texto = Get-Content -Raw -Encoding UTF8 (Join-Path $PSScriptRoot 'realm-techstore.json')
+    if ($UrlWeb) { $texto = $texto.Replace('http://localhost:4200', $UrlWeb) }
+    $realm = $texto | ConvertFrom-Json
+    $claves = @{
+        'techstore-web' = $claveWeb
+        'techstore-identity' = $entorno.TECHSTORE_KEYCLOAK_ADMIN_SECRET
+        'techstore-code-check' = $entorno.TECHSTORE_KEYCLOAK_CODE_CHECK_SECRET
+        # Al azar y sin guardar: nadie canjea el codigo de este cliente (specs/009, R17)
+        'techstore-web-account' = New-Contrasena 48
+    }
+    foreach ($cliente in ($realm.clients | Where-Object { $claves[$_.clientId] })) {
+        $cliente | Add-Member -NotePropertyName secret -NotePropertyValue $claves[$cliente.clientId]
+    }
+    $realm
+}
+
+function Invoke-Admin([string]$metodo, [string]$ruta, $datos) {
+    $opciones = @{ Method = $metodo; Uri = "$url/admin/realms/techstore$ruta"; Headers = $cabecera }
+    if ($null -ne $datos) {
+        $opciones.ContentType = 'application/json'
+        $opciones.Body = [Text.Encoding]::UTF8.GetBytes((ConvertTo-Json -InputObject $datos -Depth 20))
+    }
+    # A una variable: PowerShell 5.1 entrega una lista como un solo objeto si sale directo
+    $respuesta = Invoke-RestMethod @opciones
+    $respuesta
+}
+
+# Un cliente que ya existe se deja como esta. Se puede repetir: si se corto a la mitad, sigue
+function Update-Realm($realm) {
+    $flujos = @(Invoke-Admin Get '/authentication/flows')
+    foreach ($flujo in ($realm.authenticationFlows | Where-Object { $_.id })) {
+        if ($flujos.alias -notcontains $flujo.alias) {
+            Invoke-Admin Post '/authentication/flows' @{ alias = $flujo.alias; description = $flujo.description; providerId = $flujo.providerId; topLevel = $true; builtIn = $false } | Out-Null
+        }
+        $ruta = "/authentication/flows/$($flujo.alias)/executions"
+        foreach ($paso in $flujo.authenticationExecutions) {
+            if (@(Invoke-Admin Get $ruta).providerId -notcontains $paso.authenticator) { Invoke-Admin Post "$ruta/execution" @{ provider = $paso.authenticator } | Out-Null }
+            $actual = Invoke-Admin Get $ruta | Where-Object { $_.providerId -eq $paso.authenticator }
+            if ($actual.requirement -ne $paso.requirement) {
+                $actual.requirement = $paso.requirement
+                Invoke-Admin Put $ruta $actual | Out-Null
+            }
+        }
+        # Keycloak le puso otro identificador que el del archivo
+        $id = (Invoke-Admin Get '/authentication/flows' | Where-Object { $_.alias -eq $flujo.alias }).id
+        foreach ($cliente in ($realm.clients | Where-Object { $_.authenticationFlowBindingOverrides.direct_grant -eq $flujo.id })) {
+            $cliente.authenticationFlowBindingOverrides.direct_grant = $id
+        }
+    }
+    $clientes = @(Invoke-Admin Get '/clients?max=500')
+    foreach ($cliente in ($realm.clients | Where-Object { $clientes.clientId -notcontains $_.clientId })) { Invoke-Admin Post '/clients' $cliente | Out-Null }
+    foreach ($accion in $realm.requiredActions) { Invoke-Admin Put "/authentication/required-actions/$($accion.alias)" $accion | Out-Null }
+    Invoke-Admin Put '/events/config' @{ eventsEnabled = $realm.eventsEnabled; eventsExpiration = $realm.eventsExpiration; enabledEventTypes = $realm.enabledEventTypes } | Out-Null
+}
+
+# Keycloak crea estas paginas solo y no deja declararlas en el realm. Mi cuenta esta en el ERP (RF-SEC-21)
+function Disable-PaginaPropia {
+    foreach ($nombre in 'account', 'account-console') {
+        $cliente = @(Invoke-Admin Get "/clients?clientId=$nombre")[0]
+        if ($cliente.enabled) { Invoke-Admin Put "/clients/$($cliente.id)" @{ clientId = $nombre; enabled = $false } | Out-Null }
+    }
+}
+
 # Sin esto, staging quedaria con las claves locales, o las locales con las de staging
-if ($UrlWeb -and -not ($ArchivoClaves -and $ArchivoCuentas)) { Stop-ConError 'Con -UrlWeb indica tambien -ArchivoClaves y -ArchivoCuentas, fuera del proyecto' }
+if ($UrlWeb -and -not ($ArchivoClaves -and ($ArchivoCuentas -or $Actualizar))) { Stop-ConError 'Con -UrlWeb indica tambien -ArchivoClaves y -ArchivoCuentas, fuera del proyecto' }
 if (-not $ArchivoClaves) { $ArchivoClaves = Get-RutaPrincipal 'infra\compose\.env' }
 if (-not $ArchivoCuentas) { $ArchivoCuentas = Get-RutaPrincipal 'infra\keycloak\.env' }
 if ($VerClaveCelular) {
@@ -46,8 +113,11 @@ if ($VerClaveCelular) {
     exit 0
 }
 $entorno = Read-Clave $ArchivoClaves
-if (-not $entorno.TECHSTORE_KEYCLOAK_ADMIN_PASSWORD -or -not $entorno.TECHSTORE_KEYCLOAK_ADMIN_SECRET) { Stop-ConError 'Falta el entorno local. Inicialo con: powershell -NoProfile -File infra/compose/entorno.ps1 iniciar' }
-$url = "http://localhost:$($entorno.TECHSTORE_KEYCLOAK_PORT)"
+if ('TECHSTORE_KEYCLOAK_ADMIN_PASSWORD', 'TECHSTORE_KEYCLOAK_ADMIN_SECRET', 'TECHSTORE_KEYCLOAK_CODE_CHECK_SECRET' | Where-Object { -not $entorno[$_] }) {
+    Stop-ConError 'Falta el entorno local o una de sus claves. Inicialo con: powershell -NoProfile -File infra/compose/entorno.ps1 iniciar'
+}
+# Con "localhost" Windows prueba antes otra direccion y cada llamada tarda dos segundos mas
+$url = "http://127.0.0.1:$($entorno.TECHSTORE_KEYCLOAK_PORT)"
 
 try {
     $acceso = Invoke-RestMethod -Method Post "$url/realms/master/protocol/openid-connect/token" -TimeoutSec 30 -Body @{
@@ -58,6 +128,13 @@ $cabecera = @{ Authorization = "Bearer $($acceso.access_token)" }
 
 $realms = Invoke-RestMethod "$url/admin/realms?briefRepresentation=true" -Headers $cabecera
 $existe = @($realms | ForEach-Object { $_.realm }) -contains 'techstore'
+if ($Actualizar) {
+    if (-not $existe) { Stop-ConError 'Todavia no hay cuentas. Crealas sin -Actualizar' }
+    Update-Realm (Read-Realm)
+    Disable-PaginaPropia
+    Write-Host 'Listo. Keycloak al dia; las cuentas y las sesiones siguen igual.'
+    exit 0
+}
 $secretos = Read-Clave $ArchivoCuentas
 if ($variables | Where-Object { -not $secretos[$_] }) {
     if ($existe -and -not $Recrear) { Stop-ConError "Las cuentas ya existen, pero falta $ArchivoCuentas o esta incompleto. Crealas otra vez con -Recrear" }
@@ -76,13 +153,7 @@ if ($existe -and $Recrear) {
     $existe = $false
 }
 if (-not $existe) {
-    $texto = Get-Content -Raw -Encoding UTF8 (Join-Path $PSScriptRoot 'realm-techstore.json')
-    if ($UrlWeb) { $texto = $texto.Replace('http://localhost:4200', $UrlWeb) }
-    $realm = $texto | ConvertFrom-Json
-    $clavesCliente = @{ 'techstore-web' = $secretos.TECHSTORE_WEB_CLIENT_SECRET; 'techstore-identity' = $entorno.TECHSTORE_KEYCLOAK_ADMIN_SECRET }
-    foreach ($cliente in ($realm.clients | Where-Object { $clavesCliente[$_.clientId] })) {
-        $cliente | Add-Member -NotePropertyName secret -NotePropertyValue $clavesCliente[$cliente.clientId]
-    }
+    $realm = Read-Realm $secretos.TECHSTORE_WEB_CLIENT_SECRET
     # Van con el realm: la API que crea usuarios sueltos no respeta su identificador. El realm ya trae la cuenta de servicio
     $realm.users = @($realm.users) + @($cuentas | ForEach-Object {
             $credenciales = @(@{ type = 'password'; value = $secretos[(Get-NombreVariable $_.Usuario)]; temporary = $false })
@@ -102,13 +173,7 @@ if (-not $existe) {
     $cuerpo = [Text.Encoding]::UTF8.GetBytes(($realm | ConvertTo-Json -Depth 20))
     Invoke-RestMethod -Method Post "$url/admin/realms" -Headers $cabecera -ContentType 'application/json' -Body $cuerpo | Out-Null
 }
-# Keycloak crea estas paginas solo y no deja declararlas en el realm. Mi cuenta estara en el ERP (RF-SEC-21)
-foreach ($nombre in 'account', 'account-console') {
-    $cliente = @(Invoke-RestMethod "$url/admin/realms/techstore/clients?clientId=$nombre" -Headers $cabecera)[0]
-    if ($cliente.enabled) {
-        Invoke-RestMethod -Method Put "$url/admin/realms/techstore/clients/$($cliente.id)" -Headers $cabecera -ContentType 'application/json' -Body (@{ clientId = $nombre; enabled = $false } | ConvertTo-Json) | Out-Null
-    }
-}
+Disable-PaginaPropia
 
 $guardadas = Invoke-RestMethod "$url/admin/realms/techstore/users?max=100" -Headers $cabecera
 foreach ($c in $cuentas) {

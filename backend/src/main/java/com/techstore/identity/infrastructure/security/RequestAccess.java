@@ -57,7 +57,7 @@ class RequestAccess implements CurrentAccess, CurrentAuthorization {
     private UserAccess read(Optional<UUID> sub) {
         AppUser user = AppUser.requireActive(sub.flatMap(users::findByKeycloakSub));
         return new UserAccess(
-                user, EffectiveAccess.of(assignments.of(user.id()), assignments.branches(), account.strongLogin()));
+                user, EffectiveAccess.of(assignments.of(user.id()), assignments.branches(), strongLogin(user)));
     }
 
     @Override
@@ -68,7 +68,12 @@ class RequestAccess implements CurrentAccess, CurrentAuthorization {
                 me.access().administrator(),
                 me.access().grants().entrySet().stream()
                         .collect(Collectors.toMap(entry -> entry.getKey().id(), entry -> branch(entry.getValue()))),
-                account.strongLogin());
+                strongLogin(me.user()));
+    }
+
+    /** La sesión recuerda que entró con código, pero pudo apagarlo después (specs/009, R23). */
+    private boolean strongLogin(AppUser user) {
+        return account.strongLogin() && user.codeStillCounts(account.loginAt());
     }
 
     @Override

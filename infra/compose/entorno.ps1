@@ -17,7 +17,7 @@ $servicios = [ordered]@{
 $contrasenas = 'TECHSTORE_PG_ADMIN_PASSWORD', 'TECHSTORE_PG_ERP_PASSWORD', 'TECHSTORE_PG_KEYCLOAK_PASSWORD',
     'TECHSTORE_KEYCLOAK_ADMIN_PASSWORD', 'TECHSTORE_MONGO_ADMIN_PASSWORD', 'TECHSTORE_MONGO_ERP_PASSWORD'
 # Las usa el servidor, no los tres servicios: se pueden agregar a un entorno que ya tiene datos (CU-19, CU-08)
-$clavesServidor = 'TECHSTORE_KEYCLOAK_ADMIN_SECRET', 'TECHSTORE_AUDIT_KEY', 'TECHSTORE_DEVICE_CODE_KEY'
+$clavesServidor = 'TECHSTORE_KEYCLOAK_ADMIN_SECRET', 'TECHSTORE_KEYCLOAK_CODE_CHECK_SECRET', 'TECHSTORE_AUDIT_KEY', 'TECHSTORE_DEVICE_CODE_KEY'
 $etiqueta = "label=com.docker.compose.project=$Proyecto"
 
 $conexion = @{ DOCKER_HOST = 'tcp://localhost:2376'; DOCKER_TLS_VERIFY = '1'; DOCKER_CERT_PATH = 'D:\dev\docker\certs'; DOCKER_CONFIG = 'D:\dev\docker\config' }

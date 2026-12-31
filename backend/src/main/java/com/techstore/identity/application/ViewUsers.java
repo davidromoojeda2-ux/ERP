@@ -8,6 +8,7 @@ import com.techstore.identity.application.port.in.RemoveUserPhoneUseCase.UserSum
 import com.techstore.identity.application.port.in.ViewUsersUseCase;
 import com.techstore.identity.application.port.out.AccountProvider;
 import com.techstore.identity.application.port.out.AccountProvider.AccountState;
+import com.techstore.identity.application.port.out.AccountProvider.AppSession;
 import com.techstore.identity.application.port.out.UserAccountStore;
 import com.techstore.identity.application.port.out.UserAccountStore.Account;
 import com.techstore.identity.application.port.out.UserAccountStore.SearchQuery;
@@ -15,11 +16,11 @@ import com.techstore.identity.application.port.out.UserAccountStore.SearchResult
 import com.techstore.identity.application.port.out.UserAccountStore.Visibility;
 import com.techstore.identity.application.port.out.UserLogins;
 import com.techstore.identity.application.port.out.UserLogins.LoginState;
+import com.techstore.identity.domain.account.SessionCutoff;
 import com.techstore.identity.domain.policy.AccountAction;
 import com.techstore.identity.domain.user.SearchKey;
 import com.techstore.shared.error.BusinessException;
 import com.techstore.shared.error.ErrorKind;
-import java.time.Instant;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
@@ -101,18 +102,19 @@ class ViewUsers implements ViewUsersUseCase {
     }
 
     /** Las que todavía sirven: el corte del ERP rige antes de que Keycloak termine de cerrarlas (research R14). */
-    private List<OpenSession> sessions(UUID keycloakSub, List<Instant> app) {
-        Instant cutoff = logins.findByKeycloakSub(keycloakSub)
-                .map(LoginState::sessionsValidFrom)
-                .orElse(Instant.MIN);
+    private List<OpenSession> sessions(UUID keycloakSub, List<AppSession> app) {
+        SessionCutoff cutoff =
+                logins.findByKeycloakSub(keycloakSub).map(LoginState::cutoff).orElse(SessionCutoff.NONE);
         return Stream.concat(
                         openSessions.of(keycloakSub).stream()
+                                .filter(web -> cutoff.allows(web.startedAt(), web.sessionId()))
                                 .map(web -> new OpenSession(
                                         Channel.WEB,
                                         Objects.requireNonNullElse(web.client(), "Navegador"),
                                         web.startedAt())),
-                        app.stream().map(startedAt -> new OpenSession(Channel.APP, "App del celular", startedAt)))
-                .filter(session -> !session.startedAt().isBefore(cutoff))
+                        app.stream()
+                                .filter(session -> cutoff.allows(session.startedAt(), session.id()))
+                                .map(session -> new OpenSession(Channel.APP, "App del celular", session.startedAt())))
                 .sorted(Comparator.comparing(OpenSession::startedAt).reversed())
                 .toList();
     }

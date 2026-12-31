@@ -8,7 +8,13 @@ Con el [entorno local](../compose/README.md) iniciado, crea las cuentas:
 powershell -NoProfile -File infra/keycloak/crear-cuentas.ps1
 ```
 
-Si cambia `realm-techstore.json`, créalas otra vez. Cierra las sesiones abiertas y conserva las contraseñas:
+Si `realm-techstore.json` suma clientes, acciones, eventos o el flujo del código, llévalos sin tocar las cuentas ni las sesiones. Se puede repetir:
+
+```powershell
+powershell -NoProfile -File infra/keycloak/crear-cuentas.ps1 -Actualizar
+```
+
+No cambia un cliente que ya existe, los alcances, los grupos ni el ingreso `techstore-ingreso`. Para eso, en local, crea todo otra vez: cierra las sesiones y conserva las contraseñas, pero cada persona pierde los cambios que hizo en Mi cuenta.
 
 ```powershell
 powershell -NoProfile -File infra/keycloak/crear-cuentas.ps1 -Recrear
@@ -52,13 +58,18 @@ Las contraseñas y el secreto de la web se generan en `infra/keycloak/.env`, den
 |---|---|---|
 | `techstore-web` | Confidencial, con PKCE | `http://localhost:4200/login/oauth2/code/keycloak` |
 | `techstore-app` | Público, con PKCE | `com.techstore.app:/oauth2redirect` |
+| `techstore-web-account` | Confidencial, con PKCE. Mi cuenta en la web: solo abre un cambio y vuelve | `http://localhost:4200/login/oauth2/account` |
+| `techstore-app-account` | Público, con PKCE. Mi cuenta en la app: cambia la contraseña y entrega tokens nuevos | `com.techstore.app:/oauth2redirect` |
+| `techstore-code-check` | Confidencial, sin alcances. El servidor comprueba un código, con el flujo `techstore-solo-codigo` | — |
 | `techstore-identity` | Servicio (`client_credentials`, permisos `manage-users`, `view-users`, `query-groups`, `view-events` y alcance `kc-admin-api`) | — |
 
-Todo cliente nuevo declara `optionalClientScopes: []`: si no, Keycloak le permite pedir sesiones sin vencimiento (`offline_access`). Solo `techstore-app` recibe el destinatario `techstore-mobile-api` (ADR-004, control 1), y solo `techstore-identity` recibe `kc-admin-api` (`TECHSTORE_KEYCLOAK_ADMIN_SECRET` en `infra/compose/.env`).
+Todo cliente nuevo declara `optionalClientScopes: []`: si no, Keycloak le permite pedir sesiones sin vencimiento (`offline_access`). Solo `techstore-app` y `techstore-app-account` reciben el destinatario `techstore-mobile-api` (ADR-004, control 1), y solo `techstore-identity` recibe `kc-admin-api` (`TECHSTORE_KEYCLOAK_ADMIN_SECRET` en `infra/compose/.env`). `techstore-code-check` usa `TECHSTORE_KEYCLOAK_CODE_CHECK_SECRET` del mismo archivo; el secreto de `techstore-web-account` se genera al azar y no se guarda, porque nadie lo usa. Una página que abre un cliente terminado en `-account` muestra los textos de Mi cuenta.
 
 ## Acciones de la cuenta
 
-Keycloak deja pedir acciones desde la dirección (`kc_action`), aunque el ERP no las ofrezca. El realm las declara todas y enciende solo `UPDATE_PASSWORD` y `CONFIGURE_TOTP`: así nadie se quita el celular ni cambia sus datos por su cuenta (specs/009, R32). Un realm creado antes del 30/12/2026 las tiene encendidas: en local usa `-Recrear`; en staging, apágalas en Authentication → Required actions. Revísalas ahí también después de subir la versión.
+Keycloak deja pedir acciones desde la dirección (`kc_action`), aunque el ERP no las ofrezca. El realm las declara todas y enciende solo `UPDATE_PASSWORD` y `CONFIGURE_TOTP`: así nadie se quita el celular ni cambia sus datos por su cuenta (specs/009, R32). Un realm creado antes del 30/12/2026 las tiene encendidas: usa `-Actualizar`. Revísalas en Authentication → Required actions después de subir la versión.
+
+Cambiar la contraseña pide siempre la actual. Conectar un celular la pide otra vez si pasaron 12 horas desde el ingreso, lo mismo que dura la sesión del ERP. Cada cambio deja el evento `UPDATE_CREDENTIAL` durante un día: de ahí el servidor cierra las demás sesiones.
 
 ## Código del celular y bloqueo
 

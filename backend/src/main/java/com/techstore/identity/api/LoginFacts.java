@@ -10,5 +10,7 @@ import java.util.UUID;
  * @param authTime hora en que terminó el ingreso en Keycloak; sin ella, el ingreso nunca cuenta como hecho con código
  * @param otpInToken si el token ya declara {@code otp} en {@code amr}
  * @param checkProvider si es un ingreso recién completado, que siempre se puede confirmar con Keycloak
+ * @param sessionId el {@code sid} de Keycloak (specs/009, R20)
  */
-public record LoginFacts(UUID keycloakSub, Instant authTime, boolean otpInToken, boolean checkProvider) {}
+public record LoginFacts(
+        UUID keycloakSub, Instant authTime, boolean otpInToken, boolean checkProvider, String sessionId) {}

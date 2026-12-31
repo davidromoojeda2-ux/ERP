@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 
 class GetMyProfileTest {
 
-    private static final AppUser LUIS = new AppUser(UUID.randomUUID(), "Luis Rojas", Status.ACTIVO);
+    private static final AppUser LUIS = new AppUser(UUID.randomUUID(), "Luis Rojas", Status.ACTIVO, false, null);
 
     private static MyProfile profileWith(Map<Branch, Grants> grants) {
         return new GetMyProfile(() -> new UserAccess(LUIS, new EffectiveAccess(false, grants))).execute();

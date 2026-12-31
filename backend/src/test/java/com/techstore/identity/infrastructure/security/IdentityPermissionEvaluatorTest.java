@@ -31,7 +31,7 @@ class IdentityPermissionEvaluatorTest {
     /** Puede anular y ver sueldos en Miraflores; no tiene nada en Centro. */
     private static IdentityPermissionEvaluator evaluator(UUID sub, Status status) {
         Optional<AppUser> user =
-                Optional.ofNullable(status).map(known -> new AppUser(UUID.randomUUID(), "Persona", known));
+                Optional.ofNullable(status).map(known -> new AppUser(UUID.randomUUID(), "Persona", known, false, null));
         ProfileAssignment supervisor = new ProfileAssignment(
                 null,
                 Status.ACTIVO,
@@ -54,13 +54,13 @@ class IdentityPermissionEvaluatorTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"self:view", "session:close"})
+    @ValueSource(strings = {"self:view", "self:edit", "session:close"})
     void FR_005_activeUsersHaveTheBasePermissions(String permission) {
         assertThat(allows(SUB, Status.ACTIVO, permission)).isTrue();
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"sale:create", "self:edit", "self", ""})
+    @ValueSource(strings = {"sale:create", "self:delete", "self", ""})
     void FR_001_anyOtherPermissionIsDenied(String permission) {
         assertThat(allows(SUB, Status.ACTIVO, permission)).isFalse();
     }

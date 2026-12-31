@@ -174,6 +174,7 @@ class StrongLoginIT {
                 .isEqualTo(200);
 
         // Al volver a entrar con código del celular, Personal aparece y responde
+        phoneConnectedAt(JORGE, "now()");
         String strongCookie = openWebSession(JORGE, true, Instant.now());
         when(accounts.phonesConnectedAt(JORGE)).thenReturn(List.of(Instant.now().minus(Duration.ofDays(30))));
         String strongToken = new TestTokens(issuer)
@@ -196,12 +197,20 @@ class StrongLoginIT {
         Instant connectedAt = Instant.now().minusSeconds(10);
         Instant authTime = Instant.now();
         when(accounts.phonesConnectedAt(SILVIA)).thenReturn(List.of(connectedAt));
+        db.sql("""
+                        insert into identity.account_change (event_id, user_id, kind, occurred_at, session_id, result,
+                            applied_at)
+                        select uuidv7(), id, 'PHONE', now(), 'silvia-1', 'PHONE_CONNECTED', now()
+                        from identity.app_user where keycloak_sub = ?
+                        """).param(SILVIA).update();
 
         // Primer ingreso: amr solo trae pwd, pero la credencial del celular se creó justo antes de auth_time
         String firstLoginToken = new TestTokens(issuer)
                 .changed(
                         SILVIA,
-                        claims -> claims.claim("amr", List.of("pwd")).claim("auth_time", authTime.getEpochSecond()));
+                        claims -> claims.claim("amr", List.of("pwd"))
+                                .claim("auth_time", authTime.getEpochSecond())
+                                .claim("sid", "silvia-1"));
 
         assertThat(probe.get("/mobile/ejemplo/personal", "Authorization", "Bearer " + firstLoginToken)
                         .statusCode())
@@ -211,6 +220,17 @@ class StrongLoginIT {
                         .query(Boolean.class)
                         .single())
                 .isTrue();
+
+        // Otro ingreso a la misma hora solo probó la contraseña: el celular lo conectó aquel
+        String anotherLogin = new TestTokens(issuer)
+                .changed(
+                        SILVIA,
+                        claims -> claims.claim("amr", List.of("pwd"))
+                                .claim("auth_time", authTime.getEpochSecond())
+                                .claim("sid", "silvia-2"));
+        assertThat(probe.get("/mobile/ejemplo/personal", "Authorization", "Bearer " + anotherLogin)
+                        .statusCode())
+                .isEqualTo(403);
 
         // Un token emitido antes de conectar el celular, sin otp, no abre el acceso delicado
         String olderToken = new TestTokens(issuer)
@@ -257,6 +277,64 @@ class StrongLoginIT {
     }
 
     @Test
+    void CU08_E35_theSessionThatMadeTheChangeSurvivesTheCutoffInTheWebAndTheApp() throws Exception {
+        Instant loginAt = Instant.now().minusSeconds(30);
+        String kept = openSession(sessions, JORGE, false, loginAt, "jorge-1");
+        String other = openSession(sessions, JORGE, false, loginAt, "jorge-2");
+        String withoutSid = openWebSession(JORGE, false, loginAt);
+        cut(JORGE, "jorge-1");
+
+        assertThat(stockInTheWeb(kept)).isEqualTo(200);
+        assertThat(stockInTheWeb(other)).isEqualTo(401);
+        assertThat(stockInTheWeb(withoutSid)).isEqualTo(401);
+        assertThat(stockInTheApp(token(loginAt, "jorge-1"))).isEqualTo(200);
+        assertThat(stockInTheApp(token(loginAt, "jorge-2"))).isEqualTo(401);
+    }
+
+    @Test
+    void R23_theCodeOfALoginCountsOnlyWhileAPhoneIsConnected() throws Exception {
+        String cookie = openWebSession(SILVIA, true, Instant.now());
+        phoneConnectedAt(SILVIA, "now()");
+        assertThat(probe.get("/api/ejemplo/finanzas-us5", "Cookie", cookie).statusCode())
+                .isEqualTo(200);
+
+        phoneConnectedAt(SILVIA, "null");
+
+        assertThat(probe.get("/api/ejemplo/finanzas-us5", "Cookie", cookie).statusCode())
+                .isEqualTo(403);
+    }
+
+    private void phoneConnectedAt(UUID sub, String at) {
+        db.sql("update identity.app_user set phone_connected_at = " + at + " where keycloak_sub = ?")
+                .param(sub)
+                .update();
+    }
+
+    private void cut(UUID sub, String keptSession) {
+        db.sql("update identity.app_user set sessions_valid_from = now(), kept_session_id = ? where keycloak_sub = ?")
+                .param(keptSession)
+                .param(sub)
+                .update();
+    }
+
+    private String token(Instant loginAt, String sid) {
+        return new TestTokens(issuer)
+                .changed(
+                        JORGE,
+                        claims -> claims.claim("auth_time", loginAt.getEpochSecond())
+                                .claim("sid", sid));
+    }
+
+    private int stockInTheWeb(String cookie) throws Exception {
+        return probe.get("/api/ejemplo/stock-us5", "Cookie", cookie).statusCode();
+    }
+
+    private int stockInTheApp(String token) throws Exception {
+        return probe.get("/mobile/ejemplo/stock-us5", "Authorization", "Bearer " + token)
+                .statusCode();
+    }
+
+    @Test
     void R10_appTokenBeforeCutoffIsRejectedWithoutAskingKeycloak() throws Exception {
         // Token con código de antes de que le quitaran el celular: sin celular en el ERP, registrarlo consultaría
         // Keycloak
@@ -281,17 +359,20 @@ class StrongLoginIT {
     }
 
     private String openWebSession(UUID sub, boolean strong, Instant loginAt) {
-        return openSession(sessions, sub, strong, loginAt);
+        return openSession(sessions, sub, strong, loginAt, null);
     }
 
     @SuppressWarnings("unchecked")
     private static <S extends Session> String openSession(
-            SessionRepository<S> repository, UUID sub, boolean strong, Instant loginAt) {
+            SessionRepository<S> repository, UUID sub, boolean strong, Instant loginAt, String sid) {
         S session = repository.createSession();
         session.setAttribute("sub", sub.toString());
         session.setAttribute("id_token", "token-de-" + sub);
         session.setAttribute("login_at", loginAt);
         session.setAttribute("strong", strong);
+        if (sid != null) {
+            session.setAttribute("sid", sid);
+        }
         repository.save(session);
         return TestWebSessions.cookie(session.getId());
     }
