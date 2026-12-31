@@ -79,17 +79,17 @@ description: "Tareas de Mi cuenta y los avisos, sin correo (CU-08, Parte B)"
 
 ### Implementation (web y app, con la base ya integrada)
 
-- [ ] T111 [P] [US5] Componente `code-field` de seis números en `web/libs/ui/src/code-field/`, con Storybook, pegar y lector de pantalla
-- [ ] T112 [US5] Copiar el contrato, y página Mi cuenta en `web/app/mi-cuenta/pages/mi-cuenta.page.ts` con perfiles, módulos y límites (E34), ruta en `web/app/app.routes.ts` y enlace en `web/app/shell.ts`
-- [ ] T113 [US5] Contraseña y celular en `web/app/mi-cuenta/ui/`: `change-phone.ts`, `turn-off-code.ts` y el regreso en `web/app/mi-cuenta/pages/listo.page.ts`, que muestra lo que dice el servidor y si responde `503` ofrece reintentar. Pruebas de E35, E38 a E41 y de cada error junto al campo (FR-033)
-- [ ] T114 [US5] Cambio de contraseña en `mobile/core/network`: `auth/AccountChangeFlow.kt`, con `techstore-app-account`. Canjea, comprueba que sea la misma persona y reemplaza los tokens; si es otra, los descarta. Pruebas de canje, cancelar, otra persona y sesión nueva
-- [ ] T115 [US5] Cuenta guardada en `mobile/core/data`: `profile/SavedProfileRepository.kt` y `mobile/core/database`: `ProfileEntity.kt`, con su migración; se borra con el perfil (R29)
-- [ ] T116 [US5] Pantalla Mi cuenta en `mobile/feature/account`: `AccountScreen.kt` y `AccountViewModel.kt`, con las vistas `mi-cuenta`, `contrasena-guardada` y `cuenta-sin-internet`, cerrar sesión y prueba de E42 con y sin internet
+- [X] T111 [P] [US5] Componente `code-field` de seis números en `web/libs/ui/src/code-field/`, con Storybook, pegar y lector de pantalla. Es una sola casilla para los seis números, como en el dibujo
+- [X] T112 [US5] Copiar el contrato, y página Mi cuenta en `web/app/mi-cuenta/pages/mi-cuenta.page.ts` con perfiles, módulos y límites (E34), ruta en `web/app/app.routes.ts` y enlace en `web/app/shell.ts`. La fecha del último cambio, las sesiones y «Avisarme por correo» llegan con la historia 7; el PIN, en el Sprint 9
+- [X] T113 [US5] Contraseña y celular en `web/app/mi-cuenta/ui/`: un solo `phone-code-form.ts` para cambiar de celular y apagar el código, y el regreso en `web/app/mi-cuenta/pages/listo.page.ts`, que muestra lo que dice el servidor y si responde `503` ofrece reintentar. Pruebas de E35, E38 a E41 y de cada error junto al campo (FR-033)
+- [X] T114 [US5] Cambio de contraseña en `mobile/core/network`: `auth/AccountChangeFlow.kt`, con `techstore-app-account`. Canjea, comprueba que sea la misma persona y reemplaza los tokens; si es otra, los descarta. Pruebas de canje, cancelar, otra persona y sesión nueva
+- [X] T115 [US5] Cuenta guardada en `mobile/core/data`: `profile/SavedProfileRepository.kt` y `mobile/core/database`: `ProfileEntity.kt`, con su migración; se borra con el perfil (R29)
+- [X] T116 [US5] Pantalla Mi cuenta en `mobile/feature/account`: `AccountScreen.kt` y `AccountViewModel.kt`, con las vistas `mi-cuenta`, `contrasena-guardada` y `cuenta-sin-internet`, cerrar sesión y prueba de E42 con y sin internet. Se hizo sin esperar la firma de equipos en cada solicitud (historia 2 de la Parte A): rige la excepción de H1
 
 ### Verificación
 
-- [ ] T117 [US5] Prueba de navegador de E34 a E41 y E56 en `tests/e2e/test_cu08_mi_cuenta.py`, con dos navegadores y solo con teclado
-- [ ] T118 [US5] Recorrido de la app en un teléfono real: cambiar la contraseña con el navegador recién abierto, cerrado del todo y con sus datos borrados; anotar el resultado en `research.md` R17, y la línea de la historia en `CHANGELOG.md`
+- [X] T117 [US5] Prueba de navegador de E34 a E41 y E56 en `tests/e2e/test_cu08_mi_cuenta.py`, con dos navegadores y solo con teclado
+- [ ] T118 [US5] Recorrido de la app en un teléfono real (hecho el 2026-12-30 en el emulador; falta el teléfono): cambiar la contraseña con el navegador recién abierto, cerrado del todo y con sus datos borrados; anotar el resultado en `research.md` R17, y la línea de la historia en `CHANGELOG.md`
 
 **Checkpoint**: cada persona maneja su contraseña y su celular; las demás sesiones se cierran.
 
@@ -144,7 +144,7 @@ description: "Tareas de Mi cuenta y los avisos, sin correo (CU-08, Parte B)"
 ## Dependencies & Execution Order
 
 - **Fase 7**: sin dependencias. Puede empezar ya.
-- **Fase 8**: T089 a T091 → pruebas T092 a T097 → T098 a T109 y T136 → web (T111 a T113) y app (T114 a T116) → T117 y T118. La parte de la app espera la historia 2 de la Parte A.
+- **Fase 8**: T089 a T091 → pruebas T092 a T097 → T098 a T109 y T136 → web (T111 a T113) y app (T114 a T116) → T117 y T118. La parte de la app no esperó la historia 2 de la Parte A: rige la excepción de H1.
 - **Fase 9**: después de la fase 8 y de la historia 2 de la Parte A.
 - **Fase 10**: al final.
 - `contracts/`, `identity` y la seguridad de `channels` se tocan en una sola rama a la vez, también frente a las historias 2 y 3 de `tasks.md`.

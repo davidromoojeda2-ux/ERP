@@ -137,6 +137,8 @@ Decisiones de CU-08-E57 y de las historias 5 y 7, sin el envío por correo, que 
 - **Medido:** pide la contraseña actual aunque la sesión esté abierta (E35); una mala suma al bloqueo de 5 (E36); al terminar la sesión de Keycloak es la misma (`sid`), también con un cliente aparte; «Cancelar» vuelve sin cambiar nada (E39); el tema recibe el nombre del cliente. Si el navegador no tiene sesión, pide usuario y contraseña, y nace otra sesión.
 - **Comprobado (T092, `OwnAccountFlowIT`):** el cliente de la app canjea su código, sus tokens traen el destinatario de la app y el mismo `sid`, y se renuevan. En el mismo segundo del ingreso Keycloak no repite la contraseña, porque la acaba de recibir.
 - **Comprobado (T114):** si en el navegador había otra persona, la app descarta sus tokens y sigue con los suyos (`AccountChangeFlowTest`).
+- **Recorrido (T118, 2026-12-30, emulador con Chrome y servidor real):** con el navegador recién abierto pide solo la contraseña actual; cerrado del todo o con sus datos borrados pide también el usuario. En los tres casos la contraseña cambia, dice «Contraseña guardada.» y la app sigue dentro. Al cancelar no cambia nada; sin internet dice «Necesitas internet»; con otra persona en el navegador lo dice y no cambia de sesión. Falta un teléfono real.
+- **Encontrado (T117):** al venir de Mi cuenta el tema no recibía el usuario, y «No incluye tu usuario» salía cumplida siempre. Ahora lo toma de `username`, que Keycloak manda en esa página.
 - **Lo que dice la dirección al volver no se cree:** la pantalla pregunta al servidor qué cambió (R19).
 
 ## R18. Quien usa el código también lo escribe al cambiar su contraseña
