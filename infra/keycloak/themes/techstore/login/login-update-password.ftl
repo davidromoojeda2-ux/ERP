@@ -13,8 +13,9 @@
         <#if falla>
             <@layout.aviso id="input-error">${kcSanitize(messagesPerField.getFirstError('password','password-confirm'))?no_esc}</@layout.aviso>
         </#if>
+        <#-- Desde Mi cuenta Keycloak no guarda el usuario escrito; `username` viene siempre en esta página -->
         <form id="kc-passwd-update-form" action="${url.loginAction}" method="post" novalidate
-              data-reglas data-usuario="${(auth.attemptedUsername!'')}">
+              data-reglas data-usuario="${username!((auth.attemptedUsername)!'')}">
             <label class="campo"><span>${msg("passwordNew")}</span>
                 <input id="password-new" name="password-new" type="password" autofocus autocomplete="new-password"
                        autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="reglas<#if falla> input-error</#if>"
