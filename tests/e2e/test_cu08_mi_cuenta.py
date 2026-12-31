@@ -344,7 +344,7 @@ def ventana_del_codigo(pagina, texto, numeros):
 
 def test_CU08_E38_E39_y_E40_enciende_cambia_y_apaga_el_codigo_de_su_celular(
         keycloak, persona, erp, otra):  # noqa: F811
-    marco = "Marco Díaz"
+    marco = "Mario Rey"
     usuario = persona(marco)
     abrir_mi_cuenta(erp)
 

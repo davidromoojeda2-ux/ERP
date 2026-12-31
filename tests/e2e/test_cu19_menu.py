@@ -9,6 +9,7 @@ from test_h1_web import pagina_de_ingreso, revisar_accesibilidad, sucursales
 
 TEXTOS = json.loads((RAIZ / "web/projects/erp-admin/src/i18n/es-PE.json").read_text(encoding="utf-8"))
 INICIO, SIN_ACCESO, SIN_PERFIL = TEXTOS["menu"]["home"], TEXTOS["denied"], TEXTOS["session"]["notices"]["NO_PROFILE"]
+CUENTA = TEXTOS["menu"]["account"]
 MIRAFLORES, SAN_ISIDRO = "01940000-0000-7000-8000-000000000101", "01940000-0000-7000-8000-000000000102"
 ANA, ROCIO = "01940000-0000-7000-8000-000000000001", "01940000-0000-7000-8000-000000000003"
 
@@ -44,7 +45,7 @@ def test_el_menu_no_ofrece_modulos_que_todavia_no_tienen_pantalla(keycloak, erp)
     """CU-19-E1 y CU-19-E2 los cubre shell.spec.ts hasta que haya una primera pantalla (T052)."""
     entrar(keycloak, erp, "ana")
     expect(titulo(erp)).to_have_text("Hola, Ana Torres")
-    assert menu(erp) == [INICIO]
+    assert menu(erp) == [INICIO, CUENTA]
 
 
 @pytest.mark.parametrize("ruta", ["/perfiles", "/usuarios/nuevo"])
