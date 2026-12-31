@@ -59,21 +59,26 @@ class AccountChangeWriter {
             return;
         }
         Person person = locked.get();
-        Optional<AccountChangeResult> result =
-                change.kind() == CredentialKind.PASSWORD ? password(change, person) : phone(change, person, phones);
-        result.ifPresent(decided -> publish(change, person, decided, client));
-    }
-
-    private Optional<AccountChangeResult> password(CredentialChange change, Person person) {
-        AccountChangeResult result = AccountChangeResult.PASSWORD_CHANGED;
-        if (!changes.save(change, person.id(), result, List.of(), Instant.now())) {
-            return Optional.empty();
+        if (change.kind() == CredentialKind.PASSWORD) {
+            password(change, person, client);
+        } else {
+            phone(change, person, phones, client);
         }
-        changes.saveCutoff(person.id(), person.cutoff().afterOwnChange(change.occurredAt(), change.sessionId()));
-        return Optional.of(result);
     }
 
-    private Optional<AccountChangeResult> phone(CredentialChange change, Person person, List<ConnectedPhone> phones) {
+    private void password(CredentialChange change, Person person, String client) {
+        if (!changes.save(change, person.id(), AccountChangeResult.PASSWORD_CHANGED, List.of(), Instant.now())) {
+            return;
+        }
+        // La sesión que lo pidió queda cerrada: conectar un celular no debe revivirla
+        changes.permit(person.id())
+                .filter(permit -> !permit.sessionId().equals(change.sessionId()))
+                .ifPresent(permit -> changes.forgetPermit(person.id()));
+        changes.saveCutoff(person.id(), person.cutoff().afterOwnChange(change.occurredAt(), change.sessionId()));
+        publish(change, person, own(change, person, client), Kind.PASSWORD_CHANGED, List.of());
+    }
+
+    private void phone(CredentialChange change, Person person, List<ConnectedPhone> phones, String client) {
         UUID id = person.id();
         Instant now = Instant.now();
         Optional<PhoneChange> permit = changes.permit(id);
@@ -83,7 +88,7 @@ class AccountChangeWriter {
         boolean discarded = result == AccountChangeResult.PHONE_DISCARDED;
         Instant applied = discarded || !decision.toRemove().isEmpty() ? null : now;
         if (!changes.save(change, id, result, decision.toRemove(), applied)) {
-            return Optional.empty();
+            return;
         }
         permit.filter(granted -> granted.covers(change.sessionId(), change.occurredAt()))
                 .ifPresent(used -> changes.forgetPermit(id));
@@ -98,7 +103,25 @@ class AccountChangeWriter {
                 changes.saveCutoff(id, person.cutoff().afterOwnChange(now, change.sessionId()));
             }
         }
-        return Optional.of(result);
+        if (discarded) {
+            publish(
+                    change,
+                    person,
+                    Actor.system(),
+                    Kind.PHONE_DISCARDED,
+                    decision.toRemove().isEmpty()
+                            ? phoneField("Conectado", "Ya no estaba")
+                            : phoneField("Conectado sin permiso", "Quitado"));
+        } else if (result == AccountChangeResult.PHONE_CHANGED) {
+            publish(
+                    change,
+                    person,
+                    own(change, person, client),
+                    Kind.PHONE_CHANGED,
+                    phoneField("El anterior", "Uno nuevo"));
+        } else {
+            publish(change, person, own(change, person, client), Kind.PHONE_CONNECTED, phoneField(null, "Conectado"));
+        }
     }
 
     private boolean mustUseTheCode(UUID userId) {
@@ -108,22 +131,9 @@ class AccountChangeWriter {
                 .isPresent();
     }
 
-    private void publish(CredentialChange change, Person person, AccountChangeResult result, String client) {
+    private static Actor own(CredentialChange change, Person person, String client) {
         Actor.Channel channel = change.fromApp() ? Actor.Channel.APP : Actor.Channel.WEB;
-        Actor own = new Actor(person.id(), person.displayName(), channel, client);
-        switch (result) {
-            case PASSWORD_CHANGED -> publish(change, person, own, Kind.PASSWORD_CHANGED, List.of());
-            case PHONE_CONNECTED -> publish(change, person, own, Kind.PHONE_CONNECTED, phoneField(null, "Conectado"));
-            case PHONE_CHANGED ->
-                publish(change, person, own, Kind.PHONE_CHANGED, phoneField("El anterior", "Uno nuevo"));
-            case PHONE_DISCARDED ->
-                publish(
-                        change,
-                        person,
-                        Actor.system(),
-                        Kind.PHONE_DISCARDED,
-                        phoneField("Conectado sin permiso", "Quitado"));
-        }
+        return new Actor(person.id(), person.displayName(), channel, client);
     }
 
     private void publish(CredentialChange change, Person person, Actor actor, Kind kind, List<FieldChange> details) {

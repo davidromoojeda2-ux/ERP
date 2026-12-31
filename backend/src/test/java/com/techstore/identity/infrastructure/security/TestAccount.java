@@ -1,6 +1,7 @@
 package com.techstore.identity.infrastructure.security;
 
 import com.techstore.identity.application.port.out.CurrentAccount;
+import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -19,6 +20,11 @@ record TestAccount(UUID sub) implements CurrentAccount {
 
     @Override
     public String client() {
+        return null;
+    }
+
+    @Override
+    public Instant loginAt() {
         return null;
     }
 

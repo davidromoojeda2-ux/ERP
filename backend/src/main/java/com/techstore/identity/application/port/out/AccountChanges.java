@@ -56,10 +56,16 @@ public interface AccountChanges {
     /** Lo que cambió esa persona desde entonces, del más antiguo al más nuevo. */
     List<AccountChangeResult> since(UUID userId, Instant from);
 
+    /** Si el último celular que conectó fue en esa sesión de Keycloak. */
+    boolean connectedPhone(UUID userId, String sessionId);
+
     void saveCutoff(UUID userId, SessionCutoff cutoff);
 
     /** @param connectedAt {@code null} si se quedó sin celular */
     void savePhone(UUID userId, Instant connectedAt);
+
+    /** Se queda sin celular porque apagó el código: sus ingresos hasta ahora ya no cuentan como hechos con él. */
+    void turnOffCode(UUID userId, Instant now);
 
     Optional<PhoneChange> permit(UUID userId);
 

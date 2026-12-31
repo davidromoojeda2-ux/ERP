@@ -4,6 +4,8 @@
 -- La sesión que sigue valiendo aunque ingresó antes del corte: la que hizo el cambio
 ALTER TABLE identity.app_user
     ADD COLUMN kept_session_id varchar(64),
+    -- Cuándo apagó el código: los ingresos anteriores ya no cuentan como hechos con él
+    ADD COLUMN code_off_at timestamptz,
     ADD CONSTRAINT app_user_kept_session_check CHECK (kept_session_id IS NULL OR sessions_valid_from IS NOT NULL);
 
 -- Un cambio se aplica una sola vez: el identificador es el del aviso de Keycloak

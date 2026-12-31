@@ -51,7 +51,13 @@ class SettleAccountChanges implements SettleAccountChangesUseCase {
 
     @Override
     public void settleAll() {
-        List<CredentialChange> fresh = undecided(accounts.credentialChanges(oldest()));
+        List<CredentialChange> fresh;
+        try {
+            fresh = undecided(accounts.credentialChanges(oldest()));
+        } catch (BusinessException unavailable) {
+            LOG.warn("Keycloak no respondió: los cambios de cuenta se aplican en la vuelta siguiente");
+            return;
+        }
         Set<UUID> people = Stream.concat(
                         changes.pending().stream().map(Pending::keycloakSub),
                         fresh.stream().map(CredentialChange::keycloakSub))
@@ -63,9 +69,9 @@ class SettleAccountChanges implements SettleAccountChangesUseCase {
                         fresh.stream()
                                 .filter(change -> change.keycloakSub().equals(person))
                                 .toList());
-            } catch (BusinessException unavailable) {
+            } catch (RuntimeException failure) {
                 // Queda para la vuelta siguiente; una cuenta con problemas no detiene a las demás
-                LOG.warn("Falta terminar en Keycloak un cambio de la cuenta {}: se reintenta", person);
+                LOG.warn("Falta terminar un cambio de la cuenta {}: se reintenta", person, failure);
             }
         }
     }
@@ -111,12 +117,19 @@ class SettleAccountChanges implements SettleAccountChangesUseCase {
                 .toList();
     }
 
-    /** El navegador, si esa sesión todavía está abierta (R30). */
+    /** El navegador, si esa sesión todavía está abierta (R30). Es solo para el historial: sin él, el cambio se aplica. */
     private String clientOf(CredentialChange change) {
         if (change.fromApp()) {
             return "App";
         }
-        return webSessions.of(change.keycloakSub()).stream()
+        List<OpenSession> open;
+        try {
+            open = webSessions.of(change.keycloakSub());
+        } catch (RuntimeException unavailable) {
+            LOG.warn("No se pudo leer desde qué navegador cambió su cuenta {}", change.keycloakSub(), unavailable);
+            return null;
+        }
+        return open.stream()
                 .filter(session ->
                         session.sessionId() != null && session.sessionId().equals(change.sessionId()))
                 .map(OpenSession::client)

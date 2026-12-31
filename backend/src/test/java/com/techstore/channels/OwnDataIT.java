@@ -165,6 +165,56 @@ class OwnDataIT {
         }
     }
 
+    /** Lo que diga la dirección o una cabecera no cambia de quién se trata: nada se mueve en la cuenta de Ana. */
+    @Test
+    void CU08_E43_everyOperationIsAboutWhoeverSignedIn() throws Exception {
+        String others = "?userId=" + H1Data.id("001") + "&sub=" + H1Data.ANA;
+        String[] web = login(Channel.WEB, H1Data.LUIS);
+        String[] app = login(Channel.APP, H1Data.LUIS);
+        String before = accountOfAna();
+
+        for (String path : List.of(
+                "/api/me/password/start",
+                "/api/me/phone/start",
+                "/api/me/phone/disconnect",
+                "/api/me/account-changes/settle",
+                "/mobile/me/account-changes/settle")) {
+            boolean mobile = path.startsWith("/mobile");
+            String cookie = web[1] + "; XSRF-TOKEN=de-luis";
+            HttpResponse<String> response = probe.send(
+                    "POST",
+                    path + others,
+                    path.contains("/phone/") ? "{\"code\":\"123456\"}" : "",
+                    "Content-Type",
+                    "application/json",
+                    mobile ? app[0] : "Cookie",
+                    mobile ? app[1] : cookie,
+                    "X-XSRF-TOKEN",
+                    "de-luis",
+                    "X-User-Id",
+                    H1Data.id("001").toString(),
+                    "X-Session-Id",
+                    "de-ana");
+            assertThat(response.statusCode()).as(path + " " + response.body()).isNotEqualTo(403);
+            assertThat(response.body()).as(path).doesNotContain("Ana", H1Data.ANA.toString());
+            assertThat(accountOfAna()).as(path).isEqualTo(before);
+        }
+    }
+
+    private String accountOfAna() {
+        return JdbcClient.create(dataSource)
+                .sql("""
+                        select to_jsonb(u) || jsonb_build_object(
+                            'permits', (select count(*) from identity.phone_change p where p.user_id = u.id),
+                            'checks', (select count(*) from identity.code_check c where c.user_id = u.id),
+                            'changes', (select count(*) from identity.account_change a where a.user_id = u.id))
+                        from identity.app_user u where u.keycloak_sub = ?
+                        """)
+                .param(H1Data.ANA)
+                .query(String.class)
+                .single();
+    }
+
     /** Los clientes de Mi cuenta solo sirven para la página de ingreso: sus tokens no abren la app. */
     @ParameterizedTest
     @ValueSource(strings = {"techstore-code-check", "techstore-web-account"})

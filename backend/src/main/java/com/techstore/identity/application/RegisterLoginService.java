@@ -45,15 +45,14 @@ class RegisterLoginService implements RegisterLogin {
     public boolean register(LoginFacts facts) {
         return facts.authTime() != null
                 && users.findByKeycloakSub(facts.keycloakSub())
-                        .flatMap(state -> phone(facts, state))
-                        .filter(phone -> facts.otpInToken() || isFirstConnectionLogin(phone, facts.authTime()))
+                        .filter(state -> phone(facts, state)
+                                .filter(phone -> facts.otpInToken() || connectedItToEnter(facts, state, phone))
+                                .isPresent())
                         .isPresent();
     }
 
     private Optional<Instant> phone(LoginFacts facts, LoginState state) {
-        // También con código: pudo escribirlo justo antes de que le quitaran el celular
-        boolean unknown = state.phoneConnectedAt() == null && facts.otpInToken();
-        return facts.checkProvider() || unknown || isNewLogin(facts, state)
+        return facts.checkProvider() || isNewLogin(facts, state)
                 ? confirmedPhone(facts, state)
                 : Optional.ofNullable(state.phoneConnectedAt());
     }
@@ -72,10 +71,8 @@ class RegisterLoginService implements RegisterLogin {
             return Optional.empty();
         }
         if (phones.size() > 1) {
-            // Con un permiso vigente es su cambio en curso: no se borra nada y este ingreso no cuenta como con código
-            if (changes.permit(state.id())
-                    .filter(permit -> Instant.now().isBefore(permit.expiresAt()))
-                    .isEmpty()) {
+            // Es su cambio en curso: no se borra nada y este ingreso no cuenta como con código
+            if (!isChangingPhone(facts.keycloakSub(), state.id())) {
                 removeHiddenPhones(state.id(), facts.keycloakSub());
             }
             return Optional.empty();
@@ -85,6 +82,22 @@ class RegisterLoginService implements RegisterLogin {
             users.recordLogin(state.id(), facts.authTime(), phone.orElse(null));
         }
         return phone;
+    }
+
+    /** Primero el permiso y después lo pendiente: al decidir el cambio, uno se borra y lo otro aparece. */
+    private boolean isChangingPhone(UUID keycloakSub, UUID userId) {
+        return changes.permit(userId)
+                        .filter(permit -> Instant.now().isBefore(permit.expiresAt()))
+                        .isPresent()
+                || !changes.pending(keycloakSub).isEmpty();
+    }
+
+    /**
+     * Lo conectó en este mismo ingreso, así que lo tiene en la mano. Si fue en otra sesión, quien dejó su ingreso a medias
+     * solo probó la contraseña.
+     */
+    private boolean connectedItToEnter(LoginFacts facts, LoginState state, Instant phone) {
+        return isFirstConnectionLogin(phone, facts.authTime()) && changes.connectedPhone(state.id(), facts.sessionId());
     }
 
     private static Instant first(List<Instant> phones) {

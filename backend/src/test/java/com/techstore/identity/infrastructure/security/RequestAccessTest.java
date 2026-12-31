@@ -29,7 +29,7 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 class RequestAccessTest {
 
     private static final Branch MIRAFLORES = new Branch(UUID.randomUUID(), "Miraflores", Status.ACTIVO);
-    private static final AppUser JORGE = new AppUser(UUID.randomUUID(), "Jorge Ramos", Status.ACTIVO, false);
+    private static final AppUser JORGE = new AppUser(UUID.randomUUID(), "Jorge Ramos", Status.ACTIVO, false, null);
 
     private final TestAccess stored = new TestAccess(
             List.of(new ProfileAssignment(
@@ -103,7 +103,7 @@ class RequestAccessTest {
 
     @Test
     void R2_whatWasReadForOnePersonIsNotUsedForAnother() {
-        AppUser marco = new AppUser(UUID.randomUUID(), "Marco Huamán", Status.ACTIVO, false);
+        AppUser marco = new AppUser(UUID.randomUUID(), "Marco Huamán", Status.ACTIVO, false, null);
         newRequest();
         access(UUID.randomUUID(), JORGE).get();
 
@@ -112,7 +112,7 @@ class RequestAccessTest {
 
     @Test
     void H1_E20_whoIsNotActiveHasNoAccessButCanBeNamed() {
-        AppUser pedro = new AppUser(UUID.randomUUID(), "Pedro Díaz", Status.INACTIVO, false);
+        AppUser pedro = new AppUser(UUID.randomUUID(), "Pedro Díaz", Status.INACTIVO, false, null);
         RequestAccess inactive = access(UUID.randomUUID(), pedro);
         RequestAccess unknown = access(UUID.randomUUID(), null);
 

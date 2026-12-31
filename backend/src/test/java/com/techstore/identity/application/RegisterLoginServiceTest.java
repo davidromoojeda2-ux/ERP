@@ -62,6 +62,43 @@ class RegisterLoginServiceTest {
         verify(users).recordLogin(USER, LOGIN, newPhone);
     }
 
+    /** Lo conectó otra sesión hace un momento: este ingreso solo probó la contraseña. */
+    @Test
+    void R10_aPhoneConnectedInAnotherSessionDoesNotCountAsACode() {
+        stored(LOGIN.minusSeconds(60), null);
+        connected(LOGIN.minusSeconds(60));
+        when(changes.connectedPhone(USER, SID)).thenReturn(false);
+
+        assertThat(web(false)).isFalse();
+        assertThat(app(false)).isFalse();
+        assertThat(web(true)).isTrue();
+    }
+
+    /** Apagó el código y su sesión de la app sigue: no se pregunta a Keycloak en cada solicitud. */
+    @Test
+    void CU08_R23_afterTurningTheCodeOffTheAppDoesNotAskKeycloakEveryTime() {
+        stored(null, LOGIN);
+
+        assertThat(app(true)).isFalse();
+
+        verify(accounts, never()).phonesConnectedAt(any());
+    }
+
+    /** Otro ya decidió el cambio y le falta borrar el anterior: aquí no se elige cuál queda. */
+    @Test
+    void CU08_R22_aLoginWhileTheChangeIsBeingFinishedRemovesNothing() {
+        stored(LOGIN.minusSeconds(86_400), LOGIN.minusSeconds(3_600));
+        when(accounts.phonesConnectedAt(SUB)).thenReturn(List.of(LOGIN.minusSeconds(600), LOGIN.minusSeconds(10)));
+        when(changes.pending(SUB))
+                .thenReturn(
+                        List.of(new AccountChanges.Pending(UUID.randomUUID(), SUB, List.of(UUID.randomUUID()), false)));
+
+        assertThat(web(true)).isFalse();
+
+        verify(accounts, never()).removeExtraPhones(any());
+        verify(users, never()).closeSessions(any(), any());
+    }
+
     @Test
     void SC_007_whenKeycloakDoesNotAnswerTheLoginHasNoCode() {
         // La fecha guardada es reciente, pero nadie confirmó que ese celular siga conectado
@@ -185,6 +222,7 @@ class RegisterLoginServiceTest {
     }
 
     private void stored(Instant phone, Instant lastLogin) {
+        when(changes.connectedPhone(USER, SID)).thenReturn(true);
         when(users.findByKeycloakSub(SUB))
                 .thenReturn(Optional.of(new LoginState(USER, phone, lastLogin, SessionCutoff.NONE)));
     }

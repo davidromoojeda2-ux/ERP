@@ -122,6 +122,18 @@ public final class AccountOwner {
                 .toList();
     }
 
+    /** Alguien los borró en Keycloak sin que el ERP se entere. */
+    public void losePhones() {
+        for (String id : phones()) {
+            RestClient.create()
+                    .delete()
+                    .uri(admin("/users/" + sub + "/credentials/" + id))
+                    .header("Authorization", "Bearer " + KeycloakServer.adminToken())
+                    .retrieve()
+                    .toBodilessEntity();
+        }
+    }
+
     private JsonNode get(String path) {
         return RestClient.create()
                 .get()
@@ -172,6 +184,16 @@ public final class AccountOwner {
         /** Hasta la página que sigue a la contraseña, o ya dentro del ERP. */
         public HttpResponse<String> typeCredentials() throws Exception {
             HttpResponse<String> login = follow(browser.get("/oauth2/start"));
+            return follow(pages.fill(login, Map.of("username", username, "password", password)));
+        }
+
+        /** Entra con una acción agregada a mano: tras la contraseña se queda en «Crea tu contraseña nueva». */
+        public HttpResponse<String> loginLeftHalfway() throws Exception {
+            String keycloak = AccountPages.location(browser.get("/oauth2/start"));
+            while (!keycloak.contains("/protocol/openid-connect/auth")) {
+                keycloak = AccountPages.location(browser.get(keycloak));
+            }
+            HttpResponse<String> login = browser.get(keycloak + "&kc_action=UPDATE_PASSWORD");
             return follow(pages.fill(login, Map.of("username", username, "password", password)));
         }
 

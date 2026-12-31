@@ -32,7 +32,9 @@ class AppUserEntity {
 
     private Instant phoneConnectedAt;
 
+    private Instant codeOffAt;
+
     AppUser toDomain() {
-        return new AppUser(id, displayName, status, phoneConnectedAt != null);
+        return new AppUser(id, displayName, status, phoneConnectedAt != null, codeOffAt);
     }
 }

@@ -96,7 +96,7 @@ class MobileSecurityConfig {
                 && registerLogin.register(new LoginFacts(sub, authTime, otpInToken, false, sid));
         List<GrantedAuthority> authorities = strong ? List.of(new SimpleGrantedAuthority("AUTH_STRONG")) : List.of();
         JwtAuthenticationToken login = new JwtAuthenticationToken(jwt, authorities);
-        login.setDetails(new LoginDetails("App", sid));
+        login.setDetails(new LoginDetails("App", sid, authTime));
         return login;
     }
 

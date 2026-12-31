@@ -18,7 +18,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Guarda que la persona apagó el código y lo quita de Keycloak, todo o nada (specs/009, R23). */
+/** Guarda que la persona apagó el código y lo quita de Keycloak (specs/009, R23). */
 @Service
 class PhoneDisconnection {
 
@@ -46,13 +46,16 @@ class PhoneDisconnection {
 
     /**
      * Espera el turno de los accesos: mientras tanto, un Administrador pudo darle uno que obliga a usar el código. Es la
-     * única llamada a Keycloak dentro de una transacción: va al final y, si no responde, nada queda guardado.
+     * única llamada a Keycloak dentro de una transacción: va al final y, si no responde, nada queda guardado. Keycloak
+     * pudo borrarlo igual: al repetir se llega aquí sin celulares y se guarda lo que faltaba.
+     *
+     * @param phones los que tiene en Keycloak
      */
     @Transactional
     void apply(Account person, List<ConnectedPhone> phones) {
         lock.acquire();
         requireOptional(requirements, person.id());
-        changes.savePhone(person.id(), null);
+        changes.turnOffCode(person.id(), Instant.now());
         changes.forgetPermit(person.id());
         events.publishEvent(new UserAccountChanged(
                 Uuid7.next(),

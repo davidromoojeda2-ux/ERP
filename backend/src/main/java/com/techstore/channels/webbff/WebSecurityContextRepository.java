@@ -53,8 +53,9 @@ class WebSecurityContextRepository implements SecurityContextRepository {
                     strong ? List.of(new SimpleGrantedAuthority(STRONG_AUTHORITY)) : List.of();
             PreAuthenticatedAuthenticationToken login =
                     new PreAuthenticatedAuthenticationToken(new WebPrincipal(sub), null, authorities);
-            login.setDetails(
-                    new LoginDetails((String) session.getAttribute(CLIENT), (String) session.getAttribute(SID)));
+            login.setDetails(new LoginDetails(
+                    (String) session.getAttribute(CLIENT), (String) session.getAttribute(SID), (Instant)
+                            session.getAttribute(LOGIN_AT)));
             context.setAuthentication(login);
         }
         return context;

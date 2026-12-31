@@ -197,12 +197,20 @@ class StrongLoginIT {
         Instant connectedAt = Instant.now().minusSeconds(10);
         Instant authTime = Instant.now();
         when(accounts.phonesConnectedAt(SILVIA)).thenReturn(List.of(connectedAt));
+        db.sql("""
+                        insert into identity.account_change (event_id, user_id, kind, occurred_at, session_id, result,
+                            applied_at)
+                        select uuidv7(), id, 'PHONE', now(), 'silvia-1', 'PHONE_CONNECTED', now()
+                        from identity.app_user where keycloak_sub = ?
+                        """).param(SILVIA).update();
 
         // Primer ingreso: amr solo trae pwd, pero la credencial del celular se creó justo antes de auth_time
         String firstLoginToken = new TestTokens(issuer)
                 .changed(
                         SILVIA,
-                        claims -> claims.claim("amr", List.of("pwd")).claim("auth_time", authTime.getEpochSecond()));
+                        claims -> claims.claim("amr", List.of("pwd"))
+                                .claim("auth_time", authTime.getEpochSecond())
+                                .claim("sid", "silvia-1"));
 
         assertThat(probe.get("/mobile/ejemplo/personal", "Authorization", "Bearer " + firstLoginToken)
                         .statusCode())
@@ -212,6 +220,17 @@ class StrongLoginIT {
                         .query(Boolean.class)
                         .single())
                 .isTrue();
+
+        // Otro ingreso a la misma hora solo probó la contraseña: el celular lo conectó aquel
+        String anotherLogin = new TestTokens(issuer)
+                .changed(
+                        SILVIA,
+                        claims -> claims.claim("amr", List.of("pwd"))
+                                .claim("auth_time", authTime.getEpochSecond())
+                                .claim("sid", "silvia-2"));
+        assertThat(probe.get("/mobile/ejemplo/personal", "Authorization", "Bearer " + anotherLogin)
+                        .statusCode())
+                .isEqualTo(403);
 
         // Un token emitido antes de conectar el celular, sin otp, no abre el acceso delicado
         String olderToken = new TestTokens(issuer)

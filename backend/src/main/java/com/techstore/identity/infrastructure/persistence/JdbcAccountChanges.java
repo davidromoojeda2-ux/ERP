@@ -123,6 +123,20 @@ class JdbcAccountChanges implements AccountChanges {
     }
 
     @Override
+    public boolean connectedPhone(UUID userId, String sessionId) {
+        return sessionId != null
+                && db.sql("""
+                        select session_id from identity.account_change
+                        where user_id = ? and result in ('PHONE_CONNECTED', 'PHONE_CHANGED')
+                        order by occurred_at desc limit 1
+                        """)
+                        .param(userId)
+                        .query((rs, n) -> sessionId.equals(rs.getString(1)))
+                        .optional()
+                        .orElse(false);
+    }
+
+    @Override
     public void saveCutoff(UUID userId, SessionCutoff cutoff) {
         db.sql("update identity.app_user set sessions_valid_from = ?, kept_session_id = ? where id = ?")
                 .param(timestamp(cutoff.from()))
@@ -135,6 +149,14 @@ class JdbcAccountChanges implements AccountChanges {
     public void savePhone(UUID userId, Instant connectedAt) {
         db.sql("update identity.app_user set phone_connected_at = ? where id = ?")
                 .param(timestamp(connectedAt))
+                .param(userId)
+                .update();
+    }
+
+    @Override
+    public void turnOffCode(UUID userId, Instant now) {
+        db.sql("update identity.app_user set phone_connected_at = null, code_off_at = ? where id = ?")
+                .param(Timestamp.from(now))
                 .param(userId)
                 .update();
     }

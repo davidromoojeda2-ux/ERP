@@ -117,6 +117,21 @@ class MyAccountContractTest {
         follows("getMyAccount", web.get("", "/api/me/account"), 401);
     }
 
+    /** E34: solo lo que hoy le sirve. */
+    @Test
+    void CU08_E34_aClosedBranchOrAnInactiveProfileIsNotShown() throws Exception {
+        String session = web.session(RAUL);
+        db.sql("update identity.branch set status = 'INACTIVO' where name = 'Centro'")
+                .update();
+        JsonNode profile = body(web.get(session, "/api/me/account")).at("/profiles/0");
+        assertThat(profile.path("branches").valueStream().map(JsonNode::asString))
+                .containsExactly("Miraflores", "San Isidro");
+
+        db.sql("update identity.profile set status = 'INACTIVO' where name_key = 'gerente'")
+                .update();
+        assertThat(body(web.get(session, "/api/me/account")).path("profiles")).isEmpty();
+    }
+
     @Test
     void startingAPasswordChangeFollowsTheContract() throws Exception {
         HttpResponse<String> response = post("/password/start", "");

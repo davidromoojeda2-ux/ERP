@@ -73,7 +73,7 @@ class RequestAccess implements CurrentAccess, CurrentAuthorization {
 
     /** La sesión recuerda que entró con código, pero pudo apagarlo después (specs/009, R23). */
     private boolean strongLogin(AppUser user) {
-        return account.strongLogin() && user.phoneConnected();
+        return account.strongLogin() && user.codeStillCounts(account.loginAt());
     }
 
     @Override

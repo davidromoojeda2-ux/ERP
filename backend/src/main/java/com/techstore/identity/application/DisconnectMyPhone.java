@@ -2,6 +2,7 @@ package com.techstore.identity.application;
 
 import com.techstore.identity.application.port.in.DisconnectMyPhoneUseCase;
 import com.techstore.identity.application.port.out.AccountProvider;
+import com.techstore.identity.application.port.out.CurrentAccess;
 import com.techstore.identity.application.port.out.PhoneRequirements;
 import com.techstore.identity.application.port.out.UserAccountStore.Account;
 import com.techstore.identity.domain.account.ConnectedPhone;
@@ -15,6 +16,7 @@ import org.springframework.stereotype.Service;
 class DisconnectMyPhone implements DisconnectMyPhoneUseCase {
 
     private final OwnAccounts own;
+    private final CurrentAccess current;
     private final SettleAccountChanges settle;
     private final AccountProvider accounts;
     private final PhoneRequirements requirements;
@@ -23,12 +25,14 @@ class DisconnectMyPhone implements DisconnectMyPhoneUseCase {
 
     DisconnectMyPhone(
             OwnAccounts own,
+            CurrentAccess current,
             SettleAccountChanges settle,
             AccountProvider accounts,
             PhoneRequirements requirements,
             CodeChecks codes,
             PhoneDisconnection disconnection) {
         this.own = own;
+        this.current = current;
         this.settle = settle;
         this.accounts = accounts;
         this.requirements = requirements;
@@ -43,10 +47,11 @@ class DisconnectMyPhone implements DisconnectMyPhoneUseCase {
         PhoneDisconnection.requireOptional(requirements, me.id());
         settle.settle(me.keycloakSub());
         List<ConnectedPhone> phones = accounts.phones(me.keycloakSub());
-        if (phones.isEmpty()) {
+        if (!phones.isEmpty()) {
+            codes.require(me, code);
+        } else if (!current.current().user().phoneConnected()) {
             throw new BusinessException(ErrorKind.CONFLICT, "PHONE_NOT_CONNECTED");
         }
-        codes.require(me, code);
         disconnection.apply(me, phones);
     }
 }

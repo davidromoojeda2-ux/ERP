@@ -233,6 +233,104 @@ class OwnPhoneIT {
         assertThat(mine.browser.get("/api/users").statusCode()).isEqualTo(403);
     }
 
+    /** Esa sesión probó tener el celular de antes, no el que está conectado ahora. */
+    @Test
+    void R23_turningTheCodeOnAgainDoesNotGiveSensitiveAccessBack() throws Exception {
+        AccountOwner ana = seller(true);
+        AccountOwner.Web mine = ana.web(port);
+        assertThat(mine.turnOff(ana.code()).statusCode()).isEqualTo(204);
+        ana.phone = mine.connect(mine.open(mine.startPhone(null)));
+        mine.assertSettled("PHONE_CONNECTED");
+        makeAdministrator(ana);
+
+        assertThat(mine.browser.get("/api/users").statusCode()).isEqualTo(403);
+
+        Thread.sleep(1_100);
+        assertThat(ana.web(port).browser.get("/api/users").statusCode())
+                .as("con el código al ingresar, sí")
+                .isEqualTo(200);
+    }
+
+    /** Keycloak lo borró, pero la respuesta no llegó: repetir termina lo que faltaba. */
+    @Test
+    void R23_turningOffAgainFinishesWhatWasLeftHalfway() throws Exception {
+        AccountOwner ana = seller(true);
+        AccountOwner.Web mine = ana.web(port);
+        String code = ana.code();
+        ana.losePhones();
+
+        assertThat(mine.turnOff(code).statusCode()).isEqualTo(204);
+
+        assertThat(account(mine).path("connected").asBoolean()).isFalse();
+        assertHistory("user.phone_disconnected|" + ana.id + "|WEB");
+        assertProblem(mine.turnOff(code), 409, "PHONE_NOT_CONNECTED");
+    }
+
+    /** Sabe la contraseña y dejó su ingreso a medias; el celular lo conectó la dueña en otra sesión. */
+    @Test
+    void R10_aLoginLeftHalfwayDoesNotBorrowThePhoneOfAnotherSession() throws Exception {
+        AccountOwner ana = seller(false);
+        AccountOwner.Web stranger = ana.new Web(port);
+        HttpResponse<String> halfway = stranger.loginLeftHalfway();
+        AccountOwner.Web mine = ana.web(port);
+        ana.phone = mine.connect(mine.open(mine.startPhone(null)));
+        mine.assertSettled("PHONE_CONNECTED");
+        makeAdministrator(ana);
+
+        stranger.follow(stranger.pages.cancel(halfway));
+
+        assertThat(stranger.me()).isEqualTo(200);
+        assertThat(stranger.browser.get("/api/users").statusCode()).isEqualTo(403);
+    }
+
+    /** El ERP se cerró por tiempo, pero la página de ingreso de ese navegador sigue abierta (R22). */
+    @Test
+    void R22_withoutTheErpOpenAPhoneConnectedByHandIsRemoved() throws Exception {
+        AccountOwner ana = seller(false);
+        AccountOwner.Web stranger = ana.new Web(port);
+        stranger.pages.login(ana.username, ana.password);
+        stranger.connect(stranger.connectPhoneByHand());
+        assertThat(ana.phones()).hasSize(1);
+
+        job.settleAll();
+
+        assertThat(ana.phones()).isEmpty();
+        assertHistory("user.phone_discarded||SYSTEM");
+    }
+
+    @Test
+    void R20_changingThePasswordElsewhereCancelsThePermit() throws Exception {
+        AccountOwner ana = seller(false);
+        AccountOwner.Web closed = ana.web(port);
+        AccountOwner.Web mine = ana.web(port);
+        assertThat(closed.startPhone(null).statusCode()).isEqualTo(200);
+
+        mine.changePassword("Silla-verde-2027");
+        job.settleAll();
+
+        assertThat(permits()).isZero();
+        closed.assertSignedOut();
+        assertThat(mine.me()).isEqualTo(200);
+    }
+
+    /** Lo quitaron antes de que el ERP se enterara: el historial no dice que lo conectó sin permiso. */
+    @Test
+    void R22_aPhoneThatIsAlreadyGoneIsNotCalledUnauthorized() throws Exception {
+        AccountOwner ana = seller(false);
+        AccountOwner.Web mine = ana.web(port);
+        mine.connect(mine.open(mine.startPhone(null)));
+        ana.losePhones();
+
+        job.settleAll();
+
+        assertHistory("user.phone_discarded||SYSTEM");
+        assertThat(db.sql("select detail from audit.audit_entry")
+                        .query(String.class)
+                        .single())
+                .contains("Ya no estaba")
+                .doesNotContain("sin permiso");
+    }
+
     @Test
     void R21_theFifthWrongCodeLocksTheAccount() throws Exception {
         AccountOwner ana = seller(true);

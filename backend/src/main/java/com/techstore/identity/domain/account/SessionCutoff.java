@@ -31,8 +31,9 @@ public record SessionCutoff(Instant from, String keptSession) {
     }
 
     /**
-     * Tras cambiar su contraseña o su celular. Quien hizo el cambio acaba de escribir su contraseña o usó un permiso que
-     * todo corte ajeno borra, así que conservar su sesión no revive ninguna que otro cerró.
+     * Tras cambiar su contraseña o su celular. Quien hizo el cambio escribió su contraseña o usó un permiso que todo corte
+     * ajeno borra, así que conservar su sesión no revive ninguna del ERP que otro cerró. Queda un caso aceptado: un
+     * ingreso con la contraseña anterior que se dejó a medias antes del corte (ADR-004, precisión 7).
      */
     public SessionCutoff afterOwnChange(Instant at, String sessionId) {
         if (from == null || !from.isAfter(at)) {
