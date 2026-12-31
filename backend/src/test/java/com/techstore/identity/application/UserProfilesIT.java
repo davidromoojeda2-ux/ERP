@@ -10,6 +10,7 @@ import static org.mockito.Mockito.verify;
 import com.techstore.ContainersTestConfig;
 import com.techstore.audit.AuditData;
 import com.techstore.channels.webbff.KeycloakTestConfig;
+import com.techstore.identity.AccessData;
 import com.techstore.identity.H1Data;
 import com.techstore.identity.application.port.out.AccountProvider;
 import com.techstore.shared.error.BusinessException;
@@ -127,6 +128,7 @@ class UserProfilesIT {
 
     @Test
     void CU19_E24_removingAProfileRemovesWhatOnlyItAllowedOnTheNextRequest() throws Exception {
+        AccessData.connectPhone(dataSource, JORGE_SUB);
         replace(elena, version(JORGE), jorgeWithStaffInCentro(), "Cubre vacaciones");
         String jorge = web.session(JORGE_SUB);
         assertThat(web.get(jorge, "/api/me/authorization").body()).contains("\"code\":\"staff\"");

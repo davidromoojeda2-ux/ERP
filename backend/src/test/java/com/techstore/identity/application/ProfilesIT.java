@@ -6,6 +6,7 @@ import static org.awaitility.Awaitility.await;
 import com.techstore.ContainersTestConfig;
 import com.techstore.audit.AuditData;
 import com.techstore.channels.webbff.KeycloakTestConfig;
+import com.techstore.identity.AccessData;
 import com.techstore.identity.H1Data;
 import com.techstore.identity.api.PackageCode;
 import com.techstore.identity.application.port.out.AccountProvider;
@@ -322,6 +323,7 @@ class ProfilesIT {
 
     @Test
     void CU19_E32_onlyTheAdministratorChangesProfilesForNow() throws Exception {
+        AccessData.connectPhone(dataSource, ANA_SUB);
         UUID supervisor = initial("SUPERVISOR");
         List.of("profile:view", "profile:create", "profile:edit", "profile:deactivate")
                 .forEach(permission -> grant(supervisor, permission));
@@ -370,6 +372,7 @@ class ProfilesIT {
 
     @Test
     void CU19_E5_whoIsNotAdministratorSeesOnlyThePeopleOfTheirBranches() throws Exception {
+        AccessData.connectPhone(dataSource, ANA_SUB);
         grant(initial("SUPERVISOR"), "profile:view");
         String ana = web.session(ANA_SUB);
 
@@ -401,6 +404,7 @@ class ProfilesIT {
     /** Research R4: sin Usuarios en el menú no tendría cómo llegar a las personas a quienes les da el perfil. */
     @Test
     void CU19_E8_whoGivesProfilesAlsoSeesUsersInTheMenuEverywhere() throws Exception {
+        AccessData.connectPhone(dataSource, HUGO_SUB);
         List<String> assigns = List.of("profile:view", "profile:assign");
         List<String> menu = List.of("Usuarios", "Perfiles y permisos");
 
